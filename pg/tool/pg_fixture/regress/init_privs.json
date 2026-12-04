@@ -1,0 +1,140 @@
+{
+  "name": "init_privs",
+  "tier": "tier1",
+  "subsystem": null,
+  "category": null,
+  "reason": null,
+  "sql": "sql/init_privs.sql",
+  "expected": "expected/init_privs.out",
+  "expected_variant_li": ["expected/init_privs.out"],
+  "resultmap_li": [],
+  "schedule": {
+    "source": "parallel_schedule",
+    "group": 10,
+    "position": 5,
+    "requires_li": ["test_setup", "create_index"]
+  },
+  "totals": {
+    "cases": 4,
+    "statements": 4,
+    "meta": 0,
+    "errors": 0,
+    "supported": 4,
+    "skipped": 0
+  },
+  "skip_reason_li": [],
+  "case_li": [
+    {
+      "id": 1,
+      "kind": "sql",
+      "source_line": 4,
+      "sql": "SELECT count(*) > 0 FROM pg_init_privs;",
+      "statement_li": ["SELECT count(*) > 0 FROM pg_init_privs;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["?column?"],
+        "row_li": [["t"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 2,
+      "kind": "sql",
+      "source_line": 7,
+      "sql": "GRANT SELECT ON pg_proc TO CURRENT_USER;",
+      "statement_li": ["GRANT SELECT ON pg_proc TO CURRENT_USER;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "grant",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 3,
+      "kind": "sql",
+      "source_line": 8,
+      "sql": "GRANT SELECT (prosrc) ON pg_proc TO CURRENT_USER;",
+      "statement_li": ["GRANT SELECT (prosrc) ON pg_proc TO CURRENT_USER;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "grant",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 4,
+      "kind": "sql",
+      "source_line": 10,
+      "sql": "GRANT SELECT (rolname, rolsuper) ON pg_authid TO CURRENT_USER;",
+      "statement_li": [
+        "GRANT SELECT (rolname, rolsuper) ON pg_authid TO CURRENT_USER;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "grant",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    }
+  ]
+}

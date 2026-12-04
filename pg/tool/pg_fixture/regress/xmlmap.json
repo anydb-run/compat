@@ -1,0 +1,1412 @@
+{
+  "name": "xmlmap",
+  "tier": "tier1",
+  "subsystem": null,
+  "category": null,
+  "reason": null,
+  "sql": "sql/xmlmap.sql",
+  "expected": "expected/xmlmap.out",
+  "expected_variant_li": ["expected/xmlmap.out", "expected/xmlmap_1.out"],
+  "resultmap_li": [],
+  "schedule": {
+    "source": "parallel_schedule",
+    "group": 19,
+    "position": 12,
+    "requires_li": ["test_setup", "create_index"]
+  },
+  "totals": {
+    "cases": 40,
+    "statements": 40,
+    "meta": 0,
+    "errors": 0,
+    "supported": 40,
+    "skipped": 0
+  },
+  "skip_reason_li": [],
+  "case_li": [
+    {
+      "id": 1,
+      "kind": "sql",
+      "source_line": 1,
+      "sql": "CREATE SCHEMA testxmlschema;",
+      "statement_li": ["CREATE SCHEMA testxmlschema;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create_schema",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 2,
+      "kind": "sql",
+      "source_line": 3,
+      "sql": "CREATE TABLE testxmlschema.test1 (a int, b text);",
+      "statement_li": ["CREATE TABLE testxmlschema.test1 (a int, b text);"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 3,
+      "kind": "sql",
+      "source_line": 4,
+      "sql": "INSERT INTO testxmlschema.test1 VALUES (1, 'one'), (2, 'two'), (-1, null);",
+      "statement_li": [
+        "INSERT INTO testxmlschema.test1 VALUES (1, 'one'), (2, 'two'), (-1, null);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["insert"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 4,
+      "kind": "sql",
+      "source_line": 5,
+      "sql": "CREATE DOMAIN testxmldomain AS varchar;",
+      "statement_li": ["CREATE DOMAIN testxmldomain AS varchar;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create_domain",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 5,
+      "kind": "sql",
+      "source_line": 6,
+      "sql": "CREATE TABLE testxmlschema.test2 (z int, y varchar(500), x char(6),\n    w numeric(9,2), v smallint, u bigint, t real,\n    s time, stz timetz, r timestamp, rtz timestamptz, q date,\n    p xml, o testxmldomain, n bool, m bytea, aaa text);",
+      "statement_li": [
+        "CREATE TABLE testxmlschema.test2 (z int, y varchar(500), x char(6),\n    w numeric(9,2), v smallint, u bigint, t real,\n    s time, stz timetz, r timestamp, rtz timestamptz, q date,\n    p xml, o testxmldomain, n bool, m bytea, aaa text);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 6,
+      "kind": "sql",
+      "source_line": 10,
+      "sql": "ALTER TABLE testxmlschema.test2 DROP COLUMN aaa;",
+      "statement_li": ["ALTER TABLE testxmlschema.test2 DROP COLUMN aaa;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 7,
+      "kind": "sql",
+      "source_line": 11,
+      "sql": "INSERT INTO testxmlschema.test2 VALUES (55, 'abc', 'def',\n    98.6, 2, 999, 0,\n    '21:07', '21:11 +05', '2009-06-08 21:07:30', '2009-06-08 21:07:30 -07', '2009-06-08',\n    NULL, 'ABC', true, 'XYZ');",
+      "statement_li": [
+        "INSERT INTO testxmlschema.test2 VALUES (55, 'abc', 'def',\n    98.6, 2, 999, 0,\n    '21:07', '21:11 +05', '2009-06-08 21:07:30', '2009-06-08 21:07:30 -07', '2009-06-08',\n    NULL, 'ABC', true, 'XYZ');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["insert"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 8,
+      "kind": "sql",
+      "source_line": 16,
+      "sql": "SELECT table_to_xml('testxmlschema.test1', false, false, '');",
+      "statement_li": [
+        "SELECT table_to_xml('testxmlschema.test1', false, false, '');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["table_to_xml"],
+        "row_li": [
+          [
+            "<test1 xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n\n<row>\n<a>1</a>\n<b>one</b>\n</row>\n\n<row>\n<a>2</a>\n<b>two</b>\n</row>\n\n<row>\n<a>-1</a>\n</row>\n\n</test1>\n"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 9,
+      "kind": "sql",
+      "source_line": 17,
+      "sql": "SELECT table_to_xml('testxmlschema.test1', true, false, 'foo');",
+      "statement_li": [
+        "SELECT table_to_xml('testxmlschema.test1', true, false, 'foo');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["table_to_xml"],
+        "row_li": [
+          [
+            "<test1 xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"foo\">\n\n<row>\n<a>1</a>\n<b>one</b>\n</row>\n\n<row>\n<a>2</a>\n<b>two</b>\n</row>\n\n<row>\n<a>-1</a>\n<b xsi:nil=\"true\"/>\n</row>\n\n</test1>\n"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 10,
+      "kind": "sql",
+      "source_line": 18,
+      "sql": "SELECT table_to_xml('testxmlschema.test1', false, true, '');",
+      "statement_li": [
+        "SELECT table_to_xml('testxmlschema.test1', false, true, '');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["table_to_xml"],
+        "row_li": [
+          [
+            "<test1 xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n<a>1</a>\n<b>one</b>\n</test1>\n\n<test1 xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n<a>2</a>\n<b>two</b>\n</test1>\n\n<test1 xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n<a>-1</a>\n</test1>\n\n"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 11,
+      "kind": "sql",
+      "source_line": 19,
+      "sql": "SELECT table_to_xml('testxmlschema.test1', true, true, '');",
+      "statement_li": [
+        "SELECT table_to_xml('testxmlschema.test1', true, true, '');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["table_to_xml"],
+        "row_li": [
+          [
+            "<test1 xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n<a>1</a>\n<b>one</b>\n</test1>\n\n<test1 xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n<a>2</a>\n<b>two</b>\n</test1>\n\n<test1 xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n<a>-1</a>\n<b xsi:nil=\"true\"/>\n</test1>\n\n"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 12,
+      "kind": "sql",
+      "source_line": 20,
+      "sql": "SELECT table_to_xml('testxmlschema.test2', false, false, '');",
+      "statement_li": [
+        "SELECT table_to_xml('testxmlschema.test2', false, false, '');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["table_to_xml"],
+        "row_li": [
+          [
+            "<test2 xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n\n<row>\n<z>55</z>\n<y>abc</y>\n<x>def   </x>\n<w>98.60</w>\n<v>2</v>\n<u>999</u>\n<t>0</t>\n<s>21:07:00</s>\n<stz>21:11:00+05</stz>\n<r>2009-06-08T21:07:30</r>\n<rtz>2009-06-08T21:07:30-07:00</rtz>\n<q>2009-06-08</q>\n<o>ABC</o>\n<n>true</n>\n<m>WFla</m>\n</row>\n\n</test2>\n"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 13,
+      "kind": "sql",
+      "source_line": 22,
+      "sql": "SELECT table_to_xmlschema('testxmlschema.test1', false, false, '');",
+      "statement_li": [
+        "SELECT table_to_xmlschema('testxmlschema.test1', false, false, '');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["table_to_xmlschema"],
+        "row_li": [
+          [
+            "<xsd:schema\nxmlns:xsd=\"http://www.w3.org/2001/XMLSchema\">\n\n<xsd:simpleType name=\"INTEGER\">\n<xsd:restriction base=\"xsd:int\">\n<xsd:maxInclusive value=\"2147483647\"/>\n<xsd:minInclusive value=\"-2147483648\"/>\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"UDT.regression.pg_catalog.text\">\n<xsd:restriction base=\"xsd:string\">\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:complexType name=\"RowType.regression.testxmlschema.test1\">\n<xsd:sequence>\n<xsd:element name=\"a\" type=\"INTEGER\" minOccurs=\"0\"></xsd:element>\n<xsd:element name=\"b\" type=\"UDT.regression.pg_catalog.text\" minOccurs=\"0\"></xsd:element>\n</xsd:sequence>\n</xsd:complexType>\n\n<xsd:complexType name=\"TableType.regression.testxmlschema.test1\">\n<xsd:sequence>\n<xsd:element name=\"row\" type=\"RowType.regression.testxmlschema.test1\" minOccurs=\"0\" maxOccurs=\"unbounded\"/>\n</xsd:sequence>\n</xsd:complexType>\n\n<xsd:element name=\"test1\" type=\"TableType.regression.testxmlschema.test1\"/>\n\n</xsd:schema>"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 14,
+      "kind": "sql",
+      "source_line": 23,
+      "sql": "SELECT table_to_xmlschema('testxmlschema.test1', true, false, '');",
+      "statement_li": [
+        "SELECT table_to_xmlschema('testxmlschema.test1', true, false, '');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["table_to_xmlschema"],
+        "row_li": [
+          [
+            "<xsd:schema\nxmlns:xsd=\"http://www.w3.org/2001/XMLSchema\">\n\n<xsd:simpleType name=\"INTEGER\">\n<xsd:restriction base=\"xsd:int\">\n<xsd:maxInclusive value=\"2147483647\"/>\n<xsd:minInclusive value=\"-2147483648\"/>\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"UDT.regression.pg_catalog.text\">\n<xsd:restriction base=\"xsd:string\">\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:complexType name=\"RowType.regression.testxmlschema.test1\">\n<xsd:sequence>\n<xsd:element name=\"a\" type=\"INTEGER\" nillable=\"true\"></xsd:element>\n<xsd:element name=\"b\" type=\"UDT.regression.pg_catalog.text\" nillable=\"true\"></xsd:element>\n</xsd:sequence>\n</xsd:complexType>\n\n<xsd:complexType name=\"TableType.regression.testxmlschema.test1\">\n<xsd:sequence>\n<xsd:element name=\"row\" type=\"RowType.regression.testxmlschema.test1\" minOccurs=\"0\" maxOccurs=\"unbounded\"/>\n</xsd:sequence>\n</xsd:complexType>\n\n<xsd:element name=\"test1\" type=\"TableType.regression.testxmlschema.test1\"/>\n\n</xsd:schema>"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 15,
+      "kind": "sql",
+      "source_line": 24,
+      "sql": "SELECT table_to_xmlschema('testxmlschema.test1', false, true, 'foo');",
+      "statement_li": [
+        "SELECT table_to_xmlschema('testxmlschema.test1', false, true, 'foo');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["table_to_xmlschema"],
+        "row_li": [
+          [
+            "<xsd:schema\nxmlns:xsd=\"http://www.w3.org/2001/XMLSchema\"\ntargetNamespace=\"foo\"\nelementFormDefault=\"qualified\">\n\n<xsd:simpleType name=\"INTEGER\">\n<xsd:restriction base=\"xsd:int\">\n<xsd:maxInclusive value=\"2147483647\"/>\n<xsd:minInclusive value=\"-2147483648\"/>\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"UDT.regression.pg_catalog.text\">\n<xsd:restriction base=\"xsd:string\">\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:complexType name=\"RowType.regression.testxmlschema.test1\">\n<xsd:sequence>\n<xsd:element name=\"a\" type=\"INTEGER\" minOccurs=\"0\"></xsd:element>\n<xsd:element name=\"b\" type=\"UDT.regression.pg_catalog.text\" minOccurs=\"0\"></xsd:element>\n</xsd:sequence>\n</xsd:complexType>\n\n<xsd:element name=\"test1\" type=\"RowType.regression.testxmlschema.test1\"/>\n\n</xsd:schema>"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 16,
+      "kind": "sql",
+      "source_line": 25,
+      "sql": "SELECT table_to_xmlschema('testxmlschema.test1', true, true, '');",
+      "statement_li": [
+        "SELECT table_to_xmlschema('testxmlschema.test1', true, true, '');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["table_to_xmlschema"],
+        "row_li": [
+          [
+            "<xsd:schema\nxmlns:xsd=\"http://www.w3.org/2001/XMLSchema\">\n\n<xsd:simpleType name=\"INTEGER\">\n<xsd:restriction base=\"xsd:int\">\n<xsd:maxInclusive value=\"2147483647\"/>\n<xsd:minInclusive value=\"-2147483648\"/>\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"UDT.regression.pg_catalog.text\">\n<xsd:restriction base=\"xsd:string\">\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:complexType name=\"RowType.regression.testxmlschema.test1\">\n<xsd:sequence>\n<xsd:element name=\"a\" type=\"INTEGER\" nillable=\"true\"></xsd:element>\n<xsd:element name=\"b\" type=\"UDT.regression.pg_catalog.text\" nillable=\"true\"></xsd:element>\n</xsd:sequence>\n</xsd:complexType>\n\n<xsd:element name=\"test1\" type=\"RowType.regression.testxmlschema.test1\"/>\n\n</xsd:schema>"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 17,
+      "kind": "sql",
+      "source_line": 26,
+      "sql": "SELECT table_to_xmlschema('testxmlschema.test2', false, false, '');",
+      "statement_li": [
+        "SELECT table_to_xmlschema('testxmlschema.test2', false, false, '');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["table_to_xmlschema"],
+        "row_li": [
+          [
+            "<xsd:schema\nxmlns:xsd=\"http://www.w3.org/2001/XMLSchema\">\n\n<xsd:simpleType name=\"INTEGER\">\n<xsd:restriction base=\"xsd:int\">\n<xsd:maxInclusive value=\"2147483647\"/>\n<xsd:minInclusive value=\"-2147483648\"/>\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"VARCHAR\">\n<xsd:restriction base=\"xsd:string\">\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"CHAR\">\n<xsd:restriction base=\"xsd:string\">\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"NUMERIC\">\n</xsd:simpleType>\n\n<xsd:simpleType name=\"SMALLINT\">\n<xsd:restriction base=\"xsd:short\">\n<xsd:maxInclusive value=\"32767\"/>\n<xsd:minInclusive value=\"-32768\"/>\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"BIGINT\">\n<xsd:restriction base=\"xsd:long\">\n<xsd:maxInclusive value=\"9223372036854775807\"/>\n<xsd:minInclusive value=\"-9223372036854775808\"/>\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"REAL\">\n<xsd:restriction base=\"xsd:float\"></xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"TIME\">\n<xsd:restriction base=\"xsd:time\">\n<xsd:pattern value=\"\\p{Nd}{2}:\\p{Nd}{2}:\\p{Nd}{2}(.\\p{Nd}+)?\"/>\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"TIME_WTZ\">\n<xsd:restriction base=\"xsd:time\">\n<xsd:pattern value=\"\\p{Nd}{2}:\\p{Nd}{2}:\\p{Nd}{2}(.\\p{Nd}+)?(\\+|-)\\p{Nd}{2}:\\p{Nd}{2}\"/>\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"TIMESTAMP\">\n<xsd:restriction base=\"xsd:dateTime\">\n<xsd:pattern value=\"\\p{Nd}{4}-\\p{Nd}{2}-\\p{Nd}{2}T\\p{Nd}{2}:\\p{Nd}{2}:\\p{Nd}{2}(.\\p{Nd}+)?\"/>\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"TIMESTAMP_WTZ\">\n<xsd:restriction base=\"xsd:dateTime\">\n<xsd:pattern value=\"\\p{Nd}{4}-\\p{Nd}{2}-\\p{Nd}{2}T\\p{Nd}{2}:\\p{Nd}{2}:\\p{Nd}{2}(.\\p{Nd}+)?(\\+|-)\\p{Nd}{2}:\\p{Nd}{2}\"/>\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"DATE\">\n<xsd:restriction base=\"xsd:date\">\n<xsd:pattern value=\"\\p{Nd}{4}-\\p{Nd}{2}-\\p{Nd}{2}\"/>\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:complexType mixed=\"true\">\n<xsd:sequence>\n<xsd:any name=\"element\" minOccurs=\"0\" maxOccurs=\"unbounded\" processContents=\"skip\"/>\n</xsd:sequence>\n</xsd:complexType>\n\n<xsd:simpleType name=\"Domain.regression.public.testxmldomain\">\n<xsd:restriction base=\"VARCHAR\"/>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"BOOLEAN\">\n<xsd:restriction base=\"xsd:boolean\"></xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"UDT.regression.pg_catalog.bytea\">\n<xsd:restriction base=\"xsd:base64Binary\">\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:complexType name=\"RowType.regression.testxmlschema.test2\">\n<xsd:sequence>\n<xsd:element name=\"z\" type=\"INTEGER\" minOccurs=\"0\"></xsd:element>\n<xsd:element name=\"y\" type=\"VARCHAR\" minOccurs=\"0\"></xsd:element>\n<xsd:element name=\"x\" type=\"CHAR\" minOccurs=\"0\"></xsd:element>\n<xsd:element name=\"w\" type=\"NUMERIC\" minOccurs=\"0\"></xsd:element>\n<xsd:element name=\"v\" type=\"SMALLINT\" minOccurs=\"0\"></xsd:element>\n<xsd:element name=\"u\" type=\"BIGINT\" minOccurs=\"0\"></xsd:element>\n<xsd:element name=\"t\" type=\"REAL\" minOccurs=\"0\"></xsd:element>\n<xsd:element name=\"s\" type=\"TIME\" minOccurs=\"0\"></xsd:element>\n<xsd:element name=\"stz\" type=\"TIME_WTZ\" minOccurs=\"0\"></xsd:element>\n<xsd:element name=\"r\" type=\"TIMESTAMP\" minOccurs=\"0\"></xsd:element>\n<xsd:element name=\"rtz\" type=\"TIMESTAMP_WTZ\" minOccurs=\"0\"></xsd:element>\n<xsd:element name=\"q\" type=\"DATE\" minOccurs=\"0\"></xsd:element>\n<xsd:element name=\"p\" type=\"XML\" minOccurs=\"0\"></xsd:element>\n<xsd:element name=\"o\" type=\"Domain.regression.public.testxmldomain\" minOccurs=\"0\"></xsd:element>\n<xsd:element name=\"n\" type=\"BOOLEAN\" minOccurs=\"0\"></xsd:element>\n<xsd:element name=\"m\" type=\"UDT.regression.pg_catalog.bytea\" minOccurs=\"0\"></xsd:element>\n</xsd:sequence>\n</xsd:complexType>\n\n<xsd:complexType name=\"TableType.regression.testxmlschema.test2\">\n<xsd:sequence>\n<xsd:element name=\"row\" type=\"RowType.regression.testxmlschema.test2\" minOccurs=\"0\" maxOccurs=\"unbounded\"/>\n</xsd:sequence>\n</xsd:complexType>\n\n<xsd:element name=\"test2\" type=\"TableType.regression.testxmlschema.test2\"/>\n\n</xsd:schema>"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 18,
+      "kind": "sql",
+      "source_line": 28,
+      "sql": "SELECT table_to_xml_and_xmlschema('testxmlschema.test1', false, false, '');",
+      "statement_li": [
+        "SELECT table_to_xml_and_xmlschema('testxmlschema.test1', false, false, '');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["table_to_xml_and_xmlschema"],
+        "row_li": [
+          [
+            "<test1 xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:noNamespaceSchemaLocation=\"#\">\n\n<xsd:schema\nxmlns:xsd=\"http://www.w3.org/2001/XMLSchema\">\n\n<xsd:simpleType name=\"INTEGER\">\n<xsd:restriction base=\"xsd:int\">\n<xsd:maxInclusive value=\"2147483647\"/>\n<xsd:minInclusive value=\"-2147483648\"/>\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"UDT.regression.pg_catalog.text\">\n<xsd:restriction base=\"xsd:string\">\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:complexType name=\"RowType.regression.testxmlschema.test1\">\n<xsd:sequence>\n<xsd:element name=\"a\" type=\"INTEGER\" minOccurs=\"0\"></xsd:element>\n<xsd:element name=\"b\" type=\"UDT.regression.pg_catalog.text\" minOccurs=\"0\"></xsd:element>\n</xsd:sequence>\n</xsd:complexType>\n\n<xsd:complexType name=\"TableType.regression.testxmlschema.test1\">\n<xsd:sequence>\n<xsd:element name=\"row\" type=\"RowType.regression.testxmlschema.test1\" minOccurs=\"0\" maxOccurs=\"unbounded\"/>\n</xsd:sequence>\n</xsd:complexType>\n\n<xsd:element name=\"test1\" type=\"TableType.regression.testxmlschema.test1\"/>\n\n</xsd:schema>\n\n<row>\n<a>1</a>\n<b>one</b>\n</row>\n\n<row>\n<a>2</a>\n<b>two</b>\n</row>\n\n<row>\n<a>-1</a>\n</row>\n\n</test1>\n"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 19,
+      "kind": "sql",
+      "source_line": 29,
+      "sql": "SELECT table_to_xml_and_xmlschema('testxmlschema.test1', true, false, '');",
+      "statement_li": [
+        "SELECT table_to_xml_and_xmlschema('testxmlschema.test1', true, false, '');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["table_to_xml_and_xmlschema"],
+        "row_li": [
+          [
+            "<test1 xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:noNamespaceSchemaLocation=\"#\">\n\n<xsd:schema\nxmlns:xsd=\"http://www.w3.org/2001/XMLSchema\">\n\n<xsd:simpleType name=\"INTEGER\">\n<xsd:restriction base=\"xsd:int\">\n<xsd:maxInclusive value=\"2147483647\"/>\n<xsd:minInclusive value=\"-2147483648\"/>\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"UDT.regression.pg_catalog.text\">\n<xsd:restriction base=\"xsd:string\">\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:complexType name=\"RowType.regression.testxmlschema.test1\">\n<xsd:sequence>\n<xsd:element name=\"a\" type=\"INTEGER\" nillable=\"true\"></xsd:element>\n<xsd:element name=\"b\" type=\"UDT.regression.pg_catalog.text\" nillable=\"true\"></xsd:element>\n</xsd:sequence>\n</xsd:complexType>\n\n<xsd:complexType name=\"TableType.regression.testxmlschema.test1\">\n<xsd:sequence>\n<xsd:element name=\"row\" type=\"RowType.regression.testxmlschema.test1\" minOccurs=\"0\" maxOccurs=\"unbounded\"/>\n</xsd:sequence>\n</xsd:complexType>\n\n<xsd:element name=\"test1\" type=\"TableType.regression.testxmlschema.test1\"/>\n\n</xsd:schema>\n\n<row>\n<a>1</a>\n<b>one</b>\n</row>\n\n<row>\n<a>2</a>\n<b>two</b>\n</row>\n\n<row>\n<a>-1</a>\n<b xsi:nil=\"true\"/>\n</row>\n\n</test1>\n"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 20,
+      "kind": "sql",
+      "source_line": 30,
+      "sql": "SELECT table_to_xml_and_xmlschema('testxmlschema.test1', false, true, '');",
+      "statement_li": [
+        "SELECT table_to_xml_and_xmlschema('testxmlschema.test1', false, true, '');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["table_to_xml_and_xmlschema"],
+        "row_li": [
+          [
+            "<xsd:schema\nxmlns:xsd=\"http://www.w3.org/2001/XMLSchema\">\n\n<xsd:simpleType name=\"INTEGER\">\n<xsd:restriction base=\"xsd:int\">\n<xsd:maxInclusive value=\"2147483647\"/>\n<xsd:minInclusive value=\"-2147483648\"/>\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"UDT.regression.pg_catalog.text\">\n<xsd:restriction base=\"xsd:string\">\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:complexType name=\"RowType.regression.testxmlschema.test1\">\n<xsd:sequence>\n<xsd:element name=\"a\" type=\"INTEGER\" minOccurs=\"0\"></xsd:element>\n<xsd:element name=\"b\" type=\"UDT.regression.pg_catalog.text\" minOccurs=\"0\"></xsd:element>\n</xsd:sequence>\n</xsd:complexType>\n\n<xsd:element name=\"test1\" type=\"RowType.regression.testxmlschema.test1\"/>\n\n</xsd:schema>\n\n<test1 xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n<a>1</a>\n<b>one</b>\n</test1>\n\n<test1 xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n<a>2</a>\n<b>two</b>\n</test1>\n\n<test1 xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n<a>-1</a>\n</test1>\n\n"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 21,
+      "kind": "sql",
+      "source_line": 31,
+      "sql": "SELECT table_to_xml_and_xmlschema('testxmlschema.test1', true, true, 'foo');",
+      "statement_li": [
+        "SELECT table_to_xml_and_xmlschema('testxmlschema.test1', true, true, 'foo');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["table_to_xml_and_xmlschema"],
+        "row_li": [
+          [
+            "<xsd:schema\nxmlns:xsd=\"http://www.w3.org/2001/XMLSchema\"\ntargetNamespace=\"foo\"\nelementFormDefault=\"qualified\">\n\n<xsd:simpleType name=\"INTEGER\">\n<xsd:restriction base=\"xsd:int\">\n<xsd:maxInclusive value=\"2147483647\"/>\n<xsd:minInclusive value=\"-2147483648\"/>\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"UDT.regression.pg_catalog.text\">\n<xsd:restriction base=\"xsd:string\">\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:complexType name=\"RowType.regression.testxmlschema.test1\">\n<xsd:sequence>\n<xsd:element name=\"a\" type=\"INTEGER\" nillable=\"true\"></xsd:element>\n<xsd:element name=\"b\" type=\"UDT.regression.pg_catalog.text\" nillable=\"true\"></xsd:element>\n</xsd:sequence>\n</xsd:complexType>\n\n<xsd:element name=\"test1\" type=\"RowType.regression.testxmlschema.test1\"/>\n\n</xsd:schema>\n\n<test1 xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"foo\">\n<a>1</a>\n<b>one</b>\n</test1>\n\n<test1 xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"foo\">\n<a>2</a>\n<b>two</b>\n</test1>\n\n<test1 xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"foo\">\n<a>-1</a>\n<b xsi:nil=\"true\"/>\n</test1>\n\n"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 22,
+      "kind": "sql",
+      "source_line": 33,
+      "sql": "SELECT query_to_xml('SELECT * FROM testxmlschema.test1', false, false, '');",
+      "statement_li": [
+        "SELECT query_to_xml('SELECT * FROM testxmlschema.test1', false, false, '');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["query_to_xml"],
+        "row_li": [
+          [
+            "<table xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n\n<row>\n<a>1</a>\n<b>one</b>\n</row>\n\n<row>\n<a>2</a>\n<b>two</b>\n</row>\n\n<row>\n<a>-1</a>\n</row>\n\n</table>\n"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 23,
+      "kind": "sql",
+      "source_line": 34,
+      "sql": "SELECT query_to_xmlschema('SELECT * FROM testxmlschema.test1', false, false, '');",
+      "statement_li": [
+        "SELECT query_to_xmlschema('SELECT * FROM testxmlschema.test1', false, false, '');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["query_to_xmlschema"],
+        "row_li": [
+          [
+            "<xsd:schema\nxmlns:xsd=\"http://www.w3.org/2001/XMLSchema\">\n\n<xsd:simpleType name=\"INTEGER\">\n<xsd:restriction base=\"xsd:int\">\n<xsd:maxInclusive value=\"2147483647\"/>\n<xsd:minInclusive value=\"-2147483648\"/>\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"UDT.regression.pg_catalog.text\">\n<xsd:restriction base=\"xsd:string\">\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:complexType name=\"RowType\">\n<xsd:sequence>\n<xsd:element name=\"a\" type=\"INTEGER\" minOccurs=\"0\"></xsd:element>\n<xsd:element name=\"b\" type=\"UDT.regression.pg_catalog.text\" minOccurs=\"0\"></xsd:element>\n</xsd:sequence>\n</xsd:complexType>\n\n<xsd:complexType name=\"TableType\">\n<xsd:sequence>\n<xsd:element name=\"row\" type=\"RowType\" minOccurs=\"0\" maxOccurs=\"unbounded\"/>\n</xsd:sequence>\n</xsd:complexType>\n\n<xsd:element name=\"table\" type=\"TableType\"/>\n\n</xsd:schema>"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 24,
+      "kind": "sql",
+      "source_line": 35,
+      "sql": "SELECT query_to_xml_and_xmlschema('SELECT * FROM testxmlschema.test1', true, true, '');",
+      "statement_li": [
+        "SELECT query_to_xml_and_xmlschema('SELECT * FROM testxmlschema.test1', true, true, '');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["query_to_xml_and_xmlschema"],
+        "row_li": [
+          [
+            "<xsd:schema\nxmlns:xsd=\"http://www.w3.org/2001/XMLSchema\">\n\n<xsd:simpleType name=\"INTEGER\">\n<xsd:restriction base=\"xsd:int\">\n<xsd:maxInclusive value=\"2147483647\"/>\n<xsd:minInclusive value=\"-2147483648\"/>\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"UDT.regression.pg_catalog.text\">\n<xsd:restriction base=\"xsd:string\">\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:complexType name=\"RowType\">\n<xsd:sequence>\n<xsd:element name=\"a\" type=\"INTEGER\" nillable=\"true\"></xsd:element>\n<xsd:element name=\"b\" type=\"UDT.regression.pg_catalog.text\" nillable=\"true\"></xsd:element>\n</xsd:sequence>\n</xsd:complexType>\n\n<xsd:element name=\"row\" type=\"RowType\"/>\n\n</xsd:schema>\n\n<row xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n<a>1</a>\n<b>one</b>\n</row>\n\n<row xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n<a>2</a>\n<b>two</b>\n</row>\n\n<row xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n<a>-1</a>\n<b xsi:nil=\"true\"/>\n</row>\n\n"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 25,
+      "kind": "sql",
+      "source_line": 37,
+      "sql": "DECLARE xc CURSOR WITH HOLD FOR SELECT * FROM testxmlschema.test1 ORDER BY 1, 2;",
+      "statement_li": [
+        "DECLARE xc CURSOR WITH HOLD FOR SELECT * FROM testxmlschema.test1 ORDER BY 1, 2;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["utility"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "declare_cursor",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 26,
+      "kind": "sql",
+      "source_line": 38,
+      "sql": "SELECT cursor_to_xml('xc'::refcursor, 5, false, true, '');",
+      "statement_li": [
+        "SELECT cursor_to_xml('xc'::refcursor, 5, false, true, '');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["cursor_to_xml"],
+        "row_li": [
+          [
+            "<row xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n<a>-1</a>\n</row>\n\n<row xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n<a>1</a>\n<b>one</b>\n</row>\n\n<row xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n<a>2</a>\n<b>two</b>\n</row>\n\n"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 27,
+      "kind": "sql",
+      "source_line": 39,
+      "sql": "SELECT cursor_to_xmlschema('xc'::refcursor, false, true, '');",
+      "statement_li": [
+        "SELECT cursor_to_xmlschema('xc'::refcursor, false, true, '');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["cursor_to_xmlschema"],
+        "row_li": [
+          [
+            "<xsd:schema\nxmlns:xsd=\"http://www.w3.org/2001/XMLSchema\">\n\n<xsd:simpleType name=\"INTEGER\">\n<xsd:restriction base=\"xsd:int\">\n<xsd:maxInclusive value=\"2147483647\"/>\n<xsd:minInclusive value=\"-2147483648\"/>\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"UDT.regression.pg_catalog.text\">\n<xsd:restriction base=\"xsd:string\">\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:complexType name=\"RowType\">\n<xsd:sequence>\n<xsd:element name=\"a\" type=\"INTEGER\" minOccurs=\"0\"></xsd:element>\n<xsd:element name=\"b\" type=\"UDT.regression.pg_catalog.text\" minOccurs=\"0\"></xsd:element>\n</xsd:sequence>\n</xsd:complexType>\n\n<xsd:element name=\"row\" type=\"RowType\"/>\n\n</xsd:schema>"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 28,
+      "kind": "sql",
+      "source_line": 40,
+      "sql": "MOVE BACKWARD ALL IN xc;",
+      "statement_li": ["MOVE BACKWARD ALL IN xc;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["utility"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "fetch",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 29,
+      "kind": "sql",
+      "source_line": 41,
+      "sql": "SELECT cursor_to_xml('xc'::refcursor, 5, true, false, '');",
+      "statement_li": [
+        "SELECT cursor_to_xml('xc'::refcursor, 5, true, false, '');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["cursor_to_xml"],
+        "row_li": [
+          [
+            "<table xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n\n<row>\n<a>-1</a>\n<b xsi:nil=\"true\"/>\n</row>\n\n<row>\n<a>1</a>\n<b>one</b>\n</row>\n\n<row>\n<a>2</a>\n<b>two</b>\n</row>\n\n</table>\n"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 30,
+      "kind": "sql",
+      "source_line": 42,
+      "sql": "SELECT cursor_to_xmlschema('xc'::refcursor, true, false, '');",
+      "statement_li": [
+        "SELECT cursor_to_xmlschema('xc'::refcursor, true, false, '');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["cursor_to_xmlschema"],
+        "row_li": [
+          [
+            "<xsd:schema\nxmlns:xsd=\"http://www.w3.org/2001/XMLSchema\">\n\n<xsd:simpleType name=\"INTEGER\">\n<xsd:restriction base=\"xsd:int\">\n<xsd:maxInclusive value=\"2147483647\"/>\n<xsd:minInclusive value=\"-2147483648\"/>\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"UDT.regression.pg_catalog.text\">\n<xsd:restriction base=\"xsd:string\">\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:complexType name=\"RowType\">\n<xsd:sequence>\n<xsd:element name=\"a\" type=\"INTEGER\" nillable=\"true\"></xsd:element>\n<xsd:element name=\"b\" type=\"UDT.regression.pg_catalog.text\" nillable=\"true\"></xsd:element>\n</xsd:sequence>\n</xsd:complexType>\n\n<xsd:complexType name=\"TableType\">\n<xsd:sequence>\n<xsd:element name=\"row\" type=\"RowType\" minOccurs=\"0\" maxOccurs=\"unbounded\"/>\n</xsd:sequence>\n</xsd:complexType>\n\n<xsd:element name=\"table\" type=\"TableType\"/>\n\n</xsd:schema>"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 31,
+      "kind": "sql",
+      "source_line": 44,
+      "sql": "SELECT schema_to_xml('testxmlschema', false, true, '');",
+      "statement_li": [
+        "SELECT schema_to_xml('testxmlschema', false, true, '');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["schema_to_xml"],
+        "row_li": [
+          [
+            "<testxmlschema xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n\n<test1>\n<a>1</a>\n<b>one</b>\n</test1>\n\n<test1>\n<a>2</a>\n<b>two</b>\n</test1>\n\n<test1>\n<a>-1</a>\n</test1>\n\n\n<test2>\n<z>55</z>\n<y>abc</y>\n<x>def   </x>\n<w>98.60</w>\n<v>2</v>\n<u>999</u>\n<t>0</t>\n<s>21:07:00</s>\n<stz>21:11:00+05</stz>\n<r>2009-06-08T21:07:30</r>\n<rtz>2009-06-08T21:07:30-07:00</rtz>\n<q>2009-06-08</q>\n<o>ABC</o>\n<n>true</n>\n<m>WFla</m>\n</test2>\n\n\n</testxmlschema>\n"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 32,
+      "kind": "sql",
+      "source_line": 45,
+      "sql": "SELECT schema_to_xml('testxmlschema', true, false, '');",
+      "statement_li": [
+        "SELECT schema_to_xml('testxmlschema', true, false, '');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["schema_to_xml"],
+        "row_li": [
+          [
+            "<testxmlschema xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n\n<test1>\n\n<row>\n<a>1</a>\n<b>one</b>\n</row>\n\n<row>\n<a>2</a>\n<b>two</b>\n</row>\n\n<row>\n<a>-1</a>\n<b xsi:nil=\"true\"/>\n</row>\n\n</test1>\n\n<test2>\n\n<row>\n<z>55</z>\n<y>abc</y>\n<x>def   </x>\n<w>98.60</w>\n<v>2</v>\n<u>999</u>\n<t>0</t>\n<s>21:07:00</s>\n<stz>21:11:00+05</stz>\n<r>2009-06-08T21:07:30</r>\n<rtz>2009-06-08T21:07:30-07:00</rtz>\n<q>2009-06-08</q>\n<p xsi:nil=\"true\"/>\n<o>ABC</o>\n<n>true</n>\n<m>WFla</m>\n</row>\n\n</test2>\n\n</testxmlschema>\n"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 33,
+      "kind": "sql",
+      "source_line": 46,
+      "sql": "SELECT schema_to_xmlschema('testxmlschema', false, true, '');",
+      "statement_li": [
+        "SELECT schema_to_xmlschema('testxmlschema', false, true, '');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["schema_to_xmlschema"],
+        "row_li": [
+          [
+            "<xsd:schema\nxmlns:xsd=\"http://www.w3.org/2001/XMLSchema\">\n\n<xsd:simpleType name=\"INTEGER\">\n<xsd:restriction base=\"xsd:int\">\n<xsd:maxInclusive value=\"2147483647\"/>\n<xsd:minInclusive value=\"-2147483648\"/>\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"UDT.regression.pg_catalog.text\">\n<xsd:restriction base=\"xsd:string\">\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"VARCHAR\">\n<xsd:restriction base=\"xsd:string\">\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"CHAR\">\n<xsd:restriction base=\"xsd:string\">\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"NUMERIC\">\n</xsd:simpleType>\n\n<xsd:simpleType name=\"SMALLINT\">\n<xsd:restriction base=\"xsd:short\">\n<xsd:maxInclusive value=\"32767\"/>\n<xsd:minInclusive value=\"-32768\"/>\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"BIGINT\">\n<xsd:restriction base=\"xsd:long\">\n<xsd:maxInclusive value=\"9223372036854775807\"/>\n<xsd:minInclusive value=\"-9223372036854775808\"/>\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"REAL\">\n<xsd:restriction base=\"xsd:float\"></xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"TIME\">\n<xsd:restriction base=\"xsd:time\">\n<xsd:pattern value=\"\\p{Nd}{2}:\\p{Nd}{2}:\\p{Nd}{2}(.\\p{Nd}+)?\"/>\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"TIME_WTZ\">\n<xsd:restriction base=\"xsd:time\">\n<xsd:pattern value=\"\\p{Nd}{2}:\\p{Nd}{2}:\\p{Nd}{2}(.\\p{Nd}+)?(\\+|-)\\p{Nd}{2}:\\p{Nd}{2}\"/>\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"TIMESTAMP\">\n<xsd:restriction base=\"xsd:dateTime\">\n<xsd:pattern value=\"\\p{Nd}{4}-\\p{Nd}{2}-\\p{Nd}{2}T\\p{Nd}{2}:\\p{Nd}{2}:\\p{Nd}{2}(.\\p{Nd}+)?\"/>\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"TIMESTAMP_WTZ\">\n<xsd:restriction base=\"xsd:dateTime\">\n<xsd:pattern value=\"\\p{Nd}{4}-\\p{Nd}{2}-\\p{Nd}{2}T\\p{Nd}{2}:\\p{Nd}{2}:\\p{Nd}{2}(.\\p{Nd}+)?(\\+|-)\\p{Nd}{2}:\\p{Nd}{2}\"/>\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"DATE\">\n<xsd:restriction base=\"xsd:date\">\n<xsd:pattern value=\"\\p{Nd}{4}-\\p{Nd}{2}-\\p{Nd}{2}\"/>\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:complexType mixed=\"true\">\n<xsd:sequence>\n<xsd:any name=\"element\" minOccurs=\"0\" maxOccurs=\"unbounded\" processContents=\"skip\"/>\n</xsd:sequence>\n</xsd:complexType>\n\n<xsd:simpleType name=\"Domain.regression.public.testxmldomain\">\n<xsd:restriction base=\"VARCHAR\"/>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"BOOLEAN\">\n<xsd:restriction base=\"xsd:boolean\"></xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"UDT.regression.pg_catalog.bytea\">\n<xsd:restriction base=\"xsd:base64Binary\">\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:complexType name=\"SchemaType.regression.testxmlschema\">\n<xsd:sequence>\n<xsd:element name=\"test1\" type=\"RowType.regression.testxmlschema.test1\" minOccurs=\"0\" maxOccurs=\"unbounded\"/>\n<xsd:element name=\"test2\" type=\"RowType.regression.testxmlschema.test2\" minOccurs=\"0\" maxOccurs=\"unbounded\"/>\n</xsd:sequence>\n</xsd:complexType>\n\n<xsd:element name=\"testxmlschema\" type=\"SchemaType.regression.testxmlschema\"/>\n\n</xsd:schema>"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 34,
+      "kind": "sql",
+      "source_line": 47,
+      "sql": "SELECT schema_to_xmlschema('testxmlschema', true, false, '');",
+      "statement_li": [
+        "SELECT schema_to_xmlschema('testxmlschema', true, false, '');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["schema_to_xmlschema"],
+        "row_li": [
+          [
+            "<xsd:schema\nxmlns:xsd=\"http://www.w3.org/2001/XMLSchema\">\n\n<xsd:simpleType name=\"INTEGER\">\n<xsd:restriction base=\"xsd:int\">\n<xsd:maxInclusive value=\"2147483647\"/>\n<xsd:minInclusive value=\"-2147483648\"/>\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"UDT.regression.pg_catalog.text\">\n<xsd:restriction base=\"xsd:string\">\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"VARCHAR\">\n<xsd:restriction base=\"xsd:string\">\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"CHAR\">\n<xsd:restriction base=\"xsd:string\">\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"NUMERIC\">\n</xsd:simpleType>\n\n<xsd:simpleType name=\"SMALLINT\">\n<xsd:restriction base=\"xsd:short\">\n<xsd:maxInclusive value=\"32767\"/>\n<xsd:minInclusive value=\"-32768\"/>\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"BIGINT\">\n<xsd:restriction base=\"xsd:long\">\n<xsd:maxInclusive value=\"9223372036854775807\"/>\n<xsd:minInclusive value=\"-9223372036854775808\"/>\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"REAL\">\n<xsd:restriction base=\"xsd:float\"></xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"TIME\">\n<xsd:restriction base=\"xsd:time\">\n<xsd:pattern value=\"\\p{Nd}{2}:\\p{Nd}{2}:\\p{Nd}{2}(.\\p{Nd}+)?\"/>\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"TIME_WTZ\">\n<xsd:restriction base=\"xsd:time\">\n<xsd:pattern value=\"\\p{Nd}{2}:\\p{Nd}{2}:\\p{Nd}{2}(.\\p{Nd}+)?(\\+|-)\\p{Nd}{2}:\\p{Nd}{2}\"/>\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"TIMESTAMP\">\n<xsd:restriction base=\"xsd:dateTime\">\n<xsd:pattern value=\"\\p{Nd}{4}-\\p{Nd}{2}-\\p{Nd}{2}T\\p{Nd}{2}:\\p{Nd}{2}:\\p{Nd}{2}(.\\p{Nd}+)?\"/>\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"TIMESTAMP_WTZ\">\n<xsd:restriction base=\"xsd:dateTime\">\n<xsd:pattern value=\"\\p{Nd}{4}-\\p{Nd}{2}-\\p{Nd}{2}T\\p{Nd}{2}:\\p{Nd}{2}:\\p{Nd}{2}(.\\p{Nd}+)?(\\+|-)\\p{Nd}{2}:\\p{Nd}{2}\"/>\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"DATE\">\n<xsd:restriction base=\"xsd:date\">\n<xsd:pattern value=\"\\p{Nd}{4}-\\p{Nd}{2}-\\p{Nd}{2}\"/>\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:complexType mixed=\"true\">\n<xsd:sequence>\n<xsd:any name=\"element\" minOccurs=\"0\" maxOccurs=\"unbounded\" processContents=\"skip\"/>\n</xsd:sequence>\n</xsd:complexType>\n\n<xsd:simpleType name=\"Domain.regression.public.testxmldomain\">\n<xsd:restriction base=\"VARCHAR\"/>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"BOOLEAN\">\n<xsd:restriction base=\"xsd:boolean\"></xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"UDT.regression.pg_catalog.bytea\">\n<xsd:restriction base=\"xsd:base64Binary\">\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:complexType name=\"SchemaType.regression.testxmlschema\">\n<xsd:all>\n<xsd:element name=\"test1\" type=\"TableType.regression.testxmlschema.test1\"/>\n<xsd:element name=\"test2\" type=\"TableType.regression.testxmlschema.test2\"/>\n</xsd:all>\n</xsd:complexType>\n\n<xsd:element name=\"testxmlschema\" type=\"SchemaType.regression.testxmlschema\"/>\n\n</xsd:schema>"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 35,
+      "kind": "sql",
+      "source_line": 48,
+      "sql": "SELECT schema_to_xml_and_xmlschema('testxmlschema', true, true, 'foo');",
+      "statement_li": [
+        "SELECT schema_to_xml_and_xmlschema('testxmlschema', true, true, 'foo');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["schema_to_xml_and_xmlschema"],
+        "row_li": [
+          [
+            "<testxmlschema xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"foo\" xsi:schemaLocation=\"foo #\">\n\n<xsd:schema\nxmlns:xsd=\"http://www.w3.org/2001/XMLSchema\"\ntargetNamespace=\"foo\"\nelementFormDefault=\"qualified\">\n\n<xsd:simpleType name=\"INTEGER\">\n<xsd:restriction base=\"xsd:int\">\n<xsd:maxInclusive value=\"2147483647\"/>\n<xsd:minInclusive value=\"-2147483648\"/>\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"UDT.regression.pg_catalog.text\">\n<xsd:restriction base=\"xsd:string\">\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"VARCHAR\">\n<xsd:restriction base=\"xsd:string\">\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"CHAR\">\n<xsd:restriction base=\"xsd:string\">\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"NUMERIC\">\n</xsd:simpleType>\n\n<xsd:simpleType name=\"SMALLINT\">\n<xsd:restriction base=\"xsd:short\">\n<xsd:maxInclusive value=\"32767\"/>\n<xsd:minInclusive value=\"-32768\"/>\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"BIGINT\">\n<xsd:restriction base=\"xsd:long\">\n<xsd:maxInclusive value=\"9223372036854775807\"/>\n<xsd:minInclusive value=\"-9223372036854775808\"/>\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"REAL\">\n<xsd:restriction base=\"xsd:float\"></xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"TIME\">\n<xsd:restriction base=\"xsd:time\">\n<xsd:pattern value=\"\\p{Nd}{2}:\\p{Nd}{2}:\\p{Nd}{2}(.\\p{Nd}+)?\"/>\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"TIME_WTZ\">\n<xsd:restriction base=\"xsd:time\">\n<xsd:pattern value=\"\\p{Nd}{2}:\\p{Nd}{2}:\\p{Nd}{2}(.\\p{Nd}+)?(\\+|-)\\p{Nd}{2}:\\p{Nd}{2}\"/>\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"TIMESTAMP\">\n<xsd:restriction base=\"xsd:dateTime\">\n<xsd:pattern value=\"\\p{Nd}{4}-\\p{Nd}{2}-\\p{Nd}{2}T\\p{Nd}{2}:\\p{Nd}{2}:\\p{Nd}{2}(.\\p{Nd}+)?\"/>\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"TIMESTAMP_WTZ\">\n<xsd:restriction base=\"xsd:dateTime\">\n<xsd:pattern value=\"\\p{Nd}{4}-\\p{Nd}{2}-\\p{Nd}{2}T\\p{Nd}{2}:\\p{Nd}{2}:\\p{Nd}{2}(.\\p{Nd}+)?(\\+|-)\\p{Nd}{2}:\\p{Nd}{2}\"/>\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"DATE\">\n<xsd:restriction base=\"xsd:date\">\n<xsd:pattern value=\"\\p{Nd}{4}-\\p{Nd}{2}-\\p{Nd}{2}\"/>\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:complexType mixed=\"true\">\n<xsd:sequence>\n<xsd:any name=\"element\" minOccurs=\"0\" maxOccurs=\"unbounded\" processContents=\"skip\"/>\n</xsd:sequence>\n</xsd:complexType>\n\n<xsd:simpleType name=\"Domain.regression.public.testxmldomain\">\n<xsd:restriction base=\"VARCHAR\"/>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"BOOLEAN\">\n<xsd:restriction base=\"xsd:boolean\"></xsd:restriction>\n</xsd:simpleType>\n\n<xsd:simpleType name=\"UDT.regression.pg_catalog.bytea\">\n<xsd:restriction base=\"xsd:base64Binary\">\n</xsd:restriction>\n</xsd:simpleType>\n\n<xsd:complexType name=\"SchemaType.regression.testxmlschema\">\n<xsd:sequence>\n<xsd:element name=\"test1\" type=\"RowType.regression.testxmlschema.test1\" minOccurs=\"0\" maxOccurs=\"unbounded\"/>\n<xsd:element name=\"test2\" type=\"RowType.regression.testxmlschema.test2\" minOccurs=\"0\" maxOccurs=\"unbounded\"/>\n</xsd:sequence>\n</xsd:complexType>\n\n<xsd:element name=\"testxmlschema\" type=\"SchemaType.regression.testxmlschema\"/>\n\n</xsd:schema>\n\n<test1>\n<a>1</a>\n<b>one</b>\n</test1>\n\n<test1>\n<a>2</a>\n<b>two</b>\n</test1>\n\n<test1>\n<a>-1</a>\n<b xsi:nil=\"true\"/>\n</test1>\n\n\n<test2>\n<z>55</z>\n<y>abc</y>\n<x>def   </x>\n<w>98.60</w>\n<v>2</v>\n<u>999</u>\n<t>0</t>\n<s>21:07:00</s>\n<stz>21:11:00+05</stz>\n<r>2009-06-08T21:07:30</r>\n<rtz>2009-06-08T21:07:30-07:00</rtz>\n<q>2009-06-08</q>\n<p xsi:nil=\"true\"/>\n<o>ABC</o>\n<n>true</n>\n<m>WFla</m>\n</test2>\n\n\n</testxmlschema>\n"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 36,
+      "kind": "sql",
+      "source_line": 53,
+      "sql": "CREATE DOMAIN testboolxmldomain AS bool;",
+      "statement_li": ["CREATE DOMAIN testboolxmldomain AS bool;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create_domain",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 37,
+      "kind": "sql",
+      "source_line": 54,
+      "sql": "CREATE DOMAIN testdatexmldomain AS date;",
+      "statement_li": ["CREATE DOMAIN testdatexmldomain AS date;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create_domain",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 38,
+      "kind": "sql",
+      "source_line": 56,
+      "sql": "CREATE TABLE testxmlschema.test3\n    AS SELECT true c1,\n              true::testboolxmldomain c2,\n              '2013-02-21'::date c3,\n              '2013-02-21'::testdatexmldomain c4;",
+      "statement_li": [
+        "CREATE TABLE testxmlschema.test3\n    AS SELECT true c1,\n              true::testboolxmldomain c2,\n              '2013-02-21'::date c3,\n              '2013-02-21'::testdatexmldomain c4;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create_table_as",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 39,
+      "kind": "sql",
+      "source_line": 62,
+      "sql": "SELECT xmlforest(c1, c2, c3, c4) FROM testxmlschema.test3;",
+      "statement_li": [
+        "SELECT xmlforest(c1, c2, c3, c4) FROM testxmlschema.test3;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["xmlforest"],
+        "row_li": [
+          ["<c1>true</c1><c2>true</c2><c3>2013-02-21</c3><c4>2013-02-21</c4>"]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 40,
+      "kind": "sql",
+      "source_line": 63,
+      "sql": "SELECT table_to_xml('testxmlschema.test3', true, true, '');",
+      "statement_li": [
+        "SELECT table_to_xml('testxmlschema.test3', true, true, '');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["table_to_xml"],
+        "row_li": [
+          [
+            "<test3 xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n<c1>true</c1>\n<c2>true</c2>\n<c3>2013-02-21</c3>\n<c4>2013-02-21</c4>\n</test3>\n\n"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    }
+  ]
+}

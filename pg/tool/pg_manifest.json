@@ -1,0 +1,7167 @@
+{
+  "source": "../pg/src/test/regress",
+  "pg_version": "19.0",
+  "generated_by": "tool/pgConvert.js",
+  "total_sql_count": 245,
+  "tier_counts": {
+    "tier1": 188,
+    "tier2": 14,
+    "excluded": 43
+  },
+  "coverage_complete": true,
+  "schedule": {
+    "setup_li": ["test_setup"],
+    "group_li": [
+      {
+        "index": 0,
+        "suite_li": ["test_setup"],
+        "note_li": [
+          "----------",
+          "src/test/regress/parallel_schedule",
+          "",
+          "Most test scripts can be run after running just test_setup and possibly",
+          "create_index.  Exceptions to this rule are documented below.",
+          "",
+          "By convention, we put no more than twenty tests in any one parallel group;",
+          "this limits the number of connections needed to run the tests.",
+          "----------",
+          "required setup steps"
+        ]
+      },
+      {
+        "index": 1,
+        "suite_li": [
+          "boolean",
+          "char",
+          "name",
+          "varchar",
+          "text",
+          "int2",
+          "int4",
+          "int8",
+          "oid",
+          "float4",
+          "float8",
+          "bit",
+          "numeric",
+          "txid",
+          "uuid",
+          "enum",
+          "money",
+          "rangetypes",
+          "pg_lsn",
+          "regproc"
+        ],
+        "note_li": [
+          "----------",
+          "The first group of parallel tests",
+          "----------"
+        ]
+      },
+      {
+        "index": 2,
+        "suite_li": [
+          "strings",
+          "md5",
+          "numerology",
+          "point",
+          "lseg",
+          "line",
+          "box",
+          "path",
+          "polygon",
+          "circle",
+          "date",
+          "time",
+          "timetz",
+          "timestamp",
+          "timestamptz",
+          "interval",
+          "inet",
+          "macaddr",
+          "macaddr8",
+          "multirangetypes"
+        ],
+        "note_li": [
+          "----------",
+          "The second group of parallel tests",
+          "multirangetypes depends on rangetypes",
+          "multirangetypes shouldn't run concurrently with type_sanity",
+          "----------"
+        ]
+      },
+      {
+        "index": 3,
+        "suite_li": [
+          "geometry",
+          "horology",
+          "tstypes",
+          "regex",
+          "type_sanity",
+          "opr_sanity",
+          "misc_sanity",
+          "comments",
+          "expressions",
+          "unicode",
+          "xid",
+          "mvcc",
+          "database",
+          "stats_import",
+          "pg_ndistinct",
+          "pg_dependencies",
+          "oid8",
+          "encoding",
+          "euc_kr"
+        ],
+        "note_li": [
+          "----------",
+          "Another group of parallel tests",
+          "geometry depends on point, lseg, line, box, path, polygon, circle",
+          "horology depends on date, time, timetz, timestamp, timestamptz, interval",
+          "----------"
+        ]
+      },
+      {
+        "index": 4,
+        "suite_li": [
+          "copy",
+          "copyselect",
+          "copydml",
+          "copyencoding",
+          "insert",
+          "insert_conflict"
+        ],
+        "note_li": [
+          "----------",
+          "Load huge amounts of data",
+          "We should split the data files into single files and then",
+          "execute two copy tests in parallel, to check that copy itself",
+          "is concurrent safe.",
+          "----------"
+        ]
+      },
+      {
+        "index": 5,
+        "suite_li": [
+          "create_function_c",
+          "create_misc",
+          "create_operator",
+          "create_procedure",
+          "create_table",
+          "create_type",
+          "create_schema"
+        ],
+        "note_li": [
+          "----------",
+          "More groups of parallel tests",
+          "Note: many of the tests in later groups depend on create_index",
+          "----------"
+        ]
+      },
+      {
+        "index": 6,
+        "suite_li": [
+          "create_index",
+          "create_index_spgist",
+          "create_view",
+          "index_including",
+          "index_including_gist"
+        ],
+        "note_li": []
+      },
+      {
+        "index": 7,
+        "suite_li": [
+          "create_aggregate",
+          "create_function_sql",
+          "create_cast",
+          "constraints",
+          "triggers",
+          "select",
+          "inherit",
+          "typed_table",
+          "vacuum",
+          "drop_if_exists",
+          "updatable_views",
+          "roleattributes",
+          "create_am",
+          "hash_func",
+          "errors",
+          "infinite_recurse"
+        ],
+        "note_li": [
+          "----------",
+          "Another group of parallel tests",
+          "----------"
+        ]
+      },
+      {
+        "index": 8,
+        "suite_li": ["sanity_check"],
+        "note_li": [
+          "----------",
+          "sanity_check does a vacuum, affecting the sort order of SELECT *",
+          "results. So it should not run parallel to other tests.",
+          "----------"
+        ]
+      },
+      {
+        "index": 9,
+        "suite_li": [
+          "select_into",
+          "select_distinct",
+          "select_distinct_on",
+          "select_implicit",
+          "select_having",
+          "subselect",
+          "union",
+          "case",
+          "join",
+          "aggregates",
+          "transactions",
+          "random",
+          "portals",
+          "arrays",
+          "btree_index",
+          "hash_index",
+          "update",
+          "delete",
+          "namespace",
+          "prepared_xacts"
+        ],
+        "note_li": [
+          "----------",
+          "Another group of parallel tests",
+          "aggregates depends on create_aggregate",
+          "join depends on create_misc",
+          "----------"
+        ]
+      },
+      {
+        "index": 10,
+        "suite_li": [
+          "brin",
+          "gin",
+          "gist",
+          "spgist",
+          "privileges",
+          "init_privs",
+          "security_label",
+          "collate",
+          "matview",
+          "lock",
+          "replica_identity",
+          "rowsecurity",
+          "object_address",
+          "tablesample",
+          "groupingsets",
+          "drop_operator",
+          "password",
+          "identity",
+          "generated_stored",
+          "join_hash"
+        ],
+        "note_li": [
+          "----------",
+          "Another group of parallel tests",
+          "----------"
+        ]
+      },
+      {
+        "index": 11,
+        "suite_li": ["brin_bloom", "brin_multi"],
+        "note_li": ["----------", "Additional BRIN tests", "----------"]
+      },
+      {
+        "index": 12,
+        "suite_li": [
+          "create_table_like",
+          "alter_generic",
+          "alter_operator",
+          "misc",
+          "async",
+          "dbsize",
+          "merge",
+          "misc_functions",
+          "nls",
+          "sysviews",
+          "tsrf",
+          "tid",
+          "tidscan",
+          "tidrangescan",
+          "collate.utf8",
+          "collate.icu.utf8",
+          "incremental_sort",
+          "create_role",
+          "without_overlaps",
+          "generated_virtual"
+        ],
+        "note_li": [
+          "----------",
+          "Another group of parallel tests",
+          "----------"
+        ]
+      },
+      {
+        "index": 13,
+        "suite_li": [
+          "rules",
+          "psql",
+          "psql_crosstab",
+          "psql_pipeline",
+          "amutils",
+          "stats_ext",
+          "collate.linux.utf8",
+          "collate.windows.win1252"
+        ],
+        "note_li": [
+          "collate.linux.utf8 and collate.icu.utf8 tests cannot be run in parallel with each other",
+          "psql depends on create_am",
+          "amutils depends on geometry, create_index_spgist, hash_index, brin"
+        ]
+      },
+      {
+        "index": 14,
+        "suite_li": ["select_parallel"],
+        "note_li": [
+          "----------",
+          "Run these alone so they don't run out of parallel workers",
+          "select_parallel depends on create_misc",
+          "----------"
+        ]
+      },
+      {
+        "index": 15,
+        "suite_li": ["write_parallel"],
+        "note_li": []
+      },
+      {
+        "index": 16,
+        "suite_li": ["vacuum_parallel"],
+        "note_li": []
+      },
+      {
+        "index": 17,
+        "suite_li": ["maintain_every"],
+        "note_li": [
+          "Run this alone, because concurrent DROP TABLE would make non-superuser",
+          "\"ANALYZE;\" fail with \"relation with OID $n does not exist\"."
+        ]
+      },
+      {
+        "index": 18,
+        "suite_li": ["publication", "subscription"],
+        "note_li": ["no relation related tests can be put in this group"]
+      },
+      {
+        "index": 19,
+        "suite_li": [
+          "select_views",
+          "portals_p2",
+          "portals_inflight",
+          "foreign_key",
+          "dependency",
+          "guc",
+          "bitmapops",
+          "combocid",
+          "tsearch",
+          "tsdicts",
+          "foreign_data",
+          "window",
+          "xmlmap",
+          "functional_deps",
+          "advisory_lock",
+          "indirect_toast",
+          "equivclass",
+          "stats_rewrite",
+          "alter_column_type"
+        ],
+        "note_li": [
+          "----------",
+          "Another group of parallel tests",
+          "select_views depends on create_view",
+          "----------"
+        ]
+      },
+      {
+        "index": 20,
+        "suite_li": [
+          "json",
+          "jsonb",
+          "json_encoding",
+          "jsonpath",
+          "jsonpath_encoding",
+          "jsonb_jsonpath",
+          "sqljson",
+          "sqljson_queryfuncs",
+          "sqljson_jsontable"
+        ],
+        "note_li": [
+          "----------",
+          "Another group of parallel tests (JSON related)",
+          "----------"
+        ]
+      },
+      {
+        "index": 21,
+        "suite_li": [
+          "plancache",
+          "limit",
+          "plpgsql",
+          "copy2",
+          "temp",
+          "domain",
+          "rangefuncs",
+          "prepare",
+          "conversion",
+          "truncate",
+          "alter_table",
+          "sequence",
+          "polymorphism",
+          "rowtypes",
+          "returning",
+          "largeobject",
+          "with",
+          "xml"
+        ],
+        "note_li": [
+          "----------",
+          "Another group of parallel tests",
+          "with depends on create_misc",
+          "NB: temp.sql does reconnects which transiently uses 2 connections,",
+          "so keep this parallel group to at most 19 tests",
+          "----------"
+        ]
+      },
+      {
+        "index": 22,
+        "suite_li": ["rowtypes_alter"],
+        "note_li": [
+          "rowtypes_alter relies on cached plans surviving across statements, which",
+          "concurrent DDL can prevent, and on parallel workers being available, so run",
+          "it by itself"
+        ]
+      },
+      {
+        "index": 23,
+        "suite_li": [
+          "partition_join",
+          "partition_prune",
+          "reloptions",
+          "hash_part",
+          "indexing",
+          "partition_aggregate",
+          "partition_info",
+          "tuplesort",
+          "explain",
+          "memoize",
+          "stats",
+          "predicate",
+          "numa",
+          "eager_aggregate",
+          "planner_est",
+          "attribute_version"
+        ],
+        "note_li": [
+          "----------",
+          "Another group of parallel tests",
+          "",
+          "The stats test resets stats, so nothing else needing stats access can be in",
+          "this group.",
+          "----------"
+        ]
+      },
+      {
+        "index": 24,
+        "suite_li": [
+          "compression",
+          "compression_lz4",
+          "compression_pglz",
+          "cluster"
+        ],
+        "note_li": [
+          "----------",
+          "Another group of parallel tests (compression)",
+          "----------"
+        ]
+      },
+      {
+        "index": 25,
+        "suite_li": ["oidjoins", "event_trigger"],
+        "note_li": [
+          "event_trigger depends on create_am and cannot run concurrently with",
+          "any test that runs DDL",
+          "oidjoins is read-only, though, and should run late for best coverage"
+        ]
+      },
+      {
+        "index": 26,
+        "suite_li": ["event_trigger_login"],
+        "note_li": [
+          "event_trigger_login cannot run concurrently with any other tests because",
+          "on-login event handling could catch connection of a concurrent test."
+        ]
+      },
+      {
+        "index": 27,
+        "suite_li": ["fast_default"],
+        "note_li": [
+          "this test also uses event triggers, so likewise run it by itself"
+        ]
+      },
+      {
+        "index": 28,
+        "suite_li": ["tablespace"],
+        "note_li": [
+          "run tablespace test at the end because it drops the tablespace created during",
+          "setup that other tests may use."
+        ]
+      }
+    ],
+    "dependency_li": [
+      {
+        "suite": "multirangetypes",
+        "requires_li": ["rangetypes"]
+      },
+      {
+        "suite": "geometry",
+        "requires_li": [
+          "point",
+          "lseg",
+          "line",
+          "box",
+          "path",
+          "polygon",
+          "circle"
+        ]
+      },
+      {
+        "suite": "horology",
+        "requires_li": [
+          "date",
+          "time",
+          "timetz",
+          "timestamp",
+          "timestamptz",
+          "interval"
+        ]
+      },
+      {
+        "suite": "aggregates",
+        "requires_li": ["create_aggregate"]
+      },
+      {
+        "suite": "join",
+        "requires_li": ["create_misc"]
+      },
+      {
+        "suite": "psql",
+        "requires_li": ["create_am"]
+      },
+      {
+        "suite": "amutils",
+        "requires_li": ["geometry", "create_index_spgist", "hash_index", "brin"]
+      },
+      {
+        "suite": "select_parallel",
+        "requires_li": ["create_misc"]
+      },
+      {
+        "suite": "select_views",
+        "requires_li": ["create_view"]
+      },
+      {
+        "suite": "with",
+        "requires_li": ["create_misc"]
+      },
+      {
+        "suite": "event_trigger",
+        "requires_li": ["create_am"]
+      }
+    ],
+    "late_group_requires_li": ["create_index"],
+    "extra_test_li": ["numeric_big"],
+    "unscheduled_li": ["reindex_catalog"]
+  },
+  "resultmap_li": [
+    {
+      "test": "float4",
+      "kind": "out",
+      "platform": ".*-.*-cygwin.*",
+      "file": "float4-misrounded-input.out"
+    },
+    {
+      "test": "float4",
+      "kind": "out",
+      "platform": ".*-.*-mingw.*",
+      "file": "float4-misrounded-input.out"
+    }
+  ],
+  "tier1_li": [
+    {
+      "name": "advisory_lock",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/advisory_lock.sql",
+      "expected": "expected/advisory_lock.out",
+      "expected_variant_li": ["expected/advisory_lock.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 19,
+        "position": 14,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 38,
+        "statements": 38,
+        "meta": 0,
+        "errors": 0,
+        "supported": 38,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "aggregates",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/aggregates.sql",
+      "expected": "expected/aggregates.out",
+      "expected_variant_li": ["expected/aggregates.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 9,
+        "position": 9,
+        "requires_li": ["test_setup", "create_aggregate", "create_index"]
+      },
+      "totals": {
+        "cases": 617,
+        "statements": 615,
+        "meta": 2,
+        "errors": 27,
+        "supported": 615,
+        "skipped": 2
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "alter_column_type",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/alter_column_type.sql",
+      "expected": "expected/alter_column_type.out",
+      "expected_variant_li": ["expected/alter_column_type.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 19,
+        "position": 18,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 215,
+        "statements": 215,
+        "meta": 0,
+        "errors": 32,
+        "supported": 215,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "alter_generic",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/alter_generic.sql",
+      "expected": "expected/alter_generic.out",
+      "expected_variant_li": ["expected/alter_generic.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 12,
+        "position": 1,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 336,
+        "statements": 333,
+        "meta": 3,
+        "errors": 108,
+        "supported": 326,
+        "skipped": 10
+      },
+      "skip_reason_li": [
+        "psql metacommand",
+        "C-language UDF",
+        "foreign data wrapper / C handler",
+        "unsupported server feature"
+      ]
+    },
+    {
+      "name": "alter_operator",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/alter_operator.sql",
+      "expected": "expected/alter_operator.out",
+      "expected_variant_li": ["expected/alter_operator.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 12,
+        "position": 2,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 70,
+        "statements": 70,
+        "meta": 0,
+        "errors": 12,
+        "supported": 70,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "alter_table",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/alter_table.sql",
+      "expected": "expected/alter_table.out",
+      "expected_variant_li": ["expected/alter_table.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 21,
+        "position": 10,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 1850,
+        "statements": 1780,
+        "meta": 81,
+        "errors": 326,
+        "supported": 1766,
+        "skipped": 84
+      },
+      "skip_reason_li": [
+        "psql metacommand",
+        "VACUUM maintenance",
+        "CLUSTER physical rewrite"
+      ]
+    },
+    {
+      "name": "arrays",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/arrays.sql",
+      "expected": "expected/arrays.out",
+      "expected_variant_li": ["expected/arrays.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 9,
+        "position": 13,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 522,
+        "statements": 518,
+        "meta": 4,
+        "errors": 80,
+        "supported": 518,
+        "skipped": 4
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "bit",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/bit.sql",
+      "expected": "expected/bit.out",
+      "expected_variant_li": ["expected/bit.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 1,
+        "position": 11,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 133,
+        "statements": 132,
+        "meta": 1,
+        "errors": 13,
+        "supported": 132,
+        "skipped": 1
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "boolean",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/boolean.sql",
+      "expected": "expected/boolean.out",
+      "expected_variant_li": ["expected/boolean.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 1,
+        "position": 0,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 99,
+        "statements": 98,
+        "meta": 1,
+        "errors": 13,
+        "supported": 98,
+        "skipped": 1
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "box",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/box.sql",
+      "expected": "expected/box.out",
+      "expected_variant_li": ["expected/box.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 2,
+        "position": 6,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 101,
+        "statements": 101,
+        "meta": 0,
+        "errors": 5,
+        "supported": 101,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "case",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/case.sql",
+      "expected": "expected/case.out",
+      "expected_variant_li": ["expected/case.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 9,
+        "position": 7,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 64,
+        "statements": 64,
+        "meta": 0,
+        "errors": 1,
+        "supported": 64,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "char",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/char.sql",
+      "expected": "expected/char.out",
+      "expected_variant_li": [
+        "expected/char.out",
+        "expected/char_1.out",
+        "expected/char_2.out"
+      ],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 1,
+        "position": 1,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 32,
+        "statements": 32,
+        "meta": 0,
+        "errors": 2,
+        "supported": 32,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "circle",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/circle.sql",
+      "expected": "expected/circle.out",
+      "expected_variant_li": ["expected/circle.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 2,
+        "position": 9,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 22,
+        "statements": 22,
+        "meta": 0,
+        "errors": 5,
+        "supported": 22,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "collate",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/collate.sql",
+      "expected": "expected/collate.out",
+      "expected_variant_li": ["expected/collate.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 10,
+        "position": 7,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 149,
+        "statements": 146,
+        "meta": 3,
+        "errors": 36,
+        "supported": 146,
+        "skipped": 3
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "collate.icu.utf8",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/collate.icu.utf8.sql",
+      "expected": "expected/collate.icu.utf8.out",
+      "expected_variant_li": [
+        "expected/collate.icu.utf8.out",
+        "expected/collate.icu.utf8_1.out"
+      ],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 12,
+        "position": 15,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 779,
+        "statements": 774,
+        "meta": 7,
+        "errors": 54,
+        "supported": 772,
+        "skipped": 7
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "collate.linux.utf8",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/collate.linux.utf8.sql",
+      "expected": "expected/collate.linux.utf8.out",
+      "expected_variant_li": [
+        "expected/collate.linux.utf8.out",
+        "expected/collate.linux.utf8_1.out"
+      ],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 13,
+        "position": 6,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 213,
+        "statements": 206,
+        "meta": 7,
+        "errors": 28,
+        "supported": 206,
+        "skipped": 7
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "collate.utf8",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/collate.utf8.sql",
+      "expected": "expected/collate.utf8.out",
+      "expected_variant_li": [
+        "expected/collate.utf8.out",
+        "expected/collate.utf8_1.out"
+      ],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 12,
+        "position": 14,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 62,
+        "statements": 59,
+        "meta": 3,
+        "errors": 2,
+        "supported": 59,
+        "skipped": 3
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "collate.windows.win1252",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/collate.windows.win1252.sql",
+      "expected": "expected/collate.windows.win1252.out",
+      "expected_variant_li": [
+        "expected/collate.windows.win1252.out",
+        "expected/collate.windows.win1252_1.out"
+      ],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 13,
+        "position": 7,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 180,
+        "statements": 173,
+        "meta": 7,
+        "errors": 25,
+        "supported": 173,
+        "skipped": 7
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "comments",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/comments.sql",
+      "expected": "expected/comments.out",
+      "expected_variant_li": ["expected/comments.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 3,
+        "position": 7,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 6,
+        "statements": 6,
+        "meta": 0,
+        "errors": 0,
+        "supported": 6,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "constraints",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/constraints.sql",
+      "expected": "expected/constraints.out",
+      "expected_variant_li": ["expected/constraints.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 7,
+        "position": 3,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 642,
+        "statements": 603,
+        "meta": 39,
+        "errors": 112,
+        "supported": 602,
+        "skipped": 40
+      },
+      "skip_reason_li": ["psql metacommand", "REINDEX maintenance"]
+    },
+    {
+      "name": "conversion",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/conversion.sql",
+      "expected": "expected/conversion.out",
+      "expected_variant_li": ["expected/conversion.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 21,
+        "position": 8,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 58,
+        "statements": 55,
+        "meta": 3,
+        "errors": 3,
+        "supported": 53,
+        "skipped": 5
+      },
+      "skip_reason_li": ["psql metacommand", "C-language UDF"]
+    },
+    {
+      "name": "copy",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/copy.sql",
+      "expected": "expected/copy.out",
+      "expected_variant_li": ["expected/copy.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 4,
+        "position": 0,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 202,
+        "statements": 191,
+        "meta": 11,
+        "errors": 30,
+        "supported": 188,
+        "skipped": 14
+      },
+      "skip_reason_li": ["psql metacommand", "foreign data wrapper / C handler"]
+    },
+    {
+      "name": "copydml",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/copydml.sql",
+      "expected": "expected/copydml.out",
+      "expected_variant_li": ["expected/copydml.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 4,
+        "position": 2,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 62,
+        "statements": 59,
+        "meta": 3,
+        "errors": 16,
+        "supported": 59,
+        "skipped": 3
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "copyencoding",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/copyencoding.sql",
+      "expected": "expected/copyencoding.out",
+      "expected_variant_li": [
+        "expected/copyencoding.out",
+        "expected/copyencoding_1.out"
+      ],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 4,
+        "position": 3,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 36,
+        "statements": 27,
+        "meta": 9,
+        "errors": 2,
+        "supported": 27,
+        "skipped": 9
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "copyselect",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/copyselect.sql",
+      "expected": "expected/copyselect.out",
+      "expected_variant_li": ["expected/copyselect.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 4,
+        "position": 1,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 37,
+        "statements": 42,
+        "meta": 3,
+        "errors": 6,
+        "supported": 34,
+        "skipped": 3
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "create_aggregate",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/create_aggregate.sql",
+      "expected": "expected/create_aggregate.out",
+      "expected_variant_li": ["expected/create_aggregate.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 7,
+        "position": 0,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 61,
+        "statements": 60,
+        "meta": 1,
+        "errors": 16,
+        "supported": 60,
+        "skipped": 1
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "create_cast",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/create_cast.sql",
+      "expected": "expected/create_cast.out",
+      "expected_variant_li": ["expected/create_cast.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 7,
+        "position": 2,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 24,
+        "statements": 24,
+        "meta": 0,
+        "errors": 3,
+        "supported": 24,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "create_function_sql",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/create_function_sql.sql",
+      "expected": "expected/create_function_sql.out",
+      "expected_variant_li": ["expected/create_function_sql.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 7,
+        "position": 1,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 196,
+        "statements": 196,
+        "meta": 0,
+        "errors": 25,
+        "supported": 196,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "create_index",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/create_index.sql",
+      "expected": "expected/create_index.out",
+      "expected_variant_li": ["expected/create_index.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 6,
+        "position": 0,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 721,
+        "statements": 696,
+        "meta": 25,
+        "errors": 55,
+        "supported": 627,
+        "skipped": 94
+      },
+      "skip_reason_li": [
+        "psql metacommand",
+        "VACUUM FULL physical rewrite",
+        "REINDEX maintenance",
+        "VACUUM maintenance"
+      ]
+    },
+    {
+      "name": "create_misc",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/create_misc.sql",
+      "expected": "expected/create_misc.out",
+      "expected_variant_li": ["expected/create_misc.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 5,
+        "position": 1,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 88,
+        "statements": 88,
+        "meta": 0,
+        "errors": 0,
+        "supported": 88,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "create_operator",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/create_operator.sql",
+      "expected": "expected/create_operator.out",
+      "expected_variant_li": ["expected/create_operator.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 5,
+        "position": 2,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 120,
+        "statements": 120,
+        "meta": 0,
+        "errors": 32,
+        "supported": 120,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "create_procedure",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/create_procedure.sql",
+      "expected": "expected/create_procedure.out",
+      "expected_variant_li": ["expected/create_procedure.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 5,
+        "position": 3,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 115,
+        "statements": 107,
+        "meta": 8,
+        "errors": 22,
+        "supported": 107,
+        "skipped": 8
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "create_role",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/create_role.sql",
+      "expected": "expected/create_role.out",
+      "expected_variant_li": ["expected/create_role.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 12,
+        "position": 17,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 146,
+        "statements": 146,
+        "meta": 0,
+        "errors": 51,
+        "supported": 146,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "create_schema",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/create_schema.sql",
+      "expected": "expected/create_schema.out",
+      "expected_variant_li": ["expected/create_schema.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 5,
+        "position": 6,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 34,
+        "statements": 29,
+        "meta": 5,
+        "errors": 15,
+        "supported": 29,
+        "skipped": 5
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "create_table",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/create_table.sql",
+      "expected": "expected/create_table.out",
+      "expected_variant_li": ["expected/create_table.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 5,
+        "position": 4,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 351,
+        "statements": 334,
+        "meta": 23,
+        "errors": 114,
+        "supported": 325,
+        "skipped": 26
+      },
+      "skip_reason_li": [
+        "REINDEX maintenance",
+        "psql metacommand",
+        "psql echo suppressed (\\set ECHO none)"
+      ]
+    },
+    {
+      "name": "create_table_like",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/create_table_like.sql",
+      "expected": "expected/create_table_like.out",
+      "expected_variant_li": ["expected/create_table_like.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 12,
+        "position": 0,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 209,
+        "statements": 183,
+        "meta": 26,
+        "errors": 12,
+        "supported": 179,
+        "skipped": 30
+      },
+      "skip_reason_li": ["psql metacommand", "foreign data wrapper / C handler"]
+    },
+    {
+      "name": "create_type",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/create_type.sql",
+      "expected": "expected/create_type.out",
+      "expected_variant_li": ["expected/create_type.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 5,
+        "position": 5,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 98,
+        "statements": 95,
+        "meta": 3,
+        "errors": 26,
+        "supported": 86,
+        "skipped": 12
+      },
+      "skip_reason_li": ["psql metacommand", "C-language UDF"]
+    },
+    {
+      "name": "create_view",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/create_view.sql",
+      "expected": "expected/create_view.out",
+      "expected_variant_li": ["expected/create_view.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 6,
+        "position": 2,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 346,
+        "statements": 310,
+        "meta": 36,
+        "errors": 19,
+        "supported": 309,
+        "skipped": 37
+      },
+      "skip_reason_li": ["psql metacommand", "C-language UDF"]
+    },
+    {
+      "name": "database",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/database.sql",
+      "expected": "expected/database.out",
+      "expected_variant_li": ["expected/database.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 3,
+        "position": 12,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 27,
+        "statements": 27,
+        "meta": 0,
+        "errors": 2,
+        "supported": 27,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "date",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/date.sql",
+      "expected": "expected/date.out",
+      "expected_variant_li": ["expected/date.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 2,
+        "position": 10,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 271,
+        "statements": 271,
+        "meta": 0,
+        "errors": 57,
+        "supported": 271,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "delete",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/delete.sql",
+      "expected": "expected/delete.out",
+      "expected_variant_li": ["expected/delete.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 9,
+        "position": 17,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 10,
+        "statements": 10,
+        "meta": 0,
+        "errors": 1,
+        "supported": 10,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "dependency",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/dependency.sql",
+      "expected": "expected/dependency.out",
+      "expected_variant_li": ["expected/dependency.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 19,
+        "position": 4,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 68,
+        "statements": 62,
+        "meta": 6,
+        "errors": 10,
+        "supported": 62,
+        "skipped": 6
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "domain",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/domain.sql",
+      "expected": "expected/domain.out",
+      "expected_variant_li": ["expected/domain.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 21,
+        "position": 5,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 486,
+        "statements": 482,
+        "meta": 4,
+        "errors": 118,
+        "supported": 482,
+        "skipped": 4
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "drop_if_exists",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/drop_if_exists.sql",
+      "expected": "expected/drop_if_exists.out",
+      "expected_variant_li": ["expected/drop_if_exists.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 7,
+        "position": 9,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 161,
+        "statements": 161,
+        "meta": 0,
+        "errors": 55,
+        "supported": 161,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "drop_operator",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/drop_operator.sql",
+      "expected": "expected/drop_operator.out",
+      "expected_variant_li": ["expected/drop_operator.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 10,
+        "position": 15,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 12,
+        "statements": 12,
+        "meta": 0,
+        "errors": 0,
+        "supported": 12,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "eager_aggregate",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/eager_aggregate.sql",
+      "expected": "expected/eager_aggregate.out",
+      "expected_variant_li": ["expected/eager_aggregate.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 23,
+        "position": 13,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 126,
+        "statements": 126,
+        "meta": 0,
+        "errors": 0,
+        "supported": 126,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "encoding",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/encoding.sql",
+      "expected": "expected/encoding.out",
+      "expected_variant_li": [
+        "expected/encoding.out",
+        "expected/encoding_1.out"
+      ],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 3,
+        "position": 17,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 81,
+        "statements": 75,
+        "meta": 6,
+        "errors": 18,
+        "supported": 69,
+        "skipped": 12
+      },
+      "skip_reason_li": ["psql metacommand", "C-language UDF"]
+    },
+    {
+      "name": "enum",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/enum.sql",
+      "expected": "expected/enum.out",
+      "expected_variant_li": ["expected/enum.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 1,
+        "position": 15,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 173,
+        "statements": 171,
+        "meta": 2,
+        "errors": 16,
+        "supported": 171,
+        "skipped": 2
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "equivclass",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/equivclass.sql",
+      "expected": "expected/equivclass.out",
+      "expected_variant_li": ["expected/equivclass.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 19,
+        "position": 16,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 96,
+        "statements": 96,
+        "meta": 0,
+        "errors": 0,
+        "supported": 96,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "errors",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/errors.sql",
+      "expected": "expected/errors.out",
+      "expected_variant_li": ["expected/errors.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 7,
+        "position": 14,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 88,
+        "statements": 87,
+        "meta": 1,
+        "errors": 83,
+        "supported": 87,
+        "skipped": 1
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "euc_kr",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/euc_kr.sql",
+      "expected": "expected/euc_kr.out",
+      "expected_variant_li": ["expected/euc_kr.out", "expected/euc_kr_1.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 3,
+        "position": 18,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 5,
+        "statements": 2,
+        "meta": 3,
+        "errors": 0,
+        "supported": 2,
+        "skipped": 3
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "explain",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/explain.sql",
+      "expected": "expected/explain.out",
+      "expected_variant_li": ["expected/explain.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 23,
+        "position": 8,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 63,
+        "statements": 61,
+        "meta": 2,
+        "errors": 1,
+        "supported": 61,
+        "skipped": 2
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "expressions",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/expressions.sql",
+      "expected": "expected/expressions.out",
+      "expected_variant_li": ["expected/expressions.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 3,
+        "position": 8,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 81,
+        "statements": 79,
+        "meta": 2,
+        "errors": 1,
+        "supported": 79,
+        "skipped": 2
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "fast_default",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/fast_default.sql",
+      "expected": "expected/fast_default.out",
+      "expected_variant_li": ["expected/fast_default.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 27,
+        "position": 0,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 295,
+        "statements": 295,
+        "meta": 0,
+        "errors": 0,
+        "supported": 290,
+        "skipped": 5
+      },
+      "skip_reason_li": [
+        "foreign data wrapper / C handler",
+        "VACUUM FULL physical rewrite",
+        "CLUSTER physical rewrite"
+      ]
+    },
+    {
+      "name": "float4",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/float4.sql",
+      "expected": "expected/float4.out",
+      "expected_variant_li": [
+        "expected/float4.out",
+        "expected/float4-misrounded-input.out"
+      ],
+      "resultmap_li": [
+        {
+          "test": "float4",
+          "kind": "out",
+          "platform": ".*-.*-cygwin.*",
+          "file": "float4-misrounded-input.out"
+        },
+        {
+          "test": "float4",
+          "kind": "out",
+          "platform": ".*-.*-mingw.*",
+          "file": "float4-misrounded-input.out"
+        }
+      ],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 1,
+        "position": 9,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 100,
+        "statements": 100,
+        "meta": 0,
+        "errors": 30,
+        "supported": 100,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "float8",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/float8.sql",
+      "expected": "expected/float8.out",
+      "expected_variant_li": ["expected/float8.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 1,
+        "position": 10,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 184,
+        "statements": 184,
+        "meta": 0,
+        "errors": 45,
+        "supported": 184,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "foreign_key",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/foreign_key.sql",
+      "expected": "expected/foreign_key.out",
+      "expected_variant_li": ["expected/foreign_key.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 19,
+        "position": 3,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 1726,
+        "statements": 1708,
+        "meta": 18,
+        "errors": 228,
+        "supported": 1708,
+        "skipped": 18
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "functional_deps",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/functional_deps.sql",
+      "expected": "expected/functional_deps.out",
+      "expected_variant_li": ["expected/functional_deps.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 19,
+        "position": 13,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 40,
+        "statements": 40,
+        "meta": 0,
+        "errors": 14,
+        "supported": 40,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "generated_stored",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/generated_stored.sql",
+      "expected": "expected/generated_stored.out",
+      "expected_variant_li": ["expected/generated_stored.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 10,
+        "position": 18,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 510,
+        "statements": 477,
+        "meta": 33,
+        "errors": 111,
+        "supported": 477,
+        "skipped": 33
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "generated_virtual",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/generated_virtual.sql",
+      "expected": "expected/generated_virtual.out",
+      "expected_variant_li": ["expected/generated_virtual.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 12,
+        "position": 19,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 519,
+        "statements": 490,
+        "meta": 29,
+        "errors": 115,
+        "supported": 490,
+        "skipped": 29
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "geometry",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/geometry.sql",
+      "expected": "expected/geometry.out",
+      "expected_variant_li": ["expected/geometry.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 3,
+        "position": 0,
+        "requires_li": [
+          "test_setup",
+          "point",
+          "lseg",
+          "line",
+          "box",
+          "path",
+          "polygon",
+          "circle"
+        ]
+      },
+      "totals": {
+        "cases": 162,
+        "statements": 162,
+        "meta": 0,
+        "errors": 10,
+        "supported": 162,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "groupingsets",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/groupingsets.sql",
+      "expected": "expected/groupingsets.out",
+      "expected_variant_li": ["expected/groupingsets.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 10,
+        "position": 14,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 224,
+        "statements": 224,
+        "meta": 0,
+        "errors": 6,
+        "supported": 224,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "guc",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/guc.sql",
+      "expected": "expected/guc.out",
+      "expected_variant_li": ["expected/guc.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 19,
+        "position": 5,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 247,
+        "statements": 247,
+        "meta": 0,
+        "errors": 26,
+        "supported": 247,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "hash_func",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/hash_func.sql",
+      "expected": "expected/hash_func.out",
+      "expected_variant_li": ["expected/hash_func.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 7,
+        "position": 13,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 44,
+        "statements": 44,
+        "meta": 0,
+        "errors": 4,
+        "supported": 44,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "horology",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/horology.sql",
+      "expected": "expected/horology.out",
+      "expected_variant_li": ["expected/horology.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 3,
+        "position": 1,
+        "requires_li": [
+          "test_setup",
+          "date",
+          "time",
+          "timetz",
+          "timestamp",
+          "timestamptz",
+          "interval"
+        ]
+      },
+      "totals": {
+        "cases": 399,
+        "statements": 399,
+        "meta": 0,
+        "errors": 79,
+        "supported": 399,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "identity",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/identity.sql",
+      "expected": "expected/identity.out",
+      "expected_variant_li": ["expected/identity.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 10,
+        "position": 17,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 288,
+        "statements": 271,
+        "meta": 17,
+        "errors": 52,
+        "supported": 271,
+        "skipped": 17
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "incremental_sort",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/incremental_sort.sql",
+      "expected": "expected/incremental_sort.out",
+      "expected_variant_li": ["expected/incremental_sort.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 12,
+        "position": 16,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 134,
+        "statements": 134,
+        "meta": 0,
+        "errors": 0,
+        "supported": 134,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "index_including",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/index_including.sql",
+      "expected": "expected/index_including.out",
+      "expected_variant_li": ["expected/index_including.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 6,
+        "position": 3,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 137,
+        "statements": 135,
+        "meta": 2,
+        "errors": 18,
+        "supported": 133,
+        "skipped": 4
+      },
+      "skip_reason_li": [
+        "psql metacommand",
+        "REINDEX maintenance",
+        "VACUUM maintenance"
+      ]
+    },
+    {
+      "name": "indexing",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/indexing.sql",
+      "expected": "expected/indexing.out",
+      "expected_variant_li": ["expected/indexing.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 23,
+        "position": 4,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 653,
+        "statements": 623,
+        "meta": 30,
+        "errors": 57,
+        "supported": 619,
+        "skipped": 34
+      },
+      "skip_reason_li": ["psql metacommand", "REINDEX maintenance"]
+    },
+    {
+      "name": "inet",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/inet.sql",
+      "expected": "expected/inet.out",
+      "expected_variant_li": ["expected/inet.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 2,
+        "position": 16,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 116,
+        "statements": 116,
+        "meta": 0,
+        "errors": 12,
+        "supported": 116,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "infinite_recurse",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/infinite_recurse.sql",
+      "expected": "expected/infinite_recurse.out",
+      "expected_variant_li": [
+        "expected/infinite_recurse.out",
+        "expected/infinite_recurse_1.out"
+      ],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 7,
+        "position": 15,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 8,
+        "statements": 3,
+        "meta": 5,
+        "errors": 1,
+        "supported": 3,
+        "skipped": 5
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "inherit",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/inherit.sql",
+      "expected": "expected/inherit.out",
+      "expected_variant_li": ["expected/inherit.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 7,
+        "position": 6,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 1003,
+        "statements": 953,
+        "meta": 50,
+        "errors": 80,
+        "supported": 953,
+        "skipped": 50
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "init_privs",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/init_privs.sql",
+      "expected": "expected/init_privs.out",
+      "expected_variant_li": ["expected/init_privs.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 10,
+        "position": 5,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 4,
+        "statements": 4,
+        "meta": 0,
+        "errors": 0,
+        "supported": 4,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "insert",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/insert.sql",
+      "expected": "expected/insert.out",
+      "expected_variant_li": ["expected/insert.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 4,
+        "position": 4,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 403,
+        "statements": 390,
+        "meta": 13,
+        "errors": 66,
+        "supported": 390,
+        "skipped": 13
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "insert_conflict",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/insert_conflict.sql",
+      "expected": "expected/insert_conflict.out",
+      "expected_variant_li": ["expected/insert_conflict.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 4,
+        "position": 5,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 353,
+        "statements": 353,
+        "meta": 0,
+        "errors": 55,
+        "supported": 353,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "int2",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/int2.sql",
+      "expected": "expected/int2.out",
+      "expected_variant_li": ["expected/int2.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 1,
+        "position": 5,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 76,
+        "statements": 76,
+        "meta": 0,
+        "errors": 27,
+        "supported": 76,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "int4",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/int4.sql",
+      "expected": "expected/int4.out",
+      "expected_variant_li": ["expected/int4.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 1,
+        "position": 6,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 101,
+        "statements": 101,
+        "meta": 0,
+        "errors": 38,
+        "supported": 101,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "int8",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/int8.sql",
+      "expected": "expected/int8.out",
+      "expected_variant_li": ["expected/int8.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 1,
+        "position": 7,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 174,
+        "statements": 174,
+        "meta": 0,
+        "errors": 61,
+        "supported": 174,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "interval",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/interval.sql",
+      "expected": "expected/interval.out",
+      "expected_variant_li": ["expected/interval.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 2,
+        "position": 15,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 446,
+        "statements": 446,
+        "meta": 0,
+        "errors": 237,
+        "supported": 446,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "join",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/join.sql",
+      "expected": "expected/join.out",
+      "expected_variant_li": ["expected/join.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 9,
+        "position": 8,
+        "requires_li": ["test_setup", "create_misc", "create_index"]
+      },
+      "totals": {
+        "cases": 1082,
+        "statements": 1082,
+        "meta": 0,
+        "errors": 33,
+        "supported": 1078,
+        "skipped": 4
+      },
+      "skip_reason_li": ["VACUUM maintenance"]
+    },
+    {
+      "name": "join_hash",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/join_hash.sql",
+      "expected": "expected/join_hash.out",
+      "expected_variant_li": ["expected/join_hash.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 10,
+        "position": 19,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 281,
+        "statements": 281,
+        "meta": 0,
+        "errors": 0,
+        "supported": 281,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "json",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/json.sql",
+      "expected": "expected/json.out",
+      "expected_variant_li": ["expected/json.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 20,
+        "position": 0,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 477,
+        "statements": 477,
+        "meta": 0,
+        "errors": 95,
+        "supported": 477,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "json_encoding",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/json_encoding.sql",
+      "expected": "expected/json_encoding.out",
+      "expected_variant_li": [
+        "expected/json_encoding.out",
+        "expected/json_encoding_1.out",
+        "expected/json_encoding_2.out"
+      ],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 20,
+        "position": 2,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 47,
+        "statements": 44,
+        "meta": 3,
+        "errors": 18,
+        "supported": 44,
+        "skipped": 3
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "jsonb",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/jsonb.sql",
+      "expected": "expected/jsonb.out",
+      "expected_variant_li": ["expected/jsonb.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 20,
+        "position": 1,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 1123,
+        "statements": 1117,
+        "meta": 6,
+        "errors": 138,
+        "supported": 1117,
+        "skipped": 6
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "jsonb_jsonpath",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/jsonb_jsonpath.sql",
+      "expected": "expected/jsonb_jsonpath.out",
+      "expected_variant_li": ["expected/jsonb_jsonpath.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 20,
+        "position": 5,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 928,
+        "statements": 928,
+        "meta": 0,
+        "errors": 281,
+        "supported": 928,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "jsonpath",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/jsonpath.sql",
+      "expected": "expected/jsonpath.out",
+      "expected_variant_li": ["expected/jsonpath.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 20,
+        "position": 3,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 260,
+        "statements": 260,
+        "meta": 0,
+        "errors": 52,
+        "supported": 260,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "jsonpath_encoding",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/jsonpath_encoding.sql",
+      "expected": "expected/jsonpath_encoding.out",
+      "expected_variant_li": [
+        "expected/jsonpath_encoding.out",
+        "expected/jsonpath_encoding_1.out",
+        "expected/jsonpath_encoding_2.out"
+      ],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 20,
+        "position": 4,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 35,
+        "statements": 32,
+        "meta": 3,
+        "errors": 18,
+        "supported": 32,
+        "skipped": 3
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "limit",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/limit.sql",
+      "expected": "expected/limit.out",
+      "expected_variant_li": ["expected/limit.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 21,
+        "position": 1,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 85,
+        "statements": 80,
+        "meta": 5,
+        "errors": 3,
+        "supported": 80,
+        "skipped": 5
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "line",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/line.sql",
+      "expected": "expected/line.out",
+      "expected_variant_li": ["expected/line.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 2,
+        "position": 5,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 35,
+        "statements": 35,
+        "meta": 0,
+        "errors": 12,
+        "supported": 35,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "lock",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/lock.sql",
+      "expected": "expected/lock.out",
+      "expected_variant_li": ["expected/lock.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 10,
+        "position": 9,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 134,
+        "statements": 131,
+        "meta": 3,
+        "errors": 4,
+        "supported": 130,
+        "skipped": 4
+      },
+      "skip_reason_li": ["psql metacommand", "C-language UDF"]
+    },
+    {
+      "name": "lseg",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/lseg.sql",
+      "expected": "expected/lseg.out",
+      "expected_variant_li": ["expected/lseg.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 2,
+        "position": 4,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 16,
+        "statements": 16,
+        "meta": 0,
+        "errors": 4,
+        "supported": 16,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "macaddr",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/macaddr.sql",
+      "expected": "expected/macaddr.out",
+      "expected_variant_li": ["expected/macaddr.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 2,
+        "position": 17,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 35,
+        "statements": 35,
+        "meta": 0,
+        "errors": 2,
+        "supported": 35,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "macaddr8",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/macaddr8.sql",
+      "expected": "expected/macaddr8.out",
+      "expected_variant_li": ["expected/macaddr8.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 2,
+        "position": 18,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 71,
+        "statements": 71,
+        "meta": 0,
+        "errors": 15,
+        "supported": 71,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "md5",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/md5.sql",
+      "expected": "expected/md5.out",
+      "expected_variant_li": [
+        "expected/md5.out",
+        "expected/md5_1.out",
+        "expected/md5_2.out"
+      ],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 2,
+        "position": 1,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 14,
+        "statements": 14,
+        "meta": 0,
+        "errors": 0,
+        "supported": 14,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "memoize",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/memoize.sql",
+      "expected": "expected/memoize.out",
+      "expected_variant_li": ["expected/memoize.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 23,
+        "position": 9,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 96,
+        "statements": 96,
+        "meta": 0,
+        "errors": 0,
+        "supported": 95,
+        "skipped": 1
+      },
+      "skip_reason_li": ["VACUUM maintenance"]
+    },
+    {
+      "name": "merge",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/merge.sql",
+      "expected": "expected/merge.out",
+      "expected_variant_li": ["expected/merge.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 12,
+        "position": 6,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 597,
+        "statements": 597,
+        "meta": 0,
+        "errors": 38,
+        "supported": 597,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "misc",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/misc.sql",
+      "expected": "expected/misc.out",
+      "expected_variant_li": ["expected/misc.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 12,
+        "position": 3,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 68,
+        "statements": 61,
+        "meta": 7,
+        "errors": 0,
+        "supported": 59,
+        "skipped": 9
+      },
+      "skip_reason_li": ["psql metacommand", "C-language UDF"]
+    },
+    {
+      "name": "misc_functions",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/misc_functions.sql",
+      "expected": "expected/misc_functions.out",
+      "expected_variant_li": ["expected/misc_functions.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 12,
+        "position": 7,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 165,
+        "statements": 159,
+        "meta": 6,
+        "errors": 13,
+        "supported": 153,
+        "skipped": 12
+      },
+      "skip_reason_li": ["psql metacommand", "C-language UDF"]
+    },
+    {
+      "name": "misc_sanity",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/misc_sanity.sql",
+      "expected": "expected/misc_sanity.out",
+      "expected_variant_li": ["expected/misc_sanity.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 3,
+        "position": 6,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 5,
+        "statements": 5,
+        "meta": 0,
+        "errors": 0,
+        "supported": 5,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "money",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/money.sql",
+      "expected": "expected/money.out",
+      "expected_variant_li": ["expected/money.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 1,
+        "position": 16,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 113,
+        "statements": 113,
+        "meta": 0,
+        "errors": 21,
+        "supported": 113,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "multirangetypes",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/multirangetypes.sql",
+      "expected": "expected/multirangetypes.out",
+      "expected_variant_li": ["expected/multirangetypes.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 2,
+        "position": 19,
+        "requires_li": ["test_setup", "rangetypes"]
+      },
+      "totals": {
+        "cases": 643,
+        "statements": 642,
+        "meta": 1,
+        "errors": 37,
+        "supported": 642,
+        "skipped": 1
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "name",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/name.sql",
+      "expected": "expected/name.out",
+      "expected_variant_li": ["expected/name.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 1,
+        "position": 2,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 40,
+        "statements": 40,
+        "meta": 0,
+        "errors": 11,
+        "supported": 40,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "namespace",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/namespace.sql",
+      "expected": "expected/namespace.out",
+      "expected_variant_li": ["expected/namespace.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 9,
+        "position": 18,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 42,
+        "statements": 42,
+        "meta": 0,
+        "errors": 3,
+        "supported": 39,
+        "skipped": 3
+      },
+      "skip_reason_li": [
+        "REINDEX maintenance",
+        "VACUUM FULL physical rewrite",
+        "CLUSTER physical rewrite"
+      ]
+    },
+    {
+      "name": "numeric",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/numeric.sql",
+      "expected": "expected/numeric.out",
+      "expected_variant_li": ["expected/numeric.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 1,
+        "position": 12,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 1061,
+        "statements": 1060,
+        "meta": 1,
+        "errors": 139,
+        "supported": 1052,
+        "skipped": 9
+      },
+      "skip_reason_li": ["VACUUM maintenance", "psql metacommand"]
+    },
+    {
+      "name": "numeric_big",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/numeric_big.sql",
+      "expected": "expected/numeric_big.out",
+      "expected_variant_li": ["expected/numeric_big.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "extra_tests",
+        "group": null,
+        "position": null,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 552,
+        "statements": 552,
+        "meta": 0,
+        "errors": 0,
+        "supported": 544,
+        "skipped": 8
+      },
+      "skip_reason_li": ["VACUUM maintenance"]
+    },
+    {
+      "name": "numerology",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/numerology.sql",
+      "expected": "expected/numerology.out",
+      "expected_variant_li": ["expected/numerology.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 2,
+        "position": 2,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 89,
+        "statements": 89,
+        "meta": 0,
+        "errors": 28,
+        "supported": 89,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "object_address",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/object_address.sql",
+      "expected": "expected/object_address.out",
+      "expected_variant_li": ["expected/object_address.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 10,
+        "position": 12,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 90,
+        "statements": 87,
+        "meta": 3,
+        "errors": 34,
+        "supported": 81,
+        "skipped": 9
+      },
+      "skip_reason_li": [
+        "foreign data wrapper / C handler",
+        "unsupported server feature",
+        "psql metacommand"
+      ]
+    },
+    {
+      "name": "oid",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/oid.sql",
+      "expected": "expected/oid.out",
+      "expected_variant_li": ["expected/oid.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 1,
+        "position": 8,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 37,
+        "statements": 37,
+        "meta": 0,
+        "errors": 10,
+        "supported": 37,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "oid8",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/oid8.sql",
+      "expected": "expected/oid8.out",
+      "expected_variant_li": ["expected/oid8.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 3,
+        "position": 16,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 49,
+        "statements": 49,
+        "meta": 0,
+        "errors": 12,
+        "supported": 49,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "oidjoins",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/oidjoins.sql",
+      "expected": "expected/oidjoins.out",
+      "expected_variant_li": ["expected/oidjoins.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 25,
+        "position": 0,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 1,
+        "statements": 1,
+        "meta": 0,
+        "errors": 0,
+        "supported": 1,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "opr_sanity",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/opr_sanity.sql",
+      "expected": "expected/opr_sanity.out",
+      "expected_variant_li": ["expected/opr_sanity.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 3,
+        "position": 5,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 133,
+        "statements": 131,
+        "meta": 2,
+        "errors": 0,
+        "supported": 131,
+        "skipped": 2
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "password",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/password.sql",
+      "expected": "expected/password.out",
+      "expected_variant_li": [
+        "expected/password.out",
+        "expected/password_1.out",
+        "expected/password_2.out"
+      ],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 10,
+        "position": 16,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 53,
+        "statements": 53,
+        "meta": 0,
+        "errors": 4,
+        "supported": 53,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "path",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/path.sql",
+      "expected": "expected/path.out",
+      "expected_variant_li": ["expected/path.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 2,
+        "position": 7,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 23,
+        "statements": 23,
+        "meta": 0,
+        "errors": 5,
+        "supported": 23,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "pg_dependencies",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/pg_dependencies.sql",
+      "expected": "expected/pg_dependencies.out",
+      "expected_variant_li": ["expected/pg_dependencies.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 3,
+        "position": 15,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 93,
+        "statements": 93,
+        "meta": 0,
+        "errors": 44,
+        "supported": 93,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "pg_lsn",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/pg_lsn.sql",
+      "expected": "expected/pg_lsn.out",
+      "expected_variant_li": ["expected/pg_lsn.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 1,
+        "position": 18,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 31,
+        "statements": 31,
+        "meta": 0,
+        "errors": 9,
+        "supported": 31,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "pg_ndistinct",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/pg_ndistinct.sql",
+      "expected": "expected/pg_ndistinct.out",
+      "expected_variant_li": ["expected/pg_ndistinct.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 3,
+        "position": 14,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 75,
+        "statements": 75,
+        "meta": 0,
+        "errors": 36,
+        "supported": 75,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "plancache",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/plancache.sql",
+      "expected": "expected/plancache.out",
+      "expected_variant_li": ["expected/plancache.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 21,
+        "position": 0,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 97,
+        "statements": 97,
+        "meta": 0,
+        "errors": 7,
+        "supported": 97,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "planner_est",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/planner_est.sql",
+      "expected": "expected/planner_est.out",
+      "expected_variant_li": ["expected/planner_est.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 23,
+        "position": 14,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 22,
+        "statements": 22,
+        "meta": 0,
+        "errors": 1,
+        "supported": 22,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "point",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/point.sql",
+      "expected": "expected/point.out",
+      "expected_variant_li": ["expected/point.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 2,
+        "position": 3,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 43,
+        "statements": 43,
+        "meta": 0,
+        "errors": 5,
+        "supported": 43,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "polygon",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/polygon.sql",
+      "expected": "expected/polygon.out",
+      "expected_variant_li": ["expected/polygon.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 2,
+        "position": 8,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 62,
+        "statements": 62,
+        "meta": 0,
+        "errors": 5,
+        "supported": 62,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "polymorphism",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/polymorphism.sql",
+      "expected": "expected/polymorphism.out",
+      "expected_variant_li": ["expected/polymorphism.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 21,
+        "position": 12,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 439,
+        "statements": 436,
+        "meta": 3,
+        "errors": 109,
+        "supported": 436,
+        "skipped": 3
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "portals",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/portals.sql",
+      "expected": "expected/portals.out",
+      "expected_variant_li": ["expected/portals.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 9,
+        "position": 12,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 354,
+        "statements": 354,
+        "meta": 0,
+        "errors": 17,
+        "supported": 354,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "portals_inflight",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/portals_inflight.sql",
+      "expected": "expected/portals_inflight.out",
+      "expected_variant_li": ["expected/portals_inflight.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 19,
+        "position": 2,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 37,
+        "statements": 35,
+        "meta": 2,
+        "errors": 4,
+        "supported": 35,
+        "skipped": 2
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "portals_p2",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/portals_p2.sql",
+      "expected": "expected/portals_p2.out",
+      "expected_variant_li": ["expected/portals_p2.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 19,
+        "position": 1,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 41,
+        "statements": 41,
+        "meta": 0,
+        "errors": 0,
+        "supported": 41,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "predicate",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/predicate.sql",
+      "expected": "expected/predicate.out",
+      "expected_variant_li": ["expected/predicate.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 23,
+        "position": 11,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 137,
+        "statements": 137,
+        "meta": 0,
+        "errors": 0,
+        "supported": 137,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "prepare",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/prepare.sql",
+      "expected": "expected/prepare.out",
+      "expected_variant_li": ["expected/prepare.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 21,
+        "position": 7,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 33,
+        "statements": 33,
+        "meta": 0,
+        "errors": 5,
+        "supported": 33,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "prepared_xacts",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/prepared_xacts.sql",
+      "expected": "expected/prepared_xacts.out",
+      "expected_variant_li": [
+        "expected/prepared_xacts.out",
+        "expected/prepared_xacts_1.out"
+      ],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 9,
+        "position": 19,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 101,
+        "statements": 96,
+        "meta": 5,
+        "errors": 10,
+        "supported": 96,
+        "skipped": 5
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "privileges",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/privileges.sql",
+      "expected": "expected/privileges.out",
+      "expected_variant_li": ["expected/privileges.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 10,
+        "position": 4,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 1482,
+        "statements": 1449,
+        "meta": 38,
+        "errors": 251,
+        "supported": 1419,
+        "skipped": 63
+      },
+      "skip_reason_li": [
+        "VACUUM maintenance",
+        "psql metacommand",
+        "REINDEX maintenance",
+        "CLUSTER physical rewrite"
+      ]
+    },
+    {
+      "name": "random",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/random.sql",
+      "expected": "expected/random.out",
+      "expected_variant_li": ["expected/random.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 9,
+        "position": 11,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 68,
+        "statements": 68,
+        "meta": 0,
+        "errors": 16,
+        "supported": 68,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "rangefuncs",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/rangefuncs.sql",
+      "expected": "expected/rangefuncs.out",
+      "expected_variant_li": ["expected/rangefuncs.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 21,
+        "position": 6,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 428,
+        "statements": 428,
+        "meta": 0,
+        "errors": 25,
+        "supported": 428,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "rangetypes",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/rangetypes.sql",
+      "expected": "expected/rangetypes.out",
+      "expected_variant_li": ["expected/rangetypes.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 1,
+        "position": 17,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 428,
+        "statements": 428,
+        "meta": 0,
+        "errors": 31,
+        "supported": 428,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "regex",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/regex.sql",
+      "expected": "expected/regex.out",
+      "expected_variant_li": ["expected/regex.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 3,
+        "position": 3,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 104,
+        "statements": 104,
+        "meta": 0,
+        "errors": 5,
+        "supported": 104,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "regproc",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/regproc.sql",
+      "expected": "expected/regproc.out",
+      "expected_variant_li": ["expected/regproc.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 1,
+        "position": 19,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 138,
+        "statements": 136,
+        "meta": 2,
+        "errors": 30,
+        "supported": 136,
+        "skipped": 2
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "reloptions",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/reloptions.sql",
+      "expected": "expected/reloptions.out",
+      "expected_variant_li": ["expected/reloptions.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 23,
+        "position": 2,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 72,
+        "statements": 72,
+        "meta": 0,
+        "errors": 24,
+        "supported": 70,
+        "skipped": 2
+      },
+      "skip_reason_li": ["VACUUM maintenance"]
+    },
+    {
+      "name": "replica_identity",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/replica_identity.sql",
+      "expected": "expected/replica_identity.out",
+      "expected_variant_li": ["expected/replica_identity.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 10,
+        "position": 10,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 86,
+        "statements": 76,
+        "meta": 10,
+        "errors": 12,
+        "supported": 76,
+        "skipped": 10
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "returning",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/returning.sql",
+      "expected": "expected/returning.out",
+      "expected_variant_li": ["expected/returning.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 21,
+        "position": 14,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 156,
+        "statements": 155,
+        "meta": 1,
+        "errors": 11,
+        "supported": 155,
+        "skipped": 1
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "roleattributes",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/roleattributes.sql",
+      "expected": "expected/roleattributes.out",
+      "expected_variant_li": ["expected/roleattributes.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 7,
+        "position": 11,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 80,
+        "statements": 80,
+        "meta": 0,
+        "errors": 0,
+        "supported": 80,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "rowtypes",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/rowtypes.sql",
+      "expected": "expected/rowtypes.out",
+      "expected_variant_li": ["expected/rowtypes.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 21,
+        "position": 13,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 294,
+        "statements": 294,
+        "meta": 0,
+        "errors": 32,
+        "supported": 294,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "rowtypes_alter",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/rowtypes_alter.sql",
+      "expected": "expected/rowtypes_alter.out",
+      "expected_variant_li": ["expected/rowtypes_alter.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 22,
+        "position": 0,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 497,
+        "statements": 495,
+        "meta": 2,
+        "errors": 83,
+        "supported": 495,
+        "skipped": 2
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "rules",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/rules.sql",
+      "expected": "expected/rules.out",
+      "expected_variant_li": ["expected/rules.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 13,
+        "position": 0,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 642,
+        "statements": 628,
+        "meta": 14,
+        "errors": 22,
+        "supported": 628,
+        "skipped": 14
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "security_label",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/security_label.sql",
+      "expected": "expected/security_label.out",
+      "expected_variant_li": ["expected/security_label.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 10,
+        "position": 6,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 28,
+        "statements": 28,
+        "meta": 0,
+        "errors": 8,
+        "supported": 28,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "select",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/select.sql",
+      "expected": "expected/select.out",
+      "expected_variant_li": ["expected/select.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 7,
+        "position": 5,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 91,
+        "statements": 91,
+        "meta": 0,
+        "errors": 0,
+        "supported": 91,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "select_distinct",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/select_distinct.sql",
+      "expected": "expected/select_distinct.out",
+      "expected_variant_li": ["expected/select_distinct.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 9,
+        "position": 1,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 101,
+        "statements": 101,
+        "meta": 0,
+        "errors": 0,
+        "supported": 101,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "select_distinct_on",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/select_distinct_on.sql",
+      "expected": "expected/select_distinct_on.out",
+      "expected_variant_li": ["expected/select_distinct_on.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 9,
+        "position": 2,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 23,
+        "statements": 23,
+        "meta": 0,
+        "errors": 1,
+        "supported": 23,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "select_having",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/select_having.sql",
+      "expected": "expected/select_having.out",
+      "expected_variant_li": [
+        "expected/select_having.out",
+        "expected/select_having_1.out",
+        "expected/select_having_2.out"
+      ],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 9,
+        "position": 4,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 23,
+        "statements": 23,
+        "meta": 0,
+        "errors": 2,
+        "supported": 23,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "select_implicit",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/select_implicit.sql",
+      "expected": "expected/select_implicit.out",
+      "expected_variant_li": [
+        "expected/select_implicit.out",
+        "expected/select_implicit_1.out",
+        "expected/select_implicit_2.out"
+      ],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 9,
+        "position": 3,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 44,
+        "statements": 44,
+        "meta": 0,
+        "errors": 6,
+        "supported": 44,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "select_into",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/select_into.sql",
+      "expected": "expected/select_into.out",
+      "expected_variant_li": ["expected/select_into.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 9,
+        "position": 0,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 67,
+        "statements": 67,
+        "meta": 0,
+        "errors": 13,
+        "supported": 67,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "select_parallel",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/select_parallel.sql",
+      "expected": "expected/select_parallel.out",
+      "expected_variant_li": ["expected/select_parallel.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 14,
+        "position": 0,
+        "requires_li": ["test_setup", "create_misc", "create_index"]
+      },
+      "totals": {
+        "cases": 250,
+        "statements": 250,
+        "meta": 0,
+        "errors": 3,
+        "supported": 250,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "select_views",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/select_views.sql",
+      "expected": "expected/select_views.out",
+      "expected_variant_li": ["expected/select_views.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 19,
+        "position": 0,
+        "requires_li": ["test_setup", "create_view", "create_index"]
+      },
+      "totals": {
+        "cases": 52,
+        "statements": 52,
+        "meta": 0,
+        "errors": 0,
+        "supported": 52,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "sequence",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/sequence.sql",
+      "expected": "expected/sequence.out",
+      "expected_variant_li": ["expected/sequence.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 21,
+        "position": 11,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 265,
+        "statements": 261,
+        "meta": 4,
+        "errors": 46,
+        "supported": 261,
+        "skipped": 4
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "sqljson",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/sqljson.sql",
+      "expected": "expected/sqljson.out",
+      "expected_variant_li": ["expected/sqljson.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 20,
+        "position": 6,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 283,
+        "statements": 268,
+        "meta": 15,
+        "errors": 60,
+        "supported": 268,
+        "skipped": 15
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "sqljson_jsontable",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/sqljson_jsontable.sql",
+      "expected": "expected/sqljson_jsontable.out",
+      "expected_variant_li": ["expected/sqljson_jsontable.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 20,
+        "position": 8,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 145,
+        "statements": 133,
+        "meta": 12,
+        "errors": 40,
+        "supported": 133,
+        "skipped": 12
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "sqljson_queryfuncs",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/sqljson_queryfuncs.sql",
+      "expected": "expected/sqljson_queryfuncs.out",
+      "expected_variant_li": ["expected/sqljson_queryfuncs.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 20,
+        "position": 7,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 381,
+        "statements": 380,
+        "meta": 1,
+        "errors": 123,
+        "supported": 380,
+        "skipped": 1
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "stats",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/stats.sql",
+      "expected": "expected/stats.out",
+      "expected_variant_li": ["expected/stats.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 23,
+        "position": 10,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 506,
+        "statements": 500,
+        "meta": 8,
+        "errors": 4,
+        "supported": 489,
+        "skipped": 17
+      },
+      "skip_reason_li": [
+        "psql metacommand",
+        "CHECKPOINT",
+        "REINDEX maintenance",
+        "VACUUM maintenance"
+      ]
+    },
+    {
+      "name": "stats_ext",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/stats_ext.sql",
+      "expected": "expected/stats_ext.out",
+      "expected_variant_li": ["expected/stats_ext.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 13,
+        "position": 5,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 920,
+        "statements": 907,
+        "meta": 13,
+        "errors": 57,
+        "supported": 901,
+        "skipped": 19
+      },
+      "skip_reason_li": [
+        "psql metacommand",
+        "VACUUM maintenance",
+        "foreign data wrapper / C handler"
+      ]
+    },
+    {
+      "name": "stats_import",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/stats_import.sql",
+      "expected": "expected/stats_import.out",
+      "expected_variant_li": ["expected/stats_import.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 3,
+        "position": 13,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 420,
+        "statements": 401,
+        "meta": 19,
+        "errors": 41,
+        "supported": 401,
+        "skipped": 19
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "stats_rewrite",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/stats_rewrite.sql",
+      "expected": "expected/stats_rewrite.out",
+      "expected_variant_li": [
+        "expected/stats_rewrite.out",
+        "expected/stats_rewrite_1.out"
+      ],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 19,
+        "position": 17,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 169,
+        "statements": 169,
+        "meta": 0,
+        "errors": 0,
+        "supported": 167,
+        "skipped": 2
+      },
+      "skip_reason_li": ["VACUUM maintenance"]
+    },
+    {
+      "name": "strings",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/strings.sql",
+      "expected": "expected/strings.out",
+      "expected_variant_li": ["expected/strings.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 2,
+        "position": 0,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 580,
+        "statements": 578,
+        "meta": 2,
+        "errors": 88,
+        "supported": 578,
+        "skipped": 2
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "subselect",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/subselect.sql",
+      "expected": "expected/subselect.out",
+      "expected_variant_li": ["expected/subselect.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 9,
+        "position": 5,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 442,
+        "statements": 440,
+        "meta": 2,
+        "errors": 2,
+        "supported": 440,
+        "skipped": 2
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "tablesample",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/tablesample.sql",
+      "expected": "expected/tablesample.out",
+      "expected_variant_li": ["expected/tablesample.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 10,
+        "position": 13,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 60,
+        "statements": 58,
+        "meta": 2,
+        "errors": 11,
+        "supported": 58,
+        "skipped": 2
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "temp",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/temp.sql",
+      "expected": "expected/temp.out",
+      "expected_variant_li": ["expected/temp.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 21,
+        "position": 4,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 211,
+        "statements": 207,
+        "meta": 4,
+        "errors": 25,
+        "supported": 207,
+        "skipped": 4
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "test_setup",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/test_setup.sql",
+      "expected": "expected/test_setup.out",
+      "expected_variant_li": ["expected/test_setup.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 0,
+        "position": 0,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 82,
+        "statements": 71,
+        "meta": 11,
+        "errors": 0,
+        "supported": 49,
+        "skipped": 33
+      },
+      "skip_reason_li": [
+        "psql metacommand",
+        "VACUUM maintenance",
+        "C-language UDF"
+      ]
+    },
+    {
+      "name": "text",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/text.sql",
+      "expected": "expected/text.out",
+      "expected_variant_li": ["expected/text.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 1,
+        "position": 4,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 74,
+        "statements": 74,
+        "meta": 0,
+        "errors": 13,
+        "supported": 74,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "time",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/time.sql",
+      "expected": "expected/time.out",
+      "expected_variant_li": ["expected/time.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 2,
+        "position": 11,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 44,
+        "statements": 44,
+        "meta": 0,
+        "errors": 9,
+        "supported": 44,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "timestamp",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/timestamp.sql",
+      "expected": "expected/timestamp.out",
+      "expected_variant_li": ["expected/timestamp.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 2,
+        "position": 13,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 177,
+        "statements": 177,
+        "meta": 0,
+        "errors": 25,
+        "supported": 177,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "timestamptz",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/timestamptz.sql",
+      "expected": "expected/timestamptz.out",
+      "expected_variant_li": ["expected/timestamptz.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 2,
+        "position": 14,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 406,
+        "statements": 404,
+        "meta": 2,
+        "errors": 34,
+        "supported": 404,
+        "skipped": 2
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "timetz",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/timetz.sql",
+      "expected": "expected/timetz.out",
+      "expected_variant_li": ["expected/timetz.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 2,
+        "position": 12,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 57,
+        "statements": 57,
+        "meta": 0,
+        "errors": 10,
+        "supported": 57,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "transactions",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/transactions.sql",
+      "expected": "expected/transactions.out",
+      "expected_variant_li": ["expected/transactions.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 9,
+        "position": 10,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 460,
+        "statements": 517,
+        "meta": 0,
+        "errors": 51,
+        "supported": 460,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "truncate",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/truncate.sql",
+      "expected": "expected/truncate.out",
+      "expected_variant_li": ["expected/truncate.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 21,
+        "position": 9,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 193,
+        "statements": 193,
+        "meta": 0,
+        "errors": 15,
+        "supported": 193,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "tsrf",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/tsrf.sql",
+      "expected": "expected/tsrf.out",
+      "expected_variant_li": ["expected/tsrf.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 12,
+        "position": 10,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 76,
+        "statements": 76,
+        "meta": 0,
+        "errors": 13,
+        "supported": 76,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "tstypes",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/tstypes.sql",
+      "expected": "expected/tstypes.out",
+      "expected_variant_li": ["expected/tstypes.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 3,
+        "position": 2,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 238,
+        "statements": 238,
+        "meta": 0,
+        "errors": 4,
+        "supported": 238,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "tuplesort",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/tuplesort.sql",
+      "expected": "expected/tuplesort.out",
+      "expected_variant_li": ["expected/tuplesort.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 23,
+        "position": 7,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 108,
+        "statements": 108,
+        "meta": 0,
+        "errors": 0,
+        "supported": 104,
+        "skipped": 4
+      },
+      "skip_reason_li": ["CLUSTER physical rewrite"]
+    },
+    {
+      "name": "txid",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/txid.sql",
+      "expected": "expected/txid.out",
+      "expected_variant_li": ["expected/txid.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 1,
+        "position": 13,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 47,
+        "statements": 47,
+        "meta": 0,
+        "errors": 5,
+        "supported": 47,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "type_sanity",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/type_sanity.sql",
+      "expected": "expected/type_sanity.out",
+      "expected_variant_li": ["expected/type_sanity.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 3,
+        "position": 4,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 71,
+        "statements": 68,
+        "meta": 3,
+        "errors": 0,
+        "supported": 67,
+        "skipped": 4
+      },
+      "skip_reason_li": ["psql metacommand", "C-language UDF"]
+    },
+    {
+      "name": "typed_table",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/typed_table.sql",
+      "expected": "expected/typed_table.out",
+      "expected_variant_li": ["expected/typed_table.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 7,
+        "position": 7,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 37,
+        "statements": 32,
+        "meta": 5,
+        "errors": 12,
+        "supported": 32,
+        "skipped": 5
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "unicode",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/unicode.sql",
+      "expected": "expected/unicode.out",
+      "expected_variant_li": ["expected/unicode.out", "expected/unicode_1.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 3,
+        "position": 9,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 32,
+        "statements": 29,
+        "meta": 3,
+        "errors": 2,
+        "supported": 29,
+        "skipped": 3
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "union",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/union.sql",
+      "expected": "expected/union.out",
+      "expected_variant_li": ["expected/union.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 9,
+        "position": 6,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 213,
+        "statements": 213,
+        "meta": 0,
+        "errors": 3,
+        "supported": 213,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "updatable_views",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/updatable_views.sql",
+      "expected": "expected/updatable_views.out",
+      "expected_variant_li": ["expected/updatable_views.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 7,
+        "position": 10,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 1204,
+        "statements": 1200,
+        "meta": 4,
+        "errors": 242,
+        "supported": 1200,
+        "skipped": 4
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "update",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/update.sql",
+      "expected": "expected/update.out",
+      "expected_variant_li": ["expected/update.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 9,
+        "position": 16,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 289,
+        "statements": 286,
+        "meta": 3,
+        "errors": 22,
+        "supported": 286,
+        "skipped": 3
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "uuid",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/uuid.sql",
+      "expected": "expected/uuid.out",
+      "expected_variant_li": ["expected/uuid.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 1,
+        "position": 14,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 75,
+        "statements": 75,
+        "meta": 0,
+        "errors": 12,
+        "supported": 75,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "varchar",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/varchar.sql",
+      "expected": "expected/varchar.out",
+      "expected_variant_li": [
+        "expected/varchar.out",
+        "expected/varchar_1.out",
+        "expected/varchar_2.out"
+      ],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 1,
+        "position": 3,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 22,
+        "statements": 22,
+        "meta": 0,
+        "errors": 2,
+        "supported": 22,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "window",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/window.sql",
+      "expected": "expected/window.out",
+      "expected_variant_li": ["expected/window.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 19,
+        "position": 11,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 459,
+        "statements": 459,
+        "meta": 0,
+        "errors": 57,
+        "supported": 459,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "with",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/with.sql",
+      "expected": "expected/with.out",
+      "expected_variant_li": ["expected/with.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 21,
+        "position": 16,
+        "requires_li": ["test_setup", "create_misc", "create_index"]
+      },
+      "totals": {
+        "cases": 307,
+        "statements": 307,
+        "meta": 1,
+        "errors": 63,
+        "supported": 306,
+        "skipped": 1
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "without_overlaps",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/without_overlaps.sql",
+      "expected": "expected/without_overlaps.out",
+      "expected_variant_li": ["expected/without_overlaps.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 12,
+        "position": 18,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 674,
+        "statements": 658,
+        "meta": 16,
+        "errors": 152,
+        "supported": 658,
+        "skipped": 16
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "write_parallel",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/write_parallel.sql",
+      "expected": "expected/write_parallel.out",
+      "expected_variant_li": ["expected/write_parallel.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 15,
+        "position": 0,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 22,
+        "statements": 22,
+        "meta": 0,
+        "errors": 0,
+        "supported": 22,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "xid",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/xid.sql",
+      "expected": "expected/xid.out",
+      "expected_variant_li": ["expected/xid.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 3,
+        "position": 10,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 84,
+        "statements": 84,
+        "meta": 0,
+        "errors": 13,
+        "supported": 84,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "xml",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/xml.sql",
+      "expected": "expected/xml.out",
+      "expected_variant_li": ["expected/xml.out", "expected/xml_1.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 21,
+        "position": 17,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 282,
+        "statements": 273,
+        "meta": 9,
+        "errors": 38,
+        "supported": 273,
+        "skipped": 9
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "xmlmap",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "reason": null,
+      "sql": "sql/xmlmap.sql",
+      "expected": "expected/xmlmap.out",
+      "expected_variant_li": ["expected/xmlmap.out", "expected/xmlmap_1.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 19,
+        "position": 12,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 40,
+        "statements": 40,
+        "meta": 0,
+        "errors": 0,
+        "supported": 40,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    }
+  ],
+  "tier2_li": [
+    {
+      "name": "async",
+      "tier": "tier2",
+      "subsystem": "async_listen_notify",
+      "category": null,
+      "reason": null,
+      "sql": "sql/async.sql",
+      "expected": "expected/async.out",
+      "expected_variant_li": ["expected/async.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 12,
+        "position": 4,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 12,
+        "statements": 12,
+        "meta": 0,
+        "errors": 3,
+        "supported": 12,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "event_trigger",
+      "tier": "tier2",
+      "subsystem": "triggers",
+      "category": null,
+      "reason": null,
+      "sql": "sql/event_trigger.sql",
+      "expected": "expected/event_trigger.out",
+      "expected_variant_li": ["expected/event_trigger.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 25,
+        "position": 1,
+        "requires_li": ["test_setup", "create_am", "create_index"]
+      },
+      "totals": {
+        "cases": 232,
+        "statements": 232,
+        "meta": 0,
+        "errors": 22,
+        "supported": 207,
+        "skipped": 25
+      },
+      "skip_reason_li": [
+        "foreign data wrapper / C handler",
+        "REINDEX maintenance"
+      ]
+    },
+    {
+      "name": "event_trigger_login",
+      "tier": "tier2",
+      "subsystem": "triggers",
+      "category": null,
+      "reason": null,
+      "sql": "sql/event_trigger_login.sql",
+      "expected": "expected/event_trigger_login.out",
+      "expected_variant_li": ["expected/event_trigger_login.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 26,
+        "position": 0,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 14,
+        "statements": 11,
+        "meta": 3,
+        "errors": 0,
+        "supported": 11,
+        "skipped": 3
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "hash_part",
+      "tier": "tier2",
+      "subsystem": "declarative_partitioning",
+      "category": null,
+      "reason": null,
+      "sql": "sql/hash_part.sql",
+      "expected": "expected/hash_part.out",
+      "expected_variant_li": ["expected/hash_part.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 23,
+        "position": 3,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 29,
+        "statements": 29,
+        "meta": 0,
+        "errors": 12,
+        "supported": 29,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "matview",
+      "tier": "tier2",
+      "subsystem": "materialized_view",
+      "category": null,
+      "reason": null,
+      "sql": "sql/matview.sql",
+      "expected": "expected/matview.out",
+      "expected_variant_li": ["expected/matview.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 10,
+        "position": 8,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 191,
+        "statements": 181,
+        "meta": 10,
+        "errors": 19,
+        "supported": 181,
+        "skipped": 10
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "partition_aggregate",
+      "tier": "tier2",
+      "subsystem": "declarative_partitioning",
+      "category": null,
+      "reason": null,
+      "sql": "sql/partition_aggregate.sql",
+      "expected": "expected/partition_aggregate.out",
+      "expected_variant_li": ["expected/partition_aggregate.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 23,
+        "position": 5,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 138,
+        "statements": 138,
+        "meta": 0,
+        "errors": 0,
+        "supported": 138,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "partition_info",
+      "tier": "tier2",
+      "subsystem": "declarative_partitioning",
+      "category": null,
+      "reason": null,
+      "sql": "sql/partition_info.sql",
+      "expected": "expected/partition_info.out",
+      "expected_variant_li": ["expected/partition_info.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 23,
+        "position": 6,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 78,
+        "statements": 78,
+        "meta": 0,
+        "errors": 0,
+        "supported": 78,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "partition_join",
+      "tier": "tier2",
+      "subsystem": "declarative_partitioning",
+      "category": null,
+      "reason": null,
+      "sql": "sql/partition_join.sql",
+      "expected": "expected/partition_join.out",
+      "expected_variant_li": ["expected/partition_join.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 23,
+        "position": 0,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 650,
+        "statements": 650,
+        "meta": 0,
+        "errors": 0,
+        "supported": 650,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "partition_prune",
+      "tier": "tier2",
+      "subsystem": "declarative_partitioning",
+      "category": null,
+      "reason": null,
+      "sql": "sql/partition_prune.sql",
+      "expected": "expected/partition_prune.out",
+      "expected_variant_li": ["expected/partition_prune.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 23,
+        "position": 1,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 815,
+        "statements": 810,
+        "meta": 5,
+        "errors": 2,
+        "supported": 810,
+        "skipped": 5
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "plpgsql",
+      "tier": "tier2",
+      "subsystem": "plpgsql",
+      "category": null,
+      "reason": null,
+      "sql": "sql/plpgsql.sql",
+      "expected": "expected/plpgsql.out",
+      "expected_variant_li": ["expected/plpgsql.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 21,
+        "position": 2,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 935,
+        "statements": 935,
+        "meta": 0,
+        "errors": 110,
+        "supported": 935,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "rowsecurity",
+      "tier": "tier2",
+      "subsystem": "row_security",
+      "category": null,
+      "reason": null,
+      "sql": "sql/rowsecurity.sql",
+      "expected": "expected/rowsecurity.out",
+      "expected_variant_li": ["expected/rowsecurity.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 10,
+        "position": 11,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 1329,
+        "statements": 1330,
+        "meta": 3,
+        "errors": 112,
+        "supported": 1326,
+        "skipped": 3
+      },
+      "skip_reason_li": ["psql metacommand"]
+    },
+    {
+      "name": "triggers",
+      "tier": "tier2",
+      "subsystem": "triggers",
+      "category": null,
+      "reason": null,
+      "sql": "sql/triggers.sql",
+      "expected": "expected/triggers.out",
+      "expected_variant_li": ["expected/triggers.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 7,
+        "position": 4,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 1092,
+        "statements": 1077,
+        "meta": 19,
+        "errors": 75,
+        "supported": 1072,
+        "skipped": 20
+      },
+      "skip_reason_li": ["psql metacommand", "C-language UDF"]
+    },
+    {
+      "name": "tsdicts",
+      "tier": "tier2",
+      "subsystem": "full_text_search",
+      "category": null,
+      "reason": null,
+      "sql": "sql/tsdicts.sql",
+      "expected": "expected/tsdicts.out",
+      "expected_variant_li": ["expected/tsdicts.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 19,
+        "position": 9,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 131,
+        "statements": 131,
+        "meta": 0,
+        "errors": 9,
+        "supported": 131,
+        "skipped": 0
+      },
+      "skip_reason_li": []
+    },
+    {
+      "name": "tsearch",
+      "tier": "tier2",
+      "subsystem": "full_text_search",
+      "category": null,
+      "reason": null,
+      "sql": "sql/tsearch.sql",
+      "expected": "expected/tsearch.out",
+      "expected_variant_li": ["expected/tsearch.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 19,
+        "position": 8,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 462,
+        "statements": 455,
+        "meta": 7,
+        "errors": 8,
+        "supported": 455,
+        "skipped": 7
+      },
+      "skip_reason_li": [
+        "psql metacommand",
+        "psql echo suppressed (\\set ECHO none)"
+      ]
+    }
+  ],
+  "excluded_li": [
+    {
+      "name": "amutils",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "c_access_method",
+      "reason": "index AM property functions requiring C access methods",
+      "sql": "sql/amutils.sql",
+      "expected": "expected/amutils.out",
+      "expected_variant_li": ["expected/amutils.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 13,
+        "position": 4,
+        "requires_li": [
+          "test_setup",
+          "geometry",
+          "create_index_spgist",
+          "hash_index",
+          "brin",
+          "create_index"
+        ]
+      },
+      "totals": {
+        "cases": 10,
+        "statements": 10,
+        "meta": 0,
+        "errors": 0,
+        "supported": 0,
+        "skipped": 10
+      },
+      "skip_reason_li": [
+        "index AM property functions requiring C access methods"
+      ]
+    },
+    {
+      "name": "attribute_version",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "physical_tuple",
+      "reason": "on-disk composite attribute version layout",
+      "sql": "sql/attribute_version.sql",
+      "expected": "expected/attribute_version.out",
+      "expected_variant_li": ["expected/attribute_version.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 23,
+        "position": 15,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 111,
+        "statements": 107,
+        "meta": 4,
+        "errors": 11,
+        "supported": 0,
+        "skipped": 111
+      },
+      "skip_reason_li": ["on-disk composite attribute version layout"]
+    },
+    {
+      "name": "bitmapops",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "index_internals",
+      "reason": "bitmap lossy-page thresholds tied to physical heap layout",
+      "sql": "sql/bitmapops.sql",
+      "expected": "expected/bitmapops.out",
+      "expected_variant_li": ["expected/bitmapops.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 19,
+        "position": 6,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 12,
+        "statements": 12,
+        "meta": 0,
+        "errors": 0,
+        "supported": 0,
+        "skipped": 12
+      },
+      "skip_reason_li": [
+        "bitmap lossy-page thresholds tied to physical heap layout"
+      ]
+    },
+    {
+      "name": "brin",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "index_internals",
+      "reason": "BRIN index low-level page layout and range summarization",
+      "sql": "sql/brin.sql",
+      "expected": "expected/brin.out",
+      "expected_variant_li": ["expected/brin.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 10,
+        "position": 0,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 77,
+        "statements": 77,
+        "meta": 0,
+        "errors": 5,
+        "supported": 0,
+        "skipped": 77
+      },
+      "skip_reason_li": [
+        "BRIN index low-level page layout and range summarization"
+      ]
+    },
+    {
+      "name": "brin_bloom",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "index_internals",
+      "reason": "BRIN bloom-filter index physical summary pages",
+      "sql": "sql/brin_bloom.sql",
+      "expected": "expected/brin_bloom.out",
+      "expected_variant_li": ["expected/brin_bloom.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 11,
+        "position": 0,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 40,
+        "statements": 40,
+        "meta": 0,
+        "errors": 8,
+        "supported": 0,
+        "skipped": 40
+      },
+      "skip_reason_li": ["BRIN bloom-filter index physical summary pages"]
+    },
+    {
+      "name": "brin_multi",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "index_internals",
+      "reason": "BRIN minmax-multi index physical summary pages",
+      "sql": "sql/brin_multi.sql",
+      "expected": "expected/brin_multi.out",
+      "expected_variant_li": ["expected/brin_multi.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 11,
+        "position": 1,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 179,
+        "statements": 179,
+        "meta": 0,
+        "errors": 7,
+        "supported": 0,
+        "skipped": 179
+      },
+      "skip_reason_li": ["BRIN minmax-multi index physical summary pages"]
+    },
+    {
+      "name": "btree_index",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "index_internals",
+      "reason": "btree physical page split and deduplication internals",
+      "sql": "sql/btree_index.sql",
+      "expected": "expected/btree_index.out",
+      "expected_variant_li": ["expected/btree_index.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 9,
+        "position": 14,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 164,
+        "statements": 159,
+        "meta": 5,
+        "errors": 3,
+        "supported": 0,
+        "skipped": 164
+      },
+      "skip_reason_li": [
+        "btree physical page split and deduplication internals"
+      ]
+    },
+    {
+      "name": "cluster",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "maintenance",
+      "reason": "CLUSTER physical heap rewrite",
+      "sql": "sql/cluster.sql",
+      "expected": "expected/cluster.out",
+      "expected_variant_li": ["expected/cluster.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 24,
+        "position": 3,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 276,
+        "statements": 275,
+        "meta": 1,
+        "errors": 19,
+        "supported": 0,
+        "skipped": 276
+      },
+      "skip_reason_li": ["CLUSTER physical heap rewrite"]
+    },
+    {
+      "name": "combocid",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "physical_tuple",
+      "reason": "combo command ID tuple visibility (physical tuple identity)",
+      "sql": "sql/combocid.sql",
+      "expected": "expected/combocid.out",
+      "expected_variant_li": ["expected/combocid.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 19,
+        "position": 7,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 62,
+        "statements": 62,
+        "meta": 0,
+        "errors": 0,
+        "supported": 0,
+        "skipped": 62
+      },
+      "skip_reason_li": [
+        "combo command ID tuple visibility (physical tuple identity)"
+      ]
+    },
+    {
+      "name": "compression",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "toast",
+      "reason": "TOAST compression internals",
+      "sql": "sql/compression.sql",
+      "expected": "expected/compression.out",
+      "expected_variant_li": ["expected/compression.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 24,
+        "position": 0,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 53,
+        "statements": 41,
+        "meta": 12,
+        "errors": 5,
+        "supported": 0,
+        "skipped": 53
+      },
+      "skip_reason_li": ["TOAST compression internals"]
+    },
+    {
+      "name": "compression_lz4",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "toast",
+      "reason": "LZ4 TOAST compression internals",
+      "sql": "sql/compression_lz4.sql",
+      "expected": "expected/compression_lz4.out",
+      "expected_variant_li": [
+        "expected/compression_lz4.out",
+        "expected/compression_lz4_1.out"
+      ],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 24,
+        "position": 1,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 80,
+        "statements": 67,
+        "meta": 13,
+        "errors": 2,
+        "supported": 0,
+        "skipped": 80
+      },
+      "skip_reason_li": ["LZ4 TOAST compression internals"]
+    },
+    {
+      "name": "compression_pglz",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "toast",
+      "reason": "PGLZ TOAST compression internals",
+      "sql": "sql/compression_pglz.sql",
+      "expected": "expected/compression_pglz.out",
+      "expected_variant_li": ["expected/compression_pglz.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 24,
+        "position": 2,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 21,
+        "statements": 18,
+        "meta": 3,
+        "errors": 11,
+        "supported": 0,
+        "skipped": 21
+      },
+      "skip_reason_li": ["PGLZ TOAST compression internals"]
+    },
+    {
+      "name": "copy2",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "server_filesystem",
+      "reason": "COPY FROM file/PROGRAM server-side filesystem transport",
+      "sql": "sql/copy2.sql",
+      "expected": "expected/copy2.out",
+      "expected_variant_li": ["expected/copy2.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 21,
+        "position": 3,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 321,
+        "statements": 310,
+        "meta": 11,
+        "errors": 93,
+        "supported": 0,
+        "skipped": 321
+      },
+      "skip_reason_li": [
+        "COPY FROM file/PROGRAM server-side filesystem transport"
+      ]
+    },
+    {
+      "name": "create_am",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "c_access_method",
+      "reason": "custom C-language access method implementation",
+      "sql": "sql/create_am.sql",
+      "expected": "expected/create_am.out",
+      "expected_variant_li": ["expected/create_am.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 7,
+        "position": 12,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 142,
+        "statements": 142,
+        "meta": 0,
+        "errors": 21,
+        "supported": 0,
+        "skipped": 142
+      },
+      "skip_reason_li": ["custom C-language access method implementation"]
+    },
+    {
+      "name": "create_function_c",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "c_extension",
+      "reason": "C-language UDF (server SPI) extension",
+      "sql": "sql/create_function_c.sql",
+      "expected": "expected/create_function_c.out",
+      "expected_variant_li": ["expected/create_function_c.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 5,
+        "position": 0,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 10,
+        "statements": 5,
+        "meta": 5,
+        "errors": 3,
+        "supported": 0,
+        "skipped": 10
+      },
+      "skip_reason_li": ["C-language UDF (server SPI) extension"]
+    },
+    {
+      "name": "create_index_spgist",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "index_internals",
+      "reason": "SP-GiST index DDL and physical layout",
+      "sql": "sql/create_index_spgist.sql",
+      "expected": "expected/create_index_spgist.out",
+      "expected_variant_li": ["expected/create_index_spgist.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 6,
+        "position": 1,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 202,
+        "statements": 202,
+        "meta": 0,
+        "errors": 0,
+        "supported": 0,
+        "skipped": 202
+      },
+      "skip_reason_li": ["SP-GiST index DDL and physical layout"]
+    },
+    {
+      "name": "dbsize",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "physical_storage",
+      "reason": "relation file size / relfilenode inspection",
+      "sql": "sql/dbsize.sql",
+      "expected": "expected/dbsize.out",
+      "expected_variant_li": ["expected/dbsize.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 12,
+        "position": 5,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 25,
+        "statements": 25,
+        "meta": 0,
+        "errors": 16,
+        "supported": 0,
+        "skipped": 25
+      },
+      "skip_reason_li": ["relation file size / relfilenode inspection"]
+    },
+    {
+      "name": "foreign_data",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "c_extension",
+      "reason": "foreign-data wrapper test requiring a C FDW handler",
+      "sql": "sql/foreign_data.sql",
+      "expected": "expected/foreign_data.out",
+      "expected_variant_li": ["expected/foreign_data.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 19,
+        "position": 10,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 627,
+        "statements": 542,
+        "meta": 85,
+        "errors": 127,
+        "supported": 0,
+        "skipped": 627
+      },
+      "skip_reason_li": ["foreign-data wrapper test requiring a C FDW handler"]
+    },
+    {
+      "name": "gin",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "index_internals",
+      "reason": "GIN low-level page and posting-list internals",
+      "sql": "sql/gin.sql",
+      "expected": "expected/gin.out",
+      "expected_variant_li": ["expected/gin.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 10,
+        "position": 1,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 59,
+        "statements": 59,
+        "meta": 0,
+        "errors": 0,
+        "supported": 0,
+        "skipped": 59
+      },
+      "skip_reason_li": ["GIN low-level page and posting-list internals"]
+    },
+    {
+      "name": "gist",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "index_internals",
+      "reason": "GiST low-level page and opclass internals",
+      "sql": "sql/gist.sql",
+      "expected": "expected/gist.out",
+      "expected_variant_li": ["expected/gist.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 10,
+        "position": 2,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 84,
+        "statements": 84,
+        "meta": 0,
+        "errors": 4,
+        "supported": 0,
+        "skipped": 84
+      },
+      "skip_reason_li": ["GiST low-level page and opclass internals"]
+    },
+    {
+      "name": "hash_index",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "index_internals",
+      "reason": "hash index physical bucket and overflow-page internals",
+      "sql": "sql/hash_index.sql",
+      "expected": "expected/hash_index.out",
+      "expected_variant_li": ["expected/hash_index.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 9,
+        "position": 15,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 113,
+        "statements": 111,
+        "meta": 2,
+        "errors": 2,
+        "supported": 0,
+        "skipped": 113
+      },
+      "skip_reason_li": [
+        "hash index physical bucket and overflow-page internals"
+      ]
+    },
+    {
+      "name": "index_including_gist",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "index_internals",
+      "reason": "GiST covering-index (INCLUDE) physical internals",
+      "sql": "sql/index_including_gist.sql",
+      "expected": "expected/index_including_gist.out",
+      "expected_variant_li": ["expected/index_including_gist.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 6,
+        "position": 4,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 52,
+        "statements": 50,
+        "meta": 2,
+        "errors": 1,
+        "supported": 0,
+        "skipped": 52
+      },
+      "skip_reason_li": ["GiST covering-index (INCLUDE) physical internals"]
+    },
+    {
+      "name": "indirect_toast",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "toast",
+      "reason": "TOAST indirection-pointer internals",
+      "sql": "sql/indirect_toast.sql",
+      "expected": "expected/indirect_toast.out",
+      "expected_variant_li": ["expected/indirect_toast.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 19,
+        "position": 15,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 31,
+        "statements": 28,
+        "meta": 3,
+        "errors": 0,
+        "supported": 0,
+        "skipped": 31
+      },
+      "skip_reason_li": ["TOAST indirection-pointer internals"]
+    },
+    {
+      "name": "largeobject",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "large_object",
+      "reason": "large object API (lo_* / pg_largeobject storage)",
+      "sql": "sql/largeobject.sql",
+      "expected": "expected/largeobject.out",
+      "expected_variant_li": [
+        "expected/largeobject.out",
+        "expected/largeobject_1.out"
+      ],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 21,
+        "position": 15,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 154,
+        "statements": 127,
+        "meta": 27,
+        "errors": 11,
+        "supported": 0,
+        "skipped": 154
+      },
+      "skip_reason_li": ["large object API (lo_* / pg_largeobject storage)"]
+    },
+    {
+      "name": "maintain_every",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "maintenance",
+      "reason": "autovacuum/ANALYZE maintenance thresholds",
+      "sql": "sql/maintain_every.sql",
+      "expected": "expected/maintain_every.out",
+      "expected_variant_li": ["expected/maintain_every.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 17,
+        "position": 0,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 16,
+        "statements": 16,
+        "meta": 0,
+        "errors": 0,
+        "supported": 0,
+        "skipped": 16
+      },
+      "skip_reason_li": ["autovacuum/ANALYZE maintenance thresholds"]
+    },
+    {
+      "name": "mvcc",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "physical_tuple",
+      "reason": "kill_prior_tuple heap-page optimization internals",
+      "sql": "sql/mvcc.sql",
+      "expected": "expected/mvcc.out",
+      "expected_variant_li": ["expected/mvcc.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 3,
+        "position": 11,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 11,
+        "statements": 11,
+        "meta": 0,
+        "errors": 0,
+        "supported": 0,
+        "skipped": 11
+      },
+      "skip_reason_li": ["kill_prior_tuple heap-page optimization internals"]
+    },
+    {
+      "name": "nls",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "localization",
+      "reason": "server message NLS catalogs with locale-dependent output",
+      "sql": "sql/nls.sql",
+      "expected": "expected/nls.out",
+      "expected_variant_li": [
+        "expected/nls.out",
+        "expected/nls_1.out",
+        "expected/nls_2.out"
+      ],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 12,
+        "position": 8,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 8,
+        "statements": 5,
+        "meta": 3,
+        "errors": 0,
+        "supported": 0,
+        "skipped": 8
+      },
+      "skip_reason_li": [
+        "server message NLS catalogs with locale-dependent output"
+      ]
+    },
+    {
+      "name": "numa",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "system_statistics",
+      "reason": "shared-memory NUMA views with psql \\if scaffolding",
+      "sql": "sql/numa.sql",
+      "expected": "expected/numa.out",
+      "expected_variant_li": ["expected/numa.out", "expected/numa_1.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 23,
+        "position": 12,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 7,
+        "statements": 3,
+        "meta": 4,
+        "errors": 0,
+        "supported": 0,
+        "skipped": 7
+      },
+      "skip_reason_li": ["shared-memory NUMA views with psql \\if scaffolding"]
+    },
+    {
+      "name": "psql",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "client_frontend",
+      "reason": "psql client frontend test (requires the psql binary)",
+      "sql": "sql/psql.sql",
+      "expected": "expected/psql.out",
+      "expected_variant_li": ["expected/psql.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 13,
+        "position": 1,
+        "requires_li": ["test_setup", "create_am", "create_index"]
+      },
+      "totals": {
+        "cases": 1415,
+        "statements": 485,
+        "meta": 951,
+        "errors": 26,
+        "supported": 0,
+        "skipped": 1415
+      },
+      "skip_reason_li": ["psql client frontend test (requires the psql binary)"]
+    },
+    {
+      "name": "psql_crosstab",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "client_frontend",
+      "reason": "psql \\crosstabview frontend test",
+      "sql": "sql/psql_crosstab.sql",
+      "expected": "expected/psql_crosstab.out",
+      "expected_variant_li": ["expected/psql_crosstab.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 13,
+        "position": 2,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 58,
+        "statements": 31,
+        "meta": 27,
+        "errors": 0,
+        "supported": 0,
+        "skipped": 58
+      },
+      "skip_reason_li": ["psql \\crosstabview frontend test"]
+    },
+    {
+      "name": "psql_pipeline",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "client_frontend",
+      "reason": "psql pipeline-mode frontend test",
+      "sql": "sql/psql_pipeline.sql",
+      "expected": "expected/psql_pipeline.out",
+      "expected_variant_li": ["expected/psql_pipeline.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 13,
+        "position": 3,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 371,
+        "statements": 152,
+        "meta": 221,
+        "errors": 17,
+        "supported": 0,
+        "skipped": 371
+      },
+      "skip_reason_li": ["psql pipeline-mode frontend test"]
+    },
+    {
+      "name": "publication",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "logical_replication",
+      "reason": "logical replication publication (WAL decoding / slots)",
+      "sql": "sql/publication.sql",
+      "expected": "expected/publication.out",
+      "expected_variant_li": ["expected/publication.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 18,
+        "position": 0,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 945,
+        "statements": 852,
+        "meta": 93,
+        "errors": 149,
+        "supported": 0,
+        "skipped": 945
+      },
+      "skip_reason_li": [
+        "logical replication publication (WAL decoding / slots)"
+      ]
+    },
+    {
+      "name": "reindex_catalog",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "maintenance",
+      "reason": "REINDEX catalog maintenance (deliberately unscheduled)",
+      "sql": "sql/reindex_catalog.sql",
+      "expected": "expected/reindex_catalog.out",
+      "expected_variant_li": ["expected/reindex_catalog.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "unscheduled",
+        "group": null,
+        "position": null,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 20,
+        "statements": 20,
+        "meta": 0,
+        "errors": 0,
+        "supported": 0,
+        "skipped": 20
+      },
+      "skip_reason_li": [
+        "REINDEX catalog maintenance (deliberately unscheduled)"
+      ]
+    },
+    {
+      "name": "sanity_check",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "maintenance",
+      "reason": "VACUUM-driven catalog sanity check ordering",
+      "sql": "sql/sanity_check.sql",
+      "expected": "expected/sanity_check.out",
+      "expected_variant_li": ["expected/sanity_check.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 8,
+        "position": 0,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 3,
+        "statements": 3,
+        "meta": 0,
+        "errors": 0,
+        "supported": 0,
+        "skipped": 3
+      },
+      "skip_reason_li": ["VACUUM-driven catalog sanity check ordering"]
+    },
+    {
+      "name": "spgist",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "index_internals",
+      "reason": "SP-GiST low-level page and quadtree internals",
+      "sql": "sql/spgist.sql",
+      "expected": "expected/spgist.out",
+      "expected_variant_li": ["expected/spgist.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 10,
+        "position": 3,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 41,
+        "statements": 41,
+        "meta": 0,
+        "errors": 2,
+        "supported": 0,
+        "skipped": 41
+      },
+      "skip_reason_li": ["SP-GiST low-level page and quadtree internals"]
+    },
+    {
+      "name": "subscription",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "logical_replication",
+      "reason": "logical replication subscription (WAL decoding / slots)",
+      "sql": "sql/subscription.sql",
+      "expected": "expected/subscription.out",
+      "expected_variant_li": ["expected/subscription.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 18,
+        "position": 1,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 265,
+        "statements": 237,
+        "meta": 28,
+        "errors": 64,
+        "supported": 0,
+        "skipped": 265
+      },
+      "skip_reason_li": [
+        "logical replication subscription (WAL decoding / slots)"
+      ]
+    },
+    {
+      "name": "sysviews",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "system_statistics",
+      "reason": "server/system statistics views with environment-dependent output",
+      "sql": "sql/sysviews.sql",
+      "expected": "expected/sysviews.out",
+      "expected_variant_li": ["expected/sysviews.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 12,
+        "position": 9,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 30,
+        "statements": 30,
+        "meta": 0,
+        "errors": 0,
+        "supported": 0,
+        "skipped": 30
+      },
+      "skip_reason_li": [
+        "server/system statistics views with environment-dependent output"
+      ]
+    },
+    {
+      "name": "tablespace",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "physical_storage",
+      "reason": "tablespace directory management",
+      "sql": "sql/tablespace.sql",
+      "expected": "expected/tablespace.out",
+      "expected_variant_li": ["expected/tablespace.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 28,
+        "position": 0,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 262,
+        "statements": 205,
+        "meta": 57,
+        "errors": 34,
+        "supported": 0,
+        "skipped": 262
+      },
+      "skip_reason_li": ["tablespace directory management"]
+    },
+    {
+      "name": "tid",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "physical_tuple",
+      "reason": "TID/CTID physical row addressing",
+      "sql": "sql/tid.sql",
+      "expected": "expected/tid.out",
+      "expected_variant_li": ["expected/tid.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 12,
+        "position": 11,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 50,
+        "statements": 50,
+        "meta": 0,
+        "errors": 8,
+        "supported": 0,
+        "skipped": 50
+      },
+      "skip_reason_li": ["TID/CTID physical row addressing"]
+    },
+    {
+      "name": "tidrangescan",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "physical_tuple",
+      "reason": "TID range scan physical row addressing",
+      "sql": "sql/tidrangescan.sql",
+      "expected": "expected/tidrangescan.out",
+      "expected_variant_li": ["expected/tidrangescan.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 12,
+        "position": 13,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 74,
+        "statements": 74,
+        "meta": 0,
+        "errors": 0,
+        "supported": 0,
+        "skipped": 74
+      },
+      "skip_reason_li": ["TID range scan physical row addressing"]
+    },
+    {
+      "name": "tidscan",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "physical_tuple",
+      "reason": "TID scan physical row addressing",
+      "sql": "sql/tidscan.sql",
+      "expected": "expected/tidscan.out",
+      "expected_variant_li": ["expected/tidscan.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 12,
+        "position": 12,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 49,
+        "statements": 49,
+        "meta": 0,
+        "errors": 1,
+        "supported": 0,
+        "skipped": 49
+      },
+      "skip_reason_li": ["TID scan physical row addressing"]
+    },
+    {
+      "name": "vacuum",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "maintenance",
+      "reason": "VACUUM / FSM / visibility-map maintenance",
+      "sql": "sql/vacuum.sql",
+      "expected": "expected/vacuum.out",
+      "expected_variant_li": ["expected/vacuum.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 7,
+        "position": 8,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 362,
+        "statements": 362,
+        "meta": 0,
+        "errors": 26,
+        "supported": 0,
+        "skipped": 362
+      },
+      "skip_reason_li": ["VACUUM / FSM / visibility-map maintenance"]
+    },
+    {
+      "name": "vacuum_parallel",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "maintenance",
+      "reason": "parallel VACUUM physical maintenance",
+      "sql": "sql/vacuum_parallel.sql",
+      "expected": "expected/vacuum_parallel.out",
+      "expected_variant_li": ["expected/vacuum_parallel.out"],
+      "resultmap_li": [],
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 16,
+        "position": 0,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 14,
+        "statements": 14,
+        "meta": 0,
+        "errors": 0,
+        "supported": 0,
+        "skipped": 14
+      },
+      "skip_reason_li": ["parallel VACUUM physical maintenance"]
+    }
+  ]
+}

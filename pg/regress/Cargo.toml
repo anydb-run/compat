@@ -1,0 +1,17 @@
+[package]
+name = "anydb_compat_pg_regress"
+description = "Official PostgreSQL 19 regression corpus parser verification for AnyDB"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.92"
+license = "MulanPSL-2.0"
+repository = "https://atomgit.com/anydb/compat"
+homepage = "https://anydb.run"
+
+[workspace]
+members = []
+
+[dependencies]
+anydb_parser = { path = "../../../anydb/sql/parser" }
+serde = { version = "1", features = ["derive"] }
+sonic-rs = "0.5.12"

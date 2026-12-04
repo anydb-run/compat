@@ -1,0 +1,9 @@
+{
+  "exclude": [
+    "**/i18n/*/",
+    "!**/i18n/zh/*",
+    "pg/tool/pg_fixture/**",
+    "pg/tool/pg_errcodes.json",
+    "pg/tool/pg_manifest.json"
+  ]
+}

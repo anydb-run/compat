@@ -1,0 +1,4261 @@
+{
+  "name": "index_including",
+  "tier": "tier1",
+  "subsystem": null,
+  "category": null,
+  "reason": null,
+  "sql": "sql/index_including.sql",
+  "expected": "expected/index_including.out",
+  "expected_variant_li": ["expected/index_including.out"],
+  "resultmap_li": [],
+  "schedule": {
+    "source": "parallel_schedule",
+    "group": 6,
+    "position": 3,
+    "requires_li": ["test_setup"]
+  },
+  "totals": {
+    "cases": 137,
+    "statements": 135,
+    "meta": 2,
+    "errors": 18,
+    "supported": 133,
+    "skipped": 4
+  },
+  "skip_reason_li": [
+    "psql metacommand",
+    "REINDEX maintenance",
+    "VACUUM maintenance"
+  ],
+  "case_li": [
+    {
+      "id": 1,
+      "kind": "sql",
+      "source_line": 9,
+      "sql": "CREATE TABLE tbl_include_reg (c1 int, c2 int, c3 int, c4 box);",
+      "statement_li": [
+        "CREATE TABLE tbl_include_reg (c1 int, c2 int, c3 int, c4 box);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 2,
+      "kind": "sql",
+      "source_line": 10,
+      "sql": "INSERT INTO tbl_include_reg SELECT x, 2*x, 3*x, box('4,4,4,4') FROM generate_series(1,10) AS x;",
+      "statement_li": [
+        "INSERT INTO tbl_include_reg SELECT x, 2*x, 3*x, box('4,4,4,4') FROM generate_series(1,10) AS x;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["insert"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 3,
+      "kind": "sql",
+      "source_line": 11,
+      "sql": "CREATE INDEX tbl_include_reg_idx ON tbl_include_reg (c1, c2) INCLUDE (c3, c4);",
+      "statement_li": [
+        "CREATE INDEX tbl_include_reg_idx ON tbl_include_reg (c1, c2) INCLUDE (c3, c4);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "index",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 4,
+      "kind": "sql",
+      "source_line": 13,
+      "sql": "CREATE INDEX ON tbl_include_reg (c1, c2) INCLUDE (c1, c3);",
+      "statement_li": [
+        "CREATE INDEX ON tbl_include_reg (c1, c2) INCLUDE (c1, c3);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "index",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 5,
+      "kind": "sql",
+      "source_line": 14,
+      "sql": "SELECT pg_get_indexdef(i.indexrelid)\nFROM pg_index i JOIN pg_class c ON i.indexrelid = c.oid\nWHERE i.indrelid = 'tbl_include_reg'::regclass ORDER BY c.relname;",
+      "statement_li": [
+        "SELECT pg_get_indexdef(i.indexrelid)\nFROM pg_index i JOIN pg_class c ON i.indexrelid = c.oid\nWHERE i.indrelid = 'tbl_include_reg'::regclass ORDER BY c.relname;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["pg_get_indexdef"],
+        "row_li": [
+          [
+            "CREATE INDEX tbl_include_reg_c1_c2_c11_c3_idx ON public.tbl_include_reg USING btree (c1, c2) INCLUDE (c1, c3)"
+          ],
+          [
+            "CREATE INDEX tbl_include_reg_idx ON public.tbl_include_reg USING btree (c1, c2) INCLUDE (c3, c4)"
+          ]
+        ],
+        "declared_row_count": 2,
+        "row_count": 2,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 6,
+      "kind": "meta",
+      "source_line": 17,
+      "sql": "\\d tbl_include_reg_idx",
+      "statement_li": [],
+      "statement_count": 0,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "psql metacommand",
+      "expected": {
+        "kind": "rows",
+        "columns": ["Column", "Type", "Key?", "Definition"],
+        "row_li": [
+          ["c1", "integer", "yes", "c1"],
+          ["c2", "integer", "yes", "c2"],
+          ["c3", "integer", "no", "c3"],
+          ["c4", "box", "no", "c4"],
+          ["btree, f", "r table \"", "ublic.", "bl_include_r"]
+        ],
+        "declared_row_count": null,
+        "row_count": 5,
+        "complete": false,
+        "notice_li": []
+      },
+      "meta": {
+        "command": "describe",
+        "modifier": "",
+        "args": "tbl_include_reg_idx",
+        "verbose": false,
+        "target": "tbl_include_reg_idx",
+        "raw": "\\d tbl_include_reg_idx"
+      },
+      "feature_li": ["meta"],
+      "ast_ok": false,
+      "ast_fallback": false,
+      "stmt_kind": "meta",
+      "ast_stmt_count": 0,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 7,
+      "kind": "sql",
+      "source_line": 20,
+      "sql": "CREATE TABLE tbl_include_unique1 (c1 int, c2 int, c3 int, c4 box);",
+      "statement_li": [
+        "CREATE TABLE tbl_include_unique1 (c1 int, c2 int, c3 int, c4 box);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 8,
+      "kind": "sql",
+      "source_line": 21,
+      "sql": "INSERT INTO tbl_include_unique1 SELECT x, 2*x, 3*x, box('4,4,4,4') FROM generate_series(1,10) AS x;",
+      "statement_li": [
+        "INSERT INTO tbl_include_unique1 SELECT x, 2*x, 3*x, box('4,4,4,4') FROM generate_series(1,10) AS x;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["insert"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 9,
+      "kind": "sql",
+      "source_line": 22,
+      "sql": "CREATE UNIQUE INDEX tbl_include_unique1_idx_unique ON tbl_include_unique1 using btree (c1, c2) INCLUDE (c3, c4);",
+      "statement_li": [
+        "CREATE UNIQUE INDEX tbl_include_unique1_idx_unique ON tbl_include_unique1 using btree (c1, c2) INCLUDE (c3, c4);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "index",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 10,
+      "kind": "sql",
+      "source_line": 23,
+      "sql": "ALTER TABLE tbl_include_unique1 add UNIQUE USING INDEX tbl_include_unique1_idx_unique;",
+      "statement_li": [
+        "ALTER TABLE tbl_include_unique1 add UNIQUE USING INDEX tbl_include_unique1_idx_unique;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 11,
+      "kind": "sql",
+      "source_line": 24,
+      "sql": "ALTER TABLE tbl_include_unique1 add UNIQUE (c1, c2) INCLUDE (c3, c4);",
+      "statement_li": [
+        "ALTER TABLE tbl_include_unique1 add UNIQUE (c1, c2) INCLUDE (c3, c4);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 12,
+      "kind": "sql",
+      "source_line": 25,
+      "sql": "SELECT pg_get_indexdef(i.indexrelid)\nFROM pg_index i JOIN pg_class c ON i.indexrelid = c.oid\nWHERE i.indrelid = 'tbl_include_unique1'::regclass ORDER BY c.relname;",
+      "statement_li": [
+        "SELECT pg_get_indexdef(i.indexrelid)\nFROM pg_index i JOIN pg_class c ON i.indexrelid = c.oid\nWHERE i.indrelid = 'tbl_include_unique1'::regclass ORDER BY c.relname;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["pg_get_indexdef"],
+        "row_li": [
+          [
+            "CREATE UNIQUE INDEX tbl_include_unique1_c1_c2_c3_c4_key ON public.tbl_include_unique1 USING btree (c1, c2) INCLUDE (c3, c4)"
+          ],
+          [
+            "CREATE UNIQUE INDEX tbl_include_unique1_idx_unique ON public.tbl_include_unique1 USING btree (c1, c2) INCLUDE (c3, c4)"
+          ]
+        ],
+        "declared_row_count": 2,
+        "row_count": 2,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 13,
+      "kind": "sql",
+      "source_line": 30,
+      "sql": "CREATE TABLE tbl_include_unique2 (c1 int, c2 int, c3 int, c4 box);",
+      "statement_li": [
+        "CREATE TABLE tbl_include_unique2 (c1 int, c2 int, c3 int, c4 box);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 14,
+      "kind": "sql",
+      "source_line": 31,
+      "sql": "INSERT INTO tbl_include_unique2 SELECT 1, 2, 3*x, box('4,4,4,4') FROM generate_series(1,10) AS x;",
+      "statement_li": [
+        "INSERT INTO tbl_include_unique2 SELECT 1, 2, 3*x, box('4,4,4,4') FROM generate_series(1,10) AS x;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["insert"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 15,
+      "kind": "sql",
+      "source_line": 32,
+      "sql": "CREATE UNIQUE INDEX tbl_include_unique2_idx_unique ON tbl_include_unique2 using btree (c1, c2) INCLUDE (c3, c4);",
+      "statement_li": [
+        "CREATE UNIQUE INDEX tbl_include_unique2_idx_unique ON tbl_include_unique2 using btree (c1, c2) INCLUDE (c3, c4);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "23505",
+        "severity": "ERROR",
+        "message": "could not create unique index \"tbl_include_unique2_idx_unique\"",
+        "line_li": [
+          "ERROR:  could not create unique index \"tbl_include_unique2_idx_unique\"",
+          "DETAIL:  Key (c1, c2)=(1, 2) is duplicated."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "index",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "23505",
+      "error_message": "could not create unique index \"tbl_include_unique2_idx_unique\"",
+      "error_detail": "Key (c1, c2)=(1, 2) is duplicated.",
+      "error_hint": null
+    },
+    {
+      "id": 16,
+      "kind": "sql",
+      "source_line": 33,
+      "sql": "ALTER TABLE tbl_include_unique2 add UNIQUE (c1, c2) INCLUDE (c3, c4);",
+      "statement_li": [
+        "ALTER TABLE tbl_include_unique2 add UNIQUE (c1, c2) INCLUDE (c3, c4);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "23505",
+        "severity": "ERROR",
+        "message": "could not create unique index \"tbl_include_unique2_c1_c2_c3_c4_key\"",
+        "line_li": [
+          "ERROR:  could not create unique index \"tbl_include_unique2_c1_c2_c3_c4_key\"",
+          "DETAIL:  Key (c1, c2)=(1, 2) is duplicated."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "23505",
+      "error_message": "could not create unique index \"tbl_include_unique2_c1_c2_c3_c4_key\"",
+      "error_detail": "Key (c1, c2)=(1, 2) is duplicated.",
+      "error_hint": null
+    },
+    {
+      "id": 17,
+      "kind": "sql",
+      "source_line": 36,
+      "sql": "CREATE TABLE tbl_include_pk (c1 int, c2 int, c3 int, c4 box);",
+      "statement_li": [
+        "CREATE TABLE tbl_include_pk (c1 int, c2 int, c3 int, c4 box);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 18,
+      "kind": "sql",
+      "source_line": 37,
+      "sql": "INSERT INTO tbl_include_pk SELECT 1, 2*x, 3*x, box('4,4,4,4') FROM generate_series(1,10) AS x;",
+      "statement_li": [
+        "INSERT INTO tbl_include_pk SELECT 1, 2*x, 3*x, box('4,4,4,4') FROM generate_series(1,10) AS x;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["insert"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 19,
+      "kind": "sql",
+      "source_line": 38,
+      "sql": "ALTER TABLE tbl_include_pk add PRIMARY KEY (c1, c2) INCLUDE (c3, c4);",
+      "statement_li": [
+        "ALTER TABLE tbl_include_pk add PRIMARY KEY (c1, c2) INCLUDE (c3, c4);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 20,
+      "kind": "sql",
+      "source_line": 39,
+      "sql": "SELECT pg_get_indexdef(i.indexrelid)\nFROM pg_index i JOIN pg_class c ON i.indexrelid = c.oid\nWHERE i.indrelid = 'tbl_include_pk'::regclass ORDER BY c.relname;",
+      "statement_li": [
+        "SELECT pg_get_indexdef(i.indexrelid)\nFROM pg_index i JOIN pg_class c ON i.indexrelid = c.oid\nWHERE i.indrelid = 'tbl_include_pk'::regclass ORDER BY c.relname;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["pg_get_indexdef"],
+        "row_li": [
+          [
+            "CREATE UNIQUE INDEX tbl_include_pk_pkey ON public.tbl_include_pk USING btree (c1, c2) INCLUDE (c3, c4)"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 21,
+      "kind": "sql",
+      "source_line": 43,
+      "sql": "CREATE TABLE tbl_include_box (c1 int, c2 int, c3 int, c4 box);",
+      "statement_li": [
+        "CREATE TABLE tbl_include_box (c1 int, c2 int, c3 int, c4 box);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 22,
+      "kind": "sql",
+      "source_line": 44,
+      "sql": "INSERT INTO tbl_include_box SELECT 1, 2*x, 3*x, box('4,4,4,4') FROM generate_series(1,10) AS x;",
+      "statement_li": [
+        "INSERT INTO tbl_include_box SELECT 1, 2*x, 3*x, box('4,4,4,4') FROM generate_series(1,10) AS x;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["insert"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 23,
+      "kind": "sql",
+      "source_line": 45,
+      "sql": "CREATE UNIQUE INDEX tbl_include_box_idx_unique ON tbl_include_box using btree (c1, c2) INCLUDE (c3, c4);",
+      "statement_li": [
+        "CREATE UNIQUE INDEX tbl_include_box_idx_unique ON tbl_include_box using btree (c1, c2) INCLUDE (c3, c4);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "index",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 24,
+      "kind": "sql",
+      "source_line": 46,
+      "sql": "ALTER TABLE tbl_include_box add PRIMARY KEY USING INDEX tbl_include_box_idx_unique;",
+      "statement_li": [
+        "ALTER TABLE tbl_include_box add PRIMARY KEY USING INDEX tbl_include_box_idx_unique;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 25,
+      "kind": "sql",
+      "source_line": 47,
+      "sql": "SELECT pg_get_indexdef(i.indexrelid)\nFROM pg_index i JOIN pg_class c ON i.indexrelid = c.oid\nWHERE i.indrelid = 'tbl_include_box'::regclass ORDER BY c.relname;",
+      "statement_li": [
+        "SELECT pg_get_indexdef(i.indexrelid)\nFROM pg_index i JOIN pg_class c ON i.indexrelid = c.oid\nWHERE i.indrelid = 'tbl_include_box'::regclass ORDER BY c.relname;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["pg_get_indexdef"],
+        "row_li": [
+          [
+            "CREATE UNIQUE INDEX tbl_include_box_idx_unique ON public.tbl_include_box USING btree (c1, c2) INCLUDE (c3, c4)"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 26,
+      "kind": "sql",
+      "source_line": 52,
+      "sql": "CREATE TABLE tbl_include_box_pk (c1 int, c2 int, c3 int, c4 box);",
+      "statement_li": [
+        "CREATE TABLE tbl_include_box_pk (c1 int, c2 int, c3 int, c4 box);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 27,
+      "kind": "sql",
+      "source_line": 53,
+      "sql": "INSERT INTO tbl_include_box_pk SELECT 1, 2, 3*x, box('4,4,4,4') FROM generate_series(1,10) AS x;",
+      "statement_li": [
+        "INSERT INTO tbl_include_box_pk SELECT 1, 2, 3*x, box('4,4,4,4') FROM generate_series(1,10) AS x;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["insert"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 28,
+      "kind": "sql",
+      "source_line": 54,
+      "sql": "ALTER TABLE tbl_include_box_pk add PRIMARY KEY (c1, c2) INCLUDE (c3, c4);",
+      "statement_li": [
+        "ALTER TABLE tbl_include_box_pk add PRIMARY KEY (c1, c2) INCLUDE (c3, c4);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "23505",
+        "severity": "ERROR",
+        "message": "could not create unique index \"tbl_include_box_pk_pkey\"",
+        "line_li": [
+          "ERROR:  could not create unique index \"tbl_include_box_pk_pkey\"",
+          "DETAIL:  Key (c1, c2)=(1, 2) is duplicated."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "23505",
+      "error_message": "could not create unique index \"tbl_include_box_pk_pkey\"",
+      "error_detail": "Key (c1, c2)=(1, 2) is duplicated.",
+      "error_hint": null
+    },
+    {
+      "id": 29,
+      "kind": "sql",
+      "source_line": 60,
+      "sql": "CREATE TABLE tbl (c1 int,c2 int, c3 int, c4 box,\n\t\t\t\tCONSTRAINT covering UNIQUE(c1,c2) INCLUDE(c3,c4));",
+      "statement_li": [
+        "CREATE TABLE tbl (c1 int,c2 int, c3 int, c4 box,\n\t\t\t\tCONSTRAINT covering UNIQUE(c1,c2) INCLUDE(c3,c4));"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 30,
+      "kind": "sql",
+      "source_line": 62,
+      "sql": "SELECT indexrelid::regclass, indnatts, indnkeyatts, indisunique, indisprimary, indkey, indclass FROM pg_index WHERE indrelid = 'tbl'::regclass::oid;",
+      "statement_li": [
+        "SELECT indexrelid::regclass, indnatts, indnkeyatts, indisunique, indisprimary, indkey, indclass FROM pg_index WHERE indrelid = 'tbl'::regclass::oid;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": [
+          "indexrelid",
+          "indnatts",
+          "indnkeyatts",
+          "indisunique",
+          "indisprimary",
+          "indkey",
+          "indclass"
+        ],
+        "row_li": [["covering", "4", "2", "t", "f", "1 2 3 4", "1978 1978"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 31,
+      "kind": "sql",
+      "source_line": 63,
+      "sql": "SELECT pg_get_constraintdef(oid), conname, conkey FROM pg_constraint WHERE conrelid = 'tbl'::regclass::oid;",
+      "statement_li": [
+        "SELECT pg_get_constraintdef(oid), conname, conkey FROM pg_constraint WHERE conrelid = 'tbl'::regclass::oid;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["pg_get_constraintdef", "conname", "conkey"],
+        "row_li": [["UNIQUE (c1, c2) INCLUDE (c3, c4)", "covering", "{1,2}"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 32,
+      "kind": "sql",
+      "source_line": 65,
+      "sql": "INSERT INTO tbl SELECT 1, 2, 3*x, box('4,4,4,4') FROM generate_series(1,10) AS x;",
+      "statement_li": [
+        "INSERT INTO tbl SELECT 1, 2, 3*x, box('4,4,4,4') FROM generate_series(1,10) AS x;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "23505",
+        "severity": "ERROR",
+        "message": "duplicate key value violates unique constraint \"covering\"",
+        "line_li": [
+          "ERROR:  duplicate key value violates unique constraint \"covering\"",
+          "DETAIL:  Key (c1, c2)=(1, 2) already exists."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["insert"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "23505",
+      "error_message": "duplicate key value violates unique constraint \"covering\"",
+      "error_detail": "Key (c1, c2)=(1, 2) already exists.",
+      "error_hint": null
+    },
+    {
+      "id": 33,
+      "kind": "sql",
+      "source_line": 66,
+      "sql": "DROP TABLE tbl;",
+      "statement_li": ["DROP TABLE tbl;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 34,
+      "kind": "sql",
+      "source_line": 68,
+      "sql": "CREATE TABLE tbl (c1 int,c2 int, c3 int, c4 box,\n\t\t\t\tCONSTRAINT covering PRIMARY KEY(c1,c2) INCLUDE(c3,c4));",
+      "statement_li": [
+        "CREATE TABLE tbl (c1 int,c2 int, c3 int, c4 box,\n\t\t\t\tCONSTRAINT covering PRIMARY KEY(c1,c2) INCLUDE(c3,c4));"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 35,
+      "kind": "sql",
+      "source_line": 70,
+      "sql": "SELECT indexrelid::regclass, indnatts, indnkeyatts, indisunique, indisprimary, indkey, indclass FROM pg_index WHERE indrelid = 'tbl'::regclass::oid;",
+      "statement_li": [
+        "SELECT indexrelid::regclass, indnatts, indnkeyatts, indisunique, indisprimary, indkey, indclass FROM pg_index WHERE indrelid = 'tbl'::regclass::oid;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": [
+          "indexrelid",
+          "indnatts",
+          "indnkeyatts",
+          "indisunique",
+          "indisprimary",
+          "indkey",
+          "indclass"
+        ],
+        "row_li": [["covering", "4", "2", "t", "t", "1 2 3 4", "1978 1978"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 36,
+      "kind": "sql",
+      "source_line": 71,
+      "sql": "SELECT pg_get_constraintdef(oid), conname, conkey FROM pg_constraint WHERE conrelid = 'tbl'::regclass::oid AND contype = 'p';",
+      "statement_li": [
+        "SELECT pg_get_constraintdef(oid), conname, conkey FROM pg_constraint WHERE conrelid = 'tbl'::regclass::oid AND contype = 'p';"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["pg_get_constraintdef", "conname", "conkey"],
+        "row_li": [
+          ["PRIMARY KEY (c1, c2) INCLUDE (c3, c4)", "covering", "{1,2}"]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 37,
+      "kind": "sql",
+      "source_line": 73,
+      "sql": "INSERT INTO tbl SELECT 1, 2, 3*x, box('4,4,4,4') FROM generate_series(1,10) AS x;",
+      "statement_li": [
+        "INSERT INTO tbl SELECT 1, 2, 3*x, box('4,4,4,4') FROM generate_series(1,10) AS x;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "23505",
+        "severity": "ERROR",
+        "message": "duplicate key value violates unique constraint \"covering\"",
+        "line_li": [
+          "ERROR:  duplicate key value violates unique constraint \"covering\"",
+          "DETAIL:  Key (c1, c2)=(1, 2) already exists."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["insert"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "23505",
+      "error_message": "duplicate key value violates unique constraint \"covering\"",
+      "error_detail": "Key (c1, c2)=(1, 2) already exists.",
+      "error_hint": null
+    },
+    {
+      "id": 38,
+      "kind": "sql",
+      "source_line": 74,
+      "sql": "INSERT INTO tbl SELECT 1, NULL, 3*x, box('4,4,4,4') FROM generate_series(1,10) AS x;",
+      "statement_li": [
+        "INSERT INTO tbl SELECT 1, NULL, 3*x, box('4,4,4,4') FROM generate_series(1,10) AS x;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "23502",
+        "severity": "ERROR",
+        "message": "null value in column \"c2\" of relation \"tbl\" violates not-null constraint",
+        "line_li": [
+          "ERROR:  null value in column \"c2\" of relation \"tbl\" violates not-null constraint",
+          "DETAIL:  Failing row contains (1, null, 3, (4,4),(4,4))."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["insert"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "23502",
+      "error_message": "null value in column \"c2\" of relation \"tbl\" violates not-null constraint",
+      "error_detail": "Failing row contains (1, null, 3, (4,4),(4,4)).",
+      "error_hint": null
+    },
+    {
+      "id": 39,
+      "kind": "sql",
+      "source_line": 75,
+      "sql": "INSERT INTO tbl SELECT x, 2*x, NULL, NULL FROM generate_series(1,300) AS x;",
+      "statement_li": [
+        "INSERT INTO tbl SELECT x, 2*x, NULL, NULL FROM generate_series(1,300) AS x;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["insert"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 40,
+      "kind": "sql",
+      "source_line": 76,
+      "sql": "explain (costs off)\nselect * from tbl where (c1,c2,c3) < (2,5,1);",
+      "statement_li": [
+        "explain (costs off)\nselect * from tbl where (c1,c2,c3) < (2,5,1);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["QUERY PLAN"],
+        "row_li": [
+          ["Bitmap Heap Scan on tbl"],
+          ["Filter: (ROW(c1, c2, c3) < ROW(2, 5, 1))"],
+          ["->  Bitmap Index Scan on covering"],
+          ["Index Cond: (ROW(c1, c2) <= ROW(2, 5))"]
+        ],
+        "declared_row_count": 4,
+        "row_count": 4,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["explain"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "explain",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 41,
+      "kind": "sql",
+      "source_line": 78,
+      "sql": "select * from tbl where (c1,c2,c3) < (2,5,1);",
+      "statement_li": ["select * from tbl where (c1,c2,c3) < (2,5,1);"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["c1", "c2", "c3", "c4"],
+        "row_li": [
+          ["1", "2", "", ""],
+          ["2", "4", "", ""]
+        ],
+        "declared_row_count": 2,
+        "row_count": 2,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 42,
+      "kind": "sql",
+      "source_line": 80,
+      "sql": "SET enable_seqscan = off;",
+      "statement_li": ["SET enable_seqscan = off;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["utility"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "variable_set",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 43,
+      "kind": "sql",
+      "source_line": 81,
+      "sql": "explain (costs off)\nselect * from tbl where (c1,c2,c3) < (262,1,1) limit 1;",
+      "statement_li": [
+        "explain (costs off)\nselect * from tbl where (c1,c2,c3) < (262,1,1) limit 1;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["QUERY PLAN"],
+        "row_li": [
+          ["Limit"],
+          ["->  Index Only Scan using covering on tbl"],
+          ["Index Cond: (ROW(c1, c2) <= ROW(262, 1))"],
+          ["Filter: (ROW(c1, c2, c3) < ROW(262, 1, 1))"]
+        ],
+        "declared_row_count": 4,
+        "row_count": 4,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["explain"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "explain",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 44,
+      "kind": "sql",
+      "source_line": 83,
+      "sql": "select * from tbl where (c1,c2,c3) < (262,1,1) limit 1;",
+      "statement_li": [
+        "select * from tbl where (c1,c2,c3) < (262,1,1) limit 1;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["c1", "c2", "c3", "c4"],
+        "row_li": [["1", "2", "", ""]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 45,
+      "kind": "sql",
+      "source_line": 84,
+      "sql": "DROP TABLE tbl;",
+      "statement_li": ["DROP TABLE tbl;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 46,
+      "kind": "sql",
+      "source_line": 85,
+      "sql": "RESET enable_seqscan;",
+      "statement_li": ["RESET enable_seqscan;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["utility"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "variable_set",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 47,
+      "kind": "sql",
+      "source_line": 87,
+      "sql": "CREATE TABLE tbl (c1 int,c2 int, c3 int, c4 box,\n\t\t\t\tUNIQUE(c1,c2) INCLUDE(c3,c4));",
+      "statement_li": [
+        "CREATE TABLE tbl (c1 int,c2 int, c3 int, c4 box,\n\t\t\t\tUNIQUE(c1,c2) INCLUDE(c3,c4));"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 48,
+      "kind": "sql",
+      "source_line": 89,
+      "sql": "SELECT indexrelid::regclass, indnatts, indnkeyatts, indisunique, indisprimary, indkey, indclass FROM pg_index WHERE indrelid = 'tbl'::regclass::oid;",
+      "statement_li": [
+        "SELECT indexrelid::regclass, indnatts, indnkeyatts, indisunique, indisprimary, indkey, indclass FROM pg_index WHERE indrelid = 'tbl'::regclass::oid;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": [
+          "indexrelid",
+          "indnatts",
+          "indnkeyatts",
+          "indisunique",
+          "indisprimary",
+          "indkey",
+          "indclass"
+        ],
+        "row_li": [
+          ["tbl_c1_c2_c3_c4_key", "4", "2", "t", "f", "1 2 3 4", "1978 1978"]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 49,
+      "kind": "sql",
+      "source_line": 90,
+      "sql": "SELECT pg_get_constraintdef(oid), conname, conkey FROM pg_constraint WHERE conrelid = 'tbl'::regclass::oid;",
+      "statement_li": [
+        "SELECT pg_get_constraintdef(oid), conname, conkey FROM pg_constraint WHERE conrelid = 'tbl'::regclass::oid;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["pg_get_constraintdef", "conname", "conkey"],
+        "row_li": [
+          ["UNIQUE (c1, c2) INCLUDE (c3, c4)", "tbl_c1_c2_c3_c4_key", "{1,2}"]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 50,
+      "kind": "sql",
+      "source_line": 92,
+      "sql": "INSERT INTO tbl SELECT 1, 2, 3*x, box('4,4,4,4') FROM generate_series(1,10) AS x;",
+      "statement_li": [
+        "INSERT INTO tbl SELECT 1, 2, 3*x, box('4,4,4,4') FROM generate_series(1,10) AS x;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "23505",
+        "severity": "ERROR",
+        "message": "duplicate key value violates unique constraint \"tbl_c1_c2_c3_c4_key\"",
+        "line_li": [
+          "ERROR:  duplicate key value violates unique constraint \"tbl_c1_c2_c3_c4_key\"",
+          "DETAIL:  Key (c1, c2)=(1, 2) already exists."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["insert"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "23505",
+      "error_message": "duplicate key value violates unique constraint \"tbl_c1_c2_c3_c4_key\"",
+      "error_detail": "Key (c1, c2)=(1, 2) already exists.",
+      "error_hint": null
+    },
+    {
+      "id": 51,
+      "kind": "sql",
+      "source_line": 93,
+      "sql": "DROP TABLE tbl;",
+      "statement_li": ["DROP TABLE tbl;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 52,
+      "kind": "sql",
+      "source_line": 95,
+      "sql": "CREATE TABLE tbl (c1 int,c2 int, c3 int, c4 box,\n\t\t\t\tPRIMARY KEY(c1,c2) INCLUDE(c3,c4));",
+      "statement_li": [
+        "CREATE TABLE tbl (c1 int,c2 int, c3 int, c4 box,\n\t\t\t\tPRIMARY KEY(c1,c2) INCLUDE(c3,c4));"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 53,
+      "kind": "sql",
+      "source_line": 97,
+      "sql": "SELECT indexrelid::regclass, indnatts, indnkeyatts, indisunique, indisprimary, indkey, indclass FROM pg_index WHERE indrelid = 'tbl'::regclass::oid;",
+      "statement_li": [
+        "SELECT indexrelid::regclass, indnatts, indnkeyatts, indisunique, indisprimary, indkey, indclass FROM pg_index WHERE indrelid = 'tbl'::regclass::oid;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": [
+          "indexrelid",
+          "indnatts",
+          "indnkeyatts",
+          "indisunique",
+          "indisprimary",
+          "indkey",
+          "indclass"
+        ],
+        "row_li": [["tbl_pkey", "4", "2", "t", "t", "1 2 3 4", "1978 1978"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 54,
+      "kind": "sql",
+      "source_line": 98,
+      "sql": "SELECT pg_get_constraintdef(oid), conname, conkey FROM pg_constraint WHERE conrelid = 'tbl'::regclass::oid AND contype = 'p';",
+      "statement_li": [
+        "SELECT pg_get_constraintdef(oid), conname, conkey FROM pg_constraint WHERE conrelid = 'tbl'::regclass::oid AND contype = 'p';"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["pg_get_constraintdef", "conname", "conkey"],
+        "row_li": [
+          ["PRIMARY KEY (c1, c2) INCLUDE (c3, c4)", "tbl_pkey", "{1,2}"]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 55,
+      "kind": "sql",
+      "source_line": 100,
+      "sql": "INSERT INTO tbl SELECT 1, 2, 3*x, box('4,4,4,4') FROM generate_series(1,10) AS x;",
+      "statement_li": [
+        "INSERT INTO tbl SELECT 1, 2, 3*x, box('4,4,4,4') FROM generate_series(1,10) AS x;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "23505",
+        "severity": "ERROR",
+        "message": "duplicate key value violates unique constraint \"tbl_pkey\"",
+        "line_li": [
+          "ERROR:  duplicate key value violates unique constraint \"tbl_pkey\"",
+          "DETAIL:  Key (c1, c2)=(1, 2) already exists."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["insert"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "23505",
+      "error_message": "duplicate key value violates unique constraint \"tbl_pkey\"",
+      "error_detail": "Key (c1, c2)=(1, 2) already exists.",
+      "error_hint": null
+    },
+    {
+      "id": 56,
+      "kind": "sql",
+      "source_line": 101,
+      "sql": "INSERT INTO tbl SELECT 1, NULL, 3*x, box('4,4,4,4') FROM generate_series(1,10) AS x;",
+      "statement_li": [
+        "INSERT INTO tbl SELECT 1, NULL, 3*x, box('4,4,4,4') FROM generate_series(1,10) AS x;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "23502",
+        "severity": "ERROR",
+        "message": "null value in column \"c2\" of relation \"tbl\" violates not-null constraint",
+        "line_li": [
+          "ERROR:  null value in column \"c2\" of relation \"tbl\" violates not-null constraint",
+          "DETAIL:  Failing row contains (1, null, 3, (4,4),(4,4))."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["insert"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "23502",
+      "error_message": "null value in column \"c2\" of relation \"tbl\" violates not-null constraint",
+      "error_detail": "Failing row contains (1, null, 3, (4,4),(4,4)).",
+      "error_hint": null
+    },
+    {
+      "id": 57,
+      "kind": "sql",
+      "source_line": 102,
+      "sql": "INSERT INTO tbl SELECT x, 2*x, NULL, NULL FROM generate_series(1,10) AS x;",
+      "statement_li": [
+        "INSERT INTO tbl SELECT x, 2*x, NULL, NULL FROM generate_series(1,10) AS x;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["insert"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 58,
+      "kind": "sql",
+      "source_line": 103,
+      "sql": "DROP TABLE tbl;",
+      "statement_li": ["DROP TABLE tbl;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 59,
+      "kind": "sql",
+      "source_line": 105,
+      "sql": "CREATE TABLE tbl (c1 int,c2 int, c3 int, c4 box,\n\t\t\t\tEXCLUDE USING btree (c1 WITH =) INCLUDE(c3,c4));",
+      "statement_li": [
+        "CREATE TABLE tbl (c1 int,c2 int, c3 int, c4 box,\n\t\t\t\tEXCLUDE USING btree (c1 WITH =) INCLUDE(c3,c4));"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 60,
+      "kind": "sql",
+      "source_line": 107,
+      "sql": "SELECT indexrelid::regclass, indnatts, indnkeyatts, indisunique, indisprimary, indkey, indclass FROM pg_index WHERE indrelid = 'tbl'::regclass::oid;",
+      "statement_li": [
+        "SELECT indexrelid::regclass, indnatts, indnkeyatts, indisunique, indisprimary, indkey, indclass FROM pg_index WHERE indrelid = 'tbl'::regclass::oid;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": [
+          "indexrelid",
+          "indnatts",
+          "indnkeyatts",
+          "indisunique",
+          "indisprimary",
+          "indkey",
+          "indclass"
+        ],
+        "row_li": [["tbl_c1_c3_c4_excl", "3", "1", "f", "f", "1 3 4", "1978"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 61,
+      "kind": "sql",
+      "source_line": 108,
+      "sql": "SELECT pg_get_constraintdef(oid), conname, conkey FROM pg_constraint WHERE conrelid = 'tbl'::regclass::oid;",
+      "statement_li": [
+        "SELECT pg_get_constraintdef(oid), conname, conkey FROM pg_constraint WHERE conrelid = 'tbl'::regclass::oid;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["pg_get_constraintdef", "conname", "conkey"],
+        "row_li": [
+          [
+            "EXCLUDE USING btree (c1 WITH =) INCLUDE (c3, c4)",
+            "tbl_c1_c3_c4_excl",
+            "{1}"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 62,
+      "kind": "sql",
+      "source_line": 110,
+      "sql": "INSERT INTO tbl SELECT 1, 2, 3*x, box('4,4,4,4') FROM generate_series(1,10) AS x;",
+      "statement_li": [
+        "INSERT INTO tbl SELECT 1, 2, 3*x, box('4,4,4,4') FROM generate_series(1,10) AS x;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "23P01",
+        "severity": "ERROR",
+        "message": "conflicting key value violates exclusion constraint \"tbl_c1_c3_c4_excl\"",
+        "line_li": [
+          "ERROR:  conflicting key value violates exclusion constraint \"tbl_c1_c3_c4_excl\"",
+          "DETAIL:  Key (c1)=(1) conflicts with existing key (c1)=(1)."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["insert"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "23P01",
+      "error_message": "conflicting key value violates exclusion constraint \"tbl_c1_c3_c4_excl\"",
+      "error_detail": "Key (c1)=(1) conflicts with existing key (c1)=(1).",
+      "error_hint": null
+    },
+    {
+      "id": 63,
+      "kind": "sql",
+      "source_line": 111,
+      "sql": "INSERT INTO tbl SELECT x, 2*x, NULL, NULL FROM generate_series(1,10) AS x;",
+      "statement_li": [
+        "INSERT INTO tbl SELECT x, 2*x, NULL, NULL FROM generate_series(1,10) AS x;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["insert"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 64,
+      "kind": "sql",
+      "source_line": 112,
+      "sql": "DROP TABLE tbl;",
+      "statement_li": ["DROP TABLE tbl;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 65,
+      "kind": "sql",
+      "source_line": 118,
+      "sql": "CREATE TABLE tbl (c1 int,c2 int, c3 int, c4 int);",
+      "statement_li": ["CREATE TABLE tbl (c1 int,c2 int, c3 int, c4 int);"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 66,
+      "kind": "sql",
+      "source_line": 119,
+      "sql": "CREATE UNIQUE INDEX tbl_idx ON tbl using btree(c1, c2, c3, c4);",
+      "statement_li": [
+        "CREATE UNIQUE INDEX tbl_idx ON tbl using btree(c1, c2, c3, c4);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "index",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 67,
+      "kind": "sql",
+      "source_line": 120,
+      "sql": "SELECT indexdef FROM pg_indexes WHERE tablename = 'tbl' ORDER BY indexname;",
+      "statement_li": [
+        "SELECT indexdef FROM pg_indexes WHERE tablename = 'tbl' ORDER BY indexname;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["indexdef"],
+        "row_li": [
+          [
+            "CREATE UNIQUE INDEX tbl_idx ON public.tbl USING btree (c1, c2, c3, c4)"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 68,
+      "kind": "sql",
+      "source_line": 121,
+      "sql": "ALTER TABLE tbl DROP COLUMN c3;",
+      "statement_li": ["ALTER TABLE tbl DROP COLUMN c3;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 69,
+      "kind": "sql",
+      "source_line": 122,
+      "sql": "SELECT indexdef FROM pg_indexes WHERE tablename = 'tbl' ORDER BY indexname;",
+      "statement_li": [
+        "SELECT indexdef FROM pg_indexes WHERE tablename = 'tbl' ORDER BY indexname;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["indexdef"],
+        "row_li": [],
+        "declared_row_count": 0,
+        "row_count": 0,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 70,
+      "kind": "sql",
+      "source_line": 123,
+      "sql": "DROP TABLE tbl;",
+      "statement_li": ["DROP TABLE tbl;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 71,
+      "kind": "sql",
+      "source_line": 130,
+      "sql": "CREATE TABLE tbl (c1 int,c2 int, c3 int, c4 box);",
+      "statement_li": ["CREATE TABLE tbl (c1 int,c2 int, c3 int, c4 box);"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 72,
+      "kind": "sql",
+      "source_line": 131,
+      "sql": "CREATE UNIQUE INDEX tbl_idx ON tbl using btree(c1, c2) INCLUDE(c3,c4);",
+      "statement_li": [
+        "CREATE UNIQUE INDEX tbl_idx ON tbl using btree(c1, c2) INCLUDE(c3,c4);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "index",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 73,
+      "kind": "sql",
+      "source_line": 132,
+      "sql": "SELECT indexdef FROM pg_indexes WHERE tablename = 'tbl' ORDER BY indexname;",
+      "statement_li": [
+        "SELECT indexdef FROM pg_indexes WHERE tablename = 'tbl' ORDER BY indexname;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["indexdef"],
+        "row_li": [
+          [
+            "CREATE UNIQUE INDEX tbl_idx ON public.tbl USING btree (c1, c2) INCLUDE (c3, c4)"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 74,
+      "kind": "sql",
+      "source_line": 133,
+      "sql": "ALTER TABLE tbl DROP COLUMN c3;",
+      "statement_li": ["ALTER TABLE tbl DROP COLUMN c3;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 75,
+      "kind": "sql",
+      "source_line": 134,
+      "sql": "SELECT indexdef FROM pg_indexes WHERE tablename = 'tbl' ORDER BY indexname;",
+      "statement_li": [
+        "SELECT indexdef FROM pg_indexes WHERE tablename = 'tbl' ORDER BY indexname;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["indexdef"],
+        "row_li": [],
+        "declared_row_count": 0,
+        "row_count": 0,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 76,
+      "kind": "sql",
+      "source_line": 135,
+      "sql": "DROP TABLE tbl;",
+      "statement_li": ["DROP TABLE tbl;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 77,
+      "kind": "sql",
+      "source_line": 142,
+      "sql": "CREATE TABLE tbl (c1 int,c2 int, c3 int, c4 box, UNIQUE(c1, c2) INCLUDE(c3,c4));",
+      "statement_li": [
+        "CREATE TABLE tbl (c1 int,c2 int, c3 int, c4 box, UNIQUE(c1, c2) INCLUDE(c3,c4));"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 78,
+      "kind": "sql",
+      "source_line": 143,
+      "sql": "SELECT indexdef FROM pg_indexes WHERE tablename = 'tbl' ORDER BY indexname;",
+      "statement_li": [
+        "SELECT indexdef FROM pg_indexes WHERE tablename = 'tbl' ORDER BY indexname;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["indexdef"],
+        "row_li": [
+          [
+            "CREATE UNIQUE INDEX tbl_c1_c2_c3_c4_key ON public.tbl USING btree (c1, c2) INCLUDE (c3, c4)"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 79,
+      "kind": "sql",
+      "source_line": 144,
+      "sql": "ALTER TABLE tbl DROP COLUMN c3;",
+      "statement_li": ["ALTER TABLE tbl DROP COLUMN c3;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 80,
+      "kind": "sql",
+      "source_line": 145,
+      "sql": "SELECT indexdef FROM pg_indexes WHERE tablename = 'tbl' ORDER BY indexname;",
+      "statement_li": [
+        "SELECT indexdef FROM pg_indexes WHERE tablename = 'tbl' ORDER BY indexname;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["indexdef"],
+        "row_li": [],
+        "declared_row_count": 0,
+        "row_count": 0,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 81,
+      "kind": "sql",
+      "source_line": 146,
+      "sql": "ALTER TABLE tbl DROP COLUMN c1;",
+      "statement_li": ["ALTER TABLE tbl DROP COLUMN c1;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 82,
+      "kind": "sql",
+      "source_line": 147,
+      "sql": "SELECT indexdef FROM pg_indexes WHERE tablename = 'tbl' ORDER BY indexname;",
+      "statement_li": [
+        "SELECT indexdef FROM pg_indexes WHERE tablename = 'tbl' ORDER BY indexname;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["indexdef"],
+        "row_li": [],
+        "declared_row_count": 0,
+        "row_count": 0,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 83,
+      "kind": "sql",
+      "source_line": 148,
+      "sql": "DROP TABLE tbl;",
+      "statement_li": ["DROP TABLE tbl;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 84,
+      "kind": "sql",
+      "source_line": 153,
+      "sql": "CREATE TABLE tbl (c1 int, c2 int);",
+      "statement_li": ["CREATE TABLE tbl (c1 int, c2 int);"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 85,
+      "kind": "sql",
+      "source_line": 154,
+      "sql": "CREATE INDEX tbl_idx ON tbl (c1, (c1+0)) INCLUDE (c2);",
+      "statement_li": [
+        "CREATE INDEX tbl_idx ON tbl (c1, (c1+0)) INCLUDE (c2);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "index",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 86,
+      "kind": "sql",
+      "source_line": 155,
+      "sql": "ALTER INDEX tbl_idx ALTER COLUMN 1 SET STATISTICS 1000;",
+      "statement_li": [
+        "ALTER INDEX tbl_idx ALTER COLUMN 1 SET STATISTICS 1000;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "0A000",
+        "severity": "ERROR",
+        "message": "cannot alter statistics on non-expression column \"c1\" of index \"tbl_idx\"",
+        "line_li": [
+          "ERROR:  cannot alter statistics on non-expression column \"c1\" of index \"tbl_idx\"",
+          "HINT:  Alter statistics on table column instead."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "0A000",
+      "error_message": "cannot alter statistics on non-expression column \"c1\" of index \"tbl_idx\"",
+      "error_detail": null,
+      "error_hint": "Alter statistics on table column instead."
+    },
+    {
+      "id": 87,
+      "kind": "sql",
+      "source_line": 156,
+      "sql": "ALTER INDEX tbl_idx ALTER COLUMN 2 SET STATISTICS 1000;",
+      "statement_li": [
+        "ALTER INDEX tbl_idx ALTER COLUMN 2 SET STATISTICS 1000;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 88,
+      "kind": "sql",
+      "source_line": 157,
+      "sql": "ALTER INDEX tbl_idx ALTER COLUMN 3 SET STATISTICS 1000;",
+      "statement_li": [
+        "ALTER INDEX tbl_idx ALTER COLUMN 3 SET STATISTICS 1000;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "0A000",
+        "severity": "ERROR",
+        "message": "cannot alter statistics on included column \"c2\" of index \"tbl_idx\"",
+        "line_li": [
+          "ERROR:  cannot alter statistics on included column \"c2\" of index \"tbl_idx\""
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "0A000",
+      "error_message": "cannot alter statistics on included column \"c2\" of index \"tbl_idx\"",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 89,
+      "kind": "sql",
+      "source_line": 158,
+      "sql": "ALTER INDEX tbl_idx ALTER COLUMN 4 SET STATISTICS 1000;",
+      "statement_li": [
+        "ALTER INDEX tbl_idx ALTER COLUMN 4 SET STATISTICS 1000;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42703",
+        "severity": "ERROR",
+        "message": "column number 4 of relation \"tbl_idx\" does not exist",
+        "line_li": [
+          "ERROR:  column number 4 of relation \"tbl_idx\" does not exist"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42703",
+      "error_message": "column number 4 of relation \"tbl_idx\" does not exist",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 90,
+      "kind": "sql",
+      "source_line": 159,
+      "sql": "DROP TABLE tbl;",
+      "statement_li": ["DROP TABLE tbl;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 91,
+      "kind": "sql",
+      "source_line": 164,
+      "sql": "CREATE TABLE tbl (c1 int,c2 int, c3 int, c4 box, UNIQUE(c1, c2) INCLUDE(c3,c4));",
+      "statement_li": [
+        "CREATE TABLE tbl (c1 int,c2 int, c3 int, c4 box, UNIQUE(c1, c2) INCLUDE(c3,c4));"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 92,
+      "kind": "sql",
+      "source_line": 165,
+      "sql": "INSERT INTO tbl SELECT x, 2*x, 3*x, box('4,4,4,4') FROM generate_series(1,1000) AS x;",
+      "statement_li": [
+        "INSERT INTO tbl SELECT x, 2*x, 3*x, box('4,4,4,4') FROM generate_series(1,1000) AS x;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["insert"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 93,
+      "kind": "sql",
+      "source_line": 166,
+      "sql": "CREATE UNIQUE INDEX CONCURRENTLY on tbl (c1, c2) INCLUDE (c3, c4);",
+      "statement_li": [
+        "CREATE UNIQUE INDEX CONCURRENTLY on tbl (c1, c2) INCLUDE (c3, c4);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "index",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 94,
+      "kind": "sql",
+      "source_line": 167,
+      "sql": "SELECT indexdef FROM pg_indexes WHERE tablename = 'tbl' ORDER BY indexname;",
+      "statement_li": [
+        "SELECT indexdef FROM pg_indexes WHERE tablename = 'tbl' ORDER BY indexname;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["indexdef"],
+        "row_li": [
+          [
+            "CREATE UNIQUE INDEX tbl_c1_c2_c3_c4_idx ON public.tbl USING btree (c1, c2) INCLUDE (c3, c4)"
+          ],
+          [
+            "CREATE UNIQUE INDEX tbl_c1_c2_c3_c4_key ON public.tbl USING btree (c1, c2) INCLUDE (c3, c4)"
+          ]
+        ],
+        "declared_row_count": 2,
+        "row_count": 2,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 95,
+      "kind": "sql",
+      "source_line": 168,
+      "sql": "DROP TABLE tbl;",
+      "statement_li": ["DROP TABLE tbl;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 96,
+      "kind": "sql",
+      "source_line": 174,
+      "sql": "CREATE TABLE tbl (c1 int,c2 int, c3 int, c4 box, UNIQUE(c1, c2) INCLUDE(c3,c4));",
+      "statement_li": [
+        "CREATE TABLE tbl (c1 int,c2 int, c3 int, c4 box, UNIQUE(c1, c2) INCLUDE(c3,c4));"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 97,
+      "kind": "sql",
+      "source_line": 175,
+      "sql": "SELECT indexdef FROM pg_indexes WHERE tablename = 'tbl' ORDER BY indexname;",
+      "statement_li": [
+        "SELECT indexdef FROM pg_indexes WHERE tablename = 'tbl' ORDER BY indexname;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["indexdef"],
+        "row_li": [
+          [
+            "CREATE UNIQUE INDEX tbl_c1_c2_c3_c4_key ON public.tbl USING btree (c1, c2) INCLUDE (c3, c4)"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 98,
+      "kind": "sql",
+      "source_line": 176,
+      "sql": "ALTER TABLE tbl DROP COLUMN c3;",
+      "statement_li": ["ALTER TABLE tbl DROP COLUMN c3;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 99,
+      "kind": "sql",
+      "source_line": 177,
+      "sql": "SELECT indexdef FROM pg_indexes WHERE tablename = 'tbl' ORDER BY indexname;",
+      "statement_li": [
+        "SELECT indexdef FROM pg_indexes WHERE tablename = 'tbl' ORDER BY indexname;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["indexdef"],
+        "row_li": [],
+        "declared_row_count": 0,
+        "row_count": 0,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 100,
+      "kind": "sql",
+      "source_line": 178,
+      "sql": "REINDEX INDEX tbl_c1_c2_c3_c4_key;",
+      "statement_li": ["REINDEX INDEX tbl_c1_c2_c3_c4_key;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "REINDEX maintenance",
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42P01",
+        "severity": "ERROR",
+        "message": "relation \"tbl_c1_c2_c3_c4_key\" does not exist",
+        "line_li": ["ERROR:  relation \"tbl_c1_c2_c3_c4_key\" does not exist"],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "reindex",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42P01",
+      "error_message": "relation \"tbl_c1_c2_c3_c4_key\" does not exist",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 101,
+      "kind": "sql",
+      "source_line": 179,
+      "sql": "SELECT indexdef FROM pg_indexes WHERE tablename = 'tbl' ORDER BY indexname;",
+      "statement_li": [
+        "SELECT indexdef FROM pg_indexes WHERE tablename = 'tbl' ORDER BY indexname;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["indexdef"],
+        "row_li": [],
+        "declared_row_count": 0,
+        "row_count": 0,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 102,
+      "kind": "sql",
+      "source_line": 180,
+      "sql": "ALTER TABLE tbl DROP COLUMN c1;",
+      "statement_li": ["ALTER TABLE tbl DROP COLUMN c1;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 103,
+      "kind": "sql",
+      "source_line": 181,
+      "sql": "SELECT indexdef FROM pg_indexes WHERE tablename = 'tbl' ORDER BY indexname;",
+      "statement_li": [
+        "SELECT indexdef FROM pg_indexes WHERE tablename = 'tbl' ORDER BY indexname;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["indexdef"],
+        "row_li": [],
+        "declared_row_count": 0,
+        "row_count": 0,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 104,
+      "kind": "sql",
+      "source_line": 182,
+      "sql": "DROP TABLE tbl;",
+      "statement_li": ["DROP TABLE tbl;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 105,
+      "kind": "sql",
+      "source_line": 187,
+      "sql": "CREATE TABLE tbl (c1 int,c2 int, c3 box, c4 box);",
+      "statement_li": ["CREATE TABLE tbl (c1 int,c2 int, c3 box, c4 box);"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 106,
+      "kind": "sql",
+      "source_line": 188,
+      "sql": "CREATE INDEX on tbl USING brin(c1, c2) INCLUDE (c3, c4);",
+      "statement_li": [
+        "CREATE INDEX on tbl USING brin(c1, c2) INCLUDE (c3, c4);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "0A000",
+        "severity": "ERROR",
+        "message": "access method \"brin\" does not support included columns",
+        "line_li": [
+          "ERROR:  access method \"brin\" does not support included columns"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "index",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "0A000",
+      "error_message": "access method \"brin\" does not support included columns",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 107,
+      "kind": "sql",
+      "source_line": 189,
+      "sql": "CREATE INDEX on tbl USING gist(c3) INCLUDE (c1, c4);",
+      "statement_li": ["CREATE INDEX on tbl USING gist(c3) INCLUDE (c1, c4);"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "index",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 108,
+      "kind": "sql",
+      "source_line": 190,
+      "sql": "CREATE INDEX on tbl USING spgist(c3) INCLUDE (c4);",
+      "statement_li": ["CREATE INDEX on tbl USING spgist(c3) INCLUDE (c4);"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "index",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 109,
+      "kind": "sql",
+      "source_line": 191,
+      "sql": "CREATE INDEX on tbl USING gin(c1, c2) INCLUDE (c3, c4);",
+      "statement_li": [
+        "CREATE INDEX on tbl USING gin(c1, c2) INCLUDE (c3, c4);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "0A000",
+        "severity": "ERROR",
+        "message": "access method \"gin\" does not support included columns",
+        "line_li": [
+          "ERROR:  access method \"gin\" does not support included columns"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "index",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "0A000",
+      "error_message": "access method \"gin\" does not support included columns",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 110,
+      "kind": "sql",
+      "source_line": 192,
+      "sql": "CREATE INDEX on tbl USING hash(c1, c2) INCLUDE (c3, c4);",
+      "statement_li": [
+        "CREATE INDEX on tbl USING hash(c1, c2) INCLUDE (c3, c4);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "0A000",
+        "severity": "ERROR",
+        "message": "access method \"hash\" does not support included columns",
+        "line_li": [
+          "ERROR:  access method \"hash\" does not support included columns"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "index",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "0A000",
+      "error_message": "access method \"hash\" does not support included columns",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 111,
+      "kind": "sql",
+      "source_line": 193,
+      "sql": "CREATE INDEX on tbl USING rtree(c3) INCLUDE (c1, c4);",
+      "statement_li": ["CREATE INDEX on tbl USING rtree(c3) INCLUDE (c1, c4);"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "notice",
+        "notice_li": [
+          "NOTICE:  substituting access method \"gist\" for obsolete method \"rtree\""
+        ]
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "index",
+      "ast_error": null,
+      "expect_kind": "notice",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 112,
+      "kind": "sql",
+      "source_line": 194,
+      "sql": "CREATE INDEX on tbl USING btree(c1, c2) INCLUDE (c3, c4);",
+      "statement_li": [
+        "CREATE INDEX on tbl USING btree(c1, c2) INCLUDE (c3, c4);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "index",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 113,
+      "kind": "sql",
+      "source_line": 195,
+      "sql": "DROP TABLE tbl;",
+      "statement_li": ["DROP TABLE tbl;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 114,
+      "kind": "sql",
+      "source_line": 200,
+      "sql": "CREATE TABLE tbl (c1 int, c2 int, c3 int, c4 box);",
+      "statement_li": ["CREATE TABLE tbl (c1 int, c2 int, c3 int, c4 box);"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 115,
+      "kind": "sql",
+      "source_line": 201,
+      "sql": "INSERT INTO tbl SELECT x, 2*x, 3*x, box('4,4,4,4') FROM generate_series(1,10) AS x;",
+      "statement_li": [
+        "INSERT INTO tbl SELECT x, 2*x, 3*x, box('4,4,4,4') FROM generate_series(1,10) AS x;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["insert"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 116,
+      "kind": "sql",
+      "source_line": 202,
+      "sql": "CREATE UNIQUE INDEX tbl_idx_unique ON tbl using btree(c1, c2) INCLUDE (c3,c4);",
+      "statement_li": [
+        "CREATE UNIQUE INDEX tbl_idx_unique ON tbl using btree(c1, c2) INCLUDE (c3,c4);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "index",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 117,
+      "kind": "sql",
+      "source_line": 203,
+      "sql": "UPDATE tbl SET c1 = 100 WHERE c1 = 2;",
+      "statement_li": ["UPDATE tbl SET c1 = 100 WHERE c1 = 2;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["update"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "update",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 118,
+      "kind": "sql",
+      "source_line": 204,
+      "sql": "UPDATE tbl SET c1 = 1 WHERE c1 = 3;",
+      "statement_li": ["UPDATE tbl SET c1 = 1 WHERE c1 = 3;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["update"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "update",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 119,
+      "kind": "sql",
+      "source_line": 206,
+      "sql": "UPDATE tbl SET c2 = 2 WHERE c1 = 1;",
+      "statement_li": ["UPDATE tbl SET c2 = 2 WHERE c1 = 1;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "23505",
+        "severity": "ERROR",
+        "message": "duplicate key value violates unique constraint \"tbl_idx_unique\"",
+        "line_li": [
+          "ERROR:  duplicate key value violates unique constraint \"tbl_idx_unique\"",
+          "DETAIL:  Key (c1, c2)=(1, 2) already exists."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["update"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "update",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "23505",
+      "error_message": "duplicate key value violates unique constraint \"tbl_idx_unique\"",
+      "error_detail": "Key (c1, c2)=(1, 2) already exists.",
+      "error_hint": null
+    },
+    {
+      "id": 120,
+      "kind": "sql",
+      "source_line": 207,
+      "sql": "UPDATE tbl SET c3 = 1;",
+      "statement_li": ["UPDATE tbl SET c3 = 1;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["update"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "update",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 121,
+      "kind": "sql",
+      "source_line": 208,
+      "sql": "DELETE FROM tbl WHERE c1 = 5 OR c3 = 12;",
+      "statement_li": ["DELETE FROM tbl WHERE c1 = 5 OR c3 = 12;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["delete"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "delete",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 122,
+      "kind": "sql",
+      "source_line": 209,
+      "sql": "DROP TABLE tbl;",
+      "statement_li": ["DROP TABLE tbl;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 123,
+      "kind": "sql",
+      "source_line": 214,
+      "sql": "CREATE TABLE tbl (c1 int,c2 int, c3 int, c4 box, UNIQUE(c1, c2) INCLUDE(c3,c4));",
+      "statement_li": [
+        "CREATE TABLE tbl (c1 int,c2 int, c3 int, c4 box, UNIQUE(c1, c2) INCLUDE(c3,c4));"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 124,
+      "kind": "sql",
+      "source_line": 215,
+      "sql": "INSERT INTO tbl SELECT x, 2*x, 3*x, box('4,4,4,4') FROM generate_series(1,10) AS x;",
+      "statement_li": [
+        "INSERT INTO tbl SELECT x, 2*x, 3*x, box('4,4,4,4') FROM generate_series(1,10) AS x;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["insert"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 125,
+      "kind": "sql",
+      "source_line": 216,
+      "sql": "ALTER TABLE tbl ALTER c1 TYPE bigint;",
+      "statement_li": ["ALTER TABLE tbl ALTER c1 TYPE bigint;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 126,
+      "kind": "sql",
+      "source_line": 217,
+      "sql": "ALTER TABLE tbl ALTER c3 TYPE bigint;",
+      "statement_li": ["ALTER TABLE tbl ALTER c3 TYPE bigint;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 127,
+      "kind": "meta",
+      "source_line": 218,
+      "sql": "\\d tbl",
+      "statement_li": [],
+      "statement_count": 0,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "psql metacommand",
+      "expected": {
+        "kind": "rows",
+        "columns": ["Column", "Type", "Collation", "Nullable", "Default"],
+        "row_li": [
+          ["c1", "bigint", "", "", ""],
+          ["c2", "integer", "", "", ""],
+          ["c3", "bigint", "", "", ""],
+          ["c4", "box", "", "", ""],
+          ["Indexes:", "", "", "", ""],
+          ["\"tbl", "c1_c2_c3_", "4_key\" UNIQ", "E CONSTRAI", "T, btree"]
+        ],
+        "declared_row_count": null,
+        "row_count": 6,
+        "complete": false,
+        "notice_li": []
+      },
+      "meta": {
+        "command": "describe",
+        "modifier": "",
+        "args": "tbl",
+        "verbose": false,
+        "target": "tbl",
+        "raw": "\\d tbl"
+      },
+      "feature_li": ["meta"],
+      "ast_ok": false,
+      "ast_fallback": false,
+      "stmt_kind": "meta",
+      "ast_stmt_count": 0,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 128,
+      "kind": "sql",
+      "source_line": 219,
+      "sql": "DROP TABLE tbl;",
+      "statement_li": ["DROP TABLE tbl;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 129,
+      "kind": "sql",
+      "source_line": 224,
+      "sql": "CREATE TABLE nametbl (c1 int, c2 name, c3 float);",
+      "statement_li": ["CREATE TABLE nametbl (c1 int, c2 name, c3 float);"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 130,
+      "kind": "sql",
+      "source_line": 225,
+      "sql": "CREATE INDEX nametbl_c1_c2_idx ON nametbl (c2, c1) INCLUDE (c3);",
+      "statement_li": [
+        "CREATE INDEX nametbl_c1_c2_idx ON nametbl (c2, c1) INCLUDE (c3);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "index",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 131,
+      "kind": "sql",
+      "source_line": 226,
+      "sql": "INSERT INTO nametbl VALUES(1, 'two', 3.0);",
+      "statement_li": ["INSERT INTO nametbl VALUES(1, 'two', 3.0);"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["insert"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 132,
+      "kind": "sql",
+      "source_line": 227,
+      "sql": "VACUUM nametbl;",
+      "statement_li": ["VACUUM nametbl;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "VACUUM maintenance",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["utility"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "vacuum",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 133,
+      "kind": "sql",
+      "source_line": 228,
+      "sql": "SET enable_seqscan = 0;",
+      "statement_li": ["SET enable_seqscan = 0;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["utility"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "variable_set",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 134,
+      "kind": "sql",
+      "source_line": 231,
+      "sql": "EXPLAIN (COSTS OFF) SELECT c2, c1, c3 FROM nametbl WHERE c2 = 'two' AND c1 = 1;",
+      "statement_li": [
+        "EXPLAIN (COSTS OFF) SELECT c2, c1, c3 FROM nametbl WHERE c2 = 'two' AND c1 = 1;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["QUERY PLAN"],
+        "row_li": [
+          ["Index Only Scan using nametbl_c1_c2_idx on nametbl"],
+          ["Index Cond: ((c2 = 'two'::name) AND (c1 = 1))"]
+        ],
+        "declared_row_count": 2,
+        "row_count": 2,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["explain"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "explain",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 135,
+      "kind": "sql",
+      "source_line": 234,
+      "sql": "SELECT c2, c1, c3 FROM nametbl WHERE c2 = 'two' AND c1 = 1;",
+      "statement_li": [
+        "SELECT c2, c1, c3 FROM nametbl WHERE c2 = 'two' AND c1 = 1;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["c2", "c1", "c3"],
+        "row_li": [["two", "1", "3"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 136,
+      "kind": "sql",
+      "source_line": 236,
+      "sql": "RESET enable_seqscan;",
+      "statement_li": ["RESET enable_seqscan;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["utility"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "variable_set",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 137,
+      "kind": "sql",
+      "source_line": 238,
+      "sql": "DROP TABLE nametbl;",
+      "statement_li": ["DROP TABLE nametbl;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    }
+  ]
+}

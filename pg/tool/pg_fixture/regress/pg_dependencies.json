@@ -1,0 +1,3676 @@
+{
+  "name": "pg_dependencies",
+  "tier": "tier1",
+  "subsystem": null,
+  "category": null,
+  "reason": null,
+  "sql": "sql/pg_dependencies.sql",
+  "expected": "expected/pg_dependencies.out",
+  "expected_variant_li": ["expected/pg_dependencies.out"],
+  "resultmap_li": [],
+  "schedule": {
+    "source": "parallel_schedule",
+    "group": 3,
+    "position": 15,
+    "requires_li": ["test_setup"]
+  },
+  "totals": {
+    "cases": 93,
+    "statements": 93,
+    "meta": 0,
+    "errors": 44,
+    "supported": 93,
+    "skipped": 0
+  },
+  "skip_reason_li": [],
+  "case_li": [
+    {
+      "id": 1,
+      "kind": "sql",
+      "source_line": 4,
+      "sql": "SELECT 'null'::pg_dependencies;",
+      "statement_li": ["SELECT 'null'::pg_dependencies;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_dependencies: \"null\"",
+        "line_li": [
+          "ERROR:  malformed pg_dependencies: \"null\"",
+          "LINE 1: SELECT 'null'::pg_dependencies;",
+          "               ^",
+          "DETAIL:  Unexpected scalar has been found."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_dependencies: \"null\"",
+      "error_detail": "Unexpected scalar has been found.",
+      "error_hint": null
+    },
+    {
+      "id": 2,
+      "kind": "sql",
+      "source_line": 5,
+      "sql": "SELECT '{\"a\": 1}'::pg_dependencies;",
+      "statement_li": ["SELECT '{\"a\": 1}'::pg_dependencies;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_dependencies: \"{\"a\": 1}\"",
+        "line_li": [
+          "ERROR:  malformed pg_dependencies: \"{\"a\": 1}\"",
+          "LINE 1: SELECT '{\"a\": 1}'::pg_dependencies;",
+          "               ^",
+          "DETAIL:  Initial element must be an array."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_dependencies: \"{\"a\": 1}\"",
+      "error_detail": "Initial element must be an array.",
+      "error_hint": null
+    },
+    {
+      "id": 3,
+      "kind": "sql",
+      "source_line": 6,
+      "sql": "SELECT '[]'::pg_dependencies;",
+      "statement_li": ["SELECT '[]'::pg_dependencies;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_dependencies: \"[]\"",
+        "line_li": [
+          "ERROR:  malformed pg_dependencies: \"[]\"",
+          "LINE 1: SELECT '[]'::pg_dependencies;",
+          "               ^",
+          "DETAIL:  Item array cannot be empty."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_dependencies: \"[]\"",
+      "error_detail": "Item array cannot be empty.",
+      "error_hint": null
+    },
+    {
+      "id": 4,
+      "kind": "sql",
+      "source_line": 7,
+      "sql": "SELECT '{}'::pg_dependencies;",
+      "statement_li": ["SELECT '{}'::pg_dependencies;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_dependencies: \"{}\"",
+        "line_li": [
+          "ERROR:  malformed pg_dependencies: \"{}\"",
+          "LINE 1: SELECT '{}'::pg_dependencies;",
+          "               ^",
+          "DETAIL:  Initial element must be an array."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_dependencies: \"{}\"",
+      "error_detail": "Initial element must be an array.",
+      "error_hint": null
+    },
+    {
+      "id": 5,
+      "kind": "sql",
+      "source_line": 8,
+      "sql": "SELECT '[null]'::pg_dependencies;",
+      "statement_li": ["SELECT '[null]'::pg_dependencies;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_dependencies: \"[null]\"",
+        "line_li": [
+          "ERROR:  malformed pg_dependencies: \"[null]\"",
+          "LINE 1: SELECT '[null]'::pg_dependencies;",
+          "               ^",
+          "DETAIL:  Item list elements cannot be null."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_dependencies: \"[null]\"",
+      "error_detail": "Item list elements cannot be null.",
+      "error_hint": null
+    },
+    {
+      "id": 6,
+      "kind": "sql",
+      "source_line": 9,
+      "sql": "SELECT * FROM pg_input_error_info('null', 'pg_dependencies');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('null', 'pg_dependencies');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_dependencies: \"null\"",
+            "Unexpected scalar has been found.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 7,
+      "kind": "sql",
+      "source_line": 10,
+      "sql": "SELECT * FROM pg_input_error_info('{\"a\": 1}', 'pg_dependencies');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('{\"a\": 1}', 'pg_dependencies');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_dependencies: \"{\"a\": 1}\"",
+            "Initial element must be an array.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 8,
+      "kind": "sql",
+      "source_line": 11,
+      "sql": "SELECT * FROM pg_input_error_info('[]', 'pg_dependencies');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[]', 'pg_dependencies');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_dependencies: \"[]\"",
+            "Item array cannot be empty.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 9,
+      "kind": "sql",
+      "source_line": 12,
+      "sql": "SELECT * FROM pg_input_error_info('{}', 'pg_dependencies');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('{}', 'pg_dependencies');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_dependencies: \"{}\"",
+            "Initial element must be an array.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 10,
+      "kind": "sql",
+      "source_line": 13,
+      "sql": "SELECT * FROM pg_input_error_info('[null]', 'pg_dependencies');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[null]', 'pg_dependencies');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_dependencies: \"[null]\"",
+            "Item list elements cannot be null.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 11,
+      "kind": "sql",
+      "source_line": 16,
+      "sql": "SELECT '[{\"attributes_invalid\" : [2,3], \"dependency\" : 4}]'::pg_dependencies;",
+      "statement_li": [
+        "SELECT '[{\"attributes_invalid\" : [2,3], \"dependency\" : 4}]'::pg_dependencies;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_dependencies: \"[{\"attributes_invalid\" : [2,3], \"dependency\" : 4}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_dependencies: \"[{\"attributes_invalid\" : [2,3], \"dependency\" : 4}]\"",
+          "LINE 1: SELECT '[{\"attributes_invalid\" : [2,3], \"dependency\" : 4}]':...",
+          "               ^",
+          "DETAIL:  Only allowed keys are \"attributes\", \"dependency\", and \"degree\"."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_dependencies: \"[{\"attributes_invalid\" : [2,3], \"dependency\" : 4}]\"",
+      "error_detail": "Only allowed keys are \"attributes\", \"dependency\", and \"degree\".",
+      "error_hint": null
+    },
+    {
+      "id": 12,
+      "kind": "sql",
+      "source_line": 17,
+      "sql": "SELECT '[{\"attributes\" : [2,3], \"invalid\" : 3, \"dependency\" : 4}]'::pg_dependencies;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [2,3], \"invalid\" : 3, \"dependency\" : 4}]'::pg_dependencies;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"invalid\" : 3, \"dependency\" : 4}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"invalid\" : 3, \"dependency\" : 4}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : [2,3], \"invalid\" : 3, \"dependency\" ...",
+          "               ^",
+          "DETAIL:  Only allowed keys are \"attributes\", \"dependency\", and \"degree\"."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"invalid\" : 3, \"dependency\" : 4}]\"",
+      "error_detail": "Only allowed keys are \"attributes\", \"dependency\", and \"degree\".",
+      "error_hint": null
+    },
+    {
+      "id": 13,
+      "kind": "sql",
+      "source_line": 18,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes_invalid\" : [2,3], \"dependency\" : 4}]', 'pg_dependencies');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes_invalid\" : [2,3], \"dependency\" : 4}]', 'pg_dependencies');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_dependencies: \"[{\"attributes_invalid\" : [2,3], \"dependency\" : 4}]\"",
+            "Only allowed keys are \"attributes\", \"dependency\", and \"degree\".",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 14,
+      "kind": "sql",
+      "source_line": 19,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,3], \"invalid\" : 3, \"dependency\" : 4}]', 'pg_dependencies');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,3], \"invalid\" : 3, \"dependency\" : 4}]', 'pg_dependencies');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"invalid\" : 3, \"dependency\" : 4}]\"",
+            "Only allowed keys are \"attributes\", \"dependency\", and \"degree\".",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 15,
+      "kind": "sql",
+      "source_line": 22,
+      "sql": "SELECT '[{\"attributes\" : [2,3], \"dependency\" : 4}]'::pg_dependencies;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [2,3], \"dependency\" : 4}]'::pg_dependencies;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"dependency\" : 4}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"dependency\" : 4}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : [2,3], \"dependency\" : 4}]'::pg_depe...",
+          "               ^",
+          "DETAIL:  Item must contain \"degree\" key."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"dependency\" : 4}]\"",
+      "error_detail": "Item must contain \"degree\" key.",
+      "error_hint": null
+    },
+    {
+      "id": 16,
+      "kind": "sql",
+      "source_line": 23,
+      "sql": "SELECT '[{\"attributes\" : [2,3], \"degree\" : 1.000}]'::pg_dependencies;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [2,3], \"degree\" : 1.000}]'::pg_dependencies;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"degree\" : 1.000}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"degree\" : 1.000}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : [2,3], \"degree\" : 1.000}]'::pg_depe...",
+          "               ^",
+          "DETAIL:  Item must contain \"dependency\" key."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"degree\" : 1.000}]\"",
+      "error_detail": "Item must contain \"dependency\" key.",
+      "error_hint": null
+    },
+    {
+      "id": 17,
+      "kind": "sql",
+      "source_line": 24,
+      "sql": "SELECT '[{\"attributes\" : [2,3], \"dependency\" : 4}]'::pg_dependencies;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [2,3], \"dependency\" : 4}]'::pg_dependencies;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"dependency\" : 4}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"dependency\" : 4}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : [2,3], \"dependency\" : 4}]'::pg_depe...",
+          "               ^",
+          "DETAIL:  Item must contain \"degree\" key."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"dependency\" : 4}]\"",
+      "error_detail": "Item must contain \"degree\" key.",
+      "error_hint": null
+    },
+    {
+      "id": 18,
+      "kind": "sql",
+      "source_line": 25,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,3], \"dependency\" : 4}]', 'pg_dependencies');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,3], \"dependency\" : 4}]', 'pg_dependencies');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"dependency\" : 4}]\"",
+            "Item must contain \"degree\" key.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 19,
+      "kind": "sql",
+      "source_line": 26,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,3], \"degree\" : 1.000}]', 'pg_dependencies');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,3], \"degree\" : 1.000}]', 'pg_dependencies');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"degree\" : 1.000}]\"",
+            "Item must contain \"dependency\" key.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 20,
+      "kind": "sql",
+      "source_line": 27,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,3], \"dependency\" : 4}]', 'pg_dependencies');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,3], \"dependency\" : 4}]', 'pg_dependencies');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"dependency\" : 4}]\"",
+            "Item must contain \"degree\" key.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 21,
+      "kind": "sql",
+      "source_line": 30,
+      "sql": "SELECT '[{\"attributes\" : [1,2,3,4,5,6,7,8], \"dependency\" : 4, \"degree\": 1.000}]'::pg_dependencies;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [1,2,3,4,5,6,7,8], \"dependency\" : 4, \"degree\": 1.000}]'::pg_dependencies;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_dependencies: \"[{\"attributes\" : [1,2,3,4,5,6,7,8], \"dependency\" : 4, \"degree\": 1.000}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_dependencies: \"[{\"attributes\" : [1,2,3,4,5,6,7,8], \"dependency\" : 4, \"degree\": 1.000}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : [1,2,3,4,5,6,7,8], \"dependency\" : 4...",
+          "               ^",
+          "DETAIL:  The \"attributes\" key must contain an array of at least 1 and no more than 7 elements."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_dependencies: \"[{\"attributes\" : [1,2,3,4,5,6,7,8], \"dependency\" : 4, \"degree\": 1.000}]\"",
+      "error_detail": "The \"attributes\" key must contain an array of at least 1 and no more than 7 elements.",
+      "error_hint": null
+    },
+    {
+      "id": 22,
+      "kind": "sql",
+      "source_line": 31,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : [1,2,3,4,5,6,7,8], \"dependency\" : 4, \"degree\": 1.000}]', 'pg_dependencies');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : [1,2,3,4,5,6,7,8], \"dependency\" : 4, \"degree\": 1.000}]', 'pg_dependencies');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_dependencies: \"[{\"attributes\" : [1,2,3,4,5,6,7,8], \"dependency\" : 4, \"degree\": 1.000}]\"",
+            "The \"attributes\" key must contain an array of at least 1 and no more than 7 elements.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 23,
+      "kind": "sql",
+      "source_line": 34,
+      "sql": "SELECT '[{\"attributes\" : [\"\\ud83d\",3], \"dependency\" : 4, \"degree\": 0.250}]'::pg_dependencies;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [\"\\ud83d\",3], \"dependency\" : 4, \"degree\": 0.250}]'::pg_dependencies;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_dependencies: \"[{\"attributes\" : [\"\\ud83d\",3], \"dependency\" : 4, \"degree\": 0.250}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_dependencies: \"[{\"attributes\" : [\"\\ud83d\",3], \"dependency\" : 4, \"degree\": 0.250}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : [\"\\ud83d\",3], \"dependency\" : 4, \"de...",
+          "               ^",
+          "DETAIL:  Input data must be valid JSON."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_dependencies: \"[{\"attributes\" : [\"\\ud83d\",3], \"dependency\" : 4, \"degree\": 0.250}]\"",
+      "error_detail": "Input data must be valid JSON.",
+      "error_hint": null
+    },
+    {
+      "id": 24,
+      "kind": "sql",
+      "source_line": 35,
+      "sql": "SELECT '[{\"attributes\" : [2,3], \"dependency\" : \"\\ud83d\", \"degree\": 0.250}]'::pg_dependencies;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [2,3], \"dependency\" : \"\\ud83d\", \"degree\": 0.250}]'::pg_dependencies;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"dependency\" : \"\\ud83d\", \"degree\": 0.250}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"dependency\" : \"\\ud83d\", \"degree\": 0.250}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : [2,3], \"dependency\" : \"\\ud83d\", \"de...",
+          "               ^",
+          "DETAIL:  Input data must be valid JSON."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"dependency\" : \"\\ud83d\", \"degree\": 0.250}]\"",
+      "error_detail": "Input data must be valid JSON.",
+      "error_hint": null
+    },
+    {
+      "id": 25,
+      "kind": "sql",
+      "source_line": 36,
+      "sql": "SELECT '[{\"attributes\" : [2,3], \"dependency\" : 4, \"degree\": \"\\ud83d\"}]'::pg_dependencies;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [2,3], \"dependency\" : 4, \"degree\": \"\\ud83d\"}]'::pg_dependencies;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"dependency\" : 4, \"degree\": \"\\ud83d\"}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"dependency\" : 4, \"degree\": \"\\ud83d\"}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : [2,3], \"dependency\" : 4, \"degree\": ...",
+          "               ^",
+          "DETAIL:  Input data must be valid JSON."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"dependency\" : 4, \"degree\": \"\\ud83d\"}]\"",
+      "error_detail": "Input data must be valid JSON.",
+      "error_hint": null
+    },
+    {
+      "id": 26,
+      "kind": "sql",
+      "source_line": 37,
+      "sql": "SELECT '[{\"\\ud83d\" : [2,3], \"dependency\" : 4, \"degree\": 0.250}]'::pg_dependencies;",
+      "statement_li": [
+        "SELECT '[{\"\\ud83d\" : [2,3], \"dependency\" : 4, \"degree\": 0.250}]'::pg_dependencies;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_dependencies: \"[{\"\\ud83d\" : [2,3], \"dependency\" : 4, \"degree\": 0.250}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_dependencies: \"[{\"\\ud83d\" : [2,3], \"dependency\" : 4, \"degree\": 0.250}]\"",
+          "LINE 1: SELECT '[{\"\\ud83d\" : [2,3], \"dependency\" : 4, \"degree\": 0.25...",
+          "               ^",
+          "DETAIL:  Input data must be valid JSON."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_dependencies: \"[{\"\\ud83d\" : [2,3], \"dependency\" : 4, \"degree\": 0.250}]\"",
+      "error_detail": "Input data must be valid JSON.",
+      "error_hint": null
+    },
+    {
+      "id": 27,
+      "kind": "sql",
+      "source_line": 38,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : [\"\\ud83d\",3], \"dependency\" : 4, \"degree\": 0.250}]', 'pg_dependencies');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : [\"\\ud83d\",3], \"dependency\" : 4, \"degree\": 0.250}]', 'pg_dependencies');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_dependencies: \"[{\"attributes\" : [\"\\ud83d\",3], \"dependency\" : 4, \"degree\": 0.250}]\"",
+            "Input data must be valid JSON.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 28,
+      "kind": "sql",
+      "source_line": 39,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,3], \"dependency\" : \"\\ud83d\", \"degree\": 0.250}]', 'pg_dependencies');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,3], \"dependency\" : \"\\ud83d\", \"degree\": 0.250}]', 'pg_dependencies');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"dependency\" : \"\\ud83d\", \"degree\": 0.250}]\"",
+            "Input data must be valid JSON.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 29,
+      "kind": "sql",
+      "source_line": 40,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,3], \"dependency\" : 4, \"degree\": \"\\ud83d\"}]', 'pg_dependencies');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,3], \"dependency\" : 4, \"degree\": \"\\ud83d\"}]', 'pg_dependencies');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"dependency\" : 4, \"degree\": \"\\ud83d\"}]\"",
+            "Input data must be valid JSON.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 30,
+      "kind": "sql",
+      "source_line": 41,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"\\ud83d\" : [2,3], \"dependency\" : 4, \"degree\": 0.250}]', 'pg_dependencies');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"\\ud83d\" : [2,3], \"dependency\" : 4, \"degree\": 0.250}]', 'pg_dependencies');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_dependencies: \"[{\"\\ud83d\" : [2,3], \"dependency\" : 4, \"degree\": 0.250}]\"",
+            "Input data must be valid JSON.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 31,
+      "kind": "sql",
+      "source_line": 44,
+      "sql": "SELECT '[{\"attributes\" : null, \"dependency\" : 4, \"degree\": 1.000}]'::pg_dependencies;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : null, \"dependency\" : 4, \"degree\": 1.000}]'::pg_dependencies;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_dependencies: \"[{\"attributes\" : null, \"dependency\" : 4, \"degree\": 1.000}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_dependencies: \"[{\"attributes\" : null, \"dependency\" : 4, \"degree\": 1.000}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : null, \"dependency\" : 4, \"degree\": 1...",
+          "               ^",
+          "DETAIL:  Unexpected scalar has been found."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_dependencies: \"[{\"attributes\" : null, \"dependency\" : 4, \"degree\": 1.000}]\"",
+      "error_detail": "Unexpected scalar has been found.",
+      "error_hint": null
+    },
+    {
+      "id": 32,
+      "kind": "sql",
+      "source_line": 45,
+      "sql": "SELECT '[{\"attributes\" : [2,null], \"dependency\" : 4, \"degree\": 1.000}]'::pg_dependencies;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [2,null], \"dependency\" : 4, \"degree\": 1.000}]'::pg_dependencies;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_dependencies: \"[{\"attributes\" : [2,null], \"dependency\" : 4, \"degree\": 1.000}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_dependencies: \"[{\"attributes\" : [2,null], \"dependency\" : 4, \"degree\": 1.000}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : [2,null], \"dependency\" : 4, \"degree...",
+          "               ^",
+          "DETAIL:  Attribute number array cannot be null."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_dependencies: \"[{\"attributes\" : [2,null], \"dependency\" : 4, \"degree\": 1.000}]\"",
+      "error_detail": "Attribute number array cannot be null.",
+      "error_hint": null
+    },
+    {
+      "id": 33,
+      "kind": "sql",
+      "source_line": 46,
+      "sql": "SELECT '[{\"attributes\" : [2,3], \"dependency\" : null, \"degree\": 1.000}]'::pg_dependencies;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [2,3], \"dependency\" : null, \"degree\": 1.000}]'::pg_dependencies;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"dependency\" : null, \"degree\": 1.000}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"dependency\" : null, \"degree\": 1.000}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : [2,3], \"dependency\" : null, \"degree...",
+          "               ^",
+          "DETAIL:  Key \"dependency\" has an incorrect value."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"dependency\" : null, \"degree\": 1.000}]\"",
+      "error_detail": "Key \"dependency\" has an incorrect value.",
+      "error_hint": null
+    },
+    {
+      "id": 34,
+      "kind": "sql",
+      "source_line": 47,
+      "sql": "SELECT '[{\"attributes\" : [2,\"a\"], \"dependency\" : 4, \"degree\": 1.000}]'::pg_dependencies;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [2,\"a\"], \"dependency\" : 4, \"degree\": 1.000}]'::pg_dependencies;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_dependencies: \"[{\"attributes\" : [2,\"a\"], \"dependency\" : 4, \"degree\": 1.000}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_dependencies: \"[{\"attributes\" : [2,\"a\"], \"dependency\" : 4, \"degree\": 1.000}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : [2,\"a\"], \"dependency\" : 4, \"degree\"...",
+          "               ^",
+          "DETAIL:  Key \"attributes\" has an incorrect value."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_dependencies: \"[{\"attributes\" : [2,\"a\"], \"dependency\" : 4, \"degree\": 1.000}]\"",
+      "error_detail": "Key \"attributes\" has an incorrect value.",
+      "error_hint": null
+    },
+    {
+      "id": 35,
+      "kind": "sql",
+      "source_line": 48,
+      "sql": "SELECT '[{\"attributes\" : [2,3], \"dependency\" : \"a\", \"degree\": 1.000}]'::pg_dependencies;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [2,3], \"dependency\" : \"a\", \"degree\": 1.000}]'::pg_dependencies;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"dependency\" : \"a\", \"degree\": 1.000}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"dependency\" : \"a\", \"degree\": 1.000}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : [2,3], \"dependency\" : \"a\", \"degree\"...",
+          "               ^",
+          "DETAIL:  Key \"dependency\" has an incorrect value."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"dependency\" : \"a\", \"degree\": 1.000}]\"",
+      "error_detail": "Key \"dependency\" has an incorrect value.",
+      "error_hint": null
+    },
+    {
+      "id": 36,
+      "kind": "sql",
+      "source_line": 49,
+      "sql": "SELECT '[{\"attributes\" : [2,3], \"dependency\" : [], \"degree\": 1.000}]'::pg_dependencies;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [2,3], \"dependency\" : [], \"degree\": 1.000}]'::pg_dependencies;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"dependency\" : [], \"degree\": 1.000}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"dependency\" : [], \"degree\": 1.000}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : [2,3], \"dependency\" : [], \"degree\":...",
+          "               ^",
+          "DETAIL:  Array has been found at an unexpected location."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"dependency\" : [], \"degree\": 1.000}]\"",
+      "error_detail": "Array has been found at an unexpected location.",
+      "error_hint": null
+    },
+    {
+      "id": 37,
+      "kind": "sql",
+      "source_line": 50,
+      "sql": "SELECT '[{\"attributes\" : [2,3], \"dependency\" : [null], \"degree\": 1.000}]'::pg_dependencies;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [2,3], \"dependency\" : [null], \"degree\": 1.000}]'::pg_dependencies;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"dependency\" : [null], \"degree\": 1.000}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"dependency\" : [null], \"degree\": 1.000}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : [2,3], \"dependency\" : [null], \"degr...",
+          "               ^",
+          "DETAIL:  Array has been found at an unexpected location."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"dependency\" : [null], \"degree\": 1.000}]\"",
+      "error_detail": "Array has been found at an unexpected location.",
+      "error_hint": null
+    },
+    {
+      "id": 38,
+      "kind": "sql",
+      "source_line": 51,
+      "sql": "SELECT '[{\"attributes\" : [2,3], \"dependency\" : [1,null], \"degree\": 1.000}]'::pg_dependencies;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [2,3], \"dependency\" : [1,null], \"degree\": 1.000}]'::pg_dependencies;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"dependency\" : [1,null], \"degree\": 1.000}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"dependency\" : [1,null], \"degree\": 1.000}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : [2,3], \"dependency\" : [1,null], \"de...",
+          "               ^",
+          "DETAIL:  Array has been found at an unexpected location."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"dependency\" : [1,null], \"degree\": 1.000}]\"",
+      "error_detail": "Array has been found at an unexpected location.",
+      "error_hint": null
+    },
+    {
+      "id": 39,
+      "kind": "sql",
+      "source_line": 52,
+      "sql": "SELECT '[{\"attributes\" : 1, \"dependency\" : 4, \"degree\": 1.000}]'::pg_dependencies;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : 1, \"dependency\" : 4, \"degree\": 1.000}]'::pg_dependencies;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_dependencies: \"[{\"attributes\" : 1, \"dependency\" : 4, \"degree\": 1.000}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_dependencies: \"[{\"attributes\" : 1, \"dependency\" : 4, \"degree\": 1.000}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : 1, \"dependency\" : 4, \"degree\": 1.00...",
+          "               ^",
+          "DETAIL:  Unexpected scalar has been found."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_dependencies: \"[{\"attributes\" : 1, \"dependency\" : 4, \"degree\": 1.000}]\"",
+      "error_detail": "Unexpected scalar has been found.",
+      "error_hint": null
+    },
+    {
+      "id": 40,
+      "kind": "sql",
+      "source_line": 53,
+      "sql": "SELECT '[{\"attributes\" : \"a\", \"dependency\" : 4, \"degree\": 1.000}]'::pg_dependencies;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : \"a\", \"dependency\" : 4, \"degree\": 1.000}]'::pg_dependencies;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_dependencies: \"[{\"attributes\" : \"a\", \"dependency\" : 4, \"degree\": 1.000}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_dependencies: \"[{\"attributes\" : \"a\", \"dependency\" : 4, \"degree\": 1.000}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : \"a\", \"dependency\" : 4, \"degree\": 1....",
+          "               ^",
+          "DETAIL:  Unexpected scalar has been found."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_dependencies: \"[{\"attributes\" : \"a\", \"dependency\" : 4, \"degree\": 1.000}]\"",
+      "error_detail": "Unexpected scalar has been found.",
+      "error_hint": null
+    },
+    {
+      "id": 41,
+      "kind": "sql",
+      "source_line": 54,
+      "sql": "SELECT '[{\"attributes\" : [2,3], \"dependency\" : 4, \"degree\": NaN}]'::pg_dependencies;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [2,3], \"dependency\" : 4, \"degree\": NaN}]'::pg_dependencies;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"dependency\" : 4, \"degree\": NaN}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"dependency\" : 4, \"degree\": NaN}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : [2,3], \"dependency\" : 4, \"degree\": ...",
+          "               ^",
+          "DETAIL:  Input data must be valid JSON."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"dependency\" : 4, \"degree\": NaN}]\"",
+      "error_detail": "Input data must be valid JSON.",
+      "error_hint": null
+    },
+    {
+      "id": 42,
+      "kind": "sql",
+      "source_line": 55,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : null, \"dependency\" : 4, \"degree\": 1.000}]', 'pg_dependencies');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : null, \"dependency\" : 4, \"degree\": 1.000}]', 'pg_dependencies');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_dependencies: \"[{\"attributes\" : null, \"dependency\" : 4, \"degree\": 1.000}]\"",
+            "Unexpected scalar has been found.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 43,
+      "kind": "sql",
+      "source_line": 56,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,null], \"dependency\" : 4, \"degree\": 1.000}]', 'pg_dependencies');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,null], \"dependency\" : 4, \"degree\": 1.000}]', 'pg_dependencies');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_dependencies: \"[{\"attributes\" : [2,null], \"dependency\" : 4, \"degree\": 1.000}]\"",
+            "Attribute number array cannot be null.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 44,
+      "kind": "sql",
+      "source_line": 57,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,3], \"dependency\" : null, \"degree\": 1.000}]', 'pg_dependencies');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,3], \"dependency\" : null, \"degree\": 1.000}]', 'pg_dependencies');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"dependency\" : null, \"degree\": 1.000}]\"",
+            "Key \"dependency\" has an incorrect value.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 45,
+      "kind": "sql",
+      "source_line": 58,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,\"a\"], \"dependency\" : 4, \"degree\": 1.000}]', 'pg_dependencies');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,\"a\"], \"dependency\" : 4, \"degree\": 1.000}]', 'pg_dependencies');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_dependencies: \"[{\"attributes\" : [2,\"a\"], \"dependency\" : 4, \"degree\": 1.000}]\"",
+            "Key \"attributes\" has an incorrect value.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 46,
+      "kind": "sql",
+      "source_line": 59,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,3], \"dependency\" : \"a\", \"degree\": 1.000}]', 'pg_dependencies');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,3], \"dependency\" : \"a\", \"degree\": 1.000}]', 'pg_dependencies');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"dependency\" : \"a\", \"degree\": 1.000}]\"",
+            "Key \"dependency\" has an incorrect value.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 47,
+      "kind": "sql",
+      "source_line": 60,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,3], \"dependency\" : [], \"degree\": 1.000}]', 'pg_dependencies');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,3], \"dependency\" : [], \"degree\": 1.000}]', 'pg_dependencies');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"dependency\" : [], \"degree\": 1.000}]\"",
+            "Array has been found at an unexpected location.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 48,
+      "kind": "sql",
+      "source_line": 61,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,3], \"dependency\" : [null], \"degree\": 1.000}]', 'pg_dependencies');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,3], \"dependency\" : [null], \"degree\": 1.000}]', 'pg_dependencies');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"dependency\" : [null], \"degree\": 1.000}]\"",
+            "Array has been found at an unexpected location.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 49,
+      "kind": "sql",
+      "source_line": 62,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,3], \"dependency\" : [1,null], \"degree\": 1.000}]', 'pg_dependencies');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,3], \"dependency\" : [1,null], \"degree\": 1.000}]', 'pg_dependencies');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"dependency\" : [1,null], \"degree\": 1.000}]\"",
+            "Array has been found at an unexpected location.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 50,
+      "kind": "sql",
+      "source_line": 63,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : 1, \"dependency\" : 4, \"degree\": 1.000}]', 'pg_dependencies');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : 1, \"dependency\" : 4, \"degree\": 1.000}]', 'pg_dependencies');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_dependencies: \"[{\"attributes\" : 1, \"dependency\" : 4, \"degree\": 1.000}]\"",
+            "Unexpected scalar has been found.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 51,
+      "kind": "sql",
+      "source_line": 64,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : \"a\", \"dependency\" : 4, \"degree\": 1.000}]', 'pg_dependencies');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : \"a\", \"dependency\" : 4, \"degree\": 1.000}]', 'pg_dependencies');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_dependencies: \"[{\"attributes\" : \"a\", \"dependency\" : 4, \"degree\": 1.000}]\"",
+            "Unexpected scalar has been found.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 52,
+      "kind": "sql",
+      "source_line": 65,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,3], \"dependency\" : 4, \"degree\": NaN}]', 'pg_dependencies');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,3], \"dependency\" : 4, \"degree\": NaN}]', 'pg_dependencies');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"dependency\" : 4, \"degree\": NaN}]\"",
+            "Input data must be valid JSON.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 53,
+      "kind": "sql",
+      "source_line": 67,
+      "sql": "SELECT '[{\"attributes\": [], \"dependency\": 2, \"degree\": 1}]' ::pg_dependencies;",
+      "statement_li": [
+        "SELECT '[{\"attributes\": [], \"dependency\": 2, \"degree\": 1}]' ::pg_dependencies;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_dependencies: \"[{\"attributes\": [], \"dependency\": 2, \"degree\": 1}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_dependencies: \"[{\"attributes\": [], \"dependency\": 2, \"degree\": 1}]\"",
+          "LINE 1: SELECT '[{\"attributes\": [], \"dependency\": 2, \"degree\": 1}]' ...",
+          "               ^",
+          "DETAIL:  The \"attributes\" key must be a non-empty array."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_dependencies: \"[{\"attributes\": [], \"dependency\": 2, \"degree\": 1}]\"",
+      "error_detail": "The \"attributes\" key must be a non-empty array.",
+      "error_hint": null
+    },
+    {
+      "id": 54,
+      "kind": "sql",
+      "source_line": 68,
+      "sql": "SELECT '[{\"attributes\" : {\"a\": 1}, \"dependency\" : 4, \"degree\": \"1.2\"}]'::pg_dependencies;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : {\"a\": 1}, \"dependency\" : 4, \"degree\": \"1.2\"}]'::pg_dependencies;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_dependencies: \"[{\"attributes\" : {\"a\": 1}, \"dependency\" : 4, \"degree\": \"1.2\"}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_dependencies: \"[{\"attributes\" : {\"a\": 1}, \"dependency\" : 4, \"degree\": \"1.2\"}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : {\"a\": 1}, \"dependency\" : 4, \"degree...",
+          "               ^",
+          "DETAIL:  Value of \"attributes\" must be an array of attribute numbers."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_dependencies: \"[{\"attributes\" : {\"a\": 1}, \"dependency\" : 4, \"degree\": \"1.2\"}]\"",
+      "error_detail": "Value of \"attributes\" must be an array of attribute numbers.",
+      "error_hint": null
+    },
+    {
+      "id": 55,
+      "kind": "sql",
+      "source_line": 69,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\": [], \"dependency\": 2, \"degree\": 1}]', 'pg_dependencies');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\": [], \"dependency\": 2, \"degree\": 1}]', 'pg_dependencies');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_dependencies: \"[{\"attributes\": [], \"dependency\": 2, \"degree\": 1}]\"",
+            "The \"attributes\" key must be a non-empty array.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 56,
+      "kind": "sql",
+      "source_line": 70,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : {\"a\": 1}, \"dependency\" : 4, \"degree\": \"1.2\"}]', 'pg_dependencies');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : {\"a\": 1}, \"dependency\" : 4, \"degree\": \"1.2\"}]', 'pg_dependencies');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_dependencies: \"[{\"attributes\" : {\"a\": 1}, \"dependency\" : 4, \"degree\": \"1.2\"}]\"",
+            "Value of \"attributes\" must be an array of attribute numbers.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 57,
+      "kind": "sql",
+      "source_line": 72,
+      "sql": "SELECT '[{\"dependency\" : 4, \"degree\": \"1.2\"}]'::pg_dependencies;",
+      "statement_li": [
+        "SELECT '[{\"dependency\" : 4, \"degree\": \"1.2\"}]'::pg_dependencies;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_dependencies: \"[{\"dependency\" : 4, \"degree\": \"1.2\"}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_dependencies: \"[{\"dependency\" : 4, \"degree\": \"1.2\"}]\"",
+          "LINE 1: SELECT '[{\"dependency\" : 4, \"degree\": \"1.2\"}]'::pg_dependenc...",
+          "               ^",
+          "DETAIL:  Item must contain \"attributes\" key."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_dependencies: \"[{\"dependency\" : 4, \"degree\": \"1.2\"}]\"",
+      "error_detail": "Item must contain \"attributes\" key.",
+      "error_hint": null
+    },
+    {
+      "id": 58,
+      "kind": "sql",
+      "source_line": 73,
+      "sql": "SELECT '[{\"attributes\" : [1,2,3,4,5,6,7], \"dependency\" : 0, \"degree\": \"1.2\"}]'::pg_dependencies;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [1,2,3,4,5,6,7], \"dependency\" : 0, \"degree\": \"1.2\"}]'::pg_dependencies;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_dependencies: \"[{\"attributes\" : [1,2,3,4,5,6,7], \"dependency\" : 0, \"degree\": \"1.2\"}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_dependencies: \"[{\"attributes\" : [1,2,3,4,5,6,7], \"dependency\" : 0, \"degree\": \"1.2\"}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : [1,2,3,4,5,6,7], \"dependency\" : 0, ...",
+          "               ^",
+          "DETAIL:  Key \"dependency\" has an incorrect value: 0."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_dependencies: \"[{\"attributes\" : [1,2,3,4,5,6,7], \"dependency\" : 0, \"degree\": \"1.2\"}]\"",
+      "error_detail": "Key \"dependency\" has an incorrect value: 0.",
+      "error_hint": null
+    },
+    {
+      "id": 59,
+      "kind": "sql",
+      "source_line": 74,
+      "sql": "SELECT '[{\"attributes\" : [1,2,3,4,5,6,7], \"dependency\" : -9, \"degree\": \"1.2\"}]'::pg_dependencies;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [1,2,3,4,5,6,7], \"dependency\" : -9, \"degree\": \"1.2\"}]'::pg_dependencies;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_dependencies: \"[{\"attributes\" : [1,2,3,4,5,6,7], \"dependency\" : -9, \"degree\": \"1.2\"}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_dependencies: \"[{\"attributes\" : [1,2,3,4,5,6,7], \"dependency\" : -9, \"degree\": \"1.2\"}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : [1,2,3,4,5,6,7], \"dependency\" : -9,...",
+          "               ^",
+          "DETAIL:  Key \"dependency\" has an incorrect value: -9."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_dependencies: \"[{\"attributes\" : [1,2,3,4,5,6,7], \"dependency\" : -9, \"degree\": \"1.2\"}]\"",
+      "error_detail": "Key \"dependency\" has an incorrect value: -9.",
+      "error_hint": null
+    },
+    {
+      "id": 60,
+      "kind": "sql",
+      "source_line": 75,
+      "sql": "SELECT '[{\"attributes\": [1,2], \"dependency\": 2, \"degree\": 1}]' ::pg_dependencies;",
+      "statement_li": [
+        "SELECT '[{\"attributes\": [1,2], \"dependency\": 2, \"degree\": 1}]' ::pg_dependencies;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_dependencies: \"[{\"attributes\": [1,2], \"dependency\": 2, \"degree\": 1}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_dependencies: \"[{\"attributes\": [1,2], \"dependency\": 2, \"degree\": 1}]\"",
+          "LINE 1: SELECT '[{\"attributes\": [1,2], \"dependency\": 2, \"degree\": 1}...",
+          "               ^",
+          "DETAIL:  Item \"dependency\" with value 2 has been found in the \"attributes\" list."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_dependencies: \"[{\"attributes\": [1,2], \"dependency\": 2, \"degree\": 1}]\"",
+      "error_detail": "Item \"dependency\" with value 2 has been found in the \"attributes\" list.",
+      "error_hint": null
+    },
+    {
+      "id": 61,
+      "kind": "sql",
+      "source_line": 76,
+      "sql": "SELECT '[{\"attributes\" : [1, {}], \"dependency\" : 1, \"degree\": \"1.2\"}]'::pg_dependencies;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [1, {}], \"dependency\" : 1, \"degree\": \"1.2\"}]'::pg_dependencies;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_dependencies: \"[{\"attributes\" : [1, {}], \"dependency\" : 1, \"degree\": \"1.2\"}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_dependencies: \"[{\"attributes\" : [1, {}], \"dependency\" : 1, \"degree\": \"1.2\"}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : [1, {}], \"dependency\" : 1, \"degree\"...",
+          "               ^",
+          "DETAIL:  Attribute lists can only contain attribute numbers."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_dependencies: \"[{\"attributes\" : [1, {}], \"dependency\" : 1, \"degree\": \"1.2\"}]\"",
+      "error_detail": "Attribute lists can only contain attribute numbers.",
+      "error_hint": null
+    },
+    {
+      "id": 62,
+      "kind": "sql",
+      "source_line": 77,
+      "sql": "SELECT '[{\"attributes\" : [1,2], \"dependency\" : {}, \"degree\": 1.0}]'::pg_dependencies;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [1,2], \"dependency\" : {}, \"degree\": 1.0}]'::pg_dependencies;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_dependencies: \"[{\"attributes\" : [1,2], \"dependency\" : {}, \"degree\": 1.0}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_dependencies: \"[{\"attributes\" : [1,2], \"dependency\" : {}, \"degree\": 1.0}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : [1,2], \"dependency\" : {}, \"degree\":...",
+          "               ^",
+          "DETAIL:  Value of \"dependency\" must be an integer."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_dependencies: \"[{\"attributes\" : [1,2], \"dependency\" : {}, \"degree\": 1.0}]\"",
+      "error_detail": "Value of \"dependency\" must be an integer.",
+      "error_hint": null
+    },
+    {
+      "id": 63,
+      "kind": "sql",
+      "source_line": 78,
+      "sql": "SELECT '[{\"attributes\" : [1,2], \"dependency\" : 3, \"degree\": {}}]'::pg_dependencies;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [1,2], \"dependency\" : 3, \"degree\": {}}]'::pg_dependencies;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_dependencies: \"[{\"attributes\" : [1,2], \"dependency\" : 3, \"degree\": {}}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_dependencies: \"[{\"attributes\" : [1,2], \"dependency\" : 3, \"degree\": {}}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : [1,2], \"dependency\" : 3, \"degree\": ...",
+          "               ^",
+          "DETAIL:  Value of \"degree\" must be an integer."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_dependencies: \"[{\"attributes\" : [1,2], \"dependency\" : 3, \"degree\": {}}]\"",
+      "error_detail": "Value of \"degree\" must be an integer.",
+      "error_hint": null
+    },
+    {
+      "id": 64,
+      "kind": "sql",
+      "source_line": 79,
+      "sql": "SELECT '[{\"attributes\" : [1,2], \"dependency\" : 1, \"degree\": \"a\"}]'::pg_dependencies;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [1,2], \"dependency\" : 1, \"degree\": \"a\"}]'::pg_dependencies;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_dependencies: \"[{\"attributes\" : [1,2], \"dependency\" : 1, \"degree\": \"a\"}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_dependencies: \"[{\"attributes\" : [1,2], \"dependency\" : 1, \"degree\": \"a\"}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : [1,2], \"dependency\" : 1, \"degree\": ...",
+          "               ^",
+          "DETAIL:  Key \"degree\" has an incorrect value."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_dependencies: \"[{\"attributes\" : [1,2], \"dependency\" : 1, \"degree\": \"a\"}]\"",
+      "error_detail": "Key \"degree\" has an incorrect value.",
+      "error_hint": null
+    },
+    {
+      "id": 65,
+      "kind": "sql",
+      "source_line": 80,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"dependency\" : 4, \"degree\": \"1.2\"}]', 'pg_dependencies');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"dependency\" : 4, \"degree\": \"1.2\"}]', 'pg_dependencies');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_dependencies: \"[{\"dependency\" : 4, \"degree\": \"1.2\"}]\"",
+            "Item must contain \"attributes\" key.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 66,
+      "kind": "sql",
+      "source_line": 81,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : [1,2,3,4,5,6,7], \"dependency\" : 0, \"degree\": \"1.2\"}]', 'pg_dependencies');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : [1,2,3,4,5,6,7], \"dependency\" : 0, \"degree\": \"1.2\"}]', 'pg_dependencies');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_dependencies: \"[{\"attributes\" : [1,2,3,4,5,6,7], \"dependency\" : 0, \"degree\": \"1.2\"}]\"",
+            "Key \"dependency\" has an incorrect value: 0.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 67,
+      "kind": "sql",
+      "source_line": 82,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : [1,2,3,4,5,6,7], \"dependency\" : -9, \"degree\": \"1.2\"}]', 'pg_dependencies');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : [1,2,3,4,5,6,7], \"dependency\" : -9, \"degree\": \"1.2\"}]', 'pg_dependencies');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_dependencies: \"[{\"attributes\" : [1,2,3,4,5,6,7], \"dependency\" : -9, \"degree\": \"1.2\"}]\"",
+            "Key \"dependency\" has an incorrect value: -9.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 68,
+      "kind": "sql",
+      "source_line": 83,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\": [1,2], \"dependency\": 2, \"degree\": 1}]' , 'pg_dependencies');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\": [1,2], \"dependency\": 2, \"degree\": 1}]' , 'pg_dependencies');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_dependencies: \"[{\"attributes\": [1,2], \"dependency\": 2, \"degree\": 1}]\"",
+            "Item \"dependency\" with value 2 has been found in the \"attributes\" list.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 69,
+      "kind": "sql",
+      "source_line": 84,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : [1, {}], \"dependency\" : 1, \"degree\": \"1.2\"}]', 'pg_dependencies');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : [1, {}], \"dependency\" : 1, \"degree\": \"1.2\"}]', 'pg_dependencies');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_dependencies: \"[{\"attributes\" : [1, {}], \"dependency\" : 1, \"degree\": \"1.2\"}]\"",
+            "Attribute lists can only contain attribute numbers.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 70,
+      "kind": "sql",
+      "source_line": 85,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : [1,2], \"dependency\" : {}, \"degree\": 1.0}]', 'pg_dependencies');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : [1,2], \"dependency\" : {}, \"degree\": 1.0}]', 'pg_dependencies');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_dependencies: \"[{\"attributes\" : [1,2], \"dependency\" : {}, \"degree\": 1.0}]\"",
+            "Value of \"dependency\" must be an integer.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 71,
+      "kind": "sql",
+      "source_line": 86,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : [1,2], \"dependency\" : 3, \"degree\": {}}]', 'pg_dependencies');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : [1,2], \"dependency\" : 3, \"degree\": {}}]', 'pg_dependencies');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_dependencies: \"[{\"attributes\" : [1,2], \"dependency\" : 3, \"degree\": {}}]\"",
+            "Value of \"degree\" must be an integer.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 72,
+      "kind": "sql",
+      "source_line": 87,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : [1,2], \"dependency\" : 1, \"degree\": \"a\"}]', 'pg_dependencies');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : [1,2], \"dependency\" : 1, \"degree\": \"a\"}]', 'pg_dependencies');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_dependencies: \"[{\"attributes\" : [1,2], \"dependency\" : 1, \"degree\": \"a\"}]\"",
+            "Key \"degree\" has an incorrect value.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 73,
+      "kind": "sql",
+      "source_line": 90,
+      "sql": "SELECT '[{\"attributes\" : [2], \"dependency\" : 4, \"degree\": \"NaN\"}]'::pg_dependencies;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [2], \"dependency\" : 4, \"degree\": \"NaN\"}]'::pg_dependencies;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["pg_dependencies"],
+        "row_li": [
+          ["[{\"attributes\": [2], \"dependency\": 4, \"degree\": NaN}]"]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 74,
+      "kind": "sql",
+      "source_line": 91,
+      "sql": "SELECT '[{\"attributes\" : [2], \"dependency\" : 4, \"degree\": \"-inf\"}]'::pg_dependencies;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [2], \"dependency\" : 4, \"degree\": \"-inf\"}]'::pg_dependencies;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["pg_dependencies"],
+        "row_li": [
+          ["[{\"attributes\": [2], \"dependency\": 4, \"degree\": -Infinity}]"]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 75,
+      "kind": "sql",
+      "source_line": 92,
+      "sql": "SELECT '[{\"attributes\" : [2], \"dependency\" : 4, \"degree\": \"inf\"}]'::pg_dependencies;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [2], \"dependency\" : 4, \"degree\": \"inf\"}]'::pg_dependencies;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["pg_dependencies"],
+        "row_li": [
+          ["[{\"attributes\": [2], \"dependency\": 4, \"degree\": Infinity}]"]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 76,
+      "kind": "sql",
+      "source_line": 93,
+      "sql": "SELECT '[{\"attributes\" : [2], \"dependency\" : 4, \"degree\": \"-inf\"}]'::pg_dependencies::text::pg_dependencies;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [2], \"dependency\" : 4, \"degree\": \"-inf\"}]'::pg_dependencies::text::pg_dependencies;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_dependencies: \"[{\"attributes\": [2], \"dependency\": 4, \"degree\": -Infinity}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_dependencies: \"[{\"attributes\": [2], \"dependency\": 4, \"degree\": -Infinity}]\"",
+          "DETAIL:  Input data must be valid JSON."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_dependencies: \"[{\"attributes\": [2], \"dependency\": 4, \"degree\": -Infinity}]\"",
+      "error_detail": "Input data must be valid JSON.",
+      "error_hint": null
+    },
+    {
+      "id": 77,
+      "kind": "sql",
+      "source_line": 96,
+      "sql": "SELECT '[{\"attributes\" : [2,3], \"attributes\": [1,2], \"dependency\" : 4, \"degree\": 1.000}]'::pg_dependencies;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [2,3], \"attributes\": [1,2], \"dependency\" : 4, \"degree\": 1.000}]'::pg_dependencies;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"attributes\": [1,2], \"dependency\" : 4, \"degree\": 1.000}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"attributes\": [1,2], \"dependency\" : 4, \"degree\": 1.000}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : [2,3], \"attributes\": [1,2], \"depend...",
+          "               ^",
+          "DETAIL:  Multiple \"attributes\" keys are not allowed."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"attributes\": [1,2], \"dependency\" : 4, \"degree\": 1.000}]\"",
+      "error_detail": "Multiple \"attributes\" keys are not allowed.",
+      "error_hint": null
+    },
+    {
+      "id": 78,
+      "kind": "sql",
+      "source_line": 97,
+      "sql": "SELECT '[{\"attributes\" : [2,3], \"dependency\" : 4, \"dependency\": 4, \"degree\": 1.000}]'::pg_dependencies;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [2,3], \"dependency\" : 4, \"dependency\": 4, \"degree\": 1.000}]'::pg_dependencies;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"dependency\" : 4, \"dependency\": 4, \"degree\": 1.000}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"dependency\" : 4, \"dependency\": 4, \"degree\": 1.000}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : [2,3], \"dependency\" : 4, \"dependenc...",
+          "               ^",
+          "DETAIL:  Multiple \"dependency\" keys are not allowed."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"dependency\" : 4, \"dependency\": 4, \"degree\": 1.000}]\"",
+      "error_detail": "Multiple \"dependency\" keys are not allowed.",
+      "error_hint": null
+    },
+    {
+      "id": 79,
+      "kind": "sql",
+      "source_line": 98,
+      "sql": "SELECT '[{\"attributes\" : [2,3], \"dependency\": 4, \"degree\": 1.000, \"degree\": 1.000}]'::pg_dependencies;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [2,3], \"dependency\": 4, \"degree\": 1.000, \"degree\": 1.000}]'::pg_dependencies;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"dependency\": 4, \"degree\": 1.000, \"degree\": 1.000}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"dependency\": 4, \"degree\": 1.000, \"degree\": 1.000}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : [2,3], \"dependency\": 4, \"degree\": 1...",
+          "               ^",
+          "DETAIL:  Multiple \"degree\" keys are not allowed."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"dependency\": 4, \"degree\": 1.000, \"degree\": 1.000}]\"",
+      "error_detail": "Multiple \"degree\" keys are not allowed.",
+      "error_hint": null
+    },
+    {
+      "id": 80,
+      "kind": "sql",
+      "source_line": 99,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,3], \"attributes\": [1,2], \"dependency\" : 4, \"degree\": 1.000}]', 'pg_dependencies');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,3], \"attributes\": [1,2], \"dependency\" : 4, \"degree\": 1.000}]', 'pg_dependencies');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"attributes\": [1,2], \"dependency\" : 4, \"degree\": 1.000}]\"",
+            "Multiple \"attributes\" keys are not allowed.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 81,
+      "kind": "sql",
+      "source_line": 100,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,3], \"dependency\" : 4, \"dependency\": 4, \"degree\": 1.000}]', 'pg_dependencies');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,3], \"dependency\" : 4, \"dependency\": 4, \"degree\": 1.000}]', 'pg_dependencies');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"dependency\" : 4, \"dependency\": 4, \"degree\": 1.000}]\"",
+            "Multiple \"dependency\" keys are not allowed.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 82,
+      "kind": "sql",
+      "source_line": 101,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,3], \"dependency\": 4, \"degree\": 1.000, \"degree\": 1.000}]', 'pg_dependencies');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,3], \"dependency\": 4, \"degree\": 1.000, \"degree\": 1.000}]', 'pg_dependencies');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"dependency\": 4, \"degree\": 1.000, \"degree\": 1.000}]\"",
+            "Multiple \"degree\" keys are not allowed.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 83,
+      "kind": "sql",
+      "source_line": 104,
+      "sql": "SELECT '[{\"attributes\" : [0,2], \"dependency\" : 4, \"degree\": 0.500}]'::pg_dependencies;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [0,2], \"dependency\" : 4, \"degree\": 0.500}]'::pg_dependencies;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_dependencies: \"[{\"attributes\" : [0,2], \"dependency\" : 4, \"degree\": 0.500}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_dependencies: \"[{\"attributes\" : [0,2], \"dependency\" : 4, \"degree\": 0.500}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : [0,2], \"dependency\" : 4, \"degree\": ...",
+          "               ^",
+          "DETAIL:  Invalid \"attributes\" element has been found: 0."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_dependencies: \"[{\"attributes\" : [0,2], \"dependency\" : 4, \"degree\": 0.500}]\"",
+      "error_detail": "Invalid \"attributes\" element has been found: 0.",
+      "error_hint": null
+    },
+    {
+      "id": 84,
+      "kind": "sql",
+      "source_line": 105,
+      "sql": "SELECT '[{\"attributes\" : [-7,-9], \"dependency\" : 4, \"degree\": 0.500}]'::pg_dependencies;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [-7,-9], \"dependency\" : 4, \"degree\": 0.500}]'::pg_dependencies;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_dependencies: \"[{\"attributes\" : [-7,-9], \"dependency\" : 4, \"degree\": 0.500}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_dependencies: \"[{\"attributes\" : [-7,-9], \"dependency\" : 4, \"degree\": 0.500}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : [-7,-9], \"dependency\" : 4, \"degree\"...",
+          "               ^",
+          "DETAIL:  Invalid \"attributes\" element has been found: -9."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_dependencies: \"[{\"attributes\" : [-7,-9], \"dependency\" : 4, \"degree\": 0.500}]\"",
+      "error_detail": "Invalid \"attributes\" element has been found: -9.",
+      "error_hint": null
+    },
+    {
+      "id": 85,
+      "kind": "sql",
+      "source_line": 106,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : [0,2], \"dependency\" : 4, \"degree\": 0.500}]', 'pg_dependencies');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : [0,2], \"dependency\" : 4, \"degree\": 0.500}]', 'pg_dependencies');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_dependencies: \"[{\"attributes\" : [0,2], \"dependency\" : 4, \"degree\": 0.500}]\"",
+            "Invalid \"attributes\" element has been found: 0.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 86,
+      "kind": "sql",
+      "source_line": 107,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : [-7,-9], \"dependency\" : 4, \"degree\": 0.500}]', 'pg_dependencies');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : [-7,-9], \"dependency\" : 4, \"degree\": 0.500}]', 'pg_dependencies');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_dependencies: \"[{\"attributes\" : [-7,-9], \"dependency\" : 4, \"degree\": 0.500}]\"",
+            "Invalid \"attributes\" element has been found: -9.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 87,
+      "kind": "sql",
+      "source_line": 110,
+      "sql": "SELECT '[{\"attributes\" : [2,2], \"dependency\" : 4, \"degree\": 0.500}]'::pg_dependencies;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [2,2], \"dependency\" : 4, \"degree\": 0.500}]'::pg_dependencies;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_dependencies: \"[{\"attributes\" : [2,2], \"dependency\" : 4, \"degree\": 0.500}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_dependencies: \"[{\"attributes\" : [2,2], \"dependency\" : 4, \"degree\": 0.500}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : [2,2], \"dependency\" : 4, \"degree\": ...",
+          "               ^",
+          "DETAIL:  Invalid \"attributes\" element has been found: 2 cannot follow 2."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_dependencies: \"[{\"attributes\" : [2,2], \"dependency\" : 4, \"degree\": 0.500}]\"",
+      "error_detail": "Invalid \"attributes\" element has been found: 2 cannot follow 2.",
+      "error_hint": null
+    },
+    {
+      "id": 88,
+      "kind": "sql",
+      "source_line": 111,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,2], \"dependency\" : 4, \"degree\": 0.500}]', 'pg_dependencies');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,2], \"dependency\" : 4, \"degree\": 0.500}]', 'pg_dependencies');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_dependencies: \"[{\"attributes\" : [2,2], \"dependency\" : 4, \"degree\": 0.500}]\"",
+            "Invalid \"attributes\" element has been found: 2 cannot follow 2.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 89,
+      "kind": "sql",
+      "source_line": 114,
+      "sql": "SELECT '[{\"attributes\" : [2,3], \"dependency\" : 4, \"degree\": 1.000},\n         {\"attributes\" : [2,3], \"dependency\" : 4, \"degree\": 1.000}]'::pg_dependencies;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [2,3], \"dependency\" : 4, \"degree\": 1.000},\n         {\"attributes\" : [2,3], \"dependency\" : 4, \"degree\": 1.000}]'::pg_dependencies;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"dependency\" : 4, \"degree\": 1.000},",
+        "line_li": [
+          "ERROR:  malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"dependency\" : 4, \"degree\": 1.000},",
+          "         {\"attributes\" : [2,3], \"dependency\" : 4, \"degree\": 1.000}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : [2,3], \"dependency\" : 4, \"degree\": ...",
+          "               ^",
+          "DETAIL:  Duplicated \"attributes\" array has been found: [2, 3] for key \"dependency\" and value 4."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"dependency\" : 4, \"degree\": 1.000},",
+      "error_detail": "Duplicated \"attributes\" array has been found: [2, 3] for key \"dependency\" and value 4.",
+      "error_hint": null
+    },
+    {
+      "id": 90,
+      "kind": "sql",
+      "source_line": 116,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,3], \"dependency\" : 4, \"degree\": 1.000},\n         {\"attributes\" : [2,3], \"dependency\" : 4, \"degree\": 1.000}]', 'pg_dependencies');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,3], \"dependency\" : 4, \"degree\": 1.000},\n         {\"attributes\" : [2,3], \"dependency\" : 4, \"degree\": 1.000}]', 'pg_dependencies');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_dependencies: \"[{\"attributes\" : [2,3], \"dependency\" : 4, \"degree\": 1.000},+",
+            "Duplicated \"attributes\" array has been found: [2, 3] for key \"dependency\" and value 4.",
+            "",
+            "22P02"
+          ],
+          [
+            "{\"attributes\" : [2,3], \"dependency\" : 4, \"degree\": 1.000}]\"",
+            "",
+            "",
+            ""
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 2,
+        "complete": false,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 91,
+      "kind": "sql",
+      "source_line": 120,
+      "sql": "SELECT '[{\"attributes\" : [2,3], \"dependency\" : 4, \"degree\": 0.250},\n         {\"attributes\" : [2,-1], \"dependency\" : 4, \"degree\": 0.500},\n         {\"attributes\" : [2,3,-1], \"dependency\" : 4, \"degree\": 0.750},\n         {\"attributes\" : [2,3,-1,-2], \"dependency\" : 4, \"degree\": 1.000}]'::pg_dependencies;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [2,3], \"dependency\" : 4, \"degree\": 0.250},\n         {\"attributes\" : [2,-1], \"dependency\" : 4, \"degree\": 0.500},\n         {\"attributes\" : [2,3,-1], \"dependency\" : 4, \"degree\": 0.750},\n         {\"attributes\" : [2,3,-1,-2], \"dependency\" : 4, \"degree\": 1.000}]'::pg_dependencies;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["pg_dependencies"],
+        "row_li": [
+          [
+            "[{\"attributes\": [2, 3], \"dependency\": 4, \"degree\": 0.250000}, {\"attributes\": [2, -1], \"dependency\": 4, \"degree\": 0.500000}, {\"attributes\": [2, 3, -1], \"dependency\": 4, \"degree\": 0.750000}, {\"attributes\": [2, 3, -1, -2], \"dependency\": 4, \"degree\": 1.000000}]"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 92,
+      "kind": "sql",
+      "source_line": 124,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,3], \"dependency\" : 4, \"degree\": 0.250},\n         {\"attributes\" : [2,-1], \"dependency\" : 4, \"degree\": 0.500},\n         {\"attributes\" : [2,3,-1], \"dependency\" : 4, \"degree\": 0.750},\n         {\"attributes\" : [2,3,-1,-2], \"dependency\" : 4, \"degree\": 1.000}]', 'pg_dependencies');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,3], \"dependency\" : 4, \"degree\": 0.250},\n         {\"attributes\" : [2,-1], \"dependency\" : 4, \"degree\": 0.500},\n         {\"attributes\" : [2,3,-1], \"dependency\" : 4, \"degree\": 0.750},\n         {\"attributes\" : [2,3,-1,-2], \"dependency\" : 4, \"degree\": 1.000}]', 'pg_dependencies');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [["", "", "", ""]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 93,
+      "kind": "sql",
+      "source_line": 130,
+      "sql": "SELECT '[{\"attributes\" : [2,3], \"dependency\" : 4, \"degree\": 1.000},\n         {\"attributes\" : [1,-1], \"dependency\" : 4, \"degree\": 1.000},\n         {\"attributes\" : [2,3,-1], \"dependency\" : 4, \"degree\": 1.000},\n         {\"attributes\" : [2,3,-1,-2], \"dependency\" : 4, \"degree\": 1.000}]'::pg_dependencies;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [2,3], \"dependency\" : 4, \"degree\": 1.000},\n         {\"attributes\" : [1,-1], \"dependency\" : 4, \"degree\": 1.000},\n         {\"attributes\" : [2,3,-1], \"dependency\" : 4, \"degree\": 1.000},\n         {\"attributes\" : [2,3,-1,-2], \"dependency\" : 4, \"degree\": 1.000}]'::pg_dependencies;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["pg_dependencies"],
+        "row_li": [
+          [
+            "[{\"attributes\": [2, 3], \"dependency\": 4, \"degree\": 1.000000}, {\"attributes\": [1, -1], \"dependency\": 4, \"degree\": 1.000000}, {\"attributes\": [2, 3, -1], \"dependency\": 4, \"degree\": 1.000000}, {\"attributes\": [2, 3, -1, -2], \"dependency\": 4, \"degree\": 1.000000}]"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    }
+  ]
+}

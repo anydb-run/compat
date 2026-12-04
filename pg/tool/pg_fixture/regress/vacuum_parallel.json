@@ -1,0 +1,422 @@
+{
+  "name": "vacuum_parallel",
+  "tier": "excluded",
+  "subsystem": null,
+  "category": "maintenance",
+  "reason": "parallel VACUUM physical maintenance",
+  "sql": "sql/vacuum_parallel.sql",
+  "expected": "expected/vacuum_parallel.out",
+  "expected_variant_li": ["expected/vacuum_parallel.out"],
+  "resultmap_li": [],
+  "schedule": {
+    "source": "parallel_schedule",
+    "group": 16,
+    "position": 0,
+    "requires_li": ["test_setup", "create_index"]
+  },
+  "totals": {
+    "cases": 14,
+    "statements": 14,
+    "meta": 0,
+    "errors": 0,
+    "supported": 0,
+    "skipped": 14
+  },
+  "skip_reason_li": ["parallel VACUUM physical maintenance"],
+  "case_li": [
+    {
+      "id": 1,
+      "kind": "sql",
+      "source_line": 1,
+      "sql": "SET max_parallel_maintenance_workers TO 4;",
+      "statement_li": ["SET max_parallel_maintenance_workers TO 4;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "parallel VACUUM physical maintenance",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["utility"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "variable_set",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 2,
+      "kind": "sql",
+      "source_line": 2,
+      "sql": "SET min_parallel_index_scan_size TO '128kB';",
+      "statement_li": ["SET min_parallel_index_scan_size TO '128kB';"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "parallel VACUUM physical maintenance",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["utility"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "variable_set",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 3,
+      "kind": "sql",
+      "source_line": 6,
+      "sql": "CREATE TABLE parallel_vacuum_table (a int) WITH (autovacuum_enabled = off);",
+      "statement_li": [
+        "CREATE TABLE parallel_vacuum_table (a int) WITH (autovacuum_enabled = off);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "parallel VACUUM physical maintenance",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 4,
+      "kind": "sql",
+      "source_line": 7,
+      "sql": "INSERT INTO parallel_vacuum_table SELECT i from generate_series(1, 10000) i;",
+      "statement_li": [
+        "INSERT INTO parallel_vacuum_table SELECT i from generate_series(1, 10000) i;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "parallel VACUUM physical maintenance",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["insert"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 5,
+      "kind": "sql",
+      "source_line": 12,
+      "sql": "CREATE INDEX regular_sized_index ON parallel_vacuum_table(a);",
+      "statement_li": [
+        "CREATE INDEX regular_sized_index ON parallel_vacuum_table(a);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "parallel VACUUM physical maintenance",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "index",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 6,
+      "kind": "sql",
+      "source_line": 13,
+      "sql": "CREATE INDEX typically_sized_index ON parallel_vacuum_table(a);",
+      "statement_li": [
+        "CREATE INDEX typically_sized_index ON parallel_vacuum_table(a);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "parallel VACUUM physical maintenance",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "index",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 7,
+      "kind": "sql",
+      "source_line": 16,
+      "sql": "CREATE INDEX vacuum_in_leader_small_index ON parallel_vacuum_table((1));",
+      "statement_li": [
+        "CREATE INDEX vacuum_in_leader_small_index ON parallel_vacuum_table((1));"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "parallel VACUUM physical maintenance",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "index",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 8,
+      "kind": "sql",
+      "source_line": 21,
+      "sql": "SELECT EXISTS (\nSELECT 1\nFROM pg_class\nWHERE oid = 'vacuum_in_leader_small_index'::regclass AND\n  pg_relation_size(oid) <\n  pg_size_bytes(current_setting('min_parallel_index_scan_size'))\n) as leader_will_handle_small_index;",
+      "statement_li": [
+        "SELECT EXISTS (\nSELECT 1\nFROM pg_class\nWHERE oid = 'vacuum_in_leader_small_index'::regclass AND\n  pg_relation_size(oid) <\n  pg_size_bytes(current_setting('min_parallel_index_scan_size'))\n) as leader_will_handle_small_index;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "parallel VACUUM physical maintenance",
+      "expected": {
+        "kind": "rows",
+        "columns": ["leader_will_handle_small_index"],
+        "row_li": [["t"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 9,
+      "kind": "sql",
+      "source_line": 28,
+      "sql": "SELECT count(*) as trigger_parallel_vacuum_nindexes\nFROM pg_class\nWHERE oid in ('regular_sized_index'::regclass, 'typically_sized_index'::regclass) AND\n  pg_relation_size(oid) >=\n  pg_size_bytes(current_setting('min_parallel_index_scan_size'));",
+      "statement_li": [
+        "SELECT count(*) as trigger_parallel_vacuum_nindexes\nFROM pg_class\nWHERE oid in ('regular_sized_index'::regclass, 'typically_sized_index'::regclass) AND\n  pg_relation_size(oid) >=\n  pg_size_bytes(current_setting('min_parallel_index_scan_size'));"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "parallel VACUUM physical maintenance",
+      "expected": {
+        "kind": "rows",
+        "columns": ["trigger_parallel_vacuum_nindexes"],
+        "row_li": [["2"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 10,
+      "kind": "sql",
+      "source_line": 35,
+      "sql": "DELETE FROM parallel_vacuum_table;",
+      "statement_li": ["DELETE FROM parallel_vacuum_table;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "parallel VACUUM physical maintenance",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["delete"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "delete",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 11,
+      "kind": "sql",
+      "source_line": 36,
+      "sql": "VACUUM (PARALLEL 4, INDEX_CLEANUP ON) parallel_vacuum_table;",
+      "statement_li": [
+        "VACUUM (PARALLEL 4, INDEX_CLEANUP ON) parallel_vacuum_table;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "parallel VACUUM physical maintenance",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["utility"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "vacuum",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 12,
+      "kind": "sql",
+      "source_line": 40,
+      "sql": "INSERT INTO parallel_vacuum_table SELECT i FROM generate_series(1, 10000) i;",
+      "statement_li": [
+        "INSERT INTO parallel_vacuum_table SELECT i FROM generate_series(1, 10000) i;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "parallel VACUUM physical maintenance",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["insert"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 13,
+      "kind": "sql",
+      "source_line": 42,
+      "sql": "RESET max_parallel_maintenance_workers;",
+      "statement_li": ["RESET max_parallel_maintenance_workers;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "parallel VACUUM physical maintenance",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["utility"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "variable_set",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 14,
+      "kind": "sql",
+      "source_line": 43,
+      "sql": "RESET min_parallel_index_scan_size;",
+      "statement_li": ["RESET min_parallel_index_scan_size;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "parallel VACUUM physical maintenance",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["utility"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "variable_set",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    }
+  ]
+}

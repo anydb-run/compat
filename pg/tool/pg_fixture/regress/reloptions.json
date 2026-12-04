@@ -1,0 +1,2327 @@
+{
+  "name": "reloptions",
+  "tier": "tier1",
+  "subsystem": null,
+  "category": null,
+  "reason": null,
+  "sql": "sql/reloptions.sql",
+  "expected": "expected/reloptions.out",
+  "expected_variant_li": ["expected/reloptions.out"],
+  "resultmap_li": [],
+  "schedule": {
+    "source": "parallel_schedule",
+    "group": 23,
+    "position": 2,
+    "requires_li": ["test_setup", "create_index"]
+  },
+  "totals": {
+    "cases": 72,
+    "statements": 72,
+    "meta": 0,
+    "errors": 24,
+    "supported": 70,
+    "skipped": 2
+  },
+  "skip_reason_li": ["VACUUM maintenance"],
+  "case_li": [
+    {
+      "id": 1,
+      "kind": "sql",
+      "source_line": 3,
+      "sql": "CREATE TABLE reloptions_test(i INT) WITH (FiLLFaCToR=30,\n\tautovacuum_enabled = false, autovacuum_analyze_scale_factor = 0.2);",
+      "statement_li": [
+        "CREATE TABLE reloptions_test(i INT) WITH (FiLLFaCToR=30,\n\tautovacuum_enabled = false, autovacuum_analyze_scale_factor = 0.2);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 2,
+      "kind": "sql",
+      "source_line": 5,
+      "sql": "SELECT reloptions FROM pg_class WHERE oid = 'reloptions_test'::regclass;",
+      "statement_li": [
+        "SELECT reloptions FROM pg_class WHERE oid = 'reloptions_test'::regclass;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["reloptions"],
+        "row_li": [
+          [
+            "{fillfactor=30,autovacuum_enabled=false,autovacuum_analyze_scale_factor=0.2}"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 3,
+      "kind": "sql",
+      "source_line": 8,
+      "sql": "CREATE TABLE reloptions_test2(i INT) WITH (fillfactor=2);",
+      "statement_li": [
+        "CREATE TABLE reloptions_test2(i INT) WITH (fillfactor=2);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "22023",
+        "severity": "ERROR",
+        "message": "value 2 out of bounds for option \"fillfactor\"",
+        "line_li": [
+          "ERROR:  value 2 out of bounds for option \"fillfactor\"",
+          "DETAIL:  Valid values are between \"10\" and \"100\"."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "22023",
+      "error_message": "value 2 out of bounds for option \"fillfactor\"",
+      "error_detail": "Valid values are between \"10\" and \"100\".",
+      "error_hint": null
+    },
+    {
+      "id": 4,
+      "kind": "sql",
+      "source_line": 9,
+      "sql": "CREATE TABLE reloptions_test2(i INT) WITH (fillfactor=110);",
+      "statement_li": [
+        "CREATE TABLE reloptions_test2(i INT) WITH (fillfactor=110);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "22023",
+        "severity": "ERROR",
+        "message": "value 110 out of bounds for option \"fillfactor\"",
+        "line_li": [
+          "ERROR:  value 110 out of bounds for option \"fillfactor\"",
+          "DETAIL:  Valid values are between \"10\" and \"100\"."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "22023",
+      "error_message": "value 110 out of bounds for option \"fillfactor\"",
+      "error_detail": "Valid values are between \"10\" and \"100\".",
+      "error_hint": null
+    },
+    {
+      "id": 5,
+      "kind": "sql",
+      "source_line": 10,
+      "sql": "CREATE TABLE reloptions_test2(i INT) WITH (autovacuum_analyze_scale_factor = -10.0);",
+      "statement_li": [
+        "CREATE TABLE reloptions_test2(i INT) WITH (autovacuum_analyze_scale_factor = -10.0);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "22023",
+        "severity": "ERROR",
+        "message": "value -10.0 out of bounds for option \"autovacuum_analyze_scale_factor\"",
+        "line_li": [
+          "ERROR:  value -10.0 out of bounds for option \"autovacuum_analyze_scale_factor\"",
+          "DETAIL:  Valid values are between \"0.000000\" and \"100.000000\"."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "22023",
+      "error_message": "value -10.0 out of bounds for option \"autovacuum_analyze_scale_factor\"",
+      "error_detail": "Valid values are between \"0.000000\" and \"100.000000\".",
+      "error_hint": null
+    },
+    {
+      "id": 6,
+      "kind": "sql",
+      "source_line": 11,
+      "sql": "CREATE TABLE reloptions_test2(i INT) WITH (autovacuum_analyze_scale_factor = 110.0);",
+      "statement_li": [
+        "CREATE TABLE reloptions_test2(i INT) WITH (autovacuum_analyze_scale_factor = 110.0);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "22023",
+        "severity": "ERROR",
+        "message": "value 110.0 out of bounds for option \"autovacuum_analyze_scale_factor\"",
+        "line_li": [
+          "ERROR:  value 110.0 out of bounds for option \"autovacuum_analyze_scale_factor\"",
+          "DETAIL:  Valid values are between \"0.000000\" and \"100.000000\"."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "22023",
+      "error_message": "value 110.0 out of bounds for option \"autovacuum_analyze_scale_factor\"",
+      "error_detail": "Valid values are between \"0.000000\" and \"100.000000\".",
+      "error_hint": null
+    },
+    {
+      "id": 7,
+      "kind": "sql",
+      "source_line": 14,
+      "sql": "CREATE TABLE reloptions_test2(i INT) WITH (not_existing_option=2);",
+      "statement_li": [
+        "CREATE TABLE reloptions_test2(i INT) WITH (not_existing_option=2);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "22023",
+        "severity": "ERROR",
+        "message": "unrecognized parameter \"not_existing_option\"",
+        "line_li": ["ERROR:  unrecognized parameter \"not_existing_option\""],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "22023",
+      "error_message": "unrecognized parameter \"not_existing_option\"",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 8,
+      "kind": "sql",
+      "source_line": 15,
+      "sql": "CREATE TABLE reloptions_test2(i INT) WITH (not_existing_namespace.fillfactor=2);",
+      "statement_li": [
+        "CREATE TABLE reloptions_test2(i INT) WITH (not_existing_namespace.fillfactor=2);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "22023",
+        "severity": "ERROR",
+        "message": "unrecognized parameter namespace \"not_existing_namespace\"",
+        "line_li": [
+          "ERROR:  unrecognized parameter namespace \"not_existing_namespace\""
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "22023",
+      "error_message": "unrecognized parameter namespace \"not_existing_namespace\"",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 9,
+      "kind": "sql",
+      "source_line": 18,
+      "sql": "CREATE TABLE reloptions_test2(i INT) WITH (fillfactor=-30.1);",
+      "statement_li": [
+        "CREATE TABLE reloptions_test2(i INT) WITH (fillfactor=-30.1);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "22023",
+        "severity": "ERROR",
+        "message": "value -30.1 out of bounds for option \"fillfactor\"",
+        "line_li": [
+          "ERROR:  value -30.1 out of bounds for option \"fillfactor\"",
+          "DETAIL:  Valid values are between \"10\" and \"100\"."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "22023",
+      "error_message": "value -30.1 out of bounds for option \"fillfactor\"",
+      "error_detail": "Valid values are between \"10\" and \"100\".",
+      "error_hint": null
+    },
+    {
+      "id": 10,
+      "kind": "sql",
+      "source_line": 19,
+      "sql": "CREATE TABLE reloptions_test2(i INT) WITH (fillfactor='string');",
+      "statement_li": [
+        "CREATE TABLE reloptions_test2(i INT) WITH (fillfactor='string');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "22023",
+        "severity": "ERROR",
+        "message": "invalid value for integer option \"fillfactor\": string",
+        "line_li": [
+          "ERROR:  invalid value for integer option \"fillfactor\": string"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "22023",
+      "error_message": "invalid value for integer option \"fillfactor\": string",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 11,
+      "kind": "sql",
+      "source_line": 20,
+      "sql": "CREATE TABLE reloptions_test2(i INT) WITH (fillfactor=true);",
+      "statement_li": [
+        "CREATE TABLE reloptions_test2(i INT) WITH (fillfactor=true);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "22023",
+        "severity": "ERROR",
+        "message": "invalid value for integer option \"fillfactor\": true",
+        "line_li": [
+          "ERROR:  invalid value for integer option \"fillfactor\": true"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "22023",
+      "error_message": "invalid value for integer option \"fillfactor\": true",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 12,
+      "kind": "sql",
+      "source_line": 21,
+      "sql": "CREATE TABLE reloptions_test2(i INT) WITH (autovacuum_enabled=12);",
+      "statement_li": [
+        "CREATE TABLE reloptions_test2(i INT) WITH (autovacuum_enabled=12);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "22023",
+        "severity": "ERROR",
+        "message": "invalid value for boolean option \"autovacuum_enabled\": 12",
+        "line_li": [
+          "ERROR:  invalid value for boolean option \"autovacuum_enabled\": 12"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "22023",
+      "error_message": "invalid value for boolean option \"autovacuum_enabled\": 12",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 13,
+      "kind": "sql",
+      "source_line": 22,
+      "sql": "CREATE TABLE reloptions_test2(i INT) WITH (autovacuum_enabled=30.5);",
+      "statement_li": [
+        "CREATE TABLE reloptions_test2(i INT) WITH (autovacuum_enabled=30.5);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "22023",
+        "severity": "ERROR",
+        "message": "invalid value for boolean option \"autovacuum_enabled\": 30.5",
+        "line_li": [
+          "ERROR:  invalid value for boolean option \"autovacuum_enabled\": 30.5"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "22023",
+      "error_message": "invalid value for boolean option \"autovacuum_enabled\": 30.5",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 14,
+      "kind": "sql",
+      "source_line": 23,
+      "sql": "CREATE TABLE reloptions_test2(i INT) WITH (autovacuum_enabled='string');",
+      "statement_li": [
+        "CREATE TABLE reloptions_test2(i INT) WITH (autovacuum_enabled='string');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "22023",
+        "severity": "ERROR",
+        "message": "invalid value for boolean option \"autovacuum_enabled\": string",
+        "line_li": [
+          "ERROR:  invalid value for boolean option \"autovacuum_enabled\": string"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "22023",
+      "error_message": "invalid value for boolean option \"autovacuum_enabled\": string",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 15,
+      "kind": "sql",
+      "source_line": 24,
+      "sql": "CREATE TABLE reloptions_test2(i INT) WITH (autovacuum_analyze_scale_factor='string');",
+      "statement_li": [
+        "CREATE TABLE reloptions_test2(i INT) WITH (autovacuum_analyze_scale_factor='string');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "22023",
+        "severity": "ERROR",
+        "message": "invalid value for floating point option \"autovacuum_analyze_scale_factor\": string",
+        "line_li": [
+          "ERROR:  invalid value for floating point option \"autovacuum_analyze_scale_factor\": string"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "22023",
+      "error_message": "invalid value for floating point option \"autovacuum_analyze_scale_factor\": string",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 16,
+      "kind": "sql",
+      "source_line": 25,
+      "sql": "CREATE TABLE reloptions_test2(i INT) WITH (autovacuum_analyze_scale_factor=true);",
+      "statement_li": [
+        "CREATE TABLE reloptions_test2(i INT) WITH (autovacuum_analyze_scale_factor=true);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "22023",
+        "severity": "ERROR",
+        "message": "invalid value for floating point option \"autovacuum_analyze_scale_factor\": true",
+        "line_li": [
+          "ERROR:  invalid value for floating point option \"autovacuum_analyze_scale_factor\": true"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "22023",
+      "error_message": "invalid value for floating point option \"autovacuum_analyze_scale_factor\": true",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 17,
+      "kind": "sql",
+      "source_line": 28,
+      "sql": "CREATE TABLE reloptions_test2(i INT) WITH (fillfactor=30, fillfactor=40);",
+      "statement_li": [
+        "CREATE TABLE reloptions_test2(i INT) WITH (fillfactor=30, fillfactor=40);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "22023",
+        "severity": "ERROR",
+        "message": "parameter \"fillfactor\" specified more than once",
+        "line_li": [
+          "ERROR:  parameter \"fillfactor\" specified more than once"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "22023",
+      "error_message": "parameter \"fillfactor\" specified more than once",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 18,
+      "kind": "sql",
+      "source_line": 31,
+      "sql": "CREATE TABLE reloptions_test2(i INT) WITH (fillfactor);",
+      "statement_li": [
+        "CREATE TABLE reloptions_test2(i INT) WITH (fillfactor);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "22023",
+        "severity": "ERROR",
+        "message": "invalid value for integer option \"fillfactor\": true",
+        "line_li": [
+          "ERROR:  invalid value for integer option \"fillfactor\": true"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "22023",
+      "error_message": "invalid value for integer option \"fillfactor\": true",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 19,
+      "kind": "sql",
+      "source_line": 34,
+      "sql": "ALTER TABLE reloptions_test SET (fillfactor=31,\n\tautovacuum_analyze_scale_factor = 0.3);",
+      "statement_li": [
+        "ALTER TABLE reloptions_test SET (fillfactor=31,\n\tautovacuum_analyze_scale_factor = 0.3);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 20,
+      "kind": "sql",
+      "source_line": 36,
+      "sql": "SELECT reloptions FROM pg_class WHERE oid = 'reloptions_test'::regclass;",
+      "statement_li": [
+        "SELECT reloptions FROM pg_class WHERE oid = 'reloptions_test'::regclass;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["reloptions"],
+        "row_li": [
+          [
+            "{autovacuum_enabled=false,fillfactor=31,autovacuum_analyze_scale_factor=0.3}"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 21,
+      "kind": "sql",
+      "source_line": 39,
+      "sql": "ALTER TABLE reloptions_test SET (autovacuum_enabled, fillfactor=32);",
+      "statement_li": [
+        "ALTER TABLE reloptions_test SET (autovacuum_enabled, fillfactor=32);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 22,
+      "kind": "sql",
+      "source_line": 40,
+      "sql": "SELECT reloptions FROM pg_class WHERE oid = 'reloptions_test'::regclass;",
+      "statement_li": [
+        "SELECT reloptions FROM pg_class WHERE oid = 'reloptions_test'::regclass;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["reloptions"],
+        "row_li": [
+          [
+            "{autovacuum_analyze_scale_factor=0.3,autovacuum_enabled=true,fillfactor=32}"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 23,
+      "kind": "sql",
+      "source_line": 43,
+      "sql": "ALTER TABLE reloptions_test RESET (fillfactor);",
+      "statement_li": ["ALTER TABLE reloptions_test RESET (fillfactor);"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 24,
+      "kind": "sql",
+      "source_line": 44,
+      "sql": "SELECT reloptions FROM pg_class WHERE oid = 'reloptions_test'::regclass;",
+      "statement_li": [
+        "SELECT reloptions FROM pg_class WHERE oid = 'reloptions_test'::regclass;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["reloptions"],
+        "row_li": [
+          ["{autovacuum_analyze_scale_factor=0.3,autovacuum_enabled=true}"]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 25,
+      "kind": "sql",
+      "source_line": 47,
+      "sql": "ALTER TABLE reloptions_test RESET (autovacuum_enabled,\n\tautovacuum_analyze_scale_factor);",
+      "statement_li": [
+        "ALTER TABLE reloptions_test RESET (autovacuum_enabled,\n\tautovacuum_analyze_scale_factor);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 26,
+      "kind": "sql",
+      "source_line": 49,
+      "sql": "SELECT reloptions FROM pg_class WHERE oid = 'reloptions_test'::regclass AND\n       reloptions IS NULL;",
+      "statement_li": [
+        "SELECT reloptions FROM pg_class WHERE oid = 'reloptions_test'::regclass AND\n       reloptions IS NULL;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["reloptions"],
+        "row_li": [[""]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 27,
+      "kind": "sql",
+      "source_line": 53,
+      "sql": "ALTER TABLE reloptions_test RESET (fillfactor=12);",
+      "statement_li": ["ALTER TABLE reloptions_test RESET (fillfactor=12);"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42601",
+        "severity": "ERROR",
+        "message": "RESET must not include values for parameters",
+        "line_li": ["ERROR:  RESET must not include values for parameters"],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42601",
+      "error_message": "RESET must not include values for parameters",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 28,
+      "kind": "sql",
+      "source_line": 56,
+      "sql": "UPDATE pg_class\n\tSET reloptions = '{fillfactor=13,autovacuum_enabled=false,illegal_option=4}'\n\tWHERE oid = 'reloptions_test'::regclass;",
+      "statement_li": [
+        "UPDATE pg_class\n\tSET reloptions = '{fillfactor=13,autovacuum_enabled=false,illegal_option=4}'\n\tWHERE oid = 'reloptions_test'::regclass;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["update"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "update",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 29,
+      "kind": "sql",
+      "source_line": 59,
+      "sql": "ALTER TABLE reloptions_test RESET (illegal_option);",
+      "statement_li": ["ALTER TABLE reloptions_test RESET (illegal_option);"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 30,
+      "kind": "sql",
+      "source_line": 60,
+      "sql": "SELECT reloptions FROM pg_class WHERE oid = 'reloptions_test'::regclass;",
+      "statement_li": [
+        "SELECT reloptions FROM pg_class WHERE oid = 'reloptions_test'::regclass;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["reloptions"],
+        "row_li": [["{fillfactor=13,autovacuum_enabled=false}"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 31,
+      "kind": "sql",
+      "source_line": 65,
+      "sql": "DROP TABLE reloptions_test;",
+      "statement_li": ["DROP TABLE reloptions_test;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 32,
+      "kind": "sql",
+      "source_line": 66,
+      "sql": "CREATE TABLE reloptions_test(i INT) WITH (vacuum_truncate);",
+      "statement_li": [
+        "CREATE TABLE reloptions_test(i INT) WITH (vacuum_truncate);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 33,
+      "kind": "sql",
+      "source_line": 67,
+      "sql": "SELECT reloptions FROM pg_class WHERE oid = 'reloptions_test'::regclass;",
+      "statement_li": [
+        "SELECT reloptions FROM pg_class WHERE oid = 'reloptions_test'::regclass;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["reloptions"],
+        "row_li": [["{vacuum_truncate=true}"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 34,
+      "kind": "sql",
+      "source_line": 69,
+      "sql": "DROP TABLE reloptions_test;",
+      "statement_li": ["DROP TABLE reloptions_test;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 35,
+      "kind": "sql",
+      "source_line": 70,
+      "sql": "CREATE TABLE reloptions_test(i INT) WITH (vacuum_truncate=FaLS);",
+      "statement_li": [
+        "CREATE TABLE reloptions_test(i INT) WITH (vacuum_truncate=FaLS);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 36,
+      "kind": "sql",
+      "source_line": 71,
+      "sql": "SELECT reloptions FROM pg_class WHERE oid = 'reloptions_test'::regclass;",
+      "statement_li": [
+        "SELECT reloptions FROM pg_class WHERE oid = 'reloptions_test'::regclass;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["reloptions"],
+        "row_li": [["{vacuum_truncate=fals}"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 37,
+      "kind": "sql",
+      "source_line": 74,
+      "sql": "DROP TABLE reloptions_test;",
+      "statement_li": ["DROP TABLE reloptions_test;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 38,
+      "kind": "sql",
+      "source_line": 76,
+      "sql": "CREATE TEMP TABLE reloptions_test(i INT NOT NULL, j text)\n\tWITH (vacuum_truncate=false,\n\ttoast.vacuum_truncate=false,\n\tautovacuum_enabled=false);",
+      "statement_li": [
+        "CREATE TEMP TABLE reloptions_test(i INT NOT NULL, j text)\n\tWITH (vacuum_truncate=false,\n\ttoast.vacuum_truncate=false,\n\tautovacuum_enabled=false);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 39,
+      "kind": "sql",
+      "source_line": 80,
+      "sql": "SELECT reloptions FROM pg_class WHERE oid = 'reloptions_test'::regclass;",
+      "statement_li": [
+        "SELECT reloptions FROM pg_class WHERE oid = 'reloptions_test'::regclass;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["reloptions"],
+        "row_li": [["{vacuum_truncate=false,autovacuum_enabled=false}"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 40,
+      "kind": "sql",
+      "source_line": 81,
+      "sql": "INSERT INTO reloptions_test VALUES (1, NULL), (NULL, NULL);",
+      "statement_li": [
+        "INSERT INTO reloptions_test VALUES (1, NULL), (NULL, NULL);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "23502",
+        "severity": "ERROR",
+        "message": "null value in column \"i\" of relation \"reloptions_test\" violates not-null constraint",
+        "line_li": [
+          "ERROR:  null value in column \"i\" of relation \"reloptions_test\" violates not-null constraint",
+          "DETAIL:  Failing row contains (null, null)."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["insert"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "23502",
+      "error_message": "null value in column \"i\" of relation \"reloptions_test\" violates not-null constraint",
+      "error_detail": "Failing row contains (null, null).",
+      "error_hint": null
+    },
+    {
+      "id": 41,
+      "kind": "sql",
+      "source_line": 83,
+      "sql": "VACUUM (FREEZE, DISABLE_PAGE_SKIPPING) reloptions_test;",
+      "statement_li": [
+        "VACUUM (FREEZE, DISABLE_PAGE_SKIPPING) reloptions_test;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "VACUUM maintenance",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["utility"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "vacuum",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 42,
+      "kind": "sql",
+      "source_line": 84,
+      "sql": "SELECT pg_relation_size('reloptions_test') > 0;",
+      "statement_li": ["SELECT pg_relation_size('reloptions_test') > 0;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["?column?"],
+        "row_li": [["t"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 43,
+      "kind": "sql",
+      "source_line": 86,
+      "sql": "SELECT reloptions FROM pg_class WHERE oid =\n\t(SELECT reltoastrelid FROM pg_class\n\tWHERE oid = 'reloptions_test'::regclass);",
+      "statement_li": [
+        "SELECT reloptions FROM pg_class WHERE oid =\n\t(SELECT reltoastrelid FROM pg_class\n\tWHERE oid = 'reloptions_test'::regclass);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["reloptions"],
+        "row_li": [["{vacuum_truncate=false}"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 44,
+      "kind": "sql",
+      "source_line": 90,
+      "sql": "ALTER TABLE reloptions_test RESET (vacuum_truncate);",
+      "statement_li": ["ALTER TABLE reloptions_test RESET (vacuum_truncate);"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 45,
+      "kind": "sql",
+      "source_line": 91,
+      "sql": "SELECT reloptions FROM pg_class WHERE oid = 'reloptions_test'::regclass;",
+      "statement_li": [
+        "SELECT reloptions FROM pg_class WHERE oid = 'reloptions_test'::regclass;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["reloptions"],
+        "row_li": [["{autovacuum_enabled=false}"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 46,
+      "kind": "sql",
+      "source_line": 92,
+      "sql": "INSERT INTO reloptions_test VALUES (1, NULL), (NULL, NULL);",
+      "statement_li": [
+        "INSERT INTO reloptions_test VALUES (1, NULL), (NULL, NULL);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "23502",
+        "severity": "ERROR",
+        "message": "null value in column \"i\" of relation \"reloptions_test\" violates not-null constraint",
+        "line_li": [
+          "ERROR:  null value in column \"i\" of relation \"reloptions_test\" violates not-null constraint",
+          "DETAIL:  Failing row contains (null, null)."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["insert"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "23502",
+      "error_message": "null value in column \"i\" of relation \"reloptions_test\" violates not-null constraint",
+      "error_detail": "Failing row contains (null, null).",
+      "error_hint": null
+    },
+    {
+      "id": 47,
+      "kind": "sql",
+      "source_line": 94,
+      "sql": "VACUUM (FREEZE, DISABLE_PAGE_SKIPPING) reloptions_test;",
+      "statement_li": [
+        "VACUUM (FREEZE, DISABLE_PAGE_SKIPPING) reloptions_test;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "VACUUM maintenance",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["utility"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "vacuum",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 48,
+      "kind": "sql",
+      "source_line": 95,
+      "sql": "SELECT pg_relation_size('reloptions_test') = 0;",
+      "statement_li": ["SELECT pg_relation_size('reloptions_test') = 0;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["?column?"],
+        "row_li": [["t"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 49,
+      "kind": "sql",
+      "source_line": 98,
+      "sql": "DROP TABLE reloptions_test;",
+      "statement_li": ["DROP TABLE reloptions_test;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 50,
+      "kind": "sql",
+      "source_line": 100,
+      "sql": "CREATE TABLE reloptions_test (s VARCHAR)\n\tWITH (toast.autovacuum_vacuum_cost_delay = 23);",
+      "statement_li": [
+        "CREATE TABLE reloptions_test (s VARCHAR)\n\tWITH (toast.autovacuum_vacuum_cost_delay = 23);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 51,
+      "kind": "sql",
+      "source_line": 102,
+      "sql": "SELECT reltoastrelid as toast_oid\n\tFROM pg_class WHERE oid = 'reloptions_test'::regclass",
+      "statement_li": [
+        "SELECT reltoastrelid as toast_oid\n\tFROM pg_class WHERE oid = 'reloptions_test'::regclass"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 52,
+      "kind": "sql",
+      "source_line": 104,
+      "sql": "SELECT reloptions FROM pg_class WHERE oid = :toast_oid;",
+      "statement_li": [
+        "SELECT reloptions FROM pg_class WHERE oid = :toast_oid;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["reloptions"],
+        "row_li": [["{autovacuum_vacuum_cost_delay=23}"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": false,
+      "ast_fallback": true,
+      "stmt_kind": "select",
+      "ast_stmt_count": 0,
+      "ast_error": "syntax error at or near \":\"",
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 53,
+      "kind": "sql",
+      "source_line": 106,
+      "sql": "ALTER TABLE reloptions_test SET (toast.autovacuum_vacuum_cost_delay = 24);",
+      "statement_li": [
+        "ALTER TABLE reloptions_test SET (toast.autovacuum_vacuum_cost_delay = 24);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 54,
+      "kind": "sql",
+      "source_line": 107,
+      "sql": "SELECT reloptions FROM pg_class WHERE oid = :toast_oid;",
+      "statement_li": [
+        "SELECT reloptions FROM pg_class WHERE oid = :toast_oid;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["reloptions"],
+        "row_li": [["{autovacuum_vacuum_cost_delay=24}"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": false,
+      "ast_fallback": true,
+      "stmt_kind": "select",
+      "ast_stmt_count": 0,
+      "ast_error": "syntax error at or near \":\"",
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 55,
+      "kind": "sql",
+      "source_line": 109,
+      "sql": "ALTER TABLE reloptions_test RESET (toast.autovacuum_vacuum_cost_delay);",
+      "statement_li": [
+        "ALTER TABLE reloptions_test RESET (toast.autovacuum_vacuum_cost_delay);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 56,
+      "kind": "sql",
+      "source_line": 110,
+      "sql": "SELECT reloptions FROM pg_class WHERE oid = :toast_oid;",
+      "statement_li": [
+        "SELECT reloptions FROM pg_class WHERE oid = :toast_oid;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["reloptions"],
+        "row_li": [[""]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": false,
+      "ast_fallback": true,
+      "stmt_kind": "select",
+      "ast_stmt_count": 0,
+      "ast_error": "syntax error at or near \":\"",
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 57,
+      "kind": "sql",
+      "source_line": 113,
+      "sql": "CREATE TABLE reloptions_test2 (i int) WITH (toast.not_existing_option = 42);",
+      "statement_li": [
+        "CREATE TABLE reloptions_test2 (i int) WITH (toast.not_existing_option = 42);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "22023",
+        "severity": "ERROR",
+        "message": "unrecognized parameter \"not_existing_option\"",
+        "line_li": ["ERROR:  unrecognized parameter \"not_existing_option\""],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "22023",
+      "error_message": "unrecognized parameter \"not_existing_option\"",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 58,
+      "kind": "sql",
+      "source_line": 116,
+      "sql": "DROP TABLE reloptions_test;",
+      "statement_li": ["DROP TABLE reloptions_test;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 59,
+      "kind": "sql",
+      "source_line": 118,
+      "sql": "CREATE TABLE reloptions_test (s VARCHAR) WITH\n\t(toast.autovacuum_vacuum_cost_delay = 23,\n\tautovacuum_vacuum_cost_delay = 24, fillfactor = 40);",
+      "statement_li": [
+        "CREATE TABLE reloptions_test (s VARCHAR) WITH\n\t(toast.autovacuum_vacuum_cost_delay = 23,\n\tautovacuum_vacuum_cost_delay = 24, fillfactor = 40);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 60,
+      "kind": "sql",
+      "source_line": 122,
+      "sql": "SELECT reloptions FROM pg_class WHERE oid = 'reloptions_test'::regclass;",
+      "statement_li": [
+        "SELECT reloptions FROM pg_class WHERE oid = 'reloptions_test'::regclass;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["reloptions"],
+        "row_li": [["{autovacuum_vacuum_cost_delay=24,fillfactor=40}"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 61,
+      "kind": "sql",
+      "source_line": 123,
+      "sql": "SELECT reloptions FROM pg_class WHERE oid = (\n\tSELECT reltoastrelid FROM pg_class WHERE oid = 'reloptions_test'::regclass);",
+      "statement_li": [
+        "SELECT reloptions FROM pg_class WHERE oid = (\n\tSELECT reltoastrelid FROM pg_class WHERE oid = 'reloptions_test'::regclass);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["reloptions"],
+        "row_li": [["{autovacuum_vacuum_cost_delay=23}"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 62,
+      "kind": "sql",
+      "source_line": 130,
+      "sql": "CREATE INDEX reloptions_test_idx ON reloptions_test (s) WITH (fillfactor=30);",
+      "statement_li": [
+        "CREATE INDEX reloptions_test_idx ON reloptions_test (s) WITH (fillfactor=30);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "index",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 63,
+      "kind": "sql",
+      "source_line": 131,
+      "sql": "SELECT reloptions FROM pg_class WHERE oid = 'reloptions_test_idx'::regclass;",
+      "statement_li": [
+        "SELECT reloptions FROM pg_class WHERE oid = 'reloptions_test_idx'::regclass;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["reloptions"],
+        "row_li": [["{fillfactor=30}"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 64,
+      "kind": "sql",
+      "source_line": 134,
+      "sql": "CREATE INDEX reloptions_test_idx ON reloptions_test (s)\n\tWITH (not_existing_option=2);",
+      "statement_li": [
+        "CREATE INDEX reloptions_test_idx ON reloptions_test (s)\n\tWITH (not_existing_option=2);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "22023",
+        "severity": "ERROR",
+        "message": "unrecognized parameter \"not_existing_option\"",
+        "line_li": ["ERROR:  unrecognized parameter \"not_existing_option\""],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "index",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "22023",
+      "error_message": "unrecognized parameter \"not_existing_option\"",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 65,
+      "kind": "sql",
+      "source_line": 136,
+      "sql": "CREATE INDEX reloptions_test_idx ON reloptions_test (s)\n\tWITH (not_existing_ns.fillfactor=2);",
+      "statement_li": [
+        "CREATE INDEX reloptions_test_idx ON reloptions_test (s)\n\tWITH (not_existing_ns.fillfactor=2);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "22023",
+        "severity": "ERROR",
+        "message": "unrecognized parameter namespace \"not_existing_ns\"",
+        "line_li": [
+          "ERROR:  unrecognized parameter namespace \"not_existing_ns\""
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "index",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "22023",
+      "error_message": "unrecognized parameter namespace \"not_existing_ns\"",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 66,
+      "kind": "sql",
+      "source_line": 140,
+      "sql": "CREATE INDEX reloptions_test_idx2 ON reloptions_test (s) WITH (fillfactor=1);",
+      "statement_li": [
+        "CREATE INDEX reloptions_test_idx2 ON reloptions_test (s) WITH (fillfactor=1);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "22023",
+        "severity": "ERROR",
+        "message": "value 1 out of bounds for option \"fillfactor\"",
+        "line_li": [
+          "ERROR:  value 1 out of bounds for option \"fillfactor\"",
+          "DETAIL:  Valid values are between \"10\" and \"100\"."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "index",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "22023",
+      "error_message": "value 1 out of bounds for option \"fillfactor\"",
+      "error_detail": "Valid values are between \"10\" and \"100\".",
+      "error_hint": null
+    },
+    {
+      "id": 67,
+      "kind": "sql",
+      "source_line": 141,
+      "sql": "CREATE INDEX reloptions_test_idx2 ON reloptions_test (s) WITH (fillfactor=130);",
+      "statement_li": [
+        "CREATE INDEX reloptions_test_idx2 ON reloptions_test (s) WITH (fillfactor=130);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "22023",
+        "severity": "ERROR",
+        "message": "value 130 out of bounds for option \"fillfactor\"",
+        "line_li": [
+          "ERROR:  value 130 out of bounds for option \"fillfactor\"",
+          "DETAIL:  Valid values are between \"10\" and \"100\"."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "index",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "22023",
+      "error_message": "value 130 out of bounds for option \"fillfactor\"",
+      "error_detail": "Valid values are between \"10\" and \"100\".",
+      "error_hint": null
+    },
+    {
+      "id": 68,
+      "kind": "sql",
+      "source_line": 144,
+      "sql": "ALTER INDEX reloptions_test_idx SET (fillfactor=40);",
+      "statement_li": ["ALTER INDEX reloptions_test_idx SET (fillfactor=40);"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 69,
+      "kind": "sql",
+      "source_line": 145,
+      "sql": "SELECT reloptions FROM pg_class WHERE oid = 'reloptions_test_idx'::regclass;",
+      "statement_li": [
+        "SELECT reloptions FROM pg_class WHERE oid = 'reloptions_test_idx'::regclass;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["reloptions"],
+        "row_li": [["{fillfactor=40}"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 70,
+      "kind": "sql",
+      "source_line": 148,
+      "sql": "CREATE INDEX reloptions_test_idx3 ON reloptions_test (s);",
+      "statement_li": [
+        "CREATE INDEX reloptions_test_idx3 ON reloptions_test (s);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "index",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 71,
+      "kind": "sql",
+      "source_line": 149,
+      "sql": "ALTER INDEX reloptions_test_idx3 SET (fillfactor=40);",
+      "statement_li": ["ALTER INDEX reloptions_test_idx3 SET (fillfactor=40);"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 72,
+      "kind": "sql",
+      "source_line": 150,
+      "sql": "SELECT reloptions FROM pg_class WHERE oid = 'reloptions_test_idx3'::regclass;",
+      "statement_li": [
+        "SELECT reloptions FROM pg_class WHERE oid = 'reloptions_test_idx3'::regclass;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["reloptions"],
+        "row_li": [["{fillfactor=40}"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    }
+  ]
+}

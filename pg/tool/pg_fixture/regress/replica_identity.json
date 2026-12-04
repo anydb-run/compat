@@ -1,0 +1,3194 @@
+{
+  "name": "replica_identity",
+  "tier": "tier1",
+  "subsystem": null,
+  "category": null,
+  "reason": null,
+  "sql": "sql/replica_identity.sql",
+  "expected": "expected/replica_identity.out",
+  "expected_variant_li": ["expected/replica_identity.out"],
+  "resultmap_li": [],
+  "schedule": {
+    "source": "parallel_schedule",
+    "group": 10,
+    "position": 10,
+    "requires_li": ["test_setup", "create_index"]
+  },
+  "totals": {
+    "cases": 86,
+    "statements": 76,
+    "meta": 10,
+    "errors": 12,
+    "supported": 76,
+    "skipped": 10
+  },
+  "skip_reason_li": ["psql metacommand"],
+  "case_li": [
+    {
+      "id": 1,
+      "kind": "sql",
+      "source_line": 1,
+      "sql": "CREATE TABLE test_replica_identity (\n       id serial primary key,\n       keya text not null,\n       keyb text not null,\n       nonkey text,\n       CONSTRAINT test_replica_identity_unique_defer UNIQUE (keya, keyb) DEFERRABLE,\n       CONSTRAINT test_replica_identity_unique_nondefer UNIQUE (keya, keyb)\n) ;",
+      "statement_li": [
+        "CREATE TABLE test_replica_identity (\n       id serial primary key,\n       keya text not null,\n       keyb text not null,\n       nonkey text,\n       CONSTRAINT test_replica_identity_unique_defer UNIQUE (keya, keyb) DEFERRABLE,\n       CONSTRAINT test_replica_identity_unique_nondefer UNIQUE (keya, keyb)\n) ;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 2,
+      "kind": "sql",
+      "source_line": 10,
+      "sql": "CREATE TABLE test_replica_identity_othertable (id serial primary key);",
+      "statement_li": [
+        "CREATE TABLE test_replica_identity_othertable (id serial primary key);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 3,
+      "kind": "sql",
+      "source_line": 11,
+      "sql": "CREATE TABLE test_replica_identity_t3 (id serial constraint pk primary key deferrable);",
+      "statement_li": [
+        "CREATE TABLE test_replica_identity_t3 (id serial constraint pk primary key deferrable);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 4,
+      "kind": "sql",
+      "source_line": 13,
+      "sql": "CREATE INDEX test_replica_identity_keyab ON test_replica_identity (keya, keyb);",
+      "statement_li": [
+        "CREATE INDEX test_replica_identity_keyab ON test_replica_identity (keya, keyb);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "index",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 5,
+      "kind": "sql",
+      "source_line": 14,
+      "sql": "CREATE UNIQUE INDEX test_replica_identity_keyab_key ON test_replica_identity (keya, keyb);",
+      "statement_li": [
+        "CREATE UNIQUE INDEX test_replica_identity_keyab_key ON test_replica_identity (keya, keyb);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "index",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 6,
+      "kind": "sql",
+      "source_line": 15,
+      "sql": "CREATE UNIQUE INDEX test_replica_identity_nonkey ON test_replica_identity (keya, nonkey);",
+      "statement_li": [
+        "CREATE UNIQUE INDEX test_replica_identity_nonkey ON test_replica_identity (keya, nonkey);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "index",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 7,
+      "kind": "sql",
+      "source_line": 16,
+      "sql": "CREATE INDEX test_replica_identity_hash ON test_replica_identity USING hash (nonkey);",
+      "statement_li": [
+        "CREATE INDEX test_replica_identity_hash ON test_replica_identity USING hash (nonkey);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "index",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 8,
+      "kind": "sql",
+      "source_line": 17,
+      "sql": "CREATE UNIQUE INDEX test_replica_identity_expr ON test_replica_identity (keya, keyb, (3));",
+      "statement_li": [
+        "CREATE UNIQUE INDEX test_replica_identity_expr ON test_replica_identity (keya, keyb, (3));"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "index",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 9,
+      "kind": "sql",
+      "source_line": 18,
+      "sql": "CREATE UNIQUE INDEX test_replica_identity_partial ON test_replica_identity (keya, keyb) WHERE keyb != '3';",
+      "statement_li": [
+        "CREATE UNIQUE INDEX test_replica_identity_partial ON test_replica_identity (keya, keyb) WHERE keyb != '3';"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "index",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 10,
+      "kind": "sql",
+      "source_line": 21,
+      "sql": "SELECT relreplident FROM pg_class WHERE oid = 'test_replica_identity'::regclass;",
+      "statement_li": [
+        "SELECT relreplident FROM pg_class WHERE oid = 'test_replica_identity'::regclass;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["relreplident"],
+        "row_li": [["d"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 11,
+      "kind": "sql",
+      "source_line": 23,
+      "sql": "SELECT relreplident FROM pg_class WHERE oid = 'pg_class'::regclass;",
+      "statement_li": [
+        "SELECT relreplident FROM pg_class WHERE oid = 'pg_class'::regclass;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["relreplident"],
+        "row_li": [["n"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 12,
+      "kind": "sql",
+      "source_line": 24,
+      "sql": "SELECT relreplident FROM pg_class WHERE oid = 'pg_constraint'::regclass;",
+      "statement_li": [
+        "SELECT relreplident FROM pg_class WHERE oid = 'pg_constraint'::regclass;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["relreplident"],
+        "row_li": [["n"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 13,
+      "kind": "sql",
+      "source_line": 31,
+      "sql": "ALTER TABLE test_replica_identity REPLICA IDENTITY USING INDEX test_replica_identity_keyab;",
+      "statement_li": [
+        "ALTER TABLE test_replica_identity REPLICA IDENTITY USING INDEX test_replica_identity_keyab;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42809",
+        "severity": "ERROR",
+        "message": "cannot use non-unique index \"test_replica_identity_keyab\" as replica identity",
+        "line_li": [
+          "ERROR:  cannot use non-unique index \"test_replica_identity_keyab\" as replica identity"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42809",
+      "error_message": "cannot use non-unique index \"test_replica_identity_keyab\" as replica identity",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 14,
+      "kind": "sql",
+      "source_line": 33,
+      "sql": "ALTER TABLE test_replica_identity REPLICA IDENTITY USING INDEX test_replica_identity_nonkey;",
+      "statement_li": [
+        "ALTER TABLE test_replica_identity REPLICA IDENTITY USING INDEX test_replica_identity_nonkey;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42809",
+        "severity": "ERROR",
+        "message": "index \"test_replica_identity_nonkey\" cannot be used as replica identity because column \"nonkey\" is nullable",
+        "line_li": [
+          "ERROR:  index \"test_replica_identity_nonkey\" cannot be used as replica identity because column \"nonkey\" is nullable"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42809",
+      "error_message": "index \"test_replica_identity_nonkey\" cannot be used as replica identity because column \"nonkey\" is nullable",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 15,
+      "kind": "sql",
+      "source_line": 35,
+      "sql": "ALTER TABLE test_replica_identity REPLICA IDENTITY USING INDEX test_replica_identity_hash;",
+      "statement_li": [
+        "ALTER TABLE test_replica_identity REPLICA IDENTITY USING INDEX test_replica_identity_hash;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42809",
+        "severity": "ERROR",
+        "message": "cannot use non-unique index \"test_replica_identity_hash\" as replica identity",
+        "line_li": [
+          "ERROR:  cannot use non-unique index \"test_replica_identity_hash\" as replica identity"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42809",
+      "error_message": "cannot use non-unique index \"test_replica_identity_hash\" as replica identity",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 16,
+      "kind": "sql",
+      "source_line": 37,
+      "sql": "ALTER TABLE test_replica_identity REPLICA IDENTITY USING INDEX test_replica_identity_expr;",
+      "statement_li": [
+        "ALTER TABLE test_replica_identity REPLICA IDENTITY USING INDEX test_replica_identity_expr;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "0A000",
+        "severity": "ERROR",
+        "message": "cannot use expression index \"test_replica_identity_expr\" as replica identity",
+        "line_li": [
+          "ERROR:  cannot use expression index \"test_replica_identity_expr\" as replica identity"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "0A000",
+      "error_message": "cannot use expression index \"test_replica_identity_expr\" as replica identity",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 17,
+      "kind": "sql",
+      "source_line": 39,
+      "sql": "ALTER TABLE test_replica_identity REPLICA IDENTITY USING INDEX test_replica_identity_partial;",
+      "statement_li": [
+        "ALTER TABLE test_replica_identity REPLICA IDENTITY USING INDEX test_replica_identity_partial;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "0A000",
+        "severity": "ERROR",
+        "message": "cannot use partial index \"test_replica_identity_partial\" as replica identity",
+        "line_li": [
+          "ERROR:  cannot use partial index \"test_replica_identity_partial\" as replica identity"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "0A000",
+      "error_message": "cannot use partial index \"test_replica_identity_partial\" as replica identity",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 18,
+      "kind": "sql",
+      "source_line": 41,
+      "sql": "ALTER TABLE test_replica_identity REPLICA IDENTITY USING INDEX test_replica_identity_othertable_pkey;",
+      "statement_li": [
+        "ALTER TABLE test_replica_identity REPLICA IDENTITY USING INDEX test_replica_identity_othertable_pkey;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42809",
+        "severity": "ERROR",
+        "message": "\"test_replica_identity_othertable_pkey\" is not an index for table \"test_replica_identity\"",
+        "line_li": [
+          "ERROR:  \"test_replica_identity_othertable_pkey\" is not an index for table \"test_replica_identity\""
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42809",
+      "error_message": "\"test_replica_identity_othertable_pkey\" is not an index for table \"test_replica_identity\"",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 19,
+      "kind": "sql",
+      "source_line": 43,
+      "sql": "ALTER TABLE test_replica_identity REPLICA IDENTITY USING INDEX test_replica_identity_unique_defer;",
+      "statement_li": [
+        "ALTER TABLE test_replica_identity REPLICA IDENTITY USING INDEX test_replica_identity_unique_defer;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "0A000",
+        "severity": "ERROR",
+        "message": "cannot use non-immediate index \"test_replica_identity_unique_defer\" as replica identity",
+        "line_li": [
+          "ERROR:  cannot use non-immediate index \"test_replica_identity_unique_defer\" as replica identity"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "0A000",
+      "error_message": "cannot use non-immediate index \"test_replica_identity_unique_defer\" as replica identity",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 20,
+      "kind": "sql",
+      "source_line": 45,
+      "sql": "ALTER TABLE test_replica_identity_t3 REPLICA IDENTITY USING INDEX pk;",
+      "statement_li": [
+        "ALTER TABLE test_replica_identity_t3 REPLICA IDENTITY USING INDEX pk;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "0A000",
+        "severity": "ERROR",
+        "message": "cannot use non-immediate index \"pk\" as replica identity",
+        "line_li": [
+          "ERROR:  cannot use non-immediate index \"pk\" as replica identity"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "0A000",
+      "error_message": "cannot use non-immediate index \"pk\" as replica identity",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 21,
+      "kind": "sql",
+      "source_line": 47,
+      "sql": "SELECT relreplident FROM pg_class WHERE oid = 'test_replica_identity'::regclass;",
+      "statement_li": [
+        "SELECT relreplident FROM pg_class WHERE oid = 'test_replica_identity'::regclass;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["relreplident"],
+        "row_li": [["d"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 22,
+      "kind": "sql",
+      "source_line": 54,
+      "sql": "ALTER TABLE test_replica_identity REPLICA IDENTITY USING INDEX test_replica_identity_pkey;",
+      "statement_li": [
+        "ALTER TABLE test_replica_identity REPLICA IDENTITY USING INDEX test_replica_identity_pkey;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 23,
+      "kind": "sql",
+      "source_line": 55,
+      "sql": "SELECT relreplident FROM pg_class WHERE oid = 'test_replica_identity'::regclass;",
+      "statement_li": [
+        "SELECT relreplident FROM pg_class WHERE oid = 'test_replica_identity'::regclass;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["relreplident"],
+        "row_li": [["i"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 24,
+      "kind": "meta",
+      "source_line": 56,
+      "sql": "\\d test_replica_identity",
+      "statement_li": [],
+      "statement_count": 0,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "psql metacommand",
+      "expected": {
+        "kind": "rows",
+        "columns": ["Column", "Type", "Collation", "Nullable", "Default"],
+        "row_li": [
+          [
+            "id",
+            "integer",
+            "",
+            "not null",
+            "nextval('test_replica_identity_id_seq'::regclass)"
+          ],
+          ["keya", "text", "", "not null", ""],
+          ["keyb", "text", "", "not null", ""],
+          ["nonkey", "text", "", "", ""],
+          ["Indexes:", "", "", "", ""],
+          [
+            "\"tes",
+            "_replica_",
+            "dentity_pke",
+            "\" PRIMARY",
+            "EY, btree (id) REPLICA IDENTITY"
+          ],
+          [
+            "\"tes",
+            "_replica_",
+            "dentity_exp",
+            "\" UNIQUE,",
+            "tree (keya, keyb, (3))"
+          ],
+          ["\"tes", "_replica_", "dentity_has", "\" hash (no", "key)"],
+          ["\"tes", "_replica_", "dentity_key", "b\" btree (", "eya, keyb)"],
+          [
+            "\"tes",
+            "_replica_",
+            "dentity_key",
+            "b_key\" UNI",
+            "UE, btree (keya, keyb)"
+          ],
+          [
+            "\"tes",
+            "_replica_",
+            "dentity_non",
+            "ey\" UNIQUE",
+            "btree (keya, nonkey)"
+          ],
+          [
+            "\"tes",
+            "_replica_",
+            "dentity_par",
+            "ial\" UNIQU",
+            ", btree (keya, keyb) WHERE keyb <> '3'::text"
+          ],
+          [
+            "\"tes",
+            "_replica_",
+            "dentity_uni",
+            "ue_defer\"",
+            "NIQUE CONSTRAINT, btree (keya, keyb) DEFERRABLE"
+          ],
+          [
+            "\"tes",
+            "_replica_",
+            "dentity_uni",
+            "ue_nondefe",
+            "\" UNIQUE CONSTRAINT, btree (keya, keyb)"
+          ]
+        ],
+        "declared_row_count": null,
+        "row_count": 14,
+        "complete": false,
+        "notice_li": []
+      },
+      "meta": {
+        "command": "describe",
+        "modifier": "",
+        "args": "test_replica_identity",
+        "verbose": false,
+        "target": "test_replica_identity",
+        "raw": "\\d test_replica_identity"
+      },
+      "feature_li": ["meta"],
+      "ast_ok": false,
+      "ast_fallback": false,
+      "stmt_kind": "meta",
+      "ast_stmt_count": 0,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 25,
+      "kind": "sql",
+      "source_line": 59,
+      "sql": "ALTER TABLE test_replica_identity REPLICA IDENTITY USING INDEX test_replica_identity_unique_nondefer;",
+      "statement_li": [
+        "ALTER TABLE test_replica_identity REPLICA IDENTITY USING INDEX test_replica_identity_unique_nondefer;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 26,
+      "kind": "sql",
+      "source_line": 62,
+      "sql": "ALTER TABLE test_replica_identity REPLICA IDENTITY USING INDEX test_replica_identity_keyab_key;",
+      "statement_li": [
+        "ALTER TABLE test_replica_identity REPLICA IDENTITY USING INDEX test_replica_identity_keyab_key;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 27,
+      "kind": "sql",
+      "source_line": 63,
+      "sql": "ALTER TABLE test_replica_identity REPLICA IDENTITY USING INDEX test_replica_identity_keyab_key;",
+      "statement_li": [
+        "ALTER TABLE test_replica_identity REPLICA IDENTITY USING INDEX test_replica_identity_keyab_key;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 28,
+      "kind": "sql",
+      "source_line": 64,
+      "sql": "SELECT relreplident FROM pg_class WHERE oid = 'test_replica_identity'::regclass;",
+      "statement_li": [
+        "SELECT relreplident FROM pg_class WHERE oid = 'test_replica_identity'::regclass;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["relreplident"],
+        "row_li": [["i"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 29,
+      "kind": "meta",
+      "source_line": 65,
+      "sql": "\\d test_replica_identity",
+      "statement_li": [],
+      "statement_count": 0,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "psql metacommand",
+      "expected": {
+        "kind": "rows",
+        "columns": ["Column", "Type", "Collation", "Nullable", "Default"],
+        "row_li": [
+          [
+            "id",
+            "integer",
+            "",
+            "not null",
+            "nextval('test_replica_identity_id_seq'::regclass)"
+          ],
+          ["keya", "text", "", "not null", ""],
+          ["keyb", "text", "", "not null", ""],
+          ["nonkey", "text", "", "", ""],
+          ["Indexes:", "", "", "", ""],
+          ["\"tes", "_replica_", "dentity_pke", "\" PRIMARY", "EY, btree (id)"],
+          [
+            "\"tes",
+            "_replica_",
+            "dentity_exp",
+            "\" UNIQUE,",
+            "tree (keya, keyb, (3))"
+          ],
+          ["\"tes", "_replica_", "dentity_has", "\" hash (no", "key)"],
+          ["\"tes", "_replica_", "dentity_key", "b\" btree (", "eya, keyb)"],
+          [
+            "\"tes",
+            "_replica_",
+            "dentity_key",
+            "b_key\" UNI",
+            "UE, btree (keya, keyb) REPLICA IDENTITY"
+          ],
+          [
+            "\"tes",
+            "_replica_",
+            "dentity_non",
+            "ey\" UNIQUE",
+            "btree (keya, nonkey)"
+          ],
+          [
+            "\"tes",
+            "_replica_",
+            "dentity_par",
+            "ial\" UNIQU",
+            ", btree (keya, keyb) WHERE keyb <> '3'::text"
+          ],
+          [
+            "\"tes",
+            "_replica_",
+            "dentity_uni",
+            "ue_defer\"",
+            "NIQUE CONSTRAINT, btree (keya, keyb) DEFERRABLE"
+          ],
+          [
+            "\"tes",
+            "_replica_",
+            "dentity_uni",
+            "ue_nondefe",
+            "\" UNIQUE CONSTRAINT, btree (keya, keyb)"
+          ]
+        ],
+        "declared_row_count": null,
+        "row_count": 14,
+        "complete": false,
+        "notice_li": []
+      },
+      "meta": {
+        "command": "describe",
+        "modifier": "",
+        "args": "test_replica_identity",
+        "verbose": false,
+        "target": "test_replica_identity",
+        "raw": "\\d test_replica_identity"
+      },
+      "feature_li": ["meta"],
+      "ast_ok": false,
+      "ast_fallback": false,
+      "stmt_kind": "meta",
+      "ast_stmt_count": 0,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 30,
+      "kind": "sql",
+      "source_line": 66,
+      "sql": "SELECT count(*) FROM pg_index WHERE indrelid = 'test_replica_identity'::regclass AND indisreplident;",
+      "statement_li": [
+        "SELECT count(*) FROM pg_index WHERE indrelid = 'test_replica_identity'::regclass AND indisreplident;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["count"],
+        "row_li": [["1"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 31,
+      "kind": "sql",
+      "source_line": 71,
+      "sql": "ALTER TABLE test_replica_identity REPLICA IDENTITY DEFAULT;",
+      "statement_li": [
+        "ALTER TABLE test_replica_identity REPLICA IDENTITY DEFAULT;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 32,
+      "kind": "sql",
+      "source_line": 72,
+      "sql": "SELECT relreplident FROM pg_class WHERE oid = 'test_replica_identity'::regclass;",
+      "statement_li": [
+        "SELECT relreplident FROM pg_class WHERE oid = 'test_replica_identity'::regclass;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["relreplident"],
+        "row_li": [["d"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 33,
+      "kind": "sql",
+      "source_line": 73,
+      "sql": "SELECT count(*) FROM pg_index WHERE indrelid = 'test_replica_identity'::regclass AND indisreplident;",
+      "statement_li": [
+        "SELECT count(*) FROM pg_index WHERE indrelid = 'test_replica_identity'::regclass AND indisreplident;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["count"],
+        "row_li": [["0"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 34,
+      "kind": "sql",
+      "source_line": 75,
+      "sql": "ALTER TABLE test_replica_identity REPLICA IDENTITY FULL;",
+      "statement_li": [
+        "ALTER TABLE test_replica_identity REPLICA IDENTITY FULL;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 35,
+      "kind": "sql",
+      "source_line": 76,
+      "sql": "SELECT relreplident FROM pg_class WHERE oid = 'test_replica_identity'::regclass;",
+      "statement_li": [
+        "SELECT relreplident FROM pg_class WHERE oid = 'test_replica_identity'::regclass;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["relreplident"],
+        "row_li": [["f"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 36,
+      "kind": "meta",
+      "source_line": 77,
+      "sql": "\\d+ test_replica_identity",
+      "statement_li": [],
+      "statement_count": 0,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "psql metacommand",
+      "expected": {
+        "kind": "rows",
+        "columns": [
+          "Column",
+          "Type",
+          "Collation",
+          "Nullable",
+          "Default",
+          "Storage",
+          "Stats target",
+          "Description"
+        ],
+        "row_li": [
+          [
+            "id",
+            "integer",
+            "",
+            "not null",
+            "nextval('test_replica_identity_id_seq'::regclass)",
+            "plain",
+            "",
+            ""
+          ],
+          ["keya", "text", "", "not null", "", "extended", "", ""],
+          ["keyb", "text", "", "not null", "", "extended", "", ""],
+          ["nonkey", "text", "", "", "", "extended", "", ""],
+          ["Indexes:", "", "", "", "", "", "", ""],
+          [
+            "\"tes",
+            "_replica_",
+            "dentity_pke",
+            "\" PRIMARY",
+            "EY, btree (id)",
+            "",
+            "",
+            ""
+          ],
+          [
+            "\"tes",
+            "_replica_",
+            "dentity_exp",
+            "\" UNIQUE,",
+            "tree (keya, keyb, (3))",
+            "",
+            "",
+            ""
+          ],
+          [
+            "\"tes",
+            "_replica_",
+            "dentity_has",
+            "\" hash (no",
+            "key)",
+            "",
+            "",
+            ""
+          ],
+          [
+            "\"tes",
+            "_replica_",
+            "dentity_key",
+            "b\" btree (",
+            "eya, keyb)",
+            "",
+            "",
+            ""
+          ],
+          [
+            "\"tes",
+            "_replica_",
+            "dentity_key",
+            "b_key\" UNI",
+            "UE, btree (keya, keyb)",
+            "",
+            "",
+            ""
+          ],
+          [
+            "\"tes",
+            "_replica_",
+            "dentity_non",
+            "ey\" UNIQUE",
+            "btree (keya, nonkey)",
+            "",
+            "",
+            ""
+          ],
+          [
+            "\"tes",
+            "_replica_",
+            "dentity_par",
+            "ial\" UNIQU",
+            ", btree (keya, keyb) WHERE keyb <> '3'::text",
+            "",
+            "",
+            ""
+          ],
+          [
+            "\"tes",
+            "_replica_",
+            "dentity_uni",
+            "ue_defer\"",
+            "NIQUE CONSTRAINT, btree (keya, keyb) DEFERRABLE",
+            "",
+            "",
+            ""
+          ],
+          [
+            "\"tes",
+            "_replica_",
+            "dentity_uni",
+            "ue_nondefe",
+            "\" UNIQUE CONSTRAINT, btree (keya, keyb)",
+            "",
+            "",
+            ""
+          ],
+          ["Not-null", "constrain", "s:", "", "", "", "", ""],
+          [
+            "\"tes",
+            "_replica_",
+            "dentity_id_",
+            "ot_null\" N",
+            "T NULL \"id\"",
+            "",
+            "",
+            ""
+          ],
+          [
+            "\"tes",
+            "_replica_",
+            "dentity_key",
+            "_not_null\"",
+            "NOT NULL \"keya\"",
+            "",
+            "",
+            ""
+          ],
+          [
+            "\"tes",
+            "_replica_",
+            "dentity_key",
+            "_not_null\"",
+            "NOT NULL \"keyb\"",
+            "",
+            "",
+            ""
+          ],
+          ["Replica", "dentity:", "ULL", "", "", "", "", ""]
+        ],
+        "declared_row_count": null,
+        "row_count": 19,
+        "complete": false,
+        "notice_li": []
+      },
+      "meta": {
+        "command": "describe",
+        "modifier": "",
+        "args": "test_replica_identity",
+        "verbose": true,
+        "target": "test_replica_identity",
+        "raw": "\\d+ test_replica_identity"
+      },
+      "feature_li": ["meta"],
+      "ast_ok": false,
+      "ast_fallback": false,
+      "stmt_kind": "meta",
+      "ast_stmt_count": 0,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 37,
+      "kind": "sql",
+      "source_line": 78,
+      "sql": "ALTER TABLE test_replica_identity REPLICA IDENTITY NOTHING;",
+      "statement_li": [
+        "ALTER TABLE test_replica_identity REPLICA IDENTITY NOTHING;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 38,
+      "kind": "sql",
+      "source_line": 79,
+      "sql": "SELECT relreplident FROM pg_class WHERE oid = 'test_replica_identity'::regclass;",
+      "statement_li": [
+        "SELECT relreplident FROM pg_class WHERE oid = 'test_replica_identity'::regclass;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["relreplident"],
+        "row_li": [["n"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 39,
+      "kind": "meta",
+      "source_line": 80,
+      "sql": "\\d+ test_replica_identity",
+      "statement_li": [],
+      "statement_count": 0,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "psql metacommand",
+      "expected": {
+        "kind": "rows",
+        "columns": [
+          "Column",
+          "Type",
+          "Collation",
+          "Nullable",
+          "Default",
+          "Storage",
+          "Stats target",
+          "Description"
+        ],
+        "row_li": [
+          [
+            "id",
+            "integer",
+            "",
+            "not null",
+            "nextval('test_replica_identity_id_seq'::regclass)",
+            "plain",
+            "",
+            ""
+          ],
+          ["keya", "text", "", "not null", "", "extended", "", ""],
+          ["keyb", "text", "", "not null", "", "extended", "", ""],
+          ["nonkey", "text", "", "", "", "extended", "", ""],
+          ["Indexes:", "", "", "", "", "", "", ""],
+          [
+            "\"tes",
+            "_replica_",
+            "dentity_pke",
+            "\" PRIMARY",
+            "EY, btree (id)",
+            "",
+            "",
+            ""
+          ],
+          [
+            "\"tes",
+            "_replica_",
+            "dentity_exp",
+            "\" UNIQUE,",
+            "tree (keya, keyb, (3))",
+            "",
+            "",
+            ""
+          ],
+          [
+            "\"tes",
+            "_replica_",
+            "dentity_has",
+            "\" hash (no",
+            "key)",
+            "",
+            "",
+            ""
+          ],
+          [
+            "\"tes",
+            "_replica_",
+            "dentity_key",
+            "b\" btree (",
+            "eya, keyb)",
+            "",
+            "",
+            ""
+          ],
+          [
+            "\"tes",
+            "_replica_",
+            "dentity_key",
+            "b_key\" UNI",
+            "UE, btree (keya, keyb)",
+            "",
+            "",
+            ""
+          ],
+          [
+            "\"tes",
+            "_replica_",
+            "dentity_non",
+            "ey\" UNIQUE",
+            "btree (keya, nonkey)",
+            "",
+            "",
+            ""
+          ],
+          [
+            "\"tes",
+            "_replica_",
+            "dentity_par",
+            "ial\" UNIQU",
+            ", btree (keya, keyb) WHERE keyb <> '3'::text",
+            "",
+            "",
+            ""
+          ],
+          [
+            "\"tes",
+            "_replica_",
+            "dentity_uni",
+            "ue_defer\"",
+            "NIQUE CONSTRAINT, btree (keya, keyb) DEFERRABLE",
+            "",
+            "",
+            ""
+          ],
+          [
+            "\"tes",
+            "_replica_",
+            "dentity_uni",
+            "ue_nondefe",
+            "\" UNIQUE CONSTRAINT, btree (keya, keyb)",
+            "",
+            "",
+            ""
+          ],
+          ["Not-null", "constrain", "s:", "", "", "", "", ""],
+          [
+            "\"tes",
+            "_replica_",
+            "dentity_id_",
+            "ot_null\" N",
+            "T NULL \"id\"",
+            "",
+            "",
+            ""
+          ],
+          [
+            "\"tes",
+            "_replica_",
+            "dentity_key",
+            "_not_null\"",
+            "NOT NULL \"keya\"",
+            "",
+            "",
+            ""
+          ],
+          [
+            "\"tes",
+            "_replica_",
+            "dentity_key",
+            "_not_null\"",
+            "NOT NULL \"keyb\"",
+            "",
+            "",
+            ""
+          ],
+          ["Replica", "dentity:", "OTHING", "", "", "", "", ""]
+        ],
+        "declared_row_count": null,
+        "row_count": 19,
+        "complete": false,
+        "notice_li": []
+      },
+      "meta": {
+        "command": "describe",
+        "modifier": "",
+        "args": "test_replica_identity",
+        "verbose": true,
+        "target": "test_replica_identity",
+        "raw": "\\d+ test_replica_identity"
+      },
+      "feature_li": ["meta"],
+      "ast_ok": false,
+      "ast_fallback": false,
+      "stmt_kind": "meta",
+      "ast_stmt_count": 0,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 40,
+      "kind": "sql",
+      "source_line": 87,
+      "sql": "CREATE TABLE test_replica_identity2 (id int UNIQUE NOT NULL);",
+      "statement_li": [
+        "CREATE TABLE test_replica_identity2 (id int UNIQUE NOT NULL);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 41,
+      "kind": "sql",
+      "source_line": 88,
+      "sql": "ALTER TABLE test_replica_identity2 REPLICA IDENTITY USING INDEX test_replica_identity2_id_key;",
+      "statement_li": [
+        "ALTER TABLE test_replica_identity2 REPLICA IDENTITY USING INDEX test_replica_identity2_id_key;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 42,
+      "kind": "meta",
+      "source_line": 89,
+      "sql": "\\d test_replica_identity2",
+      "statement_li": [],
+      "statement_count": 0,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "psql metacommand",
+      "expected": {
+        "kind": "rows",
+        "columns": ["Column", "Type", "Collation", "Nullable", "Default"],
+        "row_li": [
+          ["id", "integer", "", "not null", ""],
+          ["Indexes:", "", "", "", ""],
+          ["\"tes", "_replica_", "dentity2_id", "key\" UNIQU", "CONSTRAI"]
+        ],
+        "declared_row_count": null,
+        "row_count": 3,
+        "complete": false,
+        "notice_li": []
+      },
+      "meta": {
+        "command": "describe",
+        "modifier": "",
+        "args": "test_replica_identity2",
+        "verbose": false,
+        "target": "test_replica_identity2",
+        "raw": "\\d test_replica_identity2"
+      },
+      "feature_li": ["meta"],
+      "ast_ok": false,
+      "ast_fallback": false,
+      "stmt_kind": "meta",
+      "ast_stmt_count": 0,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 43,
+      "kind": "sql",
+      "source_line": 90,
+      "sql": "ALTER TABLE test_replica_identity2 ALTER COLUMN id TYPE bigint;",
+      "statement_li": [
+        "ALTER TABLE test_replica_identity2 ALTER COLUMN id TYPE bigint;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 44,
+      "kind": "meta",
+      "source_line": 91,
+      "sql": "\\d test_replica_identity2",
+      "statement_li": [],
+      "statement_count": 0,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "psql metacommand",
+      "expected": {
+        "kind": "rows",
+        "columns": ["Column", "Type", "Collation", "Nullable", "Default"],
+        "row_li": [
+          ["id", "bigint", "", "not null", ""],
+          ["Indexes:", "", "", "", ""],
+          ["\"tes", "_replica", "identity2_i", "_key\" UNIQ", "E CONSTRA"]
+        ],
+        "declared_row_count": null,
+        "row_count": 3,
+        "complete": false,
+        "notice_li": []
+      },
+      "meta": {
+        "command": "describe",
+        "modifier": "",
+        "args": "test_replica_identity2",
+        "verbose": false,
+        "target": "test_replica_identity2",
+        "raw": "\\d test_replica_identity2"
+      },
+      "feature_li": ["meta"],
+      "ast_ok": false,
+      "ast_fallback": false,
+      "stmt_kind": "meta",
+      "ast_stmt_count": 0,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 45,
+      "kind": "sql",
+      "source_line": 94,
+      "sql": "CREATE TABLE test_replica_identity3 (id int NOT NULL);",
+      "statement_li": [
+        "CREATE TABLE test_replica_identity3 (id int NOT NULL);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 46,
+      "kind": "sql",
+      "source_line": 95,
+      "sql": "CREATE UNIQUE INDEX test_replica_identity3_id_key ON test_replica_identity3 (id);",
+      "statement_li": [
+        "CREATE UNIQUE INDEX test_replica_identity3_id_key ON test_replica_identity3 (id);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "index",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 47,
+      "kind": "sql",
+      "source_line": 96,
+      "sql": "ALTER TABLE test_replica_identity3 REPLICA IDENTITY USING INDEX test_replica_identity3_id_key;",
+      "statement_li": [
+        "ALTER TABLE test_replica_identity3 REPLICA IDENTITY USING INDEX test_replica_identity3_id_key;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 48,
+      "kind": "meta",
+      "source_line": 97,
+      "sql": "\\d test_replica_identity3",
+      "statement_li": [],
+      "statement_count": 0,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "psql metacommand",
+      "expected": {
+        "kind": "rows",
+        "columns": ["Column", "Type", "Collation", "Nullable", "Default"],
+        "row_li": [
+          ["id", "integer", "", "not null", ""],
+          ["Indexes:", "", "", "", ""],
+          ["\"tes", "_replica_", "dentity3_id", "key\" UNIQU", ", btree ("]
+        ],
+        "declared_row_count": null,
+        "row_count": 3,
+        "complete": false,
+        "notice_li": []
+      },
+      "meta": {
+        "command": "describe",
+        "modifier": "",
+        "args": "test_replica_identity3",
+        "verbose": false,
+        "target": "test_replica_identity3",
+        "raw": "\\d test_replica_identity3"
+      },
+      "feature_li": ["meta"],
+      "ast_ok": false,
+      "ast_fallback": false,
+      "stmt_kind": "meta",
+      "ast_stmt_count": 0,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 49,
+      "kind": "sql",
+      "source_line": 98,
+      "sql": "ALTER TABLE test_replica_identity3 ALTER COLUMN id TYPE bigint;",
+      "statement_li": [
+        "ALTER TABLE test_replica_identity3 ALTER COLUMN id TYPE bigint;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 50,
+      "kind": "meta",
+      "source_line": 99,
+      "sql": "\\d test_replica_identity3",
+      "statement_li": [],
+      "statement_count": 0,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "psql metacommand",
+      "expected": {
+        "kind": "rows",
+        "columns": ["Column", "Type", "Collation", "Nullable", "Default"],
+        "row_li": [
+          ["id", "bigint", "", "not null", ""],
+          ["Indexes:", "", "", "", ""],
+          ["\"tes", "_replica", "identity3_i", "_key\" UNIQ", "E, btree"]
+        ],
+        "declared_row_count": null,
+        "row_count": 3,
+        "complete": false,
+        "notice_li": []
+      },
+      "meta": {
+        "command": "describe",
+        "modifier": "",
+        "args": "test_replica_identity3",
+        "verbose": false,
+        "target": "test_replica_identity3",
+        "raw": "\\d test_replica_identity3"
+      },
+      "feature_li": ["meta"],
+      "ast_ok": false,
+      "ast_fallback": false,
+      "stmt_kind": "meta",
+      "ast_stmt_count": 0,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 51,
+      "kind": "sql",
+      "source_line": 103,
+      "sql": "ALTER TABLE test_replica_identity3 ALTER COLUMN id DROP NOT NULL;",
+      "statement_li": [
+        "ALTER TABLE test_replica_identity3 ALTER COLUMN id DROP NOT NULL;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42P16",
+        "severity": "ERROR",
+        "message": "column \"id\" is in index used as replica identity",
+        "line_li": [
+          "ERROR:  column \"id\" is in index used as replica identity"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42P16",
+      "error_message": "column \"id\" is in index used as replica identity",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 52,
+      "kind": "sql",
+      "source_line": 105,
+      "sql": "ALTER TABLE test_replica_identity3 REPLICA IDENTITY FULL;",
+      "statement_li": [
+        "ALTER TABLE test_replica_identity3 REPLICA IDENTITY FULL;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 53,
+      "kind": "sql",
+      "source_line": 106,
+      "sql": "ALTER TABLE test_replica_identity3 ALTER COLUMN id DROP NOT NULL;",
+      "statement_li": [
+        "ALTER TABLE test_replica_identity3 ALTER COLUMN id DROP NOT NULL;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 54,
+      "kind": "sql",
+      "source_line": 112,
+      "sql": "CREATE TABLE test_replica_identity4(id integer NOT NULL) PARTITION BY LIST (id);",
+      "statement_li": [
+        "CREATE TABLE test_replica_identity4(id integer NOT NULL) PARTITION BY LIST (id);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl", "partition"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 55,
+      "kind": "sql",
+      "source_line": 113,
+      "sql": "CREATE TABLE test_replica_identity4_1(id integer NOT NULL);",
+      "statement_li": [
+        "CREATE TABLE test_replica_identity4_1(id integer NOT NULL);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 56,
+      "kind": "sql",
+      "source_line": 114,
+      "sql": "ALTER TABLE ONLY test_replica_identity4\n  ATTACH PARTITION test_replica_identity4_1 FOR VALUES IN (1);",
+      "statement_li": [
+        "ALTER TABLE ONLY test_replica_identity4\n  ATTACH PARTITION test_replica_identity4_1 FOR VALUES IN (1);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl", "partition"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 57,
+      "kind": "sql",
+      "source_line": 116,
+      "sql": "ALTER TABLE ONLY test_replica_identity4\n  ADD CONSTRAINT test_replica_identity4_pkey PRIMARY KEY (id);",
+      "statement_li": [
+        "ALTER TABLE ONLY test_replica_identity4\n  ADD CONSTRAINT test_replica_identity4_pkey PRIMARY KEY (id);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 58,
+      "kind": "sql",
+      "source_line": 118,
+      "sql": "ALTER TABLE ONLY test_replica_identity4\n  REPLICA IDENTITY USING INDEX test_replica_identity4_pkey;",
+      "statement_li": [
+        "ALTER TABLE ONLY test_replica_identity4\n  REPLICA IDENTITY USING INDEX test_replica_identity4_pkey;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 59,
+      "kind": "sql",
+      "source_line": 120,
+      "sql": "ALTER TABLE ONLY test_replica_identity4_1\n  ADD CONSTRAINT test_replica_identity4_1_pkey PRIMARY KEY (id);",
+      "statement_li": [
+        "ALTER TABLE ONLY test_replica_identity4_1\n  ADD CONSTRAINT test_replica_identity4_1_pkey PRIMARY KEY (id);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 60,
+      "kind": "meta",
+      "source_line": 122,
+      "sql": "\\d+ test_replica_identity4",
+      "statement_li": [],
+      "statement_count": 0,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "psql metacommand",
+      "expected": {
+        "kind": "rows",
+        "columns": [
+          "Column",
+          "Type",
+          "Collation",
+          "Nullable",
+          "Default",
+          "Storage",
+          "Stats target",
+          "Description"
+        ],
+        "row_li": [
+          ["id", "integer", "", "not null", "", "plain", "", ""],
+          ["Partitio", "key: LIS", "(id)", "", "", "", "", ""],
+          ["Indexes:", "", "", "", "", "", "", ""],
+          [
+            "\"tes",
+            "_replica_",
+            "dentity4_pk",
+            "y\" PRIMARY",
+            "KEY, btre",
+            "(id) INV",
+            "LID REPLICA ID",
+            "NTITY"
+          ],
+          ["Not-null", "constrain", "s:", "", "", "", "", ""],
+          [
+            "\"tes",
+            "_replica_",
+            "dentity4_id",
+            "not_null\"",
+            "OT NULL \"",
+            "d\"",
+            "",
+            ""
+          ],
+          ["Partitio", "s:", "", "", "", "", "", ""],
+          ["test", "replica_i", "entity4_1 F", "R VALUES I", "(1)", "", "", ""]
+        ],
+        "declared_row_count": null,
+        "row_count": 8,
+        "complete": false,
+        "notice_li": []
+      },
+      "meta": {
+        "command": "describe",
+        "modifier": "",
+        "args": "test_replica_identity4",
+        "verbose": true,
+        "target": "test_replica_identity4",
+        "raw": "\\d+ test_replica_identity4"
+      },
+      "feature_li": ["meta"],
+      "ast_ok": false,
+      "ast_fallback": false,
+      "stmt_kind": "meta",
+      "ast_stmt_count": 0,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 61,
+      "kind": "sql",
+      "source_line": 123,
+      "sql": "ALTER INDEX test_replica_identity4_pkey\n  ATTACH PARTITION test_replica_identity4_1_pkey;",
+      "statement_li": [
+        "ALTER INDEX test_replica_identity4_pkey\n  ATTACH PARTITION test_replica_identity4_1_pkey;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl", "partition"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 62,
+      "kind": "meta",
+      "source_line": 125,
+      "sql": "\\d+ test_replica_identity4",
+      "statement_li": [],
+      "statement_count": 0,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "psql metacommand",
+      "expected": {
+        "kind": "rows",
+        "columns": [
+          "Column",
+          "Type",
+          "Collation",
+          "Nullable",
+          "Default",
+          "Storage",
+          "Stats target",
+          "Description"
+        ],
+        "row_li": [
+          ["id", "integer", "", "not null", "", "plain", "", ""],
+          ["Partitio", "key: LIS", "(id)", "", "", "", "", ""],
+          ["Indexes:", "", "", "", "", "", "", ""],
+          [
+            "\"tes",
+            "_replica_",
+            "dentity4_pk",
+            "y\" PRIMARY",
+            "KEY, btre",
+            "(id) REP",
+            "ICA IDENTITY",
+            ""
+          ],
+          ["Not-null", "constrain", "s:", "", "", "", "", ""],
+          [
+            "\"tes",
+            "_replica_",
+            "dentity4_id",
+            "not_null\"",
+            "OT NULL \"",
+            "d\"",
+            "",
+            ""
+          ],
+          ["Partitio", "s:", "", "", "", "", "", ""],
+          ["test", "replica_i", "entity4_1 F", "R VALUES I", "(1)", "", "", ""]
+        ],
+        "declared_row_count": null,
+        "row_count": 8,
+        "complete": false,
+        "notice_li": []
+      },
+      "meta": {
+        "command": "describe",
+        "modifier": "",
+        "args": "test_replica_identity4",
+        "verbose": true,
+        "target": "test_replica_identity4",
+        "raw": "\\d+ test_replica_identity4"
+      },
+      "feature_li": ["meta"],
+      "ast_ok": false,
+      "ast_fallback": false,
+      "stmt_kind": "meta",
+      "ast_stmt_count": 0,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 63,
+      "kind": "sql",
+      "source_line": 129,
+      "sql": "CREATE TABLE test_replica_identity5 (a int not null, b int, c int,\n\tPRIMARY KEY (b, c));",
+      "statement_li": [
+        "CREATE TABLE test_replica_identity5 (a int not null, b int, c int,\n\tPRIMARY KEY (b, c));"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 64,
+      "kind": "sql",
+      "source_line": 131,
+      "sql": "CREATE UNIQUE INDEX test_replica_identity5_a_b_key ON test_replica_identity5 (a, b);",
+      "statement_li": [
+        "CREATE UNIQUE INDEX test_replica_identity5_a_b_key ON test_replica_identity5 (a, b);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "index",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 65,
+      "kind": "sql",
+      "source_line": 132,
+      "sql": "ALTER TABLE test_replica_identity5 REPLICA IDENTITY USING INDEX test_replica_identity5_a_b_key;",
+      "statement_li": [
+        "ALTER TABLE test_replica_identity5 REPLICA IDENTITY USING INDEX test_replica_identity5_a_b_key;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 66,
+      "kind": "sql",
+      "source_line": 133,
+      "sql": "ALTER TABLE test_replica_identity5 DROP CONSTRAINT test_replica_identity5_pkey;",
+      "statement_li": [
+        "ALTER TABLE test_replica_identity5 DROP CONSTRAINT test_replica_identity5_pkey;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 67,
+      "kind": "sql",
+      "source_line": 134,
+      "sql": "ALTER TABLE test_replica_identity5 ALTER b SET NOT NULL;",
+      "statement_li": [
+        "ALTER TABLE test_replica_identity5 ALTER b SET NOT NULL;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 68,
+      "kind": "sql",
+      "source_line": 135,
+      "sql": "ALTER TABLE test_replica_identity5 DROP CONSTRAINT test_replica_identity5_pkey;",
+      "statement_li": [
+        "ALTER TABLE test_replica_identity5 DROP CONSTRAINT test_replica_identity5_pkey;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42704",
+        "severity": "ERROR",
+        "message": "constraint \"test_replica_identity5_pkey\" of relation \"test_replica_identity5\" does not exist",
+        "line_li": [
+          "ERROR:  constraint \"test_replica_identity5_pkey\" of relation \"test_replica_identity5\" does not exist"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42704",
+      "error_message": "constraint \"test_replica_identity5_pkey\" of relation \"test_replica_identity5\" does not exist",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 69,
+      "kind": "sql",
+      "source_line": 136,
+      "sql": "ALTER TABLE test_replica_identity5 ALTER b DROP NOT NULL;",
+      "statement_li": [
+        "ALTER TABLE test_replica_identity5 ALTER b DROP NOT NULL;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42P16",
+        "severity": "ERROR",
+        "message": "column \"b\" is in index used as replica identity",
+        "line_li": [
+          "ERROR:  column \"b\" is in index used as replica identity"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42P16",
+      "error_message": "column \"b\" is in index used as replica identity",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 70,
+      "kind": "sql",
+      "source_line": 141,
+      "sql": "CREATE TABLE test_replica_identity6 (id int);",
+      "statement_li": ["CREATE TABLE test_replica_identity6 (id int);"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 71,
+      "kind": "sql",
+      "source_line": 142,
+      "sql": "INSERT INTO test_replica_identity6 VALUES (1), (NULL);",
+      "statement_li": [
+        "INSERT INTO test_replica_identity6 VALUES (1), (NULL);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["insert"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 72,
+      "kind": "sql",
+      "source_line": 143,
+      "sql": "ALTER TABLE test_replica_identity6 ADD CONSTRAINT id_nn NOT NULL id NOT VALID;",
+      "statement_li": [
+        "ALTER TABLE test_replica_identity6 ADD CONSTRAINT id_nn NOT NULL id NOT VALID;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 73,
+      "kind": "sql",
+      "source_line": 144,
+      "sql": "CREATE UNIQUE INDEX test_replica_identity6_idx ON test_replica_identity6 (id);",
+      "statement_li": [
+        "CREATE UNIQUE INDEX test_replica_identity6_idx ON test_replica_identity6 (id);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "index",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 74,
+      "kind": "sql",
+      "source_line": 146,
+      "sql": "ALTER TABLE test_replica_identity6 REPLICA IDENTITY USING INDEX test_replica_identity6_idx;",
+      "statement_li": [
+        "ALTER TABLE test_replica_identity6 REPLICA IDENTITY USING INDEX test_replica_identity6_idx;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "55000",
+        "severity": "ERROR",
+        "message": "cannot use index \"test_replica_identity6_idx\" as replica identity",
+        "line_li": [
+          "ERROR:  cannot use index \"test_replica_identity6_idx\" as replica identity",
+          "DETAIL:  The constraint \"id_nn\" on column \"id\" is marked NOT VALID.",
+          "HINT:  You might need to validate it using ALTER TABLE ... VALIDATE CONSTRAINT."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "55000",
+      "error_message": "cannot use index \"test_replica_identity6_idx\" as replica identity",
+      "error_detail": "The constraint \"id_nn\" on column \"id\" is marked NOT VALID.",
+      "error_hint": "You might need to validate it using ALTER TABLE ... VALIDATE CONSTRAINT."
+    },
+    {
+      "id": 75,
+      "kind": "sql",
+      "source_line": 148,
+      "sql": "DELETE FROM test_replica_identity6 WHERE id IS NULL;",
+      "statement_li": ["DELETE FROM test_replica_identity6 WHERE id IS NULL;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["delete"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "delete",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 76,
+      "kind": "sql",
+      "source_line": 149,
+      "sql": "ALTER TABLE test_replica_identity6 VALIDATE CONSTRAINT id_nn;",
+      "statement_li": [
+        "ALTER TABLE test_replica_identity6 VALIDATE CONSTRAINT id_nn;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 77,
+      "kind": "sql",
+      "source_line": 150,
+      "sql": "ALTER TABLE test_replica_identity6 REPLICA IDENTITY USING INDEX test_replica_identity6_idx;",
+      "statement_li": [
+        "ALTER TABLE test_replica_identity6 REPLICA IDENTITY USING INDEX test_replica_identity6_idx;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 78,
+      "kind": "sql",
+      "source_line": 151,
+      "sql": "SELECT relreplident FROM pg_class WHERE oid = 'test_replica_identity6'::regclass;",
+      "statement_li": [
+        "SELECT relreplident FROM pg_class WHERE oid = 'test_replica_identity6'::regclass;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["relreplident"],
+        "row_li": [["i"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 79,
+      "kind": "sql",
+      "source_line": 153,
+      "sql": "DROP TABLE test_replica_identity;",
+      "statement_li": ["DROP TABLE test_replica_identity;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 80,
+      "kind": "sql",
+      "source_line": 154,
+      "sql": "DROP TABLE test_replica_identity2;",
+      "statement_li": ["DROP TABLE test_replica_identity2;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 81,
+      "kind": "sql",
+      "source_line": 155,
+      "sql": "DROP TABLE test_replica_identity3;",
+      "statement_li": ["DROP TABLE test_replica_identity3;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 82,
+      "kind": "sql",
+      "source_line": 156,
+      "sql": "DROP TABLE test_replica_identity4;",
+      "statement_li": ["DROP TABLE test_replica_identity4;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 83,
+      "kind": "sql",
+      "source_line": 157,
+      "sql": "DROP TABLE test_replica_identity5;",
+      "statement_li": ["DROP TABLE test_replica_identity5;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 84,
+      "kind": "sql",
+      "source_line": 158,
+      "sql": "DROP TABLE test_replica_identity6;",
+      "statement_li": ["DROP TABLE test_replica_identity6;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 85,
+      "kind": "sql",
+      "source_line": 159,
+      "sql": "DROP TABLE test_replica_identity_othertable;",
+      "statement_li": ["DROP TABLE test_replica_identity_othertable;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 86,
+      "kind": "sql",
+      "source_line": 160,
+      "sql": "DROP TABLE test_replica_identity_t3;",
+      "statement_li": ["DROP TABLE test_replica_identity_t3;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    }
+  ]
+}

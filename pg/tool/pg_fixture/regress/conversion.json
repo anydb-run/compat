@@ -1,0 +1,2919 @@
+{
+  "name": "conversion",
+  "tier": "tier1",
+  "subsystem": null,
+  "category": null,
+  "reason": null,
+  "sql": "sql/conversion.sql",
+  "expected": "expected/conversion.out",
+  "expected_variant_li": ["expected/conversion.out"],
+  "resultmap_li": [],
+  "schedule": {
+    "source": "parallel_schedule",
+    "group": 21,
+    "position": 8,
+    "requires_li": ["test_setup", "create_index"]
+  },
+  "totals": {
+    "cases": 58,
+    "statements": 55,
+    "meta": 3,
+    "errors": 3,
+    "supported": 53,
+    "skipped": 5
+  },
+  "skip_reason_li": ["psql metacommand", "C-language UDF"],
+  "case_li": [
+    {
+      "id": 1,
+      "kind": "meta",
+      "source_line": 6,
+      "sql": "\\getenv libdir PG_LIBDIR",
+      "statement_li": [],
+      "statement_count": 0,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "psql metacommand",
+      "expected": {
+        "kind": "empty"
+      },
+      "meta": {
+        "command": "getenv",
+        "modifier": "",
+        "args": "libdir PG_LIBDIR",
+        "verbose": false,
+        "var": "libdir PG_LIBDIR",
+        "raw": "\\getenv libdir PG_LIBDIR"
+      },
+      "feature_li": ["meta"],
+      "ast_ok": false,
+      "ast_fallback": false,
+      "stmt_kind": "meta",
+      "ast_stmt_count": 0,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 2,
+      "kind": "meta",
+      "source_line": 7,
+      "sql": "\\getenv dlsuffix PG_DLSUFFIX",
+      "statement_li": [],
+      "statement_count": 0,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "psql metacommand",
+      "expected": {
+        "kind": "empty"
+      },
+      "meta": {
+        "command": "getenv",
+        "modifier": "",
+        "args": "dlsuffix PG_DLSUFFIX",
+        "verbose": false,
+        "var": "dlsuffix PG_DLSUFFIX",
+        "raw": "\\getenv dlsuffix PG_DLSUFFIX"
+      },
+      "feature_li": ["meta"],
+      "ast_ok": false,
+      "ast_fallback": false,
+      "stmt_kind": "meta",
+      "ast_stmt_count": 0,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 3,
+      "kind": "meta",
+      "source_line": 9,
+      "sql": "\\set regresslib :libdir '/regress' :dlsuffix",
+      "statement_li": [],
+      "statement_count": 0,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "psql metacommand",
+      "expected": {
+        "kind": "empty"
+      },
+      "meta": {
+        "command": "set",
+        "modifier": "",
+        "args": "regresslib :libdir '/regress' :dlsuffix",
+        "verbose": false,
+        "var": "regresslib",
+        "expr": ":libdir '/regress' :dlsuffix",
+        "raw": "\\set regresslib :libdir '/regress' :dlsuffix"
+      },
+      "feature_li": ["meta"],
+      "ast_ok": false,
+      "ast_fallback": false,
+      "stmt_kind": "meta",
+      "ast_stmt_count": 0,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 4,
+      "kind": "sql",
+      "source_line": 11,
+      "sql": "CREATE FUNCTION test_enc_setup() RETURNS void\n    AS :'regresslib', 'test_enc_setup'\n    LANGUAGE C STRICT;",
+      "statement_li": [
+        "CREATE FUNCTION test_enc_setup() RETURNS void\n    AS :'regresslib', 'test_enc_setup'\n    LANGUAGE C STRICT;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "C-language UDF",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_ok": false,
+      "ast_fallback": true,
+      "stmt_kind": "create",
+      "ast_stmt_count": 0,
+      "ast_error": "syntax error at or near \":\"",
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 5,
+      "kind": "sql",
+      "source_line": 14,
+      "sql": "SELECT FROM test_enc_setup();",
+      "statement_li": ["SELECT FROM test_enc_setup();"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": [],
+        "row_li": [[]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 6,
+      "kind": "sql",
+      "source_line": 16,
+      "sql": "CREATE FUNCTION test_enc_conversion(bytea, name, name, bool, validlen OUT int, result OUT bytea)\n    AS :'regresslib', 'test_enc_conversion'\n    LANGUAGE C STRICT;",
+      "statement_li": [
+        "CREATE FUNCTION test_enc_conversion(bytea, name, name, bool, validlen OUT int, result OUT bytea)\n    AS :'regresslib', 'test_enc_conversion'\n    LANGUAGE C STRICT;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "C-language UDF",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_ok": false,
+      "ast_fallback": true,
+      "stmt_kind": "create",
+      "ast_stmt_count": 0,
+      "ast_error": "syntax error at or near \":\"",
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 7,
+      "kind": "sql",
+      "source_line": 20,
+      "sql": "CREATE USER regress_conversion_user WITH NOCREATEDB NOCREATEROLE;",
+      "statement_li": [
+        "CREATE USER regress_conversion_user WITH NOCREATEDB NOCREATEROLE;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create_role",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 8,
+      "kind": "sql",
+      "source_line": 21,
+      "sql": "SET SESSION AUTHORIZATION regress_conversion_user;",
+      "statement_li": ["SET SESSION AUTHORIZATION regress_conversion_user;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["utility"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "variable_set",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 9,
+      "kind": "sql",
+      "source_line": 22,
+      "sql": "CREATE CONVERSION myconv FOR 'LATIN1' TO 'UTF8' FROM iso8859_1_to_utf8;",
+      "statement_li": [
+        "CREATE CONVERSION myconv FOR 'LATIN1' TO 'UTF8' FROM iso8859_1_to_utf8;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create_conversion",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 10,
+      "kind": "sql",
+      "source_line": 26,
+      "sql": "CREATE CONVERSION myconv FOR 'LATIN1' TO 'UTF8' FROM iso8859_1_to_utf8;",
+      "statement_li": [
+        "CREATE CONVERSION myconv FOR 'LATIN1' TO 'UTF8' FROM iso8859_1_to_utf8;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42710",
+        "severity": "ERROR",
+        "message": "conversion \"myconv\" already exists",
+        "line_li": ["ERROR:  conversion \"myconv\" already exists"],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create_conversion",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42710",
+      "error_message": "conversion \"myconv\" already exists",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 11,
+      "kind": "sql",
+      "source_line": 30,
+      "sql": "CREATE DEFAULT CONVERSION public.mydef FOR 'LATIN1' TO 'UTF8' FROM iso8859_1_to_utf8;",
+      "statement_li": [
+        "CREATE DEFAULT CONVERSION public.mydef FOR 'LATIN1' TO 'UTF8' FROM iso8859_1_to_utf8;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create_conversion",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 12,
+      "kind": "sql",
+      "source_line": 34,
+      "sql": "CREATE DEFAULT CONVERSION public.mydef2 FOR 'LATIN1' TO 'UTF8' FROM iso8859_1_to_utf8;",
+      "statement_li": [
+        "CREATE DEFAULT CONVERSION public.mydef2 FOR 'LATIN1' TO 'UTF8' FROM iso8859_1_to_utf8;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42710",
+        "severity": "ERROR",
+        "message": "default conversion for LATIN1 to UTF8 already exists",
+        "line_li": [
+          "ERROR:  default conversion for LATIN1 to UTF8 already exists"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create_conversion",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42710",
+      "error_message": "default conversion for LATIN1 to UTF8 already exists",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 13,
+      "kind": "sql",
+      "source_line": 36,
+      "sql": "COMMENT ON CONVERSION myconv_bad IS 'foo';",
+      "statement_li": ["COMMENT ON CONVERSION myconv_bad IS 'foo';"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42704",
+        "severity": "ERROR",
+        "message": "conversion \"myconv_bad\" does not exist",
+        "line_li": ["ERROR:  conversion \"myconv_bad\" does not exist"],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "comment",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42704",
+      "error_message": "conversion \"myconv_bad\" does not exist",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 14,
+      "kind": "sql",
+      "source_line": 37,
+      "sql": "COMMENT ON CONVERSION myconv IS 'bar';",
+      "statement_li": ["COMMENT ON CONVERSION myconv IS 'bar';"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "comment",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 15,
+      "kind": "sql",
+      "source_line": 38,
+      "sql": "COMMENT ON CONVERSION myconv IS NULL;",
+      "statement_li": ["COMMENT ON CONVERSION myconv IS NULL;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "comment",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 16,
+      "kind": "sql",
+      "source_line": 42,
+      "sql": "DROP CONVERSION myconv;",
+      "statement_li": ["DROP CONVERSION myconv;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 17,
+      "kind": "sql",
+      "source_line": 43,
+      "sql": "DROP CONVERSION mydef;",
+      "statement_li": ["DROP CONVERSION mydef;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 18,
+      "kind": "sql",
+      "source_line": 51,
+      "sql": "RESET SESSION AUTHORIZATION;",
+      "statement_li": ["RESET SESSION AUTHORIZATION;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["utility"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "variable_set",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 19,
+      "kind": "sql",
+      "source_line": 52,
+      "sql": "DROP USER regress_conversion_user;",
+      "statement_li": ["DROP USER regress_conversion_user;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop_role",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 20,
+      "kind": "sql",
+      "source_line": 60,
+      "sql": "create or replace function test_conv(\n  input IN bytea,\n  src_encoding IN text,\n  dst_encoding IN text,\n\n  result OUT bytea,\n  errorat OUT bytea,\n  error OUT text)\nlanguage plpgsql as\n$$\ndeclare\n  validlen int;\nbegin\n  -- First try to perform the conversion with noError = false. If that errors out,\n  -- capture the error message, and try again with noError = true. The second call\n  -- should succeed and return the position of the error, return that too.\n  begin\n    select * into validlen, result from test_enc_conversion(input, src_encoding, dst_encoding, false);\n    errorat = NULL;\n    error := NULL;\n  exception when others then\n    error := sqlerrm;\n    select * into validlen, result from test_enc_conversion(input, src_encoding, dst_encoding, true);\n    errorat = substr(input, validlen + 1);\n  end;\n  return;\nend;\n$$;",
+      "statement_li": [
+        "create or replace function test_conv(\n  input IN bytea,\n  src_encoding IN text,\n  dst_encoding IN text,\n\n  result OUT bytea,\n  errorat OUT bytea,\n  error OUT text)\nlanguage plpgsql as\n$$\ndeclare\n  validlen int;\nbegin\n  -- First try to perform the conversion with noError = false. If that errors out,\n  -- capture the error message, and try again with noError = true. The second call\n  -- should succeed and return the position of the error, return that too.\n  begin\n    select * into validlen, result from test_enc_conversion(input, src_encoding, dst_encoding, false);\n    errorat = NULL;\n    error := NULL;\n  exception when others then\n    error := sqlerrm;\n    select * into validlen, result from test_enc_conversion(input, src_encoding, dst_encoding, true);\n    errorat = substr(input, validlen + 1);\n  end;\n  return;\nend;\n$$;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create_function",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 21,
+      "kind": "sql",
+      "source_line": 94,
+      "sql": "CREATE TABLE utf8_verification_inputs (inbytes bytea, description text PRIMARY KEY);",
+      "statement_li": [
+        "CREATE TABLE utf8_verification_inputs (inbytes bytea, description text PRIMARY KEY);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 22,
+      "kind": "sql",
+      "source_line": 95,
+      "sql": "insert into utf8_verification_inputs  values\n  ('\\x66006f',\t'NUL byte'),\n  ('\\xaf',\t\t'bare continuation'),\n  ('\\xc5',\t\t'missing second byte in 2-byte char'),\n  ('\\xc080',\t'smallest 2-byte overlong'),\n  ('\\xc1bf',\t'largest 2-byte overlong'),\n  ('\\xc280',\t'next 2-byte after overlongs'),\n  ('\\xdfbf',\t'largest 2-byte'),\n  ('\\xe9af',\t'missing third byte in 3-byte char'),\n  ('\\xe08080',\t'smallest 3-byte overlong'),\n  ('\\xe09fbf',\t'largest 3-byte overlong'),\n  ('\\xe0a080',\t'next 3-byte after overlong'),\n  ('\\xed9fbf',\t'last before surrogates'),\n  ('\\xeda080',\t'smallest surrogate'),\n  ('\\xedbfbf',\t'largest surrogate'),\n  ('\\xee8080',\t'next after surrogates'),\n  ('\\xefbfbf',\t'largest 3-byte'),\n  ('\\xf1afbf',\t'missing fourth byte in 4-byte char'),\n  ('\\xf0808080',\t'smallest 4-byte overlong'),\n  ('\\xf08fbfbf',\t'largest 4-byte overlong'),\n  ('\\xf0908080',\t'next 4-byte after overlong'),\n  ('\\xf48fbfbf',\t'largest 4-byte'),\n  ('\\xf4908080',\t'smallest too large'),\n  ('\\xfa9a9a8a8a',\t'5-byte');",
+      "statement_li": [
+        "insert into utf8_verification_inputs  values\n  ('\\x66006f',\t'NUL byte'),\n  ('\\xaf',\t\t'bare continuation'),\n  ('\\xc5',\t\t'missing second byte in 2-byte char'),\n  ('\\xc080',\t'smallest 2-byte overlong'),\n  ('\\xc1bf',\t'largest 2-byte overlong'),\n  ('\\xc280',\t'next 2-byte after overlongs'),\n  ('\\xdfbf',\t'largest 2-byte'),\n  ('\\xe9af',\t'missing third byte in 3-byte char'),\n  ('\\xe08080',\t'smallest 3-byte overlong'),\n  ('\\xe09fbf',\t'largest 3-byte overlong'),\n  ('\\xe0a080',\t'next 3-byte after overlong'),\n  ('\\xed9fbf',\t'last before surrogates'),\n  ('\\xeda080',\t'smallest surrogate'),\n  ('\\xedbfbf',\t'largest surrogate'),\n  ('\\xee8080',\t'next after surrogates'),\n  ('\\xefbfbf',\t'largest 3-byte'),\n  ('\\xf1afbf',\t'missing fourth byte in 4-byte char'),\n  ('\\xf0808080',\t'smallest 4-byte overlong'),\n  ('\\xf08fbfbf',\t'largest 4-byte overlong'),\n  ('\\xf0908080',\t'next 4-byte after overlong'),\n  ('\\xf48fbfbf',\t'largest 4-byte'),\n  ('\\xf4908080',\t'smallest too large'),\n  ('\\xfa9a9a8a8a',\t'5-byte');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["insert"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 23,
+      "kind": "sql",
+      "source_line": 121,
+      "sql": "select description, (test_conv(inbytes, 'utf8', 'utf8')).* from utf8_verification_inputs;",
+      "statement_li": [
+        "select description, (test_conv(inbytes, 'utf8', 'utf8')).* from utf8_verification_inputs;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["description", "result", "errorat", "error"],
+        "row_li": [
+          [
+            "NUL byte",
+            "\\x66",
+            "\\x006f",
+            "invalid byte sequence for encoding \"UTF8\": 0x00"
+          ],
+          [
+            "bare continuation",
+            "\\x",
+            "\\xaf",
+            "invalid byte sequence for encoding \"UTF8\": 0xaf"
+          ],
+          [
+            "missing second byte in 2-byte char",
+            "\\x",
+            "\\xc5",
+            "invalid byte sequence for encoding \"UTF8\": 0xc5"
+          ],
+          [
+            "smallest 2-byte overlong",
+            "\\x",
+            "\\xc080",
+            "invalid byte sequence for encoding \"UTF8\": 0xc0 0x80"
+          ],
+          [
+            "largest 2-byte overlong",
+            "\\x",
+            "\\xc1bf",
+            "invalid byte sequence for encoding \"UTF8\": 0xc1 0xbf"
+          ],
+          ["next 2-byte after overlongs", "\\xc280", "", ""],
+          ["largest 2-byte", "\\xdfbf", "", ""],
+          [
+            "missing third byte in 3-byte char",
+            "\\x",
+            "\\xe9af",
+            "invalid byte sequence for encoding \"UTF8\": 0xe9 0xaf"
+          ],
+          [
+            "smallest 3-byte overlong",
+            "\\x",
+            "\\xe08080",
+            "invalid byte sequence for encoding \"UTF8\": 0xe0 0x80 0x80"
+          ],
+          [
+            "largest 3-byte overlong",
+            "\\x",
+            "\\xe09fbf",
+            "invalid byte sequence for encoding \"UTF8\": 0xe0 0x9f 0xbf"
+          ],
+          ["next 3-byte after overlong", "\\xe0a080", "", ""],
+          ["last before surrogates", "\\xed9fbf", "", ""],
+          [
+            "smallest surrogate",
+            "\\x",
+            "\\xeda080",
+            "invalid byte sequence for encoding \"UTF8\": 0xed 0xa0 0x80"
+          ],
+          [
+            "largest surrogate",
+            "\\x",
+            "\\xedbfbf",
+            "invalid byte sequence for encoding \"UTF8\": 0xed 0xbf 0xbf"
+          ],
+          ["next after surrogates", "\\xee8080", "", ""],
+          ["largest 3-byte", "\\xefbfbf", "", ""],
+          [
+            "missing fourth byte in 4-byte char",
+            "\\x",
+            "\\xf1afbf",
+            "invalid byte sequence for encoding \"UTF8\": 0xf1 0xaf 0xbf"
+          ],
+          [
+            "smallest 4-byte overlong",
+            "\\x",
+            "\\xf0808080",
+            "invalid byte sequence for encoding \"UTF8\": 0xf0 0x80 0x80 0x80"
+          ],
+          [
+            "largest 4-byte overlong",
+            "\\x",
+            "\\xf08fbfbf",
+            "invalid byte sequence for encoding \"UTF8\": 0xf0 0x8f 0xbf 0xbf"
+          ],
+          ["next 4-byte after overlong", "\\xf0908080", "", ""],
+          ["largest 4-byte", "\\xf48fbfbf", "", ""],
+          [
+            "smallest too large",
+            "\\x",
+            "\\xf4908080",
+            "invalid byte sequence for encoding \"UTF8\": 0xf4 0x90 0x80 0x80"
+          ],
+          [
+            "5-byte",
+            "\\x",
+            "\\xfa9a9a8a8a",
+            "invalid byte sequence for encoding \"UTF8\": 0xfa"
+          ]
+        ],
+        "declared_row_count": 23,
+        "row_count": 23,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 24,
+      "kind": "sql",
+      "source_line": 132,
+      "sql": "with test_bytes as (\n  select\n    inbytes,\n    description,\n    (test_conv(inbytes || repeat('.', 3)::bytea, 'utf8', 'utf8')).error\n  from utf8_verification_inputs\n), test_padded as (\n  select\n    description,\n    (test_conv(inbytes || repeat('.', 64)::bytea, 'utf8', 'utf8')).error\n  from test_bytes\n)\nselect\n  description,\n  b.error as orig_error,\n  p.error as error_after_padding\nfrom test_padded p\njoin test_bytes b\nusing (description)\nwhere p.error is distinct from b.error\norder by description;",
+      "statement_li": [
+        "with test_bytes as (\n  select\n    inbytes,\n    description,\n    (test_conv(inbytes || repeat('.', 3)::bytea, 'utf8', 'utf8')).error\n  from utf8_verification_inputs\n), test_padded as (\n  select\n    description,\n    (test_conv(inbytes || repeat('.', 64)::bytea, 'utf8', 'utf8')).error\n  from test_bytes\n)\nselect\n  description,\n  b.error as orig_error,\n  p.error as error_after_padding\nfrom test_padded p\njoin test_bytes b\nusing (description)\nwhere p.error is distinct from b.error\norder by description;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["description", "orig_error", "error_after_padding"],
+        "row_li": [],
+        "declared_row_count": 0,
+        "row_count": 0,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["with"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 25,
+      "kind": "sql",
+      "source_line": 156,
+      "sql": "with test_bytes as (\n  select\n    inbytes,\n    description,\n    (test_conv(inbytes || repeat('.', 3)::bytea, 'utf8', 'utf8')).error\n  from utf8_verification_inputs\n), test_padded as (\n  select\n    description,\n    (test_conv(repeat('.', 64 - length(inbytes))::bytea || inbytes || repeat('.', 64)::bytea, 'utf8', 'utf8')).error\n  from test_bytes\n)\nselect\n  description,\n  b.error as orig_error,\n  p.error as error_after_padding\nfrom test_padded p\njoin test_bytes b\nusing (description)\nwhere p.error is distinct from b.error\norder by description;",
+      "statement_li": [
+        "with test_bytes as (\n  select\n    inbytes,\n    description,\n    (test_conv(inbytes || repeat('.', 3)::bytea, 'utf8', 'utf8')).error\n  from utf8_verification_inputs\n), test_padded as (\n  select\n    description,\n    (test_conv(repeat('.', 64 - length(inbytes))::bytea || inbytes || repeat('.', 64)::bytea, 'utf8', 'utf8')).error\n  from test_bytes\n)\nselect\n  description,\n  b.error as orig_error,\n  p.error as error_after_padding\nfrom test_padded p\njoin test_bytes b\nusing (description)\nwhere p.error is distinct from b.error\norder by description;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["description", "orig_error", "error_after_padding"],
+        "row_li": [],
+        "declared_row_count": 0,
+        "row_count": 0,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["with"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 26,
+      "kind": "sql",
+      "source_line": 180,
+      "sql": "with test_bytes as (\n  select\n    inbytes,\n    description,\n    (test_conv(inbytes || repeat('.', 3)::bytea, 'utf8', 'utf8')).error\n  from utf8_verification_inputs\n), test_padded as (\n  select\n    description,\n    (test_conv(repeat('.', 64)::bytea || inbytes || repeat('.', 3)::bytea, 'utf8', 'utf8')).error\n  from test_bytes\n)\nselect\n  description,\n  b.error as orig_error,\n  p.error as error_after_padding\nfrom test_padded p\njoin test_bytes b\nusing (description)\nwhere p.error is distinct from b.error\norder by description;",
+      "statement_li": [
+        "with test_bytes as (\n  select\n    inbytes,\n    description,\n    (test_conv(inbytes || repeat('.', 3)::bytea, 'utf8', 'utf8')).error\n  from utf8_verification_inputs\n), test_padded as (\n  select\n    description,\n    (test_conv(repeat('.', 64)::bytea || inbytes || repeat('.', 3)::bytea, 'utf8', 'utf8')).error\n  from test_bytes\n)\nselect\n  description,\n  b.error as orig_error,\n  p.error as error_after_padding\nfrom test_padded p\njoin test_bytes b\nusing (description)\nwhere p.error is distinct from b.error\norder by description;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["description", "orig_error", "error_after_padding"],
+        "row_li": [],
+        "declared_row_count": 0,
+        "row_count": 0,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["with"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 27,
+      "kind": "sql",
+      "source_line": 204,
+      "sql": "with test_bytes as (\n  select\n    inbytes,\n    description,\n    (test_conv(inbytes || repeat('.', 3)::bytea, 'utf8', 'utf8')).error\n  from utf8_verification_inputs\n), test_padded as (\n  select\n    description,\n    (test_conv(repeat('.', 64 - length(inbytes))::bytea || inbytes || repeat('.', 3)::bytea, 'utf8', 'utf8')).error\n  from test_bytes\n)\nselect\n  description,\n  b.error as orig_error,\n  p.error as error_after_padding\nfrom test_padded p\njoin test_bytes b\nusing (description)\nwhere p.error is distinct from b.error\norder by description;",
+      "statement_li": [
+        "with test_bytes as (\n  select\n    inbytes,\n    description,\n    (test_conv(inbytes || repeat('.', 3)::bytea, 'utf8', 'utf8')).error\n  from utf8_verification_inputs\n), test_padded as (\n  select\n    description,\n    (test_conv(repeat('.', 64 - length(inbytes))::bytea || inbytes || repeat('.', 3)::bytea, 'utf8', 'utf8')).error\n  from test_bytes\n)\nselect\n  description,\n  b.error as orig_error,\n  p.error as error_after_padding\nfrom test_padded p\njoin test_bytes b\nusing (description)\nwhere p.error is distinct from b.error\norder by description;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["description", "orig_error", "error_after_padding"],
+        "row_li": [],
+        "declared_row_count": 0,
+        "row_count": 0,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["with"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 28,
+      "kind": "sql",
+      "source_line": 226,
+      "sql": "CREATE TABLE utf8_inputs (inbytes bytea, description text);",
+      "statement_li": [
+        "CREATE TABLE utf8_inputs (inbytes bytea, description text);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 29,
+      "kind": "sql",
+      "source_line": 227,
+      "sql": "insert into utf8_inputs  values\n  ('\\x666f6f',\t\t'valid, pure ASCII'),\n  ('\\xc3a4c3b6',\t'valid, extra latin chars'),\n  ('\\xd184d0bed0be',\t'valid, cyrillic'),\n  ('\\x666f6fe8b1a1',\t'valid, kanji/Chinese'),\n  ('\\xe382abe3829a',\t'valid, two chars that combine to one in EUC_JIS_2004'),\n  ('\\xe382ab',\t\t'only first half of combined char in EUC_JIS_2004'),\n  ('\\xe382abe382',\t'incomplete combination when converted EUC_JIS_2004'),\n  ('\\xecbd94eb81bceba6ac', 'valid, Hangul, Korean'),\n  ('\\x666f6fefa8aa',\t'valid, needs mapping function to convert to GB18030'),\n  ('\\x66e8b1ff6f6f',\t'invalid byte sequence'),\n  ('\\x66006f',\t\t'invalid, NUL byte'),\n  ('\\x666f6fe8b100',\t'invalid, NUL byte'),\n  ('\\x666f6fe8b1',\t'incomplete character at end');",
+      "statement_li": [
+        "insert into utf8_inputs  values\n  ('\\x666f6f',\t\t'valid, pure ASCII'),\n  ('\\xc3a4c3b6',\t'valid, extra latin chars'),\n  ('\\xd184d0bed0be',\t'valid, cyrillic'),\n  ('\\x666f6fe8b1a1',\t'valid, kanji/Chinese'),\n  ('\\xe382abe3829a',\t'valid, two chars that combine to one in EUC_JIS_2004'),\n  ('\\xe382ab',\t\t'only first half of combined char in EUC_JIS_2004'),\n  ('\\xe382abe382',\t'incomplete combination when converted EUC_JIS_2004'),\n  ('\\xecbd94eb81bceba6ac', 'valid, Hangul, Korean'),\n  ('\\x666f6fefa8aa',\t'valid, needs mapping function to convert to GB18030'),\n  ('\\x66e8b1ff6f6f',\t'invalid byte sequence'),\n  ('\\x66006f',\t\t'invalid, NUL byte'),\n  ('\\x666f6fe8b100',\t'invalid, NUL byte'),\n  ('\\x666f6fe8b1',\t'incomplete character at end');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["insert"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 30,
+      "kind": "sql",
+      "source_line": 243,
+      "sql": "select description, (test_conv(inbytes, 'utf8', 'utf8')).* from utf8_inputs;",
+      "statement_li": [
+        "select description, (test_conv(inbytes, 'utf8', 'utf8')).* from utf8_inputs;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["description", "result", "errorat", "error"],
+        "row_li": [
+          ["valid, pure ASCII", "\\x666f6f", "", ""],
+          ["valid, extra latin chars", "\\xc3a4c3b6", "", ""],
+          ["valid, cyrillic", "\\xd184d0bed0be", "", ""],
+          ["valid, kanji/Chinese", "\\x666f6fe8b1a1", "", ""],
+          [
+            "valid, two chars that combine to one in EUC_JIS_2004",
+            "\\xe382abe3829a",
+            "",
+            ""
+          ],
+          [
+            "only first half of combined char in EUC_JIS_2004",
+            "\\xe382ab",
+            "",
+            ""
+          ],
+          [
+            "incomplete combination when converted EUC_JIS_2004",
+            "\\xe382ab",
+            "\\xe382",
+            "invalid byte sequence for encoding \"UTF8\": 0xe3 0x82"
+          ],
+          ["valid, Hangul, Korean", "\\xecbd94eb81bceba6ac", "", ""],
+          [
+            "valid, needs mapping function to convert to GB18030",
+            "\\x666f6fefa8aa",
+            "",
+            ""
+          ],
+          [
+            "invalid byte sequence",
+            "\\x66",
+            "\\xe8b1ff6f6f",
+            "invalid byte sequence for encoding \"UTF8\": 0xe8 0xb1 0xff"
+          ],
+          [
+            "invalid, NUL byte",
+            "\\x66",
+            "\\x006f",
+            "invalid byte sequence for encoding \"UTF8\": 0x00"
+          ],
+          [
+            "invalid, NUL byte",
+            "\\x666f6f",
+            "\\xe8b100",
+            "invalid byte sequence for encoding \"UTF8\": 0xe8 0xb1 0x00"
+          ],
+          [
+            "incomplete character at end",
+            "\\x666f6f",
+            "\\xe8b1",
+            "invalid byte sequence for encoding \"UTF8\": 0xe8 0xb1"
+          ]
+        ],
+        "declared_row_count": 13,
+        "row_count": 13,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 31,
+      "kind": "sql",
+      "source_line": 245,
+      "sql": "select description, inbytes, (test_conv(inbytes, 'utf8', 'euc_jis_2004')).* from utf8_inputs;",
+      "statement_li": [
+        "select description, inbytes, (test_conv(inbytes, 'utf8', 'euc_jis_2004')).* from utf8_inputs;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["description", "inbytes", "result", "errorat", "error"],
+        "row_li": [
+          ["valid, pure ASCII", "\\x666f6f", "\\x666f6f", "", ""],
+          ["valid, extra latin chars", "\\xc3a4c3b6", "\\xa9daa9ec", "", ""],
+          ["valid, cyrillic", "\\xd184d0bed0be", "\\xa7e6a7e0a7e0", "", ""],
+          ["valid, kanji/Chinese", "\\x666f6fe8b1a1", "\\x666f6fbedd", "", ""],
+          [
+            "valid, two chars that combine to one in EUC_JIS_2004",
+            "\\xe382abe3829a",
+            "\\xa5f7",
+            "",
+            ""
+          ],
+          [
+            "only first half of combined char in EUC_JIS_2004",
+            "\\xe382ab",
+            "\\xa5ab",
+            "",
+            ""
+          ],
+          [
+            "incomplete combination when converted EUC_JIS_2004",
+            "\\xe382abe382",
+            "\\x",
+            "\\xe382abe382",
+            "invalid byte sequence for encoding \"UTF8\": 0xe3 0x82"
+          ],
+          [
+            "valid, Hangul, Korean",
+            "\\xecbd94eb81bceba6ac",
+            "\\x",
+            "\\xecbd94eb81bceba6ac",
+            "character with byte sequence 0xec 0xbd 0x94 in encoding \"UTF8\" has no equivalent in encoding \"EUC_JIS_2004\""
+          ],
+          [
+            "valid, needs mapping function to convert to GB18030",
+            "\\x666f6fefa8aa",
+            "\\x666f6f",
+            "\\xefa8aa",
+            "character with byte sequence 0xef 0xa8 0xaa in encoding \"UTF8\" has no equivalent in encoding \"EUC_JIS_2004\""
+          ],
+          [
+            "invalid byte sequence",
+            "\\x66e8b1ff6f6f",
+            "\\x66",
+            "\\xe8b1ff6f6f",
+            "invalid byte sequence for encoding \"UTF8\": 0xe8 0xb1 0xff"
+          ],
+          [
+            "invalid, NUL byte",
+            "\\x66006f",
+            "\\x66",
+            "\\x006f",
+            "invalid byte sequence for encoding \"UTF8\": 0x00"
+          ],
+          [
+            "invalid, NUL byte",
+            "\\x666f6fe8b100",
+            "\\x666f6f",
+            "\\xe8b100",
+            "invalid byte sequence for encoding \"UTF8\": 0xe8 0xb1 0x00"
+          ],
+          [
+            "incomplete character at end",
+            "\\x666f6fe8b1",
+            "\\x666f6f",
+            "\\xe8b1",
+            "invalid byte sequence for encoding \"UTF8\": 0xe8 0xb1"
+          ]
+        ],
+        "declared_row_count": 13,
+        "row_count": 13,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 32,
+      "kind": "sql",
+      "source_line": 246,
+      "sql": "select description, inbytes, (test_conv(inbytes, 'utf8', 'latin1')).* from utf8_inputs;",
+      "statement_li": [
+        "select description, inbytes, (test_conv(inbytes, 'utf8', 'latin1')).* from utf8_inputs;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["description", "inbytes", "result", "errorat", "error"],
+        "row_li": [
+          ["valid, pure ASCII", "\\x666f6f", "\\x666f6f", "", ""],
+          ["valid, extra latin chars", "\\xc3a4c3b6", "\\xe4f6", "", ""],
+          [
+            "valid, cyrillic",
+            "\\xd184d0bed0be",
+            "\\x",
+            "\\xd184d0bed0be",
+            "character with byte sequence 0xd1 0x84 in encoding \"UTF8\" has no equivalent in encoding \"LATIN1\""
+          ],
+          [
+            "valid, kanji/Chinese",
+            "\\x666f6fe8b1a1",
+            "\\x666f6f",
+            "\\xe8b1a1",
+            "character with byte sequence 0xe8 0xb1 0xa1 in encoding \"UTF8\" has no equivalent in encoding \"LATIN1\""
+          ],
+          [
+            "valid, two chars that combine to one in EUC_JIS_2004",
+            "\\xe382abe3829a",
+            "\\x",
+            "\\xe382abe3829a",
+            "character with byte sequence 0xe3 0x82 0xab in encoding \"UTF8\" has no equivalent in encoding \"LATIN1\""
+          ],
+          [
+            "only first half of combined char in EUC_JIS_2004",
+            "\\xe382ab",
+            "\\x",
+            "\\xe382ab",
+            "character with byte sequence 0xe3 0x82 0xab in encoding \"UTF8\" has no equivalent in encoding \"LATIN1\""
+          ],
+          [
+            "incomplete combination when converted EUC_JIS_2004",
+            "\\xe382abe382",
+            "\\x",
+            "\\xe382abe382",
+            "character with byte sequence 0xe3 0x82 0xab in encoding \"UTF8\" has no equivalent in encoding \"LATIN1\""
+          ],
+          [
+            "valid, Hangul, Korean",
+            "\\xecbd94eb81bceba6ac",
+            "\\x",
+            "\\xecbd94eb81bceba6ac",
+            "character with byte sequence 0xec 0xbd 0x94 in encoding \"UTF8\" has no equivalent in encoding \"LATIN1\""
+          ],
+          [
+            "valid, needs mapping function to convert to GB18030",
+            "\\x666f6fefa8aa",
+            "\\x666f6f",
+            "\\xefa8aa",
+            "character with byte sequence 0xef 0xa8 0xaa in encoding \"UTF8\" has no equivalent in encoding \"LATIN1\""
+          ],
+          [
+            "invalid byte sequence",
+            "\\x66e8b1ff6f6f",
+            "\\x66",
+            "\\xe8b1ff6f6f",
+            "invalid byte sequence for encoding \"UTF8\": 0xe8 0xb1 0xff"
+          ],
+          [
+            "invalid, NUL byte",
+            "\\x66006f",
+            "\\x66",
+            "\\x006f",
+            "invalid byte sequence for encoding \"UTF8\": 0x00"
+          ],
+          [
+            "invalid, NUL byte",
+            "\\x666f6fe8b100",
+            "\\x666f6f",
+            "\\xe8b100",
+            "invalid byte sequence for encoding \"UTF8\": 0xe8 0xb1 0x00"
+          ],
+          [
+            "incomplete character at end",
+            "\\x666f6fe8b1",
+            "\\x666f6f",
+            "\\xe8b1",
+            "invalid byte sequence for encoding \"UTF8\": 0xe8 0xb1"
+          ]
+        ],
+        "declared_row_count": 13,
+        "row_count": 13,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 33,
+      "kind": "sql",
+      "source_line": 247,
+      "sql": "select description, inbytes, (test_conv(inbytes, 'utf8', 'latin2')).* from utf8_inputs;",
+      "statement_li": [
+        "select description, inbytes, (test_conv(inbytes, 'utf8', 'latin2')).* from utf8_inputs;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["description", "inbytes", "result", "errorat", "error"],
+        "row_li": [
+          ["valid, pure ASCII", "\\x666f6f", "\\x666f6f", "", ""],
+          ["valid, extra latin chars", "\\xc3a4c3b6", "\\xe4f6", "", ""],
+          [
+            "valid, cyrillic",
+            "\\xd184d0bed0be",
+            "\\x",
+            "\\xd184d0bed0be",
+            "character with byte sequence 0xd1 0x84 in encoding \"UTF8\" has no equivalent in encoding \"LATIN2\""
+          ],
+          [
+            "valid, kanji/Chinese",
+            "\\x666f6fe8b1a1",
+            "\\x666f6f",
+            "\\xe8b1a1",
+            "character with byte sequence 0xe8 0xb1 0xa1 in encoding \"UTF8\" has no equivalent in encoding \"LATIN2\""
+          ],
+          [
+            "valid, two chars that combine to one in EUC_JIS_2004",
+            "\\xe382abe3829a",
+            "\\x",
+            "\\xe382abe3829a",
+            "character with byte sequence 0xe3 0x82 0xab in encoding \"UTF8\" has no equivalent in encoding \"LATIN2\""
+          ],
+          [
+            "only first half of combined char in EUC_JIS_2004",
+            "\\xe382ab",
+            "\\x",
+            "\\xe382ab",
+            "character with byte sequence 0xe3 0x82 0xab in encoding \"UTF8\" has no equivalent in encoding \"LATIN2\""
+          ],
+          [
+            "incomplete combination when converted EUC_JIS_2004",
+            "\\xe382abe382",
+            "\\x",
+            "\\xe382abe382",
+            "character with byte sequence 0xe3 0x82 0xab in encoding \"UTF8\" has no equivalent in encoding \"LATIN2\""
+          ],
+          [
+            "valid, Hangul, Korean",
+            "\\xecbd94eb81bceba6ac",
+            "\\x",
+            "\\xecbd94eb81bceba6ac",
+            "character with byte sequence 0xec 0xbd 0x94 in encoding \"UTF8\" has no equivalent in encoding \"LATIN2\""
+          ],
+          [
+            "valid, needs mapping function to convert to GB18030",
+            "\\x666f6fefa8aa",
+            "\\x666f6f",
+            "\\xefa8aa",
+            "character with byte sequence 0xef 0xa8 0xaa in encoding \"UTF8\" has no equivalent in encoding \"LATIN2\""
+          ],
+          [
+            "invalid byte sequence",
+            "\\x66e8b1ff6f6f",
+            "\\x66",
+            "\\xe8b1ff6f6f",
+            "invalid byte sequence for encoding \"UTF8\": 0xe8 0xb1 0xff"
+          ],
+          [
+            "invalid, NUL byte",
+            "\\x66006f",
+            "\\x66",
+            "\\x006f",
+            "invalid byte sequence for encoding \"UTF8\": 0x00"
+          ],
+          [
+            "invalid, NUL byte",
+            "\\x666f6fe8b100",
+            "\\x666f6f",
+            "\\xe8b100",
+            "invalid byte sequence for encoding \"UTF8\": 0xe8 0xb1 0x00"
+          ],
+          [
+            "incomplete character at end",
+            "\\x666f6fe8b1",
+            "\\x666f6f",
+            "\\xe8b1",
+            "invalid byte sequence for encoding \"UTF8\": 0xe8 0xb1"
+          ]
+        ],
+        "declared_row_count": 13,
+        "row_count": 13,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 34,
+      "kind": "sql",
+      "source_line": 248,
+      "sql": "select description, inbytes, (test_conv(inbytes, 'utf8', 'latin5')).* from utf8_inputs;",
+      "statement_li": [
+        "select description, inbytes, (test_conv(inbytes, 'utf8', 'latin5')).* from utf8_inputs;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["description", "inbytes", "result", "errorat", "error"],
+        "row_li": [
+          ["valid, pure ASCII", "\\x666f6f", "\\x666f6f", "", ""],
+          ["valid, extra latin chars", "\\xc3a4c3b6", "\\xe4f6", "", ""],
+          [
+            "valid, cyrillic",
+            "\\xd184d0bed0be",
+            "\\x",
+            "\\xd184d0bed0be",
+            "character with byte sequence 0xd1 0x84 in encoding \"UTF8\" has no equivalent in encoding \"LATIN5\""
+          ],
+          [
+            "valid, kanji/Chinese",
+            "\\x666f6fe8b1a1",
+            "\\x666f6f",
+            "\\xe8b1a1",
+            "character with byte sequence 0xe8 0xb1 0xa1 in encoding \"UTF8\" has no equivalent in encoding \"LATIN5\""
+          ],
+          [
+            "valid, two chars that combine to one in EUC_JIS_2004",
+            "\\xe382abe3829a",
+            "\\x",
+            "\\xe382abe3829a",
+            "character with byte sequence 0xe3 0x82 0xab in encoding \"UTF8\" has no equivalent in encoding \"LATIN5\""
+          ],
+          [
+            "only first half of combined char in EUC_JIS_2004",
+            "\\xe382ab",
+            "\\x",
+            "\\xe382ab",
+            "character with byte sequence 0xe3 0x82 0xab in encoding \"UTF8\" has no equivalent in encoding \"LATIN5\""
+          ],
+          [
+            "incomplete combination when converted EUC_JIS_2004",
+            "\\xe382abe382",
+            "\\x",
+            "\\xe382abe382",
+            "character with byte sequence 0xe3 0x82 0xab in encoding \"UTF8\" has no equivalent in encoding \"LATIN5\""
+          ],
+          [
+            "valid, Hangul, Korean",
+            "\\xecbd94eb81bceba6ac",
+            "\\x",
+            "\\xecbd94eb81bceba6ac",
+            "character with byte sequence 0xec 0xbd 0x94 in encoding \"UTF8\" has no equivalent in encoding \"LATIN5\""
+          ],
+          [
+            "valid, needs mapping function to convert to GB18030",
+            "\\x666f6fefa8aa",
+            "\\x666f6f",
+            "\\xefa8aa",
+            "character with byte sequence 0xef 0xa8 0xaa in encoding \"UTF8\" has no equivalent in encoding \"LATIN5\""
+          ],
+          [
+            "invalid byte sequence",
+            "\\x66e8b1ff6f6f",
+            "\\x66",
+            "\\xe8b1ff6f6f",
+            "invalid byte sequence for encoding \"UTF8\": 0xe8 0xb1 0xff"
+          ],
+          [
+            "invalid, NUL byte",
+            "\\x66006f",
+            "\\x66",
+            "\\x006f",
+            "invalid byte sequence for encoding \"UTF8\": 0x00"
+          ],
+          [
+            "invalid, NUL byte",
+            "\\x666f6fe8b100",
+            "\\x666f6f",
+            "\\xe8b100",
+            "invalid byte sequence for encoding \"UTF8\": 0xe8 0xb1 0x00"
+          ],
+          [
+            "incomplete character at end",
+            "\\x666f6fe8b1",
+            "\\x666f6f",
+            "\\xe8b1",
+            "invalid byte sequence for encoding \"UTF8\": 0xe8 0xb1"
+          ]
+        ],
+        "declared_row_count": 13,
+        "row_count": 13,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 35,
+      "kind": "sql",
+      "source_line": 249,
+      "sql": "select description, inbytes, (test_conv(inbytes, 'utf8', 'koi8r')).* from utf8_inputs;",
+      "statement_li": [
+        "select description, inbytes, (test_conv(inbytes, 'utf8', 'koi8r')).* from utf8_inputs;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["description", "inbytes", "result", "errorat", "error"],
+        "row_li": [
+          ["valid, pure ASCII", "\\x666f6f", "\\x666f6f", "", ""],
+          [
+            "valid, extra latin chars",
+            "\\xc3a4c3b6",
+            "\\x",
+            "\\xc3a4c3b6",
+            "character with byte sequence 0xc3 0xa4 in encoding \"UTF8\" has no equivalent in encoding \"KOI8R\""
+          ],
+          ["valid, cyrillic", "\\xd184d0bed0be", "\\xc6cfcf", "", ""],
+          [
+            "valid, kanji/Chinese",
+            "\\x666f6fe8b1a1",
+            "\\x666f6f",
+            "\\xe8b1a1",
+            "character with byte sequence 0xe8 0xb1 0xa1 in encoding \"UTF8\" has no equivalent in encoding \"KOI8R\""
+          ],
+          [
+            "valid, two chars that combine to one in EUC_JIS_2004",
+            "\\xe382abe3829a",
+            "\\x",
+            "\\xe382abe3829a",
+            "character with byte sequence 0xe3 0x82 0xab in encoding \"UTF8\" has no equivalent in encoding \"KOI8R\""
+          ],
+          [
+            "only first half of combined char in EUC_JIS_2004",
+            "\\xe382ab",
+            "\\x",
+            "\\xe382ab",
+            "character with byte sequence 0xe3 0x82 0xab in encoding \"UTF8\" has no equivalent in encoding \"KOI8R\""
+          ],
+          [
+            "incomplete combination when converted EUC_JIS_2004",
+            "\\xe382abe382",
+            "\\x",
+            "\\xe382abe382",
+            "character with byte sequence 0xe3 0x82 0xab in encoding \"UTF8\" has no equivalent in encoding \"KOI8R\""
+          ],
+          [
+            "valid, Hangul, Korean",
+            "\\xecbd94eb81bceba6ac",
+            "\\x",
+            "\\xecbd94eb81bceba6ac",
+            "character with byte sequence 0xec 0xbd 0x94 in encoding \"UTF8\" has no equivalent in encoding \"KOI8R\""
+          ],
+          [
+            "valid, needs mapping function to convert to GB18030",
+            "\\x666f6fefa8aa",
+            "\\x666f6f",
+            "\\xefa8aa",
+            "character with byte sequence 0xef 0xa8 0xaa in encoding \"UTF8\" has no equivalent in encoding \"KOI8R\""
+          ],
+          [
+            "invalid byte sequence",
+            "\\x66e8b1ff6f6f",
+            "\\x66",
+            "\\xe8b1ff6f6f",
+            "invalid byte sequence for encoding \"UTF8\": 0xe8 0xb1 0xff"
+          ],
+          [
+            "invalid, NUL byte",
+            "\\x66006f",
+            "\\x66",
+            "\\x006f",
+            "invalid byte sequence for encoding \"UTF8\": 0x00"
+          ],
+          [
+            "invalid, NUL byte",
+            "\\x666f6fe8b100",
+            "\\x666f6f",
+            "\\xe8b100",
+            "invalid byte sequence for encoding \"UTF8\": 0xe8 0xb1 0x00"
+          ],
+          [
+            "incomplete character at end",
+            "\\x666f6fe8b1",
+            "\\x666f6f",
+            "\\xe8b1",
+            "invalid byte sequence for encoding \"UTF8\": 0xe8 0xb1"
+          ]
+        ],
+        "declared_row_count": 13,
+        "row_count": 13,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 36,
+      "kind": "sql",
+      "source_line": 250,
+      "sql": "select description, inbytes, (test_conv(inbytes, 'utf8', 'gb18030')).* from utf8_inputs;",
+      "statement_li": [
+        "select description, inbytes, (test_conv(inbytes, 'utf8', 'gb18030')).* from utf8_inputs;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["description", "inbytes", "result", "errorat", "error"],
+        "row_li": [
+          ["valid, pure ASCII", "\\x666f6f", "\\x666f6f", "", ""],
+          [
+            "valid, extra latin chars",
+            "\\xc3a4c3b6",
+            "\\x81308a3181308b32",
+            "",
+            ""
+          ],
+          ["valid, cyrillic", "\\xd184d0bed0be", "\\xa7e6a7e0a7e0", "", ""],
+          ["valid, kanji/Chinese", "\\x666f6fe8b1a1", "\\x666f6fcff3", "", ""],
+          [
+            "valid, two chars that combine to one in EUC_JIS_2004",
+            "\\xe382abe3829a",
+            "\\xa5ab8139a732",
+            "",
+            ""
+          ],
+          [
+            "only first half of combined char in EUC_JIS_2004",
+            "\\xe382ab",
+            "\\xa5ab",
+            "",
+            ""
+          ],
+          [
+            "incomplete combination when converted EUC_JIS_2004",
+            "\\xe382abe382",
+            "\\xa5ab",
+            "\\xe382",
+            "invalid byte sequence for encoding \"UTF8\": 0xe3 0x82"
+          ],
+          [
+            "valid, Hangul, Korean",
+            "\\xecbd94eb81bceba6ac",
+            "\\x8334e5398238c4338330b335",
+            "",
+            ""
+          ],
+          [
+            "valid, needs mapping function to convert to GB18030",
+            "\\x666f6fefa8aa",
+            "\\x666f6f84309c38",
+            "",
+            ""
+          ],
+          [
+            "invalid byte sequence",
+            "\\x66e8b1ff6f6f",
+            "\\x66",
+            "\\xe8b1ff6f6f",
+            "invalid byte sequence for encoding \"UTF8\": 0xe8 0xb1 0xff"
+          ],
+          [
+            "invalid, NUL byte",
+            "\\x66006f",
+            "\\x66",
+            "\\x006f",
+            "invalid byte sequence for encoding \"UTF8\": 0x00"
+          ],
+          [
+            "invalid, NUL byte",
+            "\\x666f6fe8b100",
+            "\\x666f6f",
+            "\\xe8b100",
+            "invalid byte sequence for encoding \"UTF8\": 0xe8 0xb1 0x00"
+          ],
+          [
+            "incomplete character at end",
+            "\\x666f6fe8b1",
+            "\\x666f6f",
+            "\\xe8b1",
+            "invalid byte sequence for encoding \"UTF8\": 0xe8 0xb1"
+          ]
+        ],
+        "declared_row_count": 13,
+        "row_count": 13,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 37,
+      "kind": "sql",
+      "source_line": 255,
+      "sql": "CREATE TABLE euc_jis_2004_inputs (inbytes bytea, description text);",
+      "statement_li": [
+        "CREATE TABLE euc_jis_2004_inputs (inbytes bytea, description text);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 38,
+      "kind": "sql",
+      "source_line": 256,
+      "sql": "insert into euc_jis_2004_inputs  values\n  ('\\x666f6f',\t\t'valid, pure ASCII'),\n  ('\\x666f6fbedd',\t'valid'),\n  ('\\xa5f7',\t\t'valid, translates to two UTF-8 chars '),\n  ('\\xbeddbe',\t\t'incomplete char '),\n  ('\\x666f6f00bedd',\t'invalid, NUL byte'),\n  ('\\x666f6fbe00dd',\t'invalid, NUL byte'),\n  ('\\x666f6fbedd00',\t'invalid, NUL byte'),\n  ('\\xbe04',\t\t'invalid byte sequence');",
+      "statement_li": [
+        "insert into euc_jis_2004_inputs  values\n  ('\\x666f6f',\t\t'valid, pure ASCII'),\n  ('\\x666f6fbedd',\t'valid'),\n  ('\\xa5f7',\t\t'valid, translates to two UTF-8 chars '),\n  ('\\xbeddbe',\t\t'incomplete char '),\n  ('\\x666f6f00bedd',\t'invalid, NUL byte'),\n  ('\\x666f6fbe00dd',\t'invalid, NUL byte'),\n  ('\\x666f6fbedd00',\t'invalid, NUL byte'),\n  ('\\xbe04',\t\t'invalid byte sequence');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["insert"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 39,
+      "kind": "sql",
+      "source_line": 267,
+      "sql": "select description, inbytes, (test_conv(inbytes, 'euc_jis_2004', 'euc_jis_2004')).* from euc_jis_2004_inputs;",
+      "statement_li": [
+        "select description, inbytes, (test_conv(inbytes, 'euc_jis_2004', 'euc_jis_2004')).* from euc_jis_2004_inputs;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["description", "inbytes", "result", "errorat", "error"],
+        "row_li": [
+          ["valid, pure ASCII", "\\x666f6f", "\\x666f6f", "", ""],
+          ["valid", "\\x666f6fbedd", "\\x666f6fbedd", "", ""],
+          [
+            "valid, translates to two UTF-8 chars",
+            "\\xa5f7",
+            "\\xa5f7",
+            "",
+            ""
+          ],
+          [
+            "incomplete char",
+            "\\xbeddbe",
+            "\\xbedd",
+            "\\xbe",
+            "invalid byte sequence for encoding \"EUC_JIS_2004\": 0xbe"
+          ],
+          [
+            "invalid, NUL byte",
+            "\\x666f6f00bedd",
+            "\\x666f6f",
+            "\\x00bedd",
+            "invalid byte sequence for encoding \"EUC_JIS_2004\": 0x00"
+          ],
+          [
+            "invalid, NUL byte",
+            "\\x666f6fbe00dd",
+            "\\x666f6f",
+            "\\xbe00dd",
+            "invalid byte sequence for encoding \"EUC_JIS_2004\": 0xbe 0x00"
+          ],
+          [
+            "invalid, NUL byte",
+            "\\x666f6fbedd00",
+            "\\x666f6fbedd",
+            "\\x00",
+            "invalid byte sequence for encoding \"EUC_JIS_2004\": 0x00"
+          ],
+          [
+            "invalid byte sequence",
+            "\\xbe04",
+            "\\x",
+            "\\xbe04",
+            "invalid byte sequence for encoding \"EUC_JIS_2004\": 0xbe 0x04"
+          ]
+        ],
+        "declared_row_count": 8,
+        "row_count": 8,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 40,
+      "kind": "sql",
+      "source_line": 269,
+      "sql": "select description, inbytes, (test_conv(inbytes, 'euc_jis_2004', 'utf8')).* from euc_jis_2004_inputs;",
+      "statement_li": [
+        "select description, inbytes, (test_conv(inbytes, 'euc_jis_2004', 'utf8')).* from euc_jis_2004_inputs;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["description", "inbytes", "result", "errorat", "error"],
+        "row_li": [
+          ["valid, pure ASCII", "\\x666f6f", "\\x666f6f", "", ""],
+          ["valid", "\\x666f6fbedd", "\\x666f6fe8b1a1", "", ""],
+          [
+            "valid, translates to two UTF-8 chars",
+            "\\xa5f7",
+            "\\xe382abe3829a",
+            "",
+            ""
+          ],
+          [
+            "incomplete char",
+            "\\xbeddbe",
+            "\\xe8b1a1",
+            "\\xbe",
+            "invalid byte sequence for encoding \"EUC_JIS_2004\": 0xbe"
+          ],
+          [
+            "invalid, NUL byte",
+            "\\x666f6f00bedd",
+            "\\x666f6f",
+            "\\x00bedd",
+            "invalid byte sequence for encoding \"EUC_JIS_2004\": 0x00"
+          ],
+          [
+            "invalid, NUL byte",
+            "\\x666f6fbe00dd",
+            "\\x666f6f",
+            "\\xbe00dd",
+            "invalid byte sequence for encoding \"EUC_JIS_2004\": 0xbe 0x00"
+          ],
+          [
+            "invalid, NUL byte",
+            "\\x666f6fbedd00",
+            "\\x666f6fe8b1a1",
+            "\\x00",
+            "invalid byte sequence for encoding \"EUC_JIS_2004\": 0x00"
+          ],
+          [
+            "invalid byte sequence",
+            "\\xbe04",
+            "\\x",
+            "\\xbe04",
+            "invalid byte sequence for encoding \"EUC_JIS_2004\": 0xbe 0x04"
+          ]
+        ],
+        "declared_row_count": 8,
+        "row_count": 8,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 41,
+      "kind": "sql",
+      "source_line": 274,
+      "sql": "CREATE TABLE shiftjis2004_inputs (inbytes bytea, description text);",
+      "statement_li": [
+        "CREATE TABLE shiftjis2004_inputs (inbytes bytea, description text);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 42,
+      "kind": "sql",
+      "source_line": 275,
+      "sql": "insert into shiftjis2004_inputs  values\n  ('\\x666f6f',\t\t'valid, pure ASCII'),\n  ('\\x666f6f8fdb',\t'valid'),\n  ('\\x666f6f81c0',\t'valid, no translation to UTF-8'),\n  ('\\x666f6f82f5',\t'valid, translates to two UTF-8 chars '),\n  ('\\x666f6f8fdb8f',\t'incomplete char '),\n  ('\\x666f6f820a',\t'incomplete char, followed by newline '),\n  ('\\x666f6f008fdb',\t'invalid, NUL byte'),\n  ('\\x666f6f8f00db',\t'invalid, NUL byte'),\n  ('\\x666f6f8fdb00',\t'invalid, NUL byte');",
+      "statement_li": [
+        "insert into shiftjis2004_inputs  values\n  ('\\x666f6f',\t\t'valid, pure ASCII'),\n  ('\\x666f6f8fdb',\t'valid'),\n  ('\\x666f6f81c0',\t'valid, no translation to UTF-8'),\n  ('\\x666f6f82f5',\t'valid, translates to two UTF-8 chars '),\n  ('\\x666f6f8fdb8f',\t'incomplete char '),\n  ('\\x666f6f820a',\t'incomplete char, followed by newline '),\n  ('\\x666f6f008fdb',\t'invalid, NUL byte'),\n  ('\\x666f6f8f00db',\t'invalid, NUL byte'),\n  ('\\x666f6f8fdb00',\t'invalid, NUL byte');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["insert"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 43,
+      "kind": "sql",
+      "source_line": 287,
+      "sql": "select description, inbytes, (test_conv(inbytes, 'shiftjis2004', 'shiftjis2004')).* from shiftjis2004_inputs;",
+      "statement_li": [
+        "select description, inbytes, (test_conv(inbytes, 'shiftjis2004', 'shiftjis2004')).* from shiftjis2004_inputs;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["description", "inbytes", "result", "errorat", "error"],
+        "row_li": [
+          ["valid, pure ASCII", "\\x666f6f", "\\x666f6f", "", ""],
+          ["valid", "\\x666f6f8fdb", "\\x666f6f8fdb", "", ""],
+          [
+            "valid, no translation to UTF-8",
+            "\\x666f6f81c0",
+            "\\x666f6f81c0",
+            "",
+            ""
+          ],
+          [
+            "valid, translates to two UTF-8 chars",
+            "\\x666f6f82f5",
+            "\\x666f6f82f5",
+            "",
+            ""
+          ],
+          [
+            "incomplete char",
+            "\\x666f6f8fdb8f",
+            "\\x666f6f8fdb",
+            "\\x8f",
+            "invalid byte sequence for encoding \"SHIFT_JIS_2004\": 0x8f"
+          ],
+          [
+            "incomplete char, followed by newline",
+            "\\x666f6f820a",
+            "\\x666f6f",
+            "\\x820a",
+            "invalid byte sequence for encoding \"SHIFT_JIS_2004\": 0x82 0x0a"
+          ],
+          [
+            "invalid, NUL byte",
+            "\\x666f6f008fdb",
+            "\\x666f6f",
+            "\\x008fdb",
+            "invalid byte sequence for encoding \"SHIFT_JIS_2004\": 0x00"
+          ],
+          [
+            "invalid, NUL byte",
+            "\\x666f6f8f00db",
+            "\\x666f6f",
+            "\\x8f00db",
+            "invalid byte sequence for encoding \"SHIFT_JIS_2004\": 0x8f 0x00"
+          ],
+          [
+            "invalid, NUL byte",
+            "\\x666f6f8fdb00",
+            "\\x666f6f8fdb",
+            "\\x00",
+            "invalid byte sequence for encoding \"SHIFT_JIS_2004\": 0x00"
+          ]
+        ],
+        "declared_row_count": 9,
+        "row_count": 9,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 44,
+      "kind": "sql",
+      "source_line": 289,
+      "sql": "select description, inbytes, (test_conv(inbytes, 'shiftjis2004', 'utf8')).* from shiftjis2004_inputs;",
+      "statement_li": [
+        "select description, inbytes, (test_conv(inbytes, 'shiftjis2004', 'utf8')).* from shiftjis2004_inputs;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["description", "inbytes", "result", "errorat", "error"],
+        "row_li": [
+          ["valid, pure ASCII", "\\x666f6f", "\\x666f6f", "", ""],
+          ["valid", "\\x666f6f8fdb", "\\x666f6fe8b1a1", "", ""],
+          [
+            "valid, no translation to UTF-8",
+            "\\x666f6f81c0",
+            "\\x666f6fe28a84",
+            "",
+            ""
+          ],
+          [
+            "valid, translates to two UTF-8 chars",
+            "\\x666f6f82f5",
+            "\\x666f6fe3818be3829a",
+            "",
+            ""
+          ],
+          [
+            "incomplete char",
+            "\\x666f6f8fdb8f",
+            "\\x666f6fe8b1a1",
+            "\\x8f",
+            "invalid byte sequence for encoding \"SHIFT_JIS_2004\": 0x8f"
+          ],
+          [
+            "incomplete char, followed by newline",
+            "\\x666f6f820a",
+            "\\x666f6f",
+            "\\x820a",
+            "invalid byte sequence for encoding \"SHIFT_JIS_2004\": 0x82 0x0a"
+          ],
+          [
+            "invalid, NUL byte",
+            "\\x666f6f008fdb",
+            "\\x666f6f",
+            "\\x008fdb",
+            "invalid byte sequence for encoding \"SHIFT_JIS_2004\": 0x00"
+          ],
+          [
+            "invalid, NUL byte",
+            "\\x666f6f8f00db",
+            "\\x666f6f",
+            "\\x8f00db",
+            "invalid byte sequence for encoding \"SHIFT_JIS_2004\": 0x8f 0x00"
+          ],
+          [
+            "invalid, NUL byte",
+            "\\x666f6f8fdb00",
+            "\\x666f6fe8b1a1",
+            "\\x00",
+            "invalid byte sequence for encoding \"SHIFT_JIS_2004\": 0x00"
+          ]
+        ],
+        "declared_row_count": 9,
+        "row_count": 9,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 45,
+      "kind": "sql",
+      "source_line": 290,
+      "sql": "select description, inbytes, (test_conv(inbytes, 'shiftjis2004', 'euc_jis_2004')).* from shiftjis2004_inputs;",
+      "statement_li": [
+        "select description, inbytes, (test_conv(inbytes, 'shiftjis2004', 'euc_jis_2004')).* from shiftjis2004_inputs;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["description", "inbytes", "result", "errorat", "error"],
+        "row_li": [
+          ["valid, pure ASCII", "\\x666f6f", "\\x666f6f", "", ""],
+          ["valid", "\\x666f6f8fdb", "\\x666f6fbedd", "", ""],
+          [
+            "valid, no translation to UTF-8",
+            "\\x666f6f81c0",
+            "\\x666f6fa2c2",
+            "",
+            ""
+          ],
+          [
+            "valid, translates to two UTF-8 chars",
+            "\\x666f6f82f5",
+            "\\x666f6fa4f7",
+            "",
+            ""
+          ],
+          [
+            "incomplete char",
+            "\\x666f6f8fdb8f",
+            "\\x666f6fbedd",
+            "\\x8f",
+            "invalid byte sequence for encoding \"SHIFT_JIS_2004\": 0x8f"
+          ],
+          [
+            "incomplete char, followed by newline",
+            "\\x666f6f820a",
+            "\\x666f6f",
+            "\\x820a",
+            "invalid byte sequence for encoding \"SHIFT_JIS_2004\": 0x82 0x0a"
+          ],
+          [
+            "invalid, NUL byte",
+            "\\x666f6f008fdb",
+            "\\x666f6f",
+            "\\x008fdb",
+            "invalid byte sequence for encoding \"SHIFT_JIS_2004\": 0x00"
+          ],
+          [
+            "invalid, NUL byte",
+            "\\x666f6f8f00db",
+            "\\x666f6f",
+            "\\x8f00db",
+            "invalid byte sequence for encoding \"SHIFT_JIS_2004\": 0x8f 0x00"
+          ],
+          [
+            "invalid, NUL byte",
+            "\\x666f6f8fdb00",
+            "\\x666f6fbedd",
+            "\\x00",
+            "invalid byte sequence for encoding \"SHIFT_JIS_2004\": 0x00"
+          ]
+        ],
+        "declared_row_count": 9,
+        "row_count": 9,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 46,
+      "kind": "sql",
+      "source_line": 295,
+      "sql": "CREATE TABLE gb18030_inputs (inbytes bytea, description text);",
+      "statement_li": [
+        "CREATE TABLE gb18030_inputs (inbytes bytea, description text);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 47,
+      "kind": "sql",
+      "source_line": 296,
+      "sql": "insert into gb18030_inputs  values\n  ('\\x666f6f',\t\t'valid, pure ASCII'),\n  ('\\x666f6fcff3',\t'valid'),\n  ('\\x666f6f8431a530',\t'valid, no translation to UTF-8'),\n  ('\\x666f6f84309c38',\t'valid, translates to UTF-8 by mapping function'),\n  ('\\xa6d9',  'valid, changed from version 2000 to 2022'),\n  ('\\x666f6f84309c',\t'incomplete char '),\n  ('\\x666f6f84309c0a',\t'incomplete char, followed by newline '),\n  ('\\x666f6f84',\t\t'incomplete char at end'),\n  ('\\x666f6f84309c3800', 'invalid, NUL byte'),\n  ('\\x666f6f84309c0038', 'invalid, NUL byte');",
+      "statement_li": [
+        "insert into gb18030_inputs  values\n  ('\\x666f6f',\t\t'valid, pure ASCII'),\n  ('\\x666f6fcff3',\t'valid'),\n  ('\\x666f6f8431a530',\t'valid, no translation to UTF-8'),\n  ('\\x666f6f84309c38',\t'valid, translates to UTF-8 by mapping function'),\n  ('\\xa6d9',  'valid, changed from version 2000 to 2022'),\n  ('\\x666f6f84309c',\t'incomplete char '),\n  ('\\x666f6f84309c0a',\t'incomplete char, followed by newline '),\n  ('\\x666f6f84',\t\t'incomplete char at end'),\n  ('\\x666f6f84309c3800', 'invalid, NUL byte'),\n  ('\\x666f6f84309c0038', 'invalid, NUL byte');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["insert"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 48,
+      "kind": "sql",
+      "source_line": 311,
+      "sql": "select description, inbytes, (test_conv(inbytes::text::bytea, 'gb18030', 'gb18030')).* from gb18030_inputs;",
+      "statement_li": [
+        "select description, inbytes, (test_conv(inbytes::text::bytea, 'gb18030', 'gb18030')).* from gb18030_inputs;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["description", "inbytes", "result", "errorat", "error"],
+        "row_li": [
+          ["valid, pure ASCII", "\\x666f6f", "\\x666f6f", "", ""],
+          ["valid", "\\x666f6fcff3", "\\x666f6fcff3", "", ""],
+          [
+            "valid, no translation to UTF-8",
+            "\\x666f6f8431a530",
+            "\\x666f6f8431a530",
+            "",
+            ""
+          ],
+          [
+            "valid, translates to UTF-8 by mapping function",
+            "\\x666f6f84309c38",
+            "\\x666f6f84309c38",
+            "",
+            ""
+          ],
+          [
+            "valid, changed from version 2000 to 2022",
+            "\\xa6d9",
+            "\\xa6d9",
+            "",
+            ""
+          ],
+          [
+            "incomplete char",
+            "\\x666f6f84309c",
+            "\\x666f6f",
+            "\\x84309c",
+            "invalid byte sequence for encoding \"GB18030\": 0x84 0x30 0x9c"
+          ],
+          [
+            "incomplete char, followed by newline",
+            "\\x666f6f84309c0a",
+            "\\x666f6f",
+            "\\x84309c0a",
+            "invalid byte sequence for encoding \"GB18030\": 0x84 0x30 0x9c 0x0a"
+          ],
+          [
+            "incomplete char at end",
+            "\\x666f6f84",
+            "\\x666f6f",
+            "\\x84",
+            "invalid byte sequence for encoding \"GB18030\": 0x84"
+          ],
+          [
+            "invalid, NUL byte",
+            "\\x666f6f84309c3800",
+            "\\x666f6f84309c38",
+            "\\x00",
+            "invalid byte sequence for encoding \"GB18030\": 0x00"
+          ],
+          [
+            "invalid, NUL byte",
+            "\\x666f6f84309c0038",
+            "\\x666f6f",
+            "\\x84309c0038",
+            "invalid byte sequence for encoding \"GB18030\": 0x84 0x30 0x9c 0x00"
+          ]
+        ],
+        "declared_row_count": 10,
+        "row_count": 10,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 49,
+      "kind": "sql",
+      "source_line": 313,
+      "sql": "select description, inbytes, (test_conv(inbytes, 'gb18030', 'utf8')).* from gb18030_inputs;",
+      "statement_li": [
+        "select description, inbytes, (test_conv(inbytes, 'gb18030', 'utf8')).* from gb18030_inputs;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["description", "inbytes", "result", "errorat", "error"],
+        "row_li": [
+          ["valid, pure ASCII", "\\x666f6f", "\\x666f6f", "", ""],
+          ["valid", "\\x666f6fcff3", "\\x666f6fe8b1a1", "", ""],
+          [
+            "valid, no translation to UTF-8",
+            "\\x666f6f8431a530",
+            "\\x666f6f",
+            "\\x8431a530",
+            "character with byte sequence 0x84 0x31 0xa5 0x30 in encoding \"GB18030\" has no equivalent in encoding \"UTF8\""
+          ],
+          [
+            "valid, translates to UTF-8 by mapping function",
+            "\\x666f6f84309c38",
+            "\\x666f6fefa8aa",
+            "",
+            ""
+          ],
+          [
+            "valid, changed from version 2000 to 2022",
+            "\\xa6d9",
+            "\\xefb890",
+            "",
+            ""
+          ],
+          [
+            "incomplete char",
+            "\\x666f6f84309c",
+            "\\x666f6f",
+            "\\x84309c",
+            "invalid byte sequence for encoding \"GB18030\": 0x84 0x30 0x9c"
+          ],
+          [
+            "incomplete char, followed by newline",
+            "\\x666f6f84309c0a",
+            "\\x666f6f",
+            "\\x84309c0a",
+            "invalid byte sequence for encoding \"GB18030\": 0x84 0x30 0x9c 0x0a"
+          ],
+          [
+            "incomplete char at end",
+            "\\x666f6f84",
+            "\\x666f6f",
+            "\\x84",
+            "invalid byte sequence for encoding \"GB18030\": 0x84"
+          ],
+          [
+            "invalid, NUL byte",
+            "\\x666f6f84309c3800",
+            "\\x666f6fefa8aa",
+            "\\x00",
+            "invalid byte sequence for encoding \"GB18030\": 0x00"
+          ],
+          [
+            "invalid, NUL byte",
+            "\\x666f6f84309c0038",
+            "\\x666f6f",
+            "\\x84309c0038",
+            "invalid byte sequence for encoding \"GB18030\": 0x84 0x30 0x9c 0x00"
+          ]
+        ],
+        "declared_row_count": 10,
+        "row_count": 10,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 50,
+      "kind": "sql",
+      "source_line": 319,
+      "sql": "CREATE TABLE iso8859_5_inputs (inbytes bytea, description text);",
+      "statement_li": [
+        "CREATE TABLE iso8859_5_inputs (inbytes bytea, description text);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 51,
+      "kind": "sql",
+      "source_line": 320,
+      "sql": "insert into iso8859_5_inputs  values\n  ('\\x666f6f',\t\t'valid, pure ASCII'),\n  ('\\xe4dede',\t\t'valid'),\n  ('\\x00',\t\t'invalid, NUL byte'),\n  ('\\xe400dede',\t'invalid, NUL byte'),\n  ('\\xe4dede00',\t'invalid, NUL byte');",
+      "statement_li": [
+        "insert into iso8859_5_inputs  values\n  ('\\x666f6f',\t\t'valid, pure ASCII'),\n  ('\\xe4dede',\t\t'valid'),\n  ('\\x00',\t\t'invalid, NUL byte'),\n  ('\\xe400dede',\t'invalid, NUL byte'),\n  ('\\xe4dede00',\t'invalid, NUL byte');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["insert"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 52,
+      "kind": "sql",
+      "source_line": 328,
+      "sql": "select description, inbytes, (test_conv(inbytes, 'iso8859-5', 'iso8859-5')).* from iso8859_5_inputs;",
+      "statement_li": [
+        "select description, inbytes, (test_conv(inbytes, 'iso8859-5', 'iso8859-5')).* from iso8859_5_inputs;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["description", "inbytes", "result", "errorat", "error"],
+        "row_li": [
+          ["valid, pure ASCII", "\\x666f6f", "\\x666f6f", "", ""],
+          ["valid", "\\xe4dede", "\\xe4dede", "", ""],
+          [
+            "invalid, NUL byte",
+            "\\x00",
+            "\\x",
+            "\\x00",
+            "invalid byte sequence for encoding \"ISO_8859_5\": 0x00"
+          ],
+          [
+            "invalid, NUL byte",
+            "\\xe400dede",
+            "\\xe4",
+            "\\x00dede",
+            "invalid byte sequence for encoding \"ISO_8859_5\": 0x00"
+          ],
+          [
+            "invalid, NUL byte",
+            "\\xe4dede00",
+            "\\xe4dede",
+            "\\x00",
+            "invalid byte sequence for encoding \"ISO_8859_5\": 0x00"
+          ]
+        ],
+        "declared_row_count": 5,
+        "row_count": 5,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 53,
+      "kind": "sql",
+      "source_line": 330,
+      "sql": "select description, inbytes, (test_conv(inbytes, 'iso8859-5', 'utf8')).* from iso8859_5_inputs;",
+      "statement_li": [
+        "select description, inbytes, (test_conv(inbytes, 'iso8859-5', 'utf8')).* from iso8859_5_inputs;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["description", "inbytes", "result", "errorat", "error"],
+        "row_li": [
+          ["valid, pure ASCII", "\\x666f6f", "\\x666f6f", "", ""],
+          ["valid", "\\xe4dede", "\\xd184d0bed0be", "", ""],
+          [
+            "invalid, NUL byte",
+            "\\x00",
+            "\\x",
+            "\\x00",
+            "invalid byte sequence for encoding \"ISO_8859_5\": 0x00"
+          ],
+          [
+            "invalid, NUL byte",
+            "\\xe400dede",
+            "\\xd184",
+            "\\x00dede",
+            "invalid byte sequence for encoding \"ISO_8859_5\": 0x00"
+          ],
+          [
+            "invalid, NUL byte",
+            "\\xe4dede00",
+            "\\xd184d0bed0be",
+            "\\x00",
+            "invalid byte sequence for encoding \"ISO_8859_5\": 0x00"
+          ]
+        ],
+        "declared_row_count": 5,
+        "row_count": 5,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 54,
+      "kind": "sql",
+      "source_line": 331,
+      "sql": "select description, inbytes, (test_conv(inbytes, 'iso8859-5', 'koi8r')).* from iso8859_5_inputs;",
+      "statement_li": [
+        "select description, inbytes, (test_conv(inbytes, 'iso8859-5', 'koi8r')).* from iso8859_5_inputs;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["description", "inbytes", "result", "errorat", "error"],
+        "row_li": [
+          ["valid, pure ASCII", "\\x666f6f", "\\x666f6f", "", ""],
+          ["valid", "\\xe4dede", "\\xc6cfcf", "", ""],
+          [
+            "invalid, NUL byte",
+            "\\x00",
+            "\\x",
+            "\\x00",
+            "invalid byte sequence for encoding \"ISO_8859_5\": 0x00"
+          ],
+          [
+            "invalid, NUL byte",
+            "\\xe400dede",
+            "\\xc6",
+            "\\x00dede",
+            "invalid byte sequence for encoding \"ISO_8859_5\": 0x00"
+          ],
+          [
+            "invalid, NUL byte",
+            "\\xe4dede00",
+            "\\xc6cfcf",
+            "\\x00",
+            "invalid byte sequence for encoding \"ISO_8859_5\": 0x00"
+          ]
+        ],
+        "declared_row_count": 5,
+        "row_count": 5,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 55,
+      "kind": "sql",
+      "source_line": 336,
+      "sql": "CREATE TABLE big5_inputs (inbytes bytea, description text);",
+      "statement_li": [
+        "CREATE TABLE big5_inputs (inbytes bytea, description text);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 56,
+      "kind": "sql",
+      "source_line": 337,
+      "sql": "insert into big5_inputs  values\n  ('\\x666f6f',\t\t'valid, pure ASCII'),\n  ('\\x666f6fb648',\t'valid'),\n  ('\\x666f6fa27f',\t'valid, no translation to UTF-8'),\n  ('\\x666f6fb60048',\t'invalid, NUL byte'),\n  ('\\x666f6fb64800',\t'invalid, NUL byte');",
+      "statement_li": [
+        "insert into big5_inputs  values\n  ('\\x666f6f',\t\t'valid, pure ASCII'),\n  ('\\x666f6fb648',\t'valid'),\n  ('\\x666f6fa27f',\t'valid, no translation to UTF-8'),\n  ('\\x666f6fb60048',\t'invalid, NUL byte'),\n  ('\\x666f6fb64800',\t'invalid, NUL byte');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["insert"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 57,
+      "kind": "sql",
+      "source_line": 345,
+      "sql": "select description, inbytes, (test_conv(inbytes, 'big5', 'big5')).* from big5_inputs;",
+      "statement_li": [
+        "select description, inbytes, (test_conv(inbytes, 'big5', 'big5')).* from big5_inputs;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["description", "inbytes", "result", "errorat", "error"],
+        "row_li": [
+          ["valid, pure ASCII", "\\x666f6f", "\\x666f6f", "", ""],
+          ["valid", "\\x666f6fb648", "\\x666f6fb648", "", ""],
+          [
+            "valid, no translation to UTF-8",
+            "\\x666f6fa27f",
+            "\\x666f6fa27f",
+            "",
+            ""
+          ],
+          [
+            "invalid, NUL byte",
+            "\\x666f6fb60048",
+            "\\x666f6f",
+            "\\xb60048",
+            "invalid byte sequence for encoding \"BIG5\": 0xb6 0x00"
+          ],
+          [
+            "invalid, NUL byte",
+            "\\x666f6fb64800",
+            "\\x666f6fb648",
+            "\\x00",
+            "invalid byte sequence for encoding \"BIG5\": 0x00"
+          ]
+        ],
+        "declared_row_count": 5,
+        "row_count": 5,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 58,
+      "kind": "sql",
+      "source_line": 347,
+      "sql": "select description, inbytes, (test_conv(inbytes, 'big5', 'utf8')).* from big5_inputs;",
+      "statement_li": [
+        "select description, inbytes, (test_conv(inbytes, 'big5', 'utf8')).* from big5_inputs;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["description", "inbytes", "result", "errorat", "error"],
+        "row_li": [
+          ["valid, pure ASCII", "\\x666f6f", "\\x666f6f", "", ""],
+          ["valid", "\\x666f6fb648", "\\x666f6fe8b1a1", "", ""],
+          [
+            "valid, no translation to UTF-8",
+            "\\x666f6fa27f",
+            "\\x666f6f",
+            "\\xa27f",
+            "character with byte sequence 0xa2 0x7f in encoding \"BIG5\" has no equivalent in encoding \"UTF8\""
+          ],
+          [
+            "invalid, NUL byte",
+            "\\x666f6fb60048",
+            "\\x666f6f",
+            "\\xb60048",
+            "invalid byte sequence for encoding \"BIG5\": 0xb6 0x00"
+          ],
+          [
+            "invalid, NUL byte",
+            "\\x666f6fb64800",
+            "\\x666f6fe8b1a1",
+            "\\x00",
+            "invalid byte sequence for encoding \"BIG5\": 0x00"
+          ]
+        ],
+        "declared_row_count": 5,
+        "row_count": 5,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    }
+  ]
+}

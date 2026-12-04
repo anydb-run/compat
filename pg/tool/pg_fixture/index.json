@@ -1,0 +1,6124 @@
+{
+  "source": "../pg/src/test/regress",
+  "pg_version": "19.0",
+  "generated_by": "tool/pgConvert.js",
+  "total_sql_count": 245,
+  "tier_counts": {
+    "tier1": 188,
+    "tier2": 14,
+    "excluded": 43
+  },
+  "coverage_complete": true,
+  "case_totals": {
+    "cases": 57496,
+    "statements": 55222,
+    "meta": 2397,
+    "errors": 7261,
+    "supported": 49495,
+    "skipped": 8001
+  },
+  "schedule": {
+    "setup_li": ["test_setup"],
+    "group_li": [
+      {
+        "index": 0,
+        "suite_li": ["test_setup"],
+        "note_li": [
+          "----------",
+          "src/test/regress/parallel_schedule",
+          "",
+          "Most test scripts can be run after running just test_setup and possibly",
+          "create_index.  Exceptions to this rule are documented below.",
+          "",
+          "By convention, we put no more than twenty tests in any one parallel group;",
+          "this limits the number of connections needed to run the tests.",
+          "----------",
+          "required setup steps"
+        ]
+      },
+      {
+        "index": 1,
+        "suite_li": [
+          "boolean",
+          "char",
+          "name",
+          "varchar",
+          "text",
+          "int2",
+          "int4",
+          "int8",
+          "oid",
+          "float4",
+          "float8",
+          "bit",
+          "numeric",
+          "txid",
+          "uuid",
+          "enum",
+          "money",
+          "rangetypes",
+          "pg_lsn",
+          "regproc"
+        ],
+        "note_li": [
+          "----------",
+          "The first group of parallel tests",
+          "----------"
+        ]
+      },
+      {
+        "index": 2,
+        "suite_li": [
+          "strings",
+          "md5",
+          "numerology",
+          "point",
+          "lseg",
+          "line",
+          "box",
+          "path",
+          "polygon",
+          "circle",
+          "date",
+          "time",
+          "timetz",
+          "timestamp",
+          "timestamptz",
+          "interval",
+          "inet",
+          "macaddr",
+          "macaddr8",
+          "multirangetypes"
+        ],
+        "note_li": [
+          "----------",
+          "The second group of parallel tests",
+          "multirangetypes depends on rangetypes",
+          "multirangetypes shouldn't run concurrently with type_sanity",
+          "----------"
+        ]
+      },
+      {
+        "index": 3,
+        "suite_li": [
+          "geometry",
+          "horology",
+          "tstypes",
+          "regex",
+          "type_sanity",
+          "opr_sanity",
+          "misc_sanity",
+          "comments",
+          "expressions",
+          "unicode",
+          "xid",
+          "mvcc",
+          "database",
+          "stats_import",
+          "pg_ndistinct",
+          "pg_dependencies",
+          "oid8",
+          "encoding",
+          "euc_kr"
+        ],
+        "note_li": [
+          "----------",
+          "Another group of parallel tests",
+          "geometry depends on point, lseg, line, box, path, polygon, circle",
+          "horology depends on date, time, timetz, timestamp, timestamptz, interval",
+          "----------"
+        ]
+      },
+      {
+        "index": 4,
+        "suite_li": [
+          "copy",
+          "copyselect",
+          "copydml",
+          "copyencoding",
+          "insert",
+          "insert_conflict"
+        ],
+        "note_li": [
+          "----------",
+          "Load huge amounts of data",
+          "We should split the data files into single files and then",
+          "execute two copy tests in parallel, to check that copy itself",
+          "is concurrent safe.",
+          "----------"
+        ]
+      },
+      {
+        "index": 5,
+        "suite_li": [
+          "create_function_c",
+          "create_misc",
+          "create_operator",
+          "create_procedure",
+          "create_table",
+          "create_type",
+          "create_schema"
+        ],
+        "note_li": [
+          "----------",
+          "More groups of parallel tests",
+          "Note: many of the tests in later groups depend on create_index",
+          "----------"
+        ]
+      },
+      {
+        "index": 6,
+        "suite_li": [
+          "create_index",
+          "create_index_spgist",
+          "create_view",
+          "index_including",
+          "index_including_gist"
+        ],
+        "note_li": []
+      },
+      {
+        "index": 7,
+        "suite_li": [
+          "create_aggregate",
+          "create_function_sql",
+          "create_cast",
+          "constraints",
+          "triggers",
+          "select",
+          "inherit",
+          "typed_table",
+          "vacuum",
+          "drop_if_exists",
+          "updatable_views",
+          "roleattributes",
+          "create_am",
+          "hash_func",
+          "errors",
+          "infinite_recurse"
+        ],
+        "note_li": [
+          "----------",
+          "Another group of parallel tests",
+          "----------"
+        ]
+      },
+      {
+        "index": 8,
+        "suite_li": ["sanity_check"],
+        "note_li": [
+          "----------",
+          "sanity_check does a vacuum, affecting the sort order of SELECT *",
+          "results. So it should not run parallel to other tests.",
+          "----------"
+        ]
+      },
+      {
+        "index": 9,
+        "suite_li": [
+          "select_into",
+          "select_distinct",
+          "select_distinct_on",
+          "select_implicit",
+          "select_having",
+          "subselect",
+          "union",
+          "case",
+          "join",
+          "aggregates",
+          "transactions",
+          "random",
+          "portals",
+          "arrays",
+          "btree_index",
+          "hash_index",
+          "update",
+          "delete",
+          "namespace",
+          "prepared_xacts"
+        ],
+        "note_li": [
+          "----------",
+          "Another group of parallel tests",
+          "aggregates depends on create_aggregate",
+          "join depends on create_misc",
+          "----------"
+        ]
+      },
+      {
+        "index": 10,
+        "suite_li": [
+          "brin",
+          "gin",
+          "gist",
+          "spgist",
+          "privileges",
+          "init_privs",
+          "security_label",
+          "collate",
+          "matview",
+          "lock",
+          "replica_identity",
+          "rowsecurity",
+          "object_address",
+          "tablesample",
+          "groupingsets",
+          "drop_operator",
+          "password",
+          "identity",
+          "generated_stored",
+          "join_hash"
+        ],
+        "note_li": [
+          "----------",
+          "Another group of parallel tests",
+          "----------"
+        ]
+      },
+      {
+        "index": 11,
+        "suite_li": ["brin_bloom", "brin_multi"],
+        "note_li": ["----------", "Additional BRIN tests", "----------"]
+      },
+      {
+        "index": 12,
+        "suite_li": [
+          "create_table_like",
+          "alter_generic",
+          "alter_operator",
+          "misc",
+          "async",
+          "dbsize",
+          "merge",
+          "misc_functions",
+          "nls",
+          "sysviews",
+          "tsrf",
+          "tid",
+          "tidscan",
+          "tidrangescan",
+          "collate.utf8",
+          "collate.icu.utf8",
+          "incremental_sort",
+          "create_role",
+          "without_overlaps",
+          "generated_virtual"
+        ],
+        "note_li": [
+          "----------",
+          "Another group of parallel tests",
+          "----------"
+        ]
+      },
+      {
+        "index": 13,
+        "suite_li": [
+          "rules",
+          "psql",
+          "psql_crosstab",
+          "psql_pipeline",
+          "amutils",
+          "stats_ext",
+          "collate.linux.utf8",
+          "collate.windows.win1252"
+        ],
+        "note_li": [
+          "collate.linux.utf8 and collate.icu.utf8 tests cannot be run in parallel with each other",
+          "psql depends on create_am",
+          "amutils depends on geometry, create_index_spgist, hash_index, brin"
+        ]
+      },
+      {
+        "index": 14,
+        "suite_li": ["select_parallel"],
+        "note_li": [
+          "----------",
+          "Run these alone so they don't run out of parallel workers",
+          "select_parallel depends on create_misc",
+          "----------"
+        ]
+      },
+      {
+        "index": 15,
+        "suite_li": ["write_parallel"],
+        "note_li": []
+      },
+      {
+        "index": 16,
+        "suite_li": ["vacuum_parallel"],
+        "note_li": []
+      },
+      {
+        "index": 17,
+        "suite_li": ["maintain_every"],
+        "note_li": [
+          "Run this alone, because concurrent DROP TABLE would make non-superuser",
+          "\"ANALYZE;\" fail with \"relation with OID $n does not exist\"."
+        ]
+      },
+      {
+        "index": 18,
+        "suite_li": ["publication", "subscription"],
+        "note_li": ["no relation related tests can be put in this group"]
+      },
+      {
+        "index": 19,
+        "suite_li": [
+          "select_views",
+          "portals_p2",
+          "portals_inflight",
+          "foreign_key",
+          "dependency",
+          "guc",
+          "bitmapops",
+          "combocid",
+          "tsearch",
+          "tsdicts",
+          "foreign_data",
+          "window",
+          "xmlmap",
+          "functional_deps",
+          "advisory_lock",
+          "indirect_toast",
+          "equivclass",
+          "stats_rewrite",
+          "alter_column_type"
+        ],
+        "note_li": [
+          "----------",
+          "Another group of parallel tests",
+          "select_views depends on create_view",
+          "----------"
+        ]
+      },
+      {
+        "index": 20,
+        "suite_li": [
+          "json",
+          "jsonb",
+          "json_encoding",
+          "jsonpath",
+          "jsonpath_encoding",
+          "jsonb_jsonpath",
+          "sqljson",
+          "sqljson_queryfuncs",
+          "sqljson_jsontable"
+        ],
+        "note_li": [
+          "----------",
+          "Another group of parallel tests (JSON related)",
+          "----------"
+        ]
+      },
+      {
+        "index": 21,
+        "suite_li": [
+          "plancache",
+          "limit",
+          "plpgsql",
+          "copy2",
+          "temp",
+          "domain",
+          "rangefuncs",
+          "prepare",
+          "conversion",
+          "truncate",
+          "alter_table",
+          "sequence",
+          "polymorphism",
+          "rowtypes",
+          "returning",
+          "largeobject",
+          "with",
+          "xml"
+        ],
+        "note_li": [
+          "----------",
+          "Another group of parallel tests",
+          "with depends on create_misc",
+          "NB: temp.sql does reconnects which transiently uses 2 connections,",
+          "so keep this parallel group to at most 19 tests",
+          "----------"
+        ]
+      },
+      {
+        "index": 22,
+        "suite_li": ["rowtypes_alter"],
+        "note_li": [
+          "rowtypes_alter relies on cached plans surviving across statements, which",
+          "concurrent DDL can prevent, and on parallel workers being available, so run",
+          "it by itself"
+        ]
+      },
+      {
+        "index": 23,
+        "suite_li": [
+          "partition_join",
+          "partition_prune",
+          "reloptions",
+          "hash_part",
+          "indexing",
+          "partition_aggregate",
+          "partition_info",
+          "tuplesort",
+          "explain",
+          "memoize",
+          "stats",
+          "predicate",
+          "numa",
+          "eager_aggregate",
+          "planner_est",
+          "attribute_version"
+        ],
+        "note_li": [
+          "----------",
+          "Another group of parallel tests",
+          "",
+          "The stats test resets stats, so nothing else needing stats access can be in",
+          "this group.",
+          "----------"
+        ]
+      },
+      {
+        "index": 24,
+        "suite_li": [
+          "compression",
+          "compression_lz4",
+          "compression_pglz",
+          "cluster"
+        ],
+        "note_li": [
+          "----------",
+          "Another group of parallel tests (compression)",
+          "----------"
+        ]
+      },
+      {
+        "index": 25,
+        "suite_li": ["oidjoins", "event_trigger"],
+        "note_li": [
+          "event_trigger depends on create_am and cannot run concurrently with",
+          "any test that runs DDL",
+          "oidjoins is read-only, though, and should run late for best coverage"
+        ]
+      },
+      {
+        "index": 26,
+        "suite_li": ["event_trigger_login"],
+        "note_li": [
+          "event_trigger_login cannot run concurrently with any other tests because",
+          "on-login event handling could catch connection of a concurrent test."
+        ]
+      },
+      {
+        "index": 27,
+        "suite_li": ["fast_default"],
+        "note_li": [
+          "this test also uses event triggers, so likewise run it by itself"
+        ]
+      },
+      {
+        "index": 28,
+        "suite_li": ["tablespace"],
+        "note_li": [
+          "run tablespace test at the end because it drops the tablespace created during",
+          "setup that other tests may use."
+        ]
+      }
+    ],
+    "dependency_li": [
+      {
+        "suite": "multirangetypes",
+        "requires_li": ["rangetypes"]
+      },
+      {
+        "suite": "geometry",
+        "requires_li": [
+          "point",
+          "lseg",
+          "line",
+          "box",
+          "path",
+          "polygon",
+          "circle"
+        ]
+      },
+      {
+        "suite": "horology",
+        "requires_li": [
+          "date",
+          "time",
+          "timetz",
+          "timestamp",
+          "timestamptz",
+          "interval"
+        ]
+      },
+      {
+        "suite": "aggregates",
+        "requires_li": ["create_aggregate"]
+      },
+      {
+        "suite": "join",
+        "requires_li": ["create_misc"]
+      },
+      {
+        "suite": "psql",
+        "requires_li": ["create_am"]
+      },
+      {
+        "suite": "amutils",
+        "requires_li": ["geometry", "create_index_spgist", "hash_index", "brin"]
+      },
+      {
+        "suite": "select_parallel",
+        "requires_li": ["create_misc"]
+      },
+      {
+        "suite": "select_views",
+        "requires_li": ["create_view"]
+      },
+      {
+        "suite": "with",
+        "requires_li": ["create_misc"]
+      },
+      {
+        "suite": "event_trigger",
+        "requires_li": ["create_am"]
+      }
+    ],
+    "late_group_requires_li": ["create_index"],
+    "extra_test_li": ["numeric_big"],
+    "unscheduled_li": ["reindex_catalog"]
+  },
+  "resultmap_li": [
+    {
+      "test": "float4",
+      "kind": "out",
+      "platform": ".*-.*-cygwin.*",
+      "file": "float4-misrounded-input.out"
+    },
+    {
+      "test": "float4",
+      "kind": "out",
+      "platform": ".*-.*-mingw.*",
+      "file": "float4-misrounded-input.out"
+    }
+  ],
+  "pgbench": {
+    "file": "pgbench_workloads.json",
+    "builtin_li": ["tpcb-like", "simple-update", "select-only"],
+    "table_li": [
+      "pgbench_history",
+      "pgbench_tellers",
+      "pgbench_accounts",
+      "pgbench_branches"
+    ]
+  },
+  "suite_li": [
+    {
+      "name": "advisory_lock",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 19,
+        "position": 14,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 38,
+        "statements": 38,
+        "meta": 0,
+        "errors": 0,
+        "supported": 38,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/advisory_lock.json"
+    },
+    {
+      "name": "aggregates",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 9,
+        "position": 9,
+        "requires_li": ["test_setup", "create_aggregate", "create_index"]
+      },
+      "totals": {
+        "cases": 617,
+        "statements": 615,
+        "meta": 2,
+        "errors": 27,
+        "supported": 615,
+        "skipped": 2
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/aggregates.json"
+    },
+    {
+      "name": "alter_column_type",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 19,
+        "position": 18,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 215,
+        "statements": 215,
+        "meta": 0,
+        "errors": 32,
+        "supported": 215,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/alter_column_type.json"
+    },
+    {
+      "name": "alter_generic",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 12,
+        "position": 1,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 336,
+        "statements": 333,
+        "meta": 3,
+        "errors": 108,
+        "supported": 326,
+        "skipped": 10
+      },
+      "skip_reason_li": [
+        "psql metacommand",
+        "C-language UDF",
+        "foreign data wrapper / C handler",
+        "unsupported server feature"
+      ],
+      "file": "regress/alter_generic.json"
+    },
+    {
+      "name": "alter_operator",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 12,
+        "position": 2,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 70,
+        "statements": 70,
+        "meta": 0,
+        "errors": 12,
+        "supported": 70,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/alter_operator.json"
+    },
+    {
+      "name": "alter_table",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 21,
+        "position": 10,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 1850,
+        "statements": 1780,
+        "meta": 81,
+        "errors": 326,
+        "supported": 1766,
+        "skipped": 84
+      },
+      "skip_reason_li": [
+        "psql metacommand",
+        "VACUUM maintenance",
+        "CLUSTER physical rewrite"
+      ],
+      "file": "regress/alter_table.json"
+    },
+    {
+      "name": "amutils",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "c_access_method",
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 13,
+        "position": 4,
+        "requires_li": [
+          "test_setup",
+          "geometry",
+          "create_index_spgist",
+          "hash_index",
+          "brin",
+          "create_index"
+        ]
+      },
+      "totals": {
+        "cases": 10,
+        "statements": 10,
+        "meta": 0,
+        "errors": 0,
+        "supported": 0,
+        "skipped": 10
+      },
+      "skip_reason_li": [
+        "index AM property functions requiring C access methods"
+      ],
+      "file": "regress/amutils.json"
+    },
+    {
+      "name": "arrays",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 9,
+        "position": 13,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 522,
+        "statements": 518,
+        "meta": 4,
+        "errors": 80,
+        "supported": 518,
+        "skipped": 4
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/arrays.json"
+    },
+    {
+      "name": "async",
+      "tier": "tier2",
+      "subsystem": "async_listen_notify",
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 12,
+        "position": 4,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 12,
+        "statements": 12,
+        "meta": 0,
+        "errors": 3,
+        "supported": 12,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/async.json"
+    },
+    {
+      "name": "attribute_version",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "physical_tuple",
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 23,
+        "position": 15,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 111,
+        "statements": 107,
+        "meta": 4,
+        "errors": 11,
+        "supported": 0,
+        "skipped": 111
+      },
+      "skip_reason_li": ["on-disk composite attribute version layout"],
+      "file": "regress/attribute_version.json"
+    },
+    {
+      "name": "bit",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 1,
+        "position": 11,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 133,
+        "statements": 132,
+        "meta": 1,
+        "errors": 13,
+        "supported": 132,
+        "skipped": 1
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/bit.json"
+    },
+    {
+      "name": "bitmapops",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "index_internals",
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 19,
+        "position": 6,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 12,
+        "statements": 12,
+        "meta": 0,
+        "errors": 0,
+        "supported": 0,
+        "skipped": 12
+      },
+      "skip_reason_li": [
+        "bitmap lossy-page thresholds tied to physical heap layout"
+      ],
+      "file": "regress/bitmapops.json"
+    },
+    {
+      "name": "boolean",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 1,
+        "position": 0,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 99,
+        "statements": 98,
+        "meta": 1,
+        "errors": 13,
+        "supported": 98,
+        "skipped": 1
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/boolean.json"
+    },
+    {
+      "name": "box",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 2,
+        "position": 6,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 101,
+        "statements": 101,
+        "meta": 0,
+        "errors": 5,
+        "supported": 101,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/box.json"
+    },
+    {
+      "name": "brin",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "index_internals",
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 10,
+        "position": 0,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 77,
+        "statements": 77,
+        "meta": 0,
+        "errors": 5,
+        "supported": 0,
+        "skipped": 77
+      },
+      "skip_reason_li": [
+        "BRIN index low-level page layout and range summarization"
+      ],
+      "file": "regress/brin.json"
+    },
+    {
+      "name": "brin_bloom",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "index_internals",
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 11,
+        "position": 0,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 40,
+        "statements": 40,
+        "meta": 0,
+        "errors": 8,
+        "supported": 0,
+        "skipped": 40
+      },
+      "skip_reason_li": ["BRIN bloom-filter index physical summary pages"],
+      "file": "regress/brin_bloom.json"
+    },
+    {
+      "name": "brin_multi",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "index_internals",
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 11,
+        "position": 1,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 179,
+        "statements": 179,
+        "meta": 0,
+        "errors": 7,
+        "supported": 0,
+        "skipped": 179
+      },
+      "skip_reason_li": ["BRIN minmax-multi index physical summary pages"],
+      "file": "regress/brin_multi.json"
+    },
+    {
+      "name": "btree_index",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "index_internals",
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 9,
+        "position": 14,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 164,
+        "statements": 159,
+        "meta": 5,
+        "errors": 3,
+        "supported": 0,
+        "skipped": 164
+      },
+      "skip_reason_li": [
+        "btree physical page split and deduplication internals"
+      ],
+      "file": "regress/btree_index.json"
+    },
+    {
+      "name": "case",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 9,
+        "position": 7,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 64,
+        "statements": 64,
+        "meta": 0,
+        "errors": 1,
+        "supported": 64,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/case.json"
+    },
+    {
+      "name": "char",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 1,
+        "position": 1,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 32,
+        "statements": 32,
+        "meta": 0,
+        "errors": 2,
+        "supported": 32,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/char.json"
+    },
+    {
+      "name": "circle",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 2,
+        "position": 9,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 22,
+        "statements": 22,
+        "meta": 0,
+        "errors": 5,
+        "supported": 22,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/circle.json"
+    },
+    {
+      "name": "cluster",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "maintenance",
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 24,
+        "position": 3,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 276,
+        "statements": 275,
+        "meta": 1,
+        "errors": 19,
+        "supported": 0,
+        "skipped": 276
+      },
+      "skip_reason_li": ["CLUSTER physical heap rewrite"],
+      "file": "regress/cluster.json"
+    },
+    {
+      "name": "collate",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 10,
+        "position": 7,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 149,
+        "statements": 146,
+        "meta": 3,
+        "errors": 36,
+        "supported": 146,
+        "skipped": 3
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/collate.json"
+    },
+    {
+      "name": "collate.icu.utf8",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 12,
+        "position": 15,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 779,
+        "statements": 774,
+        "meta": 7,
+        "errors": 54,
+        "supported": 772,
+        "skipped": 7
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/collate.icu.utf8.json"
+    },
+    {
+      "name": "collate.linux.utf8",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 13,
+        "position": 6,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 213,
+        "statements": 206,
+        "meta": 7,
+        "errors": 28,
+        "supported": 206,
+        "skipped": 7
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/collate.linux.utf8.json"
+    },
+    {
+      "name": "collate.utf8",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 12,
+        "position": 14,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 62,
+        "statements": 59,
+        "meta": 3,
+        "errors": 2,
+        "supported": 59,
+        "skipped": 3
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/collate.utf8.json"
+    },
+    {
+      "name": "collate.windows.win1252",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 13,
+        "position": 7,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 180,
+        "statements": 173,
+        "meta": 7,
+        "errors": 25,
+        "supported": 173,
+        "skipped": 7
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/collate.windows.win1252.json"
+    },
+    {
+      "name": "combocid",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "physical_tuple",
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 19,
+        "position": 7,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 62,
+        "statements": 62,
+        "meta": 0,
+        "errors": 0,
+        "supported": 0,
+        "skipped": 62
+      },
+      "skip_reason_li": [
+        "combo command ID tuple visibility (physical tuple identity)"
+      ],
+      "file": "regress/combocid.json"
+    },
+    {
+      "name": "comments",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 3,
+        "position": 7,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 6,
+        "statements": 6,
+        "meta": 0,
+        "errors": 0,
+        "supported": 6,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/comments.json"
+    },
+    {
+      "name": "compression",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "toast",
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 24,
+        "position": 0,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 53,
+        "statements": 41,
+        "meta": 12,
+        "errors": 5,
+        "supported": 0,
+        "skipped": 53
+      },
+      "skip_reason_li": ["TOAST compression internals"],
+      "file": "regress/compression.json"
+    },
+    {
+      "name": "compression_lz4",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "toast",
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 24,
+        "position": 1,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 80,
+        "statements": 67,
+        "meta": 13,
+        "errors": 2,
+        "supported": 0,
+        "skipped": 80
+      },
+      "skip_reason_li": ["LZ4 TOAST compression internals"],
+      "file": "regress/compression_lz4.json"
+    },
+    {
+      "name": "compression_pglz",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "toast",
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 24,
+        "position": 2,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 21,
+        "statements": 18,
+        "meta": 3,
+        "errors": 11,
+        "supported": 0,
+        "skipped": 21
+      },
+      "skip_reason_li": ["PGLZ TOAST compression internals"],
+      "file": "regress/compression_pglz.json"
+    },
+    {
+      "name": "constraints",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 7,
+        "position": 3,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 642,
+        "statements": 603,
+        "meta": 39,
+        "errors": 112,
+        "supported": 602,
+        "skipped": 40
+      },
+      "skip_reason_li": ["psql metacommand", "REINDEX maintenance"],
+      "file": "regress/constraints.json"
+    },
+    {
+      "name": "conversion",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 21,
+        "position": 8,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 58,
+        "statements": 55,
+        "meta": 3,
+        "errors": 3,
+        "supported": 53,
+        "skipped": 5
+      },
+      "skip_reason_li": ["psql metacommand", "C-language UDF"],
+      "file": "regress/conversion.json"
+    },
+    {
+      "name": "copy",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 4,
+        "position": 0,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 202,
+        "statements": 191,
+        "meta": 11,
+        "errors": 30,
+        "supported": 188,
+        "skipped": 14
+      },
+      "skip_reason_li": [
+        "psql metacommand",
+        "foreign data wrapper / C handler"
+      ],
+      "file": "regress/copy.json"
+    },
+    {
+      "name": "copy2",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "server_filesystem",
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 21,
+        "position": 3,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 321,
+        "statements": 310,
+        "meta": 11,
+        "errors": 93,
+        "supported": 0,
+        "skipped": 321
+      },
+      "skip_reason_li": [
+        "COPY FROM file/PROGRAM server-side filesystem transport"
+      ],
+      "file": "regress/copy2.json"
+    },
+    {
+      "name": "copydml",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 4,
+        "position": 2,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 62,
+        "statements": 59,
+        "meta": 3,
+        "errors": 16,
+        "supported": 59,
+        "skipped": 3
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/copydml.json"
+    },
+    {
+      "name": "copyencoding",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 4,
+        "position": 3,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 36,
+        "statements": 27,
+        "meta": 9,
+        "errors": 2,
+        "supported": 27,
+        "skipped": 9
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/copyencoding.json"
+    },
+    {
+      "name": "copyselect",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 4,
+        "position": 1,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 37,
+        "statements": 42,
+        "meta": 3,
+        "errors": 6,
+        "supported": 34,
+        "skipped": 3
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/copyselect.json"
+    },
+    {
+      "name": "create_aggregate",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 7,
+        "position": 0,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 61,
+        "statements": 60,
+        "meta": 1,
+        "errors": 16,
+        "supported": 60,
+        "skipped": 1
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/create_aggregate.json"
+    },
+    {
+      "name": "create_am",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "c_access_method",
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 7,
+        "position": 12,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 142,
+        "statements": 142,
+        "meta": 0,
+        "errors": 21,
+        "supported": 0,
+        "skipped": 142
+      },
+      "skip_reason_li": ["custom C-language access method implementation"],
+      "file": "regress/create_am.json"
+    },
+    {
+      "name": "create_cast",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 7,
+        "position": 2,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 24,
+        "statements": 24,
+        "meta": 0,
+        "errors": 3,
+        "supported": 24,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/create_cast.json"
+    },
+    {
+      "name": "create_function_c",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "c_extension",
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 5,
+        "position": 0,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 10,
+        "statements": 5,
+        "meta": 5,
+        "errors": 3,
+        "supported": 0,
+        "skipped": 10
+      },
+      "skip_reason_li": ["C-language UDF (server SPI) extension"],
+      "file": "regress/create_function_c.json"
+    },
+    {
+      "name": "create_function_sql",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 7,
+        "position": 1,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 196,
+        "statements": 196,
+        "meta": 0,
+        "errors": 25,
+        "supported": 196,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/create_function_sql.json"
+    },
+    {
+      "name": "create_index",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 6,
+        "position": 0,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 721,
+        "statements": 696,
+        "meta": 25,
+        "errors": 55,
+        "supported": 627,
+        "skipped": 94
+      },
+      "skip_reason_li": [
+        "psql metacommand",
+        "VACUUM FULL physical rewrite",
+        "REINDEX maintenance",
+        "VACUUM maintenance"
+      ],
+      "file": "regress/create_index.json"
+    },
+    {
+      "name": "create_index_spgist",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "index_internals",
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 6,
+        "position": 1,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 202,
+        "statements": 202,
+        "meta": 0,
+        "errors": 0,
+        "supported": 0,
+        "skipped": 202
+      },
+      "skip_reason_li": ["SP-GiST index DDL and physical layout"],
+      "file": "regress/create_index_spgist.json"
+    },
+    {
+      "name": "create_misc",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 5,
+        "position": 1,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 88,
+        "statements": 88,
+        "meta": 0,
+        "errors": 0,
+        "supported": 88,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/create_misc.json"
+    },
+    {
+      "name": "create_operator",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 5,
+        "position": 2,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 120,
+        "statements": 120,
+        "meta": 0,
+        "errors": 32,
+        "supported": 120,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/create_operator.json"
+    },
+    {
+      "name": "create_procedure",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 5,
+        "position": 3,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 115,
+        "statements": 107,
+        "meta": 8,
+        "errors": 22,
+        "supported": 107,
+        "skipped": 8
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/create_procedure.json"
+    },
+    {
+      "name": "create_role",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 12,
+        "position": 17,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 146,
+        "statements": 146,
+        "meta": 0,
+        "errors": 51,
+        "supported": 146,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/create_role.json"
+    },
+    {
+      "name": "create_schema",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 5,
+        "position": 6,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 34,
+        "statements": 29,
+        "meta": 5,
+        "errors": 15,
+        "supported": 29,
+        "skipped": 5
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/create_schema.json"
+    },
+    {
+      "name": "create_table",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 5,
+        "position": 4,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 351,
+        "statements": 334,
+        "meta": 23,
+        "errors": 114,
+        "supported": 325,
+        "skipped": 26
+      },
+      "skip_reason_li": [
+        "REINDEX maintenance",
+        "psql metacommand",
+        "psql echo suppressed (\\set ECHO none)"
+      ],
+      "file": "regress/create_table.json"
+    },
+    {
+      "name": "create_table_like",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 12,
+        "position": 0,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 209,
+        "statements": 183,
+        "meta": 26,
+        "errors": 12,
+        "supported": 179,
+        "skipped": 30
+      },
+      "skip_reason_li": [
+        "psql metacommand",
+        "foreign data wrapper / C handler"
+      ],
+      "file": "regress/create_table_like.json"
+    },
+    {
+      "name": "create_type",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 5,
+        "position": 5,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 98,
+        "statements": 95,
+        "meta": 3,
+        "errors": 26,
+        "supported": 86,
+        "skipped": 12
+      },
+      "skip_reason_li": ["psql metacommand", "C-language UDF"],
+      "file": "regress/create_type.json"
+    },
+    {
+      "name": "create_view",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 6,
+        "position": 2,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 346,
+        "statements": 310,
+        "meta": 36,
+        "errors": 19,
+        "supported": 309,
+        "skipped": 37
+      },
+      "skip_reason_li": ["psql metacommand", "C-language UDF"],
+      "file": "regress/create_view.json"
+    },
+    {
+      "name": "database",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 3,
+        "position": 12,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 27,
+        "statements": 27,
+        "meta": 0,
+        "errors": 2,
+        "supported": 27,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/database.json"
+    },
+    {
+      "name": "date",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 2,
+        "position": 10,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 271,
+        "statements": 271,
+        "meta": 0,
+        "errors": 57,
+        "supported": 271,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/date.json"
+    },
+    {
+      "name": "dbsize",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "physical_storage",
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 12,
+        "position": 5,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 25,
+        "statements": 25,
+        "meta": 0,
+        "errors": 16,
+        "supported": 0,
+        "skipped": 25
+      },
+      "skip_reason_li": ["relation file size / relfilenode inspection"],
+      "file": "regress/dbsize.json"
+    },
+    {
+      "name": "delete",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 9,
+        "position": 17,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 10,
+        "statements": 10,
+        "meta": 0,
+        "errors": 1,
+        "supported": 10,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/delete.json"
+    },
+    {
+      "name": "dependency",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 19,
+        "position": 4,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 68,
+        "statements": 62,
+        "meta": 6,
+        "errors": 10,
+        "supported": 62,
+        "skipped": 6
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/dependency.json"
+    },
+    {
+      "name": "domain",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 21,
+        "position": 5,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 486,
+        "statements": 482,
+        "meta": 4,
+        "errors": 118,
+        "supported": 482,
+        "skipped": 4
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/domain.json"
+    },
+    {
+      "name": "drop_if_exists",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 7,
+        "position": 9,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 161,
+        "statements": 161,
+        "meta": 0,
+        "errors": 55,
+        "supported": 161,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/drop_if_exists.json"
+    },
+    {
+      "name": "drop_operator",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 10,
+        "position": 15,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 12,
+        "statements": 12,
+        "meta": 0,
+        "errors": 0,
+        "supported": 12,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/drop_operator.json"
+    },
+    {
+      "name": "eager_aggregate",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 23,
+        "position": 13,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 126,
+        "statements": 126,
+        "meta": 0,
+        "errors": 0,
+        "supported": 126,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/eager_aggregate.json"
+    },
+    {
+      "name": "encoding",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 3,
+        "position": 17,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 81,
+        "statements": 75,
+        "meta": 6,
+        "errors": 18,
+        "supported": 69,
+        "skipped": 12
+      },
+      "skip_reason_li": ["psql metacommand", "C-language UDF"],
+      "file": "regress/encoding.json"
+    },
+    {
+      "name": "enum",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 1,
+        "position": 15,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 173,
+        "statements": 171,
+        "meta": 2,
+        "errors": 16,
+        "supported": 171,
+        "skipped": 2
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/enum.json"
+    },
+    {
+      "name": "equivclass",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 19,
+        "position": 16,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 96,
+        "statements": 96,
+        "meta": 0,
+        "errors": 0,
+        "supported": 96,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/equivclass.json"
+    },
+    {
+      "name": "errors",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 7,
+        "position": 14,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 88,
+        "statements": 87,
+        "meta": 1,
+        "errors": 83,
+        "supported": 87,
+        "skipped": 1
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/errors.json"
+    },
+    {
+      "name": "euc_kr",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 3,
+        "position": 18,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 5,
+        "statements": 2,
+        "meta": 3,
+        "errors": 0,
+        "supported": 2,
+        "skipped": 3
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/euc_kr.json"
+    },
+    {
+      "name": "event_trigger",
+      "tier": "tier2",
+      "subsystem": "triggers",
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 25,
+        "position": 1,
+        "requires_li": ["test_setup", "create_am", "create_index"]
+      },
+      "totals": {
+        "cases": 232,
+        "statements": 232,
+        "meta": 0,
+        "errors": 22,
+        "supported": 207,
+        "skipped": 25
+      },
+      "skip_reason_li": [
+        "foreign data wrapper / C handler",
+        "REINDEX maintenance"
+      ],
+      "file": "regress/event_trigger.json"
+    },
+    {
+      "name": "event_trigger_login",
+      "tier": "tier2",
+      "subsystem": "triggers",
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 26,
+        "position": 0,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 14,
+        "statements": 11,
+        "meta": 3,
+        "errors": 0,
+        "supported": 11,
+        "skipped": 3
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/event_trigger_login.json"
+    },
+    {
+      "name": "explain",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 23,
+        "position": 8,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 63,
+        "statements": 61,
+        "meta": 2,
+        "errors": 1,
+        "supported": 61,
+        "skipped": 2
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/explain.json"
+    },
+    {
+      "name": "expressions",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 3,
+        "position": 8,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 81,
+        "statements": 79,
+        "meta": 2,
+        "errors": 1,
+        "supported": 79,
+        "skipped": 2
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/expressions.json"
+    },
+    {
+      "name": "fast_default",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 27,
+        "position": 0,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 295,
+        "statements": 295,
+        "meta": 0,
+        "errors": 0,
+        "supported": 290,
+        "skipped": 5
+      },
+      "skip_reason_li": [
+        "foreign data wrapper / C handler",
+        "VACUUM FULL physical rewrite",
+        "CLUSTER physical rewrite"
+      ],
+      "file": "regress/fast_default.json"
+    },
+    {
+      "name": "float4",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 1,
+        "position": 9,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 100,
+        "statements": 100,
+        "meta": 0,
+        "errors": 30,
+        "supported": 100,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/float4.json"
+    },
+    {
+      "name": "float8",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 1,
+        "position": 10,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 184,
+        "statements": 184,
+        "meta": 0,
+        "errors": 45,
+        "supported": 184,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/float8.json"
+    },
+    {
+      "name": "foreign_data",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "c_extension",
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 19,
+        "position": 10,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 627,
+        "statements": 542,
+        "meta": 85,
+        "errors": 127,
+        "supported": 0,
+        "skipped": 627
+      },
+      "skip_reason_li": ["foreign-data wrapper test requiring a C FDW handler"],
+      "file": "regress/foreign_data.json"
+    },
+    {
+      "name": "foreign_key",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 19,
+        "position": 3,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 1726,
+        "statements": 1708,
+        "meta": 18,
+        "errors": 228,
+        "supported": 1708,
+        "skipped": 18
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/foreign_key.json"
+    },
+    {
+      "name": "functional_deps",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 19,
+        "position": 13,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 40,
+        "statements": 40,
+        "meta": 0,
+        "errors": 14,
+        "supported": 40,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/functional_deps.json"
+    },
+    {
+      "name": "generated_stored",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 10,
+        "position": 18,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 510,
+        "statements": 477,
+        "meta": 33,
+        "errors": 111,
+        "supported": 477,
+        "skipped": 33
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/generated_stored.json"
+    },
+    {
+      "name": "generated_virtual",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 12,
+        "position": 19,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 519,
+        "statements": 490,
+        "meta": 29,
+        "errors": 115,
+        "supported": 490,
+        "skipped": 29
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/generated_virtual.json"
+    },
+    {
+      "name": "geometry",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 3,
+        "position": 0,
+        "requires_li": [
+          "test_setup",
+          "point",
+          "lseg",
+          "line",
+          "box",
+          "path",
+          "polygon",
+          "circle"
+        ]
+      },
+      "totals": {
+        "cases": 162,
+        "statements": 162,
+        "meta": 0,
+        "errors": 10,
+        "supported": 162,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/geometry.json"
+    },
+    {
+      "name": "gin",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "index_internals",
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 10,
+        "position": 1,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 59,
+        "statements": 59,
+        "meta": 0,
+        "errors": 0,
+        "supported": 0,
+        "skipped": 59
+      },
+      "skip_reason_li": ["GIN low-level page and posting-list internals"],
+      "file": "regress/gin.json"
+    },
+    {
+      "name": "gist",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "index_internals",
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 10,
+        "position": 2,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 84,
+        "statements": 84,
+        "meta": 0,
+        "errors": 4,
+        "supported": 0,
+        "skipped": 84
+      },
+      "skip_reason_li": ["GiST low-level page and opclass internals"],
+      "file": "regress/gist.json"
+    },
+    {
+      "name": "groupingsets",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 10,
+        "position": 14,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 224,
+        "statements": 224,
+        "meta": 0,
+        "errors": 6,
+        "supported": 224,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/groupingsets.json"
+    },
+    {
+      "name": "guc",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 19,
+        "position": 5,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 247,
+        "statements": 247,
+        "meta": 0,
+        "errors": 26,
+        "supported": 247,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/guc.json"
+    },
+    {
+      "name": "hash_func",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 7,
+        "position": 13,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 44,
+        "statements": 44,
+        "meta": 0,
+        "errors": 4,
+        "supported": 44,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/hash_func.json"
+    },
+    {
+      "name": "hash_index",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "index_internals",
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 9,
+        "position": 15,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 113,
+        "statements": 111,
+        "meta": 2,
+        "errors": 2,
+        "supported": 0,
+        "skipped": 113
+      },
+      "skip_reason_li": [
+        "hash index physical bucket and overflow-page internals"
+      ],
+      "file": "regress/hash_index.json"
+    },
+    {
+      "name": "hash_part",
+      "tier": "tier2",
+      "subsystem": "declarative_partitioning",
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 23,
+        "position": 3,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 29,
+        "statements": 29,
+        "meta": 0,
+        "errors": 12,
+        "supported": 29,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/hash_part.json"
+    },
+    {
+      "name": "horology",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 3,
+        "position": 1,
+        "requires_li": [
+          "test_setup",
+          "date",
+          "time",
+          "timetz",
+          "timestamp",
+          "timestamptz",
+          "interval"
+        ]
+      },
+      "totals": {
+        "cases": 399,
+        "statements": 399,
+        "meta": 0,
+        "errors": 79,
+        "supported": 399,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/horology.json"
+    },
+    {
+      "name": "identity",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 10,
+        "position": 17,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 288,
+        "statements": 271,
+        "meta": 17,
+        "errors": 52,
+        "supported": 271,
+        "skipped": 17
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/identity.json"
+    },
+    {
+      "name": "incremental_sort",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 12,
+        "position": 16,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 134,
+        "statements": 134,
+        "meta": 0,
+        "errors": 0,
+        "supported": 134,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/incremental_sort.json"
+    },
+    {
+      "name": "index_including",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 6,
+        "position": 3,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 137,
+        "statements": 135,
+        "meta": 2,
+        "errors": 18,
+        "supported": 133,
+        "skipped": 4
+      },
+      "skip_reason_li": [
+        "psql metacommand",
+        "REINDEX maintenance",
+        "VACUUM maintenance"
+      ],
+      "file": "regress/index_including.json"
+    },
+    {
+      "name": "index_including_gist",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "index_internals",
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 6,
+        "position": 4,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 52,
+        "statements": 50,
+        "meta": 2,
+        "errors": 1,
+        "supported": 0,
+        "skipped": 52
+      },
+      "skip_reason_li": ["GiST covering-index (INCLUDE) physical internals"],
+      "file": "regress/index_including_gist.json"
+    },
+    {
+      "name": "indexing",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 23,
+        "position": 4,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 653,
+        "statements": 623,
+        "meta": 30,
+        "errors": 57,
+        "supported": 619,
+        "skipped": 34
+      },
+      "skip_reason_li": ["psql metacommand", "REINDEX maintenance"],
+      "file": "regress/indexing.json"
+    },
+    {
+      "name": "indirect_toast",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "toast",
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 19,
+        "position": 15,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 31,
+        "statements": 28,
+        "meta": 3,
+        "errors": 0,
+        "supported": 0,
+        "skipped": 31
+      },
+      "skip_reason_li": ["TOAST indirection-pointer internals"],
+      "file": "regress/indirect_toast.json"
+    },
+    {
+      "name": "inet",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 2,
+        "position": 16,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 116,
+        "statements": 116,
+        "meta": 0,
+        "errors": 12,
+        "supported": 116,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/inet.json"
+    },
+    {
+      "name": "infinite_recurse",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 7,
+        "position": 15,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 8,
+        "statements": 3,
+        "meta": 5,
+        "errors": 1,
+        "supported": 3,
+        "skipped": 5
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/infinite_recurse.json"
+    },
+    {
+      "name": "inherit",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 7,
+        "position": 6,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 1003,
+        "statements": 953,
+        "meta": 50,
+        "errors": 80,
+        "supported": 953,
+        "skipped": 50
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/inherit.json"
+    },
+    {
+      "name": "init_privs",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 10,
+        "position": 5,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 4,
+        "statements": 4,
+        "meta": 0,
+        "errors": 0,
+        "supported": 4,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/init_privs.json"
+    },
+    {
+      "name": "insert",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 4,
+        "position": 4,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 403,
+        "statements": 390,
+        "meta": 13,
+        "errors": 66,
+        "supported": 390,
+        "skipped": 13
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/insert.json"
+    },
+    {
+      "name": "insert_conflict",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 4,
+        "position": 5,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 353,
+        "statements": 353,
+        "meta": 0,
+        "errors": 55,
+        "supported": 353,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/insert_conflict.json"
+    },
+    {
+      "name": "int2",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 1,
+        "position": 5,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 76,
+        "statements": 76,
+        "meta": 0,
+        "errors": 27,
+        "supported": 76,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/int2.json"
+    },
+    {
+      "name": "int4",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 1,
+        "position": 6,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 101,
+        "statements": 101,
+        "meta": 0,
+        "errors": 38,
+        "supported": 101,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/int4.json"
+    },
+    {
+      "name": "int8",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 1,
+        "position": 7,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 174,
+        "statements": 174,
+        "meta": 0,
+        "errors": 61,
+        "supported": 174,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/int8.json"
+    },
+    {
+      "name": "interval",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 2,
+        "position": 15,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 446,
+        "statements": 446,
+        "meta": 0,
+        "errors": 237,
+        "supported": 446,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/interval.json"
+    },
+    {
+      "name": "join",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 9,
+        "position": 8,
+        "requires_li": ["test_setup", "create_misc", "create_index"]
+      },
+      "totals": {
+        "cases": 1082,
+        "statements": 1082,
+        "meta": 0,
+        "errors": 33,
+        "supported": 1078,
+        "skipped": 4
+      },
+      "skip_reason_li": ["VACUUM maintenance"],
+      "file": "regress/join.json"
+    },
+    {
+      "name": "join_hash",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 10,
+        "position": 19,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 281,
+        "statements": 281,
+        "meta": 0,
+        "errors": 0,
+        "supported": 281,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/join_hash.json"
+    },
+    {
+      "name": "json",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 20,
+        "position": 0,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 477,
+        "statements": 477,
+        "meta": 0,
+        "errors": 95,
+        "supported": 477,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/json.json"
+    },
+    {
+      "name": "json_encoding",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 20,
+        "position": 2,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 47,
+        "statements": 44,
+        "meta": 3,
+        "errors": 18,
+        "supported": 44,
+        "skipped": 3
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/json_encoding.json"
+    },
+    {
+      "name": "jsonb",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 20,
+        "position": 1,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 1123,
+        "statements": 1117,
+        "meta": 6,
+        "errors": 138,
+        "supported": 1117,
+        "skipped": 6
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/jsonb.json"
+    },
+    {
+      "name": "jsonb_jsonpath",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 20,
+        "position": 5,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 928,
+        "statements": 928,
+        "meta": 0,
+        "errors": 281,
+        "supported": 928,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/jsonb_jsonpath.json"
+    },
+    {
+      "name": "jsonpath",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 20,
+        "position": 3,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 260,
+        "statements": 260,
+        "meta": 0,
+        "errors": 52,
+        "supported": 260,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/jsonpath.json"
+    },
+    {
+      "name": "jsonpath_encoding",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 20,
+        "position": 4,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 35,
+        "statements": 32,
+        "meta": 3,
+        "errors": 18,
+        "supported": 32,
+        "skipped": 3
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/jsonpath_encoding.json"
+    },
+    {
+      "name": "largeobject",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "large_object",
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 21,
+        "position": 15,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 154,
+        "statements": 127,
+        "meta": 27,
+        "errors": 11,
+        "supported": 0,
+        "skipped": 154
+      },
+      "skip_reason_li": ["large object API (lo_* / pg_largeobject storage)"],
+      "file": "regress/largeobject.json"
+    },
+    {
+      "name": "limit",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 21,
+        "position": 1,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 85,
+        "statements": 80,
+        "meta": 5,
+        "errors": 3,
+        "supported": 80,
+        "skipped": 5
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/limit.json"
+    },
+    {
+      "name": "line",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 2,
+        "position": 5,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 35,
+        "statements": 35,
+        "meta": 0,
+        "errors": 12,
+        "supported": 35,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/line.json"
+    },
+    {
+      "name": "lock",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 10,
+        "position": 9,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 134,
+        "statements": 131,
+        "meta": 3,
+        "errors": 4,
+        "supported": 130,
+        "skipped": 4
+      },
+      "skip_reason_li": ["psql metacommand", "C-language UDF"],
+      "file": "regress/lock.json"
+    },
+    {
+      "name": "lseg",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 2,
+        "position": 4,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 16,
+        "statements": 16,
+        "meta": 0,
+        "errors": 4,
+        "supported": 16,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/lseg.json"
+    },
+    {
+      "name": "macaddr",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 2,
+        "position": 17,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 35,
+        "statements": 35,
+        "meta": 0,
+        "errors": 2,
+        "supported": 35,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/macaddr.json"
+    },
+    {
+      "name": "macaddr8",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 2,
+        "position": 18,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 71,
+        "statements": 71,
+        "meta": 0,
+        "errors": 15,
+        "supported": 71,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/macaddr8.json"
+    },
+    {
+      "name": "maintain_every",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "maintenance",
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 17,
+        "position": 0,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 16,
+        "statements": 16,
+        "meta": 0,
+        "errors": 0,
+        "supported": 0,
+        "skipped": 16
+      },
+      "skip_reason_li": ["autovacuum/ANALYZE maintenance thresholds"],
+      "file": "regress/maintain_every.json"
+    },
+    {
+      "name": "matview",
+      "tier": "tier2",
+      "subsystem": "materialized_view",
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 10,
+        "position": 8,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 191,
+        "statements": 181,
+        "meta": 10,
+        "errors": 19,
+        "supported": 181,
+        "skipped": 10
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/matview.json"
+    },
+    {
+      "name": "md5",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 2,
+        "position": 1,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 14,
+        "statements": 14,
+        "meta": 0,
+        "errors": 0,
+        "supported": 14,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/md5.json"
+    },
+    {
+      "name": "memoize",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 23,
+        "position": 9,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 96,
+        "statements": 96,
+        "meta": 0,
+        "errors": 0,
+        "supported": 95,
+        "skipped": 1
+      },
+      "skip_reason_li": ["VACUUM maintenance"],
+      "file": "regress/memoize.json"
+    },
+    {
+      "name": "merge",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 12,
+        "position": 6,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 597,
+        "statements": 597,
+        "meta": 0,
+        "errors": 38,
+        "supported": 597,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/merge.json"
+    },
+    {
+      "name": "misc",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 12,
+        "position": 3,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 68,
+        "statements": 61,
+        "meta": 7,
+        "errors": 0,
+        "supported": 59,
+        "skipped": 9
+      },
+      "skip_reason_li": ["psql metacommand", "C-language UDF"],
+      "file": "regress/misc.json"
+    },
+    {
+      "name": "misc_functions",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 12,
+        "position": 7,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 165,
+        "statements": 159,
+        "meta": 6,
+        "errors": 13,
+        "supported": 153,
+        "skipped": 12
+      },
+      "skip_reason_li": ["psql metacommand", "C-language UDF"],
+      "file": "regress/misc_functions.json"
+    },
+    {
+      "name": "misc_sanity",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 3,
+        "position": 6,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 5,
+        "statements": 5,
+        "meta": 0,
+        "errors": 0,
+        "supported": 5,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/misc_sanity.json"
+    },
+    {
+      "name": "money",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 1,
+        "position": 16,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 113,
+        "statements": 113,
+        "meta": 0,
+        "errors": 21,
+        "supported": 113,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/money.json"
+    },
+    {
+      "name": "multirangetypes",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 2,
+        "position": 19,
+        "requires_li": ["test_setup", "rangetypes"]
+      },
+      "totals": {
+        "cases": 643,
+        "statements": 642,
+        "meta": 1,
+        "errors": 37,
+        "supported": 642,
+        "skipped": 1
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/multirangetypes.json"
+    },
+    {
+      "name": "mvcc",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "physical_tuple",
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 3,
+        "position": 11,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 11,
+        "statements": 11,
+        "meta": 0,
+        "errors": 0,
+        "supported": 0,
+        "skipped": 11
+      },
+      "skip_reason_li": ["kill_prior_tuple heap-page optimization internals"],
+      "file": "regress/mvcc.json"
+    },
+    {
+      "name": "name",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 1,
+        "position": 2,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 40,
+        "statements": 40,
+        "meta": 0,
+        "errors": 11,
+        "supported": 40,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/name.json"
+    },
+    {
+      "name": "namespace",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 9,
+        "position": 18,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 42,
+        "statements": 42,
+        "meta": 0,
+        "errors": 3,
+        "supported": 39,
+        "skipped": 3
+      },
+      "skip_reason_li": [
+        "REINDEX maintenance",
+        "VACUUM FULL physical rewrite",
+        "CLUSTER physical rewrite"
+      ],
+      "file": "regress/namespace.json"
+    },
+    {
+      "name": "nls",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "localization",
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 12,
+        "position": 8,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 8,
+        "statements": 5,
+        "meta": 3,
+        "errors": 0,
+        "supported": 0,
+        "skipped": 8
+      },
+      "skip_reason_li": [
+        "server message NLS catalogs with locale-dependent output"
+      ],
+      "file": "regress/nls.json"
+    },
+    {
+      "name": "numa",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "system_statistics",
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 23,
+        "position": 12,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 7,
+        "statements": 3,
+        "meta": 4,
+        "errors": 0,
+        "supported": 0,
+        "skipped": 7
+      },
+      "skip_reason_li": ["shared-memory NUMA views with psql \\if scaffolding"],
+      "file": "regress/numa.json"
+    },
+    {
+      "name": "numeric",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 1,
+        "position": 12,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 1061,
+        "statements": 1060,
+        "meta": 1,
+        "errors": 139,
+        "supported": 1052,
+        "skipped": 9
+      },
+      "skip_reason_li": ["VACUUM maintenance", "psql metacommand"],
+      "file": "regress/numeric.json"
+    },
+    {
+      "name": "numeric_big",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "extra_tests",
+        "group": null,
+        "position": null,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 552,
+        "statements": 552,
+        "meta": 0,
+        "errors": 0,
+        "supported": 544,
+        "skipped": 8
+      },
+      "skip_reason_li": ["VACUUM maintenance"],
+      "file": "regress/numeric_big.json"
+    },
+    {
+      "name": "numerology",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 2,
+        "position": 2,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 89,
+        "statements": 89,
+        "meta": 0,
+        "errors": 28,
+        "supported": 89,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/numerology.json"
+    },
+    {
+      "name": "object_address",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 10,
+        "position": 12,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 90,
+        "statements": 87,
+        "meta": 3,
+        "errors": 34,
+        "supported": 81,
+        "skipped": 9
+      },
+      "skip_reason_li": [
+        "foreign data wrapper / C handler",
+        "unsupported server feature",
+        "psql metacommand"
+      ],
+      "file": "regress/object_address.json"
+    },
+    {
+      "name": "oid",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 1,
+        "position": 8,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 37,
+        "statements": 37,
+        "meta": 0,
+        "errors": 10,
+        "supported": 37,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/oid.json"
+    },
+    {
+      "name": "oid8",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 3,
+        "position": 16,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 49,
+        "statements": 49,
+        "meta": 0,
+        "errors": 12,
+        "supported": 49,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/oid8.json"
+    },
+    {
+      "name": "oidjoins",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 25,
+        "position": 0,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 1,
+        "statements": 1,
+        "meta": 0,
+        "errors": 0,
+        "supported": 1,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/oidjoins.json"
+    },
+    {
+      "name": "opr_sanity",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 3,
+        "position": 5,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 133,
+        "statements": 131,
+        "meta": 2,
+        "errors": 0,
+        "supported": 131,
+        "skipped": 2
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/opr_sanity.json"
+    },
+    {
+      "name": "partition_aggregate",
+      "tier": "tier2",
+      "subsystem": "declarative_partitioning",
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 23,
+        "position": 5,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 138,
+        "statements": 138,
+        "meta": 0,
+        "errors": 0,
+        "supported": 138,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/partition_aggregate.json"
+    },
+    {
+      "name": "partition_info",
+      "tier": "tier2",
+      "subsystem": "declarative_partitioning",
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 23,
+        "position": 6,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 78,
+        "statements": 78,
+        "meta": 0,
+        "errors": 0,
+        "supported": 78,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/partition_info.json"
+    },
+    {
+      "name": "partition_join",
+      "tier": "tier2",
+      "subsystem": "declarative_partitioning",
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 23,
+        "position": 0,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 650,
+        "statements": 650,
+        "meta": 0,
+        "errors": 0,
+        "supported": 650,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/partition_join.json"
+    },
+    {
+      "name": "partition_prune",
+      "tier": "tier2",
+      "subsystem": "declarative_partitioning",
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 23,
+        "position": 1,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 815,
+        "statements": 810,
+        "meta": 5,
+        "errors": 2,
+        "supported": 810,
+        "skipped": 5
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/partition_prune.json"
+    },
+    {
+      "name": "password",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 10,
+        "position": 16,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 53,
+        "statements": 53,
+        "meta": 0,
+        "errors": 4,
+        "supported": 53,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/password.json"
+    },
+    {
+      "name": "path",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 2,
+        "position": 7,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 23,
+        "statements": 23,
+        "meta": 0,
+        "errors": 5,
+        "supported": 23,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/path.json"
+    },
+    {
+      "name": "pg_dependencies",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 3,
+        "position": 15,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 93,
+        "statements": 93,
+        "meta": 0,
+        "errors": 44,
+        "supported": 93,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/pg_dependencies.json"
+    },
+    {
+      "name": "pg_lsn",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 1,
+        "position": 18,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 31,
+        "statements": 31,
+        "meta": 0,
+        "errors": 9,
+        "supported": 31,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/pg_lsn.json"
+    },
+    {
+      "name": "pg_ndistinct",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 3,
+        "position": 14,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 75,
+        "statements": 75,
+        "meta": 0,
+        "errors": 36,
+        "supported": 75,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/pg_ndistinct.json"
+    },
+    {
+      "name": "plancache",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 21,
+        "position": 0,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 97,
+        "statements": 97,
+        "meta": 0,
+        "errors": 7,
+        "supported": 97,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/plancache.json"
+    },
+    {
+      "name": "planner_est",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 23,
+        "position": 14,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 22,
+        "statements": 22,
+        "meta": 0,
+        "errors": 1,
+        "supported": 22,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/planner_est.json"
+    },
+    {
+      "name": "plpgsql",
+      "tier": "tier2",
+      "subsystem": "plpgsql",
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 21,
+        "position": 2,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 935,
+        "statements": 935,
+        "meta": 0,
+        "errors": 110,
+        "supported": 935,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/plpgsql.json"
+    },
+    {
+      "name": "point",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 2,
+        "position": 3,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 43,
+        "statements": 43,
+        "meta": 0,
+        "errors": 5,
+        "supported": 43,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/point.json"
+    },
+    {
+      "name": "polygon",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 2,
+        "position": 8,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 62,
+        "statements": 62,
+        "meta": 0,
+        "errors": 5,
+        "supported": 62,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/polygon.json"
+    },
+    {
+      "name": "polymorphism",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 21,
+        "position": 12,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 439,
+        "statements": 436,
+        "meta": 3,
+        "errors": 109,
+        "supported": 436,
+        "skipped": 3
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/polymorphism.json"
+    },
+    {
+      "name": "portals",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 9,
+        "position": 12,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 354,
+        "statements": 354,
+        "meta": 0,
+        "errors": 17,
+        "supported": 354,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/portals.json"
+    },
+    {
+      "name": "portals_inflight",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 19,
+        "position": 2,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 37,
+        "statements": 35,
+        "meta": 2,
+        "errors": 4,
+        "supported": 35,
+        "skipped": 2
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/portals_inflight.json"
+    },
+    {
+      "name": "portals_p2",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 19,
+        "position": 1,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 41,
+        "statements": 41,
+        "meta": 0,
+        "errors": 0,
+        "supported": 41,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/portals_p2.json"
+    },
+    {
+      "name": "predicate",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 23,
+        "position": 11,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 137,
+        "statements": 137,
+        "meta": 0,
+        "errors": 0,
+        "supported": 137,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/predicate.json"
+    },
+    {
+      "name": "prepare",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 21,
+        "position": 7,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 33,
+        "statements": 33,
+        "meta": 0,
+        "errors": 5,
+        "supported": 33,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/prepare.json"
+    },
+    {
+      "name": "prepared_xacts",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 9,
+        "position": 19,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 101,
+        "statements": 96,
+        "meta": 5,
+        "errors": 10,
+        "supported": 96,
+        "skipped": 5
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/prepared_xacts.json"
+    },
+    {
+      "name": "privileges",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 10,
+        "position": 4,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 1482,
+        "statements": 1449,
+        "meta": 38,
+        "errors": 251,
+        "supported": 1419,
+        "skipped": 63
+      },
+      "skip_reason_li": [
+        "VACUUM maintenance",
+        "psql metacommand",
+        "REINDEX maintenance",
+        "CLUSTER physical rewrite"
+      ],
+      "file": "regress/privileges.json"
+    },
+    {
+      "name": "psql",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "client_frontend",
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 13,
+        "position": 1,
+        "requires_li": ["test_setup", "create_am", "create_index"]
+      },
+      "totals": {
+        "cases": 1415,
+        "statements": 485,
+        "meta": 951,
+        "errors": 26,
+        "supported": 0,
+        "skipped": 1415
+      },
+      "skip_reason_li": [
+        "psql client frontend test (requires the psql binary)"
+      ],
+      "file": "regress/psql.json"
+    },
+    {
+      "name": "psql_crosstab",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "client_frontend",
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 13,
+        "position": 2,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 58,
+        "statements": 31,
+        "meta": 27,
+        "errors": 0,
+        "supported": 0,
+        "skipped": 58
+      },
+      "skip_reason_li": ["psql \\crosstabview frontend test"],
+      "file": "regress/psql_crosstab.json"
+    },
+    {
+      "name": "psql_pipeline",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "client_frontend",
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 13,
+        "position": 3,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 371,
+        "statements": 152,
+        "meta": 221,
+        "errors": 17,
+        "supported": 0,
+        "skipped": 371
+      },
+      "skip_reason_li": ["psql pipeline-mode frontend test"],
+      "file": "regress/psql_pipeline.json"
+    },
+    {
+      "name": "publication",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "logical_replication",
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 18,
+        "position": 0,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 945,
+        "statements": 852,
+        "meta": 93,
+        "errors": 149,
+        "supported": 0,
+        "skipped": 945
+      },
+      "skip_reason_li": [
+        "logical replication publication (WAL decoding / slots)"
+      ],
+      "file": "regress/publication.json"
+    },
+    {
+      "name": "random",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 9,
+        "position": 11,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 68,
+        "statements": 68,
+        "meta": 0,
+        "errors": 16,
+        "supported": 68,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/random.json"
+    },
+    {
+      "name": "rangefuncs",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 21,
+        "position": 6,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 428,
+        "statements": 428,
+        "meta": 0,
+        "errors": 25,
+        "supported": 428,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/rangefuncs.json"
+    },
+    {
+      "name": "rangetypes",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 1,
+        "position": 17,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 428,
+        "statements": 428,
+        "meta": 0,
+        "errors": 31,
+        "supported": 428,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/rangetypes.json"
+    },
+    {
+      "name": "regex",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 3,
+        "position": 3,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 104,
+        "statements": 104,
+        "meta": 0,
+        "errors": 5,
+        "supported": 104,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/regex.json"
+    },
+    {
+      "name": "regproc",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 1,
+        "position": 19,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 138,
+        "statements": 136,
+        "meta": 2,
+        "errors": 30,
+        "supported": 136,
+        "skipped": 2
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/regproc.json"
+    },
+    {
+      "name": "reindex_catalog",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "maintenance",
+      "schedule": {
+        "source": "unscheduled",
+        "group": null,
+        "position": null,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 20,
+        "statements": 20,
+        "meta": 0,
+        "errors": 0,
+        "supported": 0,
+        "skipped": 20
+      },
+      "skip_reason_li": [
+        "REINDEX catalog maintenance (deliberately unscheduled)"
+      ],
+      "file": "regress/reindex_catalog.json"
+    },
+    {
+      "name": "reloptions",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 23,
+        "position": 2,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 72,
+        "statements": 72,
+        "meta": 0,
+        "errors": 24,
+        "supported": 70,
+        "skipped": 2
+      },
+      "skip_reason_li": ["VACUUM maintenance"],
+      "file": "regress/reloptions.json"
+    },
+    {
+      "name": "replica_identity",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 10,
+        "position": 10,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 86,
+        "statements": 76,
+        "meta": 10,
+        "errors": 12,
+        "supported": 76,
+        "skipped": 10
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/replica_identity.json"
+    },
+    {
+      "name": "returning",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 21,
+        "position": 14,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 156,
+        "statements": 155,
+        "meta": 1,
+        "errors": 11,
+        "supported": 155,
+        "skipped": 1
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/returning.json"
+    },
+    {
+      "name": "roleattributes",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 7,
+        "position": 11,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 80,
+        "statements": 80,
+        "meta": 0,
+        "errors": 0,
+        "supported": 80,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/roleattributes.json"
+    },
+    {
+      "name": "rowsecurity",
+      "tier": "tier2",
+      "subsystem": "row_security",
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 10,
+        "position": 11,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 1329,
+        "statements": 1330,
+        "meta": 3,
+        "errors": 112,
+        "supported": 1326,
+        "skipped": 3
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/rowsecurity.json"
+    },
+    {
+      "name": "rowtypes",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 21,
+        "position": 13,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 294,
+        "statements": 294,
+        "meta": 0,
+        "errors": 32,
+        "supported": 294,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/rowtypes.json"
+    },
+    {
+      "name": "rowtypes_alter",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 22,
+        "position": 0,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 497,
+        "statements": 495,
+        "meta": 2,
+        "errors": 83,
+        "supported": 495,
+        "skipped": 2
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/rowtypes_alter.json"
+    },
+    {
+      "name": "rules",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 13,
+        "position": 0,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 642,
+        "statements": 628,
+        "meta": 14,
+        "errors": 22,
+        "supported": 628,
+        "skipped": 14
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/rules.json"
+    },
+    {
+      "name": "sanity_check",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "maintenance",
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 8,
+        "position": 0,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 3,
+        "statements": 3,
+        "meta": 0,
+        "errors": 0,
+        "supported": 0,
+        "skipped": 3
+      },
+      "skip_reason_li": ["VACUUM-driven catalog sanity check ordering"],
+      "file": "regress/sanity_check.json"
+    },
+    {
+      "name": "security_label",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 10,
+        "position": 6,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 28,
+        "statements": 28,
+        "meta": 0,
+        "errors": 8,
+        "supported": 28,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/security_label.json"
+    },
+    {
+      "name": "select",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 7,
+        "position": 5,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 91,
+        "statements": 91,
+        "meta": 0,
+        "errors": 0,
+        "supported": 91,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/select.json"
+    },
+    {
+      "name": "select_distinct",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 9,
+        "position": 1,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 101,
+        "statements": 101,
+        "meta": 0,
+        "errors": 0,
+        "supported": 101,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/select_distinct.json"
+    },
+    {
+      "name": "select_distinct_on",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 9,
+        "position": 2,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 23,
+        "statements": 23,
+        "meta": 0,
+        "errors": 1,
+        "supported": 23,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/select_distinct_on.json"
+    },
+    {
+      "name": "select_having",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 9,
+        "position": 4,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 23,
+        "statements": 23,
+        "meta": 0,
+        "errors": 2,
+        "supported": 23,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/select_having.json"
+    },
+    {
+      "name": "select_implicit",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 9,
+        "position": 3,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 44,
+        "statements": 44,
+        "meta": 0,
+        "errors": 6,
+        "supported": 44,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/select_implicit.json"
+    },
+    {
+      "name": "select_into",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 9,
+        "position": 0,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 67,
+        "statements": 67,
+        "meta": 0,
+        "errors": 13,
+        "supported": 67,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/select_into.json"
+    },
+    {
+      "name": "select_parallel",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 14,
+        "position": 0,
+        "requires_li": ["test_setup", "create_misc", "create_index"]
+      },
+      "totals": {
+        "cases": 250,
+        "statements": 250,
+        "meta": 0,
+        "errors": 3,
+        "supported": 250,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/select_parallel.json"
+    },
+    {
+      "name": "select_views",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 19,
+        "position": 0,
+        "requires_li": ["test_setup", "create_view", "create_index"]
+      },
+      "totals": {
+        "cases": 52,
+        "statements": 52,
+        "meta": 0,
+        "errors": 0,
+        "supported": 52,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/select_views.json"
+    },
+    {
+      "name": "sequence",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 21,
+        "position": 11,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 265,
+        "statements": 261,
+        "meta": 4,
+        "errors": 46,
+        "supported": 261,
+        "skipped": 4
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/sequence.json"
+    },
+    {
+      "name": "spgist",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "index_internals",
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 10,
+        "position": 3,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 41,
+        "statements": 41,
+        "meta": 0,
+        "errors": 2,
+        "supported": 0,
+        "skipped": 41
+      },
+      "skip_reason_li": ["SP-GiST low-level page and quadtree internals"],
+      "file": "regress/spgist.json"
+    },
+    {
+      "name": "sqljson",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 20,
+        "position": 6,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 283,
+        "statements": 268,
+        "meta": 15,
+        "errors": 60,
+        "supported": 268,
+        "skipped": 15
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/sqljson.json"
+    },
+    {
+      "name": "sqljson_jsontable",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 20,
+        "position": 8,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 145,
+        "statements": 133,
+        "meta": 12,
+        "errors": 40,
+        "supported": 133,
+        "skipped": 12
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/sqljson_jsontable.json"
+    },
+    {
+      "name": "sqljson_queryfuncs",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 20,
+        "position": 7,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 381,
+        "statements": 380,
+        "meta": 1,
+        "errors": 123,
+        "supported": 380,
+        "skipped": 1
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/sqljson_queryfuncs.json"
+    },
+    {
+      "name": "stats",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 23,
+        "position": 10,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 506,
+        "statements": 500,
+        "meta": 8,
+        "errors": 4,
+        "supported": 489,
+        "skipped": 17
+      },
+      "skip_reason_li": [
+        "psql metacommand",
+        "CHECKPOINT",
+        "REINDEX maintenance",
+        "VACUUM maintenance"
+      ],
+      "file": "regress/stats.json"
+    },
+    {
+      "name": "stats_ext",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 13,
+        "position": 5,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 920,
+        "statements": 907,
+        "meta": 13,
+        "errors": 57,
+        "supported": 901,
+        "skipped": 19
+      },
+      "skip_reason_li": [
+        "psql metacommand",
+        "VACUUM maintenance",
+        "foreign data wrapper / C handler"
+      ],
+      "file": "regress/stats_ext.json"
+    },
+    {
+      "name": "stats_import",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 3,
+        "position": 13,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 420,
+        "statements": 401,
+        "meta": 19,
+        "errors": 41,
+        "supported": 401,
+        "skipped": 19
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/stats_import.json"
+    },
+    {
+      "name": "stats_rewrite",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 19,
+        "position": 17,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 169,
+        "statements": 169,
+        "meta": 0,
+        "errors": 0,
+        "supported": 167,
+        "skipped": 2
+      },
+      "skip_reason_li": ["VACUUM maintenance"],
+      "file": "regress/stats_rewrite.json"
+    },
+    {
+      "name": "strings",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 2,
+        "position": 0,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 580,
+        "statements": 578,
+        "meta": 2,
+        "errors": 88,
+        "supported": 578,
+        "skipped": 2
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/strings.json"
+    },
+    {
+      "name": "subscription",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "logical_replication",
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 18,
+        "position": 1,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 265,
+        "statements": 237,
+        "meta": 28,
+        "errors": 64,
+        "supported": 0,
+        "skipped": 265
+      },
+      "skip_reason_li": [
+        "logical replication subscription (WAL decoding / slots)"
+      ],
+      "file": "regress/subscription.json"
+    },
+    {
+      "name": "subselect",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 9,
+        "position": 5,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 442,
+        "statements": 440,
+        "meta": 2,
+        "errors": 2,
+        "supported": 440,
+        "skipped": 2
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/subselect.json"
+    },
+    {
+      "name": "sysviews",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "system_statistics",
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 12,
+        "position": 9,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 30,
+        "statements": 30,
+        "meta": 0,
+        "errors": 0,
+        "supported": 0,
+        "skipped": 30
+      },
+      "skip_reason_li": [
+        "server/system statistics views with environment-dependent output"
+      ],
+      "file": "regress/sysviews.json"
+    },
+    {
+      "name": "tablesample",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 10,
+        "position": 13,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 60,
+        "statements": 58,
+        "meta": 2,
+        "errors": 11,
+        "supported": 58,
+        "skipped": 2
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/tablesample.json"
+    },
+    {
+      "name": "tablespace",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "physical_storage",
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 28,
+        "position": 0,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 262,
+        "statements": 205,
+        "meta": 57,
+        "errors": 34,
+        "supported": 0,
+        "skipped": 262
+      },
+      "skip_reason_li": ["tablespace directory management"],
+      "file": "regress/tablespace.json"
+    },
+    {
+      "name": "temp",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 21,
+        "position": 4,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 211,
+        "statements": 207,
+        "meta": 4,
+        "errors": 25,
+        "supported": 207,
+        "skipped": 4
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/temp.json"
+    },
+    {
+      "name": "test_setup",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 0,
+        "position": 0,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 82,
+        "statements": 71,
+        "meta": 11,
+        "errors": 0,
+        "supported": 49,
+        "skipped": 33
+      },
+      "skip_reason_li": [
+        "psql metacommand",
+        "VACUUM maintenance",
+        "C-language UDF"
+      ],
+      "file": "regress/test_setup.json"
+    },
+    {
+      "name": "text",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 1,
+        "position": 4,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 74,
+        "statements": 74,
+        "meta": 0,
+        "errors": 13,
+        "supported": 74,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/text.json"
+    },
+    {
+      "name": "tid",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "physical_tuple",
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 12,
+        "position": 11,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 50,
+        "statements": 50,
+        "meta": 0,
+        "errors": 8,
+        "supported": 0,
+        "skipped": 50
+      },
+      "skip_reason_li": ["TID/CTID physical row addressing"],
+      "file": "regress/tid.json"
+    },
+    {
+      "name": "tidrangescan",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "physical_tuple",
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 12,
+        "position": 13,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 74,
+        "statements": 74,
+        "meta": 0,
+        "errors": 0,
+        "supported": 0,
+        "skipped": 74
+      },
+      "skip_reason_li": ["TID range scan physical row addressing"],
+      "file": "regress/tidrangescan.json"
+    },
+    {
+      "name": "tidscan",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "physical_tuple",
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 12,
+        "position": 12,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 49,
+        "statements": 49,
+        "meta": 0,
+        "errors": 1,
+        "supported": 0,
+        "skipped": 49
+      },
+      "skip_reason_li": ["TID scan physical row addressing"],
+      "file": "regress/tidscan.json"
+    },
+    {
+      "name": "time",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 2,
+        "position": 11,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 44,
+        "statements": 44,
+        "meta": 0,
+        "errors": 9,
+        "supported": 44,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/time.json"
+    },
+    {
+      "name": "timestamp",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 2,
+        "position": 13,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 177,
+        "statements": 177,
+        "meta": 0,
+        "errors": 25,
+        "supported": 177,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/timestamp.json"
+    },
+    {
+      "name": "timestamptz",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 2,
+        "position": 14,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 406,
+        "statements": 404,
+        "meta": 2,
+        "errors": 34,
+        "supported": 404,
+        "skipped": 2
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/timestamptz.json"
+    },
+    {
+      "name": "timetz",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 2,
+        "position": 12,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 57,
+        "statements": 57,
+        "meta": 0,
+        "errors": 10,
+        "supported": 57,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/timetz.json"
+    },
+    {
+      "name": "transactions",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 9,
+        "position": 10,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 460,
+        "statements": 517,
+        "meta": 0,
+        "errors": 51,
+        "supported": 460,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/transactions.json"
+    },
+    {
+      "name": "triggers",
+      "tier": "tier2",
+      "subsystem": "triggers",
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 7,
+        "position": 4,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 1092,
+        "statements": 1077,
+        "meta": 19,
+        "errors": 75,
+        "supported": 1072,
+        "skipped": 20
+      },
+      "skip_reason_li": ["psql metacommand", "C-language UDF"],
+      "file": "regress/triggers.json"
+    },
+    {
+      "name": "truncate",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 21,
+        "position": 9,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 193,
+        "statements": 193,
+        "meta": 0,
+        "errors": 15,
+        "supported": 193,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/truncate.json"
+    },
+    {
+      "name": "tsdicts",
+      "tier": "tier2",
+      "subsystem": "full_text_search",
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 19,
+        "position": 9,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 131,
+        "statements": 131,
+        "meta": 0,
+        "errors": 9,
+        "supported": 131,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/tsdicts.json"
+    },
+    {
+      "name": "tsearch",
+      "tier": "tier2",
+      "subsystem": "full_text_search",
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 19,
+        "position": 8,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 462,
+        "statements": 455,
+        "meta": 7,
+        "errors": 8,
+        "supported": 455,
+        "skipped": 7
+      },
+      "skip_reason_li": [
+        "psql metacommand",
+        "psql echo suppressed (\\set ECHO none)"
+      ],
+      "file": "regress/tsearch.json"
+    },
+    {
+      "name": "tsrf",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 12,
+        "position": 10,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 76,
+        "statements": 76,
+        "meta": 0,
+        "errors": 13,
+        "supported": 76,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/tsrf.json"
+    },
+    {
+      "name": "tstypes",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 3,
+        "position": 2,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 238,
+        "statements": 238,
+        "meta": 0,
+        "errors": 4,
+        "supported": 238,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/tstypes.json"
+    },
+    {
+      "name": "tuplesort",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 23,
+        "position": 7,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 108,
+        "statements": 108,
+        "meta": 0,
+        "errors": 0,
+        "supported": 104,
+        "skipped": 4
+      },
+      "skip_reason_li": ["CLUSTER physical rewrite"],
+      "file": "regress/tuplesort.json"
+    },
+    {
+      "name": "txid",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 1,
+        "position": 13,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 47,
+        "statements": 47,
+        "meta": 0,
+        "errors": 5,
+        "supported": 47,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/txid.json"
+    },
+    {
+      "name": "type_sanity",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 3,
+        "position": 4,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 71,
+        "statements": 68,
+        "meta": 3,
+        "errors": 0,
+        "supported": 67,
+        "skipped": 4
+      },
+      "skip_reason_li": ["psql metacommand", "C-language UDF"],
+      "file": "regress/type_sanity.json"
+    },
+    {
+      "name": "typed_table",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 7,
+        "position": 7,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 37,
+        "statements": 32,
+        "meta": 5,
+        "errors": 12,
+        "supported": 32,
+        "skipped": 5
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/typed_table.json"
+    },
+    {
+      "name": "unicode",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 3,
+        "position": 9,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 32,
+        "statements": 29,
+        "meta": 3,
+        "errors": 2,
+        "supported": 29,
+        "skipped": 3
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/unicode.json"
+    },
+    {
+      "name": "union",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 9,
+        "position": 6,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 213,
+        "statements": 213,
+        "meta": 0,
+        "errors": 3,
+        "supported": 213,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/union.json"
+    },
+    {
+      "name": "updatable_views",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 7,
+        "position": 10,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 1204,
+        "statements": 1200,
+        "meta": 4,
+        "errors": 242,
+        "supported": 1200,
+        "skipped": 4
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/updatable_views.json"
+    },
+    {
+      "name": "update",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 9,
+        "position": 16,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 289,
+        "statements": 286,
+        "meta": 3,
+        "errors": 22,
+        "supported": 286,
+        "skipped": 3
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/update.json"
+    },
+    {
+      "name": "uuid",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 1,
+        "position": 14,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 75,
+        "statements": 75,
+        "meta": 0,
+        "errors": 12,
+        "supported": 75,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/uuid.json"
+    },
+    {
+      "name": "vacuum",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "maintenance",
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 7,
+        "position": 8,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 362,
+        "statements": 362,
+        "meta": 0,
+        "errors": 26,
+        "supported": 0,
+        "skipped": 362
+      },
+      "skip_reason_li": ["VACUUM / FSM / visibility-map maintenance"],
+      "file": "regress/vacuum.json"
+    },
+    {
+      "name": "vacuum_parallel",
+      "tier": "excluded",
+      "subsystem": null,
+      "category": "maintenance",
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 16,
+        "position": 0,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 14,
+        "statements": 14,
+        "meta": 0,
+        "errors": 0,
+        "supported": 0,
+        "skipped": 14
+      },
+      "skip_reason_li": ["parallel VACUUM physical maintenance"],
+      "file": "regress/vacuum_parallel.json"
+    },
+    {
+      "name": "varchar",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 1,
+        "position": 3,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 22,
+        "statements": 22,
+        "meta": 0,
+        "errors": 2,
+        "supported": 22,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/varchar.json"
+    },
+    {
+      "name": "window",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 19,
+        "position": 11,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 459,
+        "statements": 459,
+        "meta": 0,
+        "errors": 57,
+        "supported": 459,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/window.json"
+    },
+    {
+      "name": "with",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 21,
+        "position": 16,
+        "requires_li": ["test_setup", "create_misc", "create_index"]
+      },
+      "totals": {
+        "cases": 307,
+        "statements": 307,
+        "meta": 1,
+        "errors": 63,
+        "supported": 306,
+        "skipped": 1
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/with.json"
+    },
+    {
+      "name": "without_overlaps",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 12,
+        "position": 18,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 674,
+        "statements": 658,
+        "meta": 16,
+        "errors": 152,
+        "supported": 658,
+        "skipped": 16
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/without_overlaps.json"
+    },
+    {
+      "name": "write_parallel",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 15,
+        "position": 0,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 22,
+        "statements": 22,
+        "meta": 0,
+        "errors": 0,
+        "supported": 22,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/write_parallel.json"
+    },
+    {
+      "name": "xid",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 3,
+        "position": 10,
+        "requires_li": ["test_setup"]
+      },
+      "totals": {
+        "cases": 84,
+        "statements": 84,
+        "meta": 0,
+        "errors": 13,
+        "supported": 84,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/xid.json"
+    },
+    {
+      "name": "xml",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 21,
+        "position": 17,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 282,
+        "statements": 273,
+        "meta": 9,
+        "errors": 38,
+        "supported": 273,
+        "skipped": 9
+      },
+      "skip_reason_li": ["psql metacommand"],
+      "file": "regress/xml.json"
+    },
+    {
+      "name": "xmlmap",
+      "tier": "tier1",
+      "subsystem": null,
+      "category": null,
+      "schedule": {
+        "source": "parallel_schedule",
+        "group": 19,
+        "position": 12,
+        "requires_li": ["test_setup", "create_index"]
+      },
+      "totals": {
+        "cases": 40,
+        "statements": 40,
+        "meta": 0,
+        "errors": 0,
+        "supported": 40,
+        "skipped": 0
+      },
+      "skip_reason_li": [],
+      "file": "regress/xmlmap.json"
+    }
+  ]
+}

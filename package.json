@@ -1,0 +1,17 @@
+{
+  "name": "@anydb/compat",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:pg": "bun test pg/tool pg/pgadmin_e2e"
+  },
+  "devDependencies": {
+    "@1-/mdt": "^0.1.14",
+    "pgsql-parser": "^18.4.9",
+    "yargs": "^18.2.0"
+  },
+  "dependencies": {
+    "@1-/read": "^0.1.1",
+    "zx": "^8.8.5"
+  }
+}

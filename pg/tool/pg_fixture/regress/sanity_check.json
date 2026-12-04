@@ -1,0 +1,122 @@
+{
+  "name": "sanity_check",
+  "tier": "excluded",
+  "subsystem": null,
+  "category": "maintenance",
+  "reason": "VACUUM-driven catalog sanity check ordering",
+  "sql": "sql/sanity_check.sql",
+  "expected": "expected/sanity_check.out",
+  "expected_variant_li": ["expected/sanity_check.out"],
+  "resultmap_li": [],
+  "schedule": {
+    "source": "parallel_schedule",
+    "group": 8,
+    "position": 0,
+    "requires_li": ["test_setup", "create_index"]
+  },
+  "totals": {
+    "cases": 3,
+    "statements": 3,
+    "meta": 0,
+    "errors": 0,
+    "supported": 0,
+    "skipped": 3
+  },
+  "skip_reason_li": ["VACUUM-driven catalog sanity check ordering"],
+  "case_li": [
+    {
+      "id": 1,
+      "kind": "sql",
+      "source_line": 1,
+      "sql": "VACUUM;",
+      "statement_li": ["VACUUM;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "VACUUM-driven catalog sanity check ordering",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["utility"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "vacuum",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 2,
+      "kind": "sql",
+      "source_line": 9,
+      "sql": "SELECT relname, nspname\n FROM pg_class c LEFT JOIN pg_namespace n ON n.oid = relnamespace JOIN pg_attribute a ON (attrelid = c.oid AND attname = 'oid')\n WHERE relkind = 'r' and c.oid < 16384\n     AND ((nspname ~ '^pg_') IS NOT FALSE)\n     AND NOT EXISTS (SELECT 1 FROM pg_index i WHERE indrelid = c.oid\n                     AND indkey[0] = a.attnum AND indnatts = 1\n                     AND indisunique AND indimmediate);",
+      "statement_li": [
+        "SELECT relname, nspname\n FROM pg_class c LEFT JOIN pg_namespace n ON n.oid = relnamespace JOIN pg_attribute a ON (attrelid = c.oid AND attname = 'oid')\n WHERE relkind = 'r' and c.oid < 16384\n     AND ((nspname ~ '^pg_') IS NOT FALSE)\n     AND NOT EXISTS (SELECT 1 FROM pg_index i WHERE indrelid = c.oid\n                     AND indkey[0] = a.attnum AND indnatts = 1\n                     AND indisunique AND indimmediate);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "VACUUM-driven catalog sanity check ordering",
+      "expected": {
+        "kind": "rows",
+        "columns": ["relname", "nspname"],
+        "row_li": [],
+        "declared_row_count": 0,
+        "row_count": 0,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 3,
+      "kind": "sql",
+      "source_line": 18,
+      "sql": "SELECT relname, relkind\n  FROM pg_class\n WHERE relkind IN ('v', 'c', 'f', 'p', 'I')\n       AND relfilenode <> 0;",
+      "statement_li": [
+        "SELECT relname, relkind\n  FROM pg_class\n WHERE relkind IN ('v', 'c', 'f', 'p', 'I')\n       AND relfilenode <> 0;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "VACUUM-driven catalog sanity check ordering",
+      "expected": {
+        "kind": "rows",
+        "columns": ["relname", "relkind"],
+        "row_li": [],
+        "declared_row_count": 0,
+        "row_count": 0,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    }
+  ]
+}

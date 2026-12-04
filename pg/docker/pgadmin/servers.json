@@ -1,0 +1,22 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "anydbd",
+      "Group": "anydb",
+      "Host": "anydbd",
+      "Port": 5432,
+      "MaintenanceDB": "anydb",
+      "Username": "anydb",
+      "SSLMode": "prefer"
+    },
+    "2": {
+      "Name": "anydb-pg",
+      "Group": "anydb",
+      "Host": "anydb-pg",
+      "Port": 5432,
+      "MaintenanceDB": "anydb",
+      "Username": "anydb",
+      "SSLMode": "prefer"
+    }
+  }
+}

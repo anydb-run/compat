@@ -1,0 +1,2095 @@
+{
+  "name": "polygon",
+  "tier": "tier1",
+  "subsystem": null,
+  "category": null,
+  "reason": null,
+  "sql": "sql/polygon.sql",
+  "expected": "expected/polygon.out",
+  "expected_variant_li": ["expected/polygon.out"],
+  "resultmap_li": [],
+  "schedule": {
+    "source": "parallel_schedule",
+    "group": 2,
+    "position": 8,
+    "requires_li": ["test_setup"]
+  },
+  "totals": {
+    "cases": 62,
+    "statements": 62,
+    "meta": 0,
+    "errors": 5,
+    "supported": 62,
+    "skipped": 0
+  },
+  "skip_reason_li": [],
+  "case_li": [
+    {
+      "id": 1,
+      "kind": "sql",
+      "source_line": 7,
+      "sql": "CREATE TABLE POLYGON_TBL(f1 polygon);",
+      "statement_li": ["CREATE TABLE POLYGON_TBL(f1 polygon);"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 2,
+      "kind": "sql",
+      "source_line": 10,
+      "sql": "INSERT INTO POLYGON_TBL(f1) VALUES ('(2.0,0.0),(2.0,4.0),(0.0,0.0)');",
+      "statement_li": [
+        "INSERT INTO POLYGON_TBL(f1) VALUES ('(2.0,0.0),(2.0,4.0),(0.0,0.0)');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["insert"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 3,
+      "kind": "sql",
+      "source_line": 12,
+      "sql": "INSERT INTO POLYGON_TBL(f1) VALUES ('(3.0,1.0),(3.0,3.0),(1.0,0.0)');",
+      "statement_li": [
+        "INSERT INTO POLYGON_TBL(f1) VALUES ('(3.0,1.0),(3.0,3.0),(1.0,0.0)');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["insert"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 4,
+      "kind": "sql",
+      "source_line": 14,
+      "sql": "INSERT INTO POLYGON_TBL(f1) VALUES ('(1,2),(3,4),(5,6),(7,8)');",
+      "statement_li": [
+        "INSERT INTO POLYGON_TBL(f1) VALUES ('(1,2),(3,4),(5,6),(7,8)');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["insert"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 5,
+      "kind": "sql",
+      "source_line": 15,
+      "sql": "INSERT INTO POLYGON_TBL(f1) VALUES ('(7,8),(5,6),(3,4),(1,2)');",
+      "statement_li": [
+        "INSERT INTO POLYGON_TBL(f1) VALUES ('(7,8),(5,6),(3,4),(1,2)');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["insert"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 6,
+      "kind": "sql",
+      "source_line": 16,
+      "sql": "INSERT INTO POLYGON_TBL(f1) VALUES ('(1,2),(7,8),(5,6),(3,-4)');",
+      "statement_li": [
+        "INSERT INTO POLYGON_TBL(f1) VALUES ('(1,2),(7,8),(5,6),(3,-4)');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["insert"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 7,
+      "kind": "sql",
+      "source_line": 19,
+      "sql": "INSERT INTO POLYGON_TBL(f1) VALUES ('(0.0,0.0)');",
+      "statement_li": ["INSERT INTO POLYGON_TBL(f1) VALUES ('(0.0,0.0)');"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["insert"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 8,
+      "kind": "sql",
+      "source_line": 21,
+      "sql": "INSERT INTO POLYGON_TBL(f1) VALUES ('(0.0,1.0),(0.0,1.0)');",
+      "statement_li": [
+        "INSERT INTO POLYGON_TBL(f1) VALUES ('(0.0,1.0),(0.0,1.0)');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["insert"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 9,
+      "kind": "sql",
+      "source_line": 24,
+      "sql": "INSERT INTO POLYGON_TBL(f1) VALUES ('0.0');",
+      "statement_li": ["INSERT INTO POLYGON_TBL(f1) VALUES ('0.0');"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "22P02",
+        "severity": "ERROR",
+        "message": "invalid input syntax for type polygon: \"0.0\"",
+        "line_li": [
+          "ERROR:  invalid input syntax for type polygon: \"0.0\"",
+          "LINE 1: INSERT INTO POLYGON_TBL(f1) VALUES ('0.0');",
+          "                                            ^"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["insert"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "22P02",
+      "error_message": "invalid input syntax for type polygon: \"0.0\"",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 10,
+      "kind": "sql",
+      "source_line": 26,
+      "sql": "INSERT INTO POLYGON_TBL(f1) VALUES ('(0.0 0.0');",
+      "statement_li": ["INSERT INTO POLYGON_TBL(f1) VALUES ('(0.0 0.0');"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "22P02",
+        "severity": "ERROR",
+        "message": "invalid input syntax for type polygon: \"(0.0 0.0\"",
+        "line_li": [
+          "ERROR:  invalid input syntax for type polygon: \"(0.0 0.0\"",
+          "LINE 1: INSERT INTO POLYGON_TBL(f1) VALUES ('(0.0 0.0');",
+          "                                            ^"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["insert"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "22P02",
+      "error_message": "invalid input syntax for type polygon: \"(0.0 0.0\"",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 11,
+      "kind": "sql",
+      "source_line": 28,
+      "sql": "INSERT INTO POLYGON_TBL(f1) VALUES ('(0,1,2)');",
+      "statement_li": ["INSERT INTO POLYGON_TBL(f1) VALUES ('(0,1,2)');"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "22P02",
+        "severity": "ERROR",
+        "message": "invalid input syntax for type polygon: \"(0,1,2)\"",
+        "line_li": [
+          "ERROR:  invalid input syntax for type polygon: \"(0,1,2)\"",
+          "LINE 1: INSERT INTO POLYGON_TBL(f1) VALUES ('(0,1,2)');",
+          "                                            ^"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["insert"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "22P02",
+      "error_message": "invalid input syntax for type polygon: \"(0,1,2)\"",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 12,
+      "kind": "sql",
+      "source_line": 30,
+      "sql": "INSERT INTO POLYGON_TBL(f1) VALUES ('(0,1,2,3');",
+      "statement_li": ["INSERT INTO POLYGON_TBL(f1) VALUES ('(0,1,2,3');"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "22P02",
+        "severity": "ERROR",
+        "message": "invalid input syntax for type polygon: \"(0,1,2,3\"",
+        "line_li": [
+          "ERROR:  invalid input syntax for type polygon: \"(0,1,2,3\"",
+          "LINE 1: INSERT INTO POLYGON_TBL(f1) VALUES ('(0,1,2,3');",
+          "                                            ^"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["insert"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "22P02",
+      "error_message": "invalid input syntax for type polygon: \"(0,1,2,3\"",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 13,
+      "kind": "sql",
+      "source_line": 32,
+      "sql": "INSERT INTO POLYGON_TBL(f1) VALUES ('asdf');",
+      "statement_li": ["INSERT INTO POLYGON_TBL(f1) VALUES ('asdf');"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "22P02",
+        "severity": "ERROR",
+        "message": "invalid input syntax for type polygon: \"asdf\"",
+        "line_li": [
+          "ERROR:  invalid input syntax for type polygon: \"asdf\"",
+          "LINE 1: INSERT INTO POLYGON_TBL(f1) VALUES ('asdf');",
+          "                                            ^"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["insert"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "22P02",
+      "error_message": "invalid input syntax for type polygon: \"asdf\"",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 14,
+      "kind": "sql",
+      "source_line": 35,
+      "sql": "SELECT * FROM POLYGON_TBL;",
+      "statement_li": ["SELECT * FROM POLYGON_TBL;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["f1"],
+        "row_li": [
+          ["((2,0),(2,4),(0,0))"],
+          ["((3,1),(3,3),(1,0))"],
+          ["((1,2),(3,4),(5,6),(7,8))"],
+          ["((7,8),(5,6),(3,4),(1,2))"],
+          ["((1,2),(7,8),(5,6),(3,-4))"],
+          ["((0,0))"],
+          ["((0,1),(0,1))"]
+        ],
+        "declared_row_count": 7,
+        "row_count": 7,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 15,
+      "kind": "sql",
+      "source_line": 41,
+      "sql": "CREATE TABLE quad_poly_tbl (id int, p polygon);",
+      "statement_li": ["CREATE TABLE quad_poly_tbl (id int, p polygon);"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 16,
+      "kind": "sql",
+      "source_line": 43,
+      "sql": "INSERT INTO quad_poly_tbl\n\tSELECT (x - 1) * 100 + y, polygon(circle(point(x * 10, y * 10), 1 + (x + y) % 10))\n\tFROM generate_series(1, 100) x,\n\t\t generate_series(1, 100) y;",
+      "statement_li": [
+        "INSERT INTO quad_poly_tbl\n\tSELECT (x - 1) * 100 + y, polygon(circle(point(x * 10, y * 10), 1 + (x + y) % 10))\n\tFROM generate_series(1, 100) x,\n\t\t generate_series(1, 100) y;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["insert"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 17,
+      "kind": "sql",
+      "source_line": 48,
+      "sql": "INSERT INTO quad_poly_tbl\n\tSELECT i, polygon '((200, 300),(210, 310),(230, 290))'\n\tFROM generate_series(10001, 11000) AS i;",
+      "statement_li": [
+        "INSERT INTO quad_poly_tbl\n\tSELECT i, polygon '((200, 300),(210, 310),(230, 290))'\n\tFROM generate_series(10001, 11000) AS i;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["insert"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 18,
+      "kind": "sql",
+      "source_line": 52,
+      "sql": "INSERT INTO quad_poly_tbl\n\tVALUES\n\t\t(11001, NULL),\n\t\t(11002, NULL),\n\t\t(11003, NULL);",
+      "statement_li": [
+        "INSERT INTO quad_poly_tbl\n\tVALUES\n\t\t(11001, NULL),\n\t\t(11002, NULL),\n\t\t(11003, NULL);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["insert"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 19,
+      "kind": "sql",
+      "source_line": 58,
+      "sql": "CREATE INDEX quad_poly_tbl_idx ON quad_poly_tbl USING spgist(p);",
+      "statement_li": [
+        "CREATE INDEX quad_poly_tbl_idx ON quad_poly_tbl USING spgist(p);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "index",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 20,
+      "kind": "sql",
+      "source_line": 61,
+      "sql": "SET enable_seqscan = ON;",
+      "statement_li": ["SET enable_seqscan = ON;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["utility"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "variable_set",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 21,
+      "kind": "sql",
+      "source_line": 62,
+      "sql": "SET enable_indexscan = OFF;",
+      "statement_li": ["SET enable_indexscan = OFF;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["utility"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "variable_set",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 22,
+      "kind": "sql",
+      "source_line": 63,
+      "sql": "SET enable_bitmapscan = OFF;",
+      "statement_li": ["SET enable_bitmapscan = OFF;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["utility"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "variable_set",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 23,
+      "kind": "sql",
+      "source_line": 65,
+      "sql": "CREATE TEMP TABLE quad_poly_tbl_ord_seq2 AS\nSELECT rank() OVER (ORDER BY p <-> point '123,456') n, p <-> point '123,456' dist, id\nFROM quad_poly_tbl WHERE p <@ polygon '((300,300),(400,600),(600,500),(700,200))';",
+      "statement_li": [
+        "CREATE TEMP TABLE quad_poly_tbl_ord_seq2 AS\nSELECT rank() OVER (ORDER BY p <-> point '123,456') n, p <-> point '123,456' dist, id\nFROM quad_poly_tbl WHERE p <@ polygon '((300,300),(400,600),(600,500),(700,200))';"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create_table_as",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 24,
+      "kind": "sql",
+      "source_line": 70,
+      "sql": "SET enable_seqscan = OFF;",
+      "statement_li": ["SET enable_seqscan = OFF;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["utility"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "variable_set",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 25,
+      "kind": "sql",
+      "source_line": 71,
+      "sql": "SET enable_indexscan = OFF;",
+      "statement_li": ["SET enable_indexscan = OFF;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["utility"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "variable_set",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 26,
+      "kind": "sql",
+      "source_line": 72,
+      "sql": "SET enable_bitmapscan = ON;",
+      "statement_li": ["SET enable_bitmapscan = ON;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["utility"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "variable_set",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 27,
+      "kind": "sql",
+      "source_line": 74,
+      "sql": "EXPLAIN (COSTS OFF)\nSELECT count(*) FROM quad_poly_tbl WHERE p << polygon '((300,300),(400,600),(600,500),(700,200))';",
+      "statement_li": [
+        "EXPLAIN (COSTS OFF)\nSELECT count(*) FROM quad_poly_tbl WHERE p << polygon '((300,300),(400,600),(600,500),(700,200))';"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["QUERY PLAN"],
+        "row_li": [
+          ["Aggregate"],
+          ["->  Bitmap Heap Scan on quad_poly_tbl"],
+          [
+            "Recheck Cond: (p << '((300,300),(400,600),(600,500),(700,200))'::polygon)"
+          ],
+          ["->  Bitmap Index Scan on quad_poly_tbl_idx"],
+          [
+            "Index Cond: (p << '((300,300),(400,600),(600,500),(700,200))'::polygon)"
+          ]
+        ],
+        "declared_row_count": 5,
+        "row_count": 5,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["explain"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "explain",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 28,
+      "kind": "sql",
+      "source_line": 76,
+      "sql": "SELECT count(*) FROM quad_poly_tbl WHERE p << polygon '((300,300),(400,600),(600,500),(700,200))';",
+      "statement_li": [
+        "SELECT count(*) FROM quad_poly_tbl WHERE p << polygon '((300,300),(400,600),(600,500),(700,200))';"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["count"],
+        "row_li": [["3890"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 29,
+      "kind": "sql",
+      "source_line": 78,
+      "sql": "EXPLAIN (COSTS OFF)\nSELECT count(*) FROM quad_poly_tbl WHERE p &< polygon '((300,300),(400,600),(600,500),(700,200))';",
+      "statement_li": [
+        "EXPLAIN (COSTS OFF)\nSELECT count(*) FROM quad_poly_tbl WHERE p &< polygon '((300,300),(400,600),(600,500),(700,200))';"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["QUERY PLAN"],
+        "row_li": [
+          ["Aggregate"],
+          ["->  Bitmap Heap Scan on quad_poly_tbl"],
+          [
+            "Recheck Cond: (p &< '((300,300),(400,600),(600,500),(700,200))'::polygon)"
+          ],
+          ["->  Bitmap Index Scan on quad_poly_tbl_idx"],
+          [
+            "Index Cond: (p &< '((300,300),(400,600),(600,500),(700,200))'::polygon)"
+          ]
+        ],
+        "declared_row_count": 5,
+        "row_count": 5,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["explain"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "explain",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 30,
+      "kind": "sql",
+      "source_line": 80,
+      "sql": "SELECT count(*) FROM quad_poly_tbl WHERE p &< polygon '((300,300),(400,600),(600,500),(700,200))';",
+      "statement_li": [
+        "SELECT count(*) FROM quad_poly_tbl WHERE p &< polygon '((300,300),(400,600),(600,500),(700,200))';"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["count"],
+        "row_li": [["7900"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 31,
+      "kind": "sql",
+      "source_line": 82,
+      "sql": "EXPLAIN (COSTS OFF)\nSELECT count(*) FROM quad_poly_tbl WHERE p && polygon '((300,300),(400,600),(600,500),(700,200))';",
+      "statement_li": [
+        "EXPLAIN (COSTS OFF)\nSELECT count(*) FROM quad_poly_tbl WHERE p && polygon '((300,300),(400,600),(600,500),(700,200))';"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["QUERY PLAN"],
+        "row_li": [
+          ["Aggregate"],
+          ["->  Bitmap Heap Scan on quad_poly_tbl"],
+          [
+            "Recheck Cond: (p && '((300,300),(400,600),(600,500),(700,200))'::polygon)"
+          ],
+          ["->  Bitmap Index Scan on quad_poly_tbl_idx"],
+          [
+            "Index Cond: (p && '((300,300),(400,600),(600,500),(700,200))'::polygon)"
+          ]
+        ],
+        "declared_row_count": 5,
+        "row_count": 5,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["explain"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "explain",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 32,
+      "kind": "sql",
+      "source_line": 84,
+      "sql": "SELECT count(*) FROM quad_poly_tbl WHERE p && polygon '((300,300),(400,600),(600,500),(700,200))';",
+      "statement_li": [
+        "SELECT count(*) FROM quad_poly_tbl WHERE p && polygon '((300,300),(400,600),(600,500),(700,200))';"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["count"],
+        "row_li": [["977"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 33,
+      "kind": "sql",
+      "source_line": 86,
+      "sql": "EXPLAIN (COSTS OFF)\nSELECT count(*) FROM quad_poly_tbl WHERE p &> polygon '((300,300),(400,600),(600,500),(700,200))';",
+      "statement_li": [
+        "EXPLAIN (COSTS OFF)\nSELECT count(*) FROM quad_poly_tbl WHERE p &> polygon '((300,300),(400,600),(600,500),(700,200))';"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["QUERY PLAN"],
+        "row_li": [
+          ["Aggregate"],
+          ["->  Bitmap Heap Scan on quad_poly_tbl"],
+          [
+            "Recheck Cond: (p &> '((300,300),(400,600),(600,500),(700,200))'::polygon)"
+          ],
+          ["->  Bitmap Index Scan on quad_poly_tbl_idx"],
+          [
+            "Index Cond: (p &> '((300,300),(400,600),(600,500),(700,200))'::polygon)"
+          ]
+        ],
+        "declared_row_count": 5,
+        "row_count": 5,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["explain"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "explain",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 34,
+      "kind": "sql",
+      "source_line": 88,
+      "sql": "SELECT count(*) FROM quad_poly_tbl WHERE p &> polygon '((300,300),(400,600),(600,500),(700,200))';",
+      "statement_li": [
+        "SELECT count(*) FROM quad_poly_tbl WHERE p &> polygon '((300,300),(400,600),(600,500),(700,200))';"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["count"],
+        "row_li": [["7000"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 35,
+      "kind": "sql",
+      "source_line": 90,
+      "sql": "EXPLAIN (COSTS OFF)\nSELECT count(*) FROM quad_poly_tbl WHERE p >> polygon '((300,300),(400,600),(600,500),(700,200))';",
+      "statement_li": [
+        "EXPLAIN (COSTS OFF)\nSELECT count(*) FROM quad_poly_tbl WHERE p >> polygon '((300,300),(400,600),(600,500),(700,200))';"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["QUERY PLAN"],
+        "row_li": [
+          ["Aggregate"],
+          ["->  Bitmap Heap Scan on quad_poly_tbl"],
+          [
+            "Recheck Cond: (p >> '((300,300),(400,600),(600,500),(700,200))'::polygon)"
+          ],
+          ["->  Bitmap Index Scan on quad_poly_tbl_idx"],
+          [
+            "Index Cond: (p >> '((300,300),(400,600),(600,500),(700,200))'::polygon)"
+          ]
+        ],
+        "declared_row_count": 5,
+        "row_count": 5,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["explain"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "explain",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 36,
+      "kind": "sql",
+      "source_line": 92,
+      "sql": "SELECT count(*) FROM quad_poly_tbl WHERE p >> polygon '((300,300),(400,600),(600,500),(700,200))';",
+      "statement_li": [
+        "SELECT count(*) FROM quad_poly_tbl WHERE p >> polygon '((300,300),(400,600),(600,500),(700,200))';"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["count"],
+        "row_li": [["2990"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 37,
+      "kind": "sql",
+      "source_line": 94,
+      "sql": "EXPLAIN (COSTS OFF)\nSELECT count(*) FROM quad_poly_tbl WHERE p <<| polygon '((300,300),(400,600),(600,500),(700,200))';",
+      "statement_li": [
+        "EXPLAIN (COSTS OFF)\nSELECT count(*) FROM quad_poly_tbl WHERE p <<| polygon '((300,300),(400,600),(600,500),(700,200))';"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["QUERY PLAN"],
+        "row_li": [
+          ["Aggregate"],
+          ["->  Bitmap Heap Scan on quad_poly_tbl"],
+          [
+            "Recheck Cond: (p <<| '((300,300),(400,600),(600,500),(700,200))'::polygon)"
+          ],
+          ["->  Bitmap Index Scan on quad_poly_tbl_idx"],
+          [
+            "Index Cond: (p <<| '((300,300),(400,600),(600,500),(700,200))'::polygon)"
+          ]
+        ],
+        "declared_row_count": 5,
+        "row_count": 5,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["explain"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "explain",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 38,
+      "kind": "sql",
+      "source_line": 96,
+      "sql": "SELECT count(*) FROM quad_poly_tbl WHERE p <<| polygon '((300,300),(400,600),(600,500),(700,200))';",
+      "statement_li": [
+        "SELECT count(*) FROM quad_poly_tbl WHERE p <<| polygon '((300,300),(400,600),(600,500),(700,200))';"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["count"],
+        "row_li": [["1890"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 39,
+      "kind": "sql",
+      "source_line": 98,
+      "sql": "EXPLAIN (COSTS OFF)\nSELECT count(*) FROM quad_poly_tbl WHERE p &<| polygon '((300,300),(400,600),(600,500),(700,200))';",
+      "statement_li": [
+        "EXPLAIN (COSTS OFF)\nSELECT count(*) FROM quad_poly_tbl WHERE p &<| polygon '((300,300),(400,600),(600,500),(700,200))';"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["QUERY PLAN"],
+        "row_li": [
+          ["Aggregate"],
+          ["->  Bitmap Heap Scan on quad_poly_tbl"],
+          [
+            "Recheck Cond: (p &<| '((300,300),(400,600),(600,500),(700,200))'::polygon)"
+          ],
+          ["->  Bitmap Index Scan on quad_poly_tbl_idx"],
+          [
+            "Index Cond: (p &<| '((300,300),(400,600),(600,500),(700,200))'::polygon)"
+          ]
+        ],
+        "declared_row_count": 5,
+        "row_count": 5,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["explain"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "explain",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 40,
+      "kind": "sql",
+      "source_line": 100,
+      "sql": "SELECT count(*) FROM quad_poly_tbl WHERE p &<| polygon '((300,300),(400,600),(600,500),(700,200))';",
+      "statement_li": [
+        "SELECT count(*) FROM quad_poly_tbl WHERE p &<| polygon '((300,300),(400,600),(600,500),(700,200))';"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["count"],
+        "row_li": [["6900"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 41,
+      "kind": "sql",
+      "source_line": 102,
+      "sql": "EXPLAIN (COSTS OFF)\nSELECT count(*) FROM quad_poly_tbl WHERE p |&> polygon '((300,300),(400,600),(600,500),(700,200))';",
+      "statement_li": [
+        "EXPLAIN (COSTS OFF)\nSELECT count(*) FROM quad_poly_tbl WHERE p |&> polygon '((300,300),(400,600),(600,500),(700,200))';"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["QUERY PLAN"],
+        "row_li": [
+          ["Aggregate"],
+          ["->  Bitmap Heap Scan on quad_poly_tbl"],
+          [
+            "Recheck Cond: (p |&> '((300,300),(400,600),(600,500),(700,200))'::polygon)"
+          ],
+          ["->  Bitmap Index Scan on quad_poly_tbl_idx"],
+          [
+            "Index Cond: (p |&> '((300,300),(400,600),(600,500),(700,200))'::polygon)"
+          ]
+        ],
+        "declared_row_count": 5,
+        "row_count": 5,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["explain"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "explain",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 42,
+      "kind": "sql",
+      "source_line": 104,
+      "sql": "SELECT count(*) FROM quad_poly_tbl WHERE p |&> polygon '((300,300),(400,600),(600,500),(700,200))';",
+      "statement_li": [
+        "SELECT count(*) FROM quad_poly_tbl WHERE p |&> polygon '((300,300),(400,600),(600,500),(700,200))';"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["count"],
+        "row_li": [["9000"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 43,
+      "kind": "sql",
+      "source_line": 106,
+      "sql": "EXPLAIN (COSTS OFF)\nSELECT count(*) FROM quad_poly_tbl WHERE p |>> polygon '((300,300),(400,600),(600,500),(700,200))';",
+      "statement_li": [
+        "EXPLAIN (COSTS OFF)\nSELECT count(*) FROM quad_poly_tbl WHERE p |>> polygon '((300,300),(400,600),(600,500),(700,200))';"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["QUERY PLAN"],
+        "row_li": [
+          ["Aggregate"],
+          ["->  Bitmap Heap Scan on quad_poly_tbl"],
+          [
+            "Recheck Cond: (p |>> '((300,300),(400,600),(600,500),(700,200))'::polygon)"
+          ],
+          ["->  Bitmap Index Scan on quad_poly_tbl_idx"],
+          [
+            "Index Cond: (p |>> '((300,300),(400,600),(600,500),(700,200))'::polygon)"
+          ]
+        ],
+        "declared_row_count": 5,
+        "row_count": 5,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["explain"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "explain",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 44,
+      "kind": "sql",
+      "source_line": 108,
+      "sql": "SELECT count(*) FROM quad_poly_tbl WHERE p |>> polygon '((300,300),(400,600),(600,500),(700,200))';",
+      "statement_li": [
+        "SELECT count(*) FROM quad_poly_tbl WHERE p |>> polygon '((300,300),(400,600),(600,500),(700,200))';"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["count"],
+        "row_li": [["3990"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 45,
+      "kind": "sql",
+      "source_line": 110,
+      "sql": "EXPLAIN (COSTS OFF)\nSELECT count(*) FROM quad_poly_tbl WHERE p <@ polygon '((300,300),(400,600),(600,500),(700,200))';",
+      "statement_li": [
+        "EXPLAIN (COSTS OFF)\nSELECT count(*) FROM quad_poly_tbl WHERE p <@ polygon '((300,300),(400,600),(600,500),(700,200))';"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["QUERY PLAN"],
+        "row_li": [
+          ["Aggregate"],
+          ["->  Bitmap Heap Scan on quad_poly_tbl"],
+          [
+            "Recheck Cond: (p <@ '((300,300),(400,600),(600,500),(700,200))'::polygon)"
+          ],
+          ["->  Bitmap Index Scan on quad_poly_tbl_idx"],
+          [
+            "Index Cond: (p <@ '((300,300),(400,600),(600,500),(700,200))'::polygon)"
+          ]
+        ],
+        "declared_row_count": 5,
+        "row_count": 5,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["explain"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "explain",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 46,
+      "kind": "sql",
+      "source_line": 112,
+      "sql": "SELECT count(*) FROM quad_poly_tbl WHERE p <@ polygon '((300,300),(400,600),(600,500),(700,200))';",
+      "statement_li": [
+        "SELECT count(*) FROM quad_poly_tbl WHERE p <@ polygon '((300,300),(400,600),(600,500),(700,200))';"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["count"],
+        "row_li": [["831"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 47,
+      "kind": "sql",
+      "source_line": 114,
+      "sql": "EXPLAIN (COSTS OFF)\nSELECT count(*) FROM quad_poly_tbl WHERE p @> polygon '((340,550),(343,552),(341,553))';",
+      "statement_li": [
+        "EXPLAIN (COSTS OFF)\nSELECT count(*) FROM quad_poly_tbl WHERE p @> polygon '((340,550),(343,552),(341,553))';"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["QUERY PLAN"],
+        "row_li": [
+          ["Aggregate"],
+          ["->  Bitmap Heap Scan on quad_poly_tbl"],
+          ["Recheck Cond: (p @> '((340,550),(343,552),(341,553))'::polygon)"],
+          ["->  Bitmap Index Scan on quad_poly_tbl_idx"],
+          ["Index Cond: (p @> '((340,550),(343,552),(341,553))'::polygon)"]
+        ],
+        "declared_row_count": 5,
+        "row_count": 5,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["explain"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "explain",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 48,
+      "kind": "sql",
+      "source_line": 116,
+      "sql": "SELECT count(*) FROM quad_poly_tbl WHERE p @> polygon '((340,550),(343,552),(341,553))';",
+      "statement_li": [
+        "SELECT count(*) FROM quad_poly_tbl WHERE p @> polygon '((340,550),(343,552),(341,553))';"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["count"],
+        "row_li": [["1"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 49,
+      "kind": "sql",
+      "source_line": 118,
+      "sql": "EXPLAIN (COSTS OFF)\nSELECT count(*) FROM quad_poly_tbl WHERE p ~= polygon '((200, 300),(210, 310),(230, 290))';",
+      "statement_li": [
+        "EXPLAIN (COSTS OFF)\nSELECT count(*) FROM quad_poly_tbl WHERE p ~= polygon '((200, 300),(210, 310),(230, 290))';"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["QUERY PLAN"],
+        "row_li": [
+          ["Aggregate"],
+          ["->  Bitmap Heap Scan on quad_poly_tbl"],
+          ["Recheck Cond: (p ~= '((200,300),(210,310),(230,290))'::polygon)"],
+          ["->  Bitmap Index Scan on quad_poly_tbl_idx"],
+          ["Index Cond: (p ~= '((200,300),(210,310),(230,290))'::polygon)"]
+        ],
+        "declared_row_count": 5,
+        "row_count": 5,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["explain"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "explain",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 50,
+      "kind": "sql",
+      "source_line": 120,
+      "sql": "SELECT count(*) FROM quad_poly_tbl WHERE p ~= polygon '((200, 300),(210, 310),(230, 290))';",
+      "statement_li": [
+        "SELECT count(*) FROM quad_poly_tbl WHERE p ~= polygon '((200, 300),(210, 310),(230, 290))';"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["count"],
+        "row_li": [["1000"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 51,
+      "kind": "sql",
+      "source_line": 123,
+      "sql": "SET enable_indexscan = ON;",
+      "statement_li": ["SET enable_indexscan = ON;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["utility"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "variable_set",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 52,
+      "kind": "sql",
+      "source_line": 124,
+      "sql": "SET enable_bitmapscan = OFF;",
+      "statement_li": ["SET enable_bitmapscan = OFF;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["utility"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "variable_set",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 53,
+      "kind": "sql",
+      "source_line": 126,
+      "sql": "EXPLAIN (COSTS OFF)\nSELECT rank() OVER (ORDER BY p <-> point '123,456') n, p <-> point '123,456' dist, id\nFROM quad_poly_tbl WHERE p <@ polygon '((300,300),(400,600),(600,500),(700,200))';",
+      "statement_li": [
+        "EXPLAIN (COSTS OFF)\nSELECT rank() OVER (ORDER BY p <-> point '123,456') n, p <-> point '123,456' dist, id\nFROM quad_poly_tbl WHERE p <@ polygon '((300,300),(400,600),(600,500),(700,200))';"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["QUERY PLAN"],
+        "row_li": [
+          ["WindowAgg"],
+          [
+            "Window: w1 AS (ORDER BY (p <-> '(123,456)'::point) ROWS UNBOUNDED PRECEDING)"
+          ],
+          ["->  Index Scan using quad_poly_tbl_idx on quad_poly_tbl"],
+          [
+            "Index Cond: (p <@ '((300,300),(400,600),(600,500),(700,200))'::polygon)"
+          ],
+          ["Order By: (p <-> '(123,456)'::point)"]
+        ],
+        "declared_row_count": 5,
+        "row_count": 5,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["explain"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "explain",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 54,
+      "kind": "sql",
+      "source_line": 130,
+      "sql": "CREATE TEMP TABLE quad_poly_tbl_ord_idx2 AS\nSELECT rank() OVER (ORDER BY p <-> point '123,456') n, p <-> point '123,456' dist, id\nFROM quad_poly_tbl WHERE p <@ polygon '((300,300),(400,600),(600,500),(700,200))';",
+      "statement_li": [
+        "CREATE TEMP TABLE quad_poly_tbl_ord_idx2 AS\nSELECT rank() OVER (ORDER BY p <-> point '123,456') n, p <-> point '123,456' dist, id\nFROM quad_poly_tbl WHERE p <@ polygon '((300,300),(400,600),(600,500),(700,200))';"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create_table_as",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 55,
+      "kind": "sql",
+      "source_line": 134,
+      "sql": "SELECT *\nFROM quad_poly_tbl_ord_seq2 seq FULL JOIN quad_poly_tbl_ord_idx2 idx\n\tON seq.n = idx.n AND seq.id = idx.id AND\n\t\t(seq.dist = idx.dist OR seq.dist IS NULL AND idx.dist IS NULL)\nWHERE seq.id IS NULL OR idx.id IS NULL;",
+      "statement_li": [
+        "SELECT *\nFROM quad_poly_tbl_ord_seq2 seq FULL JOIN quad_poly_tbl_ord_idx2 idx\n\tON seq.n = idx.n AND seq.id = idx.id AND\n\t\t(seq.dist = idx.dist OR seq.dist IS NULL AND idx.dist IS NULL)\nWHERE seq.id IS NULL OR idx.id IS NULL;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["n", "dist", "id", "n", "dist", "id"],
+        "row_li": [],
+        "declared_row_count": 0,
+        "row_count": 0,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 56,
+      "kind": "sql",
+      "source_line": 140,
+      "sql": "RESET enable_seqscan;",
+      "statement_li": ["RESET enable_seqscan;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["utility"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "variable_set",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 57,
+      "kind": "sql",
+      "source_line": 141,
+      "sql": "RESET enable_indexscan;",
+      "statement_li": ["RESET enable_indexscan;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["utility"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "variable_set",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 58,
+      "kind": "sql",
+      "source_line": 142,
+      "sql": "RESET enable_bitmapscan;",
+      "statement_li": ["RESET enable_bitmapscan;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["utility"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "variable_set",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 59,
+      "kind": "sql",
+      "source_line": 145,
+      "sql": "SELECT pg_input_is_valid('(2.0,0.8,0.1)', 'polygon');",
+      "statement_li": ["SELECT pg_input_is_valid('(2.0,0.8,0.1)', 'polygon');"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["pg_input_is_valid"],
+        "row_li": [["f"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 60,
+      "kind": "sql",
+      "source_line": 146,
+      "sql": "SELECT * FROM pg_input_error_info('(2.0,0.8,0.1)', 'polygon');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('(2.0,0.8,0.1)', 'polygon');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "invalid input syntax for type polygon: \"(2.0,0.8,0.1)\"",
+            "",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 61,
+      "kind": "sql",
+      "source_line": 147,
+      "sql": "SELECT pg_input_is_valid('(2.0,xyz)', 'polygon');",
+      "statement_li": ["SELECT pg_input_is_valid('(2.0,xyz)', 'polygon');"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["pg_input_is_valid"],
+        "row_li": [["f"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 62,
+      "kind": "sql",
+      "source_line": 148,
+      "sql": "SELECT * FROM pg_input_error_info('(2.0,xyz)', 'polygon');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('(2.0,xyz)', 'polygon');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "invalid input syntax for type polygon: \"(2.0,xyz)\"",
+            "",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    }
+  ]
+}

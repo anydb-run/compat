@@ -1,0 +1,2986 @@
+{
+  "name": "pg_ndistinct",
+  "tier": "tier1",
+  "subsystem": null,
+  "category": null,
+  "reason": null,
+  "sql": "sql/pg_ndistinct.sql",
+  "expected": "expected/pg_ndistinct.out",
+  "expected_variant_li": ["expected/pg_ndistinct.out"],
+  "resultmap_li": [],
+  "schedule": {
+    "source": "parallel_schedule",
+    "group": 3,
+    "position": 14,
+    "requires_li": ["test_setup"]
+  },
+  "totals": {
+    "cases": 75,
+    "statements": 75,
+    "meta": 0,
+    "errors": 36,
+    "supported": 75,
+    "skipped": 0
+  },
+  "skip_reason_li": [],
+  "case_li": [
+    {
+      "id": 1,
+      "kind": "sql",
+      "source_line": 4,
+      "sql": "SELECT 'null'::pg_ndistinct;",
+      "statement_li": ["SELECT 'null'::pg_ndistinct;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_ndistinct: \"null\"",
+        "line_li": [
+          "ERROR:  malformed pg_ndistinct: \"null\"",
+          "LINE 1: SELECT 'null'::pg_ndistinct;",
+          "               ^",
+          "DETAIL:  Unexpected scalar has been found."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_ndistinct: \"null\"",
+      "error_detail": "Unexpected scalar has been found.",
+      "error_hint": null
+    },
+    {
+      "id": 2,
+      "kind": "sql",
+      "source_line": 5,
+      "sql": "SELECT '{\"a\": 1}'::pg_ndistinct;",
+      "statement_li": ["SELECT '{\"a\": 1}'::pg_ndistinct;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_ndistinct: \"{\"a\": 1}\"",
+        "line_li": [
+          "ERROR:  malformed pg_ndistinct: \"{\"a\": 1}\"",
+          "LINE 1: SELECT '{\"a\": 1}'::pg_ndistinct;",
+          "               ^",
+          "DETAIL:  Initial element must be an array."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_ndistinct: \"{\"a\": 1}\"",
+      "error_detail": "Initial element must be an array.",
+      "error_hint": null
+    },
+    {
+      "id": 3,
+      "kind": "sql",
+      "source_line": 6,
+      "sql": "SELECT '[]'::pg_ndistinct;",
+      "statement_li": ["SELECT '[]'::pg_ndistinct;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_ndistinct: \"[]\"",
+        "line_li": [
+          "ERROR:  malformed pg_ndistinct: \"[]\"",
+          "LINE 1: SELECT '[]'::pg_ndistinct;",
+          "               ^",
+          "DETAIL:  Item array cannot be empty."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_ndistinct: \"[]\"",
+      "error_detail": "Item array cannot be empty.",
+      "error_hint": null
+    },
+    {
+      "id": 4,
+      "kind": "sql",
+      "source_line": 7,
+      "sql": "SELECT '{}'::pg_ndistinct;",
+      "statement_li": ["SELECT '{}'::pg_ndistinct;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_ndistinct: \"{}\"",
+        "line_li": [
+          "ERROR:  malformed pg_ndistinct: \"{}\"",
+          "LINE 1: SELECT '{}'::pg_ndistinct;",
+          "               ^",
+          "DETAIL:  Initial element must be an array."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_ndistinct: \"{}\"",
+      "error_detail": "Initial element must be an array.",
+      "error_hint": null
+    },
+    {
+      "id": 5,
+      "kind": "sql",
+      "source_line": 8,
+      "sql": "SELECT '[null]'::pg_ndistinct;",
+      "statement_li": ["SELECT '[null]'::pg_ndistinct;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_ndistinct: \"[null]\"",
+        "line_li": [
+          "ERROR:  malformed pg_ndistinct: \"[null]\"",
+          "LINE 1: SELECT '[null]'::pg_ndistinct;",
+          "               ^",
+          "DETAIL:  Item list elements cannot be null."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_ndistinct: \"[null]\"",
+      "error_detail": "Item list elements cannot be null.",
+      "error_hint": null
+    },
+    {
+      "id": 6,
+      "kind": "sql",
+      "source_line": 9,
+      "sql": "SELECT * FROM pg_input_error_info('null', 'pg_ndistinct');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('null', 'pg_ndistinct');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_ndistinct: \"null\"",
+            "Unexpected scalar has been found.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 7,
+      "kind": "sql",
+      "source_line": 10,
+      "sql": "SELECT * FROM pg_input_error_info('{\"a\": 1}', 'pg_ndistinct');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('{\"a\": 1}', 'pg_ndistinct');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_ndistinct: \"{\"a\": 1}\"",
+            "Initial element must be an array.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 8,
+      "kind": "sql",
+      "source_line": 11,
+      "sql": "SELECT * FROM pg_input_error_info('[]', 'pg_ndistinct');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[]', 'pg_ndistinct');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_ndistinct: \"[]\"",
+            "Item array cannot be empty.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 9,
+      "kind": "sql",
+      "source_line": 12,
+      "sql": "SELECT * FROM pg_input_error_info('{}', 'pg_ndistinct');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('{}', 'pg_ndistinct');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_ndistinct: \"{}\"",
+            "Initial element must be an array.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 10,
+      "kind": "sql",
+      "source_line": 13,
+      "sql": "SELECT * FROM pg_input_error_info('[null]', 'pg_ndistinct');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[null]', 'pg_ndistinct');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_ndistinct: \"[null]\"",
+            "Item list elements cannot be null.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 11,
+      "kind": "sql",
+      "source_line": 15,
+      "sql": "SELECT '[{\"attributes_invalid\" : [2,3], \"ndistinct\" : 4}]'::pg_ndistinct;",
+      "statement_li": [
+        "SELECT '[{\"attributes_invalid\" : [2,3], \"ndistinct\" : 4}]'::pg_ndistinct;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_ndistinct: \"[{\"attributes_invalid\" : [2,3], \"ndistinct\" : 4}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_ndistinct: \"[{\"attributes_invalid\" : [2,3], \"ndistinct\" : 4}]\"",
+          "LINE 1: SELECT '[{\"attributes_invalid\" : [2,3], \"ndistinct\" : 4}]'::...",
+          "               ^",
+          "DETAIL:  Only allowed keys are \"attributes\" and \"ndistinct\"."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_ndistinct: \"[{\"attributes_invalid\" : [2,3], \"ndistinct\" : 4}]\"",
+      "error_detail": "Only allowed keys are \"attributes\" and \"ndistinct\".",
+      "error_hint": null
+    },
+    {
+      "id": 12,
+      "kind": "sql",
+      "source_line": 16,
+      "sql": "SELECT '[{\"attributes\" : [2,3], \"invalid\" : 3, \"ndistinct\" : 4}]'::pg_ndistinct;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [2,3], \"invalid\" : 3, \"ndistinct\" : 4}]'::pg_ndistinct;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_ndistinct: \"[{\"attributes\" : [2,3], \"invalid\" : 3, \"ndistinct\" : 4}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_ndistinct: \"[{\"attributes\" : [2,3], \"invalid\" : 3, \"ndistinct\" : 4}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : [2,3], \"invalid\" : 3, \"ndistinct\" :...",
+          "               ^",
+          "DETAIL:  Only allowed keys are \"attributes\" and \"ndistinct\"."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_ndistinct: \"[{\"attributes\" : [2,3], \"invalid\" : 3, \"ndistinct\" : 4}]\"",
+      "error_detail": "Only allowed keys are \"attributes\" and \"ndistinct\".",
+      "error_hint": null
+    },
+    {
+      "id": 13,
+      "kind": "sql",
+      "source_line": 17,
+      "sql": "SELECT '[{\"attributes\" : [2,3], \"attributes\" : [1,3], \"ndistinct\" : 4}]'::pg_ndistinct;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [2,3], \"attributes\" : [1,3], \"ndistinct\" : 4}]'::pg_ndistinct;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_ndistinct: \"[{\"attributes\" : [2,3], \"attributes\" : [1,3], \"ndistinct\" : 4}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_ndistinct: \"[{\"attributes\" : [2,3], \"attributes\" : [1,3], \"ndistinct\" : 4}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : [2,3], \"attributes\" : [1,3], \"ndist...",
+          "               ^",
+          "DETAIL:  Multiple \"attributes\" keys are not allowed."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_ndistinct: \"[{\"attributes\" : [2,3], \"attributes\" : [1,3], \"ndistinct\" : 4}]\"",
+      "error_detail": "Multiple \"attributes\" keys are not allowed.",
+      "error_hint": null
+    },
+    {
+      "id": 14,
+      "kind": "sql",
+      "source_line": 18,
+      "sql": "SELECT '[{\"attributes\" : [2,3], \"ndistinct\" : 4, \"ndistinct\" : 4}]'::pg_ndistinct;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [2,3], \"ndistinct\" : 4, \"ndistinct\" : 4}]'::pg_ndistinct;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_ndistinct: \"[{\"attributes\" : [2,3], \"ndistinct\" : 4, \"ndistinct\" : 4}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_ndistinct: \"[{\"attributes\" : [2,3], \"ndistinct\" : 4, \"ndistinct\" : 4}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : [2,3], \"ndistinct\" : 4, \"ndistinct\"...",
+          "               ^",
+          "DETAIL:  Multiple \"ndistinct\" keys are not allowed."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_ndistinct: \"[{\"attributes\" : [2,3], \"ndistinct\" : 4, \"ndistinct\" : 4}]\"",
+      "error_detail": "Multiple \"ndistinct\" keys are not allowed.",
+      "error_hint": null
+    },
+    {
+      "id": 15,
+      "kind": "sql",
+      "source_line": 19,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes_invalid\" : [2,3], \"ndistinct\" : 4}]', 'pg_ndistinct');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes_invalid\" : [2,3], \"ndistinct\" : 4}]', 'pg_ndistinct');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_ndistinct: \"[{\"attributes_invalid\" : [2,3], \"ndistinct\" : 4}]\"",
+            "Only allowed keys are \"attributes\" and \"ndistinct\".",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 16,
+      "kind": "sql",
+      "source_line": 20,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,3], \"invalid\" : 3, \"ndistinct\" : 4}]', 'pg_ndistinct');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,3], \"invalid\" : 3, \"ndistinct\" : 4}]', 'pg_ndistinct');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_ndistinct: \"[{\"attributes\" : [2,3], \"invalid\" : 3, \"ndistinct\" : 4}]\"",
+            "Only allowed keys are \"attributes\" and \"ndistinct\".",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 17,
+      "kind": "sql",
+      "source_line": 21,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,3], \"attributes\" : [1,3], \"ndistinct\" : 4}]', 'pg_ndistinct');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,3], \"attributes\" : [1,3], \"ndistinct\" : 4}]', 'pg_ndistinct');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_ndistinct: \"[{\"attributes\" : [2,3], \"attributes\" : [1,3], \"ndistinct\" : 4}]\"",
+            "Multiple \"attributes\" keys are not allowed.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 18,
+      "kind": "sql",
+      "source_line": 22,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,3], \"ndistinct\" : 4, \"ndistinct\" : 4}]', 'pg_ndistinct');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,3], \"ndistinct\" : 4, \"ndistinct\" : 4}]', 'pg_ndistinct');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_ndistinct: \"[{\"attributes\" : [2,3], \"ndistinct\" : 4, \"ndistinct\" : 4}]\"",
+            "Multiple \"ndistinct\" keys are not allowed.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 19,
+      "kind": "sql",
+      "source_line": 25,
+      "sql": "SELECT '[{\"attributes\" : [2,3]}]'::pg_ndistinct;",
+      "statement_li": ["SELECT '[{\"attributes\" : [2,3]}]'::pg_ndistinct;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_ndistinct: \"[{\"attributes\" : [2,3]}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_ndistinct: \"[{\"attributes\" : [2,3]}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : [2,3]}]'::pg_ndistinct;",
+          "               ^",
+          "DETAIL:  Item must contain \"ndistinct\" key."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_ndistinct: \"[{\"attributes\" : [2,3]}]\"",
+      "error_detail": "Item must contain \"ndistinct\" key.",
+      "error_hint": null
+    },
+    {
+      "id": 20,
+      "kind": "sql",
+      "source_line": 26,
+      "sql": "SELECT '[{\"ndistinct\" : 4}]'::pg_ndistinct;",
+      "statement_li": ["SELECT '[{\"ndistinct\" : 4}]'::pg_ndistinct;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_ndistinct: \"[{\"ndistinct\" : 4}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_ndistinct: \"[{\"ndistinct\" : 4}]\"",
+          "LINE 1: SELECT '[{\"ndistinct\" : 4}]'::pg_ndistinct;",
+          "               ^",
+          "DETAIL:  Item must contain \"attributes\" key."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_ndistinct: \"[{\"ndistinct\" : 4}]\"",
+      "error_detail": "Item must contain \"attributes\" key.",
+      "error_hint": null
+    },
+    {
+      "id": 21,
+      "kind": "sql",
+      "source_line": 27,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,3]}]', 'pg_ndistinct');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,3]}]', 'pg_ndistinct');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_ndistinct: \"[{\"attributes\" : [2,3]}]\"",
+            "Item must contain \"ndistinct\" key.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 22,
+      "kind": "sql",
+      "source_line": 28,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"ndistinct\" : 4}]', 'pg_ndistinct');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"ndistinct\" : 4}]', 'pg_ndistinct');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_ndistinct: \"[{\"ndistinct\" : 4}]\"",
+            "Item must contain \"attributes\" key.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 23,
+      "kind": "sql",
+      "source_line": 31,
+      "sql": "SELECT '[{\"attributes\" : [1,2,3,4,5,6,7,8,9], \"ndistinct\" : 4}]'::pg_ndistinct;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [1,2,3,4,5,6,7,8,9], \"ndistinct\" : 4}]'::pg_ndistinct;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_ndistinct: \"[{\"attributes\" : [1,2,3,4,5,6,7,8,9], \"ndistinct\" : 4}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_ndistinct: \"[{\"attributes\" : [1,2,3,4,5,6,7,8,9], \"ndistinct\" : 4}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : [1,2,3,4,5,6,7,8,9], \"ndistinct\" : ...",
+          "               ^",
+          "DETAIL:  The \"attributes\" key must contain an array of at least 2 and no more than 8 attributes."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_ndistinct: \"[{\"attributes\" : [1,2,3,4,5,6,7,8,9], \"ndistinct\" : 4}]\"",
+      "error_detail": "The \"attributes\" key must contain an array of at least 2 and no more than 8 attributes.",
+      "error_hint": null
+    },
+    {
+      "id": 24,
+      "kind": "sql",
+      "source_line": 32,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : [1,2,3,4,5,6,7,8,9], \"ndistinct\" : 4}]', 'pg_ndistinct');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : [1,2,3,4,5,6,7,8,9], \"ndistinct\" : 4}]', 'pg_ndistinct');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_ndistinct: \"[{\"attributes\" : [1,2,3,4,5,6,7,8,9], \"ndistinct\" : 4}]\"",
+            "The \"attributes\" key must contain an array of at least 2 and no more than 8 attributes.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 25,
+      "kind": "sql",
+      "source_line": 35,
+      "sql": "SELECT '[{\"\\ud83d\" : [1, 2], \"ndistinct\" : 4}]'::pg_ndistinct;",
+      "statement_li": [
+        "SELECT '[{\"\\ud83d\" : [1, 2], \"ndistinct\" : 4}]'::pg_ndistinct;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_ndistinct: \"[{\"\\ud83d\" : [1, 2], \"ndistinct\" : 4}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_ndistinct: \"[{\"\\ud83d\" : [1, 2], \"ndistinct\" : 4}]\"",
+          "LINE 1: SELECT '[{\"\\ud83d\" : [1, 2], \"ndistinct\" : 4}]'::pg_ndistinc...",
+          "               ^",
+          "DETAIL:  Input data must be valid JSON."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_ndistinct: \"[{\"\\ud83d\" : [1, 2], \"ndistinct\" : 4}]\"",
+      "error_detail": "Input data must be valid JSON.",
+      "error_hint": null
+    },
+    {
+      "id": 26,
+      "kind": "sql",
+      "source_line": 36,
+      "sql": "SELECT '[{\"attributes\" : [1, 2], \"\\ud83d\" : 4}]'::pg_ndistinct;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [1, 2], \"\\ud83d\" : 4}]'::pg_ndistinct;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_ndistinct: \"[{\"attributes\" : [1, 2], \"\\ud83d\" : 4}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_ndistinct: \"[{\"attributes\" : [1, 2], \"\\ud83d\" : 4}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : [1, 2], \"\\ud83d\" : 4}]'::pg_ndistin...",
+          "               ^",
+          "DETAIL:  Input data must be valid JSON."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_ndistinct: \"[{\"attributes\" : [1, 2], \"\\ud83d\" : 4}]\"",
+      "error_detail": "Input data must be valid JSON.",
+      "error_hint": null
+    },
+    {
+      "id": 27,
+      "kind": "sql",
+      "source_line": 37,
+      "sql": "SELECT '[{\"attributes\" : [1, 2], \"ndistinct\" : \"\\ud83d\"}]'::pg_ndistinct;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [1, 2], \"ndistinct\" : \"\\ud83d\"}]'::pg_ndistinct;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_ndistinct: \"[{\"attributes\" : [1, 2], \"ndistinct\" : \"\\ud83d\"}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_ndistinct: \"[{\"attributes\" : [1, 2], \"ndistinct\" : \"\\ud83d\"}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : [1, 2], \"ndistinct\" : \"\\ud83d\"}]'::...",
+          "               ^",
+          "DETAIL:  Input data must be valid JSON."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_ndistinct: \"[{\"attributes\" : [1, 2], \"ndistinct\" : \"\\ud83d\"}]\"",
+      "error_detail": "Input data must be valid JSON.",
+      "error_hint": null
+    },
+    {
+      "id": 28,
+      "kind": "sql",
+      "source_line": 38,
+      "sql": "SELECT '[{\"attributes\" : [\"\\ud83d\", 2], \"ndistinct\" : 1}]'::pg_ndistinct;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [\"\\ud83d\", 2], \"ndistinct\" : 1}]'::pg_ndistinct;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_ndistinct: \"[{\"attributes\" : [\"\\ud83d\", 2], \"ndistinct\" : 1}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_ndistinct: \"[{\"attributes\" : [\"\\ud83d\", 2], \"ndistinct\" : 1}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : [\"\\ud83d\", 2], \"ndistinct\" : 1}]'::...",
+          "               ^",
+          "DETAIL:  Input data must be valid JSON."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_ndistinct: \"[{\"attributes\" : [\"\\ud83d\", 2], \"ndistinct\" : 1}]\"",
+      "error_detail": "Input data must be valid JSON.",
+      "error_hint": null
+    },
+    {
+      "id": 29,
+      "kind": "sql",
+      "source_line": 39,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"\\ud83d\" : [1, 2], \"ndistinct\" : 4}]', 'pg_ndistinct');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"\\ud83d\" : [1, 2], \"ndistinct\" : 4}]', 'pg_ndistinct');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_ndistinct: \"[{\"\\ud83d\" : [1, 2], \"ndistinct\" : 4}]\"",
+            "Input data must be valid JSON.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 30,
+      "kind": "sql",
+      "source_line": 40,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : [1, 2], \"\\ud83d\" : 4}]', 'pg_ndistinct');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : [1, 2], \"\\ud83d\" : 4}]', 'pg_ndistinct');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_ndistinct: \"[{\"attributes\" : [1, 2], \"\\ud83d\" : 4}]\"",
+            "Input data must be valid JSON.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 31,
+      "kind": "sql",
+      "source_line": 41,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : [1, 2], \"ndistinct\" : \"\\ud83d\"}]', 'pg_ndistinct');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : [1, 2], \"ndistinct\" : \"\\ud83d\"}]', 'pg_ndistinct');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_ndistinct: \"[{\"attributes\" : [1, 2], \"ndistinct\" : \"\\ud83d\"}]\"",
+            "Input data must be valid JSON.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 32,
+      "kind": "sql",
+      "source_line": 42,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : [\"\\ud83d\", 2], \"ndistinct\" : 1}]', 'pg_ndistinct');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : [\"\\ud83d\", 2], \"ndistinct\" : 1}]', 'pg_ndistinct');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_ndistinct: \"[{\"attributes\" : [\"\\ud83d\", 2], \"ndistinct\" : 1}]\"",
+            "Input data must be valid JSON.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 33,
+      "kind": "sql",
+      "source_line": 45,
+      "sql": "SELECT '[{\"attributes\" : null, \"ndistinct\" : 4}]'::pg_ndistinct;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : null, \"ndistinct\" : 4}]'::pg_ndistinct;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_ndistinct: \"[{\"attributes\" : null, \"ndistinct\" : 4}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_ndistinct: \"[{\"attributes\" : null, \"ndistinct\" : 4}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : null, \"ndistinct\" : 4}]'::pg_ndisti...",
+          "               ^",
+          "DETAIL:  Unexpected scalar has been found."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_ndistinct: \"[{\"attributes\" : null, \"ndistinct\" : 4}]\"",
+      "error_detail": "Unexpected scalar has been found.",
+      "error_hint": null
+    },
+    {
+      "id": 34,
+      "kind": "sql",
+      "source_line": 46,
+      "sql": "SELECT '[{\"attributes\" : [], \"ndistinct\" : 1}]'::pg_ndistinct;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [], \"ndistinct\" : 1}]'::pg_ndistinct;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_ndistinct: \"[{\"attributes\" : [], \"ndistinct\" : 1}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_ndistinct: \"[{\"attributes\" : [], \"ndistinct\" : 1}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : [], \"ndistinct\" : 1}]'::pg_ndistinc...",
+          "               ^",
+          "DETAIL:  The \"attributes\" key must be a non-empty array."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_ndistinct: \"[{\"attributes\" : [], \"ndistinct\" : 1}]\"",
+      "error_detail": "The \"attributes\" key must be a non-empty array.",
+      "error_hint": null
+    },
+    {
+      "id": 35,
+      "kind": "sql",
+      "source_line": 47,
+      "sql": "SELECT '[{\"attributes\" : [2], \"ndistinct\" : 4}]'::pg_ndistinct;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [2], \"ndistinct\" : 4}]'::pg_ndistinct;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_ndistinct: \"[{\"attributes\" : [2], \"ndistinct\" : 4}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_ndistinct: \"[{\"attributes\" : [2], \"ndistinct\" : 4}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : [2], \"ndistinct\" : 4}]'::pg_ndistin...",
+          "               ^",
+          "DETAIL:  The \"attributes\" key must contain an array of at least 2 and no more than 8 attributes."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_ndistinct: \"[{\"attributes\" : [2], \"ndistinct\" : 4}]\"",
+      "error_detail": "The \"attributes\" key must contain an array of at least 2 and no more than 8 attributes.",
+      "error_hint": null
+    },
+    {
+      "id": 36,
+      "kind": "sql",
+      "source_line": 48,
+      "sql": "SELECT '[{\"attributes\" : [2,null], \"ndistinct\" : 4}]'::pg_ndistinct;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [2,null], \"ndistinct\" : 4}]'::pg_ndistinct;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_ndistinct: \"[{\"attributes\" : [2,null], \"ndistinct\" : 4}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_ndistinct: \"[{\"attributes\" : [2,null], \"ndistinct\" : 4}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : [2,null], \"ndistinct\" : 4}]'::pg_nd...",
+          "               ^",
+          "DETAIL:  Attribute number array cannot be null."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_ndistinct: \"[{\"attributes\" : [2,null], \"ndistinct\" : 4}]\"",
+      "error_detail": "Attribute number array cannot be null.",
+      "error_hint": null
+    },
+    {
+      "id": 37,
+      "kind": "sql",
+      "source_line": 49,
+      "sql": "SELECT '[{\"attributes\" : [2,3], \"ndistinct\" : null}]'::pg_ndistinct;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [2,3], \"ndistinct\" : null}]'::pg_ndistinct;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_ndistinct: \"[{\"attributes\" : [2,3], \"ndistinct\" : null}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_ndistinct: \"[{\"attributes\" : [2,3], \"ndistinct\" : null}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : [2,3], \"ndistinct\" : null}]'::pg_nd...",
+          "               ^",
+          "DETAIL:  Key \"ndistinct\" has an incorrect value."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_ndistinct: \"[{\"attributes\" : [2,3], \"ndistinct\" : null}]\"",
+      "error_detail": "Key \"ndistinct\" has an incorrect value.",
+      "error_hint": null
+    },
+    {
+      "id": 38,
+      "kind": "sql",
+      "source_line": 50,
+      "sql": "SELECT '[{\"attributes\" : [2,\"a\"], \"ndistinct\" : 4}]'::pg_ndistinct;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [2,\"a\"], \"ndistinct\" : 4}]'::pg_ndistinct;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_ndistinct: \"[{\"attributes\" : [2,\"a\"], \"ndistinct\" : 4}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_ndistinct: \"[{\"attributes\" : [2,\"a\"], \"ndistinct\" : 4}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : [2,\"a\"], \"ndistinct\" : 4}]'::pg_ndi...",
+          "               ^",
+          "DETAIL:  Key \"attributes\" has an incorrect value."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_ndistinct: \"[{\"attributes\" : [2,\"a\"], \"ndistinct\" : 4}]\"",
+      "error_detail": "Key \"attributes\" has an incorrect value.",
+      "error_hint": null
+    },
+    {
+      "id": 39,
+      "kind": "sql",
+      "source_line": 51,
+      "sql": "SELECT '[{\"attributes\" : [2,3], \"ndistinct\" : \"a\"}]'::pg_ndistinct;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [2,3], \"ndistinct\" : \"a\"}]'::pg_ndistinct;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_ndistinct: \"[{\"attributes\" : [2,3], \"ndistinct\" : \"a\"}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_ndistinct: \"[{\"attributes\" : [2,3], \"ndistinct\" : \"a\"}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : [2,3], \"ndistinct\" : \"a\"}]'::pg_ndi...",
+          "               ^",
+          "DETAIL:  Key \"ndistinct\" has an incorrect value."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_ndistinct: \"[{\"attributes\" : [2,3], \"ndistinct\" : \"a\"}]\"",
+      "error_detail": "Key \"ndistinct\" has an incorrect value.",
+      "error_hint": null
+    },
+    {
+      "id": 40,
+      "kind": "sql",
+      "source_line": 52,
+      "sql": "SELECT '[{\"attributes\" : [2,3], \"ndistinct\" : []}]'::pg_ndistinct;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [2,3], \"ndistinct\" : []}]'::pg_ndistinct;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_ndistinct: \"[{\"attributes\" : [2,3], \"ndistinct\" : []}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_ndistinct: \"[{\"attributes\" : [2,3], \"ndistinct\" : []}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : [2,3], \"ndistinct\" : []}]'::pg_ndis...",
+          "               ^",
+          "DETAIL:  Array has been found at an unexpected location."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_ndistinct: \"[{\"attributes\" : [2,3], \"ndistinct\" : []}]\"",
+      "error_detail": "Array has been found at an unexpected location.",
+      "error_hint": null
+    },
+    {
+      "id": 41,
+      "kind": "sql",
+      "source_line": 53,
+      "sql": "SELECT '[{\"attributes\" : [2,3], \"ndistinct\" : [null]}]'::pg_ndistinct;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [2,3], \"ndistinct\" : [null]}]'::pg_ndistinct;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_ndistinct: \"[{\"attributes\" : [2,3], \"ndistinct\" : [null]}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_ndistinct: \"[{\"attributes\" : [2,3], \"ndistinct\" : [null]}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : [2,3], \"ndistinct\" : [null]}]'::pg_...",
+          "               ^",
+          "DETAIL:  Array has been found at an unexpected location."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_ndistinct: \"[{\"attributes\" : [2,3], \"ndistinct\" : [null]}]\"",
+      "error_detail": "Array has been found at an unexpected location.",
+      "error_hint": null
+    },
+    {
+      "id": 42,
+      "kind": "sql",
+      "source_line": 54,
+      "sql": "SELECT '[{\"attributes\" : [2,3], \"ndistinct\" : [1,null]}]'::pg_ndistinct;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [2,3], \"ndistinct\" : [1,null]}]'::pg_ndistinct;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_ndistinct: \"[{\"attributes\" : [2,3], \"ndistinct\" : [1,null]}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_ndistinct: \"[{\"attributes\" : [2,3], \"ndistinct\" : [1,null]}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : [2,3], \"ndistinct\" : [1,null]}]'::p...",
+          "               ^",
+          "DETAIL:  Array has been found at an unexpected location."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_ndistinct: \"[{\"attributes\" : [2,3], \"ndistinct\" : [1,null]}]\"",
+      "error_detail": "Array has been found at an unexpected location.",
+      "error_hint": null
+    },
+    {
+      "id": 43,
+      "kind": "sql",
+      "source_line": 55,
+      "sql": "SELECT '[{\"attributes\" : [2,3], \"ndistinct\" : {\"a\": 1}}]'::pg_ndistinct;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [2,3], \"ndistinct\" : {\"a\": 1}}]'::pg_ndistinct;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_ndistinct: \"[{\"attributes\" : [2,3], \"ndistinct\" : {\"a\": 1}}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_ndistinct: \"[{\"attributes\" : [2,3], \"ndistinct\" : {\"a\": 1}}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : [2,3], \"ndistinct\" : {\"a\": 1}}]'::p...",
+          "               ^",
+          "DETAIL:  Value of \"ndistinct\" must be an integer."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_ndistinct: \"[{\"attributes\" : [2,3], \"ndistinct\" : {\"a\": 1}}]\"",
+      "error_detail": "Value of \"ndistinct\" must be an integer.",
+      "error_hint": null
+    },
+    {
+      "id": 44,
+      "kind": "sql",
+      "source_line": 56,
+      "sql": "SELECT '[{\"attributes\" : [0,1], \"ndistinct\" : 1}]'::pg_ndistinct;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [0,1], \"ndistinct\" : 1}]'::pg_ndistinct;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_ndistinct: \"[{\"attributes\" : [0,1], \"ndistinct\" : 1}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_ndistinct: \"[{\"attributes\" : [0,1], \"ndistinct\" : 1}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : [0,1], \"ndistinct\" : 1}]'::pg_ndist...",
+          "               ^",
+          "DETAIL:  Invalid \"attributes\" element has been found: 0."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_ndistinct: \"[{\"attributes\" : [0,1], \"ndistinct\" : 1}]\"",
+      "error_detail": "Invalid \"attributes\" element has been found: 0.",
+      "error_hint": null
+    },
+    {
+      "id": 45,
+      "kind": "sql",
+      "source_line": 57,
+      "sql": "SELECT '[{\"attributes\" : [-7,-9], \"ndistinct\" : 1}]'::pg_ndistinct;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [-7,-9], \"ndistinct\" : 1}]'::pg_ndistinct;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_ndistinct: \"[{\"attributes\" : [-7,-9], \"ndistinct\" : 1}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_ndistinct: \"[{\"attributes\" : [-7,-9], \"ndistinct\" : 1}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : [-7,-9], \"ndistinct\" : 1}]'::pg_ndi...",
+          "               ^",
+          "DETAIL:  Invalid \"attributes\" element has been found: -9."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_ndistinct: \"[{\"attributes\" : [-7,-9], \"ndistinct\" : 1}]\"",
+      "error_detail": "Invalid \"attributes\" element has been found: -9.",
+      "error_hint": null
+    },
+    {
+      "id": 46,
+      "kind": "sql",
+      "source_line": 58,
+      "sql": "SELECT '[{\"attributes\" : 1, \"ndistinct\" : 4}]'::pg_ndistinct;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : 1, \"ndistinct\" : 4}]'::pg_ndistinct;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_ndistinct: \"[{\"attributes\" : 1, \"ndistinct\" : 4}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_ndistinct: \"[{\"attributes\" : 1, \"ndistinct\" : 4}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : 1, \"ndistinct\" : 4}]'::pg_ndistinct...",
+          "               ^",
+          "DETAIL:  Unexpected scalar has been found."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_ndistinct: \"[{\"attributes\" : 1, \"ndistinct\" : 4}]\"",
+      "error_detail": "Unexpected scalar has been found.",
+      "error_hint": null
+    },
+    {
+      "id": 47,
+      "kind": "sql",
+      "source_line": 59,
+      "sql": "SELECT '[{\"attributes\" : \"a\", \"ndistinct\" : 4}]'::pg_ndistinct;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : \"a\", \"ndistinct\" : 4}]'::pg_ndistinct;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_ndistinct: \"[{\"attributes\" : \"a\", \"ndistinct\" : 4}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_ndistinct: \"[{\"attributes\" : \"a\", \"ndistinct\" : 4}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : \"a\", \"ndistinct\" : 4}]'::pg_ndistin...",
+          "               ^",
+          "DETAIL:  Unexpected scalar has been found."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_ndistinct: \"[{\"attributes\" : \"a\", \"ndistinct\" : 4}]\"",
+      "error_detail": "Unexpected scalar has been found.",
+      "error_hint": null
+    },
+    {
+      "id": 48,
+      "kind": "sql",
+      "source_line": 60,
+      "sql": "SELECT '[{\"attributes\" : {\"a\": 1}, \"ndistinct\" : 1}]'::pg_ndistinct;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : {\"a\": 1}, \"ndistinct\" : 1}]'::pg_ndistinct;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_ndistinct: \"[{\"attributes\" : {\"a\": 1}, \"ndistinct\" : 1}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_ndistinct: \"[{\"attributes\" : {\"a\": 1}, \"ndistinct\" : 1}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : {\"a\": 1}, \"ndistinct\" : 1}]'::pg_nd...",
+          "               ^",
+          "DETAIL:  Value of \"attributes\" must be an array of attribute numbers."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_ndistinct: \"[{\"attributes\" : {\"a\": 1}, \"ndistinct\" : 1}]\"",
+      "error_detail": "Value of \"attributes\" must be an array of attribute numbers.",
+      "error_hint": null
+    },
+    {
+      "id": 49,
+      "kind": "sql",
+      "source_line": 61,
+      "sql": "SELECT '[{\"attributes\" : [1, {\"a\": 1}], \"ndistinct\" : 1}]'::pg_ndistinct;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [1, {\"a\": 1}], \"ndistinct\" : 1}]'::pg_ndistinct;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_ndistinct: \"[{\"attributes\" : [1, {\"a\": 1}], \"ndistinct\" : 1}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_ndistinct: \"[{\"attributes\" : [1, {\"a\": 1}], \"ndistinct\" : 1}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : [1, {\"a\": 1}], \"ndistinct\" : 1}]'::...",
+          "               ^",
+          "DETAIL:  Attribute lists can only contain attribute numbers."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_ndistinct: \"[{\"attributes\" : [1, {\"a\": 1}], \"ndistinct\" : 1}]\"",
+      "error_detail": "Attribute lists can only contain attribute numbers.",
+      "error_hint": null
+    },
+    {
+      "id": 50,
+      "kind": "sql",
+      "source_line": 62,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : null, \"ndistinct\" : 4}]', 'pg_ndistinct');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : null, \"ndistinct\" : 4}]', 'pg_ndistinct');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_ndistinct: \"[{\"attributes\" : null, \"ndistinct\" : 4}]\"",
+            "Unexpected scalar has been found.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 51,
+      "kind": "sql",
+      "source_line": 63,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : [], \"ndistinct\" : 1}]', 'pg_ndistinct');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : [], \"ndistinct\" : 1}]', 'pg_ndistinct');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_ndistinct: \"[{\"attributes\" : [], \"ndistinct\" : 1}]\"",
+            "The \"attributes\" key must be a non-empty array.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 52,
+      "kind": "sql",
+      "source_line": 64,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2], \"ndistinct\" : 4}]', 'pg_ndistinct');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2], \"ndistinct\" : 4}]', 'pg_ndistinct');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_ndistinct: \"[{\"attributes\" : [2], \"ndistinct\" : 4}]\"",
+            "The \"attributes\" key must contain an array of at least 2 and no more than 8 attributes.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 53,
+      "kind": "sql",
+      "source_line": 65,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,null], \"ndistinct\" : 4}]', 'pg_ndistinct');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,null], \"ndistinct\" : 4}]', 'pg_ndistinct');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_ndistinct: \"[{\"attributes\" : [2,null], \"ndistinct\" : 4}]\"",
+            "Attribute number array cannot be null.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 54,
+      "kind": "sql",
+      "source_line": 66,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,3], \"ndistinct\" : null}]', 'pg_ndistinct');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,3], \"ndistinct\" : null}]', 'pg_ndistinct');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_ndistinct: \"[{\"attributes\" : [2,3], \"ndistinct\" : null}]\"",
+            "Key \"ndistinct\" has an incorrect value.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 55,
+      "kind": "sql",
+      "source_line": 67,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,\"a\"], \"ndistinct\" : 4}]', 'pg_ndistinct');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,\"a\"], \"ndistinct\" : 4}]', 'pg_ndistinct');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_ndistinct: \"[{\"attributes\" : [2,\"a\"], \"ndistinct\" : 4}]\"",
+            "Key \"attributes\" has an incorrect value.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 56,
+      "kind": "sql",
+      "source_line": 68,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,3], \"ndistinct\" : \"a\"}]', 'pg_ndistinct');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,3], \"ndistinct\" : \"a\"}]', 'pg_ndistinct');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_ndistinct: \"[{\"attributes\" : [2,3], \"ndistinct\" : \"a\"}]\"",
+            "Key \"ndistinct\" has an incorrect value.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 57,
+      "kind": "sql",
+      "source_line": 69,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,3], \"ndistinct\" : []}]', 'pg_ndistinct');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,3], \"ndistinct\" : []}]', 'pg_ndistinct');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_ndistinct: \"[{\"attributes\" : [2,3], \"ndistinct\" : []}]\"",
+            "Array has been found at an unexpected location.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 58,
+      "kind": "sql",
+      "source_line": 70,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,3], \"ndistinct\" : [null]}]', 'pg_ndistinct');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,3], \"ndistinct\" : [null]}]', 'pg_ndistinct');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_ndistinct: \"[{\"attributes\" : [2,3], \"ndistinct\" : [null]}]\"",
+            "Array has been found at an unexpected location.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 59,
+      "kind": "sql",
+      "source_line": 71,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,3], \"ndistinct\" : [1,null]}]', 'pg_ndistinct');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,3], \"ndistinct\" : [1,null]}]', 'pg_ndistinct');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_ndistinct: \"[{\"attributes\" : [2,3], \"ndistinct\" : [1,null]}]\"",
+            "Array has been found at an unexpected location.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 60,
+      "kind": "sql",
+      "source_line": 72,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,3], \"ndistinct\" : {\"a\": 1}}]', 'pg_ndistinct');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,3], \"ndistinct\" : {\"a\": 1}}]', 'pg_ndistinct');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_ndistinct: \"[{\"attributes\" : [2,3], \"ndistinct\" : {\"a\": 1}}]\"",
+            "Value of \"ndistinct\" must be an integer.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 61,
+      "kind": "sql",
+      "source_line": 73,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : 1, \"ndistinct\" : 4}]', 'pg_ndistinct');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : 1, \"ndistinct\" : 4}]', 'pg_ndistinct');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_ndistinct: \"[{\"attributes\" : 1, \"ndistinct\" : 4}]\"",
+            "Unexpected scalar has been found.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 62,
+      "kind": "sql",
+      "source_line": 74,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : [-7,-9], \"ndistinct\" : 1}]', 'pg_ndistinct');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : [-7,-9], \"ndistinct\" : 1}]', 'pg_ndistinct');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_ndistinct: \"[{\"attributes\" : [-7,-9], \"ndistinct\" : 1}]\"",
+            "Invalid \"attributes\" element has been found: -9.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 63,
+      "kind": "sql",
+      "source_line": 75,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : 1, \"ndistinct\" : 4}]', 'pg_ndistinct');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : 1, \"ndistinct\" : 4}]', 'pg_ndistinct');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_ndistinct: \"[{\"attributes\" : 1, \"ndistinct\" : 4}]\"",
+            "Unexpected scalar has been found.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 64,
+      "kind": "sql",
+      "source_line": 76,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : \"a\", \"ndistinct\" : 4}]', 'pg_ndistinct');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : \"a\", \"ndistinct\" : 4}]', 'pg_ndistinct');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_ndistinct: \"[{\"attributes\" : \"a\", \"ndistinct\" : 4}]\"",
+            "Unexpected scalar has been found.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 65,
+      "kind": "sql",
+      "source_line": 77,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : {\"a\": 1}, \"ndistinct\" : 1}]', 'pg_ndistinct');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : {\"a\": 1}, \"ndistinct\" : 1}]', 'pg_ndistinct');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_ndistinct: \"[{\"attributes\" : {\"a\": 1}, \"ndistinct\" : 1}]\"",
+            "Value of \"attributes\" must be an array of attribute numbers.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 66,
+      "kind": "sql",
+      "source_line": 78,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : [1, {\"a\": 1}], \"ndistinct\" : 1}]', 'pg_ndistinct');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : [1, {\"a\": 1}], \"ndistinct\" : 1}]', 'pg_ndistinct');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_ndistinct: \"[{\"attributes\" : [1, {\"a\": 1}], \"ndistinct\" : 1}]\"",
+            "Attribute lists can only contain attribute numbers.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 67,
+      "kind": "sql",
+      "source_line": 80,
+      "sql": "SELECT '[{\"attributes\" : [2,2], \"ndistinct\" : 4}]'::pg_ndistinct;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [2,2], \"ndistinct\" : 4}]'::pg_ndistinct;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_ndistinct: \"[{\"attributes\" : [2,2], \"ndistinct\" : 4}]\"",
+        "line_li": [
+          "ERROR:  malformed pg_ndistinct: \"[{\"attributes\" : [2,2], \"ndistinct\" : 4}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : [2,2], \"ndistinct\" : 4}]'::pg_ndist...",
+          "               ^",
+          "DETAIL:  Invalid \"attributes\" element has been found: 2 cannot follow 2."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_ndistinct: \"[{\"attributes\" : [2,2], \"ndistinct\" : 4}]\"",
+      "error_detail": "Invalid \"attributes\" element has been found: 2 cannot follow 2.",
+      "error_hint": null
+    },
+    {
+      "id": 68,
+      "kind": "sql",
+      "source_line": 81,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,2], \"ndistinct\" : 4}]', 'pg_ndistinct');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,2], \"ndistinct\" : 4}]', 'pg_ndistinct');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_ndistinct: \"[{\"attributes\" : [2,2], \"ndistinct\" : 4}]\"",
+            "Invalid \"attributes\" element has been found: 2 cannot follow 2.",
+            "",
+            "22P02"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 69,
+      "kind": "sql",
+      "source_line": 83,
+      "sql": "SELECT '[{\"attributes\" : [2,3], \"ndistinct\" : 4},\n         {\"attributes\" : [2,3], \"ndistinct\" : 4}]'::pg_ndistinct;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [2,3], \"ndistinct\" : 4},\n         {\"attributes\" : [2,3], \"ndistinct\" : 4}]'::pg_ndistinct;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_ndistinct: \"[{\"attributes\" : [2,3], \"ndistinct\" : 4},",
+        "line_li": [
+          "ERROR:  malformed pg_ndistinct: \"[{\"attributes\" : [2,3], \"ndistinct\" : 4},",
+          "         {\"attributes\" : [2,3], \"ndistinct\" : 4}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : [2,3], \"ndistinct\" : 4},",
+          "               ^",
+          "DETAIL:  Duplicated \"attributes\" array has been found: [2, 3]."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_ndistinct: \"[{\"attributes\" : [2,3], \"ndistinct\" : 4},",
+      "error_detail": "Duplicated \"attributes\" array has been found: [2, 3].",
+      "error_hint": null
+    },
+    {
+      "id": 70,
+      "kind": "sql",
+      "source_line": 85,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,3], \"ndistinct\" : 4},\n         {\"attributes\" : [2,3], \"ndistinct\" : 4}]', 'pg_ndistinct');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,3], \"ndistinct\" : 4},\n         {\"attributes\" : [2,3], \"ndistinct\" : 4}]', 'pg_ndistinct');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_ndistinct: \"[{\"attributes\" : [2,3], \"ndistinct\" : 4},+",
+            "Duplicated \"attributes\" array has been found: [2, 3].",
+            "",
+            "22P02"
+          ],
+          ["{\"attributes\" : [2,3], \"ndistinct\" : 4}]\"", "", "", ""]
+        ],
+        "declared_row_count": 1,
+        "row_count": 2,
+        "complete": false,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 71,
+      "kind": "sql",
+      "source_line": 88,
+      "sql": "SELECT '[{\"attributes\" : [2,3], \"ndistinct\" : 4},\n         {\"attributes\" : [2,-1], \"ndistinct\" : 4},\n         {\"attributes\" : [2,3,-1], \"ndistinct\" : 4},\n         {\"attributes\" : [1,3,-1,-2], \"ndistinct\" : 4}]'::pg_ndistinct;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [2,3], \"ndistinct\" : 4},\n         {\"attributes\" : [2,-1], \"ndistinct\" : 4},\n         {\"attributes\" : [2,3,-1], \"ndistinct\" : 4},\n         {\"attributes\" : [1,3,-1,-2], \"ndistinct\" : 4}]'::pg_ndistinct;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "malformed pg_ndistinct: \"[{\"attributes\" : [2,3], \"ndistinct\" : 4},",
+        "line_li": [
+          "ERROR:  malformed pg_ndistinct: \"[{\"attributes\" : [2,3], \"ndistinct\" : 4},",
+          "         {\"attributes\" : [2,-1], \"ndistinct\" : 4},",
+          "         {\"attributes\" : [2,3,-1], \"ndistinct\" : 4},",
+          "         {\"attributes\" : [1,3,-1,-2], \"ndistinct\" : 4}]\"",
+          "LINE 1: SELECT '[{\"attributes\" : [2,3], \"ndistinct\" : 4},",
+          "               ^",
+          "DETAIL:  \"attributes\" array [2, 3] must be a subset of array [1, 3, -1, -2]."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "malformed pg_ndistinct: \"[{\"attributes\" : [2,3], \"ndistinct\" : 4},",
+      "error_detail": "\"attributes\" array [2, 3] must be a subset of array [1, 3, -1, -2].",
+      "error_hint": null
+    },
+    {
+      "id": 72,
+      "kind": "sql",
+      "source_line": 92,
+      "sql": "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,3], \"ndistinct\" : 4},\n         {\"attributes\" : [2,-1], \"ndistinct\" : 4},\n         {\"attributes\" : [2,3,-1], \"ndistinct\" : 4},\n         {\"attributes\" : [1,3,-1,-2], \"ndistinct\" : 4}]', 'pg_ndistinct');",
+      "statement_li": [
+        "SELECT * FROM pg_input_error_info('[{\"attributes\" : [2,3], \"ndistinct\" : 4},\n         {\"attributes\" : [2,-1], \"ndistinct\" : 4},\n         {\"attributes\" : [2,3,-1], \"ndistinct\" : 4},\n         {\"attributes\" : [1,3,-1,-2], \"ndistinct\" : 4}]', 'pg_ndistinct');"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["message", "detail", "hint", "sql_error_code"],
+        "row_li": [
+          [
+            "malformed pg_ndistinct: \"[{\"attributes\" : [2,3], \"ndistinct\" : 4},+",
+            "\"attributes\" array [2, 3] must be a subset of array [1, 3, -1, -2].",
+            "",
+            "22P02"
+          ],
+          [
+            "{\"attributes\" : [2,-1], \"ndistinct\" : 4},                +",
+            "",
+            "",
+            ""
+          ],
+          [
+            "{\"attributes\" : [2,3,-1], \"ndistinct\" : 4},              +",
+            "",
+            "",
+            ""
+          ],
+          ["{\"attributes\" : [1,3,-1,-2], \"ndistinct\" : 4}]\"", "", "", ""]
+        ],
+        "declared_row_count": 1,
+        "row_count": 4,
+        "complete": false,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 73,
+      "kind": "sql",
+      "source_line": 99,
+      "sql": "SELECT '[{\"attributes\" : [1,2], \"ndistinct\" : 4}]'::pg_ndistinct;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [1,2], \"ndistinct\" : 4}]'::pg_ndistinct;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["pg_ndistinct"],
+        "row_li": [["[{\"attributes\": [1, 2], \"ndistinct\": 4}]"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 74,
+      "kind": "sql",
+      "source_line": 101,
+      "sql": "SELECT '[{\"attributes\" : [2,-1], \"ndistinct\" : 1},\n         {\"attributes\" : [3,-1], \"ndistinct\" : 2},\n         {\"attributes\" : [2,3,-1], \"ndistinct\" : 3}]'::pg_ndistinct;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [2,-1], \"ndistinct\" : 1},\n         {\"attributes\" : [3,-1], \"ndistinct\" : 2},\n         {\"attributes\" : [2,3,-1], \"ndistinct\" : 3}]'::pg_ndistinct;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["pg_ndistinct"],
+        "row_li": [
+          [
+            "[{\"attributes\": [2, -1], \"ndistinct\": 1}, {\"attributes\": [3, -1], \"ndistinct\": 2}, {\"attributes\": [2, 3, -1], \"ndistinct\": 3}]"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 75,
+      "kind": "sql",
+      "source_line": 105,
+      "sql": "SELECT '[{\"attributes\" : [2,-1], \"ndistinct\" : 1},\n         {\"attributes\" : [2,3,-1], \"ndistinct\" : 3}]'::pg_ndistinct;",
+      "statement_li": [
+        "SELECT '[{\"attributes\" : [2,-1], \"ndistinct\" : 1},\n         {\"attributes\" : [2,3,-1], \"ndistinct\" : 3}]'::pg_ndistinct;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["pg_ndistinct"],
+        "row_li": [
+          [
+            "[{\"attributes\": [2, -1], \"ndistinct\": 1}, {\"attributes\": [2, 3, -1], \"ndistinct\": 3}]"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    }
+  ]
+}

@@ -1,0 +1,4002 @@
+{
+  "name": "tuplesort",
+  "tier": "tier1",
+  "subsystem": null,
+  "category": null,
+  "reason": null,
+  "sql": "sql/tuplesort.sql",
+  "expected": "expected/tuplesort.out",
+  "expected_variant_li": ["expected/tuplesort.out"],
+  "resultmap_li": [],
+  "schedule": {
+    "source": "parallel_schedule",
+    "group": 23,
+    "position": 7,
+    "requires_li": ["test_setup", "create_index"]
+  },
+  "totals": {
+    "cases": 108,
+    "statements": 108,
+    "meta": 0,
+    "errors": 0,
+    "supported": 104,
+    "skipped": 4
+  },
+  "skip_reason_li": ["CLUSTER physical rewrite"],
+  "case_li": [
+    {
+      "id": 1,
+      "kind": "sql",
+      "source_line": 2,
+      "sql": "SET max_parallel_maintenance_workers = 0;",
+      "statement_li": ["SET max_parallel_maintenance_workers = 0;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["utility"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "variable_set",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 2,
+      "kind": "sql",
+      "source_line": 3,
+      "sql": "SET max_parallel_workers = 0;",
+      "statement_li": ["SET max_parallel_workers = 0;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["utility"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "variable_set",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 3,
+      "kind": "sql",
+      "source_line": 9,
+      "sql": "CREATE TEMP TABLE abbrev_abort_uuids (\n    id serial not null,\n    abort_increasing uuid,\n    abort_decreasing uuid,\n    noabort_increasing uuid,\n    noabort_decreasing uuid);",
+      "statement_li": [
+        "CREATE TEMP TABLE abbrev_abort_uuids (\n    id serial not null,\n    abort_increasing uuid,\n    abort_decreasing uuid,\n    noabort_increasing uuid,\n    noabort_decreasing uuid);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 4,
+      "kind": "sql",
+      "source_line": 16,
+      "sql": "INSERT INTO abbrev_abort_uuids (abort_increasing, abort_decreasing, noabort_increasing, noabort_decreasing)\n    SELECT\n        ('00000000-0000-0000-0000-'||to_char(g.i, '000000000000FM'))::uuid abort_increasing,\n        ('00000000-0000-0000-0000-'||to_char(20000 - g.i, '000000000000FM'))::uuid abort_decreasing,\n        (to_char(g.i % 10009, '00000000FM')||'-0000-0000-0000-'||to_char(g.i, '000000000000FM'))::uuid noabort_increasing,\n        (to_char(((20000 - g.i) % 10009), '00000000FM')||'-0000-0000-0000-'||to_char(20000 - g.i, '000000000000FM'))::uuid noabort_decreasing\n    FROM generate_series(0, 20000, 1) g(i);",
+      "statement_li": [
+        "INSERT INTO abbrev_abort_uuids (abort_increasing, abort_decreasing, noabort_increasing, noabort_decreasing)\n    SELECT\n        ('00000000-0000-0000-0000-'||to_char(g.i, '000000000000FM'))::uuid abort_increasing,\n        ('00000000-0000-0000-0000-'||to_char(20000 - g.i, '000000000000FM'))::uuid abort_decreasing,\n        (to_char(g.i % 10009, '00000000FM')||'-0000-0000-0000-'||to_char(g.i, '000000000000FM'))::uuid noabort_increasing,\n        (to_char(((20000 - g.i) % 10009), '00000000FM')||'-0000-0000-0000-'||to_char(20000 - g.i, '000000000000FM'))::uuid noabort_decreasing\n    FROM generate_series(0, 20000, 1) g(i);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["insert"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 5,
+      "kind": "sql",
+      "source_line": 25,
+      "sql": "INSERT INTO abbrev_abort_uuids(id) VALUES(0);",
+      "statement_li": ["INSERT INTO abbrev_abort_uuids(id) VALUES(0);"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["insert"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 6,
+      "kind": "sql",
+      "source_line": 26,
+      "sql": "INSERT INTO abbrev_abort_uuids DEFAULT VALUES;",
+      "statement_li": ["INSERT INTO abbrev_abort_uuids DEFAULT VALUES;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["insert"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 7,
+      "kind": "sql",
+      "source_line": 27,
+      "sql": "INSERT INTO abbrev_abort_uuids DEFAULT VALUES;",
+      "statement_li": ["INSERT INTO abbrev_abort_uuids DEFAULT VALUES;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["insert"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 8,
+      "kind": "sql",
+      "source_line": 30,
+      "sql": "INSERT INTO abbrev_abort_uuids (abort_increasing, abort_decreasing, noabort_increasing, noabort_decreasing)\n    SELECT abort_increasing, abort_decreasing, noabort_increasing, noabort_decreasing\n    FROM abbrev_abort_uuids\n    WHERE (id < 10 OR id > 19990) AND id % 3 = 0 AND abort_increasing is not null;",
+      "statement_li": [
+        "INSERT INTO abbrev_abort_uuids (abort_increasing, abort_decreasing, noabort_increasing, noabort_decreasing)\n    SELECT abort_increasing, abort_decreasing, noabort_increasing, noabort_decreasing\n    FROM abbrev_abort_uuids\n    WHERE (id < 10 OR id > 19990) AND id % 3 = 0 AND abort_increasing is not null;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["insert"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 9,
+      "kind": "sql",
+      "source_line": 40,
+      "sql": "SELECT abort_increasing, abort_decreasing FROM abbrev_abort_uuids ORDER BY abort_increasing OFFSET 20000 - 4;",
+      "statement_li": [
+        "SELECT abort_increasing, abort_decreasing FROM abbrev_abort_uuids ORDER BY abort_increasing OFFSET 20000 - 4;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["abort_increasing", "abort_decreasing"],
+        "row_li": [
+          [
+            "00000000-0000-0000-0000-000000019992",
+            "00000000-0000-0000-0000-000000000008"
+          ],
+          [
+            "00000000-0000-0000-0000-000000019993",
+            "00000000-0000-0000-0000-000000000007"
+          ],
+          [
+            "00000000-0000-0000-0000-000000019994",
+            "00000000-0000-0000-0000-000000000006"
+          ],
+          [
+            "00000000-0000-0000-0000-000000019994",
+            "00000000-0000-0000-0000-000000000006"
+          ],
+          [
+            "00000000-0000-0000-0000-000000019995",
+            "00000000-0000-0000-0000-000000000005"
+          ],
+          [
+            "00000000-0000-0000-0000-000000019996",
+            "00000000-0000-0000-0000-000000000004"
+          ],
+          [
+            "00000000-0000-0000-0000-000000019997",
+            "00000000-0000-0000-0000-000000000003"
+          ],
+          [
+            "00000000-0000-0000-0000-000000019997",
+            "00000000-0000-0000-0000-000000000003"
+          ],
+          [
+            "00000000-0000-0000-0000-000000019998",
+            "00000000-0000-0000-0000-000000000002"
+          ],
+          [
+            "00000000-0000-0000-0000-000000019999",
+            "00000000-0000-0000-0000-000000000001"
+          ],
+          [
+            "00000000-0000-0000-0000-000000020000",
+            "00000000-0000-0000-0000-000000000000"
+          ],
+          [
+            "00000000-0000-0000-0000-000000020000",
+            "00000000-0000-0000-0000-000000000000"
+          ],
+          ["", ""],
+          ["", ""],
+          ["", ""]
+        ],
+        "declared_row_count": 15,
+        "row_count": 15,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 10,
+      "kind": "sql",
+      "source_line": 41,
+      "sql": "SELECT abort_increasing, abort_decreasing FROM abbrev_abort_uuids ORDER BY abort_decreasing NULLS FIRST OFFSET 20000 - 4;",
+      "statement_li": [
+        "SELECT abort_increasing, abort_decreasing FROM abbrev_abort_uuids ORDER BY abort_decreasing NULLS FIRST OFFSET 20000 - 4;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["abort_increasing", "abort_decreasing"],
+        "row_li": [
+          [
+            "00000000-0000-0000-0000-000000000011",
+            "00000000-0000-0000-0000-000000019989"
+          ],
+          [
+            "00000000-0000-0000-0000-000000000010",
+            "00000000-0000-0000-0000-000000019990"
+          ],
+          [
+            "00000000-0000-0000-0000-000000000009",
+            "00000000-0000-0000-0000-000000019991"
+          ],
+          [
+            "00000000-0000-0000-0000-000000000008",
+            "00000000-0000-0000-0000-000000019992"
+          ],
+          [
+            "00000000-0000-0000-0000-000000000008",
+            "00000000-0000-0000-0000-000000019992"
+          ],
+          [
+            "00000000-0000-0000-0000-000000000007",
+            "00000000-0000-0000-0000-000000019993"
+          ],
+          [
+            "00000000-0000-0000-0000-000000000006",
+            "00000000-0000-0000-0000-000000019994"
+          ],
+          [
+            "00000000-0000-0000-0000-000000000005",
+            "00000000-0000-0000-0000-000000019995"
+          ],
+          [
+            "00000000-0000-0000-0000-000000000005",
+            "00000000-0000-0000-0000-000000019995"
+          ],
+          [
+            "00000000-0000-0000-0000-000000000004",
+            "00000000-0000-0000-0000-000000019996"
+          ],
+          [
+            "00000000-0000-0000-0000-000000000003",
+            "00000000-0000-0000-0000-000000019997"
+          ],
+          [
+            "00000000-0000-0000-0000-000000000002",
+            "00000000-0000-0000-0000-000000019998"
+          ],
+          [
+            "00000000-0000-0000-0000-000000000002",
+            "00000000-0000-0000-0000-000000019998"
+          ],
+          [
+            "00000000-0000-0000-0000-000000000001",
+            "00000000-0000-0000-0000-000000019999"
+          ],
+          [
+            "00000000-0000-0000-0000-000000000000",
+            "00000000-0000-0000-0000-000000020000"
+          ]
+        ],
+        "declared_row_count": 15,
+        "row_count": 15,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 11,
+      "kind": "sql",
+      "source_line": 44,
+      "sql": "SELECT noabort_increasing, noabort_decreasing FROM abbrev_abort_uuids ORDER BY noabort_increasing OFFSET 20000 - 4;",
+      "statement_li": [
+        "SELECT noabort_increasing, noabort_decreasing FROM abbrev_abort_uuids ORDER BY noabort_increasing OFFSET 20000 - 4;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["noabort_increasing", "noabort_decreasing"],
+        "row_li": [
+          [
+            "00009997-0000-0000-0000-000000009997",
+            "00010003-0000-0000-0000-000000010003"
+          ],
+          [
+            "00009998-0000-0000-0000-000000009998",
+            "00010002-0000-0000-0000-000000010002"
+          ],
+          [
+            "00009999-0000-0000-0000-000000009999",
+            "00010001-0000-0000-0000-000000010001"
+          ],
+          [
+            "00010000-0000-0000-0000-000000010000",
+            "00010000-0000-0000-0000-000000010000"
+          ],
+          [
+            "00010001-0000-0000-0000-000000010001",
+            "00009999-0000-0000-0000-000000009999"
+          ],
+          [
+            "00010002-0000-0000-0000-000000010002",
+            "00009998-0000-0000-0000-000000009998"
+          ],
+          [
+            "00010003-0000-0000-0000-000000010003",
+            "00009997-0000-0000-0000-000000009997"
+          ],
+          [
+            "00010004-0000-0000-0000-000000010004",
+            "00009996-0000-0000-0000-000000009996"
+          ],
+          [
+            "00010005-0000-0000-0000-000000010005",
+            "00009995-0000-0000-0000-000000009995"
+          ],
+          [
+            "00010006-0000-0000-0000-000000010006",
+            "00009994-0000-0000-0000-000000009994"
+          ],
+          [
+            "00010007-0000-0000-0000-000000010007",
+            "00009993-0000-0000-0000-000000009993"
+          ],
+          [
+            "00010008-0000-0000-0000-000000010008",
+            "00009992-0000-0000-0000-000000009992"
+          ],
+          ["", ""],
+          ["", ""],
+          ["", ""]
+        ],
+        "declared_row_count": 15,
+        "row_count": 15,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 12,
+      "kind": "sql",
+      "source_line": 45,
+      "sql": "SELECT noabort_increasing, noabort_decreasing FROM abbrev_abort_uuids ORDER BY noabort_decreasing NULLS FIRST OFFSET 20000 - 4;",
+      "statement_li": [
+        "SELECT noabort_increasing, noabort_decreasing FROM abbrev_abort_uuids ORDER BY noabort_decreasing NULLS FIRST OFFSET 20000 - 4;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["noabort_increasing", "noabort_decreasing"],
+        "row_li": [
+          [
+            "00010006-0000-0000-0000-000000010006",
+            "00009994-0000-0000-0000-000000009994"
+          ],
+          [
+            "00010005-0000-0000-0000-000000010005",
+            "00009995-0000-0000-0000-000000009995"
+          ],
+          [
+            "00010004-0000-0000-0000-000000010004",
+            "00009996-0000-0000-0000-000000009996"
+          ],
+          [
+            "00010003-0000-0000-0000-000000010003",
+            "00009997-0000-0000-0000-000000009997"
+          ],
+          [
+            "00010002-0000-0000-0000-000000010002",
+            "00009998-0000-0000-0000-000000009998"
+          ],
+          [
+            "00010001-0000-0000-0000-000000010001",
+            "00009999-0000-0000-0000-000000009999"
+          ],
+          [
+            "00010000-0000-0000-0000-000000010000",
+            "00010000-0000-0000-0000-000000010000"
+          ],
+          [
+            "00009999-0000-0000-0000-000000009999",
+            "00010001-0000-0000-0000-000000010001"
+          ],
+          [
+            "00009998-0000-0000-0000-000000009998",
+            "00010002-0000-0000-0000-000000010002"
+          ],
+          [
+            "00009997-0000-0000-0000-000000009997",
+            "00010003-0000-0000-0000-000000010003"
+          ],
+          [
+            "00009996-0000-0000-0000-000000009996",
+            "00010004-0000-0000-0000-000000010004"
+          ],
+          [
+            "00009995-0000-0000-0000-000000009995",
+            "00010005-0000-0000-0000-000000010005"
+          ],
+          [
+            "00009994-0000-0000-0000-000000009994",
+            "00010006-0000-0000-0000-000000010006"
+          ],
+          [
+            "00009993-0000-0000-0000-000000009993",
+            "00010007-0000-0000-0000-000000010007"
+          ],
+          [
+            "00009992-0000-0000-0000-000000009992",
+            "00010008-0000-0000-0000-000000010008"
+          ]
+        ],
+        "declared_row_count": 15,
+        "row_count": 15,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 13,
+      "kind": "sql",
+      "source_line": 48,
+      "sql": "SELECT abort_increasing, noabort_increasing FROM abbrev_abort_uuids ORDER BY abort_increasing LIMIT 5;",
+      "statement_li": [
+        "SELECT abort_increasing, noabort_increasing FROM abbrev_abort_uuids ORDER BY abort_increasing LIMIT 5;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["abort_increasing", "noabort_increasing"],
+        "row_li": [
+          [
+            "00000000-0000-0000-0000-000000000000",
+            "00000000-0000-0000-0000-000000000000"
+          ],
+          [
+            "00000000-0000-0000-0000-000000000001",
+            "00000001-0000-0000-0000-000000000001"
+          ],
+          [
+            "00000000-0000-0000-0000-000000000002",
+            "00000002-0000-0000-0000-000000000002"
+          ],
+          [
+            "00000000-0000-0000-0000-000000000002",
+            "00000002-0000-0000-0000-000000000002"
+          ],
+          [
+            "00000000-0000-0000-0000-000000000003",
+            "00000003-0000-0000-0000-000000000003"
+          ]
+        ],
+        "declared_row_count": 5,
+        "row_count": 5,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 14,
+      "kind": "sql",
+      "source_line": 49,
+      "sql": "SELECT abort_increasing, noabort_increasing FROM abbrev_abort_uuids ORDER BY noabort_increasing NULLS FIRST LIMIT 5;",
+      "statement_li": [
+        "SELECT abort_increasing, noabort_increasing FROM abbrev_abort_uuids ORDER BY noabort_increasing NULLS FIRST LIMIT 5;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["abort_increasing", "noabort_increasing"],
+        "row_li": [
+          ["", ""],
+          ["", ""],
+          ["", ""],
+          [
+            "00000000-0000-0000-0000-000000000000",
+            "00000000-0000-0000-0000-000000000000"
+          ],
+          [
+            "00000000-0000-0000-0000-000000010009",
+            "00000000-0000-0000-0000-000000010009"
+          ]
+        ],
+        "declared_row_count": 5,
+        "row_count": 5,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 15,
+      "kind": "sql",
+      "source_line": 57,
+      "sql": "CREATE INDEX abbrev_abort_uuids__noabort_increasing_idx ON abbrev_abort_uuids (noabort_increasing);",
+      "statement_li": [
+        "CREATE INDEX abbrev_abort_uuids__noabort_increasing_idx ON abbrev_abort_uuids (noabort_increasing);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "index",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 16,
+      "kind": "sql",
+      "source_line": 58,
+      "sql": "CREATE INDEX abbrev_abort_uuids__noabort_decreasing_idx ON abbrev_abort_uuids (noabort_decreasing);",
+      "statement_li": [
+        "CREATE INDEX abbrev_abort_uuids__noabort_decreasing_idx ON abbrev_abort_uuids (noabort_decreasing);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "index",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 17,
+      "kind": "sql",
+      "source_line": 61,
+      "sql": "EXPLAIN (COSTS OFF)\nSELECT id, noabort_increasing, noabort_decreasing FROM abbrev_abort_uuids ORDER BY noabort_increasing LIMIT 5;",
+      "statement_li": [
+        "EXPLAIN (COSTS OFF)\nSELECT id, noabort_increasing, noabort_decreasing FROM abbrev_abort_uuids ORDER BY noabort_increasing LIMIT 5;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["QUERY PLAN"],
+        "row_li": [
+          ["Limit"],
+          [
+            "->  Index Scan using abbrev_abort_uuids__noabort_increasing_idx on abbrev_abort_uuids"
+          ]
+        ],
+        "declared_row_count": 2,
+        "row_count": 2,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["explain"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "explain",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 18,
+      "kind": "sql",
+      "source_line": 63,
+      "sql": "SELECT id, noabort_increasing, noabort_decreasing FROM abbrev_abort_uuids ORDER BY noabort_increasing LIMIT 5;",
+      "statement_li": [
+        "SELECT id, noabort_increasing, noabort_decreasing FROM abbrev_abort_uuids ORDER BY noabort_increasing LIMIT 5;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["id", "noabort_increasing", "noabort_decreasing"],
+        "row_li": [
+          [
+            "1",
+            "00000000-0000-0000-0000-000000000000",
+            "00009991-0000-0000-0000-000000020000"
+          ],
+          [
+            "10010",
+            "00000000-0000-0000-0000-000000010009",
+            "00009991-0000-0000-0000-000000009991"
+          ],
+          [
+            "2",
+            "00000001-0000-0000-0000-000000000001",
+            "00009990-0000-0000-0000-000000019999"
+          ],
+          [
+            "10011",
+            "00000001-0000-0000-0000-000000010010",
+            "00009990-0000-0000-0000-000000009990"
+          ],
+          [
+            "3",
+            "00000002-0000-0000-0000-000000000002",
+            "00009989-0000-0000-0000-000000019998"
+          ]
+        ],
+        "declared_row_count": 5,
+        "row_count": 5,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 19,
+      "kind": "sql",
+      "source_line": 64,
+      "sql": "EXPLAIN (COSTS OFF)\nSELECT id, noabort_increasing, noabort_decreasing FROM abbrev_abort_uuids ORDER BY noabort_decreasing LIMIT 5;",
+      "statement_li": [
+        "EXPLAIN (COSTS OFF)\nSELECT id, noabort_increasing, noabort_decreasing FROM abbrev_abort_uuids ORDER BY noabort_decreasing LIMIT 5;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["QUERY PLAN"],
+        "row_li": [
+          ["Limit"],
+          [
+            "->  Index Scan using abbrev_abort_uuids__noabort_decreasing_idx on abbrev_abort_uuids"
+          ]
+        ],
+        "declared_row_count": 2,
+        "row_count": 2,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["explain"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "explain",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 20,
+      "kind": "sql",
+      "source_line": 66,
+      "sql": "SELECT id, noabort_increasing, noabort_decreasing FROM abbrev_abort_uuids ORDER BY noabort_decreasing LIMIT 5;",
+      "statement_li": [
+        "SELECT id, noabort_increasing, noabort_decreasing FROM abbrev_abort_uuids ORDER BY noabort_decreasing LIMIT 5;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["id", "noabort_increasing", "noabort_decreasing"],
+        "row_li": [
+          [
+            "20001",
+            "00009991-0000-0000-0000-000000020000",
+            "00000000-0000-0000-0000-000000000000"
+          ],
+          [
+            "20010",
+            "00009991-0000-0000-0000-000000020000",
+            "00000000-0000-0000-0000-000000000000"
+          ],
+          [
+            "9992",
+            "00009991-0000-0000-0000-000000009991",
+            "00000000-0000-0000-0000-000000010009"
+          ],
+          [
+            "20000",
+            "00009990-0000-0000-0000-000000019999",
+            "00000001-0000-0000-0000-000000000001"
+          ],
+          [
+            "9991",
+            "00009990-0000-0000-0000-000000009990",
+            "00000001-0000-0000-0000-000000010010"
+          ]
+        ],
+        "declared_row_count": 5,
+        "row_count": 5,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 21,
+      "kind": "sql",
+      "source_line": 69,
+      "sql": "CREATE INDEX abbrev_abort_uuids__abort_increasing_idx ON abbrev_abort_uuids (abort_increasing);",
+      "statement_li": [
+        "CREATE INDEX abbrev_abort_uuids__abort_increasing_idx ON abbrev_abort_uuids (abort_increasing);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "index",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 22,
+      "kind": "sql",
+      "source_line": 70,
+      "sql": "CREATE INDEX abbrev_abort_uuids__abort_decreasing_idx ON abbrev_abort_uuids (abort_decreasing);",
+      "statement_li": [
+        "CREATE INDEX abbrev_abort_uuids__abort_decreasing_idx ON abbrev_abort_uuids (abort_decreasing);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "index",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 23,
+      "kind": "sql",
+      "source_line": 73,
+      "sql": "EXPLAIN (COSTS OFF)\nSELECT id, abort_increasing, abort_decreasing FROM abbrev_abort_uuids ORDER BY abort_increasing LIMIT 5;",
+      "statement_li": [
+        "EXPLAIN (COSTS OFF)\nSELECT id, abort_increasing, abort_decreasing FROM abbrev_abort_uuids ORDER BY abort_increasing LIMIT 5;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["QUERY PLAN"],
+        "row_li": [
+          ["Limit"],
+          [
+            "->  Index Scan using abbrev_abort_uuids__abort_increasing_idx on abbrev_abort_uuids"
+          ]
+        ],
+        "declared_row_count": 2,
+        "row_count": 2,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["explain"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "explain",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 24,
+      "kind": "sql",
+      "source_line": 75,
+      "sql": "SELECT id, abort_increasing, abort_decreasing FROM abbrev_abort_uuids ORDER BY abort_increasing LIMIT 5;",
+      "statement_li": [
+        "SELECT id, abort_increasing, abort_decreasing FROM abbrev_abort_uuids ORDER BY abort_increasing LIMIT 5;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["id", "abort_increasing", "abort_decreasing"],
+        "row_li": [
+          [
+            "1",
+            "00000000-0000-0000-0000-000000000000",
+            "00000000-0000-0000-0000-000000020000"
+          ],
+          [
+            "2",
+            "00000000-0000-0000-0000-000000000001",
+            "00000000-0000-0000-0000-000000019999"
+          ],
+          [
+            "3",
+            "00000000-0000-0000-0000-000000000002",
+            "00000000-0000-0000-0000-000000019998"
+          ],
+          [
+            "20004",
+            "00000000-0000-0000-0000-000000000002",
+            "00000000-0000-0000-0000-000000019998"
+          ],
+          [
+            "4",
+            "00000000-0000-0000-0000-000000000003",
+            "00000000-0000-0000-0000-000000019997"
+          ]
+        ],
+        "declared_row_count": 5,
+        "row_count": 5,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 25,
+      "kind": "sql",
+      "source_line": 76,
+      "sql": "EXPLAIN (COSTS OFF)\nSELECT id, abort_increasing, abort_decreasing FROM abbrev_abort_uuids ORDER BY abort_decreasing LIMIT 5;",
+      "statement_li": [
+        "EXPLAIN (COSTS OFF)\nSELECT id, abort_increasing, abort_decreasing FROM abbrev_abort_uuids ORDER BY abort_decreasing LIMIT 5;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["QUERY PLAN"],
+        "row_li": [
+          ["Limit"],
+          [
+            "->  Index Scan using abbrev_abort_uuids__abort_decreasing_idx on abbrev_abort_uuids"
+          ]
+        ],
+        "declared_row_count": 2,
+        "row_count": 2,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["explain"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "explain",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 26,
+      "kind": "sql",
+      "source_line": 78,
+      "sql": "SELECT id, abort_increasing, abort_decreasing FROM abbrev_abort_uuids ORDER BY abort_decreasing LIMIT 5;",
+      "statement_li": [
+        "SELECT id, abort_increasing, abort_decreasing FROM abbrev_abort_uuids ORDER BY abort_decreasing LIMIT 5;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["id", "abort_increasing", "abort_decreasing"],
+        "row_li": [
+          [
+            "20001",
+            "00000000-0000-0000-0000-000000020000",
+            "00000000-0000-0000-0000-000000000000"
+          ],
+          [
+            "20010",
+            "00000000-0000-0000-0000-000000020000",
+            "00000000-0000-0000-0000-000000000000"
+          ],
+          [
+            "20000",
+            "00000000-0000-0000-0000-000000019999",
+            "00000000-0000-0000-0000-000000000001"
+          ],
+          [
+            "19999",
+            "00000000-0000-0000-0000-000000019998",
+            "00000000-0000-0000-0000-000000000002"
+          ],
+          [
+            "19998",
+            "00000000-0000-0000-0000-000000019997",
+            "00000000-0000-0000-0000-000000000003"
+          ]
+        ],
+        "declared_row_count": 5,
+        "row_count": 5,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 27,
+      "kind": "sql",
+      "source_line": 86,
+      "sql": "BEGIN;",
+      "statement_li": ["BEGIN;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["transaction"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "transaction",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 28,
+      "kind": "sql",
+      "source_line": 87,
+      "sql": "SET LOCAL enable_indexscan = false;",
+      "statement_li": ["SET LOCAL enable_indexscan = false;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["utility"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "variable_set",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 29,
+      "kind": "sql",
+      "source_line": 88,
+      "sql": "CLUSTER abbrev_abort_uuids USING abbrev_abort_uuids__abort_increasing_idx;",
+      "statement_li": [
+        "CLUSTER abbrev_abort_uuids USING abbrev_abort_uuids__abort_increasing_idx;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "CLUSTER physical rewrite",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["cluster"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "cluster",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 30,
+      "kind": "sql",
+      "source_line": 91,
+      "sql": "SELECT id, abort_increasing, abort_decreasing, noabort_increasing, noabort_decreasing\nFROM abbrev_abort_uuids\nORDER BY ctid LIMIT 5;",
+      "statement_li": [
+        "SELECT id, abort_increasing, abort_decreasing, noabort_increasing, noabort_decreasing\nFROM abbrev_abort_uuids\nORDER BY ctid LIMIT 5;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": [
+          "id",
+          "abort_increasing",
+          "abort_decreasing",
+          "noabort_increasing",
+          "noabort_decreasing"
+        ],
+        "row_li": [
+          [
+            "1",
+            "00000000-0000-0000-0000-000000000000",
+            "00000000-0000-0000-0000-000000020000",
+            "00000000-0000-0000-0000-000000000000",
+            "00009991-0000-0000-0000-000000020000"
+          ],
+          [
+            "2",
+            "00000000-0000-0000-0000-000000000001",
+            "00000000-0000-0000-0000-000000019999",
+            "00000001-0000-0000-0000-000000000001",
+            "00009990-0000-0000-0000-000000019999"
+          ],
+          [
+            "3",
+            "00000000-0000-0000-0000-000000000002",
+            "00000000-0000-0000-0000-000000019998",
+            "00000002-0000-0000-0000-000000000002",
+            "00009989-0000-0000-0000-000000019998"
+          ],
+          [
+            "20004",
+            "00000000-0000-0000-0000-000000000002",
+            "00000000-0000-0000-0000-000000019998",
+            "00000002-0000-0000-0000-000000000002",
+            "00009989-0000-0000-0000-000000019998"
+          ],
+          [
+            "4",
+            "00000000-0000-0000-0000-000000000003",
+            "00000000-0000-0000-0000-000000019997",
+            "00000003-0000-0000-0000-000000000003",
+            "00009988-0000-0000-0000-000000019997"
+          ]
+        ],
+        "declared_row_count": 5,
+        "row_count": 5,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 31,
+      "kind": "sql",
+      "source_line": 96,
+      "sql": "SELECT id, abort_increasing, abort_decreasing, noabort_increasing, noabort_decreasing\nFROM abbrev_abort_uuids\nORDER BY ctid DESC LIMIT 5;",
+      "statement_li": [
+        "SELECT id, abort_increasing, abort_decreasing, noabort_increasing, noabort_decreasing\nFROM abbrev_abort_uuids\nORDER BY ctid DESC LIMIT 5;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": [
+          "id",
+          "abort_increasing",
+          "abort_decreasing",
+          "noabort_increasing",
+          "noabort_decreasing"
+        ],
+        "row_li": [
+          ["0", "", "", "", ""],
+          ["20002", "", "", "", ""],
+          ["20003", "", "", "", ""],
+          [
+            "20001",
+            "00000000-0000-0000-0000-000000020000",
+            "00000000-0000-0000-0000-000000000000",
+            "00009991-0000-0000-0000-000000020000",
+            "00000000-0000-0000-0000-000000000000"
+          ],
+          [
+            "20010",
+            "00000000-0000-0000-0000-000000020000",
+            "00000000-0000-0000-0000-000000000000",
+            "00009991-0000-0000-0000-000000020000",
+            "00000000-0000-0000-0000-000000000000"
+          ]
+        ],
+        "declared_row_count": 5,
+        "row_count": 5,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 32,
+      "kind": "sql",
+      "source_line": 99,
+      "sql": "ROLLBACK;",
+      "statement_li": ["ROLLBACK;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["transaction"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "transaction",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 33,
+      "kind": "sql",
+      "source_line": 102,
+      "sql": "BEGIN;",
+      "statement_li": ["BEGIN;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["transaction"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "transaction",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 34,
+      "kind": "sql",
+      "source_line": 103,
+      "sql": "SET LOCAL enable_indexscan = false;",
+      "statement_li": ["SET LOCAL enable_indexscan = false;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["utility"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "variable_set",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 35,
+      "kind": "sql",
+      "source_line": 104,
+      "sql": "CLUSTER abbrev_abort_uuids USING abbrev_abort_uuids__abort_decreasing_idx;",
+      "statement_li": [
+        "CLUSTER abbrev_abort_uuids USING abbrev_abort_uuids__abort_decreasing_idx;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "CLUSTER physical rewrite",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["cluster"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "cluster",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 36,
+      "kind": "sql",
+      "source_line": 107,
+      "sql": "SELECT id, abort_increasing, abort_decreasing, noabort_increasing, noabort_decreasing\nFROM abbrev_abort_uuids\nORDER BY ctid LIMIT 5;",
+      "statement_li": [
+        "SELECT id, abort_increasing, abort_decreasing, noabort_increasing, noabort_decreasing\nFROM abbrev_abort_uuids\nORDER BY ctid LIMIT 5;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": [
+          "id",
+          "abort_increasing",
+          "abort_decreasing",
+          "noabort_increasing",
+          "noabort_decreasing"
+        ],
+        "row_li": [
+          [
+            "20010",
+            "00000000-0000-0000-0000-000000020000",
+            "00000000-0000-0000-0000-000000000000",
+            "00009991-0000-0000-0000-000000020000",
+            "00000000-0000-0000-0000-000000000000"
+          ],
+          [
+            "20001",
+            "00000000-0000-0000-0000-000000020000",
+            "00000000-0000-0000-0000-000000000000",
+            "00009991-0000-0000-0000-000000020000",
+            "00000000-0000-0000-0000-000000000000"
+          ],
+          [
+            "20000",
+            "00000000-0000-0000-0000-000000019999",
+            "00000000-0000-0000-0000-000000000001",
+            "00009990-0000-0000-0000-000000019999",
+            "00000001-0000-0000-0000-000000000001"
+          ],
+          [
+            "19999",
+            "00000000-0000-0000-0000-000000019998",
+            "00000000-0000-0000-0000-000000000002",
+            "00009989-0000-0000-0000-000000019998",
+            "00000002-0000-0000-0000-000000000002"
+          ],
+          [
+            "20009",
+            "00000000-0000-0000-0000-000000019997",
+            "00000000-0000-0000-0000-000000000003",
+            "00009988-0000-0000-0000-000000019997",
+            "00000003-0000-0000-0000-000000000003"
+          ]
+        ],
+        "declared_row_count": 5,
+        "row_count": 5,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 37,
+      "kind": "sql",
+      "source_line": 112,
+      "sql": "SELECT id, abort_increasing, abort_decreasing, noabort_increasing, noabort_decreasing\nFROM abbrev_abort_uuids\nORDER BY ctid DESC LIMIT 5;",
+      "statement_li": [
+        "SELECT id, abort_increasing, abort_decreasing, noabort_increasing, noabort_decreasing\nFROM abbrev_abort_uuids\nORDER BY ctid DESC LIMIT 5;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": [
+          "id",
+          "abort_increasing",
+          "abort_decreasing",
+          "noabort_increasing",
+          "noabort_decreasing"
+        ],
+        "row_li": [
+          ["0", "", "", "", ""],
+          ["20002", "", "", "", ""],
+          ["20003", "", "", "", ""],
+          [
+            "1",
+            "00000000-0000-0000-0000-000000000000",
+            "00000000-0000-0000-0000-000000020000",
+            "00000000-0000-0000-0000-000000000000",
+            "00009991-0000-0000-0000-000000020000"
+          ],
+          [
+            "2",
+            "00000000-0000-0000-0000-000000000001",
+            "00000000-0000-0000-0000-000000019999",
+            "00000001-0000-0000-0000-000000000001",
+            "00009990-0000-0000-0000-000000019999"
+          ]
+        ],
+        "declared_row_count": 5,
+        "row_count": 5,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 38,
+      "kind": "sql",
+      "source_line": 115,
+      "sql": "ROLLBACK;",
+      "statement_li": ["ROLLBACK;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["transaction"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "transaction",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 39,
+      "kind": "sql",
+      "source_line": 118,
+      "sql": "BEGIN;",
+      "statement_li": ["BEGIN;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["transaction"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "transaction",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 40,
+      "kind": "sql",
+      "source_line": 119,
+      "sql": "SET LOCAL enable_indexscan = false;",
+      "statement_li": ["SET LOCAL enable_indexscan = false;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["utility"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "variable_set",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 41,
+      "kind": "sql",
+      "source_line": 120,
+      "sql": "CLUSTER abbrev_abort_uuids USING abbrev_abort_uuids__noabort_increasing_idx;",
+      "statement_li": [
+        "CLUSTER abbrev_abort_uuids USING abbrev_abort_uuids__noabort_increasing_idx;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "CLUSTER physical rewrite",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["cluster"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "cluster",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 42,
+      "kind": "sql",
+      "source_line": 123,
+      "sql": "SELECT id, abort_increasing, abort_decreasing, noabort_increasing, noabort_decreasing\nFROM abbrev_abort_uuids\nORDER BY ctid LIMIT 5;",
+      "statement_li": [
+        "SELECT id, abort_increasing, abort_decreasing, noabort_increasing, noabort_decreasing\nFROM abbrev_abort_uuids\nORDER BY ctid LIMIT 5;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": [
+          "id",
+          "abort_increasing",
+          "abort_decreasing",
+          "noabort_increasing",
+          "noabort_decreasing"
+        ],
+        "row_li": [
+          [
+            "1",
+            "00000000-0000-0000-0000-000000000000",
+            "00000000-0000-0000-0000-000000020000",
+            "00000000-0000-0000-0000-000000000000",
+            "00009991-0000-0000-0000-000000020000"
+          ],
+          [
+            "10010",
+            "00000000-0000-0000-0000-000000010009",
+            "00000000-0000-0000-0000-000000009991",
+            "00000000-0000-0000-0000-000000010009",
+            "00009991-0000-0000-0000-000000009991"
+          ],
+          [
+            "2",
+            "00000000-0000-0000-0000-000000000001",
+            "00000000-0000-0000-0000-000000019999",
+            "00000001-0000-0000-0000-000000000001",
+            "00009990-0000-0000-0000-000000019999"
+          ],
+          [
+            "10011",
+            "00000000-0000-0000-0000-000000010010",
+            "00000000-0000-0000-0000-000000009990",
+            "00000001-0000-0000-0000-000000010010",
+            "00009990-0000-0000-0000-000000009990"
+          ],
+          [
+            "20004",
+            "00000000-0000-0000-0000-000000000002",
+            "00000000-0000-0000-0000-000000019998",
+            "00000002-0000-0000-0000-000000000002",
+            "00009989-0000-0000-0000-000000019998"
+          ]
+        ],
+        "declared_row_count": 5,
+        "row_count": 5,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 43,
+      "kind": "sql",
+      "source_line": 128,
+      "sql": "SELECT id, abort_increasing, abort_decreasing, noabort_increasing, noabort_decreasing\nFROM abbrev_abort_uuids\nORDER BY ctid DESC LIMIT 5;",
+      "statement_li": [
+        "SELECT id, abort_increasing, abort_decreasing, noabort_increasing, noabort_decreasing\nFROM abbrev_abort_uuids\nORDER BY ctid DESC LIMIT 5;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": [
+          "id",
+          "abort_increasing",
+          "abort_decreasing",
+          "noabort_increasing",
+          "noabort_decreasing"
+        ],
+        "row_li": [
+          ["20002", "", "", "", ""],
+          ["20003", "", "", "", ""],
+          ["0", "", "", "", ""],
+          [
+            "10009",
+            "00000000-0000-0000-0000-000000010008",
+            "00000000-0000-0000-0000-000000009992",
+            "00010008-0000-0000-0000-000000010008",
+            "00009992-0000-0000-0000-000000009992"
+          ],
+          [
+            "10008",
+            "00000000-0000-0000-0000-000000010007",
+            "00000000-0000-0000-0000-000000009993",
+            "00010007-0000-0000-0000-000000010007",
+            "00009993-0000-0000-0000-000000009993"
+          ]
+        ],
+        "declared_row_count": 5,
+        "row_count": 5,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 44,
+      "kind": "sql",
+      "source_line": 131,
+      "sql": "ROLLBACK;",
+      "statement_li": ["ROLLBACK;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["transaction"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "transaction",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 45,
+      "kind": "sql",
+      "source_line": 134,
+      "sql": "BEGIN;",
+      "statement_li": ["BEGIN;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["transaction"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "transaction",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 46,
+      "kind": "sql",
+      "source_line": 135,
+      "sql": "SET LOCAL enable_indexscan = false;",
+      "statement_li": ["SET LOCAL enable_indexscan = false;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["utility"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "variable_set",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 47,
+      "kind": "sql",
+      "source_line": 136,
+      "sql": "CLUSTER abbrev_abort_uuids USING abbrev_abort_uuids__noabort_decreasing_idx;",
+      "statement_li": [
+        "CLUSTER abbrev_abort_uuids USING abbrev_abort_uuids__noabort_decreasing_idx;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "CLUSTER physical rewrite",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["cluster"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "cluster",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 48,
+      "kind": "sql",
+      "source_line": 139,
+      "sql": "SELECT id, abort_increasing, abort_decreasing, noabort_increasing, noabort_decreasing\nFROM abbrev_abort_uuids\nORDER BY ctid LIMIT 5;",
+      "statement_li": [
+        "SELECT id, abort_increasing, abort_decreasing, noabort_increasing, noabort_decreasing\nFROM abbrev_abort_uuids\nORDER BY ctid LIMIT 5;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": [
+          "id",
+          "abort_increasing",
+          "abort_decreasing",
+          "noabort_increasing",
+          "noabort_decreasing"
+        ],
+        "row_li": [
+          [
+            "20010",
+            "00000000-0000-0000-0000-000000020000",
+            "00000000-0000-0000-0000-000000000000",
+            "00009991-0000-0000-0000-000000020000",
+            "00000000-0000-0000-0000-000000000000"
+          ],
+          [
+            "20001",
+            "00000000-0000-0000-0000-000000020000",
+            "00000000-0000-0000-0000-000000000000",
+            "00009991-0000-0000-0000-000000020000",
+            "00000000-0000-0000-0000-000000000000"
+          ],
+          [
+            "9992",
+            "00000000-0000-0000-0000-000000009991",
+            "00000000-0000-0000-0000-000000010009",
+            "00009991-0000-0000-0000-000000009991",
+            "00000000-0000-0000-0000-000000010009"
+          ],
+          [
+            "20000",
+            "00000000-0000-0000-0000-000000019999",
+            "00000000-0000-0000-0000-000000000001",
+            "00009990-0000-0000-0000-000000019999",
+            "00000001-0000-0000-0000-000000000001"
+          ],
+          [
+            "9991",
+            "00000000-0000-0000-0000-000000009990",
+            "00000000-0000-0000-0000-000000010010",
+            "00009990-0000-0000-0000-000000009990",
+            "00000001-0000-0000-0000-000000010010"
+          ]
+        ],
+        "declared_row_count": 5,
+        "row_count": 5,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 49,
+      "kind": "sql",
+      "source_line": 144,
+      "sql": "SELECT id, abort_increasing, abort_decreasing, noabort_increasing, noabort_decreasing\nFROM abbrev_abort_uuids\nORDER BY ctid DESC LIMIT 5;",
+      "statement_li": [
+        "SELECT id, abort_increasing, abort_decreasing, noabort_increasing, noabort_decreasing\nFROM abbrev_abort_uuids\nORDER BY ctid DESC LIMIT 5;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": [
+          "id",
+          "abort_increasing",
+          "abort_decreasing",
+          "noabort_increasing",
+          "noabort_decreasing"
+        ],
+        "row_li": [
+          ["20002", "", "", "", ""],
+          ["20003", "", "", "", ""],
+          ["0", "", "", "", ""],
+          [
+            "9993",
+            "00000000-0000-0000-0000-000000009992",
+            "00000000-0000-0000-0000-000000010008",
+            "00009992-0000-0000-0000-000000009992",
+            "00010008-0000-0000-0000-000000010008"
+          ],
+          [
+            "9994",
+            "00000000-0000-0000-0000-000000009993",
+            "00000000-0000-0000-0000-000000010007",
+            "00009993-0000-0000-0000-000000009993",
+            "00010007-0000-0000-0000-000000010007"
+          ]
+        ],
+        "declared_row_count": 5,
+        "row_count": 5,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 50,
+      "kind": "sql",
+      "source_line": 147,
+      "sql": "ROLLBACK;",
+      "statement_li": ["ROLLBACK;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["transaction"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "transaction",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 51,
+      "kind": "sql",
+      "source_line": 154,
+      "sql": "SELECT LEFT(a,10),b FROM\n    (VALUES(REPEAT('a', 512 * 1024),1),(REPEAT('b', 512 * 1024),2)) v(a,b)\nORDER BY v.a DESC;",
+      "statement_li": [
+        "SELECT LEFT(a,10),b FROM\n    (VALUES(REPEAT('a', 512 * 1024),1),(REPEAT('b', 512 * 1024),2)) v(a,b)\nORDER BY v.a DESC;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["left", "b"],
+        "row_li": [
+          ["bbbbbbbbbb", "2"],
+          ["aaaaaaaaaa", "1"]
+        ],
+        "declared_row_count": 2,
+        "row_count": 2,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 52,
+      "kind": "sql",
+      "source_line": 163,
+      "sql": "BEGIN;",
+      "statement_li": ["BEGIN;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["transaction"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "transaction",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 53,
+      "kind": "sql",
+      "source_line": 164,
+      "sql": "SET LOCAL enable_indexscan = false;",
+      "statement_li": ["SET LOCAL enable_indexscan = false;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["utility"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "variable_set",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 54,
+      "kind": "sql",
+      "source_line": 167,
+      "sql": "EXPLAIN (COSTS OFF) DECLARE c SCROLL CURSOR FOR SELECT noabort_decreasing FROM abbrev_abort_uuids ORDER BY noabort_decreasing;",
+      "statement_li": [
+        "EXPLAIN (COSTS OFF) DECLARE c SCROLL CURSOR FOR SELECT noabort_decreasing FROM abbrev_abort_uuids ORDER BY noabort_decreasing;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["QUERY PLAN"],
+        "row_li": [
+          ["Sort"],
+          ["Sort Key: noabort_decreasing"],
+          ["->  Seq Scan on abbrev_abort_uuids"]
+        ],
+        "declared_row_count": 3,
+        "row_count": 3,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["explain"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "explain",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 55,
+      "kind": "sql",
+      "source_line": 168,
+      "sql": "DECLARE c SCROLL CURSOR FOR SELECT noabort_decreasing FROM abbrev_abort_uuids ORDER BY noabort_decreasing;",
+      "statement_li": [
+        "DECLARE c SCROLL CURSOR FOR SELECT noabort_decreasing FROM abbrev_abort_uuids ORDER BY noabort_decreasing;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["utility"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "declare_cursor",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 56,
+      "kind": "sql",
+      "source_line": 171,
+      "sql": "FETCH NEXT FROM c;",
+      "statement_li": ["FETCH NEXT FROM c;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["noabort_decreasing"],
+        "row_li": [["00000000-0000-0000-0000-000000000000"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["utility"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "fetch",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 57,
+      "kind": "sql",
+      "source_line": 172,
+      "sql": "FETCH NEXT FROM c;",
+      "statement_li": ["FETCH NEXT FROM c;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["noabort_decreasing"],
+        "row_li": [["00000000-0000-0000-0000-000000000000"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["utility"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "fetch",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 58,
+      "kind": "sql",
+      "source_line": 175,
+      "sql": "FETCH BACKWARD FROM c;",
+      "statement_li": ["FETCH BACKWARD FROM c;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["noabort_decreasing"],
+        "row_li": [["00000000-0000-0000-0000-000000000000"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["utility"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "fetch",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 59,
+      "kind": "sql",
+      "source_line": 176,
+      "sql": "FETCH BACKWARD FROM c;",
+      "statement_li": ["FETCH BACKWARD FROM c;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["noabort_decreasing"],
+        "row_li": [],
+        "declared_row_count": 0,
+        "row_count": 0,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["utility"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "fetch",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 60,
+      "kind": "sql",
+      "source_line": 177,
+      "sql": "FETCH BACKWARD FROM c;",
+      "statement_li": ["FETCH BACKWARD FROM c;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["noabort_decreasing"],
+        "row_li": [],
+        "declared_row_count": 0,
+        "row_count": 0,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["utility"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "fetch",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 61,
+      "kind": "sql",
+      "source_line": 178,
+      "sql": "FETCH BACKWARD FROM c;",
+      "statement_li": ["FETCH BACKWARD FROM c;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["noabort_decreasing"],
+        "row_li": [],
+        "declared_row_count": 0,
+        "row_count": 0,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["utility"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "fetch",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 62,
+      "kind": "sql",
+      "source_line": 179,
+      "sql": "FETCH NEXT FROM c;",
+      "statement_li": ["FETCH NEXT FROM c;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["noabort_decreasing"],
+        "row_li": [["00000000-0000-0000-0000-000000000000"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["utility"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "fetch",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 63,
+      "kind": "sql",
+      "source_line": 182,
+      "sql": "FETCH LAST FROM c;",
+      "statement_li": ["FETCH LAST FROM c;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["noabort_decreasing"],
+        "row_li": [[""]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["utility"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "fetch",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 64,
+      "kind": "sql",
+      "source_line": 183,
+      "sql": "FETCH BACKWARD FROM c;",
+      "statement_li": ["FETCH BACKWARD FROM c;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["noabort_decreasing"],
+        "row_li": [[""]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["utility"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "fetch",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 65,
+      "kind": "sql",
+      "source_line": 184,
+      "sql": "FETCH NEXT FROM c;",
+      "statement_li": ["FETCH NEXT FROM c;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["noabort_decreasing"],
+        "row_li": [[""]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["utility"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "fetch",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 66,
+      "kind": "sql",
+      "source_line": 185,
+      "sql": "FETCH NEXT FROM c;",
+      "statement_li": ["FETCH NEXT FROM c;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["noabort_decreasing"],
+        "row_li": [],
+        "declared_row_count": 0,
+        "row_count": 0,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["utility"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "fetch",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 67,
+      "kind": "sql",
+      "source_line": 186,
+      "sql": "FETCH NEXT FROM c;",
+      "statement_li": ["FETCH NEXT FROM c;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["noabort_decreasing"],
+        "row_li": [],
+        "declared_row_count": 0,
+        "row_count": 0,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["utility"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "fetch",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 68,
+      "kind": "sql",
+      "source_line": 187,
+      "sql": "FETCH BACKWARD FROM c;",
+      "statement_li": ["FETCH BACKWARD FROM c;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["noabort_decreasing"],
+        "row_li": [[""]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["utility"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "fetch",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 69,
+      "kind": "sql",
+      "source_line": 188,
+      "sql": "FETCH NEXT FROM c;",
+      "statement_li": ["FETCH NEXT FROM c;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["noabort_decreasing"],
+        "row_li": [],
+        "declared_row_count": 0,
+        "row_count": 0,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["utility"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "fetch",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 70,
+      "kind": "sql",
+      "source_line": 190,
+      "sql": "COMMIT;",
+      "statement_li": ["COMMIT;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["transaction"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "transaction",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 71,
+      "kind": "sql",
+      "source_line": 193,
+      "sql": "BEGIN;",
+      "statement_li": ["BEGIN;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["transaction"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "transaction",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 72,
+      "kind": "sql",
+      "source_line": 194,
+      "sql": "SET LOCAL enable_indexscan = false;",
+      "statement_li": ["SET LOCAL enable_indexscan = false;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["utility"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "variable_set",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 73,
+      "kind": "sql",
+      "source_line": 195,
+      "sql": "SET LOCAL work_mem = '100kB';",
+      "statement_li": ["SET LOCAL work_mem = '100kB';"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["utility"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "variable_set",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 74,
+      "kind": "sql",
+      "source_line": 198,
+      "sql": "EXPLAIN (COSTS OFF) DECLARE c SCROLL CURSOR FOR SELECT noabort_decreasing FROM abbrev_abort_uuids ORDER BY noabort_decreasing;",
+      "statement_li": [
+        "EXPLAIN (COSTS OFF) DECLARE c SCROLL CURSOR FOR SELECT noabort_decreasing FROM abbrev_abort_uuids ORDER BY noabort_decreasing;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["QUERY PLAN"],
+        "row_li": [
+          ["Sort"],
+          ["Sort Key: noabort_decreasing"],
+          ["->  Seq Scan on abbrev_abort_uuids"]
+        ],
+        "declared_row_count": 3,
+        "row_count": 3,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["explain"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "explain",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 75,
+      "kind": "sql",
+      "source_line": 199,
+      "sql": "DECLARE c SCROLL CURSOR FOR SELECT noabort_decreasing FROM abbrev_abort_uuids ORDER BY noabort_decreasing;",
+      "statement_li": [
+        "DECLARE c SCROLL CURSOR FOR SELECT noabort_decreasing FROM abbrev_abort_uuids ORDER BY noabort_decreasing;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["utility"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "declare_cursor",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 76,
+      "kind": "sql",
+      "source_line": 202,
+      "sql": "FETCH NEXT FROM c;",
+      "statement_li": ["FETCH NEXT FROM c;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["noabort_decreasing"],
+        "row_li": [["00000000-0000-0000-0000-000000000000"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["utility"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "fetch",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 77,
+      "kind": "sql",
+      "source_line": 203,
+      "sql": "FETCH NEXT FROM c;",
+      "statement_li": ["FETCH NEXT FROM c;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["noabort_decreasing"],
+        "row_li": [["00000000-0000-0000-0000-000000000000"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["utility"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "fetch",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 78,
+      "kind": "sql",
+      "source_line": 206,
+      "sql": "FETCH BACKWARD FROM c;",
+      "statement_li": ["FETCH BACKWARD FROM c;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["noabort_decreasing"],
+        "row_li": [["00000000-0000-0000-0000-000000000000"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["utility"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "fetch",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 79,
+      "kind": "sql",
+      "source_line": 207,
+      "sql": "FETCH BACKWARD FROM c;",
+      "statement_li": ["FETCH BACKWARD FROM c;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["noabort_decreasing"],
+        "row_li": [],
+        "declared_row_count": 0,
+        "row_count": 0,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["utility"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "fetch",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 80,
+      "kind": "sql",
+      "source_line": 208,
+      "sql": "FETCH BACKWARD FROM c;",
+      "statement_li": ["FETCH BACKWARD FROM c;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["noabort_decreasing"],
+        "row_li": [],
+        "declared_row_count": 0,
+        "row_count": 0,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["utility"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "fetch",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 81,
+      "kind": "sql",
+      "source_line": 209,
+      "sql": "FETCH BACKWARD FROM c;",
+      "statement_li": ["FETCH BACKWARD FROM c;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["noabort_decreasing"],
+        "row_li": [],
+        "declared_row_count": 0,
+        "row_count": 0,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["utility"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "fetch",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 82,
+      "kind": "sql",
+      "source_line": 210,
+      "sql": "FETCH NEXT FROM c;",
+      "statement_li": ["FETCH NEXT FROM c;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["noabort_decreasing"],
+        "row_li": [["00000000-0000-0000-0000-000000000000"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["utility"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "fetch",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 83,
+      "kind": "sql",
+      "source_line": 213,
+      "sql": "FETCH LAST FROM c;",
+      "statement_li": ["FETCH LAST FROM c;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["noabort_decreasing"],
+        "row_li": [[""]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["utility"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "fetch",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 84,
+      "kind": "sql",
+      "source_line": 214,
+      "sql": "FETCH BACKWARD FROM c;",
+      "statement_li": ["FETCH BACKWARD FROM c;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["noabort_decreasing"],
+        "row_li": [[""]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["utility"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "fetch",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 85,
+      "kind": "sql",
+      "source_line": 215,
+      "sql": "FETCH NEXT FROM c;",
+      "statement_li": ["FETCH NEXT FROM c;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["noabort_decreasing"],
+        "row_li": [[""]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["utility"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "fetch",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 86,
+      "kind": "sql",
+      "source_line": 216,
+      "sql": "FETCH NEXT FROM c;",
+      "statement_li": ["FETCH NEXT FROM c;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["noabort_decreasing"],
+        "row_li": [],
+        "declared_row_count": 0,
+        "row_count": 0,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["utility"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "fetch",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 87,
+      "kind": "sql",
+      "source_line": 217,
+      "sql": "FETCH NEXT FROM c;",
+      "statement_li": ["FETCH NEXT FROM c;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["noabort_decreasing"],
+        "row_li": [],
+        "declared_row_count": 0,
+        "row_count": 0,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["utility"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "fetch",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 88,
+      "kind": "sql",
+      "source_line": 218,
+      "sql": "FETCH BACKWARD FROM c;",
+      "statement_li": ["FETCH BACKWARD FROM c;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["noabort_decreasing"],
+        "row_li": [[""]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["utility"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "fetch",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 89,
+      "kind": "sql",
+      "source_line": 219,
+      "sql": "FETCH NEXT FROM c;",
+      "statement_li": ["FETCH NEXT FROM c;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["noabort_decreasing"],
+        "row_li": [],
+        "declared_row_count": 0,
+        "row_count": 0,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["utility"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "fetch",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 90,
+      "kind": "sql",
+      "source_line": 221,
+      "sql": "COMMIT;",
+      "statement_li": ["COMMIT;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["transaction"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "transaction",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 91,
+      "kind": "sql",
+      "source_line": 229,
+      "sql": "SELECT\n    -- fixed-width by-value datum\n    (array_agg(id ORDER BY id DESC NULLS FIRST))[0:5],\n    -- fixed-width by-ref datum\n    (array_agg(abort_increasing ORDER BY abort_increasing DESC NULLS LAST))[0:5],\n    -- variable-width datum\n    (array_agg(id::text ORDER BY id::text DESC NULLS LAST))[0:5],\n    -- fixed width by-value datum tuplesort\n    percentile_disc(0.99) WITHIN GROUP (ORDER BY id),\n    -- ensure state is shared\n    percentile_disc(0.01) WITHIN GROUP (ORDER BY id),\n    -- fixed width by-ref datum tuplesort\n    percentile_disc(0.8) WITHIN GROUP (ORDER BY abort_increasing),\n    -- variable width by-ref datum tuplesort\n    percentile_disc(0.2) WITHIN GROUP (ORDER BY id::text),\n    -- multi-column tuplesort\n    rank('00000000-0000-0000-0000-000000000000', '2', '2') WITHIN GROUP (ORDER BY noabort_increasing, id, id::text)\nFROM (\n    SELECT * FROM abbrev_abort_uuids\n    UNION ALL\n    SELECT NULL, NULL, NULL, NULL, NULL) s;",
+      "statement_li": [
+        "SELECT\n    -- fixed-width by-value datum\n    (array_agg(id ORDER BY id DESC NULLS FIRST))[0:5],\n    -- fixed-width by-ref datum\n    (array_agg(abort_increasing ORDER BY abort_increasing DESC NULLS LAST))[0:5],\n    -- variable-width datum\n    (array_agg(id::text ORDER BY id::text DESC NULLS LAST))[0:5],\n    -- fixed width by-value datum tuplesort\n    percentile_disc(0.99) WITHIN GROUP (ORDER BY id),\n    -- ensure state is shared\n    percentile_disc(0.01) WITHIN GROUP (ORDER BY id),\n    -- fixed width by-ref datum tuplesort\n    percentile_disc(0.8) WITHIN GROUP (ORDER BY abort_increasing),\n    -- variable width by-ref datum tuplesort\n    percentile_disc(0.2) WITHIN GROUP (ORDER BY id::text),\n    -- multi-column tuplesort\n    rank('00000000-0000-0000-0000-000000000000', '2', '2') WITHIN GROUP (ORDER BY noabort_increasing, id, id::text)\nFROM (\n    SELECT * FROM abbrev_abort_uuids\n    UNION ALL\n    SELECT NULL, NULL, NULL, NULL, NULL) s;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": [
+          "array_agg",
+          "array_agg",
+          "array_agg",
+          "percentile_disc",
+          "percentile_disc",
+          "percentile_disc",
+          "percentile_disc",
+          "rank"
+        ],
+        "row_li": [
+          [
+            "{NULL,20010,20009,20008,20007}",
+            "{00000000-0000-0000-0000-000000020000,00000000-0000-0000-0000-000000020000,00000000-0000-0000-0000-000000019999,00000000-0000-0000-0000-000000019998,00000000-0000-0000-0000-000000019997}",
+            "{9999,9998,9997,9996,9995}",
+            "19810",
+            "200",
+            "00000000-0000-0000-0000-000000016003",
+            "136",
+            "2"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 92,
+      "kind": "sql",
+      "source_line": 252,
+      "sql": "BEGIN;",
+      "statement_li": ["BEGIN;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["transaction"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "transaction",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 93,
+      "kind": "sql",
+      "source_line": 253,
+      "sql": "SET LOCAL work_mem = '100kB';",
+      "statement_li": ["SET LOCAL work_mem = '100kB';"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["utility"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "variable_set",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 94,
+      "kind": "sql",
+      "source_line": 255,
+      "sql": "SELECT\n    (array_agg(id ORDER BY id DESC NULLS FIRST))[0:5],\n    (array_agg(abort_increasing ORDER BY abort_increasing DESC NULLS LAST))[0:5],\n    (array_agg(id::text ORDER BY id::text DESC NULLS LAST))[0:5],\n    percentile_disc(0.99) WITHIN GROUP (ORDER BY id),\n    percentile_disc(0.01) WITHIN GROUP (ORDER BY id),\n    percentile_disc(0.8) WITHIN GROUP (ORDER BY abort_increasing),\n    percentile_disc(0.2) WITHIN GROUP (ORDER BY id::text),\n    rank('00000000-0000-0000-0000-000000000000', '2', '2') WITHIN GROUP (ORDER BY noabort_increasing, id, id::text)\nFROM (\n    SELECT * FROM abbrev_abort_uuids\n    UNION ALL\n    SELECT NULL, NULL, NULL, NULL, NULL) s;",
+      "statement_li": [
+        "SELECT\n    (array_agg(id ORDER BY id DESC NULLS FIRST))[0:5],\n    (array_agg(abort_increasing ORDER BY abort_increasing DESC NULLS LAST))[0:5],\n    (array_agg(id::text ORDER BY id::text DESC NULLS LAST))[0:5],\n    percentile_disc(0.99) WITHIN GROUP (ORDER BY id),\n    percentile_disc(0.01) WITHIN GROUP (ORDER BY id),\n    percentile_disc(0.8) WITHIN GROUP (ORDER BY abort_increasing),\n    percentile_disc(0.2) WITHIN GROUP (ORDER BY id::text),\n    rank('00000000-0000-0000-0000-000000000000', '2', '2') WITHIN GROUP (ORDER BY noabort_increasing, id, id::text)\nFROM (\n    SELECT * FROM abbrev_abort_uuids\n    UNION ALL\n    SELECT NULL, NULL, NULL, NULL, NULL) s;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": [
+          "array_agg",
+          "array_agg",
+          "array_agg",
+          "percentile_disc",
+          "percentile_disc",
+          "percentile_disc",
+          "percentile_disc",
+          "rank"
+        ],
+        "row_li": [
+          [
+            "{NULL,20010,20009,20008,20007}",
+            "{00000000-0000-0000-0000-000000020000,00000000-0000-0000-0000-000000020000,00000000-0000-0000-0000-000000019999,00000000-0000-0000-0000-000000019998,00000000-0000-0000-0000-000000019997}",
+            "{9999,9998,9997,9996,9995}",
+            "19810",
+            "200",
+            "00000000-0000-0000-0000-000000016003",
+            "136",
+            "2"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 95,
+      "kind": "sql",
+      "source_line": 269,
+      "sql": "ROLLBACK;",
+      "statement_li": ["ROLLBACK;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["transaction"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "transaction",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 96,
+      "kind": "sql",
+      "source_line": 276,
+      "sql": "CREATE TEMP TABLE test_mark_restore(col1 int, col2 int, col12 int);",
+      "statement_li": [
+        "CREATE TEMP TABLE test_mark_restore(col1 int, col2 int, col12 int);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 97,
+      "kind": "sql",
+      "source_line": 278,
+      "sql": "INSERT INTO test_mark_restore(col1, col2, col12)\n   SELECT a.i, b.i, a.i * b.i FROM generate_series(1, 500) a(i), generate_series(1, 5) b(i);",
+      "statement_li": [
+        "INSERT INTO test_mark_restore(col1, col2, col12)\n   SELECT a.i, b.i, a.i * b.i FROM generate_series(1, 500) a(i), generate_series(1, 5) b(i);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["insert"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 98,
+      "kind": "sql",
+      "source_line": 281,
+      "sql": "BEGIN;",
+      "statement_li": ["BEGIN;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["transaction"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "transaction",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 99,
+      "kind": "sql",
+      "source_line": 283,
+      "sql": "SET LOCAL enable_nestloop = off;",
+      "statement_li": ["SET LOCAL enable_nestloop = off;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["utility"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "variable_set",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 100,
+      "kind": "sql",
+      "source_line": 284,
+      "sql": "SET LOCAL enable_hashjoin = off;",
+      "statement_li": ["SET LOCAL enable_hashjoin = off;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["utility"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "variable_set",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 101,
+      "kind": "sql",
+      "source_line": 285,
+      "sql": "SET LOCAL enable_material = off;",
+      "statement_li": ["SET LOCAL enable_material = off;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["utility"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "variable_set",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 102,
+      "kind": "sql",
+      "source_line": 288,
+      "sql": "SELECT $$\n    SELECT col12, count(distinct a.col1), count(distinct a.col2), count(distinct b.col1), count(distinct b.col2), count(*)\n    FROM test_mark_restore a\n        JOIN test_mark_restore b USING(col12)\n    GROUP BY 1\n    HAVING count(*) > 1\n    ORDER BY 2 DESC, 1 DESC, 3 DESC, 4 DESC, 5 DESC, 6 DESC\n    LIMIT 10\n$$ AS qry",
+      "statement_li": [
+        "SELECT $$\n    SELECT col12, count(distinct a.col1), count(distinct a.col2), count(distinct b.col1), count(distinct b.col2), count(*)\n    FROM test_mark_restore a\n        JOIN test_mark_restore b USING(col12)\n    GROUP BY 1\n    HAVING count(*) > 1\n    ORDER BY 2 DESC, 1 DESC, 3 DESC, 4 DESC, 5 DESC, 6 DESC\n    LIMIT 10\n$$ AS qry"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 103,
+      "kind": "sql",
+      "source_line": 299,
+      "sql": "EXPLAIN (COSTS OFF) :qry;",
+      "statement_li": ["EXPLAIN (COSTS OFF) :qry;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["QUERY PLAN"],
+        "row_li": [
+          ["Limit"],
+          ["->  Sort"],
+          [
+            "Sort Key: (count(DISTINCT a.col1)) DESC, a.col12 DESC, (count(DISTINCT a.col2)) DESC, (count(DISTINCT b.col1)) DESC, (count(DISTINCT b.col2)) DESC, (count(*)) DESC"
+          ],
+          ["->  GroupAggregate"],
+          ["Group Key: a.col12"],
+          ["Filter: (count(*) > 1)"],
+          ["->  Incremental Sort"],
+          ["Sort Key: a.col12 DESC, a.col1"],
+          ["Presorted Key: a.col12"],
+          ["->  Merge Join"],
+          ["Merge Cond: (a.col12 = b.col12)"],
+          ["->  Sort"],
+          ["Sort Key: a.col12 DESC"],
+          ["->  Seq Scan on test_mark_restore a"],
+          ["->  Sort"],
+          ["Sort Key: b.col12 DESC"],
+          ["->  Seq Scan on test_mark_restore b"]
+        ],
+        "declared_row_count": 17,
+        "row_count": 17,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["explain"],
+      "ast_ok": false,
+      "ast_fallback": true,
+      "stmt_kind": "explain",
+      "ast_stmt_count": 0,
+      "ast_error": "syntax error at or near \":\"",
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 104,
+      "kind": "sql",
+      "source_line": 300,
+      "sql": ":qry;",
+      "statement_li": [":qry;"],
+      "statement_count": 1,
+      "echo_matched": false,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["qry"],
+      "ast_ok": false,
+      "ast_fallback": true,
+      "stmt_kind": "qry",
+      "ast_stmt_count": 0,
+      "ast_error": "syntax error at or near \":\"",
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 105,
+      "kind": "sql",
+      "source_line": 303,
+      "sql": "SET LOCAL work_mem = '100kB';",
+      "statement_li": ["SET LOCAL work_mem = '100kB';"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["utility"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "variable_set",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 106,
+      "kind": "sql",
+      "source_line": 304,
+      "sql": "EXPLAIN (COSTS OFF) :qry;",
+      "statement_li": ["EXPLAIN (COSTS OFF) :qry;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["QUERY PLAN"],
+        "row_li": [
+          ["Limit"],
+          ["->  Sort"],
+          [
+            "Sort Key: (count(DISTINCT a.col1)) DESC, a.col12 DESC, (count(DISTINCT a.col2)) DESC, (count(DISTINCT b.col1)) DESC, (count(DISTINCT b.col2)) DESC, (count(*)) DESC"
+          ],
+          ["->  GroupAggregate"],
+          ["Group Key: a.col12"],
+          ["Filter: (count(*) > 1)"],
+          ["->  Incremental Sort"],
+          ["Sort Key: a.col12 DESC, a.col1"],
+          ["Presorted Key: a.col12"],
+          ["->  Merge Join"],
+          ["Merge Cond: (a.col12 = b.col12)"],
+          ["->  Sort"],
+          ["Sort Key: a.col12 DESC"],
+          ["->  Seq Scan on test_mark_restore a"],
+          ["->  Sort"],
+          ["Sort Key: b.col12 DESC"],
+          ["->  Seq Scan on test_mark_restore b"]
+        ],
+        "declared_row_count": 17,
+        "row_count": 17,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["explain"],
+      "ast_ok": false,
+      "ast_fallback": true,
+      "stmt_kind": "explain",
+      "ast_stmt_count": 0,
+      "ast_error": "syntax error at or near \":\"",
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 107,
+      "kind": "sql",
+      "source_line": 305,
+      "sql": ":qry;",
+      "statement_li": [":qry;"],
+      "statement_count": 1,
+      "echo_matched": false,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["qry"],
+      "ast_ok": false,
+      "ast_fallback": true,
+      "stmt_kind": "qry",
+      "ast_stmt_count": 0,
+      "ast_error": "syntax error at or near \":\"",
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 108,
+      "kind": "sql",
+      "source_line": 307,
+      "sql": "COMMIT;",
+      "statement_li": ["COMMIT;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["transaction"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "transaction",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    }
+  ]
+}

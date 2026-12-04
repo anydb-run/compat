@@ -1,0 +1,810 @@
+{
+  "name": "planner_est",
+  "tier": "tier1",
+  "subsystem": null,
+  "category": null,
+  "reason": null,
+  "sql": "sql/planner_est.sql",
+  "expected": "expected/planner_est.out",
+  "expected_variant_li": ["expected/planner_est.out"],
+  "resultmap_li": [],
+  "schedule": {
+    "source": "parallel_schedule",
+    "group": 23,
+    "position": 14,
+    "requires_li": ["test_setup", "create_index"]
+  },
+  "totals": {
+    "cases": 22,
+    "statements": 22,
+    "meta": 0,
+    "errors": 1,
+    "supported": 22,
+    "skipped": 0
+  },
+  "skip_reason_li": [],
+  "case_li": [
+    {
+      "id": 1,
+      "kind": "sql",
+      "source_line": 12,
+      "sql": "CREATE FUNCTION explain_mask_costs(query text, do_analyze bool,\n    hide_costs bool, hide_row_est bool, hide_width bool) RETURNS setof text\nLANGUAGE plpgsql AS\n$$\nDECLARE\n    ln text;\n    analyze_str text;\nBEGIN\n    IF do_analyze = true THEN\n        analyze_str := 'on';\n    ELSE\n        analyze_str := 'off';\n    END IF;\n\n    -- avoid jit related output by disabling it\n    SET LOCAL jit = 0;\n\n    FOR ln IN\n        EXECUTE format('explain (analyze %s, costs on, summary off, timing off, buffers off) %s',\n            analyze_str, query)\n    LOOP\n        IF hide_costs = true THEN\n            ln := regexp_replace(ln, 'cost=\\d+\\.\\d\\d\\.\\.\\d+\\.\\d\\d', 'cost=N..N');\n        END IF;\n\n        IF hide_row_est = true THEN\n            -- don't use 'g' so that we leave the actual rows intact\n            ln := regexp_replace(ln, 'rows=\\d+', 'rows=N');\n        END IF;\n\n        IF hide_width = true THEN\n            ln := regexp_replace(ln, 'width=\\d+', 'width=N');\n        END IF;\n\n        RETURN NEXT ln;\n    END LOOP;\nEND;\n$$;",
+      "statement_li": [
+        "CREATE FUNCTION explain_mask_costs(query text, do_analyze bool,\n    hide_costs bool, hide_row_est bool, hide_width bool) RETURNS setof text\nLANGUAGE plpgsql AS\n$$\nDECLARE\n    ln text;\n    analyze_str text;\nBEGIN\n    IF do_analyze = true THEN\n        analyze_str := 'on';\n    ELSE\n        analyze_str := 'off';\n    END IF;\n\n    -- avoid jit related output by disabling it\n    SET LOCAL jit = 0;\n\n    FOR ln IN\n        EXECUTE format('explain (analyze %s, costs on, summary off, timing off, buffers off) %s',\n            analyze_str, query)\n    LOOP\n        IF hide_costs = true THEN\n            ln := regexp_replace(ln, 'cost=\\d+\\.\\d\\d\\.\\.\\d+\\.\\d\\d', 'cost=N..N');\n        END IF;\n\n        IF hide_row_est = true THEN\n            -- don't use 'g' so that we leave the actual rows intact\n            ln := regexp_replace(ln, 'rows=\\d+', 'rows=N');\n        END IF;\n\n        IF hide_width = true THEN\n            ln := regexp_replace(ln, 'width=\\d+', 'width=N');\n        END IF;\n\n        RETURN NEXT ln;\n    END LOOP;\nEND;\n$$;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create_function",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 2,
+      "kind": "sql",
+      "source_line": 56,
+      "sql": "SELECT explain_mask_costs($$\nSELECT * FROM generate_series(TIMESTAMPTZ '2024-02-01', TIMESTAMPTZ '2024-03-01', INTERVAL '1 day') g(s);$$,\ntrue, true, false, true);",
+      "statement_li": [
+        "SELECT explain_mask_costs($$\nSELECT * FROM generate_series(TIMESTAMPTZ '2024-02-01', TIMESTAMPTZ '2024-03-01', INTERVAL '1 day') g(s);$$,\ntrue, true, false, true);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["explain_mask_costs"],
+        "row_li": [
+          [
+            "Function Scan on generate_series g  (cost=N..N rows=30 width=N) (actual rows=30.00 loops=1)"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 3,
+      "kind": "sql",
+      "source_line": 61,
+      "sql": "SELECT explain_mask_costs($$\nSELECT * FROM generate_series(TIMESTAMP '2024-02-01', TIMESTAMP '2024-03-01', INTERVAL '1 day') g(s);$$,\ntrue, true, false, true);",
+      "statement_li": [
+        "SELECT explain_mask_costs($$\nSELECT * FROM generate_series(TIMESTAMP '2024-02-01', TIMESTAMP '2024-03-01', INTERVAL '1 day') g(s);$$,\ntrue, true, false, true);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["explain_mask_costs"],
+        "row_li": [
+          [
+            "Function Scan on generate_series g  (cost=N..N rows=30 width=N) (actual rows=30.00 loops=1)"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 4,
+      "kind": "sql",
+      "source_line": 66,
+      "sql": "SELECT explain_mask_costs($$\nSELECT * FROM generate_series(TIMESTAMPTZ '2024-02-01', TIMESTAMPTZ '2024-03-01', INTERVAL '1 day', 'UTC') g(s);$$,\ntrue, true, false, true);",
+      "statement_li": [
+        "SELECT explain_mask_costs($$\nSELECT * FROM generate_series(TIMESTAMPTZ '2024-02-01', TIMESTAMPTZ '2024-03-01', INTERVAL '1 day', 'UTC') g(s);$$,\ntrue, true, false, true);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["explain_mask_costs"],
+        "row_li": [
+          [
+            "Function Scan on generate_series g  (cost=N..N rows=30 width=N) (actual rows=30.00 loops=1)"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 5,
+      "kind": "sql",
+      "source_line": 72,
+      "sql": "SELECT explain_mask_costs($$\nSELECT * FROM generate_series(TIMESTAMPTZ '2024-02-01', TIMESTAMPTZ '2024-03-01', INTERVAL '7 day') g(s);$$,\ntrue, true, false, true);",
+      "statement_li": [
+        "SELECT explain_mask_costs($$\nSELECT * FROM generate_series(TIMESTAMPTZ '2024-02-01', TIMESTAMPTZ '2024-03-01', INTERVAL '7 day') g(s);$$,\ntrue, true, false, true);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["explain_mask_costs"],
+        "row_li": [
+          [
+            "Function Scan on generate_series g  (cost=N..N rows=5 width=N) (actual rows=5.00 loops=1)"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 6,
+      "kind": "sql",
+      "source_line": 77,
+      "sql": "SELECT explain_mask_costs($$\nSELECT * FROM generate_series(TIMESTAMPTZ '2024-03-01', TIMESTAMPTZ '2024-02-01', INTERVAL '-1 day') g(s);$$,\ntrue, true, false, true);",
+      "statement_li": [
+        "SELECT explain_mask_costs($$\nSELECT * FROM generate_series(TIMESTAMPTZ '2024-03-01', TIMESTAMPTZ '2024-02-01', INTERVAL '-1 day') g(s);$$,\ntrue, true, false, true);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["explain_mask_costs"],
+        "row_li": [
+          [
+            "Function Scan on generate_series g  (cost=N..N rows=30 width=N) (actual rows=30.00 loops=1)"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 7,
+      "kind": "sql",
+      "source_line": 82,
+      "sql": "SELECT explain_mask_costs($$\nSELECT * FROM generate_series(TIMESTAMPTZ '2024-03-01', TIMESTAMPTZ '2024-02-01', INTERVAL '1 day') g(s);$$,\ntrue, true, false, true);",
+      "statement_li": [
+        "SELECT explain_mask_costs($$\nSELECT * FROM generate_series(TIMESTAMPTZ '2024-03-01', TIMESTAMPTZ '2024-02-01', INTERVAL '1 day') g(s);$$,\ntrue, true, false, true);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["explain_mask_costs"],
+        "row_li": [
+          [
+            "Function Scan on generate_series g  (cost=N..N rows=1 width=N) (actual rows=0.00 loops=1)"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 8,
+      "kind": "sql",
+      "source_line": 87,
+      "sql": "SELECT explain_mask_costs($$\nSELECT * FROM generate_series(TIMESTAMPTZ '-infinity', TIMESTAMPTZ 'infinity', INTERVAL '1 day') g(s);$$,\nfalse, true, false, true);",
+      "statement_li": [
+        "SELECT explain_mask_costs($$\nSELECT * FROM generate_series(TIMESTAMPTZ '-infinity', TIMESTAMPTZ 'infinity', INTERVAL '1 day') g(s);$$,\nfalse, true, false, true);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["explain_mask_costs"],
+        "row_li": [
+          ["Function Scan on generate_series g  (cost=N..N rows=1000 width=N)"]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 9,
+      "kind": "sql",
+      "source_line": 94,
+      "sql": "SELECT * FROM generate_series(TIMESTAMPTZ '2024-02-01', TIMESTAMPTZ '2024-03-01', INTERVAL '0 day') g(s);",
+      "statement_li": [
+        "SELECT * FROM generate_series(TIMESTAMPTZ '2024-02-01', TIMESTAMPTZ '2024-03-01', INTERVAL '0 day') g(s);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "22023",
+        "severity": "ERROR",
+        "message": "step size cannot equal zero",
+        "line_li": ["ERROR:  step size cannot equal zero"],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "22023",
+      "error_message": "step size cannot equal zero",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 10,
+      "kind": "sql",
+      "source_line": 101,
+      "sql": "SELECT explain_mask_costs($$\nSELECT * FROM generate_series(1.0, 25.0) g(s);$$,\ntrue, true, false, true);",
+      "statement_li": [
+        "SELECT explain_mask_costs($$\nSELECT * FROM generate_series(1.0, 25.0) g(s);$$,\ntrue, true, false, true);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["explain_mask_costs"],
+        "row_li": [
+          [
+            "Function Scan on generate_series g  (cost=N..N rows=25 width=N) (actual rows=25.00 loops=1)"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 11,
+      "kind": "sql",
+      "source_line": 106,
+      "sql": "SELECT explain_mask_costs($$\nSELECT * FROM generate_series(1.0, 25.0, 2.0) g(s);$$,\ntrue, true, false, true);",
+      "statement_li": [
+        "SELECT explain_mask_costs($$\nSELECT * FROM generate_series(1.0, 25.0, 2.0) g(s);$$,\ntrue, true, false, true);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["explain_mask_costs"],
+        "row_li": [
+          [
+            "Function Scan on generate_series g  (cost=N..N rows=13 width=N) (actual rows=13.00 loops=1)"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 12,
+      "kind": "sql",
+      "source_line": 111,
+      "sql": "SELECT explain_mask_costs($$\nSELECT * FROM generate_series(25.0, 1.0, -1.0) g(s);$$,\ntrue, true, false, true);",
+      "statement_li": [
+        "SELECT explain_mask_costs($$\nSELECT * FROM generate_series(25.0, 1.0, -1.0) g(s);$$,\ntrue, true, false, true);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["explain_mask_costs"],
+        "row_li": [
+          [
+            "Function Scan on generate_series g  (cost=N..N rows=25 width=N) (actual rows=25.00 loops=1)"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 13,
+      "kind": "sql",
+      "source_line": 116,
+      "sql": "SELECT explain_mask_costs($$\nSELECT * FROM generate_series(25.0, 1.0, 1.0) g(s);$$,\ntrue, true, false, true);",
+      "statement_li": [
+        "SELECT explain_mask_costs($$\nSELECT * FROM generate_series(25.0, 1.0, 1.0) g(s);$$,\ntrue, true, false, true);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["explain_mask_costs"],
+        "row_li": [
+          [
+            "Function Scan on generate_series g  (cost=N..N rows=1 width=N) (actual rows=0.00 loops=1)"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 14,
+      "kind": "sql",
+      "source_line": 122,
+      "sql": "SELECT explain_mask_costs($$\nSELECT * FROM generate_series('-infinity'::NUMERIC, 'infinity'::NUMERIC, 1.0) g(s);$$,\nfalse, true, false, true);",
+      "statement_li": [
+        "SELECT explain_mask_costs($$\nSELECT * FROM generate_series('-infinity'::NUMERIC, 'infinity'::NUMERIC, 1.0) g(s);$$,\nfalse, true, false, true);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["explain_mask_costs"],
+        "row_li": [
+          ["Function Scan on generate_series g  (cost=N..N rows=1000 width=N)"]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 15,
+      "kind": "sql",
+      "source_line": 126,
+      "sql": "SELECT explain_mask_costs($$\nSELECT * FROM generate_series(1.0, 25.0, 'NaN'::NUMERIC) g(s);$$,\nfalse, true, false, true);",
+      "statement_li": [
+        "SELECT explain_mask_costs($$\nSELECT * FROM generate_series(1.0, 25.0, 'NaN'::NUMERIC) g(s);$$,\nfalse, true, false, true);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["explain_mask_costs"],
+        "row_li": [
+          ["Function Scan on generate_series g  (cost=N..N rows=1000 width=N)"]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 16,
+      "kind": "sql",
+      "source_line": 130,
+      "sql": "SELECT explain_mask_costs($$\nSELECT * FROM generate_series(25.0, 2.0, 0.0) g(s);$$,\nfalse, true, false, true);",
+      "statement_li": [
+        "SELECT explain_mask_costs($$\nSELECT * FROM generate_series(25.0, 2.0, 0.0) g(s);$$,\nfalse, true, false, true);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["explain_mask_costs"],
+        "row_li": [
+          ["Function Scan on generate_series g  (cost=N..N rows=1000 width=N)"]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 17,
+      "kind": "sql",
+      "source_line": 141,
+      "sql": "SELECT explain_mask_costs($$\nSELECT * FROM tenk1 WHERE unique1 <> ALL (ARRAY[1, 2, 99, NULL]);$$,\nfalse, true, false, true);",
+      "statement_li": [
+        "SELECT explain_mask_costs($$\nSELECT * FROM tenk1 WHERE unique1 <> ALL (ARRAY[1, 2, 99, NULL]);$$,\nfalse, true, false, true);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["explain_mask_costs"],
+        "row_li": [
+          ["Seq Scan on tenk1  (cost=N..N rows=1 width=N)"],
+          ["Filter: (unique1 <> ALL ('{1,2,99,NULL}'::integer[]))"]
+        ],
+        "declared_row_count": 2,
+        "row_count": 2,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 18,
+      "kind": "sql",
+      "source_line": 146,
+      "sql": "SELECT explain_mask_costs($$\nSELECT * FROM tenk1 WHERE unique1 <> ALL (ARRAY[1, 2, 98, (SELECT 99), NULL]);$$,\nfalse, true, false, true);",
+      "statement_li": [
+        "SELECT explain_mask_costs($$\nSELECT * FROM tenk1 WHERE unique1 <> ALL (ARRAY[1, 2, 98, (SELECT 99), NULL]);$$,\nfalse, true, false, true);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["explain_mask_costs"],
+        "row_li": [
+          ["Seq Scan on tenk1  (cost=N..N rows=1 width=N)"],
+          [
+            "Filter: (unique1 <> ALL (ARRAY[1, 2, 98, (InitPlan expr_1).col1, NULL::integer]))"
+          ],
+          ["InitPlan expr_1"],
+          ["->  Result  (cost=N..N rows=1 width=N)"]
+        ],
+        "declared_row_count": 4,
+        "row_count": 4,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 19,
+      "kind": "sql",
+      "source_line": 151,
+      "sql": "CREATE TEMP TABLE char_table_1 AS\n  SELECT i::\"char\" AS c FROM generate_series(64,96) i;",
+      "statement_li": [
+        "CREATE TEMP TABLE char_table_1 AS\n  SELECT i::\"char\" AS c FROM generate_series(64,96) i;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create_table_as",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 20,
+      "kind": "sql",
+      "source_line": 153,
+      "sql": "ANALYZE char_table_1;",
+      "statement_li": ["ANALYZE char_table_1;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["utility"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "vacuum",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 21,
+      "kind": "sql",
+      "source_line": 154,
+      "sql": "EXPLAIN (COSTS OFF) SELECT * FROM char_table_1 WHERE c < 'Q';",
+      "statement_li": [
+        "EXPLAIN (COSTS OFF) SELECT * FROM char_table_1 WHERE c < 'Q';"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["QUERY PLAN"],
+        "row_li": [
+          ["Seq Scan on char_table_1"],
+          ["Filter: (c < 'Q'::\"char\")"]
+        ],
+        "declared_row_count": 2,
+        "row_count": 2,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["explain"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "explain",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 22,
+      "kind": "sql",
+      "source_line": 156,
+      "sql": "DROP FUNCTION explain_mask_costs(text, bool, bool, bool, bool);",
+      "statement_li": [
+        "DROP FUNCTION explain_mask_costs(text, bool, bool, bool, bool);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+# BuildKit reads this file instead of the context-root .dockerignore.
+# The context is the repository root; keep only what the image copies.
+*
+!Cargo.toml
+!core
+!core/int
+!core/int/**
+!plugin
+!plugin/pgext
+!plugin/pgext/**
+!docker
+!docker/pg
+!docker/pg/**
+# Host build artifacts and generated caches never enter the image.
+plugin/pgext/target
+plugin/pgext/target/**
+core/int/target
+core/int/target/**
+**.DS_Store

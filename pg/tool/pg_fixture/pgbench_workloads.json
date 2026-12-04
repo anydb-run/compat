@@ -1,0 +1,332 @@
+{
+  "source": "src/bin/pgbench/pgbench.c",
+  "pg_version": "19.0",
+  "constants": {
+    "nbranches": 1,
+    "ntellers": 10,
+    "naccounts": 100000,
+    "scale_default": 1,
+    "scale_32bit_threshold": 20000,
+    "fillfactor_default": 100
+  },
+  "scale": {
+    "default": 1,
+    "formula": {
+      "accounts": "100000 * :scale",
+      "branches": "1 * :scale",
+      "tellers": "10 * :scale"
+    },
+    "id_type": "int when scale < 20000, bigint otherwise (SCALE_32BIT_THRESHOLD)"
+  },
+  "ddl": {
+    "order_li": [
+      "pgbench_history",
+      "pgbench_tellers",
+      "pgbench_accounts",
+      "pgbench_branches"
+    ],
+    "drop_sql": "drop table if exists pgbench_accounts, pgbench_branches, pgbench_history, pgbench_tellers",
+    "truncate_sql": "truncate table pgbench_accounts, pgbench_branches, pgbench_history, pgbench_tellers",
+    "create_li": [
+      {
+        "table": "pgbench_history",
+        "small_columns": "tid int,bid int,aid    int,delta int,mtime timestamp,filler char(22)",
+        "big_columns": "tid int,bid int,aid bigint,delta int,mtime timestamp,filler char(22)",
+        "declare_fillfactor": false,
+        "small_sql": "create table pgbench_history(tid int,bid int,aid    int,delta int,mtime timestamp,filler char(22))",
+        "big_sql": "create table pgbench_history(tid int,bid int,aid bigint,delta int,mtime timestamp,filler char(22))",
+        "id_width": "int|bigint"
+      },
+      {
+        "table": "pgbench_tellers",
+        "small_columns": "tid int not null,bid int,tbalance int,filler char(84)",
+        "big_columns": "tid int not null,bid int,tbalance int,filler char(84)",
+        "declare_fillfactor": true,
+        "small_sql": "create table pgbench_tellers(tid int not null,bid int,tbalance int,filler char(84)) with (fillfactor=100)",
+        "big_sql": "create table pgbench_tellers(tid int not null,bid int,tbalance int,filler char(84)) with (fillfactor=100)",
+        "id_width": "int"
+      },
+      {
+        "table": "pgbench_accounts",
+        "small_columns": "aid    int not null,bid int,abalance int,filler char(84)",
+        "big_columns": "aid bigint not null,bid int,abalance int,filler char(84)",
+        "declare_fillfactor": true,
+        "small_sql": "create table pgbench_accounts(aid    int not null,bid int,abalance int,filler char(84)) with (fillfactor=100)",
+        "big_sql": "create table pgbench_accounts(aid bigint not null,bid int,abalance int,filler char(84)) with (fillfactor=100)",
+        "id_width": "int|bigint"
+      },
+      {
+        "table": "pgbench_branches",
+        "small_columns": "bid int not null,bbalance int,filler char(88)",
+        "big_columns": "bid int not null,bbalance int,filler char(88)",
+        "declare_fillfactor": true,
+        "small_sql": "create table pgbench_branches(bid int not null,bbalance int,filler char(88)) with (fillfactor=100)",
+        "big_sql": "create table pgbench_branches(bid int not null,bbalance int,filler char(88)) with (fillfactor=100)",
+        "id_width": "int"
+      }
+    ],
+    "primary_key_sql_li": [
+      "alter table pgbench_branches add primary key (bid)",
+      "alter table pgbench_tellers add primary key (tid)",
+      "alter table pgbench_accounts add primary key (aid)"
+    ],
+    "foreign_key_sql_li": [
+      "alter table pgbench_tellers add constraint pgbench_tellers_bid_fkey foreign key (bid) references pgbench_branches",
+      "alter table pgbench_accounts add constraint pgbench_accounts_bid_fkey foreign key (bid) references pgbench_branches",
+      "alter table pgbench_history add constraint pgbench_history_bid_fkey foreign key (bid) references pgbench_branches",
+      "alter table pgbench_history add constraint pgbench_history_tid_fkey foreign key (tid) references pgbench_tellers",
+      "alter table pgbench_history add constraint pgbench_history_aid_fkey foreign key (aid) references pgbench_accounts"
+    ],
+    "partition": {
+      "method_li": ["none", "range", "hash"],
+      "accounts_partition_method_default": "range",
+      "partitions_default": 0,
+      "range_part_size_formula": "(naccounts * :scale + partitions - 1) / partitions",
+      "note": "pgbench_accounts is partitioned by aid when --partitions > 0; each partition carries with (fillfactor=<fillfactor>)"
+    },
+    "unlogged_note": "create unlogged table is used for --unlogged-tables when partitions are disabled"
+  },
+  "data": {
+    "populate_order_li": [
+      "pgbench_branches",
+      "pgbench_tellers",
+      "pgbench_accounts"
+    ],
+    "client_side": {
+      "copy_sql_li": [
+        {
+          "table": "pgbench_branches",
+          "sql": "copy pgbench_branches from stdin",
+          "row_format": "{int64}\t0\t\\N\n",
+          "arg_li": ["curr + 1"],
+          "distribution": "bid = curr + 1, bbalance = 0, filler = NULL"
+        },
+        {
+          "table": "pgbench_tellers",
+          "sql": "copy pgbench_tellers from stdin",
+          "row_format": "{int64}\t{int64}\t0\t\\N\n",
+          "arg_li": ["curr + 1", "curr / ntellers + 1"],
+          "distribution": "tid = curr + 1, bid = curr / 10 + 1, tbalance = 0, filler = NULL"
+        },
+        {
+          "table": "pgbench_accounts",
+          "sql": "copy pgbench_accounts from stdin",
+          "row_format": "{int64}\t{int64}\t0\t\n",
+          "arg_li": ["curr + 1", "curr / naccounts + 1"],
+          "distribution": "aid = curr + 1, bid = curr / 100000 + 1, abalance = 0, filler = blank padded empty string"
+        }
+      ],
+      "freeze_note": "copy ... from stdin with (freeze on) is used on server version 14+"
+    },
+    "server_side_sql_li": [
+      {
+        "table": "pgbench_branches",
+        "count_expr": "1 * :scale",
+        "sql_template": "insert into pgbench_branches(bid,bbalance) select bid, 0 from generate_series(1, {count}) as bid",
+        "sql_scale_1": "insert into pgbench_branches(bid,bbalance) select bid, 0 from generate_series(1, 1) as bid"
+      },
+      {
+        "table": "pgbench_tellers",
+        "count_expr": "10 * :scale",
+        "sql_template": "insert into pgbench_tellers(tid,bid,tbalance) select tid, (tid - 1) / 10 + 1, 0 from generate_series(1, {count}) as tid",
+        "sql_scale_1": "insert into pgbench_tellers(tid,bid,tbalance) select tid, (tid - 1) / 10 + 1, 0 from generate_series(1, 10) as tid"
+      },
+      {
+        "table": "pgbench_accounts",
+        "count_expr": "100000 * :scale",
+        "sql_template": "insert into pgbench_accounts(aid,bid,abalance,filler) select aid, (aid - 1) / 100000 + 1, 0, '' from generate_series(1, {count}) as aid",
+        "sql_scale_1": "insert into pgbench_accounts(aid,bid,abalance,filler) select aid, (aid - 1) / 100000 + 1, 0, '' from generate_series(1, 100000) as aid"
+      }
+    ],
+    "history_note": "pgbench_history is not pre-populated",
+    "vacuum_analyze_sql_li": [
+      "vacuum analyze pgbench_branches",
+      "vacuum analyze pgbench_tellers",
+      "vacuum analyze pgbench_accounts",
+      "vacuum analyze pgbench_history"
+    ]
+  },
+  "builtin_script_li": [
+    {
+      "name": "tpcb-like",
+      "description": "<builtin: TPC-B (sort of)>",
+      "script": "\\set aid random(1, 100000 * :scale)\n\\set bid random(1, 1 * :scale)\n\\set tid random(1, 10 * :scale)\n\\set delta random(-5000, 5000)\nBEGIN;\nUPDATE pgbench_accounts SET abalance = abalance + :delta WHERE aid = :aid;\nSELECT abalance FROM pgbench_accounts WHERE aid = :aid;\nUPDATE pgbench_tellers SET tbalance = tbalance + :delta WHERE tid = :tid;\nUPDATE pgbench_branches SET bbalance = bbalance + :delta WHERE bid = :bid;\nINSERT INTO pgbench_history (tid, bid, aid, delta, mtime) VALUES (:tid, :bid, :aid, :delta, CURRENT_TIMESTAMP);\nEND;\n",
+      "transaction": true,
+      "step_li": [
+        {
+          "type": "set",
+          "var": "aid",
+          "expr": "random(1, 100000 * :scale)",
+          "distribution": "uniform",
+          "min": 1,
+          "max": "100000 * :scale",
+          "inclusive": true
+        },
+        {
+          "type": "set",
+          "var": "bid",
+          "expr": "random(1, 1 * :scale)",
+          "distribution": "uniform",
+          "min": 1,
+          "max": "1 * :scale",
+          "inclusive": true
+        },
+        {
+          "type": "set",
+          "var": "tid",
+          "expr": "random(1, 10 * :scale)",
+          "distribution": "uniform",
+          "min": 1,
+          "max": "10 * :scale",
+          "inclusive": true
+        },
+        {
+          "type": "set",
+          "var": "delta",
+          "expr": "random(-5000, 5000)",
+          "distribution": "uniform",
+          "min": -5000,
+          "max": "5000",
+          "inclusive": true
+        },
+        {
+          "type": "sql",
+          "tag": "begin",
+          "sql": "BEGIN;"
+        },
+        {
+          "type": "sql",
+          "tag": "statement",
+          "sql": "UPDATE pgbench_accounts SET abalance = abalance + :delta WHERE aid = :aid;"
+        },
+        {
+          "type": "sql",
+          "tag": "statement",
+          "sql": "SELECT abalance FROM pgbench_accounts WHERE aid = :aid;"
+        },
+        {
+          "type": "sql",
+          "tag": "statement",
+          "sql": "UPDATE pgbench_tellers SET tbalance = tbalance + :delta WHERE tid = :tid;"
+        },
+        {
+          "type": "sql",
+          "tag": "statement",
+          "sql": "UPDATE pgbench_branches SET bbalance = bbalance + :delta WHERE bid = :bid;"
+        },
+        {
+          "type": "sql",
+          "tag": "statement",
+          "sql": "INSERT INTO pgbench_history (tid, bid, aid, delta, mtime) VALUES (:tid, :bid, :aid, :delta, CURRENT_TIMESTAMP);"
+        },
+        {
+          "type": "sql",
+          "tag": "commit",
+          "sql": "END;"
+        }
+      ]
+    },
+    {
+      "name": "simple-update",
+      "description": "<builtin: simple update>",
+      "script": "\\set aid random(1, 100000 * :scale)\n\\set bid random(1, 1 * :scale)\n\\set tid random(1, 10 * :scale)\n\\set delta random(-5000, 5000)\nBEGIN;\nUPDATE pgbench_accounts SET abalance = abalance + :delta WHERE aid = :aid;\nSELECT abalance FROM pgbench_accounts WHERE aid = :aid;\nINSERT INTO pgbench_history (tid, bid, aid, delta, mtime) VALUES (:tid, :bid, :aid, :delta, CURRENT_TIMESTAMP);\nEND;\n",
+      "transaction": true,
+      "step_li": [
+        {
+          "type": "set",
+          "var": "aid",
+          "expr": "random(1, 100000 * :scale)",
+          "distribution": "uniform",
+          "min": 1,
+          "max": "100000 * :scale",
+          "inclusive": true
+        },
+        {
+          "type": "set",
+          "var": "bid",
+          "expr": "random(1, 1 * :scale)",
+          "distribution": "uniform",
+          "min": 1,
+          "max": "1 * :scale",
+          "inclusive": true
+        },
+        {
+          "type": "set",
+          "var": "tid",
+          "expr": "random(1, 10 * :scale)",
+          "distribution": "uniform",
+          "min": 1,
+          "max": "10 * :scale",
+          "inclusive": true
+        },
+        {
+          "type": "set",
+          "var": "delta",
+          "expr": "random(-5000, 5000)",
+          "distribution": "uniform",
+          "min": -5000,
+          "max": "5000",
+          "inclusive": true
+        },
+        {
+          "type": "sql",
+          "tag": "begin",
+          "sql": "BEGIN;"
+        },
+        {
+          "type": "sql",
+          "tag": "statement",
+          "sql": "UPDATE pgbench_accounts SET abalance = abalance + :delta WHERE aid = :aid;"
+        },
+        {
+          "type": "sql",
+          "tag": "statement",
+          "sql": "SELECT abalance FROM pgbench_accounts WHERE aid = :aid;"
+        },
+        {
+          "type": "sql",
+          "tag": "statement",
+          "sql": "INSERT INTO pgbench_history (tid, bid, aid, delta, mtime) VALUES (:tid, :bid, :aid, :delta, CURRENT_TIMESTAMP);"
+        },
+        {
+          "type": "sql",
+          "tag": "commit",
+          "sql": "END;"
+        }
+      ]
+    },
+    {
+      "name": "select-only",
+      "description": "<builtin: select only>",
+      "script": "\\set aid random(1, 100000 * :scale)\nSELECT abalance FROM pgbench_accounts WHERE aid = :aid;\n",
+      "transaction": false,
+      "step_li": [
+        {
+          "type": "set",
+          "var": "aid",
+          "expr": "random(1, 100000 * :scale)",
+          "distribution": "uniform",
+          "min": 1,
+          "max": "100000 * :scale",
+          "inclusive": true
+        },
+        {
+          "type": "sql",
+          "tag": "statement",
+          "sql": "SELECT abalance FROM pgbench_accounts WHERE aid = :aid;"
+        }
+      ]
+    }
+  ],
+  "rng": {
+    "seed_option": "--random-seed",
+    "default": "time",
+    "generator": "pg_prng_uint64_range",
+    "inclusive": true,
+    "note": "random(lo, hi) is uniform inclusive; the same seed must produce the same variable sequence in hidb_bench and PostgreSQL for parity"
+  },
+  "parity": {
+    "sql_verbatim": true,
+    "note": "Replay the extracted SQL verbatim and evaluate \\set random(...) with the same pg_prng_uint64_range sequence"
+  }
+}

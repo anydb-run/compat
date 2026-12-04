@@ -1,0 +1,1310 @@
+{
+  "name": "functional_deps",
+  "tier": "tier1",
+  "subsystem": null,
+  "category": null,
+  "reason": null,
+  "sql": "sql/functional_deps.sql",
+  "expected": "expected/functional_deps.out",
+  "expected_variant_li": ["expected/functional_deps.out"],
+  "resultmap_li": [],
+  "schedule": {
+    "source": "parallel_schedule",
+    "group": 19,
+    "position": 13,
+    "requires_li": ["test_setup", "create_index"]
+  },
+  "totals": {
+    "cases": 40,
+    "statements": 40,
+    "meta": 0,
+    "errors": 14,
+    "supported": 40,
+    "skipped": 0
+  },
+  "skip_reason_li": [],
+  "case_li": [
+    {
+      "id": 1,
+      "kind": "sql",
+      "source_line": 3,
+      "sql": "CREATE TEMP TABLE articles (\n    id int CONSTRAINT articles_pkey PRIMARY KEY,\n    keywords text,\n    title text UNIQUE NOT NULL,\n    body text UNIQUE,\n    created date\n);",
+      "statement_li": [
+        "CREATE TEMP TABLE articles (\n    id int CONSTRAINT articles_pkey PRIMARY KEY,\n    keywords text,\n    title text UNIQUE NOT NULL,\n    body text UNIQUE,\n    created date\n);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 2,
+      "kind": "sql",
+      "source_line": 11,
+      "sql": "CREATE TEMP TABLE articles_in_category (\n    article_id int,\n    category_id int,\n    changed date,\n    PRIMARY KEY (article_id, category_id)\n);",
+      "statement_li": [
+        "CREATE TEMP TABLE articles_in_category (\n    article_id int,\n    category_id int,\n    changed date,\n    PRIMARY KEY (article_id, category_id)\n);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 3,
+      "kind": "sql",
+      "source_line": 23,
+      "sql": "SELECT id, keywords, title, body, created\nFROM articles\nGROUP BY id;",
+      "statement_li": [
+        "SELECT id, keywords, title, body, created\nFROM articles\nGROUP BY id;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["id", "keywords", "title", "body", "created"],
+        "row_li": [],
+        "declared_row_count": 0,
+        "row_count": 0,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 4,
+      "kind": "sql",
+      "source_line": 28,
+      "sql": "SELECT id, keywords, title, body, created\nFROM articles\nGROUP BY title;",
+      "statement_li": [
+        "SELECT id, keywords, title, body, created\nFROM articles\nGROUP BY title;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42803",
+        "severity": "ERROR",
+        "message": "column \"articles.id\" must appear in the GROUP BY clause or be used in an aggregate function",
+        "line_li": [
+          "ERROR:  column \"articles.id\" must appear in the GROUP BY clause or be used in an aggregate function",
+          "LINE 1: SELECT id, keywords, title, body, created",
+          "               ^"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42803",
+      "error_message": "column \"articles.id\" must appear in the GROUP BY clause or be used in an aggregate function",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 5,
+      "kind": "sql",
+      "source_line": 33,
+      "sql": "SELECT id, keywords, title, body, created\nFROM articles\nGROUP BY body;",
+      "statement_li": [
+        "SELECT id, keywords, title, body, created\nFROM articles\nGROUP BY body;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42803",
+        "severity": "ERROR",
+        "message": "column \"articles.id\" must appear in the GROUP BY clause or be used in an aggregate function",
+        "line_li": [
+          "ERROR:  column \"articles.id\" must appear in the GROUP BY clause or be used in an aggregate function",
+          "LINE 1: SELECT id, keywords, title, body, created",
+          "               ^"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42803",
+      "error_message": "column \"articles.id\" must appear in the GROUP BY clause or be used in an aggregate function",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 6,
+      "kind": "sql",
+      "source_line": 38,
+      "sql": "SELECT id, keywords, title, body, created\nFROM articles\nGROUP BY keywords;",
+      "statement_li": [
+        "SELECT id, keywords, title, body, created\nFROM articles\nGROUP BY keywords;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42803",
+        "severity": "ERROR",
+        "message": "column \"articles.id\" must appear in the GROUP BY clause or be used in an aggregate function",
+        "line_li": [
+          "ERROR:  column \"articles.id\" must appear in the GROUP BY clause or be used in an aggregate function",
+          "LINE 1: SELECT id, keywords, title, body, created",
+          "               ^"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42803",
+      "error_message": "column \"articles.id\" must appear in the GROUP BY clause or be used in an aggregate function",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 7,
+      "kind": "sql",
+      "source_line": 45,
+      "sql": "SELECT a.id, a.keywords, a.title, a.body, a.created\nFROM articles AS a, articles_in_category AS aic\nWHERE a.id = aic.article_id AND aic.category_id in (14,62,70,53,138)\nGROUP BY a.id;",
+      "statement_li": [
+        "SELECT a.id, a.keywords, a.title, a.body, a.created\nFROM articles AS a, articles_in_category AS aic\nWHERE a.id = aic.article_id AND aic.category_id in (14,62,70,53,138)\nGROUP BY a.id;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["id", "keywords", "title", "body", "created"],
+        "row_li": [],
+        "declared_row_count": 0,
+        "row_count": 0,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 8,
+      "kind": "sql",
+      "source_line": 51,
+      "sql": "SELECT a.id, a.keywords, a.title, a.body, a.created\nFROM articles AS a, articles_in_category AS aic\nWHERE a.id = aic.article_id AND aic.category_id in (14,62,70,53,138)\nGROUP BY aic.article_id, aic.category_id;",
+      "statement_li": [
+        "SELECT a.id, a.keywords, a.title, a.body, a.created\nFROM articles AS a, articles_in_category AS aic\nWHERE a.id = aic.article_id AND aic.category_id in (14,62,70,53,138)\nGROUP BY aic.article_id, aic.category_id;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42803",
+        "severity": "ERROR",
+        "message": "column \"a.id\" must appear in the GROUP BY clause or be used in an aggregate function",
+        "line_li": [
+          "ERROR:  column \"a.id\" must appear in the GROUP BY clause or be used in an aggregate function",
+          "LINE 1: SELECT a.id, a.keywords, a.title, a.body, a.created",
+          "               ^"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42803",
+      "error_message": "column \"a.id\" must appear in the GROUP BY clause or be used in an aggregate function",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 9,
+      "kind": "sql",
+      "source_line": 59,
+      "sql": "SELECT a.id, a.keywords, a.title, a.body, a.created\nFROM articles AS a JOIN articles_in_category AS aic ON a.id = aic.article_id\nWHERE aic.category_id in (14,62,70,53,138)\nGROUP BY a.id;",
+      "statement_li": [
+        "SELECT a.id, a.keywords, a.title, a.body, a.created\nFROM articles AS a JOIN articles_in_category AS aic ON a.id = aic.article_id\nWHERE aic.category_id in (14,62,70,53,138)\nGROUP BY a.id;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["id", "keywords", "title", "body", "created"],
+        "row_li": [],
+        "declared_row_count": 0,
+        "row_count": 0,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 10,
+      "kind": "sql",
+      "source_line": 65,
+      "sql": "SELECT a.id, a.keywords, a.title, a.body, a.created\nFROM articles AS a JOIN articles_in_category AS aic ON a.id = aic.article_id\nWHERE aic.category_id in (14,62,70,53,138)\nGROUP BY aic.article_id, aic.category_id;",
+      "statement_li": [
+        "SELECT a.id, a.keywords, a.title, a.body, a.created\nFROM articles AS a JOIN articles_in_category AS aic ON a.id = aic.article_id\nWHERE aic.category_id in (14,62,70,53,138)\nGROUP BY aic.article_id, aic.category_id;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42803",
+        "severity": "ERROR",
+        "message": "column \"a.id\" must appear in the GROUP BY clause or be used in an aggregate function",
+        "line_li": [
+          "ERROR:  column \"a.id\" must appear in the GROUP BY clause or be used in an aggregate function",
+          "LINE 1: SELECT a.id, a.keywords, a.title, a.body, a.created",
+          "               ^"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42803",
+      "error_message": "column \"a.id\" must appear in the GROUP BY clause or be used in an aggregate function",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 11,
+      "kind": "sql",
+      "source_line": 71,
+      "sql": "SELECT aic.changed\nFROM articles AS a JOIN articles_in_category AS aic ON a.id = aic.article_id\nWHERE aic.category_id in (14,62,70,53,138)\nGROUP BY aic.category_id, aic.article_id;",
+      "statement_li": [
+        "SELECT aic.changed\nFROM articles AS a JOIN articles_in_category AS aic ON a.id = aic.article_id\nWHERE aic.category_id in (14,62,70,53,138)\nGROUP BY aic.category_id, aic.article_id;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["changed"],
+        "row_li": [],
+        "declared_row_count": 0,
+        "row_count": 0,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 12,
+      "kind": "sql",
+      "source_line": 77,
+      "sql": "SELECT aic.changed\nFROM articles AS a JOIN articles_in_category AS aic ON a.id = aic.article_id\nWHERE aic.category_id in (14,62,70,53,138)\nGROUP BY aic.article_id;",
+      "statement_li": [
+        "SELECT aic.changed\nFROM articles AS a JOIN articles_in_category AS aic ON a.id = aic.article_id\nWHERE aic.category_id in (14,62,70,53,138)\nGROUP BY aic.article_id;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42803",
+        "severity": "ERROR",
+        "message": "column \"aic.changed\" must appear in the GROUP BY clause or be used in an aggregate function",
+        "line_li": [
+          "ERROR:  column \"aic.changed\" must appear in the GROUP BY clause or be used in an aggregate function",
+          "LINE 1: SELECT aic.changed",
+          "               ^"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42803",
+      "error_message": "column \"aic.changed\" must appear in the GROUP BY clause or be used in an aggregate function",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 13,
+      "kind": "sql",
+      "source_line": 85,
+      "sql": "CREATE TEMP TABLE products (product_id int, name text, price numeric);",
+      "statement_li": [
+        "CREATE TEMP TABLE products (product_id int, name text, price numeric);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 14,
+      "kind": "sql",
+      "source_line": 86,
+      "sql": "CREATE TEMP TABLE sales (product_id int, units int);",
+      "statement_li": ["CREATE TEMP TABLE sales (product_id int, units int);"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 15,
+      "kind": "sql",
+      "source_line": 89,
+      "sql": "SELECT product_id, p.name, (sum(s.units) * p.price) AS sales\n    FROM products p LEFT JOIN sales s USING (product_id)\n    GROUP BY product_id, p.name, p.price;",
+      "statement_li": [
+        "SELECT product_id, p.name, (sum(s.units) * p.price) AS sales\n    FROM products p LEFT JOIN sales s USING (product_id)\n    GROUP BY product_id, p.name, p.price;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["product_id", "name", "sales"],
+        "row_li": [],
+        "declared_row_count": 0,
+        "row_count": 0,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 16,
+      "kind": "sql",
+      "source_line": 94,
+      "sql": "SELECT product_id, p.name, (sum(s.units) * p.price) AS sales\n    FROM products p LEFT JOIN sales s USING (product_id)\n    GROUP BY product_id;",
+      "statement_li": [
+        "SELECT product_id, p.name, (sum(s.units) * p.price) AS sales\n    FROM products p LEFT JOIN sales s USING (product_id)\n    GROUP BY product_id;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42803",
+        "severity": "ERROR",
+        "message": "column \"p.name\" must appear in the GROUP BY clause or be used in an aggregate function",
+        "line_li": [
+          "ERROR:  column \"p.name\" must appear in the GROUP BY clause or be used in an aggregate function",
+          "LINE 1: SELECT product_id, p.name, (sum(s.units) * p.price) AS sales",
+          "                           ^"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42803",
+      "error_message": "column \"p.name\" must appear in the GROUP BY clause or be used in an aggregate function",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 17,
+      "kind": "sql",
+      "source_line": 98,
+      "sql": "ALTER TABLE products ADD PRIMARY KEY (product_id);",
+      "statement_li": ["ALTER TABLE products ADD PRIMARY KEY (product_id);"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 18,
+      "kind": "sql",
+      "source_line": 101,
+      "sql": "SELECT product_id, p.name, (sum(s.units) * p.price) AS sales\n    FROM products p LEFT JOIN sales s USING (product_id)\n    GROUP BY product_id;",
+      "statement_li": [
+        "SELECT product_id, p.name, (sum(s.units) * p.price) AS sales\n    FROM products p LEFT JOIN sales s USING (product_id)\n    GROUP BY product_id;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["product_id", "name", "sales"],
+        "row_li": [],
+        "declared_row_count": 0,
+        "row_count": 0,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 19,
+      "kind": "sql",
+      "source_line": 108,
+      "sql": "CREATE TEMP TABLE node (\n    nid SERIAL,\n    vid integer NOT NULL default '0',\n    type varchar(32) NOT NULL default '',\n    title varchar(128) NOT NULL default '',\n    uid integer NOT NULL default '0',\n    status integer NOT NULL default '1',\n    created integer NOT NULL default '0',\n    -- snip\n    PRIMARY KEY (nid, vid)\n);",
+      "statement_li": [
+        "CREATE TEMP TABLE node (\n    nid SERIAL,\n    vid integer NOT NULL default '0',\n    type varchar(32) NOT NULL default '',\n    title varchar(128) NOT NULL default '',\n    uid integer NOT NULL default '0',\n    status integer NOT NULL default '1',\n    created integer NOT NULL default '0',\n    -- snip\n    PRIMARY KEY (nid, vid)\n);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 20,
+      "kind": "sql",
+      "source_line": 120,
+      "sql": "CREATE TEMP TABLE users (\n    uid integer NOT NULL default '0',\n    name varchar(60) NOT NULL default '',\n    pass varchar(32) NOT NULL default '',\n    -- snip\n    PRIMARY KEY (uid),\n    UNIQUE (name)\n);",
+      "statement_li": [
+        "CREATE TEMP TABLE users (\n    uid integer NOT NULL default '0',\n    name varchar(60) NOT NULL default '',\n    pass varchar(32) NOT NULL default '',\n    -- snip\n    PRIMARY KEY (uid),\n    UNIQUE (name)\n);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 21,
+      "kind": "sql",
+      "source_line": 130,
+      "sql": "SELECT u.uid, u.name FROM node n\nINNER JOIN users u ON u.uid = n.uid\nWHERE n.type = 'blog' AND n.status = 1\nGROUP BY u.uid, u.name;",
+      "statement_li": [
+        "SELECT u.uid, u.name FROM node n\nINNER JOIN users u ON u.uid = n.uid\nWHERE n.type = 'blog' AND n.status = 1\nGROUP BY u.uid, u.name;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["uid", "name"],
+        "row_li": [],
+        "declared_row_count": 0,
+        "row_count": 0,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 22,
+      "kind": "sql",
+      "source_line": 136,
+      "sql": "SELECT u.uid, u.name FROM node n\nINNER JOIN users u ON u.uid = n.uid\nWHERE n.type = 'blog' AND n.status = 1\nGROUP BY u.uid;",
+      "statement_li": [
+        "SELECT u.uid, u.name FROM node n\nINNER JOIN users u ON u.uid = n.uid\nWHERE n.type = 'blog' AND n.status = 1\nGROUP BY u.uid;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["uid", "name"],
+        "row_li": [],
+        "declared_row_count": 0,
+        "row_count": 0,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 23,
+      "kind": "sql",
+      "source_line": 145,
+      "sql": "CREATE TEMP VIEW fdv1 AS\nSELECT id, keywords, title, body, created\nFROM articles\nGROUP BY body;",
+      "statement_li": [
+        "CREATE TEMP VIEW fdv1 AS\nSELECT id, keywords, title, body, created\nFROM articles\nGROUP BY body;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42803",
+        "severity": "ERROR",
+        "message": "column \"articles.id\" must appear in the GROUP BY clause or be used in an aggregate function",
+        "line_li": [
+          "ERROR:  column \"articles.id\" must appear in the GROUP BY clause or be used in an aggregate function",
+          "LINE 2: SELECT id, keywords, title, body, created",
+          "               ^"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "view",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42803",
+      "error_message": "column \"articles.id\" must appear in the GROUP BY clause or be used in an aggregate function",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 24,
+      "kind": "sql",
+      "source_line": 151,
+      "sql": "CREATE TEMP VIEW fdv1 AS\nSELECT id, keywords, title, body, created\nFROM articles\nGROUP BY id;",
+      "statement_li": [
+        "CREATE TEMP VIEW fdv1 AS\nSELECT id, keywords, title, body, created\nFROM articles\nGROUP BY id;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "view",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 25,
+      "kind": "sql",
+      "source_line": 157,
+      "sql": "ALTER TABLE articles DROP CONSTRAINT articles_pkey RESTRICT;",
+      "statement_li": [
+        "ALTER TABLE articles DROP CONSTRAINT articles_pkey RESTRICT;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "2BP01",
+        "severity": "ERROR",
+        "message": "cannot drop constraint articles_pkey on table articles because other objects depend on it",
+        "line_li": [
+          "ERROR:  cannot drop constraint articles_pkey on table articles because other objects depend on it",
+          "DETAIL:  view fdv1 depends on constraint articles_pkey on table articles",
+          "HINT:  Use DROP ... CASCADE to drop the dependent objects too."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "2BP01",
+      "error_message": "cannot drop constraint articles_pkey on table articles because other objects depend on it",
+      "error_detail": "view fdv1 depends on constraint articles_pkey on table articles",
+      "error_hint": "Use DROP ... CASCADE to drop the dependent objects too."
+    },
+    {
+      "id": 26,
+      "kind": "sql",
+      "source_line": 159,
+      "sql": "DROP VIEW fdv1;",
+      "statement_li": ["DROP VIEW fdv1;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 27,
+      "kind": "sql",
+      "source_line": 163,
+      "sql": "CREATE TEMP VIEW fdv2 AS\nSELECT a.id, a.keywords, a.title, aic.category_id, aic.changed\nFROM articles AS a JOIN articles_in_category AS aic ON a.id = aic.article_id\nWHERE aic.category_id in (14,62,70,53,138)\nGROUP BY a.id, aic.category_id, aic.article_id;",
+      "statement_li": [
+        "CREATE TEMP VIEW fdv2 AS\nSELECT a.id, a.keywords, a.title, aic.category_id, aic.changed\nFROM articles AS a JOIN articles_in_category AS aic ON a.id = aic.article_id\nWHERE aic.category_id in (14,62,70,53,138)\nGROUP BY a.id, aic.category_id, aic.article_id;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "view",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 28,
+      "kind": "sql",
+      "source_line": 169,
+      "sql": "ALTER TABLE articles DROP CONSTRAINT articles_pkey RESTRICT;",
+      "statement_li": [
+        "ALTER TABLE articles DROP CONSTRAINT articles_pkey RESTRICT;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "2BP01",
+        "severity": "ERROR",
+        "message": "cannot drop constraint articles_pkey on table articles because other objects depend on it",
+        "line_li": [
+          "ERROR:  cannot drop constraint articles_pkey on table articles because other objects depend on it",
+          "DETAIL:  view fdv2 depends on constraint articles_pkey on table articles",
+          "HINT:  Use DROP ... CASCADE to drop the dependent objects too."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "2BP01",
+      "error_message": "cannot drop constraint articles_pkey on table articles because other objects depend on it",
+      "error_detail": "view fdv2 depends on constraint articles_pkey on table articles",
+      "error_hint": "Use DROP ... CASCADE to drop the dependent objects too."
+    },
+    {
+      "id": 29,
+      "kind": "sql",
+      "source_line": 170,
+      "sql": "ALTER TABLE articles_in_category DROP CONSTRAINT articles_in_category_pkey RESTRICT;",
+      "statement_li": [
+        "ALTER TABLE articles_in_category DROP CONSTRAINT articles_in_category_pkey RESTRICT;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "2BP01",
+        "severity": "ERROR",
+        "message": "cannot drop constraint articles_in_category_pkey on table articles_in_category because other objects depend on it",
+        "line_li": [
+          "ERROR:  cannot drop constraint articles_in_category_pkey on table articles_in_category because other objects depend on it",
+          "DETAIL:  view fdv2 depends on constraint articles_in_category_pkey on table articles_in_category",
+          "HINT:  Use DROP ... CASCADE to drop the dependent objects too."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "2BP01",
+      "error_message": "cannot drop constraint articles_in_category_pkey on table articles_in_category because other objects depend on it",
+      "error_detail": "view fdv2 depends on constraint articles_in_category_pkey on table articles_in_category",
+      "error_hint": "Use DROP ... CASCADE to drop the dependent objects too."
+    },
+    {
+      "id": 30,
+      "kind": "sql",
+      "source_line": 172,
+      "sql": "DROP VIEW fdv2;",
+      "statement_li": ["DROP VIEW fdv2;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 31,
+      "kind": "sql",
+      "source_line": 177,
+      "sql": "CREATE TEMP VIEW fdv3 AS\nSELECT id, keywords, title, body, created\nFROM articles\nGROUP BY id\nUNION\nSELECT id, keywords, title, body, created\nFROM articles\nGROUP BY id;",
+      "statement_li": [
+        "CREATE TEMP VIEW fdv3 AS\nSELECT id, keywords, title, body, created\nFROM articles\nGROUP BY id\nUNION\nSELECT id, keywords, title, body, created\nFROM articles\nGROUP BY id;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "view",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 32,
+      "kind": "sql",
+      "source_line": 186,
+      "sql": "ALTER TABLE articles DROP CONSTRAINT articles_pkey RESTRICT;",
+      "statement_li": [
+        "ALTER TABLE articles DROP CONSTRAINT articles_pkey RESTRICT;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "2BP01",
+        "severity": "ERROR",
+        "message": "cannot drop constraint articles_pkey on table articles because other objects depend on it",
+        "line_li": [
+          "ERROR:  cannot drop constraint articles_pkey on table articles because other objects depend on it",
+          "DETAIL:  view fdv3 depends on constraint articles_pkey on table articles",
+          "HINT:  Use DROP ... CASCADE to drop the dependent objects too."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "2BP01",
+      "error_message": "cannot drop constraint articles_pkey on table articles because other objects depend on it",
+      "error_detail": "view fdv3 depends on constraint articles_pkey on table articles",
+      "error_hint": "Use DROP ... CASCADE to drop the dependent objects too."
+    },
+    {
+      "id": 33,
+      "kind": "sql",
+      "source_line": 188,
+      "sql": "DROP VIEW fdv3;",
+      "statement_li": ["DROP VIEW fdv3;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 34,
+      "kind": "sql",
+      "source_line": 191,
+      "sql": "CREATE TEMP VIEW fdv4 AS\nSELECT * FROM articles WHERE title IN (SELECT title FROM articles GROUP BY id);",
+      "statement_li": [
+        "CREATE TEMP VIEW fdv4 AS\nSELECT * FROM articles WHERE title IN (SELECT title FROM articles GROUP BY id);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "view",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 35,
+      "kind": "sql",
+      "source_line": 194,
+      "sql": "ALTER TABLE articles DROP CONSTRAINT articles_pkey RESTRICT;",
+      "statement_li": [
+        "ALTER TABLE articles DROP CONSTRAINT articles_pkey RESTRICT;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "2BP01",
+        "severity": "ERROR",
+        "message": "cannot drop constraint articles_pkey on table articles because other objects depend on it",
+        "line_li": [
+          "ERROR:  cannot drop constraint articles_pkey on table articles because other objects depend on it",
+          "DETAIL:  view fdv4 depends on constraint articles_pkey on table articles",
+          "HINT:  Use DROP ... CASCADE to drop the dependent objects too."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "2BP01",
+      "error_message": "cannot drop constraint articles_pkey on table articles because other objects depend on it",
+      "error_detail": "view fdv4 depends on constraint articles_pkey on table articles",
+      "error_hint": "Use DROP ... CASCADE to drop the dependent objects too."
+    },
+    {
+      "id": 36,
+      "kind": "sql",
+      "source_line": 196,
+      "sql": "DROP VIEW fdv4;",
+      "statement_li": ["DROP VIEW fdv4;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 37,
+      "kind": "sql",
+      "source_line": 201,
+      "sql": "PREPARE foo AS\n  SELECT id, keywords, title, body, created\n  FROM articles\n  GROUP BY id;",
+      "statement_li": [
+        "PREPARE foo AS\n  SELECT id, keywords, title, body, created\n  FROM articles\n  GROUP BY id;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["utility"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "prepare",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 38,
+      "kind": "sql",
+      "source_line": 206,
+      "sql": "EXECUTE foo;",
+      "statement_li": ["EXECUTE foo;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["id", "keywords", "title", "body", "created"],
+        "row_li": [],
+        "declared_row_count": 0,
+        "row_count": 0,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["utility"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "execute",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 39,
+      "kind": "sql",
+      "source_line": 208,
+      "sql": "ALTER TABLE articles DROP CONSTRAINT articles_pkey RESTRICT;",
+      "statement_li": [
+        "ALTER TABLE articles DROP CONSTRAINT articles_pkey RESTRICT;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 40,
+      "kind": "sql",
+      "source_line": 210,
+      "sql": "EXECUTE foo;",
+      "statement_li": ["EXECUTE foo;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42803",
+        "severity": "ERROR",
+        "message": "column \"articles.keywords\" must appear in the GROUP BY clause or be used in an aggregate function",
+        "line_li": [
+          "ERROR:  column \"articles.keywords\" must appear in the GROUP BY clause or be used in an aggregate function"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["utility"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "execute",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42803",
+      "error_message": "column \"articles.keywords\" must appear in the GROUP BY clause or be used in an aggregate function",
+      "error_detail": null,
+      "error_hint": null
+    }
+  ]
+}

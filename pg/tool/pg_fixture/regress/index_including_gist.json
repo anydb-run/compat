@@ -1,0 +1,1599 @@
+{
+  "name": "index_including_gist",
+  "tier": "excluded",
+  "subsystem": null,
+  "category": "index_internals",
+  "reason": "GiST covering-index (INCLUDE) physical internals",
+  "sql": "sql/index_including_gist.sql",
+  "expected": "expected/index_including_gist.out",
+  "expected_variant_li": ["expected/index_including_gist.out"],
+  "resultmap_li": [],
+  "schedule": {
+    "source": "parallel_schedule",
+    "group": 6,
+    "position": 4,
+    "requires_li": ["test_setup"]
+  },
+  "totals": {
+    "cases": 52,
+    "statements": 50,
+    "meta": 2,
+    "errors": 1,
+    "supported": 0,
+    "skipped": 52
+  },
+  "skip_reason_li": ["GiST covering-index (INCLUDE) physical internals"],
+  "case_li": [
+    {
+      "id": 1,
+      "kind": "sql",
+      "source_line": 6,
+      "sql": "CREATE TABLE tbl_gist (c1 int, c2 int, c3 int, c4 box);",
+      "statement_li": [
+        "CREATE TABLE tbl_gist (c1 int, c2 int, c3 int, c4 box);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "GiST covering-index (INCLUDE) physical internals",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 2,
+      "kind": "sql",
+      "source_line": 8,
+      "sql": "INSERT INTO tbl_gist SELECT x, 2*x, 3*x, box(point(x,x+1),point(2*x,2*x+1)) FROM generate_series(1,8000) AS x;",
+      "statement_li": [
+        "INSERT INTO tbl_gist SELECT x, 2*x, 3*x, box(point(x,x+1),point(2*x,2*x+1)) FROM generate_series(1,8000) AS x;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "GiST covering-index (INCLUDE) physical internals",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["insert"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 3,
+      "kind": "sql",
+      "source_line": 9,
+      "sql": "CREATE INDEX tbl_gist_idx ON tbl_gist using gist (c4) INCLUDE (c1,c2,c3);",
+      "statement_li": [
+        "CREATE INDEX tbl_gist_idx ON tbl_gist using gist (c4) INCLUDE (c1,c2,c3);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "GiST covering-index (INCLUDE) physical internals",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "index",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 4,
+      "kind": "sql",
+      "source_line": 10,
+      "sql": "SELECT pg_get_indexdef(i.indexrelid)\nFROM pg_index i JOIN pg_class c ON i.indexrelid = c.oid\nWHERE i.indrelid = 'tbl_gist'::regclass ORDER BY c.relname;",
+      "statement_li": [
+        "SELECT pg_get_indexdef(i.indexrelid)\nFROM pg_index i JOIN pg_class c ON i.indexrelid = c.oid\nWHERE i.indrelid = 'tbl_gist'::regclass ORDER BY c.relname;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "GiST covering-index (INCLUDE) physical internals",
+      "expected": {
+        "kind": "rows",
+        "columns": ["pg_get_indexdef"],
+        "row_li": [
+          [
+            "CREATE INDEX tbl_gist_idx ON public.tbl_gist USING gist (c4) INCLUDE (c1, c2, c3)"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 5,
+      "kind": "sql",
+      "source_line": 13,
+      "sql": "SELECT * FROM tbl_gist where c4 <@ box(point(1,1),point(10,10));",
+      "statement_li": [
+        "SELECT * FROM tbl_gist where c4 <@ box(point(1,1),point(10,10));"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "GiST covering-index (INCLUDE) physical internals",
+      "expected": {
+        "kind": "rows",
+        "columns": ["c1", "c2", "c3", "c4"],
+        "row_li": [
+          ["1", "2", "3", "(2,3),(1,2)"],
+          ["2", "4", "6", "(4,5),(2,3)"],
+          ["3", "6", "9", "(6,7),(3,4)"],
+          ["4", "8", "12", "(8,9),(4,5)"]
+        ],
+        "declared_row_count": 4,
+        "row_count": 4,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 6,
+      "kind": "sql",
+      "source_line": 14,
+      "sql": "SET enable_bitmapscan TO off;",
+      "statement_li": ["SET enable_bitmapscan TO off;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "GiST covering-index (INCLUDE) physical internals",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["utility"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "variable_set",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 7,
+      "kind": "sql",
+      "source_line": 15,
+      "sql": "EXPLAIN  (costs off) SELECT * FROM tbl_gist where c4 <@ box(point(1,1),point(10,10));",
+      "statement_li": [
+        "EXPLAIN  (costs off) SELECT * FROM tbl_gist where c4 <@ box(point(1,1),point(10,10));"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "GiST covering-index (INCLUDE) physical internals",
+      "expected": {
+        "kind": "rows",
+        "columns": ["QUERY PLAN"],
+        "row_li": [
+          ["Index Only Scan using tbl_gist_idx on tbl_gist"],
+          ["Index Cond: (c4 <@ '(10,10),(1,1)'::box)"]
+        ],
+        "declared_row_count": 2,
+        "row_count": 2,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["explain"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "explain",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 8,
+      "kind": "sql",
+      "source_line": 16,
+      "sql": "SET enable_bitmapscan TO default;",
+      "statement_li": ["SET enable_bitmapscan TO default;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "GiST covering-index (INCLUDE) physical internals",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["utility"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "variable_set",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 9,
+      "kind": "sql",
+      "source_line": 17,
+      "sql": "DROP TABLE tbl_gist;",
+      "statement_li": ["DROP TABLE tbl_gist;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "GiST covering-index (INCLUDE) physical internals",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 10,
+      "kind": "sql",
+      "source_line": 24,
+      "sql": "CREATE TABLE tbl_gist (c1 int, c2 int, c3 int, c4 box);",
+      "statement_li": [
+        "CREATE TABLE tbl_gist (c1 int, c2 int, c3 int, c4 box);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "GiST covering-index (INCLUDE) physical internals",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 11,
+      "kind": "sql",
+      "source_line": 26,
+      "sql": "CREATE INDEX tbl_gist_idx ON tbl_gist using gist (c4) INCLUDE (c1,c2,c3);",
+      "statement_li": [
+        "CREATE INDEX tbl_gist_idx ON tbl_gist using gist (c4) INCLUDE (c1,c2,c3);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "GiST covering-index (INCLUDE) physical internals",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "index",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 12,
+      "kind": "sql",
+      "source_line": 27,
+      "sql": "INSERT INTO tbl_gist SELECT x, 2*x, 3*x, box(point(x,x+1),point(2*x,2*x+1)) FROM generate_series(1,8000) AS x;",
+      "statement_li": [
+        "INSERT INTO tbl_gist SELECT x, 2*x, 3*x, box(point(x,x+1),point(2*x,2*x+1)) FROM generate_series(1,8000) AS x;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "GiST covering-index (INCLUDE) physical internals",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["insert"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 13,
+      "kind": "sql",
+      "source_line": 28,
+      "sql": "SELECT pg_get_indexdef(i.indexrelid)\nFROM pg_index i JOIN pg_class c ON i.indexrelid = c.oid\nWHERE i.indrelid = 'tbl_gist'::regclass ORDER BY c.relname;",
+      "statement_li": [
+        "SELECT pg_get_indexdef(i.indexrelid)\nFROM pg_index i JOIN pg_class c ON i.indexrelid = c.oid\nWHERE i.indrelid = 'tbl_gist'::regclass ORDER BY c.relname;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "GiST covering-index (INCLUDE) physical internals",
+      "expected": {
+        "kind": "rows",
+        "columns": ["pg_get_indexdef"],
+        "row_li": [
+          [
+            "CREATE INDEX tbl_gist_idx ON public.tbl_gist USING gist (c4) INCLUDE (c1, c2, c3)"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 14,
+      "kind": "sql",
+      "source_line": 31,
+      "sql": "SELECT * FROM tbl_gist where c4 <@ box(point(1,1),point(10,10));",
+      "statement_li": [
+        "SELECT * FROM tbl_gist where c4 <@ box(point(1,1),point(10,10));"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "GiST covering-index (INCLUDE) physical internals",
+      "expected": {
+        "kind": "rows",
+        "columns": ["c1", "c2", "c3", "c4"],
+        "row_li": [
+          ["1", "2", "3", "(2,3),(1,2)"],
+          ["2", "4", "6", "(4,5),(2,3)"],
+          ["3", "6", "9", "(6,7),(3,4)"],
+          ["4", "8", "12", "(8,9),(4,5)"]
+        ],
+        "declared_row_count": 4,
+        "row_count": 4,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 15,
+      "kind": "sql",
+      "source_line": 32,
+      "sql": "SET enable_bitmapscan TO off;",
+      "statement_li": ["SET enable_bitmapscan TO off;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "GiST covering-index (INCLUDE) physical internals",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["utility"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "variable_set",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 16,
+      "kind": "sql",
+      "source_line": 33,
+      "sql": "EXPLAIN  (costs off) SELECT * FROM tbl_gist where c4 <@ box(point(1,1),point(10,10));",
+      "statement_li": [
+        "EXPLAIN  (costs off) SELECT * FROM tbl_gist where c4 <@ box(point(1,1),point(10,10));"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "GiST covering-index (INCLUDE) physical internals",
+      "expected": {
+        "kind": "rows",
+        "columns": ["QUERY PLAN"],
+        "row_li": [
+          ["Index Only Scan using tbl_gist_idx on tbl_gist"],
+          ["Index Cond: (c4 <@ '(10,10),(1,1)'::box)"]
+        ],
+        "declared_row_count": 2,
+        "row_count": 2,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["explain"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "explain",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 17,
+      "kind": "sql",
+      "source_line": 34,
+      "sql": "SET enable_bitmapscan TO default;",
+      "statement_li": ["SET enable_bitmapscan TO default;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "GiST covering-index (INCLUDE) physical internals",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["utility"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "variable_set",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 18,
+      "kind": "sql",
+      "source_line": 35,
+      "sql": "DROP TABLE tbl_gist;",
+      "statement_li": ["DROP TABLE tbl_gist;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "GiST covering-index (INCLUDE) physical internals",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 19,
+      "kind": "sql",
+      "source_line": 40,
+      "sql": "CREATE TABLE tbl_gist (c1 int, c2 int, c3 int, c4 box);",
+      "statement_li": [
+        "CREATE TABLE tbl_gist (c1 int, c2 int, c3 int, c4 box);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "GiST covering-index (INCLUDE) physical internals",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 20,
+      "kind": "sql",
+      "source_line": 41,
+      "sql": "INSERT INTO tbl_gist SELECT x, 2*x, 3*x, box(point(x,x+1),point(2*x,2*x+1)) FROM generate_series(1,10) AS x;",
+      "statement_li": [
+        "INSERT INTO tbl_gist SELECT x, 2*x, 3*x, box(point(x,x+1),point(2*x,2*x+1)) FROM generate_series(1,10) AS x;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "GiST covering-index (INCLUDE) physical internals",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["insert"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 21,
+      "kind": "sql",
+      "source_line": 42,
+      "sql": "CREATE INDEX CONCURRENTLY tbl_gist_idx ON tbl_gist using gist (c4) INCLUDE (c1,c2,c3);",
+      "statement_li": [
+        "CREATE INDEX CONCURRENTLY tbl_gist_idx ON tbl_gist using gist (c4) INCLUDE (c1,c2,c3);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "GiST covering-index (INCLUDE) physical internals",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "index",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 22,
+      "kind": "sql",
+      "source_line": 43,
+      "sql": "SELECT indexdef FROM pg_indexes WHERE tablename = 'tbl_gist' ORDER BY indexname;",
+      "statement_li": [
+        "SELECT indexdef FROM pg_indexes WHERE tablename = 'tbl_gist' ORDER BY indexname;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "GiST covering-index (INCLUDE) physical internals",
+      "expected": {
+        "kind": "rows",
+        "columns": ["indexdef"],
+        "row_li": [
+          [
+            "CREATE INDEX tbl_gist_idx ON public.tbl_gist USING gist (c4) INCLUDE (c1, c2, c3)"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 23,
+      "kind": "sql",
+      "source_line": 44,
+      "sql": "DROP TABLE tbl_gist;",
+      "statement_li": ["DROP TABLE tbl_gist;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "GiST covering-index (INCLUDE) physical internals",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 24,
+      "kind": "sql",
+      "source_line": 50,
+      "sql": "CREATE TABLE tbl_gist (c1 int, c2 int, c3 int, c4 box);",
+      "statement_li": [
+        "CREATE TABLE tbl_gist (c1 int, c2 int, c3 int, c4 box);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "GiST covering-index (INCLUDE) physical internals",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 25,
+      "kind": "sql",
+      "source_line": 51,
+      "sql": "INSERT INTO tbl_gist SELECT x, 2*x, 3*x, box(point(x,x+1),point(2*x,2*x+1)) FROM generate_series(1,10) AS x;",
+      "statement_li": [
+        "INSERT INTO tbl_gist SELECT x, 2*x, 3*x, box(point(x,x+1),point(2*x,2*x+1)) FROM generate_series(1,10) AS x;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "GiST covering-index (INCLUDE) physical internals",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["insert"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 26,
+      "kind": "sql",
+      "source_line": 52,
+      "sql": "CREATE INDEX tbl_gist_idx ON tbl_gist using gist (c4) INCLUDE (c1,c3);",
+      "statement_li": [
+        "CREATE INDEX tbl_gist_idx ON tbl_gist using gist (c4) INCLUDE (c1,c3);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "GiST covering-index (INCLUDE) physical internals",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "index",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 27,
+      "kind": "sql",
+      "source_line": 53,
+      "sql": "SELECT indexdef FROM pg_indexes WHERE tablename = 'tbl_gist' ORDER BY indexname;",
+      "statement_li": [
+        "SELECT indexdef FROM pg_indexes WHERE tablename = 'tbl_gist' ORDER BY indexname;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "GiST covering-index (INCLUDE) physical internals",
+      "expected": {
+        "kind": "rows",
+        "columns": ["indexdef"],
+        "row_li": [
+          [
+            "CREATE INDEX tbl_gist_idx ON public.tbl_gist USING gist (c4) INCLUDE (c1, c3)"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 28,
+      "kind": "sql",
+      "source_line": 54,
+      "sql": "REINDEX INDEX tbl_gist_idx;",
+      "statement_li": ["REINDEX INDEX tbl_gist_idx;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "GiST covering-index (INCLUDE) physical internals",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "reindex",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 29,
+      "kind": "sql",
+      "source_line": 55,
+      "sql": "SELECT indexdef FROM pg_indexes WHERE tablename = 'tbl_gist' ORDER BY indexname;",
+      "statement_li": [
+        "SELECT indexdef FROM pg_indexes WHERE tablename = 'tbl_gist' ORDER BY indexname;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "GiST covering-index (INCLUDE) physical internals",
+      "expected": {
+        "kind": "rows",
+        "columns": ["indexdef"],
+        "row_li": [
+          [
+            "CREATE INDEX tbl_gist_idx ON public.tbl_gist USING gist (c4) INCLUDE (c1, c3)"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 30,
+      "kind": "sql",
+      "source_line": 56,
+      "sql": "ALTER TABLE tbl_gist DROP COLUMN c1;",
+      "statement_li": ["ALTER TABLE tbl_gist DROP COLUMN c1;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "GiST covering-index (INCLUDE) physical internals",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 31,
+      "kind": "sql",
+      "source_line": 57,
+      "sql": "SELECT indexdef FROM pg_indexes WHERE tablename = 'tbl_gist' ORDER BY indexname;",
+      "statement_li": [
+        "SELECT indexdef FROM pg_indexes WHERE tablename = 'tbl_gist' ORDER BY indexname;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "GiST covering-index (INCLUDE) physical internals",
+      "expected": {
+        "kind": "rows",
+        "columns": ["indexdef"],
+        "row_li": [],
+        "declared_row_count": 0,
+        "row_count": 0,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 32,
+      "kind": "sql",
+      "source_line": 58,
+      "sql": "DROP TABLE tbl_gist;",
+      "statement_li": ["DROP TABLE tbl_gist;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "GiST covering-index (INCLUDE) physical internals",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 33,
+      "kind": "sql",
+      "source_line": 63,
+      "sql": "CREATE TABLE tbl_gist (c1 int, c2 int, c3 int, c4 box);",
+      "statement_li": [
+        "CREATE TABLE tbl_gist (c1 int, c2 int, c3 int, c4 box);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "GiST covering-index (INCLUDE) physical internals",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 34,
+      "kind": "sql",
+      "source_line": 64,
+      "sql": "INSERT INTO tbl_gist SELECT x, 2*x, 3*x, box(point(x,x+1),point(2*x,2*x+1)) FROM generate_series(1,10) AS x;",
+      "statement_li": [
+        "INSERT INTO tbl_gist SELECT x, 2*x, 3*x, box(point(x,x+1),point(2*x,2*x+1)) FROM generate_series(1,10) AS x;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "GiST covering-index (INCLUDE) physical internals",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["insert"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 35,
+      "kind": "sql",
+      "source_line": 65,
+      "sql": "CREATE INDEX tbl_gist_idx ON tbl_gist using gist (c4) INCLUDE (c1,c3);",
+      "statement_li": [
+        "CREATE INDEX tbl_gist_idx ON tbl_gist using gist (c4) INCLUDE (c1,c3);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "GiST covering-index (INCLUDE) physical internals",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "index",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 36,
+      "kind": "sql",
+      "source_line": 66,
+      "sql": "UPDATE tbl_gist SET c1 = 100 WHERE c1 = 2;",
+      "statement_li": ["UPDATE tbl_gist SET c1 = 100 WHERE c1 = 2;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "GiST covering-index (INCLUDE) physical internals",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["update"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "update",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 37,
+      "kind": "sql",
+      "source_line": 67,
+      "sql": "UPDATE tbl_gist SET c1 = 1 WHERE c1 = 3;",
+      "statement_li": ["UPDATE tbl_gist SET c1 = 1 WHERE c1 = 3;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "GiST covering-index (INCLUDE) physical internals",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["update"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "update",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 38,
+      "kind": "sql",
+      "source_line": 68,
+      "sql": "DELETE FROM tbl_gist WHERE c1 = 5 OR c3 = 12;",
+      "statement_li": ["DELETE FROM tbl_gist WHERE c1 = 5 OR c3 = 12;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "GiST covering-index (INCLUDE) physical internals",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["delete"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "delete",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 39,
+      "kind": "sql",
+      "source_line": 69,
+      "sql": "DROP TABLE tbl_gist;",
+      "statement_li": ["DROP TABLE tbl_gist;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "GiST covering-index (INCLUDE) physical internals",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 40,
+      "kind": "sql",
+      "source_line": 74,
+      "sql": "CREATE TABLE tbl_gist (c1 int, c2 int, c3 int, c4 box);",
+      "statement_li": [
+        "CREATE TABLE tbl_gist (c1 int, c2 int, c3 int, c4 box);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "GiST covering-index (INCLUDE) physical internals",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 41,
+      "kind": "sql",
+      "source_line": 75,
+      "sql": "INSERT INTO tbl_gist SELECT x, 2*x, 3*x, box(point(x,x+1),point(2*x,2*x+1)) FROM generate_series(1,10) AS x;",
+      "statement_li": [
+        "INSERT INTO tbl_gist SELECT x, 2*x, 3*x, box(point(x,x+1),point(2*x,2*x+1)) FROM generate_series(1,10) AS x;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "GiST covering-index (INCLUDE) physical internals",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["insert"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 42,
+      "kind": "sql",
+      "source_line": 76,
+      "sql": "CREATE INDEX tbl_gist_idx ON tbl_gist using gist (c4) INCLUDE (c1,c3);",
+      "statement_li": [
+        "CREATE INDEX tbl_gist_idx ON tbl_gist using gist (c4) INCLUDE (c1,c3);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "GiST covering-index (INCLUDE) physical internals",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "index",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 43,
+      "kind": "sql",
+      "source_line": 77,
+      "sql": "ALTER TABLE tbl_gist ALTER c1 TYPE bigint;",
+      "statement_li": ["ALTER TABLE tbl_gist ALTER c1 TYPE bigint;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "GiST covering-index (INCLUDE) physical internals",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 44,
+      "kind": "sql",
+      "source_line": 78,
+      "sql": "ALTER TABLE tbl_gist ALTER c3 TYPE bigint;",
+      "statement_li": ["ALTER TABLE tbl_gist ALTER c3 TYPE bigint;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "GiST covering-index (INCLUDE) physical internals",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_table",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 45,
+      "kind": "meta",
+      "source_line": 79,
+      "sql": "\\d tbl_gist",
+      "statement_li": [],
+      "statement_count": 0,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "GiST covering-index (INCLUDE) physical internals",
+      "expected": {
+        "kind": "rows",
+        "columns": ["Column", "Type", "Collation", "Nullable", "Default"],
+        "row_li": [
+          ["c1", "bigint", "", "", ""],
+          ["c2", "integer", "", "", ""],
+          ["c3", "bigint", "", "", ""],
+          ["c4", "box", "", "", ""],
+          ["Indexes:", "", "", "", ""],
+          ["\"tbl", "gist_idx\"", "gist (c4) I", "CLUDE (c1,", "c3)"]
+        ],
+        "declared_row_count": null,
+        "row_count": 6,
+        "complete": false,
+        "notice_li": []
+      },
+      "meta": {
+        "command": "describe",
+        "modifier": "",
+        "args": "tbl_gist",
+        "verbose": false,
+        "target": "tbl_gist",
+        "raw": "\\d tbl_gist"
+      },
+      "feature_li": ["meta"],
+      "ast_ok": false,
+      "ast_fallback": false,
+      "stmt_kind": "meta",
+      "ast_stmt_count": 0,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 46,
+      "kind": "sql",
+      "source_line": 80,
+      "sql": "DROP TABLE tbl_gist;",
+      "statement_li": ["DROP TABLE tbl_gist;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "GiST covering-index (INCLUDE) physical internals",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 47,
+      "kind": "sql",
+      "source_line": 85,
+      "sql": "CREATE TABLE tbl_gist (c1 int, c2 int, c3 int, c4 box, EXCLUDE USING gist (c4 WITH &&) INCLUDE (c1, c2, c3));",
+      "statement_li": [
+        "CREATE TABLE tbl_gist (c1 int, c2 int, c3 int, c4 box, EXCLUDE USING gist (c4 WITH &&) INCLUDE (c1, c2, c3));"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "GiST covering-index (INCLUDE) physical internals",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 48,
+      "kind": "sql",
+      "source_line": 86,
+      "sql": "INSERT INTO tbl_gist SELECT x, 2*x, 3*x, box(point(x,x+1),point(2*x,2*x+1)) FROM generate_series(1,10) AS x;",
+      "statement_li": [
+        "INSERT INTO tbl_gist SELECT x, 2*x, 3*x, box(point(x,x+1),point(2*x,2*x+1)) FROM generate_series(1,10) AS x;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "GiST covering-index (INCLUDE) physical internals",
+      "expected": {
+        "kind": "error",
+        "sqlstate": "23P01",
+        "severity": "ERROR",
+        "message": "conflicting key value violates exclusion constraint \"tbl_gist_c4_c1_c2_c3_excl\"",
+        "line_li": [
+          "ERROR:  conflicting key value violates exclusion constraint \"tbl_gist_c4_c1_c2_c3_excl\"",
+          "DETAIL:  Key (c4)=((4,5),(2,3)) conflicts with existing key (c4)=((2,3),(1,2))."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["insert"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "23P01",
+      "error_message": "conflicting key value violates exclusion constraint \"tbl_gist_c4_c1_c2_c3_excl\"",
+      "error_detail": "Key (c4)=((4,5),(2,3)) conflicts with existing key (c4)=((2,3),(1,2)).",
+      "error_hint": null
+    },
+    {
+      "id": 49,
+      "kind": "sql",
+      "source_line": 87,
+      "sql": "INSERT INTO tbl_gist SELECT x, 2*x, 3*x, box(point(3*x,2*x),point(3*x+1,2*x+1)) FROM generate_series(1,10) AS x;",
+      "statement_li": [
+        "INSERT INTO tbl_gist SELECT x, 2*x, 3*x, box(point(3*x,2*x),point(3*x+1,2*x+1)) FROM generate_series(1,10) AS x;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "GiST covering-index (INCLUDE) physical internals",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["insert"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "insert",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 50,
+      "kind": "sql",
+      "source_line": 88,
+      "sql": "EXPLAIN  (costs off) SELECT * FROM tbl_gist where c4 <@ box(point(1,1),point(10,10));",
+      "statement_li": [
+        "EXPLAIN  (costs off) SELECT * FROM tbl_gist where c4 <@ box(point(1,1),point(10,10));"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "GiST covering-index (INCLUDE) physical internals",
+      "expected": {
+        "kind": "rows",
+        "columns": ["QUERY PLAN"],
+        "row_li": [
+          ["Index Only Scan using tbl_gist_c4_c1_c2_c3_excl on tbl_gist"],
+          ["Index Cond: (c4 <@ '(10,10),(1,1)'::box)"]
+        ],
+        "declared_row_count": 2,
+        "row_count": 2,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["explain"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "explain",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 51,
+      "kind": "meta",
+      "source_line": 89,
+      "sql": "\\d tbl_gist",
+      "statement_li": [],
+      "statement_count": 0,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "GiST covering-index (INCLUDE) physical internals",
+      "expected": {
+        "kind": "rows",
+        "columns": ["Column", "Type", "Collation", "Nullable", "Default"],
+        "row_li": [
+          ["c1", "integer", "", "", ""],
+          ["c2", "integer", "", "", ""],
+          ["c3", "integer", "", "", ""],
+          ["c4", "box", "", "", ""],
+          ["Indexes:", "", "", "", ""],
+          ["\"tbl", "gist_c4_c", "_c2_c3_excl", "EXCLUDE U", "ING gist"]
+        ],
+        "declared_row_count": null,
+        "row_count": 6,
+        "complete": false,
+        "notice_li": []
+      },
+      "meta": {
+        "command": "describe",
+        "modifier": "",
+        "args": "tbl_gist",
+        "verbose": false,
+        "target": "tbl_gist",
+        "raw": "\\d tbl_gist"
+      },
+      "feature_li": ["meta"],
+      "ast_ok": false,
+      "ast_fallback": false,
+      "stmt_kind": "meta",
+      "ast_stmt_count": 0,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 52,
+      "kind": "sql",
+      "source_line": 90,
+      "sql": "DROP TABLE tbl_gist;",
+      "statement_li": ["DROP TABLE tbl_gist;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "GiST covering-index (INCLUDE) physical internals",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    }
+  ]
+}

@@ -1,0 +1,2149 @@
+{
+  "name": "alter_operator",
+  "tier": "tier1",
+  "subsystem": null,
+  "category": null,
+  "reason": null,
+  "sql": "sql/alter_operator.sql",
+  "expected": "expected/alter_operator.out",
+  "expected_variant_li": ["expected/alter_operator.out"],
+  "resultmap_li": [],
+  "schedule": {
+    "source": "parallel_schedule",
+    "group": 12,
+    "position": 2,
+    "requires_li": ["test_setup", "create_index"]
+  },
+  "totals": {
+    "cases": 70,
+    "statements": 70,
+    "meta": 0,
+    "errors": 12,
+    "supported": 70,
+    "skipped": 0
+  },
+  "skip_reason_li": [],
+  "case_li": [
+    {
+      "id": 1,
+      "kind": "sql",
+      "source_line": 1,
+      "sql": "CREATE FUNCTION alter_op_test_fn(boolean, boolean)\nRETURNS boolean AS $$ SELECT NULL::BOOLEAN; $$ LANGUAGE sql IMMUTABLE;",
+      "statement_li": [
+        "CREATE FUNCTION alter_op_test_fn(boolean, boolean)\nRETURNS boolean AS $$ SELECT NULL::BOOLEAN; $$ LANGUAGE sql IMMUTABLE;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create_function",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 2,
+      "kind": "sql",
+      "source_line": 4,
+      "sql": "CREATE FUNCTION customcontsel(internal, oid, internal, integer)\nRETURNS float8 AS 'contsel' LANGUAGE internal STABLE STRICT;",
+      "statement_li": [
+        "CREATE FUNCTION customcontsel(internal, oid, internal, integer)\nRETURNS float8 AS 'contsel' LANGUAGE internal STABLE STRICT;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create_function",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 3,
+      "kind": "sql",
+      "source_line": 7,
+      "sql": "CREATE OPERATOR === (\n    LEFTARG = boolean,\n    RIGHTARG = boolean,\n    PROCEDURE = alter_op_test_fn,\n    COMMUTATOR = ===,\n    NEGATOR = !==,\n    RESTRICT = customcontsel,\n    JOIN = contjoinsel,\n    HASHES, MERGES\n);",
+      "statement_li": [
+        "CREATE OPERATOR === (\n    LEFTARG = boolean,\n    RIGHTARG = boolean,\n    PROCEDURE = alter_op_test_fn,\n    COMMUTATOR = ===,\n    NEGATOR = !==,\n    RESTRICT = customcontsel,\n    JOIN = contjoinsel,\n    HASHES, MERGES\n);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "define",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 4,
+      "kind": "sql",
+      "source_line": 18,
+      "sql": "SELECT pg_describe_object(refclassid,refobjid,refobjsubid) as ref, deptype\nFROM pg_depend\nWHERE classid = 'pg_operator'::regclass AND\n      objid = '===(bool,bool)'::regoperator\nORDER BY 1;",
+      "statement_li": [
+        "SELECT pg_describe_object(refclassid,refobjid,refobjsubid) as ref, deptype\nFROM pg_depend\nWHERE classid = 'pg_operator'::regclass AND\n      objid = '===(bool,bool)'::regoperator\nORDER BY 1;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["ref", "deptype"],
+        "row_li": [
+          ["function alter_op_test_fn(boolean,boolean)", "n"],
+          ["function customcontsel(internal,oid,internal,integer)", "n"],
+          ["schema public", "n"]
+        ],
+        "declared_row_count": 3,
+        "row_count": 3,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 5,
+      "kind": "sql",
+      "source_line": 28,
+      "sql": "ALTER OPERATOR === (boolean, boolean) SET (RESTRICT = NONE);",
+      "statement_li": [
+        "ALTER OPERATOR === (boolean, boolean) SET (RESTRICT = NONE);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_operator",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 6,
+      "kind": "sql",
+      "source_line": 29,
+      "sql": "ALTER OPERATOR === (boolean, boolean) SET (JOIN = NONE);",
+      "statement_li": [
+        "ALTER OPERATOR === (boolean, boolean) SET (JOIN = NONE);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_operator",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 7,
+      "kind": "sql",
+      "source_line": 31,
+      "sql": "SELECT oprrest, oprjoin FROM pg_operator WHERE oprname = '==='\n  AND oprleft = 'boolean'::regtype AND oprright = 'boolean'::regtype;",
+      "statement_li": [
+        "SELECT oprrest, oprjoin FROM pg_operator WHERE oprname = '==='\n  AND oprleft = 'boolean'::regtype AND oprright = 'boolean'::regtype;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["oprrest", "oprjoin"],
+        "row_li": [["-", "-"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 8,
+      "kind": "sql",
+      "source_line": 34,
+      "sql": "SELECT pg_describe_object(refclassid,refobjid,refobjsubid) as ref, deptype\nFROM pg_depend\nWHERE classid = 'pg_operator'::regclass AND\n      objid = '===(bool,bool)'::regoperator\nORDER BY 1;",
+      "statement_li": [
+        "SELECT pg_describe_object(refclassid,refobjid,refobjsubid) as ref, deptype\nFROM pg_depend\nWHERE classid = 'pg_operator'::regclass AND\n      objid = '===(bool,bool)'::regoperator\nORDER BY 1;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["ref", "deptype"],
+        "row_li": [
+          ["function alter_op_test_fn(boolean,boolean)", "n"],
+          ["schema public", "n"]
+        ],
+        "declared_row_count": 2,
+        "row_count": 2,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 9,
+      "kind": "sql",
+      "source_line": 40,
+      "sql": "ALTER OPERATOR === (boolean, boolean) SET (RESTRICT = contsel);",
+      "statement_li": [
+        "ALTER OPERATOR === (boolean, boolean) SET (RESTRICT = contsel);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_operator",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 10,
+      "kind": "sql",
+      "source_line": 41,
+      "sql": "ALTER OPERATOR === (boolean, boolean) SET (JOIN = contjoinsel);",
+      "statement_li": [
+        "ALTER OPERATOR === (boolean, boolean) SET (JOIN = contjoinsel);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_operator",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 11,
+      "kind": "sql",
+      "source_line": 43,
+      "sql": "SELECT oprrest, oprjoin FROM pg_operator WHERE oprname = '==='\n  AND oprleft = 'boolean'::regtype AND oprright = 'boolean'::regtype;",
+      "statement_li": [
+        "SELECT oprrest, oprjoin FROM pg_operator WHERE oprname = '==='\n  AND oprleft = 'boolean'::regtype AND oprright = 'boolean'::regtype;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["oprrest", "oprjoin"],
+        "row_li": [["contsel", "contjoinsel"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 12,
+      "kind": "sql",
+      "source_line": 46,
+      "sql": "SELECT pg_describe_object(refclassid,refobjid,refobjsubid) as ref, deptype\nFROM pg_depend\nWHERE classid = 'pg_operator'::regclass AND\n      objid = '===(bool,bool)'::regoperator\nORDER BY 1;",
+      "statement_li": [
+        "SELECT pg_describe_object(refclassid,refobjid,refobjsubid) as ref, deptype\nFROM pg_depend\nWHERE classid = 'pg_operator'::regclass AND\n      objid = '===(bool,bool)'::regoperator\nORDER BY 1;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["ref", "deptype"],
+        "row_li": [
+          ["function alter_op_test_fn(boolean,boolean)", "n"],
+          ["schema public", "n"]
+        ],
+        "declared_row_count": 2,
+        "row_count": 2,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 13,
+      "kind": "sql",
+      "source_line": 52,
+      "sql": "ALTER OPERATOR === (boolean, boolean) SET (RESTRICT = NONE, JOIN = NONE);",
+      "statement_li": [
+        "ALTER OPERATOR === (boolean, boolean) SET (RESTRICT = NONE, JOIN = NONE);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_operator",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 14,
+      "kind": "sql",
+      "source_line": 54,
+      "sql": "SELECT oprrest, oprjoin FROM pg_operator WHERE oprname = '==='\n  AND oprleft = 'boolean'::regtype AND oprright = 'boolean'::regtype;",
+      "statement_li": [
+        "SELECT oprrest, oprjoin FROM pg_operator WHERE oprname = '==='\n  AND oprleft = 'boolean'::regtype AND oprright = 'boolean'::regtype;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["oprrest", "oprjoin"],
+        "row_li": [["-", "-"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 15,
+      "kind": "sql",
+      "source_line": 57,
+      "sql": "SELECT pg_describe_object(refclassid,refobjid,refobjsubid) as ref, deptype\nFROM pg_depend\nWHERE classid = 'pg_operator'::regclass AND\n      objid = '===(bool,bool)'::regoperator\nORDER BY 1;",
+      "statement_li": [
+        "SELECT pg_describe_object(refclassid,refobjid,refobjsubid) as ref, deptype\nFROM pg_depend\nWHERE classid = 'pg_operator'::regclass AND\n      objid = '===(bool,bool)'::regoperator\nORDER BY 1;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["ref", "deptype"],
+        "row_li": [
+          ["function alter_op_test_fn(boolean,boolean)", "n"],
+          ["schema public", "n"]
+        ],
+        "declared_row_count": 2,
+        "row_count": 2,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 16,
+      "kind": "sql",
+      "source_line": 63,
+      "sql": "ALTER OPERATOR === (boolean, boolean) SET (RESTRICT = customcontsel, JOIN = contjoinsel);",
+      "statement_li": [
+        "ALTER OPERATOR === (boolean, boolean) SET (RESTRICT = customcontsel, JOIN = contjoinsel);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_operator",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 17,
+      "kind": "sql",
+      "source_line": 65,
+      "sql": "SELECT oprrest, oprjoin FROM pg_operator WHERE oprname = '==='\n  AND oprleft = 'boolean'::regtype AND oprright = 'boolean'::regtype;",
+      "statement_li": [
+        "SELECT oprrest, oprjoin FROM pg_operator WHERE oprname = '==='\n  AND oprleft = 'boolean'::regtype AND oprright = 'boolean'::regtype;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["oprrest", "oprjoin"],
+        "row_li": [["customcontsel", "contjoinsel"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 18,
+      "kind": "sql",
+      "source_line": 68,
+      "sql": "SELECT pg_describe_object(refclassid,refobjid,refobjsubid) as ref, deptype\nFROM pg_depend\nWHERE classid = 'pg_operator'::regclass AND\n      objid = '===(bool,bool)'::regoperator\nORDER BY 1;",
+      "statement_li": [
+        "SELECT pg_describe_object(refclassid,refobjid,refobjsubid) as ref, deptype\nFROM pg_depend\nWHERE classid = 'pg_operator'::regclass AND\n      objid = '===(bool,bool)'::regoperator\nORDER BY 1;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["ref", "deptype"],
+        "row_li": [
+          ["function alter_op_test_fn(boolean,boolean)", "n"],
+          ["function customcontsel(internal,oid,internal,integer)", "n"],
+          ["schema public", "n"]
+        ],
+        "declared_row_count": 3,
+        "row_count": 3,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 19,
+      "kind": "sql",
+      "source_line": 77,
+      "sql": "ALTER OPERATOR === (boolean, boolean) SET (RESTRICT = non_existent_func);",
+      "statement_li": [
+        "ALTER OPERATOR === (boolean, boolean) SET (RESTRICT = non_existent_func);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42883",
+        "severity": "ERROR",
+        "message": "function non_existent_func(internal, oid, internal, integer) does not exist",
+        "line_li": [
+          "ERROR:  function non_existent_func(internal, oid, internal, integer) does not exist"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_operator",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42883",
+      "error_message": "function non_existent_func(internal, oid, internal, integer) does not exist",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 20,
+      "kind": "sql",
+      "source_line": 78,
+      "sql": "ALTER OPERATOR === (boolean, boolean) SET (JOIN = non_existent_func);",
+      "statement_li": [
+        "ALTER OPERATOR === (boolean, boolean) SET (JOIN = non_existent_func);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42883",
+        "severity": "ERROR",
+        "message": "function non_existent_func(internal, oid, internal, smallint, internal) does not exist",
+        "line_li": [
+          "ERROR:  function non_existent_func(internal, oid, internal, smallint, internal) does not exist"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_operator",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42883",
+      "error_message": "function non_existent_func(internal, oid, internal, smallint, internal) does not exist",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 21,
+      "kind": "sql",
+      "source_line": 81,
+      "sql": "ALTER OPERATOR & (bit, bit) SET (\"Restrict\" = _int_contsel, \"Join\" = _int_contjoinsel);",
+      "statement_li": [
+        "ALTER OPERATOR & (bit, bit) SET (\"Restrict\" = _int_contsel, \"Join\" = _int_contjoinsel);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42601",
+        "severity": "ERROR",
+        "message": "operator attribute \"Restrict\" not recognized",
+        "line_li": ["ERROR:  operator attribute \"Restrict\" not recognized"],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_operator",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42601",
+      "error_message": "operator attribute \"Restrict\" not recognized",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 22,
+      "kind": "sql",
+      "source_line": 86,
+      "sql": "CREATE USER regress_alter_op_user;",
+      "statement_li": ["CREATE USER regress_alter_op_user;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create_role",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 23,
+      "kind": "sql",
+      "source_line": 87,
+      "sql": "SET SESSION AUTHORIZATION regress_alter_op_user;",
+      "statement_li": ["SET SESSION AUTHORIZATION regress_alter_op_user;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["utility"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "variable_set",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 24,
+      "kind": "sql",
+      "source_line": 89,
+      "sql": "ALTER OPERATOR === (boolean, boolean) SET (RESTRICT = NONE);",
+      "statement_li": [
+        "ALTER OPERATOR === (boolean, boolean) SET (RESTRICT = NONE);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42501",
+        "severity": "ERROR",
+        "message": "must be owner of operator ===",
+        "line_li": ["ERROR:  must be owner of operator ==="],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_operator",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42501",
+      "error_message": "must be owner of operator ===",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 25,
+      "kind": "sql",
+      "source_line": 91,
+      "sql": "RESET SESSION AUTHORIZATION;",
+      "statement_li": ["RESET SESSION AUTHORIZATION;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["utility"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "variable_set",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 26,
+      "kind": "sql",
+      "source_line": 98,
+      "sql": "CREATE FUNCTION alter_op_test_fn_bool_real(boolean, real)\nRETURNS boolean AS $$ SELECT NULL::BOOLEAN; $$ LANGUAGE sql IMMUTABLE;",
+      "statement_li": [
+        "CREATE FUNCTION alter_op_test_fn_bool_real(boolean, real)\nRETURNS boolean AS $$ SELECT NULL::BOOLEAN; $$ LANGUAGE sql IMMUTABLE;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create_function",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 27,
+      "kind": "sql",
+      "source_line": 101,
+      "sql": "CREATE FUNCTION alter_op_test_fn_real_bool(real, boolean)\nRETURNS boolean AS $$ SELECT NULL::BOOLEAN; $$ LANGUAGE sql IMMUTABLE;",
+      "statement_li": [
+        "CREATE FUNCTION alter_op_test_fn_real_bool(real, boolean)\nRETURNS boolean AS $$ SELECT NULL::BOOLEAN; $$ LANGUAGE sql IMMUTABLE;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create_function",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 28,
+      "kind": "sql",
+      "source_line": 105,
+      "sql": "CREATE OPERATOR === (\n    LEFTARG = boolean,\n    RIGHTARG = real,\n    PROCEDURE = alter_op_test_fn_bool_real\n);",
+      "statement_li": [
+        "CREATE OPERATOR === (\n    LEFTARG = boolean,\n    RIGHTARG = real,\n    PROCEDURE = alter_op_test_fn_bool_real\n);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "define",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 29,
+      "kind": "sql",
+      "source_line": 112,
+      "sql": "CREATE OPERATOR ==== (\n    LEFTARG = real,\n    RIGHTARG = boolean,\n    PROCEDURE = alter_op_test_fn_real_bool\n);",
+      "statement_li": [
+        "CREATE OPERATOR ==== (\n    LEFTARG = real,\n    RIGHTARG = boolean,\n    PROCEDURE = alter_op_test_fn_real_bool\n);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "define",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 30,
+      "kind": "sql",
+      "source_line": 119,
+      "sql": "CREATE OPERATOR !==== (\n    LEFTARG = boolean,\n    RIGHTARG = real,\n    PROCEDURE = alter_op_test_fn_bool_real\n);",
+      "statement_li": [
+        "CREATE OPERATOR !==== (\n    LEFTARG = boolean,\n    RIGHTARG = real,\n    PROCEDURE = alter_op_test_fn_bool_real\n);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "define",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 31,
+      "kind": "sql",
+      "source_line": 126,
+      "sql": "ALTER OPERATOR === (boolean, real) SET (MERGES = false);",
+      "statement_li": [
+        "ALTER OPERATOR === (boolean, real) SET (MERGES = false);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_operator",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 32,
+      "kind": "sql",
+      "source_line": 127,
+      "sql": "ALTER OPERATOR === (boolean, real) SET (HASHES = false);",
+      "statement_li": [
+        "ALTER OPERATOR === (boolean, real) SET (HASHES = false);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_operator",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 33,
+      "kind": "sql",
+      "source_line": 130,
+      "sql": "ALTER OPERATOR === (boolean, real) SET (MERGES);",
+      "statement_li": ["ALTER OPERATOR === (boolean, real) SET (MERGES);"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_operator",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 34,
+      "kind": "sql",
+      "source_line": 131,
+      "sql": "ALTER OPERATOR === (boolean, real) SET (HASHES);",
+      "statement_li": ["ALTER OPERATOR === (boolean, real) SET (HASHES);"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_operator",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 35,
+      "kind": "sql",
+      "source_line": 132,
+      "sql": "SELECT oprcanmerge, oprcanhash\nFROM pg_operator WHERE oprname = '==='\n  AND oprleft = 'boolean'::regtype AND oprright = 'real'::regtype;",
+      "statement_li": [
+        "SELECT oprcanmerge, oprcanhash\nFROM pg_operator WHERE oprname = '==='\n  AND oprleft = 'boolean'::regtype AND oprright = 'real'::regtype;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["oprcanmerge", "oprcanhash"],
+        "row_li": [["t", "t"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 36,
+      "kind": "sql",
+      "source_line": 137,
+      "sql": "ALTER OPERATOR === (boolean, real) SET (COMMUTATOR = ====);",
+      "statement_li": [
+        "ALTER OPERATOR === (boolean, real) SET (COMMUTATOR = ====);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_operator",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 37,
+      "kind": "sql",
+      "source_line": 142,
+      "sql": "SELECT op.oprname AS operator_name, com.oprname AS commutator_name,\n  com.oprcode AS commutator_func\n  FROM pg_operator op\n  INNER JOIN pg_operator com ON (op.oid = com.oprcom AND op.oprcom = com.oid)\n  WHERE op.oprname = '==='\n  AND op.oprleft = 'boolean'::regtype AND op.oprright = 'real'::regtype;",
+      "statement_li": [
+        "SELECT op.oprname AS operator_name, com.oprname AS commutator_name,\n  com.oprcode AS commutator_func\n  FROM pg_operator op\n  INNER JOIN pg_operator com ON (op.oid = com.oprcom AND op.oprcom = com.oid)\n  WHERE op.oprname = '==='\n  AND op.oprleft = 'boolean'::regtype AND op.oprright = 'real'::regtype;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["operator_name", "commutator_name", "commutator_func"],
+        "row_li": [["===", "====", "alter_op_test_fn_real_bool"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 38,
+      "kind": "sql",
+      "source_line": 150,
+      "sql": "ALTER OPERATOR === (boolean, real) SET (NEGATOR = ===);",
+      "statement_li": [
+        "ALTER OPERATOR === (boolean, real) SET (NEGATOR = ===);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42P13",
+        "severity": "ERROR",
+        "message": "operator cannot be its own negator",
+        "line_li": ["ERROR:  operator cannot be its own negator"],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_operator",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42P13",
+      "error_message": "operator cannot be its own negator",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 39,
+      "kind": "sql",
+      "source_line": 153,
+      "sql": "ALTER OPERATOR === (boolean, real) SET (NEGATOR = !====);",
+      "statement_li": [
+        "ALTER OPERATOR === (boolean, real) SET (NEGATOR = !====);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_operator",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 40,
+      "kind": "sql",
+      "source_line": 158,
+      "sql": "SELECT op.oprname AS operator_name, neg.oprname AS negator_name,\n  neg.oprcode AS negator_func\n  FROM pg_operator op\n  INNER JOIN pg_operator neg ON (op.oid = neg.oprnegate AND op.oprnegate = neg.oid)\n  WHERE op.oprname = '==='\n  AND op.oprleft = 'boolean'::regtype AND op.oprright = 'real'::regtype;",
+      "statement_li": [
+        "SELECT op.oprname AS operator_name, neg.oprname AS negator_name,\n  neg.oprcode AS negator_func\n  FROM pg_operator op\n  INNER JOIN pg_operator neg ON (op.oid = neg.oprnegate AND op.oprnegate = neg.oid)\n  WHERE op.oprname = '==='\n  AND op.oprleft = 'boolean'::regtype AND op.oprright = 'real'::regtype;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["operator_name", "negator_name", "negator_func"],
+        "row_li": [["===", "!====", "alter_op_test_fn_bool_real"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 41,
+      "kind": "sql",
+      "source_line": 166,
+      "sql": "ALTER OPERATOR === (boolean, real) SET (NEGATOR = !====);",
+      "statement_li": [
+        "ALTER OPERATOR === (boolean, real) SET (NEGATOR = !====);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_operator",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 42,
+      "kind": "sql",
+      "source_line": 167,
+      "sql": "ALTER OPERATOR === (boolean, real) SET (COMMUTATOR = ====);",
+      "statement_li": [
+        "ALTER OPERATOR === (boolean, real) SET (COMMUTATOR = ====);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_operator",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 43,
+      "kind": "sql",
+      "source_line": 168,
+      "sql": "ALTER OPERATOR === (boolean, real) SET (MERGES);",
+      "statement_li": ["ALTER OPERATOR === (boolean, real) SET (MERGES);"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_operator",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 44,
+      "kind": "sql",
+      "source_line": 169,
+      "sql": "ALTER OPERATOR === (boolean, real) SET (HASHES);",
+      "statement_li": ["ALTER OPERATOR === (boolean, real) SET (HASHES);"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_operator",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 45,
+      "kind": "sql",
+      "source_line": 172,
+      "sql": "SELECT oprcanmerge, oprcanhash,\n       pg_describe_object('pg_operator'::regclass, oprcom, 0) AS commutator,\n       pg_describe_object('pg_operator'::regclass, oprnegate, 0) AS negator\n  FROM pg_operator WHERE oprname = '==='\n  AND oprleft = 'boolean'::regtype AND oprright = 'real'::regtype;",
+      "statement_li": [
+        "SELECT oprcanmerge, oprcanhash,\n       pg_describe_object('pg_operator'::regclass, oprcom, 0) AS commutator,\n       pg_describe_object('pg_operator'::regclass, oprnegate, 0) AS negator\n  FROM pg_operator WHERE oprname = '==='\n  AND oprleft = 'boolean'::regtype AND oprright = 'real'::regtype;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["oprcanmerge", "oprcanhash", "commutator", "negator"],
+        "row_li": [
+          [
+            "t",
+            "t",
+            "operator ====(real,boolean)",
+            "operator !====(boolean,real)"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 46,
+      "kind": "sql",
+      "source_line": 180,
+      "sql": "CREATE OPERATOR @= (\n    LEFTARG = real,\n    RIGHTARG = boolean,\n    PROCEDURE = alter_op_test_fn_real_bool\n);",
+      "statement_li": [
+        "CREATE OPERATOR @= (\n    LEFTARG = real,\n    RIGHTARG = boolean,\n    PROCEDURE = alter_op_test_fn_real_bool\n);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "define",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 47,
+      "kind": "sql",
+      "source_line": 185,
+      "sql": "CREATE OPERATOR @!= (\n    LEFTARG = boolean,\n    RIGHTARG = real,\n    PROCEDURE = alter_op_test_fn_bool_real\n);",
+      "statement_li": [
+        "CREATE OPERATOR @!= (\n    LEFTARG = boolean,\n    RIGHTARG = real,\n    PROCEDURE = alter_op_test_fn_bool_real\n);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "define",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 48,
+      "kind": "sql",
+      "source_line": 191,
+      "sql": "ALTER OPERATOR === (boolean, real) SET (COMMUTATOR = @=);",
+      "statement_li": [
+        "ALTER OPERATOR === (boolean, real) SET (COMMUTATOR = @=);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42P13",
+        "severity": "ERROR",
+        "message": "operator attribute \"commutator\" cannot be changed if it has already been set",
+        "line_li": [
+          "ERROR:  operator attribute \"commutator\" cannot be changed if it has already been set"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_operator",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42P13",
+      "error_message": "operator attribute \"commutator\" cannot be changed if it has already been set",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 49,
+      "kind": "sql",
+      "source_line": 192,
+      "sql": "ALTER OPERATOR === (boolean, real) SET (NEGATOR = @!=);",
+      "statement_li": [
+        "ALTER OPERATOR === (boolean, real) SET (NEGATOR = @!=);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42P13",
+        "severity": "ERROR",
+        "message": "operator attribute \"negator\" cannot be changed if it has already been set",
+        "line_li": [
+          "ERROR:  operator attribute \"negator\" cannot be changed if it has already been set"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_operator",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42P13",
+      "error_message": "operator attribute \"negator\" cannot be changed if it has already been set",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 50,
+      "kind": "sql",
+      "source_line": 193,
+      "sql": "ALTER OPERATOR === (boolean, real) SET (MERGES = false);",
+      "statement_li": [
+        "ALTER OPERATOR === (boolean, real) SET (MERGES = false);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42P13",
+        "severity": "ERROR",
+        "message": "operator attribute \"merges\" cannot be changed if it has already been set",
+        "line_li": [
+          "ERROR:  operator attribute \"merges\" cannot be changed if it has already been set"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_operator",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42P13",
+      "error_message": "operator attribute \"merges\" cannot be changed if it has already been set",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 51,
+      "kind": "sql",
+      "source_line": 194,
+      "sql": "ALTER OPERATOR === (boolean, real) SET (HASHES = false);",
+      "statement_li": [
+        "ALTER OPERATOR === (boolean, real) SET (HASHES = false);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42P13",
+        "severity": "ERROR",
+        "message": "operator attribute \"hashes\" cannot be changed if it has already been set",
+        "line_li": [
+          "ERROR:  operator attribute \"hashes\" cannot be changed if it has already been set"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_operator",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42P13",
+      "error_message": "operator attribute \"hashes\" cannot be changed if it has already been set",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 52,
+      "kind": "sql",
+      "source_line": 197,
+      "sql": "ALTER OPERATOR @=(real, boolean) SET (COMMUTATOR = ===);",
+      "statement_li": [
+        "ALTER OPERATOR @=(real, boolean) SET (COMMUTATOR = ===);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42P13",
+        "severity": "ERROR",
+        "message": "commutator operator === is already the commutator of operator ====",
+        "line_li": [
+          "ERROR:  commutator operator === is already the commutator of operator ===="
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_operator",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42P13",
+      "error_message": "commutator operator === is already the commutator of operator ====",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 53,
+      "kind": "sql",
+      "source_line": 200,
+      "sql": "ALTER OPERATOR @!=(boolean, real) SET (NEGATOR = ===);",
+      "statement_li": [
+        "ALTER OPERATOR @!=(boolean, real) SET (NEGATOR = ===);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42P13",
+        "severity": "ERROR",
+        "message": "negator operator === is already the negator of operator !====",
+        "line_li": [
+          "ERROR:  negator operator === is already the negator of operator !===="
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_operator",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42P13",
+      "error_message": "negator operator === is already the negator of operator !====",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 54,
+      "kind": "sql",
+      "source_line": 203,
+      "sql": "SELECT oprcanmerge, oprcanhash,\n       pg_describe_object('pg_operator'::regclass, oprcom, 0) AS commutator,\n       pg_describe_object('pg_operator'::regclass, oprnegate, 0) AS negator\n  FROM pg_operator WHERE oprname = '==='\n  AND oprleft = 'boolean'::regtype AND oprright = 'real'::regtype;",
+      "statement_li": [
+        "SELECT oprcanmerge, oprcanhash,\n       pg_describe_object('pg_operator'::regclass, oprcom, 0) AS commutator,\n       pg_describe_object('pg_operator'::regclass, oprnegate, 0) AS negator\n  FROM pg_operator WHERE oprname = '==='\n  AND oprleft = 'boolean'::regtype AND oprright = 'real'::regtype;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["oprcanmerge", "oprcanhash", "commutator", "negator"],
+        "row_li": [
+          [
+            "t",
+            "t",
+            "operator ====(real,boolean)",
+            "operator !====(boolean,real)"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 55,
+      "kind": "sql",
+      "source_line": 210,
+      "sql": "CREATE FUNCTION alter_op_test_fn_real_bool_int(real, boolean)\nRETURNS integer AS $$ SELECT NULL::INTEGER; $$ LANGUAGE sql IMMUTABLE;",
+      "statement_li": [
+        "CREATE FUNCTION alter_op_test_fn_real_bool_int(real, boolean)\nRETURNS integer AS $$ SELECT NULL::INTEGER; $$ LANGUAGE sql IMMUTABLE;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create_function",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 56,
+      "kind": "sql",
+      "source_line": 213,
+      "sql": "CREATE OPERATOR @=@ (\n    LEFTARG = real,\n    RIGHTARG = boolean,\n    PROCEDURE = alter_op_test_fn_real_bool_int\n);",
+      "statement_li": [
+        "CREATE OPERATOR @=@ (\n    LEFTARG = real,\n    RIGHTARG = boolean,\n    PROCEDURE = alter_op_test_fn_real_bool_int\n);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "define",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 57,
+      "kind": "sql",
+      "source_line": 219,
+      "sql": "ALTER OPERATOR @!=(boolean, real) SET (COMMUTATOR = @=@);",
+      "statement_li": [
+        "ALTER OPERATOR @!=(boolean, real) SET (COMMUTATOR = @=@);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42P13",
+        "severity": "ERROR",
+        "message": "commutator operator @=@ does not return the same data type as operator @!=",
+        "line_li": [
+          "ERROR:  commutator operator @=@ does not return the same data type as operator @!="
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "alter_operator",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42P13",
+      "error_message": "commutator operator @=@ does not return the same data type as operator @!=",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 58,
+      "kind": "sql",
+      "source_line": 225,
+      "sql": "DROP USER regress_alter_op_user;",
+      "statement_li": ["DROP USER regress_alter_op_user;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop_role",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 59,
+      "kind": "sql",
+      "source_line": 227,
+      "sql": "DROP OPERATOR === (boolean, boolean);",
+      "statement_li": ["DROP OPERATOR === (boolean, boolean);"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 60,
+      "kind": "sql",
+      "source_line": 228,
+      "sql": "DROP OPERATOR === (boolean, real);",
+      "statement_li": ["DROP OPERATOR === (boolean, real);"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 61,
+      "kind": "sql",
+      "source_line": 229,
+      "sql": "DROP OPERATOR ==== (real, boolean);",
+      "statement_li": ["DROP OPERATOR ==== (real, boolean);"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 62,
+      "kind": "sql",
+      "source_line": 230,
+      "sql": "DROP OPERATOR !==== (boolean, real);",
+      "statement_li": ["DROP OPERATOR !==== (boolean, real);"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 63,
+      "kind": "sql",
+      "source_line": 231,
+      "sql": "DROP OPERATOR @= (real, boolean);",
+      "statement_li": ["DROP OPERATOR @= (real, boolean);"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 64,
+      "kind": "sql",
+      "source_line": 232,
+      "sql": "DROP OPERATOR @!= (boolean, real);",
+      "statement_li": ["DROP OPERATOR @!= (boolean, real);"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 65,
+      "kind": "sql",
+      "source_line": 233,
+      "sql": "DROP OPERATOR @=@ (real, boolean);",
+      "statement_li": ["DROP OPERATOR @=@ (real, boolean);"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 66,
+      "kind": "sql",
+      "source_line": 235,
+      "sql": "DROP FUNCTION customcontsel(internal, oid, internal, integer);",
+      "statement_li": [
+        "DROP FUNCTION customcontsel(internal, oid, internal, integer);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 67,
+      "kind": "sql",
+      "source_line": 236,
+      "sql": "DROP FUNCTION alter_op_test_fn(boolean, boolean);",
+      "statement_li": ["DROP FUNCTION alter_op_test_fn(boolean, boolean);"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 68,
+      "kind": "sql",
+      "source_line": 237,
+      "sql": "DROP FUNCTION alter_op_test_fn_bool_real(boolean, real);",
+      "statement_li": [
+        "DROP FUNCTION alter_op_test_fn_bool_real(boolean, real);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 69,
+      "kind": "sql",
+      "source_line": 238,
+      "sql": "DROP FUNCTION alter_op_test_fn_real_bool(real, boolean);",
+      "statement_li": [
+        "DROP FUNCTION alter_op_test_fn_real_bool(real, boolean);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 70,
+      "kind": "sql",
+      "source_line": 239,
+      "sql": "DROP FUNCTION alter_op_test_fn_real_bool_int(real, boolean);",
+      "statement_li": [
+        "DROP FUNCTION alter_op_test_fn_real_bool_int(real, boolean);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    }
+  ]
+}

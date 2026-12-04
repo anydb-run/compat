@@ -1,0 +1,249 @@
+{
+  "name": "numa",
+  "tier": "excluded",
+  "subsystem": null,
+  "category": "system_statistics",
+  "reason": "shared-memory NUMA views with psql \\if scaffolding",
+  "sql": "sql/numa.sql",
+  "expected": "expected/numa.out",
+  "expected_variant_li": ["expected/numa.out", "expected/numa_1.out"],
+  "resultmap_li": [],
+  "schedule": {
+    "source": "parallel_schedule",
+    "group": 23,
+    "position": 12,
+    "requires_li": ["test_setup", "create_index"]
+  },
+  "totals": {
+    "cases": 7,
+    "statements": 3,
+    "meta": 4,
+    "errors": 0,
+    "supported": 0,
+    "skipped": 7
+  },
+  "skip_reason_li": ["shared-memory NUMA views with psql \\if scaffolding"],
+  "case_li": [
+    {
+      "id": 1,
+      "kind": "sql",
+      "source_line": 1,
+      "sql": "SELECT NOT(pg_numa_available()) AS skip_test",
+      "statement_li": ["SELECT NOT(pg_numa_available()) AS skip_test"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "shared-memory NUMA views with psql \\if scaffolding",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 2,
+      "kind": "meta",
+      "source_line": 2,
+      "sql": "\\if :skip_test",
+      "statement_li": [],
+      "statement_count": 0,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "shared-memory NUMA views with psql \\if scaffolding",
+      "expected": {
+        "kind": "empty"
+      },
+      "meta": {
+        "command": "control",
+        "modifier": "if",
+        "args": ":skip_test",
+        "verbose": false,
+        "raw": "\\if :skip_test"
+      },
+      "feature_li": ["meta"],
+      "ast_ok": false,
+      "ast_fallback": false,
+      "stmt_kind": "meta",
+      "ast_stmt_count": 0,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 3,
+      "kind": "sql",
+      "source_line": 3,
+      "sql": "SELECT COUNT(*) = 0 AS ok FROM pg_shmem_allocations_numa;",
+      "statement_li": [
+        "SELECT COUNT(*) = 0 AS ok FROM pg_shmem_allocations_numa;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "shared-memory NUMA views with psql \\if scaffolding",
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 4,
+      "kind": "meta",
+      "source_line": 4,
+      "sql": "\\quit",
+      "statement_li": [],
+      "statement_count": 0,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "shared-memory NUMA views with psql \\if scaffolding",
+      "expected": {
+        "kind": "empty"
+      },
+      "meta": {
+        "command": "quit",
+        "modifier": "",
+        "args": "",
+        "verbose": false,
+        "raw": "\\quit"
+      },
+      "feature_li": ["meta"],
+      "ast_ok": false,
+      "ast_fallback": false,
+      "stmt_kind": "meta",
+      "ast_stmt_count": 0,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 5,
+      "kind": "meta",
+      "source_line": 5,
+      "sql": "\\endif",
+      "statement_li": [],
+      "statement_count": 0,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "shared-memory NUMA views with psql \\if scaffolding",
+      "expected": {
+        "kind": "empty"
+      },
+      "meta": {
+        "command": "control",
+        "modifier": "endif",
+        "args": "",
+        "verbose": false,
+        "raw": "\\endif"
+      },
+      "feature_li": ["meta"],
+      "ast_ok": false,
+      "ast_fallback": false,
+      "stmt_kind": "meta",
+      "ast_stmt_count": 0,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 6,
+      "kind": "meta",
+      "source_line": 8,
+      "sql": "\\c -",
+      "statement_li": [],
+      "statement_count": 0,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "shared-memory NUMA views with psql \\if scaffolding",
+      "expected": {
+        "kind": "empty"
+      },
+      "meta": {
+        "command": "connect",
+        "modifier": "",
+        "args": "-",
+        "verbose": false,
+        "target": "-",
+        "raw": "\\c -"
+      },
+      "feature_li": ["meta"],
+      "ast_ok": false,
+      "ast_fallback": false,
+      "stmt_kind": "meta",
+      "ast_stmt_count": 0,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 7,
+      "kind": "sql",
+      "source_line": 10,
+      "sql": "SELECT COUNT(*) >= 0 AS ok FROM pg_shmem_allocations_numa;",
+      "statement_li": [
+        "SELECT COUNT(*) >= 0 AS ok FROM pg_shmem_allocations_numa;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "shared-memory NUMA views with psql \\if scaffolding",
+      "expected": {
+        "kind": "rows",
+        "columns": ["ok"],
+        "row_li": [["t"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    }
+  ]
+}

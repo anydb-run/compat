@@ -1,0 +1,1951 @@
+{
+  "name": "create_aggregate",
+  "tier": "tier1",
+  "subsystem": null,
+  "category": null,
+  "reason": null,
+  "sql": "sql/create_aggregate.sql",
+  "expected": "expected/create_aggregate.out",
+  "expected_variant_li": ["expected/create_aggregate.out"],
+  "resultmap_li": [],
+  "schedule": {
+    "source": "parallel_schedule",
+    "group": 7,
+    "position": 0,
+    "requires_li": ["test_setup", "create_index"]
+  },
+  "totals": {
+    "cases": 61,
+    "statements": 60,
+    "meta": 1,
+    "errors": 16,
+    "supported": 60,
+    "skipped": 1
+  },
+  "skip_reason_li": ["psql metacommand"],
+  "case_li": [
+    {
+      "id": 1,
+      "kind": "sql",
+      "source_line": 6,
+      "sql": "CREATE AGGREGATE newavg (\n   sfunc = int4_avg_accum, basetype = int4, stype = _int8,\n   finalfunc = int8_avg,\n   initcond1 = '{0,0}'\n);",
+      "statement_li": [
+        "CREATE AGGREGATE newavg (\n   sfunc = int4_avg_accum, basetype = int4, stype = _int8,\n   finalfunc = int8_avg,\n   initcond1 = '{0,0}'\n);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "define",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 2,
+      "kind": "sql",
+      "source_line": 13,
+      "sql": "COMMENT ON AGGREGATE newavg_wrong (int4) IS 'an agg comment';",
+      "statement_li": [
+        "COMMENT ON AGGREGATE newavg_wrong (int4) IS 'an agg comment';"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42883",
+        "severity": "ERROR",
+        "message": "aggregate newavg_wrong(integer) does not exist",
+        "line_li": ["ERROR:  aggregate newavg_wrong(integer) does not exist"],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "comment",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42883",
+      "error_message": "aggregate newavg_wrong(integer) does not exist",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 3,
+      "kind": "sql",
+      "source_line": 14,
+      "sql": "COMMENT ON AGGREGATE newavg (int4) IS 'an agg comment';",
+      "statement_li": [
+        "COMMENT ON AGGREGATE newavg (int4) IS 'an agg comment';"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "comment",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 4,
+      "kind": "sql",
+      "source_line": 15,
+      "sql": "COMMENT ON AGGREGATE newavg (int4) IS NULL;",
+      "statement_li": ["COMMENT ON AGGREGATE newavg (int4) IS NULL;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "comment",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 5,
+      "kind": "sql",
+      "source_line": 18,
+      "sql": "CREATE AGGREGATE newsum (\n   sfunc1 = int4pl, basetype = int4, stype1 = int4,\n   initcond1 = '0'\n);",
+      "statement_li": [
+        "CREATE AGGREGATE newsum (\n   sfunc1 = int4pl, basetype = int4, stype1 = int4,\n   initcond1 = '0'\n);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "define",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 6,
+      "kind": "sql",
+      "source_line": 24,
+      "sql": "CREATE AGGREGATE newcnt (*) (\n   sfunc = int8inc, stype = int8,\n   initcond = '0', parallel = safe\n);",
+      "statement_li": [
+        "CREATE AGGREGATE newcnt (*) (\n   sfunc = int8inc, stype = int8,\n   initcond = '0', parallel = safe\n);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "define",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 7,
+      "kind": "sql",
+      "source_line": 30,
+      "sql": "CREATE AGGREGATE oldcnt (\n   sfunc = int8inc, basetype = 'ANY', stype = int8,\n   initcond = '0'\n);",
+      "statement_li": [
+        "CREATE AGGREGATE oldcnt (\n   sfunc = int8inc, basetype = 'ANY', stype = int8,\n   initcond = '0'\n);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "define",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 8,
+      "kind": "sql",
+      "source_line": 36,
+      "sql": "CREATE AGGREGATE newcnt (\"any\") (\n   sfunc = int8inc_any, stype = int8,\n   support = int8inc_support,\n   initcond = '0'\n);",
+      "statement_li": [
+        "CREATE AGGREGATE newcnt (\"any\") (\n   sfunc = int8inc_any, stype = int8,\n   support = int8inc_support,\n   initcond = '0'\n);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "define",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 9,
+      "kind": "sql",
+      "source_line": 42,
+      "sql": "COMMENT ON AGGREGATE nosuchagg (*) IS 'should fail';",
+      "statement_li": ["COMMENT ON AGGREGATE nosuchagg (*) IS 'should fail';"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42883",
+        "severity": "ERROR",
+        "message": "aggregate nosuchagg(*) does not exist",
+        "line_li": ["ERROR:  aggregate nosuchagg(*) does not exist"],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "comment",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42883",
+      "error_message": "aggregate nosuchagg(*) does not exist",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 10,
+      "kind": "sql",
+      "source_line": 43,
+      "sql": "COMMENT ON AGGREGATE newcnt (*) IS 'an agg(*) comment';",
+      "statement_li": [
+        "COMMENT ON AGGREGATE newcnt (*) IS 'an agg(*) comment';"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "comment",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 11,
+      "kind": "sql",
+      "source_line": 44,
+      "sql": "COMMENT ON AGGREGATE newcnt (\"any\") IS 'an agg(any) comment';",
+      "statement_li": [
+        "COMMENT ON AGGREGATE newcnt (\"any\") IS 'an agg(any) comment';"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "comment",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 12,
+      "kind": "sql",
+      "source_line": 47,
+      "sql": "EXPLAIN (COSTS OFF)\nSELECT * FROM\n  (SELECT newcnt(ten) OVER (RANGE BETWEEN CURRENT ROW AND CURRENT ROW) c\n   FROM tenk1) t\nWHERE c = 1;",
+      "statement_li": [
+        "EXPLAIN (COSTS OFF)\nSELECT * FROM\n  (SELECT newcnt(ten) OVER (RANGE BETWEEN CURRENT ROW AND CURRENT ROW) c\n   FROM tenk1) t\nWHERE c = 1;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["QUERY PLAN"],
+        "row_li": [
+          ["WindowAgg"],
+          ["Window: w1 AS (RANGE BETWEEN CURRENT ROW AND CURRENT ROW)"],
+          ["Run Condition: (newcnt(tenk1.ten) OVER w1 = 1)"],
+          ["->  Seq Scan on tenk1"]
+        ],
+        "declared_row_count": 4,
+        "row_count": 4,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["explain"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "explain",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 13,
+      "kind": "sql",
+      "source_line": 54,
+      "sql": "create function sum3(int8,int8,int8) returns int8 as\n'select $1 + $2 + $3' language sql strict immutable;",
+      "statement_li": [
+        "create function sum3(int8,int8,int8) returns int8 as\n'select $1 + $2 + $3' language sql strict immutable;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create_function",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 14,
+      "kind": "sql",
+      "source_line": 57,
+      "sql": "create aggregate sum2(int8,int8) (\n   sfunc = sum3, stype = int8,\n   initcond = '0'\n);",
+      "statement_li": [
+        "create aggregate sum2(int8,int8) (\n   sfunc = sum3, stype = int8,\n   initcond = '0'\n);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "define",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 15,
+      "kind": "sql",
+      "source_line": 63,
+      "sql": "create type aggtype as (a integer, b integer, c text);",
+      "statement_li": [
+        "create type aggtype as (a integer, b integer, c text);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "composite_type",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 16,
+      "kind": "sql",
+      "source_line": 65,
+      "sql": "create function aggf_trans(aggtype[],integer,integer,text) returns aggtype[]\nas 'select array_append($1,ROW($2,$3,$4)::aggtype)'\nlanguage sql strict immutable;",
+      "statement_li": [
+        "create function aggf_trans(aggtype[],integer,integer,text) returns aggtype[]\nas 'select array_append($1,ROW($2,$3,$4)::aggtype)'\nlanguage sql strict immutable;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create_function",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 17,
+      "kind": "sql",
+      "source_line": 69,
+      "sql": "create function aggfns_trans(aggtype[],integer,integer,text) returns aggtype[]\nas 'select array_append($1,ROW($2,$3,$4)::aggtype)'\nlanguage sql immutable;",
+      "statement_li": [
+        "create function aggfns_trans(aggtype[],integer,integer,text) returns aggtype[]\nas 'select array_append($1,ROW($2,$3,$4)::aggtype)'\nlanguage sql immutable;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create_function",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 18,
+      "kind": "sql",
+      "source_line": 73,
+      "sql": "create aggregate aggfstr(integer,integer,text) (\n   sfunc = aggf_trans, stype = aggtype[],\n   initcond = '{}'\n);",
+      "statement_li": [
+        "create aggregate aggfstr(integer,integer,text) (\n   sfunc = aggf_trans, stype = aggtype[],\n   initcond = '{}'\n);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "define",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 19,
+      "kind": "sql",
+      "source_line": 78,
+      "sql": "create aggregate aggfns(integer,integer,text) (\n   sfunc = aggfns_trans, stype = aggtype[], sspace = 10000,\n   initcond = '{}'\n);",
+      "statement_li": [
+        "create aggregate aggfns(integer,integer,text) (\n   sfunc = aggfns_trans, stype = aggtype[], sspace = 10000,\n   initcond = '{}'\n);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "define",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 20,
+      "kind": "sql",
+      "source_line": 84,
+      "sql": "create function least_accum(int8, int8) returns int8 language sql as\n  'select least($1, $2)';",
+      "statement_li": [
+        "create function least_accum(int8, int8) returns int8 language sql as\n  'select least($1, $2)';"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create_function",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 21,
+      "kind": "sql",
+      "source_line": 87,
+      "sql": "create aggregate least_agg(int4) (\n  stype = int8, sfunc = least_accum\n);",
+      "statement_li": [
+        "create aggregate least_agg(int4) (\n  stype = int8, sfunc = least_accum\n);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42804",
+        "severity": "ERROR",
+        "message": "function least_accum(bigint, bigint) requires run-time type coercion",
+        "line_li": [
+          "ERROR:  function least_accum(bigint, bigint) requires run-time type coercion"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "define",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42804",
+      "error_message": "function least_accum(bigint, bigint) requires run-time type coercion",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 22,
+      "kind": "sql",
+      "source_line": 91,
+      "sql": "drop function least_accum(int8, int8);",
+      "statement_li": ["drop function least_accum(int8, int8);"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 23,
+      "kind": "sql",
+      "source_line": 93,
+      "sql": "create function least_accum(anycompatible, anycompatible)\nreturns anycompatible language sql as\n  'select least($1, $2)';",
+      "statement_li": [
+        "create function least_accum(anycompatible, anycompatible)\nreturns anycompatible language sql as\n  'select least($1, $2)';"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create_function",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 24,
+      "kind": "sql",
+      "source_line": 97,
+      "sql": "create aggregate least_agg(int4) (\n  stype = int8, sfunc = least_accum\n);",
+      "statement_li": [
+        "create aggregate least_agg(int4) (\n  stype = int8, sfunc = least_accum\n);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42804",
+        "severity": "ERROR",
+        "message": "function least_accum(bigint, bigint) requires run-time type coercion",
+        "line_li": [
+          "ERROR:  function least_accum(bigint, bigint) requires run-time type coercion"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "define",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42804",
+      "error_message": "function least_accum(bigint, bigint) requires run-time type coercion",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 25,
+      "kind": "sql",
+      "source_line": 101,
+      "sql": "create aggregate least_agg(int8) (\n  stype = int8, sfunc = least_accum\n);",
+      "statement_li": [
+        "create aggregate least_agg(int8) (\n  stype = int8, sfunc = least_accum\n);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "define",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 26,
+      "kind": "sql",
+      "source_line": 105,
+      "sql": "drop function least_accum(anycompatible, anycompatible) cascade;",
+      "statement_li": [
+        "drop function least_accum(anycompatible, anycompatible) cascade;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "notice",
+        "notice_li": ["NOTICE:  drop cascades to function least_agg(bigint)"]
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_error": null,
+      "expect_kind": "notice",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 27,
+      "kind": "sql",
+      "source_line": 108,
+      "sql": "create function least_accum(anyelement, variadic anyarray)\nreturns anyelement language sql as\n  'select least($1, min($2[i])) from generate_subscripts($2,1) g(i)';",
+      "statement_li": [
+        "create function least_accum(anyelement, variadic anyarray)\nreturns anyelement language sql as\n  'select least($1, min($2[i])) from generate_subscripts($2,1) g(i)';"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create_function",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 28,
+      "kind": "sql",
+      "source_line": 112,
+      "sql": "create aggregate least_agg(variadic items anyarray) (\n  stype = anyelement, sfunc = least_accum\n);",
+      "statement_li": [
+        "create aggregate least_agg(variadic items anyarray) (\n  stype = anyelement, sfunc = least_accum\n);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "define",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 29,
+      "kind": "sql",
+      "source_line": 116,
+      "sql": "create function cleast_accum(anycompatible, variadic anycompatiblearray)\nreturns anycompatible language sql as\n  'select least($1, min($2[i])) from generate_subscripts($2,1) g(i)';",
+      "statement_li": [
+        "create function cleast_accum(anycompatible, variadic anycompatiblearray)\nreturns anycompatible language sql as\n  'select least($1, min($2[i])) from generate_subscripts($2,1) g(i)';"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create_function",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 30,
+      "kind": "sql",
+      "source_line": 120,
+      "sql": "create aggregate cleast_agg(variadic items anycompatiblearray) (\n  stype = anycompatible, sfunc = cleast_accum\n);",
+      "statement_li": [
+        "create aggregate cleast_agg(variadic items anycompatiblearray) (\n  stype = anycompatible, sfunc = cleast_accum\n);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "define",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 31,
+      "kind": "sql",
+      "source_line": 125,
+      "sql": "create aggregate my_percentile_disc(float8 ORDER BY anyelement) (\n  stype = internal,\n  sfunc = ordered_set_transition,\n  finalfunc = percentile_disc_final,\n  finalfunc_extra = true,\n  finalfunc_modify = read_write\n);",
+      "statement_li": [
+        "create aggregate my_percentile_disc(float8 ORDER BY anyelement) (\n  stype = internal,\n  sfunc = ordered_set_transition,\n  finalfunc = percentile_disc_final,\n  finalfunc_extra = true,\n  finalfunc_modify = read_write\n);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "define",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 32,
+      "kind": "sql",
+      "source_line": 133,
+      "sql": "create aggregate my_rank(VARIADIC \"any\" ORDER BY VARIADIC \"any\") (\n  stype = internal,\n  sfunc = ordered_set_transition_multi,\n  finalfunc = rank_final,\n  finalfunc_extra = true,\n  hypothetical\n);",
+      "statement_li": [
+        "create aggregate my_rank(VARIADIC \"any\" ORDER BY VARIADIC \"any\") (\n  stype = internal,\n  sfunc = ordered_set_transition_multi,\n  finalfunc = rank_final,\n  finalfunc_extra = true,\n  hypothetical\n);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "define",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 33,
+      "kind": "sql",
+      "source_line": 141,
+      "sql": "alter aggregate my_percentile_disc(float8 ORDER BY anyelement)\n  rename to test_percentile_disc;",
+      "statement_li": [
+        "alter aggregate my_percentile_disc(float8 ORDER BY anyelement)\n  rename to test_percentile_disc;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "rename",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 34,
+      "kind": "sql",
+      "source_line": 143,
+      "sql": "alter aggregate my_rank(VARIADIC \"any\" ORDER BY VARIADIC \"any\")\n  rename to test_rank;",
+      "statement_li": [
+        "alter aggregate my_rank(VARIADIC \"any\" ORDER BY VARIADIC \"any\")\n  rename to test_rank;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "rename",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 35,
+      "kind": "meta",
+      "source_line": 146,
+      "sql": "\\da test_*",
+      "statement_li": [],
+      "statement_count": 0,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": false,
+      "skip_reason": "psql metacommand",
+      "expected": {
+        "kind": "rows",
+        "columns": [
+          "Schema",
+          "Name",
+          "Result data type",
+          "Argument data types",
+          "Description"
+        ],
+        "row_li": [
+          [
+            "public",
+            "test_percentile_disc",
+            "anyelement",
+            "double precision ORDER BY anyelement",
+            ""
+          ],
+          [
+            "public",
+            "test_rank",
+            "bigint",
+            "VARIADIC \"any\" ORDER BY VARIADIC \"any\"",
+            ""
+          ]
+        ],
+        "declared_row_count": 2,
+        "row_count": 2,
+        "complete": true,
+        "notice_li": []
+      },
+      "meta": {
+        "command": "describe",
+        "modifier": "a",
+        "args": "test_*",
+        "verbose": false,
+        "target": "test_*",
+        "raw": "\\da test_*"
+      },
+      "feature_li": ["meta"],
+      "ast_ok": false,
+      "ast_fallback": false,
+      "stmt_kind": "meta",
+      "ast_stmt_count": 0,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 36,
+      "kind": "sql",
+      "source_line": 150,
+      "sql": "CREATE AGGREGATE sumdouble (float8)\n(\n    stype = float8,\n    sfunc = float8pl,\n    mstype = float8,\n    msfunc = float8pl,\n    minvfunc = float8mi\n);",
+      "statement_li": [
+        "CREATE AGGREGATE sumdouble (float8)\n(\n    stype = float8,\n    sfunc = float8pl,\n    mstype = float8,\n    msfunc = float8pl,\n    minvfunc = float8mi\n);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "define",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 37,
+      "kind": "sql",
+      "source_line": 162,
+      "sql": "CREATE AGGREGATE myavg (numeric)\n(\n\tstype = internal,\n\tsfunc = numeric_avg_accum,\n\tserialfunc = numeric_avg_serialize\n);",
+      "statement_li": [
+        "CREATE AGGREGATE myavg (numeric)\n(\n\tstype = internal,\n\tsfunc = numeric_avg_accum,\n\tserialfunc = numeric_avg_serialize\n);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42P13",
+        "severity": "ERROR",
+        "message": "must specify both or neither of serialization and deserialization functions",
+        "line_li": [
+          "ERROR:  must specify both or neither of serialization and deserialization functions"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "define",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42P13",
+      "error_message": "must specify both or neither of serialization and deserialization functions",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 38,
+      "kind": "sql",
+      "source_line": 170,
+      "sql": "CREATE AGGREGATE myavg (numeric)\n(\n\tstype = internal,\n\tsfunc = numeric_avg_accum,\n\tserialfunc = numeric_avg_deserialize,\n\tdeserialfunc = numeric_avg_deserialize\n);",
+      "statement_li": [
+        "CREATE AGGREGATE myavg (numeric)\n(\n\tstype = internal,\n\tsfunc = numeric_avg_accum,\n\tserialfunc = numeric_avg_deserialize,\n\tdeserialfunc = numeric_avg_deserialize\n);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42883",
+        "severity": "ERROR",
+        "message": "function numeric_avg_deserialize(internal) does not exist",
+        "line_li": [
+          "ERROR:  function numeric_avg_deserialize(internal) does not exist"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "define",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42883",
+      "error_message": "function numeric_avg_deserialize(internal) does not exist",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 39,
+      "kind": "sql",
+      "source_line": 179,
+      "sql": "CREATE AGGREGATE myavg (numeric)\n(\n\tstype = internal,\n\tsfunc = numeric_avg_accum,\n\tserialfunc = numeric_avg_serialize,\n\tdeserialfunc = numeric_avg_serialize\n);",
+      "statement_li": [
+        "CREATE AGGREGATE myavg (numeric)\n(\n\tstype = internal,\n\tsfunc = numeric_avg_accum,\n\tserialfunc = numeric_avg_serialize,\n\tdeserialfunc = numeric_avg_serialize\n);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42883",
+        "severity": "ERROR",
+        "message": "function numeric_avg_serialize(bytea, internal) does not exist",
+        "line_li": [
+          "ERROR:  function numeric_avg_serialize(bytea, internal) does not exist"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "define",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42883",
+      "error_message": "function numeric_avg_serialize(bytea, internal) does not exist",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 40,
+      "kind": "sql",
+      "source_line": 188,
+      "sql": "CREATE AGGREGATE myavg (numeric)\n(\n\tstype = internal,\n\tsfunc = numeric_avg_accum,\n\tserialfunc = numeric_avg_serialize,\n\tdeserialfunc = numeric_avg_deserialize,\n\tcombinefunc = int4larger\n);",
+      "statement_li": [
+        "CREATE AGGREGATE myavg (numeric)\n(\n\tstype = internal,\n\tsfunc = numeric_avg_accum,\n\tserialfunc = numeric_avg_serialize,\n\tdeserialfunc = numeric_avg_deserialize,\n\tcombinefunc = int4larger\n);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42883",
+        "severity": "ERROR",
+        "message": "function int4larger(internal, internal) does not exist",
+        "line_li": [
+          "ERROR:  function int4larger(internal, internal) does not exist"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "define",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42883",
+      "error_message": "function int4larger(internal, internal) does not exist",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 41,
+      "kind": "sql",
+      "source_line": 198,
+      "sql": "CREATE AGGREGATE myavg (numeric)\n(\n\tstype = internal,\n\tsfunc = numeric_avg_accum,\n\tfinalfunc = numeric_avg,\n\tserialfunc = numeric_avg_serialize,\n\tdeserialfunc = numeric_avg_deserialize,\n\tcombinefunc = numeric_avg_combine,\n\tfinalfunc_modify = shareable  -- just to test a non-default setting\n);",
+      "statement_li": [
+        "CREATE AGGREGATE myavg (numeric)\n(\n\tstype = internal,\n\tsfunc = numeric_avg_accum,\n\tfinalfunc = numeric_avg,\n\tserialfunc = numeric_avg_serialize,\n\tdeserialfunc = numeric_avg_deserialize,\n\tcombinefunc = numeric_avg_combine,\n\tfinalfunc_modify = shareable  -- just to test a non-default setting\n);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "define",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 42,
+      "kind": "sql",
+      "source_line": 210,
+      "sql": "SELECT aggfnoid, aggtransfn, aggcombinefn, aggtranstype::regtype,\n       aggserialfn, aggdeserialfn, aggfinalmodify\nFROM pg_aggregate\nWHERE aggfnoid = 'myavg'::REGPROC;",
+      "statement_li": [
+        "SELECT aggfnoid, aggtransfn, aggcombinefn, aggtranstype::regtype,\n       aggserialfn, aggdeserialfn, aggfinalmodify\nFROM pg_aggregate\nWHERE aggfnoid = 'myavg'::REGPROC;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": [
+          "aggfnoid",
+          "aggtransfn",
+          "aggcombinefn",
+          "aggtranstype",
+          "aggserialfn",
+          "aggdeserialfn",
+          "aggfinalmodify"
+        ],
+        "row_li": [
+          [
+            "myavg",
+            "numeric_avg_accum",
+            "numeric_avg_combine",
+            "internal",
+            "numeric_avg_serialize",
+            "numeric_avg_deserialize",
+            "s"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 43,
+      "kind": "sql",
+      "source_line": 215,
+      "sql": "DROP AGGREGATE myavg (numeric);",
+      "statement_li": ["DROP AGGREGATE myavg (numeric);"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 44,
+      "kind": "sql",
+      "source_line": 218,
+      "sql": "CREATE AGGREGATE myavg (numeric)\n(\n\tstype = internal,\n\tsfunc = numeric_avg_accum,\n\tfinalfunc = numeric_avg\n);",
+      "statement_li": [
+        "CREATE AGGREGATE myavg (numeric)\n(\n\tstype = internal,\n\tsfunc = numeric_avg_accum,\n\tfinalfunc = numeric_avg\n);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "define",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 45,
+      "kind": "sql",
+      "source_line": 225,
+      "sql": "CREATE OR REPLACE AGGREGATE myavg (numeric)\n(\n\tstype = internal,\n\tsfunc = numeric_avg_accum,\n\tfinalfunc = numeric_avg,\n\tserialfunc = numeric_avg_serialize,\n\tdeserialfunc = numeric_avg_deserialize,\n\tcombinefunc = numeric_avg_combine,\n\tfinalfunc_modify = shareable  -- just to test a non-default setting\n);",
+      "statement_li": [
+        "CREATE OR REPLACE AGGREGATE myavg (numeric)\n(\n\tstype = internal,\n\tsfunc = numeric_avg_accum,\n\tfinalfunc = numeric_avg,\n\tserialfunc = numeric_avg_serialize,\n\tdeserialfunc = numeric_avg_deserialize,\n\tcombinefunc = numeric_avg_combine,\n\tfinalfunc_modify = shareable  -- just to test a non-default setting\n);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "define",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 46,
+      "kind": "sql",
+      "source_line": 237,
+      "sql": "SELECT aggfnoid, aggtransfn, aggcombinefn, aggtranstype::regtype,\n       aggserialfn, aggdeserialfn, aggfinalmodify\nFROM pg_aggregate\nWHERE aggfnoid = 'myavg'::REGPROC;",
+      "statement_li": [
+        "SELECT aggfnoid, aggtransfn, aggcombinefn, aggtranstype::regtype,\n       aggserialfn, aggdeserialfn, aggfinalmodify\nFROM pg_aggregate\nWHERE aggfnoid = 'myavg'::REGPROC;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": [
+          "aggfnoid",
+          "aggtransfn",
+          "aggcombinefn",
+          "aggtranstype",
+          "aggserialfn",
+          "aggdeserialfn",
+          "aggfinalmodify"
+        ],
+        "row_li": [
+          [
+            "myavg",
+            "numeric_avg_accum",
+            "numeric_avg_combine",
+            "internal",
+            "numeric_avg_serialize",
+            "numeric_avg_deserialize",
+            "s"
+          ]
+        ],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 47,
+      "kind": "sql",
+      "source_line": 243,
+      "sql": "CREATE OR REPLACE AGGREGATE myavg (numeric)\n(\n\tstype = numeric,\n\tsfunc = numeric_add\n);",
+      "statement_li": [
+        "CREATE OR REPLACE AGGREGATE myavg (numeric)\n(\n\tstype = numeric,\n\tsfunc = numeric_add\n);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "define",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 48,
+      "kind": "sql",
+      "source_line": 248,
+      "sql": "SELECT aggfnoid, aggtransfn, aggcombinefn, aggtranstype::regtype,\n       aggserialfn, aggdeserialfn, aggfinalmodify\nFROM pg_aggregate\nWHERE aggfnoid = 'myavg'::REGPROC;",
+      "statement_li": [
+        "SELECT aggfnoid, aggtransfn, aggcombinefn, aggtranstype::regtype,\n       aggserialfn, aggdeserialfn, aggfinalmodify\nFROM pg_aggregate\nWHERE aggfnoid = 'myavg'::REGPROC;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": [
+          "aggfnoid",
+          "aggtransfn",
+          "aggcombinefn",
+          "aggtranstype",
+          "aggserialfn",
+          "aggdeserialfn",
+          "aggfinalmodify"
+        ],
+        "row_li": [["myavg", "numeric_add", "-", "numeric", "-", "-", "r"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 49,
+      "kind": "sql",
+      "source_line": 254,
+      "sql": "CREATE OR REPLACE AGGREGATE myavg (numeric)\n(\n\tstype = numeric,\n\tsfunc = numeric_add,\n\tfinalfunc = numeric_out\n);",
+      "statement_li": [
+        "CREATE OR REPLACE AGGREGATE myavg (numeric)\n(\n\tstype = numeric,\n\tsfunc = numeric_add,\n\tfinalfunc = numeric_out\n);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42P13",
+        "severity": "ERROR",
+        "message": "cannot change return type of existing function",
+        "line_li": [
+          "ERROR:  cannot change return type of existing function",
+          "HINT:  Use DROP AGGREGATE myavg(numeric) first."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "define",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42P13",
+      "error_message": "cannot change return type of existing function",
+      "error_detail": null,
+      "error_hint": "Use DROP AGGREGATE myavg(numeric) first."
+    },
+    {
+      "id": 50,
+      "kind": "sql",
+      "source_line": 262,
+      "sql": "CREATE OR REPLACE AGGREGATE myavg (order by numeric)\n(\n\tstype = numeric,\n\tsfunc = numeric_add\n);",
+      "statement_li": [
+        "CREATE OR REPLACE AGGREGATE myavg (order by numeric)\n(\n\tstype = numeric,\n\tsfunc = numeric_add\n);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42809",
+        "severity": "ERROR",
+        "message": "cannot change routine kind",
+        "line_li": [
+          "ERROR:  cannot change routine kind",
+          "DETAIL:  \"myavg\" is an ordinary aggregate function."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "define",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42809",
+      "error_message": "cannot change routine kind",
+      "error_detail": "\"myavg\" is an ordinary aggregate function.",
+      "error_hint": null
+    },
+    {
+      "id": 51,
+      "kind": "sql",
+      "source_line": 269,
+      "sql": "create function sum4(int8,int8,int8,int8) returns int8 as\n'select $1 + $2 + $3 + $4' language sql strict immutable;",
+      "statement_li": [
+        "create function sum4(int8,int8,int8,int8) returns int8 as\n'select $1 + $2 + $3 + $4' language sql strict immutable;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create_function",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 52,
+      "kind": "sql",
+      "source_line": 272,
+      "sql": "CREATE OR REPLACE AGGREGATE sum3 (int8,int8,int8)\n(\n\tstype = int8,\n\tsfunc = sum4\n);",
+      "statement_li": [
+        "CREATE OR REPLACE AGGREGATE sum3 (int8,int8,int8)\n(\n\tstype = int8,\n\tsfunc = sum4\n);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42809",
+        "severity": "ERROR",
+        "message": "cannot change routine kind",
+        "line_li": [
+          "ERROR:  cannot change routine kind",
+          "DETAIL:  \"sum3\" is a function."
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "define",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42809",
+      "error_message": "cannot change routine kind",
+      "error_detail": "\"sum3\" is a function.",
+      "error_hint": null
+    },
+    {
+      "id": 53,
+      "kind": "sql",
+      "source_line": 278,
+      "sql": "drop function sum4(int8,int8,int8,int8);",
+      "statement_li": ["drop function sum4(int8,int8,int8,int8);"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 54,
+      "kind": "sql",
+      "source_line": 280,
+      "sql": "DROP AGGREGATE myavg (numeric);",
+      "statement_li": ["DROP AGGREGATE myavg (numeric);"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_stmt_count": 1,
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 55,
+      "kind": "sql",
+      "source_line": 283,
+      "sql": "CREATE AGGREGATE mysum (int)\n(\n\tstype = int,\n\tsfunc = int4pl,\n\tparallel = pear\n);",
+      "statement_li": [
+        "CREATE AGGREGATE mysum (int)\n(\n\tstype = int,\n\tsfunc = int4pl,\n\tparallel = pear\n);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42601",
+        "severity": "ERROR",
+        "message": "parameter \"parallel\" must be SAFE, RESTRICTED, or UNSAFE",
+        "line_li": [
+          "ERROR:  parameter \"parallel\" must be SAFE, RESTRICTED, or UNSAFE"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "define",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42601",
+      "error_message": "parameter \"parallel\" must be SAFE, RESTRICTED, or UNSAFE",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 56,
+      "kind": "sql",
+      "source_line": 292,
+      "sql": "CREATE FUNCTION float8mi_n(float8, float8) RETURNS float8 AS\n$$ SELECT $1 - $2; $$\nLANGUAGE SQL;",
+      "statement_li": [
+        "CREATE FUNCTION float8mi_n(float8, float8) RETURNS float8 AS\n$$ SELECT $1 - $2; $$\nLANGUAGE SQL;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create_function",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 57,
+      "kind": "sql",
+      "source_line": 296,
+      "sql": "CREATE AGGREGATE invalidsumdouble (float8)\n(\n    stype = float8,\n    sfunc = float8pl,\n    mstype = float8,\n    msfunc = float8pl,\n    minvfunc = float8mi_n\n);",
+      "statement_li": [
+        "CREATE AGGREGATE invalidsumdouble (float8)\n(\n    stype = float8,\n    sfunc = float8pl,\n    mstype = float8,\n    msfunc = float8pl,\n    minvfunc = float8mi_n\n);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42P13",
+        "severity": "ERROR",
+        "message": "strictness of aggregate's forward and inverse transition functions must match",
+        "line_li": [
+          "ERROR:  strictness of aggregate's forward and inverse transition functions must match"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "define",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42P13",
+      "error_message": "strictness of aggregate's forward and inverse transition functions must match",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 58,
+      "kind": "sql",
+      "source_line": 307,
+      "sql": "CREATE FUNCTION float8mi_int(float8, float8) RETURNS int AS\n$$ SELECT CAST($1 - $2 AS INT); $$\nLANGUAGE SQL;",
+      "statement_li": [
+        "CREATE FUNCTION float8mi_int(float8, float8) RETURNS int AS\n$$ SELECT CAST($1 - $2 AS INT); $$\nLANGUAGE SQL;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create_function",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 59,
+      "kind": "sql",
+      "source_line": 311,
+      "sql": "CREATE AGGREGATE wrongreturntype (float8)\n(\n    stype = float8,\n    sfunc = float8pl,\n    mstype = float8,\n    msfunc = float8pl,\n    minvfunc = float8mi_int\n);",
+      "statement_li": [
+        "CREATE AGGREGATE wrongreturntype (float8)\n(\n    stype = float8,\n    sfunc = float8pl,\n    mstype = float8,\n    msfunc = float8pl,\n    minvfunc = float8mi_int\n);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42804",
+        "severity": "ERROR",
+        "message": "return type of inverse transition function float8mi_int is not double precision",
+        "line_li": [
+          "ERROR:  return type of inverse transition function float8mi_int is not double precision"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "define",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42804",
+      "error_message": "return type of inverse transition function float8mi_int is not double precision",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 60,
+      "kind": "sql",
+      "source_line": 322,
+      "sql": "CREATE AGGREGATE case_agg ( -- old syntax\n\t\"Sfunc1\" = int4pl,\n\t\"Basetype\" = int4,\n\t\"Stype1\" = int4,\n\t\"Initcond1\" = '0',\n\t\"Parallel\" = safe\n);",
+      "statement_li": [
+        "CREATE AGGREGATE case_agg ( -- old syntax\n\t\"Sfunc1\" = int4pl,\n\t\"Basetype\" = int4,\n\t\"Stype1\" = int4,\n\t\"Initcond1\" = '0',\n\t\"Parallel\" = safe\n);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42P13",
+        "severity": "ERROR",
+        "message": "aggregate stype must be specified",
+        "line_li": ["ERROR:  aggregate stype must be specified"],
+        "notice_li": [
+          "WARNING:  aggregate attribute \"Sfunc1\" not recognized",
+          "WARNING:  aggregate attribute \"Basetype\" not recognized",
+          "WARNING:  aggregate attribute \"Stype1\" not recognized",
+          "WARNING:  aggregate attribute \"Initcond1\" not recognized",
+          "WARNING:  aggregate attribute \"Parallel\" not recognized"
+        ]
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "define",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42P13",
+      "error_message": "aggregate stype must be specified",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 61,
+      "kind": "sql",
+      "source_line": 330,
+      "sql": "CREATE AGGREGATE case_agg(float8)\n(\n\t\"Stype\" = internal,\n\t\"Sfunc\" = ordered_set_transition,\n\t\"Finalfunc\" = percentile_disc_final,\n\t\"Finalfunc_extra\" = true,\n\t\"Finalfunc_modify\" = read_write,\n\t\"Parallel\" = safe\n);",
+      "statement_li": [
+        "CREATE AGGREGATE case_agg(float8)\n(\n\t\"Stype\" = internal,\n\t\"Sfunc\" = ordered_set_transition,\n\t\"Finalfunc\" = percentile_disc_final,\n\t\"Finalfunc_extra\" = true,\n\t\"Finalfunc_modify\" = read_write,\n\t\"Parallel\" = safe\n);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42P13",
+        "severity": "ERROR",
+        "message": "aggregate stype must be specified",
+        "line_li": ["ERROR:  aggregate stype must be specified"],
+        "notice_li": [
+          "WARNING:  aggregate attribute \"Stype\" not recognized",
+          "WARNING:  aggregate attribute \"Sfunc\" not recognized",
+          "WARNING:  aggregate attribute \"Finalfunc\" not recognized",
+          "WARNING:  aggregate attribute \"Finalfunc_extra\" not recognized",
+          "WARNING:  aggregate attribute \"Finalfunc_modify\" not recognized",
+          "WARNING:  aggregate attribute \"Parallel\" not recognized"
+        ]
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "define",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42P13",
+      "error_message": "aggregate stype must be specified",
+      "error_detail": null,
+      "error_hint": null
+    }
+  ]
+}

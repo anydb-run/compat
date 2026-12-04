@@ -1,0 +1,67 @@
+# Official PostgreSQL 19 reference instance for differential testing.
+#
+# Every ${VAR} below is defined in ../.env; this file intentionally has no
+# inline defaults. up.js and stop.js pass --env-file so compose resolves them.
+#
+# Start and stop it through ./up.js and ./stop.js. The data directory is a
+# named volume, while the Unix socket directory is bind-mounted so host-side
+# clients can be compared against the same server over UDS and TCP.
+
+name: anydb-pg
+
+services:
+  postgres:
+    build:
+      # Repository root: the image copies plugin/pgext/, core/int/ and Cargo.toml.
+      context: ../..
+      dockerfile: docker/pg/Dockerfile
+      args:
+        APT_MIRROR: ${APT_MIRROR}
+        RUSTUP_DIST_SERVER: ${RUSTUP_DIST_SERVER}
+        RUSTUP_UPDATE_ROOT: ${RUSTUP_UPDATE_ROOT}
+        RUSTUP_INIT_URL: ${RUSTUP_INIT_URL}
+        CARGO_SOURCE_MIRROR: ${CARGO_SOURCE_MIRROR}
+        PGRX_VERSION: ${PGRX_VERSION}
+        ANYDB_PGEXT_BUILD: ${ANYDB_PGEXT_BUILD}
+    image: anydb/pg19:local
+    container_name: anydb-pg
+    environment:
+      POSTGRES_USER: anydb
+      POSTGRES_PASSWORD: anydb
+      POSTGRES_DB: anydb
+      POSTGRES_HOST_AUTH_METHOD: scram-sha-256
+    ports:
+      # Loopback only: this is a development database.
+      - '127.0.0.1:${PG_PORT}:5432'
+    command:
+      - postgres
+      - -c
+      - max_connections=300
+      - -c
+      - shared_buffers=1GB
+      - -c
+      - effective_cache_size=2GB
+      - -c
+      - fsync=on
+      - -c
+      - synchronous_commit=on
+      - -c
+      - wal_level=logical
+      - -c
+      - max_replication_slots=16
+      - -c
+      - max_wal_senders=16
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U anydb -d anydb']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    volumes:
+      # PostgreSQL 19 keeps PGDATA under the versioned directory below this
+      # parent, so mounting the parent survives minor image upgrades.
+      - pg_data:/var/lib/postgresql
+      - ../data/pg/socket:/var/run/postgresql
+      - ./init:/docker-entrypoint-initdb.d:ro
+
+volumes:
+  pg_data:

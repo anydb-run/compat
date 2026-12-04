@@ -1,0 +1,958 @@
+{
+  "name": "hash_part",
+  "tier": "tier2",
+  "subsystem": "declarative_partitioning",
+  "category": null,
+  "reason": null,
+  "sql": "sql/hash_part.sql",
+  "expected": "expected/hash_part.out",
+  "expected_variant_li": ["expected/hash_part.out"],
+  "resultmap_li": [],
+  "schedule": {
+    "source": "parallel_schedule",
+    "group": 23,
+    "position": 3,
+    "requires_li": ["test_setup", "create_index"]
+  },
+  "totals": {
+    "cases": 29,
+    "statements": 29,
+    "meta": 0,
+    "errors": 12,
+    "supported": 29,
+    "skipped": 0
+  },
+  "skip_reason_li": [],
+  "case_li": [
+    {
+      "id": 1,
+      "kind": "sql",
+      "source_line": 9,
+      "sql": "CREATE TABLE mchash (a int, b text, c jsonb)\n  PARTITION BY HASH (a part_test_int4_ops, b part_test_text_ops);",
+      "statement_li": [
+        "CREATE TABLE mchash (a int, b text, c jsonb)\n  PARTITION BY HASH (a part_test_int4_ops, b part_test_text_ops);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl", "partition"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 2,
+      "kind": "sql",
+      "source_line": 11,
+      "sql": "CREATE TABLE mchash1\n  PARTITION OF mchash FOR VALUES WITH (MODULUS 4, REMAINDER 0);",
+      "statement_li": [
+        "CREATE TABLE mchash1\n  PARTITION OF mchash FOR VALUES WITH (MODULUS 4, REMAINDER 0);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl", "partition"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 3,
+      "kind": "sql",
+      "source_line": 15,
+      "sql": "SELECT satisfies_hash_partition(0, 4, 0, NULL);",
+      "statement_li": ["SELECT satisfies_hash_partition(0, 4, 0, NULL);"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "42000",
+        "severity": "ERROR",
+        "message": "could not open relation with OID 0",
+        "line_li": ["ERROR:  could not open relation with OID 0"],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "42000",
+      "error_message": "could not open relation with OID 0",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 4,
+      "kind": "sql",
+      "source_line": 18,
+      "sql": "SELECT satisfies_hash_partition('tenk1'::regclass, 4, 0, NULL);",
+      "statement_li": [
+        "SELECT satisfies_hash_partition('tenk1'::regclass, 4, 0, NULL);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "22023",
+        "severity": "ERROR",
+        "message": "\"tenk1\" is not a hash partitioned table",
+        "line_li": ["ERROR:  \"tenk1\" is not a hash partitioned table"],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "22023",
+      "error_message": "\"tenk1\" is not a hash partitioned table",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 5,
+      "kind": "sql",
+      "source_line": 21,
+      "sql": "SELECT satisfies_hash_partition('mchash1'::regclass, 4, 0, NULL);",
+      "statement_li": [
+        "SELECT satisfies_hash_partition('mchash1'::regclass, 4, 0, NULL);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "22023",
+        "severity": "ERROR",
+        "message": "\"mchash1\" is not a hash partitioned table",
+        "line_li": ["ERROR:  \"mchash1\" is not a hash partitioned table"],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "22023",
+      "error_message": "\"mchash1\" is not a hash partitioned table",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 6,
+      "kind": "sql",
+      "source_line": 24,
+      "sql": "SELECT satisfies_hash_partition('mchash'::regclass, 0, 0, NULL);",
+      "statement_li": [
+        "SELECT satisfies_hash_partition('mchash'::regclass, 0, 0, NULL);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "22023",
+        "severity": "ERROR",
+        "message": "modulus for hash partition must be an integer value greater than zero",
+        "line_li": [
+          "ERROR:  modulus for hash partition must be an integer value greater than zero"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "22023",
+      "error_message": "modulus for hash partition must be an integer value greater than zero",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 7,
+      "kind": "sql",
+      "source_line": 27,
+      "sql": "SELECT satisfies_hash_partition('mchash'::regclass, 1, -1, NULL);",
+      "statement_li": [
+        "SELECT satisfies_hash_partition('mchash'::regclass, 1, -1, NULL);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "22023",
+        "severity": "ERROR",
+        "message": "remainder for hash partition must be an integer value greater than or equal to zero",
+        "line_li": [
+          "ERROR:  remainder for hash partition must be an integer value greater than or equal to zero"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "22023",
+      "error_message": "remainder for hash partition must be an integer value greater than or equal to zero",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 8,
+      "kind": "sql",
+      "source_line": 30,
+      "sql": "SELECT satisfies_hash_partition('mchash'::regclass, 1, 1, NULL);",
+      "statement_li": [
+        "SELECT satisfies_hash_partition('mchash'::regclass, 1, 1, NULL);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "22023",
+        "severity": "ERROR",
+        "message": "remainder for hash partition must be less than modulus",
+        "line_li": [
+          "ERROR:  remainder for hash partition must be less than modulus"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "22023",
+      "error_message": "remainder for hash partition must be less than modulus",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 9,
+      "kind": "sql",
+      "source_line": 33,
+      "sql": "SELECT satisfies_hash_partition('mchash'::regclass, NULL, 0, NULL);",
+      "statement_li": [
+        "SELECT satisfies_hash_partition('mchash'::regclass, NULL, 0, NULL);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["satisfies_hash_partition"],
+        "row_li": [["f"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 10,
+      "kind": "sql",
+      "source_line": 36,
+      "sql": "SELECT satisfies_hash_partition('mchash'::regclass, 4, NULL, NULL);",
+      "statement_li": [
+        "SELECT satisfies_hash_partition('mchash'::regclass, 4, NULL, NULL);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["satisfies_hash_partition"],
+        "row_li": [["f"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 11,
+      "kind": "sql",
+      "source_line": 39,
+      "sql": "SELECT satisfies_hash_partition('mchash'::regclass, 4, 0, VARIADIC NULL::int[]);",
+      "statement_li": [
+        "SELECT satisfies_hash_partition('mchash'::regclass, 4, 0, VARIADIC NULL::int[]);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["satisfies_hash_partition"],
+        "row_li": [["f"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 12,
+      "kind": "sql",
+      "source_line": 42,
+      "sql": "SELECT satisfies_hash_partition('mchash'::regclass, 4, 0, NULL::int, NULL::text, NULL::json);",
+      "statement_li": [
+        "SELECT satisfies_hash_partition('mchash'::regclass, 4, 0, NULL::int, NULL::text, NULL::json);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "22023",
+        "severity": "ERROR",
+        "message": "number of partitioning columns (2) does not match number of partition keys provided (3)",
+        "line_li": [
+          "ERROR:  number of partitioning columns (2) does not match number of partition keys provided (3)"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "22023",
+      "error_message": "number of partitioning columns (2) does not match number of partition keys provided (3)",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 13,
+      "kind": "sql",
+      "source_line": 45,
+      "sql": "SELECT satisfies_hash_partition('mchash'::regclass, 3, 1, NULL::int);",
+      "statement_li": [
+        "SELECT satisfies_hash_partition('mchash'::regclass, 3, 1, NULL::int);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "22023",
+        "severity": "ERROR",
+        "message": "number of partitioning columns (2) does not match number of partition keys provided (1)",
+        "line_li": [
+          "ERROR:  number of partitioning columns (2) does not match number of partition keys provided (1)"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "22023",
+      "error_message": "number of partitioning columns (2) does not match number of partition keys provided (1)",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 14,
+      "kind": "sql",
+      "source_line": 48,
+      "sql": "SELECT satisfies_hash_partition('mchash'::regclass, 2, 1, NULL::int, NULL::int);",
+      "statement_li": [
+        "SELECT satisfies_hash_partition('mchash'::regclass, 2, 1, NULL::int, NULL::int);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "22023",
+        "severity": "ERROR",
+        "message": "column 2 of the partition key has type text, but supplied value is of type integer",
+        "line_li": [
+          "ERROR:  column 2 of the partition key has type text, but supplied value is of type integer"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "22023",
+      "error_message": "column 2 of the partition key has type text, but supplied value is of type integer",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 15,
+      "kind": "sql",
+      "source_line": 51,
+      "sql": "SELECT satisfies_hash_partition('mchash'::regclass, 4, 0, 0, ''::text);",
+      "statement_li": [
+        "SELECT satisfies_hash_partition('mchash'::regclass, 4, 0, 0, ''::text);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["satisfies_hash_partition"],
+        "row_li": [["f"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 16,
+      "kind": "sql",
+      "source_line": 54,
+      "sql": "SELECT satisfies_hash_partition('mchash'::regclass, 4, 0, 2, ''::text);",
+      "statement_li": [
+        "SELECT satisfies_hash_partition('mchash'::regclass, 4, 0, 2, ''::text);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["satisfies_hash_partition"],
+        "row_li": [["t"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 17,
+      "kind": "sql",
+      "source_line": 58,
+      "sql": "SELECT satisfies_hash_partition('mchash'::regclass, 2, 1,\n\t\t\t\t\t\t\t\tvariadic array[1,2]::int[]);",
+      "statement_li": [
+        "SELECT satisfies_hash_partition('mchash'::regclass, 2, 1,\n\t\t\t\t\t\t\t\tvariadic array[1,2]::int[]);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "22023",
+        "severity": "ERROR",
+        "message": "column 2 of the partition key has type \"text\", but supplied value is of type \"integer\"",
+        "line_li": [
+          "ERROR:  column 2 of the partition key has type \"text\", but supplied value is of type \"integer\""
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "22023",
+      "error_message": "column 2 of the partition key has type \"text\", but supplied value is of type \"integer\"",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 18,
+      "kind": "sql",
+      "source_line": 62,
+      "sql": "CREATE TABLE mcinthash (a int, b int, c jsonb)\n  PARTITION BY HASH (a part_test_int4_ops, b part_test_int4_ops);",
+      "statement_li": [
+        "CREATE TABLE mcinthash (a int, b int, c jsonb)\n  PARTITION BY HASH (a part_test_int4_ops, b part_test_int4_ops);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl", "partition"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 19,
+      "kind": "sql",
+      "source_line": 66,
+      "sql": "SELECT satisfies_hash_partition('mcinthash'::regclass, 4, 0,\n\t\t\t\t\t\t\t\tvariadic array[0, 0]);",
+      "statement_li": [
+        "SELECT satisfies_hash_partition('mcinthash'::regclass, 4, 0,\n\t\t\t\t\t\t\t\tvariadic array[0, 0]);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["satisfies_hash_partition"],
+        "row_li": [["f"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 20,
+      "kind": "sql",
+      "source_line": 70,
+      "sql": "SELECT satisfies_hash_partition('mcinthash'::regclass, 4, 0,\n\t\t\t\t\t\t\t\tvariadic array[0, 1]);",
+      "statement_li": [
+        "SELECT satisfies_hash_partition('mcinthash'::regclass, 4, 0,\n\t\t\t\t\t\t\t\tvariadic array[0, 1]);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["satisfies_hash_partition"],
+        "row_li": [["t"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 21,
+      "kind": "sql",
+      "source_line": 74,
+      "sql": "SELECT satisfies_hash_partition('mcinthash'::regclass, 4, 0,\n\t\t\t\t\t\t\t\tvariadic array[]::int[]);",
+      "statement_li": [
+        "SELECT satisfies_hash_partition('mcinthash'::regclass, 4, 0,\n\t\t\t\t\t\t\t\tvariadic array[]::int[]);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "22023",
+        "severity": "ERROR",
+        "message": "number of partitioning columns (2) does not match number of partition keys provided (0)",
+        "line_li": [
+          "ERROR:  number of partitioning columns (2) does not match number of partition keys provided (0)"
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "22023",
+      "error_message": "number of partitioning columns (2) does not match number of partition keys provided (0)",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 22,
+      "kind": "sql",
+      "source_line": 78,
+      "sql": "SELECT satisfies_hash_partition('mcinthash'::regclass, 4, 0,\n\t\t\t\t\t\t\t\tvariadic array[now(), now()]);",
+      "statement_li": [
+        "SELECT satisfies_hash_partition('mcinthash'::regclass, 4, 0,\n\t\t\t\t\t\t\t\tvariadic array[now(), now()]);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "error",
+        "sqlstate": "22023",
+        "severity": "ERROR",
+        "message": "column 1 of the partition key has type \"integer\", but supplied value is of type \"timestamp with time zone\"",
+        "line_li": [
+          "ERROR:  column 1 of the partition key has type \"integer\", but supplied value is of type \"timestamp with time zone\""
+        ],
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "error",
+      "sqlstate": "22023",
+      "error_message": "column 1 of the partition key has type \"integer\", but supplied value is of type \"timestamp with time zone\"",
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 23,
+      "kind": "sql",
+      "source_line": 82,
+      "sql": "create table text_hashp (a text) partition by hash (a);",
+      "statement_li": [
+        "create table text_hashp (a text) partition by hash (a);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl", "partition"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 24,
+      "kind": "sql",
+      "source_line": 83,
+      "sql": "create table text_hashp0 partition of text_hashp for values with (modulus 2, remainder 0);",
+      "statement_li": [
+        "create table text_hashp0 partition of text_hashp for values with (modulus 2, remainder 0);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl", "partition"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 25,
+      "kind": "sql",
+      "source_line": 84,
+      "sql": "create table text_hashp1 partition of text_hashp for values with (modulus 2, remainder 1);",
+      "statement_li": [
+        "create table text_hashp1 partition of text_hashp for values with (modulus 2, remainder 1);"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl", "partition"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "create",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 26,
+      "kind": "sql",
+      "source_line": 87,
+      "sql": "select satisfies_hash_partition('text_hashp'::regclass, 2, 0, 'xxx'::text) OR\n\t   satisfies_hash_partition('text_hashp'::regclass, 2, 1, 'xxx'::text) AS satisfies;",
+      "statement_li": [
+        "select satisfies_hash_partition('text_hashp'::regclass, 2, 0, 'xxx'::text) OR\n\t   satisfies_hash_partition('text_hashp'::regclass, 2, 1, 'xxx'::text) AS satisfies;"
+      ],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "rows",
+        "columns": ["satisfies"],
+        "row_li": [["t"]],
+        "declared_row_count": 1,
+        "row_count": 1,
+        "complete": true,
+        "notice_li": []
+      },
+      "feature_li": ["select"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "select",
+      "ast_error": null,
+      "expect_kind": "rows",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 27,
+      "kind": "sql",
+      "source_line": 91,
+      "sql": "DROP TABLE mchash;",
+      "statement_li": ["DROP TABLE mchash;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 28,
+      "kind": "sql",
+      "source_line": 92,
+      "sql": "DROP TABLE mcinthash;",
+      "statement_li": ["DROP TABLE mcinthash;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    },
+    {
+      "id": 29,
+      "kind": "sql",
+      "source_line": 93,
+      "sql": "DROP TABLE text_hashp;",
+      "statement_li": ["DROP TABLE text_hashp;"],
+      "statement_count": 1,
+      "echo_matched": true,
+      "echo_muted": false,
+      "supported": true,
+      "skip_reason": null,
+      "expected": {
+        "kind": "empty"
+      },
+      "feature_li": ["ddl"],
+      "ast_stmt_count": 1,
+      "ast_ok": true,
+      "ast_fallback": false,
+      "stmt_kind": "drop",
+      "ast_error": null,
+      "expect_kind": "empty",
+      "sqlstate": "00000",
+      "error_message": null,
+      "error_detail": null,
+      "error_hint": null
+    }
+  ]
+}
