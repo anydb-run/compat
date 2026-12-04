@@ -1,0 +1,136 @@
+# Subqueries: scalar, IN/NOT IN, EXISTS, correlated, derived tables and CTEs.
+
+statement ok
+drop table if exists slt_emp
+
+statement ok
+drop table if exists slt_dept
+
+statement ok
+create table slt_dept(id int primary key, name text)
+
+statement ok
+create table slt_emp(id int primary key, name text, dept_id int, salary int)
+
+statement ok
+insert into slt_dept values (10, 'eng'), (20, 'sales'), (30, 'hr')
+
+statement ok
+insert into slt_emp values (1, 'alice', 10, 100), (2, 'bob', 10, 80), (3, 'carol', 20, 120), (4, 'dave', null, 90)
+
+query I
+select (select max(salary) from slt_emp)
+----
+120
+
+query T
+select name from slt_emp where dept_id in (select id from slt_dept) order by name
+----
+alice
+bob
+carol
+
+query T
+select name from slt_emp where dept_id not in (select id from slt_dept) order by name
+----
+
+query T
+select name from slt_emp e where exists (select 1 from slt_dept d where d.id = e.dept_id) order by name
+----
+alice
+bob
+carol
+
+query T
+select name from slt_emp e where not exists (select 1 from slt_dept d where d.id = e.dept_id) order by name
+----
+dave
+
+query TI
+select e.name, (select count(*) from slt_emp x where x.dept_id = e.dept_id) from slt_emp e order by e.name
+----
+alice 2
+bob 2
+carol 1
+dave 0
+
+query TI
+select d.name, c.cnt from slt_dept d join (select dept_id, count(*) cnt from slt_emp group by dept_id) c on c.dept_id = d.id order by d.name
+----
+eng 2
+sales 1
+
+query II
+with totals as (select dept_id, sum(salary) total from slt_emp group by dept_id) select dept_id, total from totals where total > 100 order by dept_id
+----
+10 180
+20 120
+
+query II
+with counts as (select dept_id, count(*) n from slt_emp group by dept_id) select dept_id, n from counts order by dept_id nulls first
+----
+NULL 1
+10 2
+20 1
+
+query I
+select dept_id from slt_emp union select id from slt_dept order by 1
+----
+10
+20
+30
+NULL
+
+query I
+select count(*) from (select dept_id from slt_emp union all select id from slt_dept) u
+----
+7
+
+query I
+select dept_id from slt_emp intersect select id from slt_dept order by 1
+----
+10
+20
+
+query I
+select dept_id from slt_emp except select id from slt_dept order by 1
+----
+NULL
+
+query T
+select name from slt_emp where salary > (select avg(salary) from slt_emp) order by name
+----
+alice
+carol
+
+query T
+select name from slt_emp where dept_id in (select id from slt_dept where name like 'e%') order by name
+----
+alice
+bob
+
+query T
+select name from slt_emp where salary = (select max(salary) from slt_emp)
+----
+carol
+
+query T
+select name from slt_emp where dept_id = (select id from slt_dept where name = 'sales')
+----
+carol
+
+query T
+select d.name from slt_dept d where exists (select 1 from slt_emp e where e.dept_id = d.id and e.salary > 100)
+----
+sales
+
+query T
+select (select id from slt_dept where id = 99) is null
+----
+t
+
+statement ok
+drop table slt_emp
+
+statement ok
+drop table slt_dept

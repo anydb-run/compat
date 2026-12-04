@@ -1,0 +1,84 @@
+# Sorting: ORDER BY direction, NULL placement, LIMIT/OFFSET and sort modes.
+
+statement ok
+drop table if exists slt_sort
+
+statement ok
+create table slt_sort(id int primary key, name text, v int)
+
+statement ok
+insert into slt_sort values (1, 'b', 20), (2, 'a', 10), (3, 'c', null), (4, 'a', 20)
+
+query I
+select id from slt_sort order by v asc nulls last, id
+----
+2
+1
+4
+3
+
+query I
+select id from slt_sort order by v desc nulls first, id
+----
+3
+1
+4
+2
+
+query II
+select id, v from slt_sort order by name, v desc nulls last
+----
+4 20
+2 10
+1 20
+3 NULL
+
+query I
+select id from slt_sort order by id limit 2 offset 1
+----
+2
+3
+
+query T
+select distinct name from slt_sort order by name
+----
+a
+b
+c
+
+query T
+select name from slt_sort order by name, id limit 1
+----
+a
+
+query IT rowsort
+select name, v from slt_sort where v is not null
+----
+a 10
+a 20
+b 20
+
+query I valuesort
+select v from slt_sort where v is not null
+----
+10
+20
+20
+
+hash-threshold 2
+
+query I rowsort
+select v from slt_sort where v is not null
+----
+3 values hashing to af788254d9f9465b6a9f68932ee8f967
+
+hash-threshold 0
+
+query I
+select id from slt_sort order by id desc fetch first 2 rows only
+----
+4
+3
+
+statement ok
+drop table slt_sort

@@ -1,0 +1,78 @@
+# DDL: tables, defaults, constraints, ALTER TABLE, indexes and views.
+
+statement ok
+drop view if exists slt_adult
+
+statement ok
+drop table if exists slt_account
+
+statement ok
+drop table if exists slt_user
+
+statement ok
+create table slt_user(id int primary key, name text not null, score int not null, active boolean)
+
+statement ok
+create table slt_account(id int primary key, user_id int references slt_user(id), balance int not null)
+
+statement ok
+alter table slt_user add column town text
+
+statement ok
+alter table slt_user rename column town to city
+
+statement ok
+alter table slt_user drop column active
+
+statement ok
+create index slt_user_score_idx on slt_user(score)
+
+statement ok
+create unique index slt_user_name_uidx on slt_user(name)
+
+statement count 2
+insert into slt_user(id, name, score) values (1, 'alice', 30), (2, 'bob', 20)
+
+statement count 1
+insert into slt_user(id, name, score) values (3, 'carol', 10)
+
+statement ok
+update slt_user set city = 'unknown'
+
+query ITT rowsort
+select id, name, city from slt_user
+----
+1 alice unknown
+2 bob unknown
+3 carol unknown
+
+query IT rowsort
+select id, score from slt_user
+----
+1 30
+2 20
+3 10
+
+statement error duplicate key value
+insert into slt_user(id, name) values (1, 'dave')
+
+statement error null value in column
+insert into slt_user(id, name) values (4, null)
+
+statement ok
+create view slt_adult as select id, name from slt_user where score >= 20
+
+query IT rowsort
+select id, name from slt_adult
+----
+1 alice
+2 bob
+
+statement ok
+drop view slt_adult
+
+statement ok
+drop table slt_account
+
+statement ok
+drop table slt_user

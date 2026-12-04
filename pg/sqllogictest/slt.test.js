@@ -1,0 +1,158 @@
+import { describe, expect, test } from 'bun:test'
+import {
+  SORT_ROW,
+  conditionRuns,
+  errorMatch,
+  resultCompare,
+  sltParse
+} from './slt.js'
+
+describe('sqllogictest parser', () => {
+  test('parses statements, queries, comments and controls', () => {
+    const record_li = sltParse(`
+# setup
+statement ok
+create table t(a int)
+
+statement count 2
+insert into t values (1), (2)
+
+control sortmode rowsort
+
+query IT rowsort
+select a, 'x' from t
+----
+1 x
+2 x
+
+hash-threshold 10
+
+statement error duplicate key
+insert into t values (1)
+`)
+    expect(record_li.map((record) => record.kind)).toEqual([
+      'statement',
+      'statement',
+      'sortmode',
+      'query',
+      'hash',
+      'statement'
+    ])
+    expect(record_li[0].expect).toEqual({ kind: 'ok' })
+    expect(record_li[1].expect).toEqual({ kind: 'count', value: 2 })
+    expect(record_li[2].mode).toBe(SORT_ROW)
+    expect(record_li[3].sort_mode).toBe(SORT_ROW)
+    expect(record_li[3].type_li).toEqual(['I', 'T'])
+    expect(record_li[3].expect.result_li).toEqual(['1 x', '2 x'])
+    expect(record_li[4].threshold).toBe(10)
+    expect(record_li[5].expect).toEqual({
+      kind: 'regex',
+      value: 'duplicate key'
+    })
+  })
+
+  test('parses SQLSTATE and multiline error expectations', () => {
+    const record_li = sltParse(`
+statement error (42P01)
+select * from missing
+
+statement error
+select * from missing
+----
+relation "missing" does not exist
+`)
+    expect(record_li[0].expect).toEqual({ kind: 'sqlstate', value: '42P01' })
+    expect(record_li[1].expect).toEqual({
+      kind: 'multiline',
+      value: 'relation "missing" does not exist'
+    })
+  })
+
+  test('parses query error records and skip conditions', () => {
+    const record_li = sltParse(`
+onlyif anydb
+query error division by zero
+select 1 / 0
+`)
+    expect(record_li[0].expect).toEqual({
+      kind: 'regex',
+      value: 'division by zero'
+    })
+    expect(conditionRuns(record_li[0].conditions)).toBe(true)
+    expect(conditionRuns([{ kind: 'onlyif', label: 'risinglight' }])).toBe(
+      false
+    )
+    expect(conditionRuns([{ kind: 'skipif', label: 'anydb' }])).toBe(false)
+  })
+
+  test('rejects unknown directives and missing query types', () => {
+    expect(() => sltParse('nonsense ok\nselect 1')).toThrow()
+    expect(() => sltParse('query\nselect 1')).toThrow()
+  })
+})
+
+describe('sqllogictest result comparison', () => {
+  test('normalizes whitespace and compares rows', () => {
+    const compare = resultCompare([[' a ', 'b\tc']], null, 0, ['a b c'])
+    expect(compare.ok).toBe(true)
+  })
+
+  test('rowsort orders rows and valuesort flattens values', () => {
+    const rows = [
+      ['2', 'b'],
+      ['1', 'a']
+    ]
+    expect(resultCompare(rows, SORT_ROW, 0, ['1 a', '2 b']).ok).toBe(true)
+    expect(resultCompare(rows, 'valuesort', 0, ['1', '2', 'a', 'b']).ok).toBe(
+      true
+    )
+  })
+
+  test('hash threshold collapses sorted values deterministically', () => {
+    const compare = resultCompare(
+      [
+        ['2', 'b'],
+        ['1', 'a']
+      ],
+      SORT_ROW,
+      2,
+      ['4 values hashing to dcb405d9ab483907f29736a07728fa2d']
+    )
+    expect(compare.ok).toBe(true)
+    expect(compare.actual_li).toEqual([
+      '4 values hashing to dcb405d9ab483907f29736a07728fa2d'
+    ])
+  })
+
+  test('reports differing lines for the diff view', () => {
+    const compare = resultCompare([['1'], ['3']], null, 0, ['1', '2'])
+    expect(compare.ok).toBe(false)
+    expect(compare.actual_li).toEqual(['1', '3'])
+    expect(compare.expected_li).toEqual(['1', '2'])
+  })
+})
+
+describe('sqllogictest error matching', () => {
+  const error = { message: 'relation "missing" does not exist', code: '42P01' }
+  test('matches regex, SQLSTATE and multiline patterns', () => {
+    expect(errorMatch({ kind: 'regex', value: 'does not exist' }, error)).toBe(
+      true
+    )
+    expect(errorMatch({ kind: 'regex', value: '(?i)RELATION' }, error)).toBe(
+      true
+    )
+    expect(errorMatch({ kind: 'sqlstate', value: '42P01' }, error)).toBe(true)
+    expect(errorMatch({ kind: 'sqlstate', value: '42601' }, error)).toBe(false)
+    expect(errorMatch({ kind: 'any' }, error)).toBe(true)
+    expect(
+      errorMatch(
+        { kind: 'multiline', value: 'relation "missing" does not exist' },
+        error
+      )
+    ).toBe(true)
+  })
+
+  test('a missing error never matches', () => {
+    expect(errorMatch({ kind: 'any' }, null)).toBe(false)
+  })
+})

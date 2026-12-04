@@ -1,0 +1,61 @@
+# Aggregates: count/sum/avg/min/max, GROUP BY, HAVING, DISTINCT and FILTER.
+
+statement ok
+drop table if exists slt_val
+
+statement ok
+create table slt_val(id int primary key, grp text, v int)
+
+statement ok
+insert into slt_val values (1, 'a', 10), (2, 'a', null), (3, 'b', 30), (4, 'b', 10), (5, null, 20)
+
+query IIII
+select count(*), count(v), sum(v), count(distinct v) from slt_val
+----
+5 4 70 3
+
+query II
+select min(v), max(v) from slt_val
+----
+10 30
+
+query R
+select avg(v) from slt_val
+----
+17.5000000000000000
+
+query III
+select grp, count(*), sum(v) from slt_val group by grp order by grp nulls first
+----
+NULL 1 20
+a 2 10
+b 2 40
+
+query TI
+select grp, count(*) from slt_val group by grp having count(*) >= 2 order by grp
+----
+a 2
+b 2
+
+query TI
+select grp, sum(v) from slt_val group by grp having sum(v) > 20 order by grp
+----
+b 40
+
+query I
+select sum(distinct v) from slt_val
+----
+60
+
+query IIII
+select count(*), count(v) filter (where v is null), sum(v) filter (where v > 15), count(*) filter (where grp = 'a') from slt_val
+----
+5 0 50 2
+
+query IIIR
+select count(*), count(v), sum(v), avg(v) from slt_val where false
+----
+0 0 NULL NULL
+
+statement ok
+drop table slt_val

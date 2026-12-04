@@ -1,0 +1,76 @@
+# Joins: inner, outer, cross, self and aggregation.
+
+statement ok
+drop table if exists slt_order
+
+statement ok
+drop table if exists slt_customer
+
+statement ok
+create table slt_customer(id int primary key, name text, city text)
+
+statement ok
+create table slt_order(id int primary key, customer_id int, total int)
+
+statement ok
+insert into slt_customer values (1, 'alice', 'x'), (2, 'bob', 'y'), (3, 'carol', null)
+
+statement ok
+insert into slt_order values (10, 1, 100), (11, 1, 50), (12, 2, 75), (13, 9, 25)
+
+query ITI rowsort
+select c.name, o.id, o.total from slt_customer c join slt_order o on c.id = o.customer_id
+----
+alice 10 100
+alice 11 50
+bob 12 75
+
+query ITI
+select c.name, o.id, o.total from slt_customer c left join slt_order o on c.id = o.customer_id order by c.id, o.id nulls last
+----
+alice 10 100
+alice 11 50
+bob 12 75
+carol NULL NULL
+
+query ITI
+select c.name, o.id, o.total from slt_customer c right join slt_order o on c.id = o.customer_id order by o.id
+----
+alice 10 100
+alice 11 50
+bob 12 75
+NULL 13 25
+
+query ITI
+select c.name, o.id, o.total from slt_customer c full join slt_order o on c.id = o.customer_id order by c.id nulls last, o.id nulls last
+----
+alice 10 100
+alice 11 50
+bob 12 75
+carol NULL NULL
+NULL 13 25
+
+query I
+select count(*) from slt_customer cross join slt_order
+----
+12
+
+query IT
+select a.name, b.name from slt_customer a join slt_customer b on a.id < b.id order by a.id, b.id
+----
+alice bob
+alice carol
+bob carol
+
+query ITI
+select c.name, count(o.id), sum(o.total) from slt_customer c left join slt_order o on c.id = o.customer_id group by c.name order by c.name
+----
+alice 2 150
+bob 1 75
+carol 0 NULL
+
+statement ok
+drop table slt_order
+
+statement ok
+drop table slt_customer

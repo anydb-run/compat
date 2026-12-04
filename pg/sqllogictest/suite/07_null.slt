@@ -1,0 +1,110 @@
+# NULL semantics: predicates, three-valued logic, DISTINCT FROM and coercion.
+
+statement ok
+drop table if exists slt_null
+
+statement ok
+create table slt_null(id int primary key, v int, s text)
+
+statement ok
+insert into slt_null values (1, 10, 'x'), (2, null, null), (3, 0, '')
+
+query I
+select id from slt_null where v is null
+----
+2
+
+query I
+select id from slt_null where s is null
+----
+2
+
+query IT
+select id, s = '' from slt_null order by id
+----
+1 f
+2 NULL
+3 t
+
+query I
+select id from slt_null where s is distinct from 'x' order by id
+----
+2
+3
+
+query I
+select id from slt_null where v is not distinct from null
+----
+2
+
+query TTTT
+select null = null, null <> null, null and false, null or false
+----
+NULL NULL f NULL
+
+query IT
+select id, v + 1 from slt_null order by id
+----
+1 11
+2 NULL
+3 1
+
+query III
+select count(*), count(v), sum(v) from slt_null
+----
+3 2 10
+
+query IT
+select id, coalesce(v, -1) from slt_null order by id
+----
+1 10
+2 -1
+3 0
+
+query I
+select id from slt_null order by v asc nulls last, id
+----
+3
+1
+2
+
+query I
+select id from slt_null order by v desc nulls first, id
+----
+2
+1
+3
+
+query TTT
+select '' = '', '' is null, null is null
+----
+t f t
+
+query T
+select nullif(0, 0) is null
+----
+t
+
+query I
+select id from slt_null where v > 0 order by id
+----
+1
+
+query I
+select id from slt_null where not (v = 10) order by id
+----
+3
+
+query I
+select id from slt_null where s in ('x', '') order by id
+----
+1
+3
+
+query I
+select id from slt_null where s not in ('x') order by id
+----
+3
+
+statement ok
+drop table slt_null

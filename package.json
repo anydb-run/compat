@@ -3,8 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test:pg": "bun test pg/tool pg/pgadmin_e2e pg/psycopg pg/sqlsmith",
-    "test:sqlsmith": "bun test pg/sqlsmith"
+    "test:pg": "bun test pg/tool pg/pgadmin_e2e pg/psycopg pg/sqlsmith pg/sqllogictest",
+    "test:sqlsmith": "bun test pg/sqlsmith",
+    "test:sqllogictest": "bun test pg/sqllogictest"
   },
   "devDependencies": {
     "@1-/mdt": "^0.1.14",
