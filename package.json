@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test:pg": "bun test pg/tool pg/pgadmin_e2e"
+    "test:pg": "bun test pg/tool pg/pgadmin_e2e pg/psycopg"
   },
   "devDependencies": {
     "@1-/mdt": "^0.1.14",

@@ -1,9 +1,20 @@
 #!/usr/bin/env -S bun --no-env-file
-// Starts a mock anydbd when needed and runs the psycopg 3 wire suite.
+// Builds anydbd, starts a standalone mock instance when needed, then runs the
+// psycopg 3 wire suite.
+//
+// Two deployment modes:
+//
+// - Standalone mock (default): `bun pg/psycopg/run.js` rebuilds
+//   `anydb_srv` and starts `anydbd --mock` on `--host:--port`. The mock
+//   backend is deterministic and needs no TiKV cluster.
+// - External cluster: pass `--dsn` (or set `ANYDB_DSN`) for an anydbd that
+//   already runs against TiKV. No local build or process is started; the
+//   caller owns daemon freshness.
 //
 // Usage:
 //   bun pg/psycopg/run.js
-//   bun pg/psycopg/run.js --build
+//   bun pg/psycopg/run.js --no-build
+//   bun pg/psycopg/run.js --no-start --no-build
 //   bun pg/psycopg/run.js --dsn "host=127.0.0.1 port=5432 user=anydb password=secret dbname=anydb"
 
 import { closeSync, existsSync, openSync } from 'node:fs'
@@ -25,15 +36,56 @@ const DIR = import.meta.dirname,
   READY_STEP_MS = 200,
   SUITE = join(DIR, 'suite.py')
 
+// Builds the connection string used by the standalone mock instance.
+export const defaultDsn = (host, port) =>
+  `host=${host} port=${port} user=${DEFAULT_USER} password=${DEFAULT_PASSWORD} dbname=${DEFAULT_DB}`
+
 // Returns the directory that contains the importable `psycopg` package. The
 // reference checkout nests the package under `psycopg/psycopg`; a pip source
 // tree keeps it at the repository root. Both layouts are supported.
-const psycopgDir = () => {
-    const env = process.env.PSYCOPG_PATH
-    if (env) return env
+export const psycopgDir = (env = process.env) => {
+    const path = env.PSYCOPG_PATH
+    if (path) return path
     const outer = join(REPO_ROOT, 'ref', 'eco', 'app', 'psycopg'),
       inner = join(outer, 'psycopg')
     return existsSync(join(inner, 'psycopg', '__init__.py')) ? inner : outer
+  },
+  // Resolves pure runtime configuration from parsed arguments and environment.
+  // `start` decides whether a local mock is spawned; `build` therefore only
+  // applies to runs that spawn it.
+  configResolve = (opt, env = process.env) => {
+    const host = opt.host,
+      port = opt.port,
+      dsn = opt.dsn ?? env.ANYDB_DSN ?? defaultDsn(host, port),
+      external = opt.dsn !== undefined || env.ANYDB_DSN !== undefined,
+      start = !opt['no-start'] && !external
+    return {
+      host,
+      port,
+      dsn,
+      external,
+      start,
+      build: start && !opt['no-build'],
+      bin: opt.bin ?? env.ANYDBD_BIN ?? DEFAULT_BIN,
+      python: opt.python ?? env.PSYCOPG_PYTHON ?? 'python3'
+    }
+  },
+  parse = (arg_li = Bun.argv.slice(2)) => {
+    const { values: opt } = parseArgs({
+      args: arg_li,
+      options: {
+        dsn: { type: 'string' },
+        host: { type: 'string', default: DEFAULT_HOST },
+        port: { type: 'string', default: DEFAULT_PORT },
+        bin: { type: 'string' },
+        python: { type: 'string' },
+        'no-build': { type: 'boolean', default: false },
+        'no-start': { type: 'boolean', default: false },
+        help: { type: 'boolean', default: false }
+      },
+      strict: true
+    })
+    return opt
   },
   // Whether a TCP endpoint accepts connections.
   listening = async (host, port) => {
@@ -59,11 +111,10 @@ const psycopgDir = () => {
     }
     return false
   },
-  // Builds the daemon unless an explicit binary is supplied.
-  buildDaemon = async (bin, force) => {
-    if (!force && existsSync(bin)) return
+  // Rebuilds the daemon so a run never validates a stale binary.
+  buildDaemon = async () => {
     console.log('building anydbd')
-    await $`cargo build -p anydb_srv`.cwd(ANYDB_DIR)
+    await $({ cwd: ANYDB_DIR })`cargo build -p anydb_srv`
   },
   // Starts anydbd on the requested endpoint and returns the child process.
   startDaemon = (bin, host, port) => {
@@ -91,33 +142,29 @@ const psycopgDir = () => {
       )
     return { child, log, log_fd }
   },
-  parse = () => {
-    const { values } = parseArgs({
-      args: Bun.argv.slice(2),
-      options: {
-        dsn: { type: 'string' },
-        host: { type: 'string', default: DEFAULT_HOST },
-        port: { type: 'string', default: DEFAULT_PORT },
-        bin: { type: 'string' },
-        python: { type: 'string' },
-        build: { type: 'boolean', default: false },
-        'no-start': { type: 'boolean', default: false },
-        help: { type: 'boolean', default: false }
-      },
-      strict: true
-    })
-    return values
+  stopDaemon = async (daemon) => {
+    daemon.child.kill()
+    await daemon.child.exited
+    closeSync(daemon.log_fd)
   },
   help = () => {
     console.log(`psycopg 3 wire suite
 
+Standalone mock (default): rebuilds anydbd and starts \`anydbd --mock\`.
+The default run refuses an endpoint that already serves another daemon, so
+it never validates a process it did not build.
+External cluster: pass --dsn for an anydbd already running against TiKV;
+run.js then skips both the build and process start. Reuse an existing local
+daemon with --no-start.
+
 Options:
-  --dsn <dsn>      connection string (default: mock anydbd on 127.0.0.1:5432)
+  --dsn <dsn>      connection string for an external cluster
+                   (default: standalone mock on 127.0.0.1:5432)
   --host <host>    mock listener host (default: 127.0.0.1)
   --port <port>    mock listener port (default: 5432)
   --bin <path>     anydbd binary (default: anydb/target/debug/anydbd)
   --python <path>  Python interpreter (default: python3)
-  --build          rebuild anydbd before starting it
+  --no-build       skip the default \`cargo build -p anydb_srv\`
   --no-start       connect to an already running anydbd
   --help           show this help
 `)
@@ -128,54 +175,56 @@ Options:
       help()
       return 0
     }
-    const host = argv.host,
-      port = argv.port,
-      bin = argv.bin ?? process.env.ANYDBD_BIN ?? DEFAULT_BIN,
-      python = argv.python ?? process.env.PSYCOPG_PYTHON ?? 'python3',
-      dsn =
-        argv.dsn ??
-        process.env.ANYDB_DSN ??
-        `host=${host} port=${port} user=${DEFAULT_USER} password=${DEFAULT_PASSWORD} dbname=${DEFAULT_DB}`,
+    const { host, port, dsn, bin, python, build, start } = configResolve(argv),
       running = await listening(host, port)
-    let daemon = null
+    // Reusing an already listening endpoint would test a process run.js did
+    // not build, so require the caller to opt in explicitly.
+    if (running && start) {
+      console.error(
+        `${host}:${port} already serves a daemon; pass --no-start to reuse ` +
+          `it, --dsn for an external cluster, or --port for another endpoint`
+      )
+      return 1
+    }
+    if (!running && !start) {
+      console.error(
+        `no anydbd listening on ${host}:${port}; start one or drop --no-start`
+      )
+      return 1
+    }
+    if (build) await buildDaemon()
 
+    let daemon = null
     if (!running) {
-      if (argv['no-start']) {
-        console.error(`no anydbd listening on ${host}:${port}`)
+      if (await listening(host, port)) {
+        console.error(`${host}:${port} became occupied while building`)
         return 1
       }
-      await buildDaemon(bin, argv.build)
       console.log(`starting ${bin} on ${host}:${port}`)
       daemon = startDaemon(bin, host, port)
       if (!(await waitReady(host, port))) {
         console.error(`anydbd did not become ready; see ${daemon.log}`)
-        daemon.child.kill()
-        await daemon.child.exited
-        closeSync(daemon.log_fd)
+        await stopDaemon(daemon)
         return 1
       }
     }
 
-    const pyPath = psycopgDir(),
+    const py_path = psycopgDir(),
       existing = process.env.PYTHONPATH,
       child = Bun.spawn([python, SUITE], {
         cwd: DIR,
         env: {
           ...process.env,
           ANYDB_DSN: dsn,
-          PYTHONPATH: existing ? `${pyPath}:${existing}` : pyPath
+          PYTHONPATH: existing ? `${py_path}:${existing}` : py_path
         },
         stdout: 'inherit',
         stderr: 'inherit'
       }),
       code = await child.exited
 
-    if (daemon) {
-      daemon.child.kill()
-      await daemon.child.exited
-      closeSync(daemon.log_fd)
-    }
+    if (daemon) await stopDaemon(daemon)
     return code
   }
 
-process.exit(await main())
+if (import.meta.main) process.exit(await main())

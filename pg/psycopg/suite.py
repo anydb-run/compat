@@ -259,6 +259,17 @@ def listen_notify():
         second.rollback()
         assert list(first.notifies(timeout=0.3)) == []
 
+        # PostgreSQL delivers a notification to the issuing backend too.
+        self_pid = first.execute("select pg_backend_pid()").fetchone()[0]
+        assert self_pid == first.info.backend_pid
+        first.execute(
+            "select pg_notify('psycopg_wire_channel', %s)", ("self",)
+        )
+        assert [
+            (item.channel, item.payload, item.pid)
+            for item in first.notifies(timeout=1.0, stop_after=1)
+        ] == [("psycopg_wire_channel", "self", self_pid)]
+
         first.execute("unlisten psycopg_wire_channel")
         second.execute("notify psycopg_wire_channel, 'ignored'")
         assert list(first.notifies(timeout=0.3)) == []
@@ -385,48 +396,48 @@ def diagnostic_fields():
                 (
                     'insert into "' + name + '" values (2, 2, 3)',
                     "23505",
-                    "psycopg_wire_uniq",
+                    name,
                     None,
+                    "psycopg_wire_uniq",
                 ),
                 (
                     'insert into "' + name + '" values (2, -1, 3)',
                     "23514",
-                    "psycopg_wire_check",
+                    name,
                     None,
+                    "psycopg_wire_check",
                 ),
                 (
                     'insert into "' + name + '" (id, v) values (3, 1)',
                     "23502",
-                    None,
+                    name,
                     "w",
+                    None,
                 ),
                 (
                     'select * from "'
                     + table("missing")
                     + '"',
                     "42P01",
+                    table("missing"),
                     None,
                     None,
                 ),
             ]
-            for sql, sqlstate, constraint, column in cases:
+            for sql, sqlstate, table_name, column_name, constraint_name in cases:
                 try:
                     conn.execute(sql)
                     raise AssertionError("expected " + sqlstate)
                 except psycopg.errors.Error as err:
                     diag = err.diag
-                    assert diag.sqlstate == sqlstate, (sql, diag.sqlstate)
-                    if constraint is not None:
-                        assert diag.constraint_name == constraint, (
-                            sql,
-                            diag.constraint_name,
-                        )
-                    if column is not None:
-                        assert diag.column_name == column, (
-                            sql,
-                            diag.column_name,
-                        )
-                    assert diag.table_name
+                    got = (
+                        diag.sqlstate,
+                        diag.table_name,
+                        diag.column_name,
+                        diag.constraint_name,
+                    )
+                    want = (sqlstate, table_name, column_name, constraint_name)
+                    assert got == want, (sql, got, want)
             try:
                 conn.execute("select 1 +")
                 raise AssertionError("expected syntax error")

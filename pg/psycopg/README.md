@@ -1,29 +1,44 @@
 # psycopg 3 线协议兼容性套件
 
-用官方 Python 驱动 psycopg 3.3.9 连接运行中的 anydbd，覆盖扩展查询、参数类型推断、流水线、COPY 双向传输、监听通知、取消请求与二进制编解码。
+用官方 Python 驱动 psycopg 3.3.9 连接 anydbd，覆盖扩展查询、参数类型推断、流水线、COPY 双向传输、监听通知、取消请求与二进制编解码。
 
 ## 运行
 
-默认在 127.0.0.1:5432 启动一个确定性的 mock anydbd，随后运行全部用例：
+默认模式会先执行 `cargo build -p anydb_srv` 重建可执行文件，再在 127.0.0.1:5432 启动确定性的 mock 实例，随后运行全部用例：
 
 ```sh
 bun pg/psycopg/run.js
 ```
 
-连接已有实例时跳过启动：
+mock 实例不依赖 TiKV，适合本地与持续集成。默认模式要求端口空闲，避免误连其他进程构建的实例；端口已占用时请改用 `--no-start` 或 `--port`。跳过重建可直接复用已有产物：
 
 ```sh
-bun pg/psycopg/run.js --no-start --dsn "host=10.0.0.5 port=5432 user=anydb password=secret dbname=anydb"
+bun pg/psycopg/run.js --no-build
+```
+
+连接已在运行的 mock 实例时，不再构建或启动进程：
+
+```sh
+bun pg/psycopg/run.js --no-start --no-build
+```
+
+连接外部 TiKV 集群时使用 `--dsn`。此时套件不构建、不启动任何进程，实例是否最新由调用方保证：
+
+```sh
+bun pg/psycopg/run.js --dsn "host=10.0.0.5 port=5432 user=anydb password=secret dbname=anydb"
 ```
 
 参数：
 
-- `--dsn`：连接字符串，默认使用本地 mock 实例。
+- `--dsn`：外部集群的连接字符串；指定后进入外部模式。
 - `--host`、`--port`：mock 实例监听地址，默认 127.0.0.1:5432。
 - `--bin`：anydbd 可执行文件，默认 anydb/target/debug/anydbd。
 - `--python`：Python 解释器，默认 python3。
-- `--build`：启动前重新构建 anydbd。
-- `--no-start`：不启动新进程，直接连接现有实例。
+- `--no-build`：跳过默认的 anydb_srv 重建。
+- `--no-start`：不启动新进程，连接已有实例。
+- `--help`：显示帮助。
+
+`ANYDB_DSN`、`ANYDBD_BIN`、`PSYCOPG_PYTHON` 分别作为 `--dsn`、`--bin`、`--python` 的环境变量回退。
 
 ## 说明
 
