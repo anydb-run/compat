@@ -48,6 +48,7 @@ bun pg/pgjdbc/run.js --no-start --no-build --host 10.0.0.5 --port 5432
 - 保存点：回滚到保存点、释放保存点。
 - COPY：文本与二进制导入导出，含空值。
 - 编解码：整数、浮点、布尔、文本、字节串、numeric、日期时间、UUID、jsonb。
+- 数组：`array[1,2,3]` 与 `array['x','y']` 的具体数组类型 OID（`_int4`、`_text`）、`getArray()` 基础类型与元素解码。
 - 元数据：目录、模式、表、表类型查询。
 - 诊断：唯一约束、非空约束、缺表与语法错误的 SQLSTATE。
 

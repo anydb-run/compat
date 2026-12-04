@@ -9,6 +9,7 @@
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.math.BigDecimal;
+import java.sql.Array;
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
 import java.sql.Date;
@@ -513,17 +514,39 @@ public final class PgjdbcSuite {
   private static void nullAndArrayRoundTrip() throws Exception {
     try (Connection conn = connect();
          PreparedStatement ps = conn.prepareStatement(
-             "SELECT ?::int AS v, ?::text AS t, array[1,2,3] AS a")) {
+             "SELECT ?::int AS v, ?::text AS t, array[1,2,3] AS a, "
+                 + "array['x','y'] AS b")) {
       ps.setNull(1, Types.INTEGER);
       ps.setNull(2, Types.VARCHAR);
       try (ResultSet rs = ps.executeQuery()) {
         assertTrue(rs.next(), "row");
         assertEquals(null, rs.getObject(1), "null int");
         assertEquals(null, rs.getObject(2), "null text");
-        // Array expressions currently report the polymorphic `anyarray` OID,
-        // so read the text form instead of asking the driver for the element
-        // delimiter metadata.
-        assertEquals("{1,2,3}", rs.getString(3), "array");
+
+        ResultSetMetaData md = rs.getMetaData();
+        assertEquals(Types.ARRAY, md.getColumnType(3), "int4[] jdbc type");
+        assertEquals("_int4", md.getColumnTypeName(3), "int4[] type name");
+        Array ints = rs.getArray(3);
+        assertTrue(ints != null, "int4[] value");
+        assertEquals("int4", ints.getBaseTypeName(), "int4[] base type");
+        Object[] int_items = (Object[]) ints.getArray();
+        assertEquals(3, int_items.length, "int4[] length");
+        for (int index = 0; index < int_items.length; index++) {
+          assertEquals(
+              index + 1,
+              ((Number) int_items[index]).intValue(),
+              "int4[] element " + index);
+        }
+
+        assertEquals(Types.ARRAY, md.getColumnType(4), "text[] jdbc type");
+        assertEquals("_text", md.getColumnTypeName(4), "text[] type name");
+        Array texts = rs.getArray(4);
+        assertTrue(texts != null, "text[] value");
+        assertEquals("text", texts.getBaseTypeName(), "text[] base type");
+        assertEquals(
+            Arrays.asList("x", "y"),
+            Arrays.asList((Object[]) texts.getArray()),
+            "text[] elements");
       }
     }
   }
