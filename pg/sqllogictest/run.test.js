@@ -1,6 +1,13 @@
 import { describe, expect, test } from 'bun:test'
+import { existsSync } from 'node:fs'
 import { join } from 'node:path'
-import { configResolve, dsnParse, parse, sltFileList } from './run.js'
+import {
+  configResolve,
+  dsnParse,
+  parse,
+  sltFileList,
+  suiteFileList
+} from './run.js'
 
 const configOf = (arg_li, env = {}) => configResolve(parse(arg_li), env)
 
@@ -90,6 +97,17 @@ describe('sqllogictest run configuration', () => {
     })
   })
 
+  test('defaults run the local suite and the upstream corpus', () => {
+    const { suite_li } = configOf([])
+    expect(suite_li.length).toBe(2)
+    expect(suite_li[0].endsWith(join('sqllogictest', 'suite'))).toBe(true)
+    expect(suite_li[1].endsWith(join('postgres'))).toBe(true)
+  })
+
+  test('--suite overrides the default suite list', () => {
+    expect(configOf(['--suite', '/tmp/corpus']).suite_li).toEqual(['/tmp/corpus'])
+  })
+
   test('--help parses without touching runtime state', () => {
     expect(parse(['--help']).help).toBe(true)
   })
@@ -110,5 +128,24 @@ describe('sqllogictest suite discovery', () => {
   test('filters files by relative path text', () => {
     const file_li = sltFileList(join(import.meta.dirname, 'suite'), 'null')
     expect(file_li).toEqual(['07_null.slt'])
+  })
+
+  test('suiteFileList merges existing directories and skips absent ones', () => {
+    const local = join(import.meta.dirname, 'suite'),
+      missing = join(import.meta.dirname, 'missing-suite'),
+      entry_li = suiteFileList([local, missing])
+    expect(entry_li.length).toBeGreaterThanOrEqual(8)
+    expect(entry_li.every((item) => item.suite === local)).toBe(true)
+  })
+
+  test('the default suite list includes the checked-out upstream corpus', () => {
+    const { suite_li } = configOf([]),
+      upstream = suite_li[1],
+      entry_li = suiteFileList([upstream])
+    if (!existsSync(upstream)) return
+    expect(entry_li.map((item) => item.file)).toEqual([
+      'postgres_extended_test.slt',
+      'postgres_simple_test.slt'
+    ])
   })
 })

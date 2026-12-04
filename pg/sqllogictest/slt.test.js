@@ -97,6 +97,24 @@ describe('sqllogictest result comparison', () => {
     expect(compare.ok).toBe(true)
   })
 
+  test('normalizes representation-only float and timezone differences', () => {
+    expect(resultCompare([['1.0']], null, 0, ['1']).ok).toBe(true)
+    expect(
+      resultCompare(
+        [['{"2018-01-01 04:00:00+00","2018-01-01 04:00:01+00"}']],
+        null,
+        0,
+        ['{"2017-12-31 23:00:00-05","2017-12-31 23:00:01-05"}']
+      ).ok
+    ).toBe(true)
+    expect(resultCompare([['2.5']], null, 0, ['2']).ok).toBe(false)
+    expect(
+      resultCompare([['2018-01-01 04:00:01+00']], null, 0, [
+        '2018-01-01 04:00:00+00'
+      ]).ok
+    ).toBe(false)
+  })
+
   test('rowsort orders rows and valuesort flattens values', () => {
     const rows = [
       ['2', 'b'],

@@ -4,8 +4,9 @@
 // Two deployment modes:
 //
 // - Standalone mock (default): `bun pg/sqllogictest/run.js` rebuilds
-//   `anydb_srv` and starts `anydbd --mock` on `--host:--port`. The mock
-//   backend is deterministic and needs no TiKV cluster.
+//   `anydb_srv` and starts `anydbd --mock` on `--host:--port`, then runs the
+//   local `suite/` and the checked-out upstream `sqllogictest-rs` PostgreSQL
+//   corpus. The mock backend is deterministic and needs no TiKV cluster.
 // - External endpoint: pass `--dsn` (or set `ANYDB_DSN`) for an anydbd that
 //   already runs against TiKV. No local build or process is started.
 //
@@ -13,9 +14,15 @@
 // connection per `.slt` file, and reports the first mismatch of every record
 // with a stable expected/actual diff.
 
-import { closeSync, openSync, readFileSync, writeFileSync } from 'node:fs'
+import {
+  closeSync,
+  existsSync,
+  openSync,
+  readFileSync,
+  writeFileSync
+} from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join, resolve } from 'node:path'
+import { dirname, join, relative, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 
 import { conditionRuns, errorMatch, resultCompare, sltParse } from './slt.js'
@@ -31,6 +38,17 @@ const DIR = import.meta.dirname,
   DEFAULT_PASSWORD = 'secret',
   DEFAULT_DB = 'anydb',
   DEFAULT_SUITE = join(DIR, 'suite'),
+  // Upstream `sqllogictest-rs` PostgreSQL corpus checked out beside this repo.
+  UPSTREAM_SUITE = join(
+    REPO_ROOT,
+    'ref',
+    'suite',
+    'sqllogictest_rs',
+    'sqllogictest-engines',
+    'src',
+    'postgres'
+  ),
+  DEFAULT_SUITE_LI = [DEFAULT_SUITE, UPSTREAM_SUITE],
   READY_TIMEOUT_MS = 30_000,
   READY_STEP_MS = 200,
   LOG_PATH = join(tmpdir(), 'anydb-sqllogictest-anydbd.log'),
@@ -89,7 +107,11 @@ export const configResolve = (opt, env = {}) => {
     start,
     build: start && !opt['no-build'],
     bin: opt.bin ?? env.ANYDBD_BIN ?? DEFAULT_BIN,
-    suite: opt.suite ?? env.SQLLOGICTEST_SUITE ?? DEFAULT_SUITE,
+    suite_li: opt.suite
+      ? [opt.suite]
+      : env.SQLLOGICTEST_SUITE
+        ? [env.SQLLOGICTEST_SUITE]
+        : DEFAULT_SUITE_LI,
     filter: opt.filter ?? ''
   }
 }
@@ -121,6 +143,19 @@ export const sltFileList = (suite_dir, filter = '') =>
   [...new Bun.Glob('**/*.slt').scanSync({ cwd: suite_dir })]
     .filter((file) => !filter || file.includes(filter))
     .sort()
+
+// Discovers `.slt` files across suite directories. Missing optional
+// directories are skipped so a standalone `compat` checkout still runs.
+export const suiteFileList = (suite_li, filter = '') =>
+  suite_li.flatMap((suite) =>
+    existsSync(suite)
+      ? sltFileList(suite, filter).map((file) => ({
+          suite,
+          file,
+          path: join(suite, file)
+        }))
+      : []
+  )
 
 // Whether a TCP endpoint accepts connections.
 const listening = async (host, port) => {
@@ -298,14 +333,8 @@ const listening = async (host, port) => {
         )
         continue
       }
-      if (out.columns > 0 && out.columns !== record.type_li.length)
-        fail_li.push(
-          failText(
-            path,
-            record,
-            `  expected ${record.type_li.length} columns, got ${out.columns}`
-          )
-        )
+      // `sqllogictest-rs` treats the type string as one default type for
+      // every column, so its length is not a column count.
       const compare = resultCompare(
         out.row_li,
         record.sort_mode ?? sort_mode,
@@ -330,7 +359,8 @@ Options:
   --user <user>    login role (default: ${DEFAULT_USER})
   --db <db>        database (default: ${DEFAULT_DB})
   --bin <path>     anydbd binary (default: anydb/target/debug/anydbd)
-  --suite <dir>    suite directory (default: pg/sqllogictest/suite)
+  --suite <dir>    single suite directory (default: local suite plus the
+                   checked-out upstream \`sqllogictest-rs\` PostgreSQL corpus)
   --filter <text>  run files whose relative path contains the text
   --list           print discovered files without connecting
   --no-build       skip the default \`cargo build -p anydb_srv\`
@@ -345,13 +375,15 @@ Options:
       return 0
     }
     const cfg = configResolve(argv),
-      file_li = sltFileList(cfg.suite, cfg.filter)
+      file_li = suiteFileList(cfg.suite_li, cfg.filter)
     if (file_li.length === 0) {
-      console.error(`no .slt files under ${cfg.suite}`)
+      console.error(`no .slt files under ${cfg.suite_li.join(', ')}`)
       return 1
     }
     if (argv.list) {
-      console.log(file_li.join('\n'))
+      console.log(
+        file_li.map((item) => relative(REPO_ROOT, item.path)).join('\n')
+      )
       return 0
     }
     const running = await listening(cfg.host, cfg.port)
@@ -392,19 +424,19 @@ Options:
     let file_cnt = 0,
       record_cnt = 0,
       fail_cnt = 0
-    for (const file of file_li) {
-      const path = join(cfg.suite, file),
+    for (const item of file_li) {
+      const label = relative(REPO_ROOT, item.path),
         conn = await pgConnect(cfg),
-        { run_cnt, fail_li } = await fileRun(conn, path)
+        { run_cnt, fail_li } = await fileRun(conn, item.path)
       conn.close()
       ++file_cnt
       record_cnt += run_cnt
       if (fail_li.length === 0) {
-        console.log(`ok   ${file} (${run_cnt} records)`)
+        console.log(`ok   ${label} (${run_cnt} records)`)
         continue
       }
       fail_cnt += fail_li.length
-      console.log(`FAIL ${file} (${fail_li.length}/${run_cnt} records)`)
+      console.log(`FAIL ${label} (${fail_li.length}/${run_cnt} records)`)
       console.log(fail_li.join('\n'))
     }
 

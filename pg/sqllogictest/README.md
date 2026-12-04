@@ -1,16 +1,18 @@
 # sqllogictest 兼容性套件
 
-用 `sqllogictest-rs` v0.29.1 的 `.slt` 语法连接 anydbd，覆盖建表与变更、增删改、连接、聚合、表达式、排序、空值语义与子查询。
+用 `sqllogictest-rs` v0.29.1 的 `.slt` 语法连接 anydbd，覆盖建表与变更、增删改、连接、聚合、表达式、排序、空值语义与子查询，并同时运行上游仓库自带的 PostgreSQL 语料。
 
 运行器自带 PostgreSQL v3 简单查询客户端，支持 SCRAM-SHA-256、MD5 与明文认证，不需要 `psql` 或 `tokio-postgres`。每个文件使用一条连接，记录之间共享会话状态。
 
 ## 运行
 
-默认模式先执行 `cargo build -p anydb_srv` 重建可执行文件，再在 127.0.0.1:5432 启动确定性的 mock 实例，随后运行 `suite/` 下的全部套件：
+默认模式先执行 `cargo build -p anydb_srv` 重建可执行文件，再在 127.0.0.1:5432 启动确定性的 mock 实例，随后依次运行本地 `suite/` 与上游 `../ref/suite/sqllogictest_rs/sqllogictest-engines/src/postgres/` 下的全部套件：
 
 ```sh
 bun pg/sqllogictest/run.js
 ```
+
+上游语料缺失时（例如只检出 `compat` 子仓）自动跳过，只运行本地套件。
 
 mock 实例不依赖 TiKV，适合本地与持续集成。默认模式要求端口空闲，避免误连其他进程构建的实例；跳过重建可直接复用已有产物：
 
@@ -36,7 +38,7 @@ bun pg/sqllogictest/run.js --dsn "host=10.0.0.5 port=5432 user=anydb password=se
 - `--host`、`--port`：mock 实例监听地址，默认 127.0.0.1:5432。
 - `--user`、`--db`：本地登录角色与数据库，默认 anydb。
 - `--bin`：anydbd 可执行文件，默认 anydb/target/debug/anydbd。
-- `--suite`：套件目录，默认 pg/sqllogictest/suite。
+- `--suite`：只运行指定目录，覆盖默认的本地套件与上游语料。
 - `--filter`：只运行相对路径包含该文本的文件。
 - `--list`：只列出发现的文件，不连接实例。
 - `--no-build`：跳过默认的 anydb_srv 重建。
@@ -63,3 +65,5 @@ bun pg/sqllogictest/run.js --dsn "host=10.0.0.5 port=5432 user=anydb password=se
 每个文件输出一行结果与记录数。失败时按 `文件:行号` 打印记录类型、SQL 以及稳定的期望值与实际值差异，任一记录失败时进程返回非零。
 
 比较规则与 `sqllogictest-rs` 一致：单值去除首尾空白并压缩连续空白，行排序与值排序分别对应 `rowsort` 与 `valuesort`，超过 `hash-threshold` 时改为输出整行哈希；`statement error` 支持正则、`(SQLSTATE)` 与多行精确匹配。
+
+上游语料的 `timestamptz` 期望值录制于非 UTC 会话，浮点期望值采用 `1` 这类最短显示。比较前把带数值偏移的时间统一换算为同一 UTC 时刻，并把 `1.0` 这类整数值浮点归一为 `1`，避免纯表示差异掩盖真实结果差异。

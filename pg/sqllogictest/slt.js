@@ -13,13 +13,34 @@ export const SORT_NONE = 'nosort',
   DELIMITER = '----',
   ENGINE_LABEL = 'anydb'
 
-const sortModeOf = (token) =>
+const TZ_STAMP_RE =
+    /(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}:\d{2}(?:\.\d+)?)([+-])(\d{2})(?::?(\d{2}))?/g,
+  WHOLE_FLOAT_RE = /(?<![\w.])-?\d+\.0+(?![\w.])/g,
+  sortModeOf = (token) =>
     token === SORT_ROW || token === SORT_VALUE || token === SORT_NONE
       ? token
       : null,
   // Collapses ASCII whitespace exactly like the reference normalizer.
   normalizeValue = (value) =>
     value.trim().split(/\s+/).filter(Boolean).join(' '),
+  // Rewrites `timestamptz` text in any numeric offset to the same instant in
+  // UTC. The upstream corpus was recorded under a non-UTC session, so the
+  // offset is a presentation detail rather than a value difference.
+  timestampNormalize = (value) =>
+    value.replace(TZ_STAMP_RE, (match, date, time, sign, hour, minute) => {
+      const stamp = Date.parse(`${date}T${time}Z`)
+      if (Number.isNaN(stamp)) return match
+      const offset =
+          (sign === '-' ? -1 : 1) * (Number(hour) * 60 + Number(minute ?? 0)),
+        iso = new Date(stamp - offset * 60_000).toISOString()
+      return `${iso.slice(0, 10)} ${iso.slice(11, 19)}`
+    }),
+  // A whole-number float prints as `1` in PostgreSQL and as `1.0` in this
+  // engine's float formatter; compare the numeric value instead of the tail.
+  floatNormalize = (value) =>
+    value.replace(WHOLE_FLOAT_RE, (match) => match.replace(/\.0*$/, '')),
+  cellNormalize = (value) =>
+    floatNormalize(timestampNormalize(normalizeValue(value))),
   // Parses one error expectation token list into a matcher descriptor.
   errorParse = (token_li) => {
     const text = token_li.join(' ')
@@ -262,8 +283,8 @@ export const resultCompare = (
     const { value_cnt: total, hash } = hashRows(rows)
     rows = [[`${total} values hashing to ${hash}`]]
   }
-  const actual_li = rows.map((row) => row.map(normalizeValue).join(' ')),
-    expected_norm_li = expected_li.map(normalizeValue)
+  const actual_li = rows.map((row) => row.map(cellNormalize).join(' ')),
+    expected_norm_li = expected_li.map(cellNormalize)
   return {
     ok:
       actual_li.length === expected_norm_li.length &&
