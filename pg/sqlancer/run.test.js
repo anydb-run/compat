@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { configResolve, dsnEndpoint, parse } from './run.js'
+import { configResolve, dsnEndpoint, oracleConfigGen, parse } from './run.js'
 
 const configOf = (arg_li, env = {}) => configResolve(parse(arg_li), env)
 
@@ -108,5 +108,15 @@ describe('sqlancer build and endpoint resolution', () => {
 
   test('unknown options are rejected', () => {
     expect(() => parse(['--bogus'])).toThrow()
+  })
+
+  test('upstream oracle configurations stay bounded and real', () => {
+    expect(oracleConfigGen('mixed')).toEqual(['PQS,NOREC', 'PQS,QUERY_PARTITIONING'])
+    expect(oracleConfigGen('norec')).toEqual(['PQS,NOREC'])
+    expect(oracleConfigGen('tlp')).toEqual(['PQS,QUERY_PARTITIONING'])
+    expect(oracleConfigGen('pqs')).toEqual(['PQS'])
+    expect(oracleConfigGen('bogus')).toBeNull()
+    expect(parse([]).seed).toBe('5')
+    expect(parse([])['num-queries']).toBe('200')
   })
 })

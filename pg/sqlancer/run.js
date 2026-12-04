@@ -1,46 +1,62 @@
 #!/usr/bin/env -S bun --no-env-file
-// Deterministic bounded-seed SQLancer NoREC/TLP/PQS runner against anydbd.
+// Deterministic bounded-seed upstream SQLancer runner against anydbd.
 //
-// Two deployment modes:
+// Default mode rebuilds `anydb_srv`, starts `anydbd --mock`, ensures the
+// compatibility `test` database, builds/caches the real upstream
+// `ref/suite/sqlancer` jar and runs its PostgreSQL `NoREC`, `QUERY_PARTITIONING`
+// (`TLP`) and `PQS` oracles. `--dsn`/`ANYDB_DSN` switch to an external endpoint
+// and skip every build and local process start.
 //
-// - Standalone mock (default): `bun pg/sqlancer/run.js` rebuilds `anydb_srv`
-//   and starts `anydbd --mock` on `--host:--port`.
-// - External endpoint: pass `--dsn` (or set `ANYDB_DSN`). The runner parses the
-//   host and port from the DSN and never builds or starts a local daemon.
-//
-// The upstream SQLancer jar is used when it is supplied with `--sqlancer-jar`;
-// otherwise the bundled generator replays the same seed range through `psql`
-// and checks the NoREC/TLP/PQS oracle invariants directly.
+// The runner fails loudly: a non-zero upstream exit, a daemon panic or an
+// unreachable endpoint is reported instead of being converted into a skip.
 
-import { closeSync, openSync, readFileSync, writeFileSync } from 'node:fs'
+import {
+  closeSync,
+  cpSync,
+  existsSync,
+  mkdirSync,
+  openSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  writeFileSync
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
-import {
-  MAX_CASE_DEFAULT,
-  ORACLE_LI,
-  SCHEMA_SQL,
-  caseGen,
-  pqsBuild,
-  seedListGen
-} from './generator.js'
 
 const DIR = import.meta.dirname,
   REPO_ROOT = join(DIR, '..', '..', '..'),
   ANYDB_DIR = join(REPO_ROOT, 'anydb'),
+  SQLANCER_SRC = join(REPO_ROOT, 'ref', 'suite', 'sqlancer'),
+  SQLANCER_CACHE = join(REPO_ROOT, 'compat', '.cache', 'sqlancer'),
+  SQLANCER_JAR_NAME = 'sqlancer-2.0.0.jar',
   DEFAULT_BIN = join(ANYDB_DIR, 'target', 'debug', 'anydbd'),
   DEFAULT_HOST = '127.0.0.1',
   DEFAULT_PORT = '5432',
   DEFAULT_USER = 'anydb',
   DEFAULT_PASSWORD = 'secret',
   DEFAULT_DB = 'anydb',
-  NULL_TEXT = '\\N',
+  DEFAULT_TEST_DB = 'test',
+  DEFAULT_SEED = '5',
+  DEFAULT_SEED_COUNT = '1',
+  DEFAULT_NUM_QUERIES = '200',
+  DEFAULT_TIMEOUT_SECONDS = '60',
   READY_TIMEOUT_MS = 30_000,
   READY_STEP_MS = 200,
   PANIC_RE = /\bpanicked at\b|fatal runtime error|stack overflow|SIGSEGV|SIGABRT|core dumped/,
   LOG_PATH = join(tmpdir(), 'anydb-sqlancer-anydbd.log'),
+  SQLANCER_LOG_PATH = join(tmpdir(), 'anydb-sqlancer-upstream.log'),
   URI_DSN_RE = /^postgres(ql)?:\/\//i,
   CONNINFO_RE = /([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(?:'((?:[^'\\]|\\.)*)'|(\S+))/g,
+  // Upstream PostgreSQL oracle names; `PQS` is paired with each target oracle
+  // so SQLancer constrains generated table types to its known set.
+  ORACLE_CONFIG_MAP = new Map([
+    ['mixed', ['PQS,NOREC', 'PQS,QUERY_PARTITIONING']],
+    ['norec', ['PQS,NOREC']],
+    ['tlp', ['PQS,QUERY_PARTITIONING']],
+    ['pqs', ['PQS']]
+  ]),
   // Parses one libpq key-value connection string into a plain object.
   conninfoParse = (dsn) => {
     const kv = {}
@@ -48,6 +64,18 @@ const DIR = import.meta.dirname,
       kv[key] = quoted === undefined ? bare : quoted.replace(/\\(.)/g, '$1')
     }
     return kv
+  },
+  // Replaces the database name of a URI or key-value DSN.
+  dsnWithDb = (dsn, db) => {
+    if (URI_DSN_RE.test(dsn)) {
+      const url = new URL(dsn)
+      url.pathname = '/' + db
+      return url.toString()
+    }
+    if (/(^|\s)dbname\s*=/.test(dsn)) {
+      return dsn.replace(/(^|\s)dbname\s*=\s*(?:'((?:[^'\\]|\\.)*)'|(\S+))/, `$1dbname=${db}`)
+    }
+    return `${dsn} dbname=${db}`
   }
 
 // Extracts the probed host and port from a libpq DSN in URI or key-value form.
@@ -80,13 +108,16 @@ export const dsnEndpoint = (dsn) => {
       jar: opt['sqlancer-jar'] ?? env.SQLANCER_JAR
     }
   },
+  // Expands the requested oracle name into the upstream configurations to run.
+  oracleConfigGen = (oracle) => ORACLE_CONFIG_MAP.get(oracle) ?? null,
   parse = (arg_li = Bun.argv.slice(2)) => {
     const { values: opt } = parseArgs({
       args: arg_li,
       options: {
-        seed: { type: 'string', default: '1' },
-        'seed-count': { type: 'string', default: '4' },
-        'max-cases': { type: 'string', default: String(MAX_CASE_DEFAULT) },
+        seed: { type: 'string', default: DEFAULT_SEED },
+        'seed-count': { type: 'string', default: DEFAULT_SEED_COUNT },
+        'num-queries': { type: 'string', default: DEFAULT_NUM_QUERIES },
+        'timeout-seconds': { type: 'string', default: DEFAULT_TIMEOUT_SECONDS },
         oracle: { type: 'string', default: 'mixed' },
         dsn: { type: 'string' },
         host: { type: 'string', default: DEFAULT_HOST },
@@ -97,6 +128,7 @@ export const dsnEndpoint = (dsn) => {
         'sqlancer-jar': { type: 'string' },
         'no-build': { type: 'boolean', default: false },
         'no-start': { type: 'boolean', default: false },
+        'no-sqlancer-build': { type: 'boolean', default: false },
         'dry-run': { type: 'boolean', default: false },
         verbose: { type: 'boolean', default: false },
         help: { type: 'boolean', default: false }
@@ -108,6 +140,7 @@ export const dsnEndpoint = (dsn) => {
 
 // Returns the admin endpoint that never collides with the PostgreSQL port.
 const adminPort = (port) => (Number(port) < 60000 ? Number(port) + 1000 : 19187),
+  sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
   // Whether a TCP endpoint accepts connections.
   listening = async (host, port) => {
     try {
@@ -122,7 +155,6 @@ const adminPort = (port) => (Number(port) < 60000 ? Number(port) + 1000 : 19187)
       return false
     }
   },
-  sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
   // Waits until anydbd accepts connections or the deadline expires.
   waitReady = async (host, port) => {
     const deadline = Date.now() + READY_TIMEOUT_MS
@@ -167,6 +199,13 @@ const adminPort = (port) => (Number(port) < 60000 ? Number(port) + 1000 : 19187)
       )
     return { child, log_fd }
   },
+  // Stops one daemon and closes its log descriptor.
+  daemonStop = async (daemon) => {
+    if (!daemon) return
+    daemon.child.kill()
+    await daemon.child.exited
+    closeSync(daemon.log_fd)
+  },
   // Connection string accepted by psql and libpq.
   connInfo = (cfg) =>
     cfg.dsn ??
@@ -180,10 +219,6 @@ const adminPort = (port) => (Number(port) < 60000 ? Number(port) + 1000 : 19187)
     '-t',
     '-v',
     'ON_ERROR_STOP=1',
-    '-P',
-    `null=${NULL_TEXT}`,
-    '-F',
-    '\t',
     '-c',
     sql
   ],
@@ -199,147 +234,63 @@ const adminPort = (port) => (Number(port) < 60000 ? Number(port) + 1000 : 19187)
     const code = await child.exited
     return { code, stdout: await stdout, stderr: await stderr }
   },
-  // Splits psql's aligned-tuple output into rows of columns.
-  rowParse = (stdout) =>
-    stdout
-      .split('\n')
-      .filter((line) => line.length > 0)
-      .map((line) => line.split('\t')),
-  // Runs one statement and reports either its rows or the SQL error text.
-  queryRun = async (conn, sql) => {
-    const out = await sqlRun(conn, sql)
-    if (out.code !== 0) return { ok: false, stderr: out.stderr, sql }
-    return { ok: true, row_li: rowParse(out.stdout), sql }
-  },
-  // Runs a setup script through psql stdin.
-  scriptRun = async (conn, sql) => {
-    const child = Bun.spawn(
-        [
-          'psql',
-          conn,
-          '-X',
-          '-q',
-          '-v',
-          'ON_ERROR_STOP=1',
-          '-f',
-          '-'
-        ],
-        {
-          stdin: 'pipe',
-          stdout: 'ignore',
-          stderr: 'pipe',
-          env: { ...process.env, PGPASSWORD: process.env.ANYDB_PASSWORD ?? DEFAULT_PASSWORD }
-        }
-      ),
-      stderr = new Response(child.stderr).text()
-    child.stdin.write(sql)
-    child.stdin.end()
-    const code = await child.exited
-    return { code, stderr: await stderr }
-  },
-  firstColumn = (row_li) => row_li.map((row) => row[0]),
-  // Compares two result lists with the SQLancer cardinality plus set rule.
-  setCompare = (left_li, right_li) => {
-    if (left_li.length !== right_li.length) {
-      return `cardinality ${left_li.length} != ${right_li.length}`
+  // Creates the compatibility database when the endpoint does not have it.
+  testDbEnsure = async (conn, test_conn, test_db) => {
+    const probe = await sqlRun(test_conn, 'SELECT 1')
+    if (probe.code === 0) return
+    if (!/does not exist|InvalidCatalogName|3D000/i.test(probe.stderr)) {
+      throw new Error(`cannot connect to database ${test_db}: ${probe.stderr.trim()}`)
     }
-    const left = new Set(left_li),
-      right = new Set(right_li)
-    if (left.size !== right.size) return `distinct cardinality ${left.size} != ${right.size}`
-    for (const value of left) if (!right.has(value)) return `missing ${JSON.stringify(value)}`
-    return ''
-  },
-  // Materializes a PQS pivot row into a column-name map.
-  pivotMap = (row) => ({
-    c0: row[0] === NULL_TEXT ? null : row[0],
-    c1: row[1] === NULL_TEXT ? null : row[1],
-    c2: row[2] === NULL_TEXT ? null : row[2],
-    c3: row[3] === NULL_TEXT ? null : row[3],
-    c4: row[4] === NULL_TEXT ? null : row[4],
-    c5: row[5] === NULL_TEXT ? null : row[5]
-  }),
-  // Runs one oracle case. Returns 'pass', 'skip' or a mismatch description.
-  oracleRun = async (conn, test_case) => {
-    switch (test_case.kind) {
-      case 'norec': {
-        const optimized = await queryRun(conn, test_case.optimized)
-        if (!optimized.ok) return { status: 'skip', stderr: optimized.stderr }
-        const unoptimized = await queryRun(conn, test_case.unoptimized)
-        if (!unoptimized.ok) return { status: 'skip', stderr: unoptimized.stderr }
-        const expected = Number(unoptimized.row_li[0]?.[0] ?? 0),
-          actual = optimized.row_li.length
-        return actual === expected
-          ? { status: 'pass' }
-          : {
-              status: 'mismatch',
-              detail: `NoREC count ${actual} != ${expected}\n${test_case.optimized}\n${test_case.unoptimized}`
-            }
-      }
-      case 'tlp_where':
-      case 'tlp_having': {
-        const original = await queryRun(conn, test_case.original)
-        if (!original.ok) return { status: 'skip', stderr: original.stderr }
-        const left_li = firstColumn(original.row_li)
-        let right_li
-        if (test_case.union) {
-          const combined = await queryRun(conn, test_case.partition_li.join(' UNION ALL '))
-          if (!combined.ok) return { status: 'skip', stderr: combined.stderr }
-          right_li = firstColumn(combined.row_li)
-        } else {
-          right_li = []
-          for (const sql of test_case.partition_li) {
-            const out = await queryRun(conn, sql)
-            if (!out.ok) return { status: 'skip', stderr: out.stderr }
-            right_li.push(...firstColumn(out.row_li))
-          }
-        }
-        const diff = setCompare(left_li, right_li)
-        return diff
-          ? {
-              status: 'mismatch',
-              detail: `TLP ${diff}\n${test_case.original}\n${test_case.partition_li.join('\n')}`
-            }
-          : { status: 'pass' }
-      }
-      case 'tlp_aggregate': {
-        const original = await queryRun(conn, test_case.original)
-        if (!original.ok) return { status: 'skip', stderr: original.stderr }
-        const metamorphic = `SELECT ${test_case.outer}(agg0) FROM (${test_case.partition_li.join(' UNION ALL ')}) AS asdf`,
-          combined = await queryRun(conn, metamorphic)
-        if (!combined.ok) return { status: 'skip', stderr: combined.stderr }
-        const left = original.row_li[0]?.[0] ?? NULL_TEXT,
-          right = combined.row_li[0]?.[0] ?? NULL_TEXT
-        return left === right
-          ? { status: 'pass' }
-          : {
-              status: 'mismatch',
-              detail: `TLP aggregate ${left} != ${right}\n${test_case.original}\n${metamorphic}`
-            }
-      }
-      default: {
-        const pivot_sql = `SELECT a.c0, a.c1, a.c2, a.c3, a.c4, a.c5 FROM sqlancer.${test_case.table} AS a ORDER BY a.c0 LIMIT 1 OFFSET ${test_case.offset}`,
-          pivot = await queryRun(conn, pivot_sql)
-        if (!pivot.ok || pivot.row_li.length === 0) {
-          return { status: 'skip', stderr: pivot.stderr ?? 'empty pivot' }
-        }
-        const built = pqsBuild(test_case, pivotMap(pivot.row_li[0]))
-        if (built === null) return { status: 'skip', stderr: 'pivot value not expressible' }
-        const query = await queryRun(conn, built.query)
-        if (!query.ok) return { status: 'skip', stderr: query.stderr }
-        const contain = await queryRun(conn, built.containment)
-        if (!contain.ok) return { status: 'skip', stderr: contain.stderr }
-        const hit = Number(contain.row_li[0]?.[0] ?? 0)
-        return hit > 0
-          ? { status: 'pass' }
-          : {
-              status: 'mismatch',
-              detail: `PQS pivot missing from its own result\n${built.query}\n${built.containment}`
-            }
-      }
+    const created = await sqlRun(conn, `CREATE DATABASE ${test_db}`)
+    if (created.code !== 0) {
+      throw new Error(`cannot create database ${test_db}: ${created.stderr.trim()}`)
     }
   },
-  // Runs the upstream SQLancer jar for one seed.
-  upstreamRun = async (jar, cfg, seed, oracle, password) => {
+  // Builds the upstream SQLancer jar into the untracked compat cache.
+  sqlancerJarBuild = async () => {
+    if (!existsSync(SQLANCER_SRC)) {
+      throw new Error(`upstream SQLancer source is missing at ${SQLANCER_SRC}`)
+    }
+    const cache_src = join(SQLANCER_CACHE, 'src'),
+      jar = join(cache_src, 'target', SQLANCER_JAR_NAME)
+    if (existsSync(jar)) return jar
+    console.log(`building SQLancer from ${SQLANCER_SRC}`)
+    rmSync(cache_src, { recursive: true, force: true })
+    mkdirSync(cache_src, { recursive: true })
+    cpSync(realpathSync(SQLANCER_SRC), cache_src, {
+      recursive: true,
+      filter: (src) => !src.includes('/.git') && !src.includes('/target') && !src.includes('/logs')
+    })
+    // `mise` may expose an unconfigured `mvn` shim, so probe the explicit tool
+    // invocation before falling back to a PATH `mvn`.
+    const candidates_li = [
+      ...(Bun.which('mise') ? [['mise', 'x', 'maven@3.9.16', '--', 'mvn']] : []),
+      ...(Bun.which('mvn') ? [['mvn']] : [])
+    ]
+    let mvn_li = null
+    for (const candidate of candidates_li) {
+      const probe = Bun.spawn([...candidate, '-v'], { stdout: 'ignore', stderr: 'ignore' })
+      if ((await probe.exited) === 0) {
+        mvn_li = candidate
+        break
+      }
+    }
+    if (!mvn_li) {
+      throw new Error('maven is required to build ref/suite/sqlancer; install mvn or mise')
+    }
+    const child = Bun.spawn([...mvn_li, '-B', '-DskipTests', 'package'], {
+      cwd: cache_src,
+      stdout: 'inherit',
+      stderr: 'inherit'
+    })
+    if ((await child.exited) !== 0) throw new Error('SQLancer build failed')
+    if (!existsSync(jar)) throw new Error(`SQLancer build produced no ${SQLANCER_JAR_NAME}`)
+    return jar
+  },
+  // Runs one upstream SQLancer configuration for one seed.
+  upstreamRun = async (jar, cfg, seed, oracle, query_cnt, timeout_seconds, password) => {
+    const work_dir = join(SQLANCER_CACHE, 'work')
+    mkdirSync(work_dir, { recursive: true })
     const child = Bun.spawn(
         [
           'java',
@@ -347,12 +298,18 @@ const adminPort = (port) => (Number(port) < 60000 ? Number(port) + 1000 : 19187)
           jar,
           '--num-threads',
           '1',
-          '--num-tries',
-          '1',
           '--random-seed',
           String(seed),
+          '--num-tries',
+          '1',
+          '--num-queries',
+          String(query_cnt),
           '--timeout-seconds',
-          '10',
+          String(timeout_seconds),
+          '--exit-code-error',
+          '1',
+          '--print-progress-information',
+          'false',
           '--host',
           cfg.host,
           '--port',
@@ -365,51 +322,51 @@ const adminPort = (port) => (Number(port) < 60000 ? Number(port) + 1000 : 19187)
           '--oracle',
           oracle,
           '--connection-url',
-          `postgresql://${cfg.host}:${cfg.port}/${cfg.db}`
+          `postgresql://${cfg.host}:${cfg.port}/${DEFAULT_TEST_DB}`
         ],
-        { stdout: 'pipe', stderr: 'pipe' }
+        { cwd: work_dir, stdout: 'pipe', stderr: 'pipe' }
       ),
       stdout = new Response(child.stdout).text(),
       stderr = new Response(child.stderr).text()
     const code = await child.exited
     return { code, stdout: await stdout, stderr: await stderr }
   },
-  // Renders one oracle case for verbose and failure reports.
-  caseSql = (test_case) => {
-    if (test_case.kind === 'pqs') {
-      return `-- pqs ${test_case.table} offset ${test_case.offset} cond ${JSON.stringify(test_case.cond_li)} expr ${test_case.expr}`
-    }
-    if (test_case.partition_li) return [test_case.original, ...test_case.partition_li].join('\n')
-    return `${test_case.optimized}\n${test_case.unoptimized}`
-  },
   // Scans the daemon log for a crash signature.
   crashIn = (text) => PANIC_RE.exec(text)?.[0] ?? '',
-  connectionLost = (stderr) =>
-    /connection|server closed|terminating connection|broken pipe/i.test(stderr),
+  // Expands a base seed into its deterministic list.
+  seedListGen = (seed, count) => {
+    const seed_li = []
+    for (let i = 0; i < count; i += 1) seed_li.push(seed + i)
+    return seed_li
+  },
   help = () => {
-    console.log(`SQLancer bounded-seed replay
+    console.log(`Upstream SQLancer bounded-seed runner
 
-Standalone mock (default): rebuilds anydbd and starts \`anydbd --mock\`.
+Standalone mock (default): rebuilds anydbd, starts \`anydbd --mock\`, creates
+the compatibility \`test\` database, builds/caches the real upstream
+\`ref/suite/sqlancer\` jar and runs the PostgreSQL NoREC, TLP and PQS oracles.
 External endpoint: pass --dsn (or set ANYDB_DSN) for an already running
-server; run.js parses its host and port and skips the build and process start.
-Reuse an existing local daemon with --no-start.
+server; the runner probes its host and port and skips every local build/start.
 
 Options:
-  --seed <n>            base seed (default: 1)
-  --seed-count <n>      deterministic seed count (default: 4)
-  --max-cases <n>       oracle cases per seed (default: ${MAX_CASE_DEFAULT})
-  --oracle <name>       mixed, norec, tlp or pqs (default: mixed)
-  --dsn <dsn>           libpq connection string (also ANYDB_DSN)
-  --host <host>         mock listener host (default: ${DEFAULT_HOST})
-  --port <port>         mock listener port (default: ${DEFAULT_PORT})
-  --user <user>         login role (default: ${DEFAULT_USER})
-  --db <db>             database (default: ${DEFAULT_DB})
-  --bin <path>          anydbd binary (default: anydb/target/debug/anydbd)
-  --sqlancer-jar <path> upstream SQLancer jar; omit to use the bundled oracles
-  --no-build            skip the default \`cargo build -p anydb_srv\`
-  --no-start            connect to an already running anydbd
-  --dry-run             print every generated oracle case without connecting
-  --help                show this help
+  --seed <n>               base seed (default: ${DEFAULT_SEED})
+  --seed-count <n>         deterministic seed count (default: ${DEFAULT_SEED_COUNT})
+  --num-queries <n>        upstream queries per seed (default: ${DEFAULT_NUM_QUERIES})
+  --timeout-seconds <n>    upstream per-seed timeout (default: ${DEFAULT_TIMEOUT_SECONDS})
+  --oracle <name>          mixed, norec, tlp or pqs (default: mixed)
+  --dsn <dsn>              libpq connection string (also ANYDB_DSN)
+  --host <host>            mock listener host (default: ${DEFAULT_HOST})
+  --port <port>            mock listener port (default: ${DEFAULT_PORT})
+  --user <user>            login role (default: ${DEFAULT_USER})
+  --db <db>                admin database (default: ${DEFAULT_DB})
+  --bin <path>             anydbd binary (default: anydb/target/debug/anydbd)
+  --sqlancer-jar <path>    use an existing upstream jar (also SQLANCER_JAR)
+  --no-build               skip the default \`cargo build -p anydb_srv\`
+  --no-start               connect to an already running anydbd
+  --no-sqlancer-build      require the cached upstream jar instead of building
+  --dry-run                print the upstream commands without connecting
+  --verbose                echo upstream output for successful runs
+  --help                   show this help
 `)
   },
   main = async () => {
@@ -418,32 +375,42 @@ Options:
       help()
       return 0
     }
-    if (!ORACLE_LI.includes(argv.oracle) && argv.oracle !== 'mixed') {
-      console.error(`unknown oracle ${argv.oracle}; expected mixed, ${ORACLE_LI.join(', ')}`)
+    const oracle_cfg_li = oracleConfigGen(argv.oracle)
+    if (oracle_cfg_li === null) {
+      console.error(`unknown oracle ${argv.oracle}; expected mixed, norec, tlp or pqs`)
       return 2
     }
     const seed = Number(argv.seed),
       seed_count = Number(argv['seed-count']),
-      max_cases = Number(argv['max-cases'])
-    if (![seed, seed_count, max_cases].every(Number.isInteger)) {
-      console.error('seed, seed-count and max-cases must be integers')
+      query_cnt = Number(argv['num-queries']),
+      timeout_seconds = Number(argv['timeout-seconds'])
+    if (![seed, seed_count, query_cnt, timeout_seconds].every(Number.isInteger)) {
+      console.error('seed, seed-count, num-queries and timeout-seconds must be integers')
       return 2
     }
-    const seed_li = seedListGen(seed, seed_count),
-      case_li = seed_li.map((item) => [item, caseGen(item, max_cases, argv.oracle)])
+    if (seed_count < 1 || seed_count > 1_000 || query_cnt < 1 || timeout_seconds < 1) {
+      console.error('seed-count must be 1..1000; num-queries and timeout-seconds must be positive')
+      return 2
+    }
+    const seed_li = seedListGen(seed, seed_count)
     if (argv['dry-run']) {
-      for (const [item, list] of case_li) {
-        console.log(`-- seed ${item}`)
-        for (const test_case of list) {
-          if (test_case.kind === 'pqs') console.log(`-- pqs ${test_case.table} offset ${test_case.offset}`)
-          else if (test_case.partition_li) console.log(test_case.partition_li.join('\n'))
-          else console.log(`${test_case.optimized}\n${test_case.unoptimized}`)
+      for (const item of seed_li) {
+        for (const oracle of oracle_cfg_li) {
+          console.log(
+            `java -jar <sqlancer> --num-threads 1 --random-seed ${item} ` +
+              `--num-queries ${query_cnt} --timeout-seconds ${timeout_seconds} ` +
+              `postgres --oracle ${oracle} --connection-url postgresql://<host>:<port>/${DEFAULT_TEST_DB}`
+          )
         }
       }
       return 0
     }
+    if (!Bun.which('java')) {
+      console.error('java is required to run upstream SQLancer')
+      return 2
+    }
     if (!Bun.which('psql')) {
-      console.error('psql is required for the bundled oracle backend')
+      console.error('psql is required to probe and prepare the endpoint')
       return 2
     }
     const { host, port, dsn, bin, external, build, start, jar } = configResolve(argv),
@@ -456,9 +423,24 @@ Options:
         password,
         db: argv.db
       }),
+      test_conn = dsn
+        ? connInfo({
+            dsn: dsnWithDb(dsn, DEFAULT_TEST_DB),
+            host,
+            port,
+            user: argv.user,
+            password,
+            db: DEFAULT_TEST_DB
+          })
+        : connInfo({
+            dsn: undefined,
+            host,
+            port,
+            user: argv.user,
+            password,
+            db: DEFAULT_TEST_DB
+          }),
       running = await listening(host, port)
-    // Reusing an already listening endpoint would test a process run.js did
-    // not build, so require the caller to opt in explicitly.
     if (running && start) {
       console.error(
         `${host}:${port} already serves a daemon; pass --no-start to reuse ` +
@@ -475,7 +457,15 @@ Options:
       return 1
     }
     if (build) await buildDaemon()
-
+    let jar_path = jar ?? (argv['no-sqlancer-build'] ? null : await sqlancerJarBuild())
+    if (jar_path === null) {
+      const cached = join(SQLANCER_CACHE, 'src', 'target', SQLANCER_JAR_NAME)
+      if (!existsSync(cached)) {
+        console.error('no cached SQLancer jar; drop --no-sqlancer-build or pass --sqlancer-jar')
+        return 1
+      }
+      jar_path = cached
+    }
     let daemon = null
     if (!running) {
       if (await listening(host, port)) {
@@ -486,91 +476,55 @@ Options:
       daemon = startDaemon(bin, host, port)
       if (!(await waitReady(host, port))) {
         console.error(`anydbd did not become ready; see ${LOG_PATH}`)
-        daemon.child.kill()
-        await daemon.child.exited
-        closeSync(daemon.log_fd)
+        await daemonStop(daemon)
         return 1
       }
     }
-
-    const setup = await scriptRun(conn, `${SCHEMA_SQL}\n`)
-    if (setup.code !== 0) {
-      console.error(`schema setup failed:\n${setup.stderr}`)
-      if (daemon) {
-        daemon.child.kill()
-        await daemon.child.exited
-        closeSync(daemon.log_fd)
-      }
+    try {
+      await testDbEnsure(conn, test_conn, DEFAULT_TEST_DB)
+    } catch (err) {
+      console.error(err.message)
+      await daemonStop(daemon)
       return 1
     }
-
-    let crash = '',
-      skip_cnt = 0,
-      pass_cnt = 0
-    const mismatch_li = []
-    if (jar) {
-      for (const item of seed_li) {
-        const oracle =
-          argv.oracle === 'mixed' || argv.oracle === 'tlp'
-            ? 'QUERY_PARTITIONING'
-            : argv.oracle.toUpperCase()
-        const out = await upstreamRun(jar, { ...argv, host, port }, item, oracle, password)
-        console.log(`upstream seed ${item}: exit ${out.code}`)
-        if (out.code !== 0) {
-          console.error(out.stderr.trim())
-          crash = `upstream SQLancer failed for seed ${item}`
-          break
-        }
-      }
-    }
-    for (const [item, list] of case_li) {
-      if (crash) break
-      for (const [index, test_case] of list.entries()) {
+    let failed = ''
+    for (const item of seed_li) {
+      if (failed) break
+      for (const oracle of oracle_cfg_li) {
         if (daemon && daemon.child.exitCode !== null) {
-          crash = `anydbd exited during seed ${item} case ${index}`
+          failed = `anydbd exited during seed ${item}`
           break
         }
-        const out = await oracleRun(conn, test_case)
-        if (out.status === 'pass') pass_cnt += 1
-        else if (out.status === 'skip') {
-          skip_cnt += 1
-          if (argv.verbose) {
-            console.log(
-              `skip seed ${item} case ${index}: ${out.stderr?.trim().split('\n')[0] ?? ''}\n` +
-                caseSql(test_case)
-            )
-          }
-          if (out.stderr && connectionLost(out.stderr)) {
-            crash = `connection lost during seed ${item} case ${index}: ${out.stderr.trim()}`
-            break
-          }
-        } else {
-          mismatch_li.push(`seed ${item} case ${index}: ${out.detail}`)
+        console.log(`upstream seed ${item} oracle ${oracle}`)
+        const out = await upstreamRun(
+          jar_path,
+          { ...argv, host, port },
+          item,
+          oracle,
+          query_cnt,
+          timeout_seconds,
+          password
+        )
+        writeFileSync(SQLANCER_LOG_PATH, out.stdout + out.stderr)
+        if (out.code !== 0) {
+          console.error(out.stderr.trim() || out.stdout.trim())
+          failed = `upstream SQLancer failed for seed ${item} oracle ${oracle}`
+          break
         }
+        if (argv.verbose) console.log(out.stdout.trim())
       }
-      console.log(
-        `seed ${item}: ${list.length} cases, ${pass_cnt} passed, ${skip_cnt} skipped, ` +
-          `${mismatch_li.length} mismatches`
-      )
     }
-
     if (daemon) {
-      crash = crash || crashIn(readFileSync(LOG_PATH, 'utf8'))
-      daemon.child.kill()
-      await daemon.child.exited
-      closeSync(daemon.log_fd)
+      failed = failed || crashIn(readFileSync(LOG_PATH, 'utf8'))
+      await daemonStop(daemon)
     }
-    if (crash) {
-      console.error(`sqlancer replay failed: ${crash}`)
-      return 1
-    }
-    if (mismatch_li.length > 0) {
-      for (const detail of mismatch_li) console.error(`oracle mismatch: ${detail}`)
+    if (failed) {
+      console.error(`sqlancer replay failed: ${failed}; upstream log ${SQLANCER_LOG_PATH}`)
       return 1
     }
     console.log(
-      `sqlancer replay passed: ${seed_li.length} seeds x ${max_cases} cases ` +
-        `(${pass_cnt} passed, ${skip_cnt} skipped)`
+      `sqlancer replay passed: ${seed_li.length} seeds x ${oracle_cfg_li.length} oracles ` +
+        `(${oracle_cfg_li.join(', ')})`
     )
     return 0
   }
