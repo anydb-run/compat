@@ -1,18 +1,28 @@
 #!/usr/bin/env -S bun
 // Scan the PostgreSQL 19 regression suite and pgbench built-in workloads.
 //
-// Outputs:
+// The command line rewrites the tracked baseline:
 //   tool/pg_manifest.json             explicit tier1 / tier2 / excluded census
 //   tool/pg_fixture/index.json        suite index and coverage counters
 //   tool/pg_fixture/regress/*.json    per-suite statement / expected fixtures
 //   tool/pg_fixture/pgbench_workloads.json
+// `extract()` defaults to a fresh os.tmpdir() directory, so tests can compare
+// the generated layout with the read-only baseline without dirtying the
+// working tree.
 //
 // Every SQL file under src/test/regress/sql is assigned to exactly one tier.
 // Excluded suites always carry a precise physical-storage / client-dependency
 // reason. The converter never touches the PostgreSQL source tree.
 
 import read from '@1-/read'
-import { existsSync, mkdirSync, readFileSync, readdirSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync
+} from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join, relative } from 'node:path'
 
 const WORKTREE_ROOT = join(import.meta.dirname, '..'),
@@ -38,7 +48,6 @@ const REGRESS_DIR = join(PG_ROOT_, 'src/test/regress'),
   MANIFEST_PATH = join(import.meta.dirname, 'pg_manifest.json'),
   ERRCODE_CATALOGUE_PATH = join(import.meta.dirname, 'pg_errcodes.json'),
   FIXTURE_DIR = join(import.meta.dirname, 'pg_fixture'),
-  REGRESS_OUT_DIR = join(FIXTURE_DIR, 'regress'),
   DEFAULT_SQLSTATE = '42000',
   TIER1 = 'tier1',
   TIER2 = 'tier2',
@@ -2645,8 +2654,29 @@ const isSpace = (c) => c === ' ' || c === '\t' || c === '\r' || c === '\n',
     skip_reason_li: suite.skip_reason_li,
     case_li: suite.case_li
   }),
-  extract_ = async () => {
-    const pg_version = await pgVersion(),
+  writeLayout = async (
+    out_dir,
+    manifest_path,
+    manifest,
+    index,
+    workloads,
+    suite_li
+  ) => {
+    const regress_dir = join(out_dir, 'regress')
+    mkdirSync(regress_dir, { recursive: true })
+    await writeJson(manifest_path, manifest)
+    await writeJson(join(out_dir, 'index.json'), index)
+    await writeJson(join(out_dir, 'pgbench_workloads.json'), workloads)
+    for (let i = 0; i < suite_li.length; ++i)
+      await writeJson(
+        join(regress_dir, `${suite_li[i].name}.json`),
+        suiteFixture(suite_li[i])
+      )
+  },
+  extract_ = async ({ out_dir, manifest_path } = {}) => {
+    const target_dir = out_dir ?? mkdtempSync(join(tmpdir(), 'pg_convert_')),
+      target_manifest = manifest_path ?? join(target_dir, 'pg_manifest.json'),
+      pg_version = await pgVersion(),
       sql_name_li = listSqlSuites_(),
       schedule_text = await read(SCHEDULE_PATH),
       schedule_base = parseSchedule_(schedule_text),
@@ -2671,20 +2701,29 @@ const isSpace = (c) => c === ' ' || c === '\t' || c === '\r' || c === '\n',
       ),
       workloads = await pgbenchWorkloads_(pg_version),
       index = buildIndex(manifest, suite_li, workloads)
-    mkdirSync(REGRESS_OUT_DIR, { recursive: true })
-    await writeJson(MANIFEST_PATH, manifest)
-    await writeJson(join(FIXTURE_DIR, 'index.json'), index)
-    await writeJson(join(FIXTURE_DIR, 'pgbench_workloads.json'), workloads)
-    for (let i = 0; i < suite_li.length; ++i)
-      await writeJson(
-        join(REGRESS_OUT_DIR, `${suite_li[i].name}.json`),
-        suiteFixture(suite_li[i])
-      )
-    return { manifest, index, workloads, suite_li, out: FIXTURE_DIR }
+    await writeLayout(
+      target_dir,
+      target_manifest,
+      manifest,
+      index,
+      workloads,
+      suite_li
+    )
+    return {
+      manifest,
+      index,
+      workloads,
+      suite_li,
+      out: target_dir,
+      manifest_path: target_manifest
+    }
   }
 
 if (import.meta.main) {
-  const { index, workloads, out } = await extract_(),
+  const { index, workloads, out } = await extract_({
+      out_dir: FIXTURE_DIR,
+      manifest_path: MANIFEST_PATH
+    }),
     script_li = workloads.builtin_script_li.map((item) => item.name)
   console.log(
     `scanned ${index.total_sql_count} SQL suites ` +

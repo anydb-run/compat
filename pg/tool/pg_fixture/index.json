@@ -1,5 +1,5 @@
 {
-  "source": "../pg/src/test/regress",
+  "source": "../../ref/protocol/postgres/src/test/regress",
   "pg_version": "19.0",
   "generated_by": "tool/pgConvert.js",
   "total_sql_count": 245,

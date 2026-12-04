@@ -6014,20 +6014,6 @@
       "pg19": false
     },
     {
-      "macro": "ERRCODE_FEATURE_NOT_SUPPORTED",
-      "sqlstate": "0A000",
-      "severity": "E",
-      "level": "ERROR",
-      "template": "huge pages not supported with the current \"shared_memory_type\" setting",
-      "prefix": "huge pages not supported with the current \"shared_memory_type\" setting",
-      "suffix": "huge pages not supported with the current \"shared_memory_type\" setting",
-      "literal_len": 70,
-      "placeholder_cnt": 0,
-      "hits": 2,
-      "regex": "^huge pages not supported with the current \"shared_memory_type\" setting$",
-      "pg19": false
-    },
-    {
       "macro": "ERRCODE_SYNTAX_ERROR",
       "sqlstate": "42601",
       "severity": "E",
@@ -6067,6 +6053,20 @@
       "placeholder_cnt": 0,
       "hits": 1,
       "regex": "^foreign key constraints on virtual generated columns are not supported$",
+      "pg19": false
+    },
+    {
+      "macro": "ERRCODE_FEATURE_NOT_SUPPORTED",
+      "sqlstate": "0A000",
+      "severity": "E",
+      "level": "ERROR",
+      "template": "huge pages not supported with the current \"shared_memory_type\" setting",
+      "prefix": "huge pages not supported with the current \"shared_memory_type\" setting",
+      "suffix": "huge pages not supported with the current \"shared_memory_type\" setting",
+      "literal_len": 70,
+      "placeholder_cnt": 0,
+      "hits": 1,
+      "regex": "^huge pages not supported with the current \"shared_memory_type\" setting$",
       "pg19": false
     },
     {
@@ -11978,20 +11978,6 @@
       "pg19": false
     },
     {
-      "macro": "ERRCODE_LOCK_FILE_EXISTS",
-      "sqlstate": "F0001",
-      "severity": "E",
-      "level": "FATAL",
-      "template": "pre-existing shared memory block (key {}, ID {}) is still in use",
-      "prefix": "pre-existing shared memory block (key ",
-      "suffix": ") is still in use",
-      "literal_len": 60,
-      "placeholder_cnt": 2,
-      "hits": 3,
-      "regex": "^pre-existing shared memory block \\(key [\\s\\S]*, ID [\\s\\S]*\\) is still in use$",
-      "pg19": false
-    },
-    {
       "macro": "ERRCODE_INDETERMINATE_COLLATION",
       "sqlstate": "42P22",
       "severity": "E",
@@ -12003,6 +11989,20 @@
       "placeholder_cnt": 2,
       "hits": 2,
       "regex": "^no collation was derived for column \"[\\s\\S]*\" with collatable type [\\s\\S]*$",
+      "pg19": false
+    },
+    {
+      "macro": "ERRCODE_LOCK_FILE_EXISTS",
+      "sqlstate": "F0001",
+      "severity": "E",
+      "level": "FATAL",
+      "template": "pre-existing shared memory block (key {}, ID {}) is still in use",
+      "prefix": "pre-existing shared memory block (key ",
+      "suffix": ") is still in use",
+      "literal_len": 60,
+      "placeholder_cnt": 2,
+      "hits": 2,
+      "regex": "^pre-existing shared memory block \\(key [\\s\\S]*, ID [\\s\\S]*\\) is still in use$",
       "pg19": false
     },
     {
@@ -29408,20 +29408,6 @@
       "pg19": false
     },
     {
-      "macro": "ERRCODE_FEATURE_NOT_SUPPORTED",
-      "sqlstate": "0A000",
-      "severity": "E",
-      "level": "ERROR",
-      "template": "huge pages not supported on this platform",
-      "prefix": "huge pages not supported on this platform",
-      "suffix": "huge pages not supported on this platform",
-      "literal_len": 41,
-      "placeholder_cnt": 0,
-      "hits": 2,
-      "regex": "^huge pages not supported on this platform$",
-      "pg19": false
-    },
-    {
       "macro": "ERRCODE_INVALID_FUNCTION_DEFINITION",
       "sqlstate": "42P13",
       "severity": "E",
@@ -29615,6 +29601,20 @@
       "placeholder_cnt": 0,
       "hits": 1,
       "regex": "^enum data types are not binary-compatible$",
+      "pg19": false
+    },
+    {
+      "macro": "ERRCODE_FEATURE_NOT_SUPPORTED",
+      "sqlstate": "0A000",
+      "severity": "E",
+      "level": "ERROR",
+      "template": "huge pages not supported on this platform",
+      "prefix": "huge pages not supported on this platform",
+      "suffix": "huge pages not supported on this platform",
+      "literal_len": 41,
+      "placeholder_cnt": 0,
+      "hits": 1,
+      "regex": "^huge pages not supported on this platform$",
       "pg19": false
     },
     {

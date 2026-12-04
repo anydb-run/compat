@@ -1,5 +1,5 @@
-import { beforeAll, describe, expect, test } from 'bun:test'
-import { existsSync, readdirSync } from 'node:fs'
+import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
+import { existsSync, readdirSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import read from '@1-/read'
 import {
@@ -57,6 +57,10 @@ let result = null
 
 beforeAll(async () => {
   result = await extract()
+})
+
+afterAll(() => {
+  if (result?.out) rmSync(result.out, { recursive: true, force: true })
 })
 
 const manifestEntryLi = (manifest) => [
@@ -457,8 +461,9 @@ describe('pgbench extraction', () => {
 
 describe('generated fixtures', () => {
   test('manifest on disk matches the in-memory result', async () => {
-    const disk = await read(MANIFEST_PATH)
-    expect(disk).toBe(JSON.stringify(result.manifest, null, 2) + '\n')
+    const disk = JSON.parse(await read(MANIFEST_PATH))
+    // The tracked baseline is formatter-stable, so compare parsed content.
+    expect(disk).toEqual(result.manifest)
     expect(result.manifest.pg_version.startsWith('19')).toBe(true)
   })
 
@@ -469,9 +474,24 @@ describe('generated fixtures', () => {
     expect(index.suite_li.length).toBe(sql_name_li.length)
     index.suite_li.forEach((suite) => {
       expect(existsSync(join(FIXTURE_DIR, suite.file))).toBe(true)
+      expect(existsSync(join(result.out, suite.file))).toBe(true)
       expect(suite.totals.cases).toBeGreaterThan(0)
     })
     expect(existsSync(join(FIXTURE_DIR, 'pgbench_workloads.json'))).toBe(true)
+    expect(existsSync(join(result.out, 'pgbench_workloads.json'))).toBe(true)
+  })
+
+  test('generated layout matches the read-only baseline', async () => {
+    for (const name of ['index.json', 'pgbench_workloads.json'])
+      expect(JSON.parse(await read(join(result.out, name)))).toEqual(
+        JSON.parse(await read(join(FIXTURE_DIR, name)))
+      )
+    for (const suite of result.suite_li) {
+      const file = join('regress', `${suite.name}.json`)
+      expect(JSON.parse(await read(join(result.out, file)))).toEqual(
+        JSON.parse(await read(join(FIXTURE_DIR, file)))
+      )
+    }
   })
 
   test('case totals equal the per-suite sums', () => {
@@ -579,15 +599,19 @@ describe('fixture sanity', () => {
     const expected_li = readdirSync(SQL_DIR).filter((file) =>
         file.endsWith('.sql')
       ),
-      fixture_li = readdirSync(join(FIXTURE_DIR, 'regress')).filter((file) =>
-        file.endsWith('.json')
-      ),
+      nameFrom = (dir, ext) =>
+        readdirSync(dir)
+          .filter((file) => file.endsWith(ext))
+          .map((file) => file.slice(0, -ext.length))
+          .sort(),
       expected_name_li = expected_li
         .map((file) => file.slice(0, -'.sql'.length))
-        .sort(),
-      fixture_name_li = fixture_li
-        .map((file) => file.slice(0, -'.json'.length))
         .sort()
-    expect(fixture_name_li).toEqual(expected_name_li)
+    expect(nameFrom(join(FIXTURE_DIR, 'regress'), '.json')).toEqual(
+      expected_name_li
+    )
+    expect(nameFrom(join(result.out, 'regress'), '.json')).toEqual(
+      expected_name_li
+    )
   })
 })

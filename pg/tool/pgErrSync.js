@@ -4,6 +4,10 @@
 // Sources:
 //   ../pg/src/backend/utils/errcodes.txt    sqlstate / severity / macro / name
 //   ../pg/src/backend/**/*.c                errcode(ERRCODE_...) + errmsg("...")
+//   ../pg/src/backend/**/*.y,*.l            parser and lexer sources, which carry
+//                                           the same ereport payloads as the
+//                                           generated .c files but are committed
+//                                           to a pristine upstream tag
 //
 // Outputs:
 //   tool/pg_errcodes.json                   deterministic catalogue snapshot
@@ -269,7 +273,8 @@ const C_ESCAPE = {
     for (const info of Object.values(sqlstate_to_info)) info.macro_li.sort()
     return { entry_li, macro_to_sqlstate, sqlstate_to_info }
   },
-  listCFile = (dir) => {
+  SOURCE_EXT_LI = ['.c', '.y', '.l'],
+  listSourceFile = (dir) => {
     const out_li = []
     const walk = (at) => {
       for (const ent of readdirSync(at, { withFileTypes: true })) {
@@ -283,7 +288,8 @@ const C_ESCAPE = {
           )
             continue
           walk(join(at, ent.name))
-        } else if (ent.name.endsWith('.c')) out_li.push(join(at, ent.name))
+        } else if (SOURCE_EXT_LI.some((ext) => ent.name.endsWith(ext)))
+          out_li.push(join(at, ent.name))
       }
     }
     walk(dir)
@@ -388,7 +394,7 @@ const C_ESCAPE = {
       { entry_li, macro_to_sqlstate, sqlstate_to_info } =
         parseErrcodes(err_text),
       pair_li = []
-    for (const path of listCFile(join(PG_ROOT_, BACKEND_REL)))
+    for (const path of listSourceFile(join(PG_ROOT_, BACKEND_REL)))
       pair_li.push(...scanCFile(readFileSync(path, 'utf8')))
     const errmsg_rules = buildErrmsgRules(
       pair_li,
@@ -613,7 +619,7 @@ if (import.meta.main) {
 export {
   PG_ROOT_ as PG_ROOT,
   buildErrmsgRules,
-  listCFile,
+  listSourceFile,
   normalizeTemplate,
   parseErrcodes,
   renderPgErrRs,
