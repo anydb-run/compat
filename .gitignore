@@ -1,6 +1,6 @@
-.codegraph/
-node_modules/
-target/
+.codegraph
+node_modules
+target
 *.rlib
 **/*.rs.bk
 /sh
