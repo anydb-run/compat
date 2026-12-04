@@ -4,16 +4,24 @@
 
 ## 运行
 
-默认在 127.0.0.1:5432 启动一个确定性的 mock anydbd，随后回放 4 个种子、每个种子 100 条语句：
+默认先用 `cargo build -p anydb_srv` 重新构建 anydbd，再在 127.0.0.1:5432 启动确定性 mock 实例，随后回放 4 个种子、每个种子 100 条语句：
 
 ```sh
 bun pg/sqlsmith/run.js
 ```
 
-连接已有实例时跳过启动：
+连接已有外部实例时传入 `--dsn`（或设置 `ANYDB_DSN`），运行器会从连接串解析 host 与 port 进行探测，不再构建或启动本地 anydbd：
 
 ```sh
-bun pg/sqlsmith/run.js --no-start --dsn "host=10.0.0.5 port=5432 user=anydb password=secret dbname=anydb"
+bun pg/sqlsmith/run.js --dsn "host=10.0.0.5 port=5432 user=anydb password=secret dbname=anydb"
+bun pg/sqlsmith/run.js --dsn "postgresql://anydb:secret@10.0.0.5:5432/anydb"
+```
+
+复用本机已运行的 anydbd 时用 `--no-start`；需要跳过默认构建时用 `--no-build`：
+
+```sh
+bun pg/sqlsmith/run.js --no-start
+bun pg/sqlsmith/run.js --no-build
 ```
 
 只查看生成的语句，不连接服务端：
@@ -30,13 +38,15 @@ bun pg/sqlsmith/run.js --dry-run --seed 7 --seed-count 2 --max-queries 20
 - `--seed-count`：连续种子数量，默认 `4`，上限 `1000`。
 - `--max-queries`：每个种子的语句数，默认 `100`，上限 `10000`。
 - `--max-depth`：生成语法树的最大高度，默认 `6`，上限 `8`。
-- `--dsn`：libpq 连接串，优先于 host、port、user、db。
-- `--host`、`--port`、`--user`、`--db`：连接端点与角色。
+- `--dsn`：libpq 连接串，也可用环境变量 `ANYDB_DSN`；支持 URI 与 key-value 两种形式，优先于 host、port、user、db，并从中解析探测端点。
+- `--host`、`--port`、`--user`、`--db`：本地 mock 的监听端点与连接角色。
 - `--bin`：anydbd 可执行文件，默认 `anydb/target/debug/anydbd`。
 - `--sqlsmith-bin`：上游 SQLsmith 可执行文件；省略时使用内置生成器。
-- `--build`：启动前重新构建 anydbd。
-- `--no-start`：直接连接已有实例。
+- `--no-build`：跳过默认的 `cargo build -p anydb_srv`。
+- `--no-start`：直接连接已有实例，不构建也不启动本地 anydbd。
 - `--dry-run`：只打印语句。
+
+传入 DSN 时会先探测其中的 host 与 port；端点未监听时直接报错，不会回退到本地默认端点。
 
 ## 上游对接
 
@@ -46,7 +56,7 @@ bun pg/sqlsmith/run.js --dry-run --seed 7 --seed-count 2 --max-queries 20
 
 回放仅以服务端崩溃为失败：连接中断、anydbd 退出，或日志出现 `panicked at`、`stack overflow`、`fatal runtime error`、`SIGSEGV`、`SIGABRT`、`core dumped` 之一即返回非零。普通 SQL 错误是模糊测试的正常输出，不视为失败。
 
-`generator.test.js` 校验同一份种子产生完全相同的语句列表、参数上限被正确钳制，并用 PostgreSQL 语法解析器确认生成语句始终可解析：
+`generator.test.js` 校验同一份种子产生完全相同的语句列表、参数上限被正确钳制，并用 PostgreSQL 语法解析器确认生成语句始终可解析；`run.test.js` 校验 key-value 与 URI 两类 DSN 的端点解析，以及默认构建、`--no-build`、`--no-start` 与外部端点的开关组合：
 
 ```sh
 bun test pg/sqlsmith

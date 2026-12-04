@@ -1,13 +1,21 @@
 #!/usr/bin/env -S bun --no-env-file
 // Deterministic bounded-seed SQLsmith runner against anydbd.
 //
+// Two deployment modes:
+//
+// - Standalone mock (default): `bun pg/sqlsmith/run.js` rebuilds `anydb_srv`
+//   and starts `anydbd --mock` on `--host:--port`. The mock backend is
+//   deterministic and needs no TiKV cluster.
+// - External endpoint: pass `--dsn` (or set `ANYDB_DSN`). The runner parses
+//   the host and port from the DSN and never builds or starts a local daemon.
+//
 // The upstream SQLsmith binary is used when it is supplied with
 // `--sqlsmith-bin`; otherwise the bundled generator replays the same seed
 // range through `psql`, which speaks the PostgreSQL v3 wire protocol. A replay
 // fails only when the server crashes or the connection breaks: ordinary SQL
 // errors are the expected fuzzing output.
 
-import { closeSync, existsSync, openSync, readFileSync, writeFileSync } from 'node:fs'
+import { closeSync, openSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
@@ -26,8 +34,74 @@ const DIR = import.meta.dirname,
   READY_STEP_MS = 200,
   PANIC_RE = /\bpanicked at\b|fatal runtime error|stack overflow|SIGSEGV|SIGABRT|core dumped/,
   LOG_PATH = join(tmpdir(), 'anydb-sqlsmith-anydbd.log'),
-  // Returns the admin endpoint that never collides with the PostgreSQL port.
-  adminPort = (port) => (Number(port) < 60000 ? Number(port) + 1000 : 19187),
+  URI_DSN_RE = /^postgres(ql)?:\/\//i,
+  CONNINFO_RE = /([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(?:'((?:[^'\\]|\\.)*)'|(\S+))/g,
+  // Parses one libpq key-value connection string into a plain object.
+  conninfoParse = (dsn) => {
+    const kv = {}
+    for (const [, key, quoted, bare] of dsn.matchAll(CONNINFO_RE)) {
+      kv[key] = quoted === undefined ? bare : quoted.replace(/\\(.)/g, '$1')
+    }
+    return kv
+  }
+
+// Extracts the probed host and port from a libpq DSN in URI or key-value form.
+export const dsnEndpoint = (dsn) => {
+    if (URI_DSN_RE.test(dsn)) {
+      const url = new URL(dsn),
+        host = url.hostname.replace(/^\[(.*)\]$/, '$1')
+      return { host: host || DEFAULT_HOST, port: url.port || DEFAULT_PORT }
+    }
+    const kv = conninfoParse(dsn)
+    return {
+      host: kv.hostaddr || kv.host || DEFAULT_HOST,
+      port: kv.port || DEFAULT_PORT
+    }
+  },
+  // Resolves the probe endpoint and the build/start intent. `start` decides
+  // whether a local mock is spawned, so `build` only applies to such runs.
+  configResolve = (opt, env = process.env) => {
+    const dsn = opt.dsn ?? env.ANYDB_DSN,
+      external = dsn !== undefined,
+      endpoint = external ? dsnEndpoint(dsn) : { host: opt.host, port: opt.port },
+      start = !opt['no-start'] && !external
+    return {
+      host: endpoint.host,
+      port: endpoint.port,
+      dsn,
+      external,
+      start,
+      build: start && !opt['no-build'],
+      bin: opt.bin ?? env.ANYDBD_BIN ?? DEFAULT_BIN
+    }
+  },
+  parse = (arg_li = Bun.argv.slice(2)) => {
+    const { values: opt } = parseArgs({
+      args: arg_li,
+      options: {
+        seed: { type: 'string', default: '1' },
+        'seed-count': { type: 'string', default: '4' },
+        'max-queries': { type: 'string', default: String(MAX_QUERY_DEFAULT) },
+        'max-depth': { type: 'string', default: String(MAX_DEPTH_DEFAULT) },
+        dsn: { type: 'string' },
+        host: { type: 'string', default: DEFAULT_HOST },
+        port: { type: 'string', default: DEFAULT_PORT },
+        user: { type: 'string', default: DEFAULT_USER },
+        db: { type: 'string', default: DEFAULT_DB },
+        bin: { type: 'string' },
+        'sqlsmith-bin': { type: 'string' },
+        'no-build': { type: 'boolean', default: false },
+        'no-start': { type: 'boolean', default: false },
+        'dry-run': { type: 'boolean', default: false },
+        help: { type: 'boolean', default: false }
+      },
+      strict: true
+    })
+    return opt
+  }
+
+// Returns the admin endpoint that never collides with the PostgreSQL port.
+const adminPort = (port) => (Number(port) < 60000 ? Number(port) + 1000 : 19187),
   // Whether a TCP endpoint accepts connections.
   listening = async (host, port) => {
     try {
@@ -52,9 +126,8 @@ const DIR = import.meta.dirname,
     }
     return false
   },
-  // Builds the daemon unless an explicit binary is supplied.
-  buildDaemon = async (bin, force) => {
-    if (!force && existsSync(bin)) return
+  // Rebuilds the daemon so a default run never validates a stale binary.
+  buildDaemon = async () => {
     console.log('building anydbd')
     const child = Bun.spawn(['cargo', 'build', '-p', 'anydb_srv'], {
       cwd: ANYDB_DIR,
@@ -128,46 +201,28 @@ const DIR = import.meta.dirname,
   },
   // Scans the daemon log for a crash signature.
   crashIn = (text) => PANIC_RE.exec(text)?.[0] ?? '',
-  parse = () => {
-    const { values: argv_opt } = parseArgs({
-      args: Bun.argv.slice(2),
-      options: {
-        seed: { type: 'string', default: '1' },
-        'seed-count': { type: 'string', default: '4' },
-        'max-queries': { type: 'string', default: String(MAX_QUERY_DEFAULT) },
-        'max-depth': { type: 'string', default: String(MAX_DEPTH_DEFAULT) },
-        dsn: { type: 'string' },
-        host: { type: 'string', default: DEFAULT_HOST },
-        port: { type: 'string', default: DEFAULT_PORT },
-        user: { type: 'string', default: DEFAULT_USER },
-        db: { type: 'string', default: DEFAULT_DB },
-        bin: { type: 'string' },
-        'sqlsmith-bin': { type: 'string' },
-        build: { type: 'boolean', default: false },
-        'no-start': { type: 'boolean', default: false },
-        'dry-run': { type: 'boolean', default: false },
-        help: { type: 'boolean', default: false }
-      },
-      strict: true
-    })
-    return argv_opt
-  },
   help = () => {
     console.log(`SQLsmith bounded-seed replay
+
+Standalone mock (default): rebuilds anydbd and starts \`anydbd --mock\`.
+External endpoint: pass --dsn (or set ANYDB_DSN) for an already running
+server; run.js parses its host and port and skips the build and process start.
+Reuse an existing local daemon with --no-start.
 
 Options:
   --seed <n>            base seed (default: 1)
   --seed-count <n>      deterministic seed count (default: 4)
   --max-queries <n>     statements per seed (default: ${MAX_QUERY_DEFAULT})
   --max-depth <n>       generated AST height (default: ${MAX_DEPTH_DEFAULT})
-  --dsn <dsn>           libpq connection string, overrides host/port/user/db
-  --host <host>         server host (default: ${DEFAULT_HOST})
-  --port <port>         server port (default: ${DEFAULT_PORT})
+  --dsn <dsn>           libpq connection string (also ANYDB_DSN), overrides
+                        host/port/user/db
+  --host <host>         mock listener host (default: ${DEFAULT_HOST})
+  --port <port>         mock listener port (default: ${DEFAULT_PORT})
   --user <user>         login role (default: ${DEFAULT_USER})
   --db <db>             database (default: ${DEFAULT_DB})
   --bin <path>          anydbd binary (default: anydb/target/debug/anydbd)
   --sqlsmith-bin <path> upstream SQLsmith binary; omit to use the bundled generator
-  --build               rebuild anydbd before starting it
+  --no-build            skip the default \`cargo build -p anydb_srv\`
   --no-start            connect to an already running anydbd
   --dry-run             print the generated statements without connecting
   --help                show this help
@@ -197,10 +252,9 @@ Options:
       console.error('psql is required for the bundled generator backend')
       return 2
     }
-    const host = argv.host,
-      port = argv.port,
+    const { host, port, dsn, bin, external, build, start } = configResolve(argv),
       conn = connInfo({
-        dsn: argv.dsn,
+        dsn,
         host,
         port,
         user: argv.user,
@@ -209,15 +263,31 @@ Options:
       }),
       upstream = argv['sqlsmith-bin'] ?? process.env.SQLSMITH_BIN,
       running = await listening(host, port)
-    let daemon = null
+    // Reusing an already listening endpoint would test a process run.js did
+    // not build, so require the caller to opt in explicitly.
+    if (running && start) {
+      console.error(
+        `${host}:${port} already serves a daemon; pass --no-start to reuse ` +
+          `it, --dsn for an external endpoint, or --port for another endpoint`
+      )
+      return 1
+    }
+    if (!running && !start) {
+      console.error(
+        external
+          ? `no anydbd listening at ${host}:${port} from --dsn`
+          : `no anydbd listening on ${host}:${port}; start one or drop --no-start`
+      )
+      return 1
+    }
+    if (build) await buildDaemon()
 
+    let daemon = null
     if (!running) {
-      if (argv['no-start']) {
-        console.error(`no anydbd listening on ${host}:${port}`)
+      if (await listening(host, port)) {
+        console.error(`${host}:${port} became occupied while building`)
         return 1
       }
-      const bin = argv.bin ?? process.env.ANYDBD_BIN ?? DEFAULT_BIN
-      await buildDaemon(bin, argv.build)
       console.log(`starting ${bin} on ${host}:${port}`)
       daemon = startDaemon(bin, host, port)
       if (!(await waitReady(host, port))) {
@@ -241,7 +311,7 @@ Options:
         ? await runUpstream(upstream, conn, item, max_queries)
         : await runBuiltin(conn, item, max_queries, max_depth)
       console.log(`seed ${item}: ${out.query_cnt} statements, exit ${out.code}`)
-      if (daemon?.child.exitCode !== null) {
+      if (daemon && daemon.child.exitCode !== null) {
         crash = `anydbd exited during seed ${item}`
         break
       }
@@ -268,4 +338,4 @@ Options:
     return 0
   }
 
-process.exit(await main())
+if (import.meta.main) process.exit(await main())
