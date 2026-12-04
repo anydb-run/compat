@@ -2,9 +2,12 @@ import { describe, expect, test } from 'bun:test'
 import { cfgBuild } from './db.js'
 import {
   CONSOLE_ALLOW_RE_LI,
+  GUI_ENUM,
   GUI_PUBLICATION,
+  GUI_ROLE,
   GUI_SEQUENCE,
   GUI_TABLE,
+  GUI_TRIGGER,
   GUI_VIEW,
   consoleErrorSplit,
   gridCellLi,
@@ -55,10 +58,16 @@ describe('object tree paths', () => {
     expect(path.views.at(-1)).toBe('Views')
     expect(path.sequences.at(-1)).toBe('Sequences')
     expect(path.publications.at(-1)).toBe('Publications')
+    expect(path.types.at(-1)).toBe('Types')
+    expect(path.triggers.at(-1)).toBe('Triggers')
+    expect(path.login_roles).toEqual(['Login/Group Roles'])
     expect(GUI_TABLE).toBe('e2e_gui')
     expect(GUI_VIEW).toBe('e2e_gui_view')
     expect(GUI_SEQUENCE).toBe('e2e_gui_seq')
     expect(GUI_PUBLICATION).toBe('e2e_gui_pub')
+    expect(GUI_ENUM).toBe('e2e_gui_mood')
+    expect(GUI_TRIGGER).toBe('e2e_gui_trg')
+    expect(GUI_ROLE).toBe('e2e_gui_role')
   })
 })
 

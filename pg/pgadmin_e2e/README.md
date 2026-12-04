@@ -26,16 +26,16 @@ BLAKE3 或 SipHash，内存占用为 O(分块大小)。
 
 ```bash
 # 只跑单元测试
-./tool/pgadmin_e2e/run_e2e.sh --unit
+./pg/pgadmin_e2e/run_e2e.sh --unit
 
-# 实时逻辑复制（需要 anydbd 与 docker/pg/up.js 启动的 pg19）
-./tool/pgadmin_e2e/run_e2e.sh --repl
+# 实时逻辑复制（需要 anydbd 与 pg/docker/pg/up.js 启动的 pg19）
+./pg/pgadmin_e2e/run_e2e.sh --repl
 
 # pgAdmin GUI（首次会自动安装 playwright 与 Chromium）
-./tool/pgadmin_e2e/run_e2e.sh --gui
+./pg/pgadmin_e2e/run_e2e.sh --gui
 
 # 全部
-./tool/pgadmin_e2e/run_e2e.sh
+./pg/pgadmin_e2e/run_e2e.sh
 ```
 
 `runner.js` 也支持 `--chunk`、`--dml`、`--no-reconnect`、`--json`；
@@ -45,9 +45,9 @@ curl 或 Playwright。
 
 ## 前置条件
 
-- `docker/docker-compose.yml` 中的 pgAdmin 4 已启动，默认
+- `../anydb/docker/docker-compose.yml` 中的 pgAdmin 4 已启动，默认
   `http://127.0.0.1:15050`。
-- `docker/pg/up.js` 已启动 `anydb-pg`，默认宿主机端口 `15432`。
+- `pg/docker/pg/up.js` 已启动 `anydb-pg`，默认宿主机端口 `15432`。
 - `anydbd` 可连接，默认 `127.0.0.1:5432`，且与 `anydb-pg` 在同一
   Docker 网络（出站订阅需要 pg19 能解析 `anydbd`）。
 - `anydb_pgext` 在两端已加载，提供 `u64`、`vector` 等类型。
@@ -71,7 +71,7 @@ curl 或 Playwright。
 | `PG_REPL_DML` | `50000` | 混合 DML 规模 |
 | `PG_REPL_SSLMODE` | `disable` | 订阅连接 sslmode |
 | `PG_REPL_RECONNECT` | `1` | 是否执行断网重启续传 |
-| `PGADMIN_URL` / `PGADMIN_EMAIL` / `PGADMIN_PASSWORD` | docker/.env | pgAdmin 登录 |
+| `PGADMIN_URL` / `PGADMIN_EMAIL` / `PGADMIN_PASSWORD` | pg/docker/.env | pgAdmin 登录 |
 | `PGADMIN_SERVER` / `PGADMIN_DB` | `anydbd` / `anydb` | pgAdmin 中的服务器名与维护库 |
 | `PGADMIN_SERVER_HOST` / `PGADMIN_SERVER_PORT` | 视 `ANYDBD_KIND` 推导 | 服务器缺失时通过 UI 注册使用的地址 |
 | `PGADMIN_TENANT` | `anydb` | Mode A 租户名 |
@@ -83,13 +83,17 @@ GUI：
 
 - 登录、打开预注册的 `anydbd`、连接密码对话框。
 - 展开 Databases / Schemas / Tables / Columns / Indexes / Views /
-  Sequences / Publications。
-- Query Tool 建表并写入 `vector`、`u64`、`numeric(12,4)`、生成列。
+  Sequences / Types（含枚举）/ Triggers / Login Group Roles / Publications。
+- Query Tool 建表并写入 `vector`、`u64`、`numeric(12,4)`、生成列，
+  创建枚举、触发器、登录角色、发布与禁用订阅。
 - pgAdmin 原生 Explain 响应校验 `Plan`、`Node Type`、`Actual Total Time`。
 - 手工 `EXPLAIN (ANALYZE, TIKV, FORMAT JSON)`：递归检查整棵 Plan 树里的
   `TiKvCoprocessorDAG`，并解包 Query Tool `/sqleditor/poll/` 的
   `data.result`；缺少 TiKV 标记直接失败。
 - `SHOW server_version` / `server_version_num`（精确 `19.0` / `190000`）、
+  `pg_enum` / `pg_trigger` / `pg_get_triggerdef` / `pg_roles` /
+  `pg_publication` / `pg_publication_tables` / `pg_subscription` /
+  `pg_stat_subscription` / `pg_replication_slots`、
   `pg_stat_gssapi`、`pg_user`、`pg_stat_all_tables`、
   `pg_statio_all_tables` / `pg_statio_all_indexes` /
   `pg_statio_all_sequences`、`pg_constraint.contype='n'`、

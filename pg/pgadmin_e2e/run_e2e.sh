@@ -1,20 +1,20 @@
 #!/usr/bin/env bash
 # pgAdmin 4 + PostgreSQL 19 bidirectional logical replication E2E.
 #
-#   ./tool/pgadmin_e2e/run_e2e.sh --unit     only the self-contained bun tests
-#   ./tool/pgadmin_e2e/run_e2e.sh --repl     live replication suite
-#   ./tool/pgadmin_e2e/run_e2e.sh --gui      live Playwright suite
-#   ./tool/pgadmin_e2e/run_e2e.sh            unit + replication + pgAdmin
-#   ./tool/pgadmin_e2e/run_e2e.sh --help     this text
+#   ./pg/pgadmin_e2e/run_e2e.sh --unit     only the self-contained bun tests
+#   ./pg/pgadmin_e2e/run_e2e.sh --repl     live replication suite
+#   ./pg/pgadmin_e2e/run_e2e.sh --gui      live Playwright suite
+#   ./pg/pgadmin_e2e/run_e2e.sh            unit + replication + pgAdmin
+#   ./pg/pgadmin_e2e/run_e2e.sh --help     this text
 #
-# The live suites expect `docker/pg/up.js` to have started `anydb-pg` and a
+# The live suites expect `pg/docker/pg/up.js` to have started `anydb-pg` and a
 # reachable `anydbd`; connection overrides are read from docker/.env and the
 # environment (ANYDBD_HOST, ANYDBD_PORT, PGADMIN_URL, ...).
 set -euo pipefail
 
 DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 ROOT=$(cd "$DIR/.." && pwd)
-ENV_FILE=${ENV_FILE:-$ROOT/docker/pg/.env}
+ENV_FILE=${ENV_FILE:-$ROOT/docker/.env}
 UNIT_ONLY=0
 RUN_REPL=0
 RUN_GUI=0
@@ -103,14 +103,14 @@ docker compose version >/dev/null 2>&1 || {
 if ! docker inspect -f '{{.State.Running}}' "$ANYDB_PG_CONTAINER" 2>/dev/null |
   grep -qx true; then
   echo "run_e2e: $ANYDB_PG_CONTAINER is not running" >&2
-  echo '  start it with: docker/pg/up.js' >&2
+  echo '  start it with: pg/docker/pg/up.js' >&2
   exit 1
 fi
 
 if [ "$RUN_GUI" = 1 ] && command -v curl >/dev/null 2>&1; then
   if ! curl -fsS --max-time 5 "$PGADMIN_URL" >/dev/null 2>&1; then
     echo "run_e2e: pgAdmin is not reachable at $PGADMIN_URL" >&2
-    echo '  start it with: docker compose -f docker/docker-compose.yml up -d pgadmin' >&2
+    echo '  start it with: docker compose -f ../anydb/docker/docker-compose.yml up -d pgadmin' >&2
     exit 1
   fi
 fi
@@ -124,7 +124,7 @@ if [ "$RUN_GUI" = 1 ] && ! [ -d "$DIR/node_modules/playwright" ]; then
   echo 'run_e2e: installing playwright for the pgAdmin suite' >&2
   bun install --cwd "$DIR"
   if ! (cd "$DIR" && bun x playwright install chromium); then
-    echo 'run_e2e: could not install Chromium; run `bun x playwright install chromium` in tool/pgadmin_e2e' >&2
+    echo 'run_e2e: could not install Chromium; run `bun x playwright install chromium` in pg/pgadmin_e2e' >&2
     exit 1
   fi
 fi

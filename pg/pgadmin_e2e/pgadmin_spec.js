@@ -33,20 +33,28 @@ export const TREE_ROOT = '#id-object-explorer',
   GUI_PUBLICATION = 'e2e_gui_pub',
   GUI_VIEW = 'e2e_gui_view',
   GUI_SEQUENCE = 'e2e_gui_seq',
+  GUI_ENUM = 'e2e_gui_mood',
+  GUI_TRIGGER = 'e2e_gui_trg',
+  GUI_ROLE = 'e2e_gui_role',
+  GUI_SUBSCRIPTION = 'e2e_gui_sub',
   GUI_TENANT_DB = 'e2e_tenant_db',
   // pgAdmin tree depths: group 1, server 2, Databases 3, database 4,
-  // Schemas/Publications 5, schema 6, Tables/Views/Sequences 7, table 8,
-  // Columns/Indexes/Constraints 9.
+  // Schemas/Publications 5, schema 6, Tables/Views/Sequences/Types 7,
+  // table/type 8, Columns/Indexes/Constraints/Triggers 9, trigger 10.
+  // Login/Group Roles is a server-level group at 3 with roles at 4.
   TREE_DEPTH = {
     Databases: 3,
+    'Login/Group Roles': 3,
     Schemas: 5,
     Publications: 5,
     Tables: 7,
     Views: 7,
     Sequences: 7,
+    Types: 7,
     Columns: 9,
     Indexes: 9,
-    Constraints: 9
+    Constraints: 9,
+    Triggers: 9
   }
 
 /** Splits console failures into ignorable noise and real page errors. */
@@ -97,6 +105,18 @@ export const treePathLi = (server, database, schema = 'public') => ({
   ],
   views: [server, 'Databases', database, 'Schemas', schema, 'Views'],
   sequences: [server, 'Databases', database, 'Schemas', schema, 'Sequences'],
+  types: [server, 'Databases', database, 'Schemas', schema, 'Types'],
+  triggers: [
+    server,
+    'Databases',
+    database,
+    'Schemas',
+    schema,
+    'Tables',
+    GUI_TABLE,
+    'Triggers'
+  ],
+  login_roles: ['Login/Group Roles'],
   publications: [server, 'Databases', database, 'Publications']
 })
 
@@ -575,10 +595,15 @@ const sqlScalar = (value) => {
 
 const setupGuiObjects = async (ctx) => {
   const stmt_li = [
+    `DROP SUBSCRIPTION IF EXISTS ${GUI_SUBSCRIPTION}`,
     'DROP VIEW IF EXISTS public.e2e_gui_view',
     'DROP TABLE IF EXISTS public.e2e_gui CASCADE',
     'DROP SEQUENCE IF EXISTS public.e2e_gui_seq',
+    `DROP FUNCTION IF EXISTS public.e2e_gui_trg_fn()`,
+    'DROP TYPE IF EXISTS public.e2e_gui_mood',
+    `DROP ROLE IF EXISTS ${GUI_ROLE}`,
     'DROP PUBLICATION IF EXISTS e2e_gui_pub',
+    `CREATE TYPE public.${GUI_ENUM} AS ENUM ('low', 'high')`,
     `CREATE TABLE public.e2e_gui (
        id bigint PRIMARY KEY,
        vec vector,
@@ -596,6 +621,22 @@ const setupGuiObjects = async (ctx) => {
     'CREATE OR REPLACE VIEW public.e2e_gui_view AS ' +
       'SELECT id, amount FROM public.e2e_gui',
     `CREATE PUBLICATION ${GUI_PUBLICATION} FOR TABLE public.e2e_gui`,
+    `CREATE FUNCTION public.e2e_gui_trg_fn() RETURNS trigger LANGUAGE plpgsql AS $$
+       BEGIN
+         NEW.label := coalesce(NEW.label, 'x');
+         RETURN NEW;
+       END
+     $$`,
+    `CREATE TRIGGER ${GUI_TRIGGER} BEFORE INSERT ON public.e2e_gui
+       FOR EACH ROW EXECUTE FUNCTION public.e2e_gui_trg_fn()`,
+    `CREATE ROLE ${GUI_ROLE} LOGIN`,
+    // `connect = false` keeps the catalog row inspectable without a worker or
+    // publisher connection; `enabled = false` matches PostgreSQL's disabled
+    // subscription state.
+    `CREATE SUBSCRIPTION ${GUI_SUBSCRIPTION}
+       CONNECTION 'host=127.0.0.1 port=1 dbname=unreachable'
+       PUBLICATION ${GUI_PUBLICATION}
+       WITH (connect = false, create_slot = false, enabled = false)`,
     'ANALYZE public.e2e_gui'
   ]
   // Every statement runs strictly: a failed CREATE/INSERT must fail the suite
@@ -873,6 +914,98 @@ const metadataChecks = async (ctx, cfg) => {
         : `${found.size} columns`
     })
   }
+  const enum_label_cnt = await runSqlCells(
+      ctx,
+      'SELECT count(*) FROM pg_enum e JOIN pg_type t ON t.oid = e.enumtypid ' +
+        `WHERE t.typname = ${quoteLiteral(GUI_ENUM)}`
+    ),
+    trigger_cnt = await runSqlCells(
+      ctx,
+      'SELECT count(*) FROM pg_trigger ' +
+        `WHERE tgname = ${quoteLiteral(GUI_TRIGGER)} AND NOT tgisinternal`
+    ),
+    trigger_def = await runSqlCells(
+      ctx,
+      'SELECT pg_get_triggerdef(oid) FROM pg_trigger ' +
+        `WHERE tgname = ${quoteLiteral(GUI_TRIGGER)} AND NOT tgisinternal`
+    ),
+    role_cnt = await runSqlCells(
+      ctx,
+      `SELECT count(*) FROM pg_roles WHERE rolname = ${quoteLiteral(GUI_ROLE)}`
+    ),
+    publication_cnt = await runSqlCells(
+      ctx,
+      'SELECT count(*) FROM pg_publication ' +
+        `WHERE pubname = ${quoteLiteral(GUI_PUBLICATION)}`
+    ),
+    publication_table_cnt = await runSqlCells(
+      ctx,
+      'SELECT count(*) FROM pg_publication_tables ' +
+        `WHERE pubname = ${quoteLiteral(GUI_PUBLICATION)} ` +
+        `AND schemaname = 'public' AND tablename = ${quoteLiteral(GUI_TABLE)}`
+    ),
+    subscription_cells = await runSqlCells(
+      ctx,
+      'SELECT subname, subenabled, subslotname, subpublications ' +
+        `FROM pg_subscription WHERE subname = ${quoteLiteral(GUI_SUBSCRIPTION)}`
+    ),
+    slot_cnt = await runSqlCells(
+      ctx,
+      'SELECT count(*) FROM pg_replication_slots'
+    ),
+    stat_subscription_cnt = await runSqlCells(
+      ctx,
+      'SELECT count(*) FROM pg_stat_subscription'
+    ),
+    subscription = subscription_cells.join(' ')
+  checks.push({
+    id: 'gui-pg_enum-label',
+    ok: Number(sqlScalar(enum_label_cnt)) === 2,
+    detail: `${GUI_ENUM} label count=${sqlScalar(enum_label_cnt)}`
+  })
+  checks.push({
+    id: 'gui-pg_trigger-user',
+    ok: Number(sqlScalar(trigger_cnt)) === 1,
+    detail: `${GUI_TRIGGER} rows=${sqlScalar(trigger_cnt)}`
+  })
+  checks.push({
+    id: 'gui-pg_get_triggerdef',
+    ok: trigger_def.join(' ').includes('CREATE TRIGGER'),
+    detail: trigger_def.join(' ')
+  })
+  checks.push({
+    id: 'gui-pg_roles',
+    ok: Number(sqlScalar(role_cnt)) === 1,
+    detail: `${GUI_ROLE} rows=${sqlScalar(role_cnt)}`
+  })
+  checks.push({
+    id: 'gui-pg_publication',
+    ok: Number(sqlScalar(publication_cnt)) === 1,
+    detail: `${GUI_PUBLICATION} rows=${sqlScalar(publication_cnt)}`
+  })
+  checks.push({
+    id: 'gui-pg_publication_tables',
+    ok: Number(sqlScalar(publication_table_cnt)) === 1,
+    detail: `${GUI_TABLE} published rows=${sqlScalar(publication_table_cnt)}`
+  })
+  checks.push({
+    id: 'gui-pg_subscription-status',
+    ok:
+      subscription.includes(GUI_SUBSCRIPTION) &&
+      subscription.includes('"') &&
+      subscription.includes(GUI_PUBLICATION),
+    detail: subscription
+  })
+  checks.push({
+    id: 'gui-pg_replication_slots',
+    ok: sqlScalar(slot_cnt) !== '',
+    detail: `slots=${sqlScalar(slot_cnt)}`
+  })
+  checks.push({
+    id: 'gui-pg_stat_subscription',
+    ok: sqlScalar(stat_subscription_cnt) !== '',
+    detail: `rows=${sqlScalar(stat_subscription_cnt)}`
+  })
   return checks
 }
 
@@ -904,6 +1037,10 @@ const treeChecks = async (page, cfg) => {
       [GUI_TABLE]: 8,
       [GUI_VIEW]: 8,
       [GUI_SEQUENCE]: 8,
+      [GUI_ENUM]: 8,
+      Triggers: 9,
+      [GUI_TRIGGER]: 10,
+      [GUI_ROLE]: 4,
       [GUI_PUBLICATION]: 6,
       [`${GUI_TABLE}_pkey`]: 10,
       vec: 10,
@@ -932,6 +1069,9 @@ const treeChecks = async (page, cfg) => {
   await expect('gui-tree-indexes', path.indexes, `${GUI_TABLE}_pkey`)
   await expect('gui-tree-views', path.views, GUI_VIEW)
   await expect('gui-tree-sequences', path.sequences, GUI_SEQUENCE)
+  await expect('gui-tree-types', path.types, GUI_ENUM)
+  await expect('gui-tree-triggers', path.triggers, GUI_TRIGGER)
+  await expect('gui-tree-login-roles', path.login_roles, GUI_ROLE)
   await expect('gui-tree-publications', path.publications, GUI_PUBLICATION)
   await refreshNode(page, 'e2e_gui', depth_by_label[GUI_TABLE]).catch(() => {})
   await expandPath(page, path.constraints, depth_by_label)
