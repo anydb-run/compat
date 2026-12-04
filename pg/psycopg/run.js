@@ -9,7 +9,8 @@
 //   backend is deterministic and needs no TiKV cluster.
 // - External cluster: pass `--dsn` (or set `ANYDB_DSN`) for an anydbd that
 //   already runs against TiKV. No local build or process is started; the
-//   caller owns daemon freshness.
+//   caller owns daemon freshness, and the readiness probe targets the host
+//   and port carried by the connection string.
 //
 // Usage:
 //   bun pg/psycopg/run.js
@@ -40,6 +41,68 @@ const DIR = import.meta.dirname,
 export const defaultDsn = (host, port) =>
   `host=${host} port=${port} user=${DEFAULT_USER} password=${DEFAULT_PASSWORD} dbname=${DEFAULT_DB}`
 
+// Splits a libpq keyword/value connection string into ordered key/value
+// pairs. Single quotes group a value and a backslash escapes the next
+// character, matching the libpq connection-string grammar.
+const dsnPairParse = (dsn) => {
+  const pair_li = []
+  let key = '',
+    val = '',
+    has_val = false,
+    quoted = false
+  for (let i = 0; i < dsn.length; ++i) {
+    const ch = dsn[i]
+    if (quoted) {
+      if (ch === '\\' && i + 1 < dsn.length) val += dsn[++i]
+      else if (ch === "'") quoted = false
+      else val += ch
+    } else if (ch === "'") {
+      has_val = quoted = true
+    } else if (ch === '=' && !has_val) {
+      has_val = true
+    } else if (/\s/.test(ch)) {
+      if (key) pair_li.push([key, has_val ? val : ''])
+      key = val = ''
+      has_val = false
+    } else if (has_val && ch === '\\' && i + 1 < dsn.length) {
+      val += dsn[++i]
+    } else if (has_val) {
+      val += ch
+    } else {
+      key += ch
+    }
+  }
+  if (key) pair_li.push([key, has_val ? val : ''])
+  return pair_li
+}
+
+// Resolves the TCP endpoint the readiness probe must reach. Both libpq
+// keyword/value strings (`host=... port=...`) and PostgreSQL URIs
+// (`postgresql://[user[:pass]@]host[:port][/db]`) are accepted. Missing host
+// or port falls back to the local defaults.
+export const dsnEndpoint = (dsn) => {
+  if (/^postgres(ql)?:\/\//.test(dsn)) {
+    const authority = dsn.slice(dsn.indexOf('://') + 3).split(/[/?#]/, 1)[0],
+      first = authority.split(',', 1)[0],
+      at = first.lastIndexOf('@'),
+      target = at < 0 ? first : first.slice(at + 1)
+    if (target.startsWith('[')) {
+      const end = target.indexOf(']'),
+        host = target.slice(1, end),
+        port = target.slice(end + 1).replace(/^:/, '')
+      return { host: host || DEFAULT_HOST, port: port || DEFAULT_PORT }
+    }
+    const colon = target.lastIndexOf(':'),
+      host = colon < 0 ? target : target.slice(0, colon),
+      port = colon < 0 ? '' : target.slice(colon + 1)
+    return { host: host || DEFAULT_HOST, port: port || DEFAULT_PORT }
+  }
+  const pair_li = dsnPairParse(dsn),
+    host = pair_li.find(([k]) => k === 'host')?.[1],
+    port = pair_li.find(([k]) => k === 'port')?.[1]
+  return { host: host || DEFAULT_HOST, port: port || DEFAULT_PORT }
+}
+
 // Returns the directory that contains the importable `psycopg` package. The
 // reference checkout nests the package under `psycopg/psycopg`; a pip source
 // tree keeps it at the repository root. Both layouts are supported.
@@ -58,7 +121,12 @@ export const psycopgDir = (env = process.env) => {
       port = opt.port,
       dsn = opt.dsn ?? env.ANYDB_DSN ?? defaultDsn(host, port),
       external = opt.dsn !== undefined || env.ANYDB_DSN !== undefined,
-      start = !opt['no-start'] && !external
+      start = !opt['no-start'] && !external,
+      // An external DSN names the daemon to probe; a local run probes the
+      // requested listener directly.
+      { host: probe_host, port: probe_port } = external
+        ? dsnEndpoint(dsn)
+        : { host, port }
     return {
       host,
       port,
@@ -67,7 +135,9 @@ export const psycopgDir = (env = process.env) => {
       start,
       build: start && !opt['no-build'],
       bin: opt.bin ?? env.ANYDBD_BIN ?? DEFAULT_BIN,
-      python: opt.python ?? env.PSYCOPG_PYTHON ?? 'python3'
+      python: opt.python ?? env.PSYCOPG_PYTHON ?? 'python3',
+      probe_host,
+      probe_port
     }
   },
   parse = (arg_li = Bun.argv.slice(2)) => {
@@ -154,8 +224,8 @@ Standalone mock (default): rebuilds anydbd and starts \`anydbd --mock\`.
 The default run refuses an endpoint that already serves another daemon, so
 it never validates a process it did not build.
 External cluster: pass --dsn for an anydbd already running against TiKV;
-run.js then skips both the build and process start. Reuse an existing local
-daemon with --no-start.
+run.js then skips both the build and process start, and probes the host and
+port carried by the DSN. Reuse an existing local daemon with --no-start.
 
 Options:
   --dsn <dsn>      connection string for an external cluster
@@ -175,20 +245,33 @@ Options:
       help()
       return 0
     }
-    const { host, port, dsn, bin, python, build, start } = configResolve(argv),
-      running = await listening(host, port)
+    const {
+        host,
+        port,
+        dsn,
+        external,
+        bin,
+        python,
+        build,
+        start,
+        probe_host,
+        probe_port
+      } = configResolve(argv),
+      running = await listening(probe_host, probe_port)
     // Reusing an already listening endpoint would test a process run.js did
     // not build, so require the caller to opt in explicitly.
     if (running && start) {
       console.error(
-        `${host}:${port} already serves a daemon; pass --no-start to reuse ` +
+        `${probe_host}:${probe_port} already serves a daemon; pass --no-start to reuse ` +
           `it, --dsn for an external cluster, or --port for another endpoint`
       )
       return 1
     }
     if (!running && !start) {
       console.error(
-        `no anydbd listening on ${host}:${port}; start one or drop --no-start`
+        external
+          ? `no anydbd reachable at ${probe_host}:${probe_port} from the --dsn/ANYDB_DSN endpoint`
+          : `no anydbd listening on ${probe_host}:${probe_port}; start one or drop --no-start`
       )
       return 1
     }

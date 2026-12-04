@@ -1,5 +1,11 @@
 import { describe, expect, test } from 'bun:test'
-import { configResolve, defaultDsn, parse, psycopgDir } from './run.js'
+import {
+  configResolve,
+  defaultDsn,
+  dsnEndpoint,
+  parse,
+  psycopgDir
+} from './run.js'
 
 const configOf = (arg_li, env = {}) => configResolve(parse(arg_li), env)
 
@@ -86,5 +92,99 @@ describe('psycopg runner arguments', () => {
 
   test('PSYCOPG_PATH selects the package root', () => {
     expect(psycopgDir({ PSYCOPG_PATH: '/tmp/psycopg' })).toBe('/tmp/psycopg')
+  })
+})
+
+describe('psycopg runner probe endpoint', () => {
+  test('--dsn keyword/value resolves the external host and port', () => {
+    const cfg = configOf([
+      '--dsn',
+      'host=10.0.0.5 port=5433 user=anydb dbname=anydb'
+    ])
+    expect(cfg.external).toBe(true)
+    expect(cfg.probe_host).toBe('10.0.0.5')
+    expect(cfg.probe_port).toBe('5433')
+  })
+
+  test('ANYDB_DSN URI resolves the external host and port', () => {
+    const cfg = configOf([], {
+      ANYDB_DSN: 'postgresql://anydb:secret@db.example.com:6432/anydb'
+    })
+    expect(cfg.external).toBe(true)
+    expect(cfg.probe_host).toBe('db.example.com')
+    expect(cfg.probe_port).toBe('6432')
+  })
+
+  test('--dsn takes precedence over --host and --port for the probe', () => {
+    const cfg = configOf([
+      '--dsn',
+      'host=10.0.0.5 port=5433',
+      '--host',
+      '127.0.0.2',
+      '--port',
+      '7777'
+    ])
+    expect(cfg.probe_host).toBe('10.0.0.5')
+    expect(cfg.probe_port).toBe('5433')
+  })
+
+  test('--no-start without a DSN probes the requested listener', () => {
+    const cfg = configOf([
+      '--no-start',
+      '--host',
+      '192.0.2.10',
+      '--port',
+      '6432'
+    ])
+    expect(cfg.external).toBe(false)
+    expect(cfg.probe_host).toBe('192.0.2.10')
+    expect(cfg.probe_port).toBe('6432')
+  })
+
+  test('keyword DSN keeps quoted values and escapes', () => {
+    expect(dsnEndpoint("host='db host' port=6432")).toEqual({
+      host: 'db host',
+      port: '6432'
+    })
+    expect(dsnEndpoint('host=db\\ host port=6432')).toEqual({
+      host: 'db host',
+      port: '6432'
+    })
+  })
+
+  test('keyword DSN without host and port falls back to local defaults', () => {
+    expect(dsnEndpoint('user=u dbname=d')).toEqual({
+      host: '127.0.0.1',
+      port: '5432'
+    })
+  })
+
+  test('URI without a port falls back to 5432', () => {
+    expect(dsnEndpoint('postgres://db.example.com/anydb')).toEqual({
+      host: 'db.example.com',
+      port: '5432'
+    })
+  })
+
+  test('URI ignores credentials, database and query', () => {
+    expect(
+      dsnEndpoint(
+        'postgresql://anydb:secret@db.example.com:6432/anydb?sslmode=require'
+      )
+    ).toEqual({ host: 'db.example.com', port: '6432' })
+  })
+
+  test('URI IPv6 authority resolves host and port', () => {
+    expect(dsnEndpoint('postgresql://[::1]:6432/anydb')).toEqual({
+      host: '::1',
+      port: '6432'
+    })
+  })
+
+  test('URI multi-host authority probes the first host', () => {
+    expect(dsnEndpoint('postgresql://h1:5433,h2:5434/anydb')).toEqual({
+      host: 'h1',
+      port: '5433'
+    })
   })
 })
