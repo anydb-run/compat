@@ -6207,7 +6207,7 @@
       "skip_reason": null,
       "expected": {
         "kind": "error",
-        "sqlstate": "42000",
+        "sqlstate": "42809",
         "severity": "ERROR",
         "message": "cannot create a permanent relation as partition of temporary relation \"temp_parted\"",
         "line_li": [
@@ -6222,7 +6222,7 @@
       "stmt_kind": "create",
       "ast_error": null,
       "expect_kind": "error",
-      "sqlstate": "42000",
+      "sqlstate": "42809",
       "error_message": "cannot create a permanent relation as partition of temporary relation \"temp_parted\"",
       "error_detail": null,
       "error_hint": null
@@ -10312,7 +10312,7 @@
       "skip_reason": null,
       "expected": {
         "kind": "error",
-        "sqlstate": "42000",
+        "sqlstate": "42809",
         "severity": "ERROR",
         "message": "cannot create a permanent relation as partition of temporary relation \"temp_parted\"",
         "line_li": [
@@ -10327,7 +10327,7 @@
       "stmt_kind": "create",
       "ast_error": null,
       "expect_kind": "error",
-      "sqlstate": "42000",
+      "sqlstate": "42809",
       "error_message": "cannot create a permanent relation as partition of temporary relation \"temp_parted\"",
       "error_detail": null,
       "error_hint": null
