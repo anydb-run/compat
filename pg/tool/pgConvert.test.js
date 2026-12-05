@@ -55,9 +55,11 @@ const SQL_DIR = join(PG_ROOT, 'src/test/regress/sql'),
 
 let result = null
 
+// Converting all 245 regress suites takes several seconds. Raise the hook
+// budget above bun's 5s default so concurrent gate load cannot time it out.
 beforeAll(async () => {
   result = await extract()
-})
+}, 30_000)
 
 afterAll(() => {
   if (result?.out) rmSync(result.out, { recursive: true, force: true })
