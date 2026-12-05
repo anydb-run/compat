@@ -125,17 +125,21 @@ describe('backend message templates', () => {
 describe('Rust catalogue renderer', () => {
   test('emits constants, tables and a panic-free lookup', () => {
     const text = renderPgErrRs(err_data)
-    expect(text).toContain('#![forbid(unsafe_code)]')
+    expect(text).toContain('pub enum Severity')
     expect(text).toContain('pub struct PgErrorDef')
-    expect(text).toContain('pub struct PgErrmsgRule')
+    expect(text).toContain('struct PgErrmsgRule')
+    expect(text).not.toContain('pub struct PgErrmsgRule')
     expect(text).toContain('pub const PG_ERR_TABLE: &[PgErrorDef]')
-    expect(text).toContain('pub const PG_ERRMSG_RULE_LI: &[PgErrmsgRule]')
+    expect(text).toContain('const PG_ERRMSG_TPL_LI: &[PgErrmsgRule]')
+    expect(text).not.toContain('PG_ERRMSG_RULE_LI')
     expect(text).toContain('pub const SQLSTATE_SYNTAX_ERROR: &str = "42601";')
     expect(text).toContain(
       'pub const SQLSTATE_WRONG_OBJECT_TYPE: &str = "42809";'
     )
     expect(text).toContain('pub fn lookup_errmsg_sqlstate')
-    expect(text).toContain('best.map(|(sqlstate, _)| sqlstate)')
+    expect(text).toContain('pub fn lookup_sqlstate')
+    expect(text).toContain('pub fn lookup_condition')
+    expect(text).toContain('best.map(|(sqlstate, ..)| sqlstate)')
     rustHygiene(text)
   })
 
