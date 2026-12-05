@@ -1565,7 +1565,7 @@
       "skip_reason": "COPY FROM file/PROGRAM server-side filesystem transport",
       "expected": {
         "kind": "error",
-        "sqlstate": "42000",
+        "sqlstate": "22023",
         "severity": "ERROR",
         "message": "REJECT_LIMIT (0) must be greater than zero",
         "line_li": ["ERROR:  REJECT_LIMIT (0) must be greater than zero"],
@@ -1578,7 +1578,7 @@
       "stmt_kind": "copy",
       "ast_error": null,
       "expect_kind": "error",
-      "sqlstate": "42000",
+      "sqlstate": "22023",
       "error_message": "REJECT_LIMIT (0) must be greater than zero",
       "error_detail": null,
       "error_hint": null
@@ -8457,7 +8457,7 @@
       "skip_reason": "COPY FROM file/PROGRAM server-side filesystem transport",
       "expected": {
         "kind": "error",
-        "sqlstate": "42000",
+        "sqlstate": "22P02",
         "severity": "ERROR",
         "message": "skipped more than REJECT_LIMIT (3) rows due to data type incompatibility",
         "line_li": [
@@ -8481,7 +8481,7 @@
       "stmt_kind": "copy",
       "ast_error": null,
       "expect_kind": "error",
-      "sqlstate": "42000",
+      "sqlstate": "22P02",
       "error_message": "skipped more than REJECT_LIMIT (3) rows due to data type incompatibility",
       "error_detail": null,
       "error_hint": null

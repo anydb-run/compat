@@ -136,7 +136,7 @@
       "skip_reason": null,
       "expected": {
         "kind": "error",
-        "sqlstate": "42000",
+        "sqlstate": "22023",
         "severity": "ERROR",
         "message": "START value (10) cannot be greater than MAXVALUE (-1)",
         "line_li": [
@@ -151,7 +151,7 @@
       "stmt_kind": "create_seq",
       "ast_error": null,
       "expect_kind": "error",
-      "sqlstate": "42000",
+      "sqlstate": "22023",
       "error_message": "START value (10) cannot be greater than MAXVALUE (-1)",
       "error_detail": null,
       "error_hint": null
@@ -171,7 +171,7 @@
       "skip_reason": null,
       "expected": {
         "kind": "error",
-        "sqlstate": "42000",
+        "sqlstate": "22023",
         "severity": "ERROR",
         "message": "START value (-10) cannot be less than MINVALUE (1)",
         "line_li": [
@@ -186,7 +186,7 @@
       "stmt_kind": "create_seq",
       "ast_error": null,
       "expect_kind": "error",
-      "sqlstate": "42000",
+      "sqlstate": "22023",
       "error_message": "START value (-10) cannot be less than MINVALUE (1)",
       "error_detail": null,
       "error_hint": null
@@ -204,7 +204,7 @@
       "skip_reason": null,
       "expected": {
         "kind": "error",
-        "sqlstate": "42000",
+        "sqlstate": "22023",
         "severity": "ERROR",
         "message": "CACHE (0) must be greater than zero",
         "line_li": ["ERROR:  CACHE (0) must be greater than zero"],
@@ -217,7 +217,7 @@
       "stmt_kind": "create_seq",
       "ast_error": null,
       "expect_kind": "error",
-      "sqlstate": "42000",
+      "sqlstate": "22023",
       "error_message": "CACHE (0) must be greater than zero",
       "error_detail": null,
       "error_hint": null
@@ -769,7 +769,7 @@
       "skip_reason": null,
       "expected": {
         "kind": "error",
-        "sqlstate": "22003",
+        "sqlstate": "22023",
         "severity": "ERROR",
         "message": "MAXVALUE (100000) is out of range for sequence data type smallint",
         "line_li": [
@@ -784,7 +784,7 @@
       "stmt_kind": "create_seq",
       "ast_error": null,
       "expect_kind": "error",
-      "sqlstate": "22003",
+      "sqlstate": "22023",
       "error_message": "MAXVALUE (100000) is out of range for sequence data type smallint",
       "error_detail": null,
       "error_hint": null
@@ -804,7 +804,7 @@
       "skip_reason": null,
       "expected": {
         "kind": "error",
-        "sqlstate": "22003",
+        "sqlstate": "22023",
         "severity": "ERROR",
         "message": "MINVALUE (-100000) is out of range for sequence data type smallint",
         "line_li": [
@@ -819,7 +819,7 @@
       "stmt_kind": "create_seq",
       "ast_error": null,
       "expect_kind": "error",
-      "sqlstate": "22003",
+      "sqlstate": "22023",
       "error_message": "MINVALUE (-100000) is out of range for sequence data type smallint",
       "error_detail": null,
       "error_hint": null
@@ -863,7 +863,7 @@
       "skip_reason": null,
       "expected": {
         "kind": "error",
-        "sqlstate": "22003",
+        "sqlstate": "22023",
         "severity": "ERROR",
         "message": "MAXVALUE (100000) is out of range for sequence data type smallint",
         "line_li": [
@@ -878,7 +878,7 @@
       "stmt_kind": "alter_seq",
       "ast_error": null,
       "expect_kind": "error",
-      "sqlstate": "22003",
+      "sqlstate": "22023",
       "error_message": "MAXVALUE (100000) is out of range for sequence data type smallint",
       "error_detail": null,
       "error_hint": null
@@ -950,7 +950,7 @@
       "skip_reason": null,
       "expected": {
         "kind": "error",
-        "sqlstate": "22003",
+        "sqlstate": "22023",
         "severity": "ERROR",
         "message": "MINVALUE (-100000) is out of range for sequence data type smallint",
         "line_li": [
@@ -965,7 +965,7 @@
       "stmt_kind": "alter_seq",
       "ast_error": null,
       "expect_kind": "error",
-      "sqlstate": "22003",
+      "sqlstate": "22023",
       "error_message": "MINVALUE (-100000) is out of range for sequence data type smallint",
       "error_detail": null,
       "error_hint": null
@@ -3197,7 +3197,7 @@
       "skip_reason": null,
       "expected": {
         "kind": "error",
-        "sqlstate": "42000",
+        "sqlstate": "22023",
         "severity": "ERROR",
         "message": "RESTART value (0) cannot be less than MINVALUE (1)",
         "line_li": [
@@ -3212,7 +3212,7 @@
       "stmt_kind": "alter_seq",
       "ast_error": null,
       "expect_kind": "error",
-      "sqlstate": "42000",
+      "sqlstate": "22023",
       "error_message": "RESTART value (0) cannot be less than MINVALUE (1)",
       "error_detail": null,
       "error_hint": null
@@ -3230,7 +3230,7 @@
       "skip_reason": null,
       "expected": {
         "kind": "error",
-        "sqlstate": "42000",
+        "sqlstate": "22023",
         "severity": "ERROR",
         "message": "RESTART value (40) cannot be greater than MAXVALUE (-1)",
         "line_li": [
@@ -3245,7 +3245,7 @@
       "stmt_kind": "alter_seq",
       "ast_error": null,
       "expect_kind": "error",
-      "sqlstate": "42000",
+      "sqlstate": "22023",
       "error_message": "RESTART value (40) cannot be greater than MAXVALUE (-1)",
       "error_detail": null,
       "error_hint": null
@@ -3607,7 +3607,7 @@
       "skip_reason": null,
       "expected": {
         "kind": "error",
-        "sqlstate": "42000",
+        "sqlstate": "2200H",
         "severity": "ERROR",
         "message": "nextval: reached maximum value of sequence \"sequence_test2\" (36)",
         "line_li": [
@@ -3622,7 +3622,7 @@
       "ast_stmt_count": 1,
       "ast_error": null,
       "expect_kind": "error",
-      "sqlstate": "42000",
+      "sqlstate": "2200H",
       "error_message": "nextval: reached maximum value of sequence \"sequence_test2\" (36)",
       "error_detail": null,
       "error_hint": null
@@ -3984,7 +3984,7 @@
       "skip_reason": null,
       "expected": {
         "kind": "error",
-        "sqlstate": "42000",
+        "sqlstate": "2200H",
         "severity": "ERROR",
         "message": "nextval: reached minimum value of sequence \"sequence_test2\" (-36)",
         "line_li": [
@@ -3999,7 +3999,7 @@
       "ast_stmt_count": 1,
       "ast_error": null,
       "expect_kind": "error",
-      "sqlstate": "42000",
+      "sqlstate": "2200H",
       "error_message": "nextval: reached minimum value of sequence \"sequence_test2\" (-36)",
       "error_detail": null,
       "error_hint": null
@@ -4045,7 +4045,7 @@
       "skip_reason": null,
       "expected": {
         "kind": "error",
-        "sqlstate": "42000",
+        "sqlstate": "22003",
         "severity": "ERROR",
         "message": "setval: value -100 is out of bounds for sequence \"sequence_test2\" (5..36)",
         "line_li": [
@@ -4060,7 +4060,7 @@
       "stmt_kind": "select",
       "ast_error": null,
       "expect_kind": "error",
-      "sqlstate": "42000",
+      "sqlstate": "22003",
       "error_message": "setval: value -100 is out of bounds for sequence \"sequence_test2\" (5..36)",
       "error_detail": null,
       "error_hint": null
@@ -4078,7 +4078,7 @@
       "skip_reason": null,
       "expected": {
         "kind": "error",
-        "sqlstate": "42000",
+        "sqlstate": "22003",
         "severity": "ERROR",
         "message": "setval: value 100 is out of bounds for sequence \"sequence_test2\" (5..36)",
         "line_li": [
@@ -4093,7 +4093,7 @@
       "stmt_kind": "select",
       "ast_error": null,
       "expect_kind": "error",
-      "sqlstate": "42000",
+      "sqlstate": "22003",
       "error_message": "setval: value 100 is out of bounds for sequence \"sequence_test2\" (5..36)",
       "error_detail": null,
       "error_hint": null
