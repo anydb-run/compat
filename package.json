@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test:pg": "bun test pg/tool pg/pgadmin_e2e pg/psycopg pg/sqlsmith pg/sqllogictest pg/sqlancer",
+    "test:pg": "bun test pg/tool pg/app/river pg/pgadmin_e2e pg/psycopg pg/sqlsmith pg/sqllogictest pg/sqlancer",
     "test:sqlancer": "bun test pg/sqlancer",
     "test:sqlsmith": "bun test pg/sqlsmith",
     "test:sqllogictest": "bun test pg/sqllogictest"

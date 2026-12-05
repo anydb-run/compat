@@ -1,0 +1,44 @@
+import { describe, expect, test } from 'bun:test'
+import {
+  adminPort,
+  daemonArgv,
+  dsnBuild,
+  suiteArgv
+} from './config.js'
+
+describe('river e2e config', () => {
+  test('admin port avoids the PostgreSQL port', () => {
+    expect(adminPort('5432')).toBe(6432)
+    expect(adminPort('64000')).toBe(19187)
+  })
+
+  test('dsn names every connection field', () => {
+    expect(dsnBuild('127.0.0.1', '5432', 'anydb', 'anydb', 'secret')).toBe(
+      'host=127.0.0.1 port=5432 dbname=anydb user=anydb password=secret'
+    )
+  })
+
+  test('daemon argv starts a deterministic mock listener', () => {
+    expect(daemonArgv('/bin/anydbd', '127.0.0.1', '5432')).toEqual([
+      '/bin/anydbd',
+      '--mock',
+      '--pg-plain-listen',
+      '127.0.0.1:5432',
+      '--admin-listen',
+      '127.0.0.1:6432'
+    ])
+  })
+
+  test('suite argv keeps the schema and timeout', () => {
+    expect(suiteArgv('host=h', 'river_e2e', '30s', true)).toEqual([
+      '.',
+      '--dsn',
+      'host=h',
+      '--schema',
+      'river_e2e',
+      '--timeout',
+      '30s',
+      '--keep'
+    ])
+  })
+})
