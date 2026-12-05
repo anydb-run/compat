@@ -276,52 +276,72 @@
     "10608": {
       "severity": "E",
       "spec_name": "invalid_argument_for_xquery",
-      "macro_li": ["ERRCODE_INVALID_ARGUMENT_FOR_XQUERY"]
+      "macro_li": [
+        "ERRCODE_INVALID_ARGUMENT_FOR_XQUERY"
+      ]
     },
     "20000": {
       "severity": "E",
       "spec_name": "case_not_found",
-      "macro_li": ["ERRCODE_CASE_NOT_FOUND"]
+      "macro_li": [
+        "ERRCODE_CASE_NOT_FOUND"
+      ]
     },
     "21000": {
       "severity": "E",
       "spec_name": "cardinality_violation",
-      "macro_li": ["ERRCODE_CARDINALITY_VIOLATION"]
+      "macro_li": [
+        "ERRCODE_CARDINALITY_VIOLATION"
+      ]
     },
     "22000": {
       "severity": "E",
       "spec_name": "data_exception",
-      "macro_li": ["ERRCODE_DATA_EXCEPTION"]
+      "macro_li": [
+        "ERRCODE_DATA_EXCEPTION"
+      ]
     },
     "22001": {
       "severity": "E",
       "spec_name": "string_data_right_truncation",
-      "macro_li": ["ERRCODE_STRING_DATA_RIGHT_TRUNCATION"]
+      "macro_li": [
+        "ERRCODE_STRING_DATA_RIGHT_TRUNCATION"
+      ]
     },
     "22002": {
       "severity": "E",
       "spec_name": "null_value_no_indicator_parameter",
-      "macro_li": ["ERRCODE_NULL_VALUE_NO_INDICATOR_PARAMETER"]
+      "macro_li": [
+        "ERRCODE_NULL_VALUE_NO_INDICATOR_PARAMETER"
+      ]
     },
     "22003": {
       "severity": "E",
       "spec_name": "numeric_value_out_of_range",
-      "macro_li": ["ERRCODE_NUMERIC_VALUE_OUT_OF_RANGE"]
+      "macro_li": [
+        "ERRCODE_NUMERIC_VALUE_OUT_OF_RANGE"
+      ]
     },
     "22004": {
       "severity": "E",
       "spec_name": "null_value_not_allowed",
-      "macro_li": ["ERRCODE_NULL_VALUE_NOT_ALLOWED"]
+      "macro_li": [
+        "ERRCODE_NULL_VALUE_NOT_ALLOWED"
+      ]
     },
     "22005": {
       "severity": "E",
       "spec_name": "error_in_assignment",
-      "macro_li": ["ERRCODE_ERROR_IN_ASSIGNMENT"]
+      "macro_li": [
+        "ERRCODE_ERROR_IN_ASSIGNMENT"
+      ]
     },
     "22007": {
       "severity": "E",
       "spec_name": "invalid_datetime_format",
-      "macro_li": ["ERRCODE_INVALID_DATETIME_FORMAT"]
+      "macro_li": [
+        "ERRCODE_INVALID_DATETIME_FORMAT"
+      ]
     },
     "22008": {
       "severity": "E",
@@ -334,192 +354,268 @@
     "22009": {
       "severity": "E",
       "spec_name": "invalid_time_zone_displacement_value",
-      "macro_li": ["ERRCODE_INVALID_TIME_ZONE_DISPLACEMENT_VALUE"]
+      "macro_li": [
+        "ERRCODE_INVALID_TIME_ZONE_DISPLACEMENT_VALUE"
+      ]
     },
     "22010": {
       "severity": "E",
       "spec_name": "invalid_indicator_parameter_value",
-      "macro_li": ["ERRCODE_INVALID_INDICATOR_PARAMETER_VALUE"]
+      "macro_li": [
+        "ERRCODE_INVALID_INDICATOR_PARAMETER_VALUE"
+      ]
     },
     "22011": {
       "severity": "E",
       "spec_name": "substring_error",
-      "macro_li": ["ERRCODE_SUBSTRING_ERROR"]
+      "macro_li": [
+        "ERRCODE_SUBSTRING_ERROR"
+      ]
     },
     "22012": {
       "severity": "E",
       "spec_name": "division_by_zero",
-      "macro_li": ["ERRCODE_DIVISION_BY_ZERO"]
+      "macro_li": [
+        "ERRCODE_DIVISION_BY_ZERO"
+      ]
     },
     "22013": {
       "severity": "E",
       "spec_name": "invalid_preceding_or_following_size",
-      "macro_li": ["ERRCODE_INVALID_PRECEDING_OR_FOLLOWING_SIZE"]
+      "macro_li": [
+        "ERRCODE_INVALID_PRECEDING_OR_FOLLOWING_SIZE"
+      ]
     },
     "22014": {
       "severity": "E",
       "spec_name": "invalid_argument_for_ntile_function",
-      "macro_li": ["ERRCODE_INVALID_ARGUMENT_FOR_NTILE"]
+      "macro_li": [
+        "ERRCODE_INVALID_ARGUMENT_FOR_NTILE"
+      ]
     },
     "22015": {
       "severity": "E",
       "spec_name": "interval_field_overflow",
-      "macro_li": ["ERRCODE_INTERVAL_FIELD_OVERFLOW"]
+      "macro_li": [
+        "ERRCODE_INTERVAL_FIELD_OVERFLOW"
+      ]
     },
     "22016": {
       "severity": "E",
       "spec_name": "invalid_argument_for_nth_value_function",
-      "macro_li": ["ERRCODE_INVALID_ARGUMENT_FOR_NTH_VALUE"]
+      "macro_li": [
+        "ERRCODE_INVALID_ARGUMENT_FOR_NTH_VALUE"
+      ]
     },
     "22018": {
       "severity": "E",
       "spec_name": "invalid_character_value_for_cast",
-      "macro_li": ["ERRCODE_INVALID_CHARACTER_VALUE_FOR_CAST"]
+      "macro_li": [
+        "ERRCODE_INVALID_CHARACTER_VALUE_FOR_CAST"
+      ]
     },
     "22019": {
       "severity": "E",
       "spec_name": "invalid_escape_character",
-      "macro_li": ["ERRCODE_INVALID_ESCAPE_CHARACTER"]
+      "macro_li": [
+        "ERRCODE_INVALID_ESCAPE_CHARACTER"
+      ]
     },
     "22021": {
       "severity": "E",
       "spec_name": "character_not_in_repertoire",
-      "macro_li": ["ERRCODE_CHARACTER_NOT_IN_REPERTOIRE"]
+      "macro_li": [
+        "ERRCODE_CHARACTER_NOT_IN_REPERTOIRE"
+      ]
     },
     "22022": {
       "severity": "E",
       "spec_name": "indicator_overflow",
-      "macro_li": ["ERRCODE_INDICATOR_OVERFLOW"]
+      "macro_li": [
+        "ERRCODE_INDICATOR_OVERFLOW"
+      ]
     },
     "22023": {
       "severity": "E",
       "spec_name": "invalid_parameter_value",
-      "macro_li": ["ERRCODE_INVALID_PARAMETER_VALUE"]
+      "macro_li": [
+        "ERRCODE_INVALID_PARAMETER_VALUE"
+      ]
     },
     "22024": {
       "severity": "E",
       "spec_name": "unterminated_c_string",
-      "macro_li": ["ERRCODE_UNTERMINATED_C_STRING"]
+      "macro_li": [
+        "ERRCODE_UNTERMINATED_C_STRING"
+      ]
     },
     "22025": {
       "severity": "E",
       "spec_name": "invalid_escape_sequence",
-      "macro_li": ["ERRCODE_INVALID_ESCAPE_SEQUENCE"]
+      "macro_li": [
+        "ERRCODE_INVALID_ESCAPE_SEQUENCE"
+      ]
     },
     "22026": {
       "severity": "E",
       "spec_name": "string_data_length_mismatch",
-      "macro_li": ["ERRCODE_STRING_DATA_LENGTH_MISMATCH"]
+      "macro_li": [
+        "ERRCODE_STRING_DATA_LENGTH_MISMATCH"
+      ]
     },
     "22027": {
       "severity": "E",
       "spec_name": "trim_error",
-      "macro_li": ["ERRCODE_TRIM_ERROR"]
+      "macro_li": [
+        "ERRCODE_TRIM_ERROR"
+      ]
     },
     "22030": {
       "severity": "E",
       "spec_name": "duplicate_json_object_key_value",
-      "macro_li": ["ERRCODE_DUPLICATE_JSON_OBJECT_KEY_VALUE"]
+      "macro_li": [
+        "ERRCODE_DUPLICATE_JSON_OBJECT_KEY_VALUE"
+      ]
     },
     "22031": {
       "severity": "E",
       "spec_name": "invalid_argument_for_sql_json_datetime_function",
-      "macro_li": ["ERRCODE_INVALID_ARGUMENT_FOR_SQL_JSON_DATETIME_FUNCTION"]
+      "macro_li": [
+        "ERRCODE_INVALID_ARGUMENT_FOR_SQL_JSON_DATETIME_FUNCTION"
+      ]
     },
     "22032": {
       "severity": "E",
       "spec_name": "invalid_json_text",
-      "macro_li": ["ERRCODE_INVALID_JSON_TEXT"]
+      "macro_li": [
+        "ERRCODE_INVALID_JSON_TEXT"
+      ]
     },
     "22033": {
       "severity": "E",
       "spec_name": "invalid_sql_json_subscript",
-      "macro_li": ["ERRCODE_INVALID_SQL_JSON_SUBSCRIPT"]
+      "macro_li": [
+        "ERRCODE_INVALID_SQL_JSON_SUBSCRIPT"
+      ]
     },
     "22034": {
       "severity": "E",
       "spec_name": "more_than_one_sql_json_item",
-      "macro_li": ["ERRCODE_MORE_THAN_ONE_SQL_JSON_ITEM"]
+      "macro_li": [
+        "ERRCODE_MORE_THAN_ONE_SQL_JSON_ITEM"
+      ]
     },
     "22035": {
       "severity": "E",
       "spec_name": "no_sql_json_item",
-      "macro_li": ["ERRCODE_NO_SQL_JSON_ITEM"]
+      "macro_li": [
+        "ERRCODE_NO_SQL_JSON_ITEM"
+      ]
     },
     "22036": {
       "severity": "E",
       "spec_name": "non_numeric_sql_json_item",
-      "macro_li": ["ERRCODE_NON_NUMERIC_SQL_JSON_ITEM"]
+      "macro_li": [
+        "ERRCODE_NON_NUMERIC_SQL_JSON_ITEM"
+      ]
     },
     "22037": {
       "severity": "E",
       "spec_name": "non_unique_keys_in_a_json_object",
-      "macro_li": ["ERRCODE_NON_UNIQUE_KEYS_IN_A_JSON_OBJECT"]
+      "macro_li": [
+        "ERRCODE_NON_UNIQUE_KEYS_IN_A_JSON_OBJECT"
+      ]
     },
     "22038": {
       "severity": "E",
       "spec_name": "singleton_sql_json_item_required",
-      "macro_li": ["ERRCODE_SINGLETON_SQL_JSON_ITEM_REQUIRED"]
+      "macro_li": [
+        "ERRCODE_SINGLETON_SQL_JSON_ITEM_REQUIRED"
+      ]
     },
     "22039": {
       "severity": "E",
       "spec_name": "sql_json_array_not_found",
-      "macro_li": ["ERRCODE_SQL_JSON_ARRAY_NOT_FOUND"]
+      "macro_li": [
+        "ERRCODE_SQL_JSON_ARRAY_NOT_FOUND"
+      ]
     },
     "23000": {
       "severity": "E",
       "spec_name": "integrity_constraint_violation",
-      "macro_li": ["ERRCODE_INTEGRITY_CONSTRAINT_VIOLATION"]
+      "macro_li": [
+        "ERRCODE_INTEGRITY_CONSTRAINT_VIOLATION"
+      ]
     },
     "23001": {
       "severity": "E",
       "spec_name": "restrict_violation",
-      "macro_li": ["ERRCODE_RESTRICT_VIOLATION"]
+      "macro_li": [
+        "ERRCODE_RESTRICT_VIOLATION"
+      ]
     },
     "23502": {
       "severity": "E",
       "spec_name": "not_null_violation",
-      "macro_li": ["ERRCODE_NOT_NULL_VIOLATION"]
+      "macro_li": [
+        "ERRCODE_NOT_NULL_VIOLATION"
+      ]
     },
     "23503": {
       "severity": "E",
       "spec_name": "foreign_key_violation",
-      "macro_li": ["ERRCODE_FOREIGN_KEY_VIOLATION"]
+      "macro_li": [
+        "ERRCODE_FOREIGN_KEY_VIOLATION"
+      ]
     },
     "23505": {
       "severity": "E",
       "spec_name": "unique_violation",
-      "macro_li": ["ERRCODE_UNIQUE_VIOLATION"]
+      "macro_li": [
+        "ERRCODE_UNIQUE_VIOLATION"
+      ]
     },
     "23514": {
       "severity": "E",
       "spec_name": "check_violation",
-      "macro_li": ["ERRCODE_CHECK_VIOLATION"]
+      "macro_li": [
+        "ERRCODE_CHECK_VIOLATION"
+      ]
     },
     "24000": {
       "severity": "E",
       "spec_name": "invalid_cursor_state",
-      "macro_li": ["ERRCODE_INVALID_CURSOR_STATE"]
+      "macro_li": [
+        "ERRCODE_INVALID_CURSOR_STATE"
+      ]
     },
     "25000": {
       "severity": "E",
       "spec_name": "invalid_transaction_state",
-      "macro_li": ["ERRCODE_INVALID_TRANSACTION_STATE"]
+      "macro_li": [
+        "ERRCODE_INVALID_TRANSACTION_STATE"
+      ]
     },
     "25001": {
       "severity": "E",
       "spec_name": "active_sql_transaction",
-      "macro_li": ["ERRCODE_ACTIVE_SQL_TRANSACTION"]
+      "macro_li": [
+        "ERRCODE_ACTIVE_SQL_TRANSACTION"
+      ]
     },
     "25002": {
       "severity": "E",
       "spec_name": "branch_transaction_already_active",
-      "macro_li": ["ERRCODE_BRANCH_TRANSACTION_ALREADY_ACTIVE"]
+      "macro_li": [
+        "ERRCODE_BRANCH_TRANSACTION_ALREADY_ACTIVE"
+      ]
     },
     "25003": {
       "severity": "E",
       "spec_name": "inappropriate_access_mode_for_branch_transaction",
-      "macro_li": ["ERRCODE_INAPPROPRIATE_ACCESS_MODE_FOR_BRANCH_TRANSACTION"]
+      "macro_li": [
+        "ERRCODE_INAPPROPRIATE_ACCESS_MODE_FOR_BRANCH_TRANSACTION"
+      ]
     },
     "25004": {
       "severity": "E",
@@ -531,22 +627,30 @@
     "25005": {
       "severity": "E",
       "spec_name": "no_active_sql_transaction_for_branch_transaction",
-      "macro_li": ["ERRCODE_NO_ACTIVE_SQL_TRANSACTION_FOR_BRANCH_TRANSACTION"]
+      "macro_li": [
+        "ERRCODE_NO_ACTIVE_SQL_TRANSACTION_FOR_BRANCH_TRANSACTION"
+      ]
     },
     "25006": {
       "severity": "E",
       "spec_name": "read_only_sql_transaction",
-      "macro_li": ["ERRCODE_READ_ONLY_SQL_TRANSACTION"]
+      "macro_li": [
+        "ERRCODE_READ_ONLY_SQL_TRANSACTION"
+      ]
     },
     "25007": {
       "severity": "E",
       "spec_name": "schema_and_data_statement_mixing_not_supported",
-      "macro_li": ["ERRCODE_SCHEMA_AND_DATA_STATEMENT_MIXING_NOT_SUPPORTED"]
+      "macro_li": [
+        "ERRCODE_SCHEMA_AND_DATA_STATEMENT_MIXING_NOT_SUPPORTED"
+      ]
     },
     "25008": {
       "severity": "E",
       "spec_name": "held_cursor_requires_same_isolation_level",
-      "macro_li": ["ERRCODE_HELD_CURSOR_REQUIRES_SAME_ISOLATION_LEVEL"]
+      "macro_li": [
+        "ERRCODE_HELD_CURSOR_REQUIRES_SAME_ISOLATION_LEVEL"
+      ]
     },
     "26000": {
       "severity": "E",
@@ -559,402 +663,563 @@
     "27000": {
       "severity": "E",
       "spec_name": "triggered_data_change_violation",
-      "macro_li": ["ERRCODE_TRIGGERED_DATA_CHANGE_VIOLATION"]
+      "macro_li": [
+        "ERRCODE_TRIGGERED_DATA_CHANGE_VIOLATION"
+      ]
     },
     "28000": {
       "severity": "E",
       "spec_name": "invalid_authorization_specification",
-      "macro_li": ["ERRCODE_INVALID_AUTHORIZATION_SPECIFICATION"]
+      "macro_li": [
+        "ERRCODE_INVALID_AUTHORIZATION_SPECIFICATION"
+      ]
     },
     "34000": {
       "severity": "E",
       "spec_name": "invalid_cursor_name",
-      "macro_li": ["ERRCODE_INVALID_CURSOR_NAME", "ERRCODE_UNDEFINED_CURSOR"]
+      "macro_li": [
+        "ERRCODE_INVALID_CURSOR_NAME",
+        "ERRCODE_UNDEFINED_CURSOR"
+      ]
     },
     "38000": {
       "severity": "E",
       "spec_name": "external_routine_exception",
-      "macro_li": ["ERRCODE_EXTERNAL_ROUTINE_EXCEPTION"]
+      "macro_li": [
+        "ERRCODE_EXTERNAL_ROUTINE_EXCEPTION"
+      ]
     },
     "38001": {
       "severity": "E",
       "spec_name": "containing_sql_not_permitted",
-      "macro_li": ["ERRCODE_E_R_E_CONTAINING_SQL_NOT_PERMITTED"]
+      "macro_li": [
+        "ERRCODE_E_R_E_CONTAINING_SQL_NOT_PERMITTED"
+      ]
     },
     "38002": {
       "severity": "E",
       "spec_name": "modifying_sql_data_not_permitted",
-      "macro_li": ["ERRCODE_E_R_E_MODIFYING_SQL_DATA_NOT_PERMITTED"]
+      "macro_li": [
+        "ERRCODE_E_R_E_MODIFYING_SQL_DATA_NOT_PERMITTED"
+      ]
     },
     "38003": {
       "severity": "E",
       "spec_name": "prohibited_sql_statement_attempted",
-      "macro_li": ["ERRCODE_E_R_E_PROHIBITED_SQL_STATEMENT_ATTEMPTED"]
+      "macro_li": [
+        "ERRCODE_E_R_E_PROHIBITED_SQL_STATEMENT_ATTEMPTED"
+      ]
     },
     "38004": {
       "severity": "E",
       "spec_name": "reading_sql_data_not_permitted",
-      "macro_li": ["ERRCODE_E_R_E_READING_SQL_DATA_NOT_PERMITTED"]
+      "macro_li": [
+        "ERRCODE_E_R_E_READING_SQL_DATA_NOT_PERMITTED"
+      ]
     },
     "39000": {
       "severity": "E",
       "spec_name": "external_routine_invocation_exception",
-      "macro_li": ["ERRCODE_EXTERNAL_ROUTINE_INVOCATION_EXCEPTION"]
+      "macro_li": [
+        "ERRCODE_EXTERNAL_ROUTINE_INVOCATION_EXCEPTION"
+      ]
     },
     "39001": {
       "severity": "E",
       "spec_name": "invalid_sqlstate_returned",
-      "macro_li": ["ERRCODE_E_R_I_E_INVALID_SQLSTATE_RETURNED"]
+      "macro_li": [
+        "ERRCODE_E_R_I_E_INVALID_SQLSTATE_RETURNED"
+      ]
     },
     "39004": {
       "severity": "E",
       "spec_name": "null_value_not_allowed",
-      "macro_li": ["ERRCODE_E_R_I_E_NULL_VALUE_NOT_ALLOWED"]
+      "macro_li": [
+        "ERRCODE_E_R_I_E_NULL_VALUE_NOT_ALLOWED"
+      ]
     },
     "40000": {
       "severity": "E",
       "spec_name": "transaction_rollback",
-      "macro_li": ["ERRCODE_TRANSACTION_ROLLBACK"]
+      "macro_li": [
+        "ERRCODE_TRANSACTION_ROLLBACK"
+      ]
     },
     "40001": {
       "severity": "E",
       "spec_name": "serialization_failure",
-      "macro_li": ["ERRCODE_T_R_SERIALIZATION_FAILURE"]
+      "macro_li": [
+        "ERRCODE_T_R_SERIALIZATION_FAILURE"
+      ]
     },
     "40002": {
       "severity": "E",
       "spec_name": "transaction_integrity_constraint_violation",
-      "macro_li": ["ERRCODE_T_R_INTEGRITY_CONSTRAINT_VIOLATION"]
+      "macro_li": [
+        "ERRCODE_T_R_INTEGRITY_CONSTRAINT_VIOLATION"
+      ]
     },
     "40003": {
       "severity": "E",
       "spec_name": "statement_completion_unknown",
-      "macro_li": ["ERRCODE_T_R_STATEMENT_COMPLETION_UNKNOWN"]
+      "macro_li": [
+        "ERRCODE_T_R_STATEMENT_COMPLETION_UNKNOWN"
+      ]
     },
     "42000": {
       "severity": "E",
       "spec_name": "syntax_error_or_access_rule_violation",
-      "macro_li": ["ERRCODE_SYNTAX_ERROR_OR_ACCESS_RULE_VIOLATION"]
+      "macro_li": [
+        "ERRCODE_SYNTAX_ERROR_OR_ACCESS_RULE_VIOLATION"
+      ]
     },
     "42501": {
       "severity": "E",
       "spec_name": "insufficient_privilege",
-      "macro_li": ["ERRCODE_INSUFFICIENT_PRIVILEGE"]
+      "macro_li": [
+        "ERRCODE_INSUFFICIENT_PRIVILEGE"
+      ]
     },
     "42601": {
       "severity": "E",
       "spec_name": "syntax_error",
-      "macro_li": ["ERRCODE_SYNTAX_ERROR"]
+      "macro_li": [
+        "ERRCODE_SYNTAX_ERROR"
+      ]
     },
     "42602": {
       "severity": "E",
       "spec_name": "invalid_name",
-      "macro_li": ["ERRCODE_INVALID_NAME"]
+      "macro_li": [
+        "ERRCODE_INVALID_NAME"
+      ]
     },
     "42611": {
       "severity": "E",
       "spec_name": "invalid_column_definition",
-      "macro_li": ["ERRCODE_INVALID_COLUMN_DEFINITION"]
+      "macro_li": [
+        "ERRCODE_INVALID_COLUMN_DEFINITION"
+      ]
     },
     "42622": {
       "severity": "E",
       "spec_name": "name_too_long",
-      "macro_li": ["ERRCODE_NAME_TOO_LONG"]
+      "macro_li": [
+        "ERRCODE_NAME_TOO_LONG"
+      ]
     },
     "42701": {
       "severity": "E",
       "spec_name": "duplicate_column",
-      "macro_li": ["ERRCODE_DUPLICATE_COLUMN"]
+      "macro_li": [
+        "ERRCODE_DUPLICATE_COLUMN"
+      ]
     },
     "42702": {
       "severity": "E",
       "spec_name": "ambiguous_column",
-      "macro_li": ["ERRCODE_AMBIGUOUS_COLUMN"]
+      "macro_li": [
+        "ERRCODE_AMBIGUOUS_COLUMN"
+      ]
     },
     "42703": {
       "severity": "E",
       "spec_name": "undefined_column",
-      "macro_li": ["ERRCODE_UNDEFINED_COLUMN"]
+      "macro_li": [
+        "ERRCODE_UNDEFINED_COLUMN"
+      ]
     },
     "42704": {
       "severity": "E",
       "spec_name": "undefined_object",
-      "macro_li": ["ERRCODE_UNDEFINED_OBJECT"]
+      "macro_li": [
+        "ERRCODE_UNDEFINED_OBJECT"
+      ]
     },
     "42710": {
       "severity": "E",
       "spec_name": "duplicate_object",
-      "macro_li": ["ERRCODE_DUPLICATE_OBJECT"]
+      "macro_li": [
+        "ERRCODE_DUPLICATE_OBJECT"
+      ]
     },
     "42712": {
       "severity": "E",
       "spec_name": "duplicate_alias",
-      "macro_li": ["ERRCODE_DUPLICATE_ALIAS"]
+      "macro_li": [
+        "ERRCODE_DUPLICATE_ALIAS"
+      ]
     },
     "42723": {
       "severity": "E",
       "spec_name": "duplicate_function",
-      "macro_li": ["ERRCODE_DUPLICATE_FUNCTION"]
+      "macro_li": [
+        "ERRCODE_DUPLICATE_FUNCTION"
+      ]
     },
     "42725": {
       "severity": "E",
       "spec_name": "ambiguous_function",
-      "macro_li": ["ERRCODE_AMBIGUOUS_FUNCTION"]
+      "macro_li": [
+        "ERRCODE_AMBIGUOUS_FUNCTION"
+      ]
     },
     "42803": {
       "severity": "E",
       "spec_name": "grouping_error",
-      "macro_li": ["ERRCODE_GROUPING_ERROR"]
+      "macro_li": [
+        "ERRCODE_GROUPING_ERROR"
+      ]
     },
     "42804": {
       "severity": "E",
       "spec_name": "datatype_mismatch",
-      "macro_li": ["ERRCODE_DATATYPE_MISMATCH"]
+      "macro_li": [
+        "ERRCODE_DATATYPE_MISMATCH"
+      ]
     },
     "42809": {
       "severity": "E",
       "spec_name": "wrong_object_type",
-      "macro_li": ["ERRCODE_WRONG_OBJECT_TYPE"]
+      "macro_li": [
+        "ERRCODE_WRONG_OBJECT_TYPE"
+      ]
     },
     "42830": {
       "severity": "E",
       "spec_name": "invalid_foreign_key",
-      "macro_li": ["ERRCODE_INVALID_FOREIGN_KEY"]
+      "macro_li": [
+        "ERRCODE_INVALID_FOREIGN_KEY"
+      ]
     },
     "42846": {
       "severity": "E",
       "spec_name": "cannot_coerce",
-      "macro_li": ["ERRCODE_CANNOT_COERCE"]
+      "macro_li": [
+        "ERRCODE_CANNOT_COERCE"
+      ]
     },
     "42883": {
       "severity": "E",
       "spec_name": "undefined_function",
-      "macro_li": ["ERRCODE_UNDEFINED_FUNCTION"]
+      "macro_li": [
+        "ERRCODE_UNDEFINED_FUNCTION"
+      ]
     },
     "42939": {
       "severity": "E",
       "spec_name": "reserved_name",
-      "macro_li": ["ERRCODE_RESERVED_NAME"]
+      "macro_li": [
+        "ERRCODE_RESERVED_NAME"
+      ]
     },
     "44000": {
       "severity": "E",
       "spec_name": "with_check_option_violation",
-      "macro_li": ["ERRCODE_WITH_CHECK_OPTION_VIOLATION"]
+      "macro_li": [
+        "ERRCODE_WITH_CHECK_OPTION_VIOLATION"
+      ]
     },
     "53000": {
       "severity": "E",
       "spec_name": "insufficient_resources",
-      "macro_li": ["ERRCODE_INSUFFICIENT_RESOURCES"]
+      "macro_li": [
+        "ERRCODE_INSUFFICIENT_RESOURCES"
+      ]
     },
     "53100": {
       "severity": "E",
       "spec_name": "disk_full",
-      "macro_li": ["ERRCODE_DISK_FULL"]
+      "macro_li": [
+        "ERRCODE_DISK_FULL"
+      ]
     },
     "53200": {
       "severity": "E",
       "spec_name": "out_of_memory",
-      "macro_li": ["ERRCODE_OUT_OF_MEMORY"]
+      "macro_li": [
+        "ERRCODE_OUT_OF_MEMORY"
+      ]
     },
     "53300": {
       "severity": "E",
       "spec_name": "too_many_connections",
-      "macro_li": ["ERRCODE_TOO_MANY_CONNECTIONS"]
+      "macro_li": [
+        "ERRCODE_TOO_MANY_CONNECTIONS"
+      ]
     },
     "53400": {
       "severity": "E",
       "spec_name": "configuration_limit_exceeded",
-      "macro_li": ["ERRCODE_CONFIGURATION_LIMIT_EXCEEDED"]
+      "macro_li": [
+        "ERRCODE_CONFIGURATION_LIMIT_EXCEEDED"
+      ]
     },
     "54000": {
       "severity": "E",
       "spec_name": "program_limit_exceeded",
-      "macro_li": ["ERRCODE_PROGRAM_LIMIT_EXCEEDED"]
+      "macro_li": [
+        "ERRCODE_PROGRAM_LIMIT_EXCEEDED"
+      ]
     },
     "54001": {
       "severity": "E",
       "spec_name": "statement_too_complex",
-      "macro_li": ["ERRCODE_STATEMENT_TOO_COMPLEX"]
+      "macro_li": [
+        "ERRCODE_STATEMENT_TOO_COMPLEX"
+      ]
     },
     "54011": {
       "severity": "E",
       "spec_name": "too_many_columns",
-      "macro_li": ["ERRCODE_TOO_MANY_COLUMNS"]
+      "macro_li": [
+        "ERRCODE_TOO_MANY_COLUMNS"
+      ]
     },
     "54023": {
       "severity": "E",
       "spec_name": "too_many_arguments",
-      "macro_li": ["ERRCODE_TOO_MANY_ARGUMENTS"]
+      "macro_li": [
+        "ERRCODE_TOO_MANY_ARGUMENTS"
+      ]
     },
     "55000": {
       "severity": "E",
       "spec_name": "object_not_in_prerequisite_state",
-      "macro_li": ["ERRCODE_OBJECT_NOT_IN_PREREQUISITE_STATE"]
+      "macro_li": [
+        "ERRCODE_OBJECT_NOT_IN_PREREQUISITE_STATE"
+      ]
     },
     "55006": {
       "severity": "E",
       "spec_name": "object_in_use",
-      "macro_li": ["ERRCODE_OBJECT_IN_USE"]
+      "macro_li": [
+        "ERRCODE_OBJECT_IN_USE"
+      ]
     },
     "57000": {
       "severity": "E",
       "spec_name": "operator_intervention",
-      "macro_li": ["ERRCODE_OPERATOR_INTERVENTION"]
+      "macro_li": [
+        "ERRCODE_OPERATOR_INTERVENTION"
+      ]
     },
     "57014": {
       "severity": "E",
       "spec_name": "query_canceled",
-      "macro_li": ["ERRCODE_QUERY_CANCELED"]
+      "macro_li": [
+        "ERRCODE_QUERY_CANCELED"
+      ]
     },
     "58000": {
       "severity": "E",
       "spec_name": "system_error",
-      "macro_li": ["ERRCODE_SYSTEM_ERROR"]
+      "macro_li": [
+        "ERRCODE_SYSTEM_ERROR"
+      ]
     },
     "58030": {
       "severity": "E",
       "spec_name": "io_error",
-      "macro_li": ["ERRCODE_IO_ERROR"]
+      "macro_li": [
+        "ERRCODE_IO_ERROR"
+      ]
     },
     "00000": {
       "severity": "S",
       "spec_name": "successful_completion",
-      "macro_li": ["ERRCODE_SUCCESSFUL_COMPLETION"]
+      "macro_li": [
+        "ERRCODE_SUCCESSFUL_COMPLETION"
+      ]
     },
     "01000": {
       "severity": "W",
       "spec_name": "warning",
-      "macro_li": ["ERRCODE_WARNING"]
+      "macro_li": [
+        "ERRCODE_WARNING"
+      ]
     },
     "01003": {
       "severity": "W",
       "spec_name": "null_value_eliminated_in_set_function",
-      "macro_li": ["ERRCODE_WARNING_NULL_VALUE_ELIMINATED_IN_SET_FUNCTION"]
+      "macro_li": [
+        "ERRCODE_WARNING_NULL_VALUE_ELIMINATED_IN_SET_FUNCTION"
+      ]
     },
     "01004": {
       "severity": "W",
       "spec_name": "string_data_right_truncation",
-      "macro_li": ["ERRCODE_WARNING_STRING_DATA_RIGHT_TRUNCATION"]
+      "macro_li": [
+        "ERRCODE_WARNING_STRING_DATA_RIGHT_TRUNCATION"
+      ]
     },
     "01006": {
       "severity": "W",
       "spec_name": "privilege_not_revoked",
-      "macro_li": ["ERRCODE_WARNING_PRIVILEGE_NOT_REVOKED"]
+      "macro_li": [
+        "ERRCODE_WARNING_PRIVILEGE_NOT_REVOKED"
+      ]
     },
     "01007": {
       "severity": "W",
       "spec_name": "privilege_not_granted",
-      "macro_li": ["ERRCODE_WARNING_PRIVILEGE_NOT_GRANTED"]
+      "macro_li": [
+        "ERRCODE_WARNING_PRIVILEGE_NOT_GRANTED"
+      ]
     },
     "01008": {
       "severity": "W",
       "spec_name": "implicit_zero_bit_padding",
-      "macro_li": ["ERRCODE_WARNING_IMPLICIT_ZERO_BIT_PADDING"]
+      "macro_li": [
+        "ERRCODE_WARNING_IMPLICIT_ZERO_BIT_PADDING"
+      ]
     },
     "0100C": {
       "severity": "W",
       "spec_name": "dynamic_result_sets_returned",
-      "macro_li": ["ERRCODE_WARNING_DYNAMIC_RESULT_SETS_RETURNED"]
+      "macro_li": [
+        "ERRCODE_WARNING_DYNAMIC_RESULT_SETS_RETURNED"
+      ]
     },
     "01P01": {
       "severity": "W",
       "spec_name": "deprecated_feature",
-      "macro_li": ["ERRCODE_WARNING_DEPRECATED_FEATURE"]
+      "macro_li": [
+        "ERRCODE_WARNING_DEPRECATED_FEATURE"
+      ]
     },
     "02000": {
       "severity": "W",
       "spec_name": "no_data",
-      "macro_li": ["ERRCODE_NO_DATA"]
+      "macro_li": [
+        "ERRCODE_NO_DATA"
+      ]
     },
     "02001": {
       "severity": "W",
       "spec_name": "no_additional_dynamic_result_sets_returned",
-      "macro_li": ["ERRCODE_NO_ADDITIONAL_DYNAMIC_RESULT_SETS_RETURNED"]
+      "macro_li": [
+        "ERRCODE_NO_ADDITIONAL_DYNAMIC_RESULT_SETS_RETURNED"
+      ]
     },
     "03000": {
       "severity": "E",
       "spec_name": "sql_statement_not_yet_complete",
-      "macro_li": ["ERRCODE_SQL_STATEMENT_NOT_YET_COMPLETE"]
+      "macro_li": [
+        "ERRCODE_SQL_STATEMENT_NOT_YET_COMPLETE"
+      ]
     },
     "08000": {
       "severity": "E",
       "spec_name": "connection_exception",
-      "macro_li": ["ERRCODE_CONNECTION_EXCEPTION"]
+      "macro_li": [
+        "ERRCODE_CONNECTION_EXCEPTION"
+      ]
     },
     "08001": {
       "severity": "E",
       "spec_name": "sqlclient_unable_to_establish_sqlconnection",
-      "macro_li": ["ERRCODE_SQLCLIENT_UNABLE_TO_ESTABLISH_SQLCONNECTION"]
+      "macro_li": [
+        "ERRCODE_SQLCLIENT_UNABLE_TO_ESTABLISH_SQLCONNECTION"
+      ]
     },
     "08003": {
       "severity": "E",
       "spec_name": "connection_does_not_exist",
-      "macro_li": ["ERRCODE_CONNECTION_DOES_NOT_EXIST"]
+      "macro_li": [
+        "ERRCODE_CONNECTION_DOES_NOT_EXIST"
+      ]
     },
     "08004": {
       "severity": "E",
       "spec_name": "sqlserver_rejected_establishment_of_sqlconnection",
-      "macro_li": ["ERRCODE_SQLSERVER_REJECTED_ESTABLISHMENT_OF_SQLCONNECTION"]
+      "macro_li": [
+        "ERRCODE_SQLSERVER_REJECTED_ESTABLISHMENT_OF_SQLCONNECTION"
+      ]
     },
     "08006": {
       "severity": "E",
       "spec_name": "connection_failure",
-      "macro_li": ["ERRCODE_CONNECTION_FAILURE"]
+      "macro_li": [
+        "ERRCODE_CONNECTION_FAILURE"
+      ]
     },
     "08007": {
       "severity": "E",
       "spec_name": "transaction_resolution_unknown",
-      "macro_li": ["ERRCODE_TRANSACTION_RESOLUTION_UNKNOWN"]
+      "macro_li": [
+        "ERRCODE_TRANSACTION_RESOLUTION_UNKNOWN"
+      ]
     },
     "08P01": {
       "severity": "E",
       "spec_name": "protocol_violation",
-      "macro_li": ["ERRCODE_PROTOCOL_VIOLATION"]
+      "macro_li": [
+        "ERRCODE_PROTOCOL_VIOLATION"
+      ]
     },
     "09000": {
       "severity": "E",
       "spec_name": "triggered_action_exception",
-      "macro_li": ["ERRCODE_TRIGGERED_ACTION_EXCEPTION"]
+      "macro_li": [
+        "ERRCODE_TRIGGERED_ACTION_EXCEPTION"
+      ]
     },
     "0A000": {
       "severity": "E",
       "spec_name": "feature_not_supported",
-      "macro_li": ["ERRCODE_FEATURE_NOT_SUPPORTED"]
+      "macro_li": [
+        "ERRCODE_FEATURE_NOT_SUPPORTED"
+      ]
     },
     "0B000": {
       "severity": "E",
       "spec_name": "invalid_transaction_initiation",
-      "macro_li": ["ERRCODE_INVALID_TRANSACTION_INITIATION"]
+      "macro_li": [
+        "ERRCODE_INVALID_TRANSACTION_INITIATION"
+      ]
     },
     "0F000": {
       "severity": "E",
       "spec_name": "locator_exception",
-      "macro_li": ["ERRCODE_LOCATOR_EXCEPTION"]
+      "macro_li": [
+        "ERRCODE_LOCATOR_EXCEPTION"
+      ]
     },
     "0F001": {
       "severity": "E",
       "spec_name": "invalid_locator_specification",
-      "macro_li": ["ERRCODE_L_E_INVALID_SPECIFICATION"]
+      "macro_li": [
+        "ERRCODE_L_E_INVALID_SPECIFICATION"
+      ]
     },
     "0L000": {
       "severity": "E",
       "spec_name": "invalid_grantor",
-      "macro_li": ["ERRCODE_INVALID_GRANTOR"]
+      "macro_li": [
+        "ERRCODE_INVALID_GRANTOR"
+      ]
     },
     "0LP01": {
       "severity": "E",
       "spec_name": "invalid_grant_operation",
-      "macro_li": ["ERRCODE_INVALID_GRANT_OPERATION"]
+      "macro_li": [
+        "ERRCODE_INVALID_GRANT_OPERATION"
+      ]
     },
     "0P000": {
       "severity": "E",
       "spec_name": "invalid_role_specification",
-      "macro_li": ["ERRCODE_INVALID_ROLE_SPECIFICATION"]
+      "macro_li": [
+        "ERRCODE_INVALID_ROLE_SPECIFICATION"
+      ]
     },
     "0Z000": {
       "severity": "E",
       "spec_name": "diagnostics_exception",
-      "macro_li": ["ERRCODE_DIAGNOSTICS_EXCEPTION"]
+      "macro_li": [
+        "ERRCODE_DIAGNOSTICS_EXCEPTION"
+      ]
     },
     "0Z002": {
       "severity": "E",
@@ -966,87 +1231,121 @@
     "2200B": {
       "severity": "E",
       "spec_name": "escape_character_conflict",
-      "macro_li": ["ERRCODE_ESCAPE_CHARACTER_CONFLICT"]
+      "macro_li": [
+        "ERRCODE_ESCAPE_CHARACTER_CONFLICT"
+      ]
     },
     "2200C": {
       "severity": "E",
       "spec_name": "invalid_use_of_escape_character",
-      "macro_li": ["ERRCODE_INVALID_USE_OF_ESCAPE_CHARACTER"]
+      "macro_li": [
+        "ERRCODE_INVALID_USE_OF_ESCAPE_CHARACTER"
+      ]
     },
     "2200D": {
       "severity": "E",
       "spec_name": "invalid_escape_octet",
-      "macro_li": ["ERRCODE_INVALID_ESCAPE_OCTET"]
+      "macro_li": [
+        "ERRCODE_INVALID_ESCAPE_OCTET"
+      ]
     },
     "2200F": {
       "severity": "E",
       "spec_name": "zero_length_character_string",
-      "macro_li": ["ERRCODE_ZERO_LENGTH_CHARACTER_STRING"]
+      "macro_li": [
+        "ERRCODE_ZERO_LENGTH_CHARACTER_STRING"
+      ]
     },
     "2200G": {
       "severity": "E",
       "spec_name": "most_specific_type_mismatch",
-      "macro_li": ["ERRCODE_MOST_SPECIFIC_TYPE_MISMATCH"]
+      "macro_li": [
+        "ERRCODE_MOST_SPECIFIC_TYPE_MISMATCH"
+      ]
     },
     "2200H": {
       "severity": "E",
       "spec_name": "sequence_generator_limit_exceeded",
-      "macro_li": ["ERRCODE_SEQUENCE_GENERATOR_LIMIT_EXCEEDED"]
+      "macro_li": [
+        "ERRCODE_SEQUENCE_GENERATOR_LIMIT_EXCEEDED"
+      ]
     },
     "2200L": {
       "severity": "E",
       "spec_name": "not_an_xml_document",
-      "macro_li": ["ERRCODE_NOT_AN_XML_DOCUMENT"]
+      "macro_li": [
+        "ERRCODE_NOT_AN_XML_DOCUMENT"
+      ]
     },
     "2200M": {
       "severity": "E",
       "spec_name": "invalid_xml_document",
-      "macro_li": ["ERRCODE_INVALID_XML_DOCUMENT"]
+      "macro_li": [
+        "ERRCODE_INVALID_XML_DOCUMENT"
+      ]
     },
     "2200N": {
       "severity": "E",
       "spec_name": "invalid_xml_content",
-      "macro_li": ["ERRCODE_INVALID_XML_CONTENT"]
+      "macro_li": [
+        "ERRCODE_INVALID_XML_CONTENT"
+      ]
     },
     "2200S": {
       "severity": "E",
       "spec_name": "invalid_xml_comment",
-      "macro_li": ["ERRCODE_INVALID_XML_COMMENT"]
+      "macro_li": [
+        "ERRCODE_INVALID_XML_COMMENT"
+      ]
     },
     "2200T": {
       "severity": "E",
       "spec_name": "invalid_xml_processing_instruction",
-      "macro_li": ["ERRCODE_INVALID_XML_PROCESSING_INSTRUCTION"]
+      "macro_li": [
+        "ERRCODE_INVALID_XML_PROCESSING_INSTRUCTION"
+      ]
     },
     "2201B": {
       "severity": "E",
       "spec_name": "invalid_regular_expression",
-      "macro_li": ["ERRCODE_INVALID_REGULAR_EXPRESSION"]
+      "macro_li": [
+        "ERRCODE_INVALID_REGULAR_EXPRESSION"
+      ]
     },
     "2201E": {
       "severity": "E",
       "spec_name": "invalid_argument_for_logarithm",
-      "macro_li": ["ERRCODE_INVALID_ARGUMENT_FOR_LOG"]
+      "macro_li": [
+        "ERRCODE_INVALID_ARGUMENT_FOR_LOG"
+      ]
     },
     "2201F": {
       "severity": "E",
       "spec_name": "invalid_argument_for_power_function",
-      "macro_li": ["ERRCODE_INVALID_ARGUMENT_FOR_POWER_FUNCTION"]
+      "macro_li": [
+        "ERRCODE_INVALID_ARGUMENT_FOR_POWER_FUNCTION"
+      ]
     },
     "2201G": {
       "severity": "E",
       "spec_name": "invalid_argument_for_width_bucket_function",
-      "macro_li": ["ERRCODE_INVALID_ARGUMENT_FOR_WIDTH_BUCKET_FUNCTION"]
+      "macro_li": [
+        "ERRCODE_INVALID_ARGUMENT_FOR_WIDTH_BUCKET_FUNCTION"
+      ]
     },
     "2201W": {
       "severity": "E",
       "spec_name": "invalid_row_count_in_limit_clause",
-      "macro_li": ["ERRCODE_INVALID_ROW_COUNT_IN_LIMIT_CLAUSE"]
+      "macro_li": [
+        "ERRCODE_INVALID_ROW_COUNT_IN_LIMIT_CLAUSE"
+      ]
     },
     "2201X": {
       "severity": "E",
       "spec_name": "invalid_row_count_in_result_offset_clause",
-      "macro_li": ["ERRCODE_INVALID_ROW_COUNT_IN_RESULT_OFFSET_CLAUSE"]
+      "macro_li": [
+        "ERRCODE_INVALID_ROW_COUNT_IN_RESULT_OFFSET_CLAUSE"
+      ]
     },
     "2202E": {
       "severity": "E",
@@ -1059,547 +1358,767 @@
     "2202G": {
       "severity": "E",
       "spec_name": "invalid_tablesample_repeat",
-      "macro_li": ["ERRCODE_INVALID_TABLESAMPLE_REPEAT"]
+      "macro_li": [
+        "ERRCODE_INVALID_TABLESAMPLE_REPEAT"
+      ]
     },
     "2202H": {
       "severity": "E",
       "spec_name": "invalid_tablesample_argument",
-      "macro_li": ["ERRCODE_INVALID_TABLESAMPLE_ARGUMENT"]
+      "macro_li": [
+        "ERRCODE_INVALID_TABLESAMPLE_ARGUMENT"
+      ]
     },
     "2203A": {
       "severity": "E",
       "spec_name": "sql_json_member_not_found",
-      "macro_li": ["ERRCODE_SQL_JSON_MEMBER_NOT_FOUND"]
+      "macro_li": [
+        "ERRCODE_SQL_JSON_MEMBER_NOT_FOUND"
+      ]
     },
     "2203B": {
       "severity": "E",
       "spec_name": "sql_json_number_not_found",
-      "macro_li": ["ERRCODE_SQL_JSON_NUMBER_NOT_FOUND"]
+      "macro_li": [
+        "ERRCODE_SQL_JSON_NUMBER_NOT_FOUND"
+      ]
     },
     "2203C": {
       "severity": "E",
       "spec_name": "sql_json_object_not_found",
-      "macro_li": ["ERRCODE_SQL_JSON_OBJECT_NOT_FOUND"]
+      "macro_li": [
+        "ERRCODE_SQL_JSON_OBJECT_NOT_FOUND"
+      ]
     },
     "2203D": {
       "severity": "E",
       "spec_name": "too_many_json_array_elements",
-      "macro_li": ["ERRCODE_TOO_MANY_JSON_ARRAY_ELEMENTS"]
+      "macro_li": [
+        "ERRCODE_TOO_MANY_JSON_ARRAY_ELEMENTS"
+      ]
     },
     "2203E": {
       "severity": "E",
       "spec_name": "too_many_json_object_members",
-      "macro_li": ["ERRCODE_TOO_MANY_JSON_OBJECT_MEMBERS"]
+      "macro_li": [
+        "ERRCODE_TOO_MANY_JSON_OBJECT_MEMBERS"
+      ]
     },
     "2203F": {
       "severity": "E",
       "spec_name": "sql_json_scalar_required",
-      "macro_li": ["ERRCODE_SQL_JSON_SCALAR_REQUIRED"]
+      "macro_li": [
+        "ERRCODE_SQL_JSON_SCALAR_REQUIRED"
+      ]
     },
     "2203G": {
       "severity": "E",
       "spec_name": "sql_json_item_cannot_be_cast_to_target_type",
-      "macro_li": ["ERRCODE_SQL_JSON_ITEM_CANNOT_BE_CAST_TO_TARGET_TYPE"]
+      "macro_li": [
+        "ERRCODE_SQL_JSON_ITEM_CANNOT_BE_CAST_TO_TARGET_TYPE"
+      ]
     },
     "22P01": {
       "severity": "E",
       "spec_name": "floating_point_exception",
-      "macro_li": ["ERRCODE_FLOATING_POINT_EXCEPTION"]
+      "macro_li": [
+        "ERRCODE_FLOATING_POINT_EXCEPTION"
+      ]
     },
     "22P02": {
       "severity": "E",
       "spec_name": "invalid_text_representation",
-      "macro_li": ["ERRCODE_INVALID_TEXT_REPRESENTATION"]
+      "macro_li": [
+        "ERRCODE_INVALID_TEXT_REPRESENTATION"
+      ]
     },
     "22P03": {
       "severity": "E",
       "spec_name": "invalid_binary_representation",
-      "macro_li": ["ERRCODE_INVALID_BINARY_REPRESENTATION"]
+      "macro_li": [
+        "ERRCODE_INVALID_BINARY_REPRESENTATION"
+      ]
     },
     "22P04": {
       "severity": "E",
       "spec_name": "bad_copy_file_format",
-      "macro_li": ["ERRCODE_BAD_COPY_FILE_FORMAT"]
+      "macro_li": [
+        "ERRCODE_BAD_COPY_FILE_FORMAT"
+      ]
     },
     "22P05": {
       "severity": "E",
       "spec_name": "untranslatable_character",
-      "macro_li": ["ERRCODE_UNTRANSLATABLE_CHARACTER"]
+      "macro_li": [
+        "ERRCODE_UNTRANSLATABLE_CHARACTER"
+      ]
     },
     "22P06": {
       "severity": "E",
       "spec_name": "nonstandard_use_of_escape_character",
-      "macro_li": ["ERRCODE_NONSTANDARD_USE_OF_ESCAPE_CHARACTER"]
+      "macro_li": [
+        "ERRCODE_NONSTANDARD_USE_OF_ESCAPE_CHARACTER"
+      ]
     },
     "22P07": {
       "severity": "E",
       "spec_name": "datum_version_mismatch",
-      "macro_li": ["ERRCODE_DATUM_VERSION_MISMATCH"]
+      "macro_li": [
+        "ERRCODE_DATUM_VERSION_MISMATCH"
+      ]
     },
     "23P01": {
       "severity": "E",
       "spec_name": "exclusion_violation",
-      "macro_li": ["ERRCODE_EXCLUSION_VIOLATION"]
+      "macro_li": [
+        "ERRCODE_EXCLUSION_VIOLATION"
+      ]
     },
     "25P01": {
       "severity": "E",
       "spec_name": "no_active_sql_transaction",
-      "macro_li": ["ERRCODE_NO_ACTIVE_SQL_TRANSACTION"]
+      "macro_li": [
+        "ERRCODE_NO_ACTIVE_SQL_TRANSACTION"
+      ]
     },
     "25P02": {
       "severity": "E",
       "spec_name": "in_failed_sql_transaction",
-      "macro_li": ["ERRCODE_IN_FAILED_SQL_TRANSACTION"]
+      "macro_li": [
+        "ERRCODE_IN_FAILED_SQL_TRANSACTION"
+      ]
     },
     "25P03": {
       "severity": "E",
       "spec_name": "idle_in_transaction_session_timeout",
-      "macro_li": ["ERRCODE_IDLE_IN_TRANSACTION_SESSION_TIMEOUT"]
+      "macro_li": [
+        "ERRCODE_IDLE_IN_TRANSACTION_SESSION_TIMEOUT"
+      ]
     },
     "25P04": {
       "severity": "E",
       "spec_name": "transaction_timeout",
-      "macro_li": ["ERRCODE_TRANSACTION_TIMEOUT"]
+      "macro_li": [
+        "ERRCODE_TRANSACTION_TIMEOUT"
+      ]
     },
     "28P01": {
       "severity": "E",
       "spec_name": "invalid_password",
-      "macro_li": ["ERRCODE_INVALID_PASSWORD"]
+      "macro_li": [
+        "ERRCODE_INVALID_PASSWORD"
+      ]
     },
     "2B000": {
       "severity": "E",
       "spec_name": "dependent_privilege_descriptors_still_exist",
-      "macro_li": ["ERRCODE_DEPENDENT_PRIVILEGE_DESCRIPTORS_STILL_EXIST"]
+      "macro_li": [
+        "ERRCODE_DEPENDENT_PRIVILEGE_DESCRIPTORS_STILL_EXIST"
+      ]
     },
     "2BP01": {
       "severity": "E",
       "spec_name": "dependent_objects_still_exist",
-      "macro_li": ["ERRCODE_DEPENDENT_OBJECTS_STILL_EXIST"]
+      "macro_li": [
+        "ERRCODE_DEPENDENT_OBJECTS_STILL_EXIST"
+      ]
     },
     "2D000": {
       "severity": "E",
       "spec_name": "invalid_transaction_termination",
-      "macro_li": ["ERRCODE_INVALID_TRANSACTION_TERMINATION"]
+      "macro_li": [
+        "ERRCODE_INVALID_TRANSACTION_TERMINATION"
+      ]
     },
     "2F000": {
       "severity": "E",
       "spec_name": "sql_routine_exception",
-      "macro_li": ["ERRCODE_SQL_ROUTINE_EXCEPTION"]
+      "macro_li": [
+        "ERRCODE_SQL_ROUTINE_EXCEPTION"
+      ]
     },
     "2F002": {
       "severity": "E",
       "spec_name": "modifying_sql_data_not_permitted",
-      "macro_li": ["ERRCODE_S_R_E_MODIFYING_SQL_DATA_NOT_PERMITTED"]
+      "macro_li": [
+        "ERRCODE_S_R_E_MODIFYING_SQL_DATA_NOT_PERMITTED"
+      ]
     },
     "2F003": {
       "severity": "E",
       "spec_name": "prohibited_sql_statement_attempted",
-      "macro_li": ["ERRCODE_S_R_E_PROHIBITED_SQL_STATEMENT_ATTEMPTED"]
+      "macro_li": [
+        "ERRCODE_S_R_E_PROHIBITED_SQL_STATEMENT_ATTEMPTED"
+      ]
     },
     "2F004": {
       "severity": "E",
       "spec_name": "reading_sql_data_not_permitted",
-      "macro_li": ["ERRCODE_S_R_E_READING_SQL_DATA_NOT_PERMITTED"]
+      "macro_li": [
+        "ERRCODE_S_R_E_READING_SQL_DATA_NOT_PERMITTED"
+      ]
     },
     "2F005": {
       "severity": "E",
       "spec_name": "function_executed_no_return_statement",
-      "macro_li": ["ERRCODE_S_R_E_FUNCTION_EXECUTED_NO_RETURN_STATEMENT"]
+      "macro_li": [
+        "ERRCODE_S_R_E_FUNCTION_EXECUTED_NO_RETURN_STATEMENT"
+      ]
     },
     "39P01": {
       "severity": "E",
       "spec_name": "trigger_protocol_violated",
-      "macro_li": ["ERRCODE_E_R_I_E_TRIGGER_PROTOCOL_VIOLATED"]
+      "macro_li": [
+        "ERRCODE_E_R_I_E_TRIGGER_PROTOCOL_VIOLATED"
+      ]
     },
     "39P02": {
       "severity": "E",
       "spec_name": "srf_protocol_violated",
-      "macro_li": ["ERRCODE_E_R_I_E_SRF_PROTOCOL_VIOLATED"]
+      "macro_li": [
+        "ERRCODE_E_R_I_E_SRF_PROTOCOL_VIOLATED"
+      ]
     },
     "39P03": {
       "severity": "E",
       "spec_name": "event_trigger_protocol_violated",
-      "macro_li": ["ERRCODE_E_R_I_E_EVENT_TRIGGER_PROTOCOL_VIOLATED"]
+      "macro_li": [
+        "ERRCODE_E_R_I_E_EVENT_TRIGGER_PROTOCOL_VIOLATED"
+      ]
     },
     "3B000": {
       "severity": "E",
       "spec_name": "savepoint_exception",
-      "macro_li": ["ERRCODE_SAVEPOINT_EXCEPTION"]
+      "macro_li": [
+        "ERRCODE_SAVEPOINT_EXCEPTION"
+      ]
     },
     "3B001": {
       "severity": "E",
       "spec_name": "invalid_savepoint_specification",
-      "macro_li": ["ERRCODE_S_E_INVALID_SPECIFICATION"]
+      "macro_li": [
+        "ERRCODE_S_E_INVALID_SPECIFICATION"
+      ]
     },
     "3D000": {
       "severity": "E",
       "spec_name": "invalid_catalog_name",
-      "macro_li": ["ERRCODE_INVALID_CATALOG_NAME", "ERRCODE_UNDEFINED_DATABASE"]
+      "macro_li": [
+        "ERRCODE_INVALID_CATALOG_NAME",
+        "ERRCODE_UNDEFINED_DATABASE"
+      ]
     },
     "3F000": {
       "severity": "E",
       "spec_name": "invalid_schema_name",
-      "macro_li": ["ERRCODE_INVALID_SCHEMA_NAME", "ERRCODE_UNDEFINED_SCHEMA"]
+      "macro_li": [
+        "ERRCODE_INVALID_SCHEMA_NAME",
+        "ERRCODE_UNDEFINED_SCHEMA"
+      ]
     },
     "40P01": {
       "severity": "E",
       "spec_name": "deadlock_detected",
-      "macro_li": ["ERRCODE_T_R_DEADLOCK_DETECTED"]
+      "macro_li": [
+        "ERRCODE_T_R_DEADLOCK_DETECTED"
+      ]
     },
     "428C9": {
       "severity": "E",
       "spec_name": "generated_always",
-      "macro_li": ["ERRCODE_GENERATED_ALWAYS"]
+      "macro_li": [
+        "ERRCODE_GENERATED_ALWAYS"
+      ]
     },
     "42P01": {
       "severity": "E",
       "spec_name": "undefined_table",
-      "macro_li": ["ERRCODE_UNDEFINED_TABLE"]
+      "macro_li": [
+        "ERRCODE_UNDEFINED_TABLE"
+      ]
     },
     "42P02": {
       "severity": "E",
       "spec_name": "undefined_parameter",
-      "macro_li": ["ERRCODE_UNDEFINED_PARAMETER"]
+      "macro_li": [
+        "ERRCODE_UNDEFINED_PARAMETER"
+      ]
     },
     "42P03": {
       "severity": "E",
       "spec_name": "duplicate_cursor",
-      "macro_li": ["ERRCODE_DUPLICATE_CURSOR"]
+      "macro_li": [
+        "ERRCODE_DUPLICATE_CURSOR"
+      ]
     },
     "42P04": {
       "severity": "E",
       "spec_name": "duplicate_database",
-      "macro_li": ["ERRCODE_DUPLICATE_DATABASE"]
+      "macro_li": [
+        "ERRCODE_DUPLICATE_DATABASE"
+      ]
     },
     "42P05": {
       "severity": "E",
       "spec_name": "duplicate_prepared_statement",
-      "macro_li": ["ERRCODE_DUPLICATE_PSTATEMENT"]
+      "macro_li": [
+        "ERRCODE_DUPLICATE_PSTATEMENT"
+      ]
     },
     "42P06": {
       "severity": "E",
       "spec_name": "duplicate_schema",
-      "macro_li": ["ERRCODE_DUPLICATE_SCHEMA"]
+      "macro_li": [
+        "ERRCODE_DUPLICATE_SCHEMA"
+      ]
     },
     "42P07": {
       "severity": "E",
       "spec_name": "duplicate_table",
-      "macro_li": ["ERRCODE_DUPLICATE_TABLE"]
+      "macro_li": [
+        "ERRCODE_DUPLICATE_TABLE"
+      ]
     },
     "42P08": {
       "severity": "E",
       "spec_name": "ambiguous_parameter",
-      "macro_li": ["ERRCODE_AMBIGUOUS_PARAMETER"]
+      "macro_li": [
+        "ERRCODE_AMBIGUOUS_PARAMETER"
+      ]
     },
     "42P09": {
       "severity": "E",
       "spec_name": "ambiguous_alias",
-      "macro_li": ["ERRCODE_AMBIGUOUS_ALIAS"]
+      "macro_li": [
+        "ERRCODE_AMBIGUOUS_ALIAS"
+      ]
     },
     "42P10": {
       "severity": "E",
       "spec_name": "invalid_column_reference",
-      "macro_li": ["ERRCODE_INVALID_COLUMN_REFERENCE"]
+      "macro_li": [
+        "ERRCODE_INVALID_COLUMN_REFERENCE"
+      ]
     },
     "42P11": {
       "severity": "E",
       "spec_name": "invalid_cursor_definition",
-      "macro_li": ["ERRCODE_INVALID_CURSOR_DEFINITION"]
+      "macro_li": [
+        "ERRCODE_INVALID_CURSOR_DEFINITION"
+      ]
     },
     "42P12": {
       "severity": "E",
       "spec_name": "invalid_database_definition",
-      "macro_li": ["ERRCODE_INVALID_DATABASE_DEFINITION"]
+      "macro_li": [
+        "ERRCODE_INVALID_DATABASE_DEFINITION"
+      ]
     },
     "42P13": {
       "severity": "E",
       "spec_name": "invalid_function_definition",
-      "macro_li": ["ERRCODE_INVALID_FUNCTION_DEFINITION"]
+      "macro_li": [
+        "ERRCODE_INVALID_FUNCTION_DEFINITION"
+      ]
     },
     "42P14": {
       "severity": "E",
       "spec_name": "invalid_prepared_statement_definition",
-      "macro_li": ["ERRCODE_INVALID_PSTATEMENT_DEFINITION"]
+      "macro_li": [
+        "ERRCODE_INVALID_PSTATEMENT_DEFINITION"
+      ]
     },
     "42P15": {
       "severity": "E",
       "spec_name": "invalid_schema_definition",
-      "macro_li": ["ERRCODE_INVALID_SCHEMA_DEFINITION"]
+      "macro_li": [
+        "ERRCODE_INVALID_SCHEMA_DEFINITION"
+      ]
     },
     "42P16": {
       "severity": "E",
       "spec_name": "invalid_table_definition",
-      "macro_li": ["ERRCODE_INVALID_TABLE_DEFINITION"]
+      "macro_li": [
+        "ERRCODE_INVALID_TABLE_DEFINITION"
+      ]
     },
     "42P17": {
       "severity": "E",
       "spec_name": "invalid_object_definition",
-      "macro_li": ["ERRCODE_INVALID_OBJECT_DEFINITION"]
+      "macro_li": [
+        "ERRCODE_INVALID_OBJECT_DEFINITION"
+      ]
     },
     "42P18": {
       "severity": "E",
       "spec_name": "indeterminate_datatype",
-      "macro_li": ["ERRCODE_INDETERMINATE_DATATYPE"]
+      "macro_li": [
+        "ERRCODE_INDETERMINATE_DATATYPE"
+      ]
     },
     "42P19": {
       "severity": "E",
       "spec_name": "invalid_recursion",
-      "macro_li": ["ERRCODE_INVALID_RECURSION"]
+      "macro_li": [
+        "ERRCODE_INVALID_RECURSION"
+      ]
     },
     "42P20": {
       "severity": "E",
       "spec_name": "windowing_error",
-      "macro_li": ["ERRCODE_WINDOWING_ERROR"]
+      "macro_li": [
+        "ERRCODE_WINDOWING_ERROR"
+      ]
     },
     "42P21": {
       "severity": "E",
       "spec_name": "collation_mismatch",
-      "macro_li": ["ERRCODE_COLLATION_MISMATCH"]
+      "macro_li": [
+        "ERRCODE_COLLATION_MISMATCH"
+      ]
     },
     "42P22": {
       "severity": "E",
       "spec_name": "indeterminate_collation",
-      "macro_li": ["ERRCODE_INDETERMINATE_COLLATION"]
+      "macro_li": [
+        "ERRCODE_INDETERMINATE_COLLATION"
+      ]
     },
     "55P02": {
       "severity": "E",
       "spec_name": "cant_change_runtime_param",
-      "macro_li": ["ERRCODE_CANT_CHANGE_RUNTIME_PARAM"]
+      "macro_li": [
+        "ERRCODE_CANT_CHANGE_RUNTIME_PARAM"
+      ]
     },
     "55P03": {
       "severity": "E",
       "spec_name": "lock_not_available",
-      "macro_li": ["ERRCODE_LOCK_NOT_AVAILABLE"]
+      "macro_li": [
+        "ERRCODE_LOCK_NOT_AVAILABLE"
+      ]
     },
     "55P04": {
       "severity": "E",
       "spec_name": "unsafe_new_enum_value_usage",
-      "macro_li": ["ERRCODE_UNSAFE_NEW_ENUM_VALUE_USAGE"]
+      "macro_li": [
+        "ERRCODE_UNSAFE_NEW_ENUM_VALUE_USAGE"
+      ]
     },
     "57P01": {
       "severity": "E",
       "spec_name": "admin_shutdown",
-      "macro_li": ["ERRCODE_ADMIN_SHUTDOWN"]
+      "macro_li": [
+        "ERRCODE_ADMIN_SHUTDOWN"
+      ]
     },
     "57P02": {
       "severity": "E",
       "spec_name": "crash_shutdown",
-      "macro_li": ["ERRCODE_CRASH_SHUTDOWN"]
+      "macro_li": [
+        "ERRCODE_CRASH_SHUTDOWN"
+      ]
     },
     "57P03": {
       "severity": "E",
       "spec_name": "cannot_connect_now",
-      "macro_li": ["ERRCODE_CANNOT_CONNECT_NOW"]
+      "macro_li": [
+        "ERRCODE_CANNOT_CONNECT_NOW"
+      ]
     },
     "57P04": {
       "severity": "E",
       "spec_name": "database_dropped",
-      "macro_li": ["ERRCODE_DATABASE_DROPPED"]
+      "macro_li": [
+        "ERRCODE_DATABASE_DROPPED"
+      ]
     },
     "57P05": {
       "severity": "E",
       "spec_name": "idle_session_timeout",
-      "macro_li": ["ERRCODE_IDLE_SESSION_TIMEOUT"]
+      "macro_li": [
+        "ERRCODE_IDLE_SESSION_TIMEOUT"
+      ]
     },
     "58P01": {
       "severity": "E",
       "spec_name": "undefined_file",
-      "macro_li": ["ERRCODE_UNDEFINED_FILE"]
+      "macro_li": [
+        "ERRCODE_UNDEFINED_FILE"
+      ]
     },
     "58P02": {
       "severity": "E",
       "spec_name": "duplicate_file",
-      "macro_li": ["ERRCODE_DUPLICATE_FILE"]
+      "macro_li": [
+        "ERRCODE_DUPLICATE_FILE"
+      ]
     },
     "58P03": {
       "severity": "E",
       "spec_name": "file_name_too_long",
-      "macro_li": ["ERRCODE_FILE_NAME_TOO_LONG"]
+      "macro_li": [
+        "ERRCODE_FILE_NAME_TOO_LONG"
+      ]
     },
     "F0000": {
       "severity": "E",
       "spec_name": "config_file_error",
-      "macro_li": ["ERRCODE_CONFIG_FILE_ERROR"]
+      "macro_li": [
+        "ERRCODE_CONFIG_FILE_ERROR"
+      ]
     },
     "F0001": {
       "severity": "E",
       "spec_name": "lock_file_exists",
-      "macro_li": ["ERRCODE_LOCK_FILE_EXISTS"]
+      "macro_li": [
+        "ERRCODE_LOCK_FILE_EXISTS"
+      ]
     },
     "HV000": {
       "severity": "E",
       "spec_name": "fdw_error",
-      "macro_li": ["ERRCODE_FDW_ERROR"]
+      "macro_li": [
+        "ERRCODE_FDW_ERROR"
+      ]
     },
     "HV001": {
       "severity": "E",
       "spec_name": "fdw_out_of_memory",
-      "macro_li": ["ERRCODE_FDW_OUT_OF_MEMORY"]
+      "macro_li": [
+        "ERRCODE_FDW_OUT_OF_MEMORY"
+      ]
     },
     "HV002": {
       "severity": "E",
       "spec_name": "fdw_dynamic_parameter_value_needed",
-      "macro_li": ["ERRCODE_FDW_DYNAMIC_PARAMETER_VALUE_NEEDED"]
+      "macro_li": [
+        "ERRCODE_FDW_DYNAMIC_PARAMETER_VALUE_NEEDED"
+      ]
     },
     "HV004": {
       "severity": "E",
       "spec_name": "fdw_invalid_data_type",
-      "macro_li": ["ERRCODE_FDW_INVALID_DATA_TYPE"]
+      "macro_li": [
+        "ERRCODE_FDW_INVALID_DATA_TYPE"
+      ]
     },
     "HV005": {
       "severity": "E",
       "spec_name": "fdw_column_name_not_found",
-      "macro_li": ["ERRCODE_FDW_COLUMN_NAME_NOT_FOUND"]
+      "macro_li": [
+        "ERRCODE_FDW_COLUMN_NAME_NOT_FOUND"
+      ]
     },
     "HV006": {
       "severity": "E",
       "spec_name": "fdw_invalid_data_type_descriptors",
-      "macro_li": ["ERRCODE_FDW_INVALID_DATA_TYPE_DESCRIPTORS"]
+      "macro_li": [
+        "ERRCODE_FDW_INVALID_DATA_TYPE_DESCRIPTORS"
+      ]
     },
     "HV007": {
       "severity": "E",
       "spec_name": "fdw_invalid_column_name",
-      "macro_li": ["ERRCODE_FDW_INVALID_COLUMN_NAME"]
+      "macro_li": [
+        "ERRCODE_FDW_INVALID_COLUMN_NAME"
+      ]
     },
     "HV008": {
       "severity": "E",
       "spec_name": "fdw_invalid_column_number",
-      "macro_li": ["ERRCODE_FDW_INVALID_COLUMN_NUMBER"]
+      "macro_li": [
+        "ERRCODE_FDW_INVALID_COLUMN_NUMBER"
+      ]
     },
     "HV009": {
       "severity": "E",
       "spec_name": "fdw_invalid_use_of_null_pointer",
-      "macro_li": ["ERRCODE_FDW_INVALID_USE_OF_NULL_POINTER"]
+      "macro_li": [
+        "ERRCODE_FDW_INVALID_USE_OF_NULL_POINTER"
+      ]
     },
     "HV00A": {
       "severity": "E",
       "spec_name": "fdw_invalid_string_format",
-      "macro_li": ["ERRCODE_FDW_INVALID_STRING_FORMAT"]
+      "macro_li": [
+        "ERRCODE_FDW_INVALID_STRING_FORMAT"
+      ]
     },
     "HV00B": {
       "severity": "E",
       "spec_name": "fdw_invalid_handle",
-      "macro_li": ["ERRCODE_FDW_INVALID_HANDLE"]
+      "macro_li": [
+        "ERRCODE_FDW_INVALID_HANDLE"
+      ]
     },
     "HV00C": {
       "severity": "E",
       "spec_name": "fdw_invalid_option_index",
-      "macro_li": ["ERRCODE_FDW_INVALID_OPTION_INDEX"]
+      "macro_li": [
+        "ERRCODE_FDW_INVALID_OPTION_INDEX"
+      ]
     },
     "HV00D": {
       "severity": "E",
       "spec_name": "fdw_invalid_option_name",
-      "macro_li": ["ERRCODE_FDW_INVALID_OPTION_NAME"]
+      "macro_li": [
+        "ERRCODE_FDW_INVALID_OPTION_NAME"
+      ]
     },
     "HV00J": {
       "severity": "E",
       "spec_name": "fdw_option_name_not_found",
-      "macro_li": ["ERRCODE_FDW_OPTION_NAME_NOT_FOUND"]
+      "macro_li": [
+        "ERRCODE_FDW_OPTION_NAME_NOT_FOUND"
+      ]
     },
     "HV00K": {
       "severity": "E",
       "spec_name": "fdw_reply_handle",
-      "macro_li": ["ERRCODE_FDW_REPLY_HANDLE"]
+      "macro_li": [
+        "ERRCODE_FDW_REPLY_HANDLE"
+      ]
     },
     "HV00L": {
       "severity": "E",
       "spec_name": "fdw_unable_to_create_execution",
-      "macro_li": ["ERRCODE_FDW_UNABLE_TO_CREATE_EXECUTION"]
+      "macro_li": [
+        "ERRCODE_FDW_UNABLE_TO_CREATE_EXECUTION"
+      ]
     },
     "HV00M": {
       "severity": "E",
       "spec_name": "fdw_unable_to_create_reply",
-      "macro_li": ["ERRCODE_FDW_UNABLE_TO_CREATE_REPLY"]
+      "macro_li": [
+        "ERRCODE_FDW_UNABLE_TO_CREATE_REPLY"
+      ]
     },
     "HV00N": {
       "severity": "E",
       "spec_name": "fdw_unable_to_establish_connection",
-      "macro_li": ["ERRCODE_FDW_UNABLE_TO_ESTABLISH_CONNECTION"]
+      "macro_li": [
+        "ERRCODE_FDW_UNABLE_TO_ESTABLISH_CONNECTION"
+      ]
     },
     "HV00P": {
       "severity": "E",
       "spec_name": "fdw_no_schemas",
-      "macro_li": ["ERRCODE_FDW_NO_SCHEMAS"]
+      "macro_li": [
+        "ERRCODE_FDW_NO_SCHEMAS"
+      ]
     },
     "HV00Q": {
       "severity": "E",
       "spec_name": "fdw_schema_not_found",
-      "macro_li": ["ERRCODE_FDW_SCHEMA_NOT_FOUND"]
+      "macro_li": [
+        "ERRCODE_FDW_SCHEMA_NOT_FOUND"
+      ]
     },
     "HV00R": {
       "severity": "E",
       "spec_name": "fdw_table_not_found",
-      "macro_li": ["ERRCODE_FDW_TABLE_NOT_FOUND"]
+      "macro_li": [
+        "ERRCODE_FDW_TABLE_NOT_FOUND"
+      ]
     },
     "HV010": {
       "severity": "E",
       "spec_name": "fdw_function_sequence_error",
-      "macro_li": ["ERRCODE_FDW_FUNCTION_SEQUENCE_ERROR"]
+      "macro_li": [
+        "ERRCODE_FDW_FUNCTION_SEQUENCE_ERROR"
+      ]
     },
     "HV014": {
       "severity": "E",
       "spec_name": "fdw_too_many_handles",
-      "macro_li": ["ERRCODE_FDW_TOO_MANY_HANDLES"]
+      "macro_li": [
+        "ERRCODE_FDW_TOO_MANY_HANDLES"
+      ]
     },
     "HV021": {
       "severity": "E",
       "spec_name": "fdw_inconsistent_descriptor_information",
-      "macro_li": ["ERRCODE_FDW_INCONSISTENT_DESCRIPTOR_INFORMATION"]
+      "macro_li": [
+        "ERRCODE_FDW_INCONSISTENT_DESCRIPTOR_INFORMATION"
+      ]
     },
     "HV024": {
       "severity": "E",
       "spec_name": "fdw_invalid_attribute_value",
-      "macro_li": ["ERRCODE_FDW_INVALID_ATTRIBUTE_VALUE"]
+      "macro_li": [
+        "ERRCODE_FDW_INVALID_ATTRIBUTE_VALUE"
+      ]
     },
     "HV090": {
       "severity": "E",
       "spec_name": "fdw_invalid_string_length_or_buffer_length",
-      "macro_li": ["ERRCODE_FDW_INVALID_STRING_LENGTH_OR_BUFFER_LENGTH"]
+      "macro_li": [
+        "ERRCODE_FDW_INVALID_STRING_LENGTH_OR_BUFFER_LENGTH"
+      ]
     },
     "HV091": {
       "severity": "E",
       "spec_name": "fdw_invalid_descriptor_field_identifier",
-      "macro_li": ["ERRCODE_FDW_INVALID_DESCRIPTOR_FIELD_IDENTIFIER"]
+      "macro_li": [
+        "ERRCODE_FDW_INVALID_DESCRIPTOR_FIELD_IDENTIFIER"
+      ]
     },
     "P0000": {
       "severity": "E",
       "spec_name": "plpgsql_error",
-      "macro_li": ["ERRCODE_PLPGSQL_ERROR"]
+      "macro_li": [
+        "ERRCODE_PLPGSQL_ERROR"
+      ]
     },
     "P0001": {
       "severity": "E",
       "spec_name": "raise_exception",
-      "macro_li": ["ERRCODE_RAISE_EXCEPTION"]
+      "macro_li": [
+        "ERRCODE_RAISE_EXCEPTION"
+      ]
     },
     "P0002": {
       "severity": "E",
       "spec_name": "no_data_found",
-      "macro_li": ["ERRCODE_NO_DATA_FOUND"]
+      "macro_li": [
+        "ERRCODE_NO_DATA_FOUND"
+      ]
     },
     "P0003": {
       "severity": "E",
       "spec_name": "too_many_rows",
-      "macro_li": ["ERRCODE_TOO_MANY_ROWS"]
+      "macro_li": [
+        "ERRCODE_TOO_MANY_ROWS"
+      ]
     },
     "P0004": {
       "severity": "E",
       "spec_name": "assert_failure",
-      "macro_li": ["ERRCODE_ASSERT_FAILURE"]
+      "macro_li": [
+        "ERRCODE_ASSERT_FAILURE"
+      ]
     },
     "XX000": {
       "severity": "E",
       "spec_name": "internal_error",
-      "macro_li": ["ERRCODE_INTERNAL_ERROR"]
+      "macro_li": [
+        "ERRCODE_INTERNAL_ERROR"
+      ]
     },
     "XX001": {
       "severity": "E",
       "spec_name": "data_corrupted",
-      "macro_li": ["ERRCODE_DATA_CORRUPTED"]
+      "macro_li": [
+        "ERRCODE_DATA_CORRUPTED"
+      ]
     },
     "XX002": {
       "severity": "E",
       "spec_name": "index_corrupted",
-      "macro_li": ["ERRCODE_INDEX_CORRUPTED"]
+      "macro_li": [
+        "ERRCODE_INDEX_CORRUPTED"
+      ]
     }
   },
   "errmsg_rules": [
@@ -1699,20 +2218,6 @@
       "placeholder_cnt": 0,
       "hits": 1,
       "regex": "^NEW variables in ON UPDATE rules cannot reference columns that are part of a multiple assignment in the subject UPDATE command$",
-      "pg19": false
-    },
-    {
-      "macro": "ERRCODE_WRONG_OBJECT_TYPE",
-      "sqlstate": "42809",
-      "severity": "E",
-      "level": "ERROR",
-      "template": "cannot inherit from temporary relation of another sessioncannot create as partition of temporary relation of another session",
-      "prefix": "cannot inherit from temporary relation of another sessioncannot create as partition of temporary relation of another session",
-      "suffix": "cannot inherit from temporary relation of another sessioncannot create as partition of temporary relation of another session",
-      "literal_len": 124,
-      "placeholder_cnt": 0,
-      "hits": 1,
-      "regex": "^cannot inherit from temporary relation of another sessioncannot create as partition of temporary relation of another session$",
       "pg19": false
     },
     {
@@ -1839,20 +2344,6 @@
       "placeholder_cnt": 1,
       "hits": 1,
       "regex": "^database is not accepting commands that assign new MultiXactIds to avoid wraparound data loss in database with OID [\\s\\S]*$",
-      "pg19": false
-    },
-    {
-      "macro": "ERRCODE_WRONG_OBJECT_TYPE",
-      "sqlstate": "42809",
-      "severity": "E",
-      "level": "ERROR",
-      "template": "cannot inherit from temporary relation \"{}\"cannot create a permanent relation as partition of temporary relation \"{}\"",
-      "prefix": "cannot inherit from temporary relation \"",
-      "suffix": "\"",
-      "literal_len": 113,
-      "placeholder_cnt": 2,
-      "hits": 1,
-      "regex": "^cannot inherit from temporary relation \"[\\s\\S]*\"cannot create a permanent relation as partition of temporary relation \"[\\s\\S]*\"$",
       "pg19": false
     },
     {
@@ -5552,20 +6043,6 @@
       "pg19": false
     },
     {
-      "macro": "ERRCODE_INVALID_TEXT_REPRESENTATION",
-      "sqlstate": "22P02",
-      "severity": "E",
-      "level": "ERROR",
-      "template": "skipped more than REJECT_LIMIT (%) rows due to data type incompatibility",
-      "prefix": "skipped more than REJECT_LIMIT (%) rows due to data type incompatibility",
-      "suffix": "skipped more than REJECT_LIMIT (%) rows due to data type incompatibility",
-      "literal_len": 72,
-      "placeholder_cnt": 0,
-      "hits": 1,
-      "regex": "^skipped more than REJECT_LIMIT \\(%\\) rows due to data type incompatibility$",
-      "pg19": false
-    },
-    {
       "macro": "ERRCODE_WRONG_OBJECT_TYPE",
       "sqlstate": "42809",
       "severity": "E",
@@ -5591,6 +6068,20 @@
       "placeholder_cnt": 1,
       "hits": 1,
       "regex": "^cannot attach a temporary relation as partition of permanent relation \"[\\s\\S]*\"$",
+      "pg19": false
+    },
+    {
+      "macro": "ERRCODE_WRONG_OBJECT_TYPE",
+      "sqlstate": "42809",
+      "severity": "E",
+      "level": "ERROR",
+      "template": "cannot create a permanent relation as partition of temporary relation \"{}\"",
+      "prefix": "cannot create a permanent relation as partition of temporary relation \"",
+      "suffix": "\"",
+      "literal_len": 72,
+      "placeholder_cnt": 1,
+      "hits": 1,
+      "regex": "^cannot create a permanent relation as partition of temporary relation \"[\\s\\S]*\"$",
       "pg19": false
     },
     {
@@ -5899,6 +6390,20 @@
       "placeholder_cnt": 1,
       "hits": 1,
       "regex": "^logical replication sequence synchronization failed for subscription \"[\\s\\S]*\"$",
+      "pg19": false
+    },
+    {
+      "macro": "ERRCODE_INVALID_TEXT_REPRESENTATION",
+      "sqlstate": "22P02",
+      "severity": "E",
+      "level": "ERROR",
+      "template": "skipped more than REJECT_LIMIT ({}) rows due to data type incompatibility",
+      "prefix": "skipped more than REJECT_LIMIT (",
+      "suffix": ") rows due to data type incompatibility",
+      "literal_len": 71,
+      "placeholder_cnt": 1,
+      "hits": 1,
+      "regex": "^skipped more than REJECT_LIMIT \\([\\s\\S]*\\) rows due to data type incompatibility$",
       "pg19": false
     },
     {
@@ -7285,6 +7790,20 @@
       "placeholder_cnt": 0,
       "hits": 1,
       "regex": "^cannot attach as partition of temporary relation of another session$",
+      "pg19": false
+    },
+    {
+      "macro": "ERRCODE_WRONG_OBJECT_TYPE",
+      "sqlstate": "42809",
+      "severity": "E",
+      "level": "ERROR",
+      "template": "cannot create as partition of temporary relation of another session",
+      "prefix": "cannot create as partition of temporary relation of another session",
+      "suffix": "cannot create as partition of temporary relation of another session",
+      "literal_len": 67,
+      "placeholder_cnt": 0,
+      "hits": 1,
+      "regex": "^cannot create as partition of temporary relation of another session$",
       "pg19": false
     },
     {
@@ -13392,20 +13911,6 @@
       "pg19": false
     },
     {
-      "macro": "ERRCODE_DATA_CORRUPTED",
-      "sqlstate": "XX001",
-      "severity": "E",
-      "level": "ERROR",
-      "template": "MultiXact {} has offset (%) greater than its next offset (%)",
-      "prefix": "MultiXact ",
-      "suffix": " has offset (%) greater than its next offset (%)",
-      "literal_len": 58,
-      "placeholder_cnt": 1,
-      "hits": 1,
-      "regex": "^MultiXact [\\s\\S]* has offset \\(%\\) greater than its next offset \\(%\\)$",
-      "pg19": false
-    },
-    {
       "macro": "ERRCODE_FEATURE_NOT_SUPPORTED",
       "sqlstate": "0A000",
       "severity": "E",
@@ -13742,6 +14247,20 @@
       "pg19": false
     },
     {
+      "macro": "ERRCODE_WRONG_OBJECT_TYPE",
+      "sqlstate": "42809",
+      "severity": "E",
+      "level": "ERROR",
+      "template": "cannot inherit from temporary relation of another session",
+      "prefix": "cannot inherit from temporary relation of another session",
+      "suffix": "cannot inherit from temporary relation of another session",
+      "literal_len": 57,
+      "placeholder_cnt": 0,
+      "hits": 2,
+      "regex": "^cannot inherit from temporary relation of another session$",
+      "pg19": false
+    },
+    {
       "macro": "ERRCODE_OBJECT_NOT_IN_PREREQUISITE_STATE",
       "sqlstate": "55000",
       "severity": "E",
@@ -13907,20 +14426,6 @@
       "placeholder_cnt": 0,
       "hits": 1,
       "regex": "^cannot enable subscription that does not have a slot name$",
-      "pg19": false
-    },
-    {
-      "macro": "ERRCODE_WRONG_OBJECT_TYPE",
-      "sqlstate": "42809",
-      "severity": "E",
-      "level": "ERROR",
-      "template": "cannot inherit from temporary relation of another session",
-      "prefix": "cannot inherit from temporary relation of another session",
-      "suffix": "cannot inherit from temporary relation of another session",
-      "literal_len": 57,
-      "placeholder_cnt": 0,
-      "hits": 1,
-      "regex": "^cannot inherit from temporary relation of another session$",
       "pg19": false
     },
     {
@@ -15307,6 +15812,20 @@
       "placeholder_cnt": 3,
       "hits": 2,
       "regex": "^column \"[\\s\\S]*\" is of type [\\s\\S]* but default expression is of type [\\s\\S]*$",
+      "pg19": false
+    },
+    {
+      "macro": "ERRCODE_DATA_CORRUPTED",
+      "sqlstate": "XX001",
+      "severity": "E",
+      "level": "ERROR",
+      "template": "MultiXact {} has offset ({}) greater than its next offset ({})",
+      "prefix": "MultiXact ",
+      "suffix": ")",
+      "literal_len": 56,
+      "placeholder_cnt": 3,
+      "hits": 1,
+      "regex": "^MultiXact [\\s\\S]* has offset \\([\\s\\S]*\\) greater than its next offset \\([\\s\\S]*\\)$",
       "pg19": false
     },
     {
@@ -17004,20 +17523,6 @@
       "pg19": false
     },
     {
-      "macro": "ERRCODE_INVALID_PARAMETER_VALUE",
-      "sqlstate": "22023",
-      "severity": "E",
-      "level": "ERROR",
-      "template": "RESTART value (%) cannot be greater than MAXVALUE (%)",
-      "prefix": "RESTART value (%) cannot be greater than MAXVALUE (%)",
-      "suffix": "RESTART value (%) cannot be greater than MAXVALUE (%)",
-      "literal_len": 53,
-      "placeholder_cnt": 0,
-      "hits": 1,
-      "regex": "^RESTART value \\(%\\) cannot be greater than MAXVALUE \\(%\\)$",
-      "pg19": false
-    },
-    {
       "macro": "ERRCODE_OBJECT_NOT_IN_PREREQUISITE_STATE",
       "sqlstate": "55000",
       "severity": "E",
@@ -18306,34 +18811,6 @@
       "pg19": false
     },
     {
-      "macro": "ERRCODE_INVALID_PARAMETER_VALUE",
-      "sqlstate": "22023",
-      "severity": "E",
-      "level": "ERROR",
-      "template": "MAXVALUE (%) is out of range for sequence data type {}",
-      "prefix": "MAXVALUE (%) is out of range for sequence data type ",
-      "suffix": "",
-      "literal_len": 52,
-      "placeholder_cnt": 1,
-      "hits": 1,
-      "regex": "^MAXVALUE \\(%\\) is out of range for sequence data type [\\s\\S]*$",
-      "pg19": false
-    },
-    {
-      "macro": "ERRCODE_INVALID_PARAMETER_VALUE",
-      "sqlstate": "22023",
-      "severity": "E",
-      "level": "ERROR",
-      "template": "MINVALUE (%) is out of range for sequence data type {}",
-      "prefix": "MINVALUE (%) is out of range for sequence data type ",
-      "suffix": "",
-      "literal_len": 52,
-      "placeholder_cnt": 1,
-      "hits": 1,
-      "regex": "^MINVALUE \\(%\\) is out of range for sequence data type [\\s\\S]*$",
-      "pg19": false
-    },
-    {
       "macro": "ERRCODE_INVALID_OBJECT_DEFINITION",
       "sqlstate": "42P17",
       "severity": "E",
@@ -18642,20 +19119,6 @@
       "pg19": false
     },
     {
-      "macro": "ERRCODE_NUMERIC_VALUE_OUT_OF_RANGE",
-      "sqlstate": "22003",
-      "severity": "E",
-      "level": "ERROR",
-      "template": "setval: value {}s out of bounds for sequence \"{}\" (%..%)",
-      "prefix": "setval: value ",
-      "suffix": "\" (%..%)",
-      "literal_len": 52,
-      "placeholder_cnt": 2,
-      "hits": 1,
-      "regex": "^setval: value [\\s\\S]*s out of bounds for sequence \"[\\s\\S]*\" \\(%\\.\\.%\\)$",
-      "pg19": false
-    },
-    {
       "macro": "ERRCODE_DATATYPE_MISMATCH",
       "sqlstate": "42804",
       "severity": "E",
@@ -18681,6 +19144,20 @@
       "placeholder_cnt": 4,
       "hits": 1,
       "regex": "^could not read from WAL segment [\\s\\S]*, offset [\\s\\S]*: read [\\s\\S]* of [\\s\\S]*$",
+      "pg19": false
+    },
+    {
+      "macro": "ERRCODE_NUMERIC_VALUE_OUT_OF_RANGE",
+      "sqlstate": "22003",
+      "severity": "E",
+      "level": "ERROR",
+      "template": "setval: value {} is out of bounds for sequence \"{}\" ({}..{})",
+      "prefix": "setval: value ",
+      "suffix": ")",
+      "literal_len": 52,
+      "placeholder_cnt": 4,
+      "hits": 1,
+      "regex": "^setval: value [\\s\\S]* is out of bounds for sequence \"[\\s\\S]*\" \\([\\s\\S]*\\.\\.[\\s\\S]*\\)$",
       "pg19": false
     },
     {
@@ -18765,20 +19242,6 @@
       "placeholder_cnt": 0,
       "hits": 1,
       "regex": "^INSTEAD NOTHING rules on SELECT are not implemented$",
-      "pg19": false
-    },
-    {
-      "macro": "ERRCODE_INVALID_PARAMETER_VALUE",
-      "sqlstate": "22023",
-      "severity": "E",
-      "level": "ERROR",
-      "template": "START value (%) cannot be greater than MAXVALUE (%)",
-      "prefix": "START value (%) cannot be greater than MAXVALUE (%)",
-      "suffix": "START value (%) cannot be greater than MAXVALUE (%)",
-      "literal_len": 51,
-      "placeholder_cnt": 0,
-      "hits": 1,
-      "regex": "^START value \\(%\\) cannot be greater than MAXVALUE \\(%\\)$",
       "pg19": false
     },
     {
@@ -19510,6 +19973,48 @@
       "pg19": false
     },
     {
+      "macro": "ERRCODE_INVALID_PARAMETER_VALUE",
+      "sqlstate": "22023",
+      "severity": "E",
+      "level": "ERROR",
+      "template": "MAXVALUE ({}) is out of range for sequence data type {}",
+      "prefix": "MAXVALUE (",
+      "suffix": "",
+      "literal_len": 51,
+      "placeholder_cnt": 2,
+      "hits": 1,
+      "regex": "^MAXVALUE \\([\\s\\S]*\\) is out of range for sequence data type [\\s\\S]*$",
+      "pg19": false
+    },
+    {
+      "macro": "ERRCODE_INVALID_PARAMETER_VALUE",
+      "sqlstate": "22023",
+      "severity": "E",
+      "level": "ERROR",
+      "template": "MINVALUE ({}) is out of range for sequence data type {}",
+      "prefix": "MINVALUE (",
+      "suffix": "",
+      "literal_len": 51,
+      "placeholder_cnt": 2,
+      "hits": 1,
+      "regex": "^MINVALUE \\([\\s\\S]*\\) is out of range for sequence data type [\\s\\S]*$",
+      "pg19": false
+    },
+    {
+      "macro": "ERRCODE_INVALID_PARAMETER_VALUE",
+      "sqlstate": "22023",
+      "severity": "E",
+      "level": "ERROR",
+      "template": "RESTART value ({}) cannot be greater than MAXVALUE ({})",
+      "prefix": "RESTART value (",
+      "suffix": ")",
+      "literal_len": 51,
+      "placeholder_cnt": 2,
+      "hits": 1,
+      "regex": "^RESTART value \\([\\s\\S]*\\) cannot be greater than MAXVALUE \\([\\s\\S]*\\)$",
+      "pg19": false
+    },
+    {
       "macro": "ERRCODE_PROTOCOL_VIOLATION",
       "sqlstate": "08P01",
       "severity": "E",
@@ -19608,6 +20113,20 @@
       "pg19": false
     },
     {
+      "macro": "ERRCODE_NUMERIC_VALUE_OUT_OF_RANGE",
+      "sqlstate": "22003",
+      "severity": "E",
+      "level": "ERROR",
+      "template": "{} is outside the valid range for parameter \"{}\" ({} .. {})",
+      "prefix": "",
+      "suffix": ")",
+      "literal_len": 51,
+      "placeholder_cnt": 4,
+      "hits": 1,
+      "regex": "^[\\s\\S]* is outside the valid range for parameter \"[\\s\\S]*\" \\([\\s\\S]* \\.\\. [\\s\\S]*\\)$",
+      "pg19": false
+    },
+    {
       "macro": "ERRCODE_INVALID_PARAMETER_VALUE",
       "sqlstate": "22023",
       "severity": "E",
@@ -19675,20 +20194,6 @@
       "placeholder_cnt": 0,
       "hits": 1,
       "regex": "^COPY delimiter must be a single one-byte character$",
-      "pg19": false
-    },
-    {
-      "macro": "ERRCODE_INVALID_PARAMETER_VALUE",
-      "sqlstate": "22023",
-      "severity": "E",
-      "level": "ERROR",
-      "template": "RESTART value (%) cannot be less than MINVALUE (%)",
-      "prefix": "RESTART value (%) cannot be less than MINVALUE (%)",
-      "suffix": "RESTART value (%) cannot be less than MINVALUE (%)",
-      "literal_len": 50,
-      "placeholder_cnt": 0,
-      "hits": 1,
-      "regex": "^RESTART value \\(%\\) cannot be less than MINVALUE \\(%\\)$",
       "pg19": false
     },
     {
@@ -21288,34 +21793,6 @@
       "pg19": false
     },
     {
-      "macro": "ERRCODE_SEQUENCE_GENERATOR_LIMIT_EXCEEDED",
-      "sqlstate": "2200H",
-      "severity": "E",
-      "level": "ERROR",
-      "template": "nextval: reached maximum value of sequence \"{}\" (%)",
-      "prefix": "nextval: reached maximum value of sequence \"",
-      "suffix": "\" (%)",
-      "literal_len": 49,
-      "placeholder_cnt": 1,
-      "hits": 1,
-      "regex": "^nextval: reached maximum value of sequence \"[\\s\\S]*\" \\(%\\)$",
-      "pg19": false
-    },
-    {
-      "macro": "ERRCODE_SEQUENCE_GENERATOR_LIMIT_EXCEEDED",
-      "sqlstate": "2200H",
-      "severity": "E",
-      "level": "ERROR",
-      "template": "nextval: reached minimum value of sequence \"{}\" (%)",
-      "prefix": "nextval: reached minimum value of sequence \"",
-      "suffix": "\" (%)",
-      "literal_len": 49,
-      "placeholder_cnt": 1,
-      "hits": 1,
-      "regex": "^nextval: reached minimum value of sequence \"[\\s\\S]*\" \\(%\\)$",
-      "pg19": false
-    },
-    {
       "macro": "ERRCODE_ARRAY_ELEMENT_ERROR",
       "sqlstate": "2202E",
       "severity": "E",
@@ -21397,6 +21874,20 @@
       "placeholder_cnt": 2,
       "hits": 2,
       "regex": "^cannot attach index \"[\\s\\S]*\" as a partition of index \"[\\s\\S]*\"$",
+      "pg19": false
+    },
+    {
+      "macro": "ERRCODE_INVALID_PARAMETER_VALUE",
+      "sqlstate": "22023",
+      "severity": "E",
+      "level": "ERROR",
+      "template": "START value ({}) cannot be greater than MAXVALUE ({})",
+      "prefix": "START value (",
+      "suffix": ")",
+      "literal_len": 49,
+      "placeholder_cnt": 2,
+      "hits": 1,
+      "regex": "^START value \\([\\s\\S]*\\) cannot be greater than MAXVALUE \\([\\s\\S]*\\)$",
       "pg19": false
     },
     {
@@ -21540,20 +22031,6 @@
       "pg19": false
     },
     {
-      "macro": "ERRCODE_NUMERIC_VALUE_OUT_OF_RANGE",
-      "sqlstate": "22003",
-      "severity": "E",
-      "level": "ERROR",
-      "template": "{}s outside the valid range for parameter \"{}\" ({} .. {})",
-      "prefix": "",
-      "suffix": ")",
-      "literal_len": 49,
-      "placeholder_cnt": 4,
-      "hits": 1,
-      "regex": "^[\\s\\S]*s outside the valid range for parameter \"[\\s\\S]*\" \\([\\s\\S]* \\.\\. [\\s\\S]*\\)$",
-      "pg19": false
-    },
-    {
       "macro": "ERRCODE_FEATURE_NOT_SUPPORTED",
       "sqlstate": "0A000",
       "severity": "E",
@@ -21691,20 +22168,6 @@
       "placeholder_cnt": 0,
       "hits": 1,
       "regex": "^ORDER BY in a recursive query is not implemented$",
-      "pg19": false
-    },
-    {
-      "macro": "ERRCODE_INVALID_PARAMETER_VALUE",
-      "sqlstate": "22023",
-      "severity": "E",
-      "level": "ERROR",
-      "template": "START value (%) cannot be less than MINVALUE (%)",
-      "prefix": "START value (%) cannot be less than MINVALUE (%)",
-      "suffix": "START value (%) cannot be less than MINVALUE (%)",
-      "literal_len": 48,
-      "placeholder_cnt": 0,
-      "hits": 1,
-      "regex": "^START value \\(%\\) cannot be less than MINVALUE \\(%\\)$",
       "pg19": false
     },
     {
@@ -22562,6 +23025,20 @@
       "pg19": false
     },
     {
+      "macro": "ERRCODE_INVALID_PARAMETER_VALUE",
+      "sqlstate": "22023",
+      "severity": "E",
+      "level": "ERROR",
+      "template": "RESTART value ({}) cannot be less than MINVALUE ({})",
+      "prefix": "RESTART value (",
+      "suffix": ")",
+      "literal_len": 48,
+      "placeholder_cnt": 2,
+      "hits": 1,
+      "regex": "^RESTART value \\([\\s\\S]*\\) cannot be less than MINVALUE \\([\\s\\S]*\\)$",
+      "pg19": false
+    },
+    {
       "macro": "ERRCODE_FEATURE_NOT_SUPPORTED",
       "sqlstate": "0A000",
       "severity": "E",
@@ -22615,6 +23092,34 @@
       "placeholder_cnt": 2,
       "hits": 1,
       "regex": "^invalid symbol \"[\\s\\S]*\" found while decoding [\\s\\S]* sequence$",
+      "pg19": false
+    },
+    {
+      "macro": "ERRCODE_SEQUENCE_GENERATOR_LIMIT_EXCEEDED",
+      "sqlstate": "2200H",
+      "severity": "E",
+      "level": "ERROR",
+      "template": "nextval: reached maximum value of sequence \"{}\" ({})",
+      "prefix": "nextval: reached maximum value of sequence \"",
+      "suffix": ")",
+      "literal_len": 48,
+      "placeholder_cnt": 2,
+      "hits": 1,
+      "regex": "^nextval: reached maximum value of sequence \"[\\s\\S]*\" \\([\\s\\S]*\\)$",
+      "pg19": false
+    },
+    {
+      "macro": "ERRCODE_SEQUENCE_GENERATOR_LIMIT_EXCEEDED",
+      "sqlstate": "2200H",
+      "severity": "E",
+      "level": "ERROR",
+      "template": "nextval: reached minimum value of sequence \"{}\" ({})",
+      "prefix": "nextval: reached minimum value of sequence \"",
+      "suffix": ")",
+      "literal_len": 48,
+      "placeholder_cnt": 2,
+      "hits": 1,
+      "regex": "^nextval: reached minimum value of sequence \"[\\s\\S]*\" \\([\\s\\S]*\\)$",
       "pg19": false
     },
     {
@@ -24897,6 +25402,20 @@
       "placeholder_cnt": 2,
       "hits": 2,
       "regex": "^column \"[\\s\\S]*\" of relation \"[\\s\\S]*\" is an identity column$",
+      "pg19": false
+    },
+    {
+      "macro": "ERRCODE_INVALID_PARAMETER_VALUE",
+      "sqlstate": "22023",
+      "severity": "E",
+      "level": "ERROR",
+      "template": "START value ({}) cannot be less than MINVALUE ({})",
+      "prefix": "START value (",
+      "suffix": ")",
+      "literal_len": 46,
+      "placeholder_cnt": 2,
+      "hits": 1,
+      "regex": "^START value \\([\\s\\S]*\\) cannot be less than MINVALUE \\([\\s\\S]*\\)$",
       "pg19": false
     },
     {
@@ -27448,20 +27967,6 @@
       "pg19": false
     },
     {
-      "macro": "ERRCODE_INVALID_PARAMETER_VALUE",
-      "sqlstate": "22023",
-      "severity": "E",
-      "level": "ERROR",
-      "template": "MINVALUE (%) must be less than MAXVALUE (%)",
-      "prefix": "MINVALUE (%) must be less than MAXVALUE (%)",
-      "suffix": "MINVALUE (%) must be less than MAXVALUE (%)",
-      "literal_len": 43,
-      "placeholder_cnt": 0,
-      "hits": 1,
-      "regex": "^MINVALUE \\(%\\) must be less than MAXVALUE \\(%\\)$",
-      "pg19": false
-    },
-    {
       "macro": "ERRCODE_FEATURE_NOT_SUPPORTED",
       "sqlstate": "0A000",
       "severity": "E",
@@ -27893,20 +28398,6 @@
       "placeholder_cnt": 1,
       "hits": 1,
       "regex": "^ExtensibleNodeMethods \"[\\s\\S]*\" was not registered$",
-      "pg19": false
-    },
-    {
-      "macro": "ERRCODE_DATA_CORRUPTED",
-      "sqlstate": "XX001",
-      "severity": "E",
-      "level": "ERROR",
-      "template": "MultiXact {} with offset (%) has zero members",
-      "prefix": "MultiXact ",
-      "suffix": " with offset (%) has zero members",
-      "literal_len": 43,
-      "placeholder_cnt": 1,
-      "hits": 1,
-      "regex": "^MultiXact [\\s\\S]* with offset \\(%\\) has zero members$",
       "pg19": false
     },
     {
@@ -28411,20 +28902,6 @@
       "placeholder_cnt": 0,
       "hits": 1,
       "regex": "^LOCALE or BUILTIN_LOCALE must be specified$",
-      "pg19": false
-    },
-    {
-      "macro": "ERRCODE_INVALID_PARAMETER_VALUE",
-      "sqlstate": "22023",
-      "severity": "E",
-      "level": "ERROR",
-      "template": "REJECT_LIMIT (%) must be greater than zero",
-      "prefix": "REJECT_LIMIT (%) must be greater than zero",
-      "suffix": "REJECT_LIMIT (%) must be greater than zero",
-      "literal_len": 42,
-      "placeholder_cnt": 0,
-      "hits": 1,
-      "regex": "^REJECT_LIMIT \\(%\\) must be greater than zero$",
       "pg19": false
     },
     {
@@ -29167,6 +29644,20 @@
       "placeholder_cnt": 2,
       "hits": 2,
       "regex": "^could not apply concurrent [\\s\\S]* on relation \"[\\s\\S]*\"$",
+      "pg19": false
+    },
+    {
+      "macro": "ERRCODE_DATA_CORRUPTED",
+      "sqlstate": "XX001",
+      "severity": "E",
+      "level": "ERROR",
+      "template": "MultiXact {} with offset ({}) has zero members",
+      "prefix": "MultiXact ",
+      "suffix": ") has zero members",
+      "literal_len": 42,
+      "placeholder_cnt": 2,
+      "hits": 1,
+      "regex": "^MultiXact [\\s\\S]* with offset \\([\\s\\S]*\\) has zero members$",
       "pg19": false
     },
     {
@@ -29926,6 +30417,20 @@
       "pg19": false
     },
     {
+      "macro": "ERRCODE_WRONG_OBJECT_TYPE",
+      "sqlstate": "42809",
+      "severity": "E",
+      "level": "ERROR",
+      "template": "cannot inherit from temporary relation \"{}\"",
+      "prefix": "cannot inherit from temporary relation \"",
+      "suffix": "\"",
+      "literal_len": 41,
+      "placeholder_cnt": 1,
+      "hits": 2,
+      "regex": "^cannot inherit from temporary relation \"[\\s\\S]*\"$",
+      "pg19": false
+    },
+    {
       "macro": "ERRCODE_FEATURE_NOT_SUPPORTED",
       "sqlstate": "0A000",
       "severity": "E",
@@ -30010,6 +30515,20 @@
       "pg19": false
     },
     {
+      "macro": "ERRCODE_INVALID_PARAMETER_VALUE",
+      "sqlstate": "22023",
+      "severity": "E",
+      "level": "ERROR",
+      "template": "REJECT_LIMIT ({}) must be greater than zero",
+      "prefix": "REJECT_LIMIT (",
+      "suffix": ") must be greater than zero",
+      "literal_len": 41,
+      "placeholder_cnt": 1,
+      "hits": 1,
+      "regex": "^REJECT_LIMIT \\([\\s\\S]*\\) must be greater than zero$",
+      "pg19": false
+    },
+    {
       "macro": "ERRCODE_TOO_MANY_COLUMNS",
       "sqlstate": "54011",
       "severity": "E",
@@ -30035,20 +30554,6 @@
       "placeholder_cnt": 1,
       "hits": 1,
       "regex": "^cannot change schema of composite type \"[\\s\\S]*\"$",
-      "pg19": false
-    },
-    {
-      "macro": "ERRCODE_WRONG_OBJECT_TYPE",
-      "sqlstate": "42809",
-      "severity": "E",
-      "level": "ERROR",
-      "template": "cannot inherit from temporary relation \"{}\"",
-      "prefix": "cannot inherit from temporary relation \"",
-      "suffix": "\"",
-      "literal_len": 41,
-      "placeholder_cnt": 1,
-      "hits": 1,
-      "regex": "^cannot inherit from temporary relation \"[\\s\\S]*\"$",
       "pg19": false
     },
     {
@@ -30413,6 +30918,20 @@
       "placeholder_cnt": 2,
       "hits": 2,
       "regex": "^trigger \"[\\s\\S]*\" for relation \"[\\s\\S]*\" already exists$",
+      "pg19": false
+    },
+    {
+      "macro": "ERRCODE_INVALID_PARAMETER_VALUE",
+      "sqlstate": "22023",
+      "severity": "E",
+      "level": "ERROR",
+      "template": "MINVALUE ({}) must be less than MAXVALUE ({})",
+      "prefix": "MINVALUE (",
+      "suffix": ")",
+      "literal_len": 41,
+      "placeholder_cnt": 2,
+      "hits": 1,
+      "regex": "^MINVALUE \\([\\s\\S]*\\) must be less than MAXVALUE \\([\\s\\S]*\\)$",
       "pg19": false
     },
     {
@@ -30833,20 +31352,6 @@
       "placeholder_cnt": 0,
       "hits": 1,
       "regex": "^invalid COPY file header \\(missing flags\\)$",
-      "pg19": false
-    },
-    {
-      "macro": "ERRCODE_INVALID_PARAMETER_VALUE",
-      "sqlstate": "22023",
-      "severity": "E",
-      "level": "ERROR",
-      "template": "invalid large object truncation target: ",
-      "prefix": "invalid large object truncation target: ",
-      "suffix": "invalid large object truncation target: ",
-      "literal_len": 40,
-      "placeholder_cnt": 0,
-      "hits": 1,
-      "regex": "^invalid large object truncation target: $",
       "pg19": false
     },
     {
@@ -31477,6 +31982,20 @@
       "placeholder_cnt": 1,
       "hits": 1,
       "regex": "^improper binary format in record column [\\s\\S]*$",
+      "pg19": false
+    },
+    {
+      "macro": "ERRCODE_INVALID_PARAMETER_VALUE",
+      "sqlstate": "22023",
+      "severity": "E",
+      "level": "ERROR",
+      "template": "invalid large object truncation target: {}",
+      "prefix": "invalid large object truncation target: ",
+      "suffix": "",
+      "literal_len": 40,
+      "placeholder_cnt": 1,
+      "hits": 1,
+      "regex": "^invalid large object truncation target: [\\s\\S]*$",
       "pg19": false
     },
     {
@@ -37500,20 +38019,6 @@
       "pg19": false
     },
     {
-      "macro": "ERRCODE_INVALID_PARAMETER_VALUE",
-      "sqlstate": "22023",
-      "severity": "E",
-      "level": "ERROR",
-      "template": "CACHE (%) must be greater than zero",
-      "prefix": "CACHE (%) must be greater than zero",
-      "suffix": "CACHE (%) must be greater than zero",
-      "literal_len": 35,
-      "placeholder_cnt": 0,
-      "hits": 1,
-      "regex": "^CACHE \\(%\\) must be greater than zero$",
-      "pg19": false
-    },
-    {
       "macro": "ERRCODE_FEATURE_NOT_SUPPORTED",
       "sqlstate": "0A000",
       "severity": "E",
@@ -38197,20 +38702,6 @@
       "placeholder_cnt": 1,
       "hits": 1,
       "regex": "^JSON object does not contain key \"[\\s\\S]*\"$",
-      "pg19": false
-    },
-    {
-      "macro": "ERRCODE_DATA_CORRUPTED",
-      "sqlstate": "XX001",
-      "severity": "E",
-      "level": "ERROR",
-      "template": "MultiXact {} has too many members (%)",
-      "prefix": "MultiXact ",
-      "suffix": " has too many members (%)",
-      "literal_len": 35,
-      "placeholder_cnt": 1,
-      "hits": 1,
-      "regex": "^MultiXact [\\s\\S]* has too many members \\(%\\)$",
       "pg19": false
     },
     {
@@ -39026,20 +39517,6 @@
       "pg19": false
     },
     {
-      "macro": "ERRCODE_INVALID_PARAMETER_VALUE",
-      "sqlstate": "22023",
-      "severity": "E",
-      "level": "ERROR",
-      "template": "invalid large object seek target: ",
-      "prefix": "invalid large object seek target: ",
-      "suffix": "invalid large object seek target: ",
-      "literal_len": 34,
-      "placeholder_cnt": 0,
-      "hits": 1,
-      "regex": "^invalid large object seek target: $",
-      "pg19": false
-    },
-    {
       "macro": "ERRCODE_NULL_VALUE_NOT_ALLOWED",
       "sqlstate": "22004",
       "severity": "E",
@@ -39348,6 +39825,20 @@
       "pg19": false
     },
     {
+      "macro": "ERRCODE_INVALID_PARAMETER_VALUE",
+      "sqlstate": "22023",
+      "severity": "E",
+      "level": "ERROR",
+      "template": "CACHE ({}) must be greater than zero",
+      "prefix": "CACHE (",
+      "suffix": ") must be greater than zero",
+      "literal_len": 34,
+      "placeholder_cnt": 1,
+      "hits": 1,
+      "regex": "^CACHE \\([\\s\\S]*\\) must be greater than zero$",
+      "pg19": false
+    },
+    {
       "macro": "ERRCODE_DATA_CORRUPTED",
       "sqlstate": "XX001",
       "severity": "E",
@@ -39611,6 +40102,20 @@
       "placeholder_cnt": 1,
       "hits": 1,
       "regex": "^invalid character in affix flag \"[\\s\\S]*\"$",
+      "pg19": false
+    },
+    {
+      "macro": "ERRCODE_INVALID_PARAMETER_VALUE",
+      "sqlstate": "22023",
+      "severity": "E",
+      "level": "ERROR",
+      "template": "invalid large object seek target: {}",
+      "prefix": "invalid large object seek target: ",
+      "suffix": "",
+      "literal_len": 34,
+      "placeholder_cnt": 1,
+      "hits": 1,
+      "regex": "^invalid large object seek target: [\\s\\S]*$",
       "pg19": false
     },
     {
@@ -40017,6 +40522,20 @@
       "placeholder_cnt": 2,
       "hits": 2,
       "regex": "^value [\\s\\S]* out of bounds for option \"[\\s\\S]*\"$",
+      "pg19": false
+    },
+    {
+      "macro": "ERRCODE_DATA_CORRUPTED",
+      "sqlstate": "XX001",
+      "severity": "E",
+      "level": "ERROR",
+      "template": "MultiXact {} has too many members ({})",
+      "prefix": "MultiXact ",
+      "suffix": ")",
+      "literal_len": 34,
+      "placeholder_cnt": 2,
+      "hits": 1,
+      "regex": "^MultiXact [\\s\\S]* has too many members \\([\\s\\S]*\\)$",
       "pg19": false
     },
     {
@@ -41935,6 +42454,20 @@
       "placeholder_cnt": 1,
       "hits": 1,
       "regex": "^portal \"[\\s\\S]*\" does not return tuples$",
+      "pg19": false
+    },
+    {
+      "macro": "ERRCODE_INVALID_PARAMETER_VALUE",
+      "sqlstate": "22023",
+      "severity": "E",
+      "level": "ERROR",
+      "template": "transaction ID {} is in the future",
+      "prefix": "transaction ID ",
+      "suffix": " is in the future",
+      "literal_len": 32,
+      "placeholder_cnt": 1,
+      "hits": 1,
+      "regex": "^transaction ID [\\s\\S]* is in the future$",
       "pg19": false
     },
     {
@@ -44220,20 +44753,6 @@
       "pg19": false
     },
     {
-      "macro": "ERRCODE_INVALID_PARAMETER_VALUE",
-      "sqlstate": "22023",
-      "severity": "E",
-      "level": "ERROR",
-      "template": "transaction ID {}s in the future",
-      "prefix": "transaction ID ",
-      "suffix": "s in the future",
-      "literal_len": 30,
-      "placeholder_cnt": 1,
-      "hits": 1,
-      "regex": "^transaction ID [\\s\\S]*s in the future$",
-      "pg19": false
-    },
-    {
       "macro": "ERRCODE_INVALID_OBJECT_DEFINITION",
       "sqlstate": "42P17",
       "severity": "E",
@@ -44360,6 +44879,20 @@
       "pg19": false
     },
     {
+      "macro": "ERRCODE_ARRAY_SUBSCRIPT_ERROR",
+      "sqlstate": "2202E",
+      "severity": "E",
+      "level": "ERROR",
+      "template": "index {} out of valid range, 0..{}",
+      "prefix": "index ",
+      "suffix": "",
+      "literal_len": 30,
+      "placeholder_cnt": 2,
+      "hits": 4,
+      "regex": "^index [\\s\\S]* out of valid range, 0\\.\\.[\\s\\S]*$",
+      "pg19": false
+    },
+    {
       "macro": "ERRCODE_CONFIG_FILE_ERROR",
       "sqlstate": "F0000",
       "severity": "E",
@@ -44371,20 +44904,6 @@
       "placeholder_cnt": 2,
       "hits": 3,
       "regex": "^could not open affix file \"[\\s\\S]*\": [\\s\\S]*$",
-      "pg19": false
-    },
-    {
-      "macro": "ERRCODE_ARRAY_SUBSCRIPT_ERROR",
-      "sqlstate": "2202E",
-      "severity": "E",
-      "level": "ERROR",
-      "template": "index {} out of valid range, 0..{}",
-      "prefix": "index ",
-      "suffix": "",
-      "literal_len": 30,
-      "placeholder_cnt": 2,
-      "hits": 2,
-      "regex": "^index [\\s\\S]* out of valid range, 0\\.\\.[\\s\\S]*$",
       "pg19": false
     },
     {
@@ -44875,20 +45394,6 @@
       "placeholder_cnt": 1,
       "hits": 2,
       "regex": "^affix flag \"[\\s\\S]*\" is out of range$",
-      "pg19": false
-    },
-    {
-      "macro": "ERRCODE_ARRAY_SUBSCRIPT_ERROR",
-      "sqlstate": "2202E",
-      "severity": "E",
-      "level": "ERROR",
-      "template": "index {}ut of valid range, 0..%",
-      "prefix": "index ",
-      "suffix": "ut of valid range, 0..%",
-      "literal_len": 29,
-      "placeholder_cnt": 1,
-      "hits": 2,
-      "regex": "^index [\\s\\S]*ut of valid range, 0\\.\\.%$",
       "pg19": false
     },
     {
@@ -45575,20 +46080,6 @@
       "placeholder_cnt": 0,
       "hits": 3,
       "regex": "^missing entry at end of line$",
-      "pg19": false
-    },
-    {
-      "macro": "ERRCODE_NUMERIC_VALUE_OUT_OF_RANGE",
-      "sqlstate": "22003",
-      "severity": "E",
-      "level": "ERROR",
-      "template": "block number out of range: %",
-      "prefix": "block number out of range: %",
-      "suffix": "block number out of range: %",
-      "literal_len": 28,
-      "placeholder_cnt": 0,
-      "hits": 2,
-      "regex": "^block number out of range: %$",
       "pg19": false
     },
     {
@@ -46961,6 +47452,20 @@
       "placeholder_cnt": 1,
       "hits": 3,
       "regex": "^cannot specify parameter \"[\\s\\S]*\"$",
+      "pg19": false
+    },
+    {
+      "macro": "ERRCODE_NUMERIC_VALUE_OUT_OF_RANGE",
+      "sqlstate": "22003",
+      "severity": "E",
+      "level": "ERROR",
+      "template": "block number out of range: {}",
+      "prefix": "block number out of range: ",
+      "suffix": "",
+      "literal_len": 27,
+      "placeholder_cnt": 1,
+      "hits": 2,
+      "regex": "^block number out of range: [\\s\\S]*$",
       "pg19": false
     },
     {
@@ -51416,20 +51921,6 @@
       "pg19": false
     },
     {
-      "macro": "ERRCODE_INVALID_PARAMETER_VALUE",
-      "sqlstate": "22023",
-      "severity": "E",
-      "level": "ERROR",
-      "template": "invalid timeline %",
-      "prefix": "invalid timeline %",
-      "suffix": "invalid timeline %",
-      "literal_len": 18,
-      "placeholder_cnt": 0,
-      "hits": 1,
-      "regex": "^invalid timeline %$",
-      "pg19": false
-    },
-    {
       "macro": "ERRCODE_INVALID_TEXT_REPRESENTATION",
       "sqlstate": "22P02",
       "severity": "E",
@@ -51693,6 +52184,20 @@
       "placeholder_cnt": 1,
       "hits": 1,
       "regex": "^invalid option \"[\\s\\S]*\"$",
+      "pg19": false
+    },
+    {
+      "macro": "ERRCODE_INVALID_PARAMETER_VALUE",
+      "sqlstate": "22023",
+      "severity": "E",
+      "level": "ERROR",
+      "template": "invalid timeline {}",
+      "prefix": "invalid timeline ",
+      "suffix": "",
+      "literal_len": 17,
+      "placeholder_cnt": 1,
+      "hits": 1,
+      "regex": "^invalid timeline [\\s\\S]*$",
       "pg19": false
     },
     {

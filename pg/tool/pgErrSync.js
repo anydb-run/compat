@@ -192,10 +192,36 @@ const C_ESCAPE = {
     }
     return { inner: text.slice(open + 1), end: text.length }
   },
-  firstCString = (inner) => {
-    let i = 0,
-      out = '',
-      saw = false
+  // C printf-format macros placed between adjacent string literals.
+  //
+  // PostgreSQL builds messages such as
+  //   errmsg("transaction ID %" PRIu64 " is in the future", ...)
+  // where the macro contributes a conversion specifier instead of message
+  // text. Skipping it leaves a dangling `%` and corrupts the template.
+  FORMAT_MACRO_CVT = {
+    PRId64: 'ld',
+    PRIu64: 'lu',
+    PRIx64: 'lx',
+    PRIX64: 'lX',
+    PRId32: 'ld',
+    PRIu32: 'lu',
+    PRIx32: 'lx',
+    PRIX32: 'lX',
+    INT64_FORMAT: 'lld',
+    UINT64_FORMAT: 'llu'
+  },
+  // Reads the first `errmsg` argument, expanding adjacent C literals and
+  // returning one candidate string per ternary branch.
+  firstCStringLi = (inner) => {
+    const branch_li = [[], [], []]
+    let phase = 0,
+      depth = 0,
+      saw = false,
+      i = 0
+    const append = (text) => {
+      branch_li[phase].push(text)
+      saw = true
+    }
     while (i < inner.length) {
       const c = inner[i]
       if (isSpace(c)) {
@@ -210,24 +236,55 @@ const C_ESCAPE = {
         i = skipLine(inner, i)
         continue
       }
-      if (c === ',') break
       if (c === '"') {
         const parsed = readCString(inner, i)
-        out += parsed.value
-        saw = true
+        append(parsed.value)
         i = parsed.end
         continue
       }
-      if (c === ')' || c === ';') break
+      if (c === "'") {
+        i = readCharLiteral(inner, i)
+        continue
+      }
+      if (c === '(' || c === '[') {
+        ++depth
+        ++i
+        continue
+      }
+      if (c === ')' || c === ']') {
+        if (!depth) break
+        --depth
+        ++i
+        continue
+      }
+      if (c === ',' && depth === 0) break
+      if (c === '?' && depth === 0) {
+        phase = 1
+        ++i
+        continue
+      }
+      if (c === ':' && depth === 0) {
+        phase = 2
+        ++i
+        continue
+      }
       if (isWordChar(c)) {
         let j = i + 1
         while (j < inner.length && isWordChar(inner[j])) ++j
+        const expansion = FORMAT_MACRO_CVT[inner.slice(i, j)]
+        if (expansion) {
+          const current = branch_li[phase]
+          const tail = current.length ? current[current.length - 1] : ''
+          append((tail.endsWith('%') ? '' : '%') + expansion)
+        }
         i = j
         continue
       }
       ++i
     }
-    return saw ? out : null
+    if (!saw) return []
+    if (phase === 0) return [branch_li[0].join('')]
+    return [branch_li[1].join(''), branch_li[2].join('')]
   },
   // Turn C format specifiers into a canonical template. `%%` stays literal.
   normalizeTemplate = (raw) => {
@@ -315,8 +372,9 @@ const C_ESCAPE = {
         let msg
         while ((msg = msg_re.exec(inner))) {
           const arg = readBalanced(inner, msg.index + msg[0].length - 1),
-            raw = firstCString(arg.inner)
-          if (raw !== null) out_li.push({ macro: code_match[1], raw, level })
+            raw_li = firstCStringLi(arg.inner)
+          for (const raw of raw_li)
+            out_li.push({ macro: code_match[1], raw, level })
           msg_re.lastIndex = arg.end
         }
       }
@@ -428,23 +486,36 @@ const C_ESCAPE = {
   renderPgErrRs = (err_data) => {
     if (!err_data || typeof err_data !== 'object')
       throw new Error('renderPgErrRs requires an error catalogue')
-    const entry_li = Object.entries(err_data.macro_to_sqlstate ?? {})
-        .map(([macro, sqlstate]) => {
-          const info = err_data.sqlstate_to_info?.[sqlstate] ?? {}
-          return {
-            macro,
-            sqlstate,
-            severity: info.severity ?? 'E',
-            spec_name: info.spec_name ?? ''
-          }
-        })
-        .sort(
-          (left, right) =>
-            cmpStr(left.sqlstate, right.sqlstate) ||
-            cmpStr(left.macro, right.macro)
-        ),
-      constant_li = [...entry_li].sort((left, right) =>
-        cmpStr(left.macro, right.macro)
+    const macro_li = Object.entries(err_data.macro_to_sqlstate ?? {})
+        .map(([macro, sqlstate]) => ({
+          macro,
+          sqlstate,
+          severity: err_data.sqlstate_to_info?.[sqlstate]?.severity ?? 'E',
+          spec_name: err_data.sqlstate_to_info?.[sqlstate]?.spec_name ?? ''
+        }))
+        .sort((left, right) => cmpStr(left.macro, right.macro)),
+      state_li = Object.entries(err_data.sqlstate_to_info ?? {})
+        .map(([sqlstate, info]) => ({
+          sqlstate,
+          severity: info.severity ?? 'E',
+          spec_name: info.spec_name ?? ''
+        }))
+        .sort((left, right) => cmpStr(left.sqlstate, right.sqlstate)),
+      severity_name = { S: 'Success', W: 'Warning', E: 'Error' },
+      severity_rank = { E: 0, W: 1, S: 2 },
+      condition_map = new Map()
+    // A warning and an error can share one condition name; the error wins.
+    for (const entry of state_li) {
+      if (!entry.spec_name) continue
+      const previous = condition_map.get(entry.spec_name)
+      if (
+        !previous ||
+        severity_rank[entry.severity] < severity_rank[previous.severity]
+      )
+        condition_map.set(entry.spec_name, entry)
+    }
+    const condition_li = [...condition_map.values()].sort((left, right) =>
+        cmpStr(left.spec_name, right.spec_name)
       ),
       rule_li = [...(err_data.errmsg_rules ?? [])].sort(
         (left, right) =>
@@ -455,30 +526,76 @@ const C_ESCAPE = {
           cmpStr(left.template, right.template) ||
           cmpStr(left.sqlstate, right.sqlstate) ||
           cmpStr(left.macro, right.macro)
-      )
+      ),
+      seen_tpl = new Set(),
+      deduped_li = []
+    for (const rule of rule_li) {
+      if (seen_tpl.has(rule.template)) continue
+      seen_tpl.add(rule.template)
+      deduped_li.push(rule)
+    }
+    const exact_li = deduped_li
+        .filter((rule) => rule.placeholder_cnt === 0)
+        .sort((left, right) => cmpStr(left.template, right.template)),
+      cmp_rule = (left, right) =>
+        right.literal_len - left.literal_len ||
+        Number(right.pg19) - Number(left.pg19) ||
+        cmpStr(left.template, right.template) ||
+        cmpStr(left.sqlstate, right.sqlstate),
+      bucket_li = Array.from({ length: 256 }, () => []),
+      any_li = []
+    for (const rule of deduped_li) {
+      if (rule.placeholder_cnt === 0) continue
+      if (!rule.prefix) {
+        any_li.push(rule)
+        continue
+      }
+      bucket_li[rule.prefix.charCodeAt(0) & 0xff].push(rule)
+    }
+    for (const bucket of bucket_li) bucket.sort(cmp_rule)
+    any_li.sort(cmp_rule)
+    const ordered_li = [],
+      bucket_range_li = []
+    for (const bucket of bucket_li) {
+      const start = ordered_li.length
+      ordered_li.push(...bucket)
+      bucket_range_li.push([start, ordered_li.length])
+    }
+    const any_start = ordered_li.length
+    ordered_li.push(...any_li)
     const line_li = [
       '//! PostgreSQL SQLSTATE catalogue and message-template rules.',
       '//!',
       `//! Generated by \`tool/pgErrSync.js\` from PostgreSQL ${err_data.pg_version ?? 'unknown'}.`,
       '//! Do not edit by hand; rerun the sync tool instead.',
       '',
-      '#![forbid(unsafe_code)]',
+      'use core::cmp::Ordering;',
+      '',
+      '/// Severity of a SQLSTATE definition.',
+      '#[derive(Debug, Clone, Copy, PartialEq, Eq)]',
+      '#[repr(u8)]',
+      'pub enum Severity {',
+      "  /// `S` successful completion.",
+      "  Success = b'S',",
+      '  /// `W` warning.',
+      "  Warning = b'W',",
+      '  /// `E` error.',
+      "  Error = b'E',",
+      '}',
       '',
       '/// One SQLSTATE definition from `errcodes.txt`.',
       '#[derive(Debug, Clone, Copy, PartialEq, Eq)]',
       'pub struct PgErrorDef {',
-      '  /// `ERRCODE_*` macro name.',
-      "  pub code_macro: &'static str,",
       '  /// Five-character SQLSTATE.',
       "  pub sqlstate: &'static str,",
-      '  /// `E`, `W` or `S`.',
-      "  pub severity: &'static str,",
+      '  /// Severity class.',
+      '  pub severity: Severity,',
       '  /// Lowercase PL/pgSQL condition name, empty when absent.',
       "  pub spec_name: &'static str,",
       '}',
       ''
     ]
-    for (const entry of constant_li) {
+    for (const entry of macro_li) {
       const name = entry.macro.replace(/^ERRCODE_/, ''),
         doc = entry.spec_name
           ? `SQLSTATE \`${entry.spec_name}\`.`
@@ -490,67 +607,130 @@ const C_ESCAPE = {
     }
     line_li.push(
       '',
-      '/// Every SQLSTATE definition, sorted by SQLSTATE then macro.',
+      '/// Every SQLSTATE definition, sorted by SQLSTATE.',
       '#[rustfmt::skip]',
       'pub const PG_ERR_TABLE: &[PgErrorDef] = &['
     )
-    for (const entry of entry_li)
+    for (const entry of state_li)
       line_li.push(
-        `  PgErrorDef { code_macro: ${rustStr(entry.macro)}, sqlstate: ${rustStr(entry.sqlstate)}, severity: ${rustStr(entry.severity)}, spec_name: ${rustStr(entry.spec_name)} },`
+        `  PgErrorDef { sqlstate: ${rustStr(entry.sqlstate)}, severity: Severity::${severity_name[entry.severity] ?? 'Error'}, spec_name: ${rustStr(entry.spec_name)} },`
       )
     line_li.push(
       '];',
       '',
-      '/// One message-template rule keyed by its literal segments.',
+      '/// Condition-name index, sorted by lowercase condition name.',
+      '#[rustfmt::skip]',
+      'const PG_ERR_CONDITION_LI: &[(&str, &str)] = &['
+    )
+    for (const entry of condition_li)
+      line_li.push(
+        `  (${rustStr(entry.spec_name)}, ${rustStr(entry.sqlstate)}),`
+      )
+    line_li.push(
+      '];',
+      '',
+      '/// One message template with precomputed literal metadata.',
+      '#[cfg(feature = "errmsg-lookup")]',
       '#[derive(Debug, Clone, Copy, PartialEq, Eq)]',
-      'pub struct PgErrmsgRule {',
-      '  /// Full template with `{}` marking each placeholder.',
-      "  pub template: &'static str,",
-      '  /// Literal text before the first placeholder.',
-      "  pub prefix: &'static str,",
-      '  /// Literal text after the last placeholder.',
-      "  pub suffix: &'static str,",
-      '  /// Number of placeholders between `prefix` and `suffix`.',
-      '  pub placeholder_cnt: u8,',
-      '  /// Five-character SQLSTATE raised by this template.',
-      "  pub sqlstate: &'static str,",
-      '  /// `ERRCODE_*` macro that raises the template.',
-      "  pub code_macro: &'static str,",
+      'struct PgErrmsgRule {',
+      "  template: &'static str,",
+      "  prefix: &'static str,",
+      "  suffix: &'static str,",
+      '  literal_len: u16,',
+      '  placeholder_cnt: u8,',
+      "  sqlstate: &'static str,",
+      '  pg19: bool,',
       '}',
       '',
-      '/// Message templates, most specific first so generic rules never win.',
+      '/// Exact messages (no placeholder) sorted for binary search.',
+      '#[cfg(feature = "errmsg-lookup")]',
       '#[rustfmt::skip]',
-      'pub const PG_ERRMSG_RULE_LI: &[PgErrmsgRule] = &['
+      'const PG_ERRMSG_EXACT_LI: &[(&str, &str)] = &['
     )
-    for (const rule of rule_li)
-      line_li.push(
-        `  PgErrmsgRule { template: ${rustStr(rule.template)}, prefix: ${rustStr(rule.prefix)}, suffix: ${rustStr(rule.suffix)}, placeholder_cnt: ${rule.placeholder_cnt}, sqlstate: ${rustStr(rule.sqlstate)}, code_macro: ${rustStr(rule.macro)} },`
-      )
+    for (const rule of exact_li)
+      line_li.push(`  (${rustStr(rule.template)}, ${rustStr(rule.sqlstate)}),`)
     line_li.push(
       '];',
       '',
-      '/// Resolves a primary error message to its SQLSTATE using the most',
-      '/// specific template whose literal segments match in order.',
+      '/// Placeholder rules grouped by the first byte of their prefix.',
+      '#[cfg(feature = "errmsg-lookup")]',
+      '#[rustfmt::skip]',
+      'const PG_ERRMSG_TPL_LI: &[PgErrmsgRule] = &['
+    )
+    for (const rule of ordered_li)
+      line_li.push(
+        `  PgErrmsgRule { template: ${rustStr(rule.template)}, prefix: ${rustStr(rule.prefix)}, suffix: ${rustStr(rule.suffix)}, literal_len: ${rule.literal_len}, placeholder_cnt: ${rule.placeholder_cnt}, sqlstate: ${rustStr(rule.sqlstate)}, pg19: ${rule.pg19} },`
+      )
+    line_li.push('];', '')
+    line_li.push('#[cfg(feature = "errmsg-lookup")]')
+    line_li.push('#[rustfmt::skip]')
+    line_li.push('const PG_ERRMSG_BUCKET_RANGE_LI: &[(usize, usize)] = &[')
+    for (const [start, end] of bucket_range_li)
+      line_li.push(`  (${start}, ${end}),`)
+    line_li.push('];', '')
+    line_li.push('#[cfg(feature = "errmsg-lookup")]')
+    line_li.push(
+      `const PG_ERRMSG_ANY_RANGE: (usize, usize) = (${any_start}, ${ordered_li.length});`
+    )
+    line_li.push(
+      '',
+      '/// Resolves a primary error message to its SQLSTATE.',
+      '///',
+      '/// Exact messages use a binary search; placeholder templates are',
+      '/// bucketed by prefix and scanned longest-literal first.',
       '#[must_use]',
-      "pub fn lookup_errmsg_sqlstate(msg: &str) -> Option<&'static str> {",
-      "  let mut best: Option<(&'static str, usize)> = None;",
-      '  for rule in PG_ERRMSG_RULE_LI {',
-      '    let literal_len = rule',
-      '      .template',
-      '      .len()',
-      '      .saturating_sub(usize::from(rule.placeholder_cnt) * 2);',
-      '    if msg.len() < literal_len || !template_match(rule.template, msg) {',
+      'pub fn lookup_errmsg_sqlstate(msg: &str) -> Option<&\'static str> {',
+      '  #[cfg(feature = "errmsg-lookup")]',
+      '  {',
+      '    if let Ok(index) =',
+      '      PG_ERRMSG_EXACT_LI.binary_search_by(|(template, _)| (*template).cmp(msg))',
+      '    {',
+      '      return Some(PG_ERRMSG_EXACT_LI[index].1);',
+      '    }',
+      '    let first = usize::from(msg.as_bytes().first().copied().unwrap_or(0));',
+      '    let (start, end) = PG_ERRMSG_BUCKET_RANGE_LI[first];',
+      '    let mut best = None;',
+      '    scan_rule_li(&PG_ERRMSG_TPL_LI[start..end], msg, &mut best);',
+      '    let (any_start, any_end) = PG_ERRMSG_ANY_RANGE;',
+      '    scan_rule_li(&PG_ERRMSG_TPL_LI[any_start..any_end], msg, &mut best);',
+      '    best.map(|(sqlstate, ..)| sqlstate)',
+      '  }',
+      '  #[cfg(not(feature = "errmsg-lookup"))]',
+      '  {',
+      '    let _ = msg;',
+      '    None',
+      '  }',
+      '}',
+      '',
+      '#[cfg(feature = "errmsg-lookup")]',
+      'fn scan_rule_li(',
+      "  rule_li: &[PgErrmsgRule],",
+      '  msg: &str,',
+      "  best: &mut Option<(&'static str, u16, bool)>,",
+      ') {',
+      '  for rule in rule_li {',
+      '    if (*best).is_some_and(|(_, best_len, _)| rule.literal_len < best_len) {',
+      '      break;',
+      '    }',
+      '    if usize::from(rule.literal_len) > msg.len() {',
       '      continue;',
       '    }',
-      '    match best {',
-      '      Some((_, best_len)) if best_len >= literal_len => {}',
-      '      _ => best = Some((rule.sqlstate, literal_len)),',
+      '    if !msg.starts_with(rule.prefix) || !msg.ends_with(rule.suffix) {',
+      '      continue;',
+      '    }',
+      '    if !template_match(rule.template, msg) {',
+      '      continue;',
+      '    }',
+      '    let key = (rule.literal_len, rule.pg19);',
+      '    match *best {',
+      '      Some((_, best_len, best_pg)) if (best_len, best_pg) >= key => {}',
+      '      _ => *best = Some((rule.sqlstate, rule.literal_len, rule.pg19)),',
       '    }',
       '  }',
-      '  best.map(|(sqlstate, _)| sqlstate)',
       '}',
       '',
       '/// Matches an error message against literal segments separated by `{}`.',
+      '#[cfg(feature = "errmsg-lookup")]',
       '#[must_use]',
       'fn template_match(template: &str, msg: &str) -> bool {',
       '  let mut segment_li = template.split("{}").peekable();',
@@ -575,9 +755,67 @@ const C_ESCAPE = {
       '  }',
       '  false',
       '}',
+      '',
+      '/// Resolves a PL/pgSQL condition name to its SQLSTATE.',
+      '#[must_use]',
+      'pub fn lookup_sqlstate(condition: &str) -> Option<&\'static str> {',
+      '  PG_ERR_CONDITION_LI',
+      '    .binary_search_by(|(name, _)| cmp_ascii_ci(name, condition))',
+      '    .ok()',
+      '    .map(|index| PG_ERR_CONDITION_LI[index].1)',
+      '}',
+      '',
+      '/// Resolves a SQLSTATE to its lowercase PL/pgSQL condition name.',
+      '#[must_use]',
+      'pub fn lookup_condition(sqlstate: &str) -> Option<&\'static str> {',
+      '  PG_ERR_TABLE',
+      '    .binary_search_by(|entry| entry.sqlstate.cmp(sqlstate))',
+      '    .ok()',
+      '    .map(|index| PG_ERR_TABLE[index].spec_name)',
+      '    .filter(|name| !name.is_empty())',
+      '}',
+      '',
+      '/// ASCII case-insensitive ordering over lowercase condition names.',
+      'fn cmp_ascii_ci(left: &str, right: &str) -> Ordering {',
+      '  let mut left_iter = left.bytes();',
+      '  let mut right_iter = right.bytes();',
+      '  loop {',
+      '    match (left_iter.next(), right_iter.next()) {',
+      '      (None, None) => return Ordering::Equal,',
+      '      (None, Some(_)) => return Ordering::Less,',
+      '      (Some(_), None) => return Ordering::Greater,',
+      '      (Some(left_byte), Some(right_byte)) => {',
+      '        let ord = left_byte',
+      '          .to_ascii_lowercase()',
+      '          .cmp(&right_byte.to_ascii_lowercase());',
+      '        if ord.is_ne() {',
+      '          return ord;',
+      '        }',
+      '      }',
+      '    }',
+      '  }',
+      '}',
       ''
     )
     return line_li.join('\n')
+  },
+
+  // Public re-export surface, kept explicit so the generated tables and rule
+  // struct stay private.
+  renderPgErrApi = (err_data) => {
+    const macro_li = Object.keys(err_data.macro_to_sqlstate ?? {}).sort(cmpStr)
+    const name_li = macro_li.map((macro) => `SQLSTATE_${macro.replace(/^ERRCODE_/, '')}`)
+    const head_li = [
+      '// Explicit SQLSTATE re-export surface.',
+      '// Generated by `tool/pgErrSync.js`; do not edit by hand.',
+      '',
+      'pub use pg_err_gen::{',
+      '  PG_ERR_TABLE, PgErrorDef, Severity, lookup_condition, lookup_errmsg_sqlstate,',
+      '  lookup_sqlstate,'
+    ]
+    for (const name of name_li) head_li.push(`  ${name},`)
+    head_li.push('};', '')
+    return head_li.join('\n')
   },
   parseArg = (arg_li) => {
     const option = { write_rust: false, out: RUST_PREVIEW_PATH }
@@ -605,7 +843,11 @@ if (import.meta.main) {
     let rust_note = ''
     if (option.write_rust) {
       writeFileSync(option.out, renderPgErrRs(err_data))
-      rust_note = ` -> ${relative(WORKTREE_ROOT, option.out)}`
+      const api_out = option.out.endsWith('.rs')
+        ? option.out.slice(0, -'.rs'.length) + '_api.rs'
+        : option.out + '_api.rs'
+      writeFileSync(api_out, renderPgErrApi(err_data))
+      rust_note = ` -> ${relative(WORKTREE_ROOT, option.out)}, ${relative(WORKTREE_ROOT, api_out)}`
     }
     process.stdout.write(
       `synced ${err_data.errcode_cnt} errcodes, ` +
@@ -622,6 +864,7 @@ export {
   listSourceFile,
   normalizeTemplate,
   parseErrcodes,
+  renderPgErrApi,
   renderPgErrRs,
   scanCFile,
   sync
