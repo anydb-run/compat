@@ -208,7 +208,7 @@ export const explainAnyCheck = (text_li, analyze = true, tikv = false) => {
 }
 
 /**
- * Validates a captured wire/GUI text blob without parsing the entire body.
+ * Validates a captured wire text blob without parsing the entire body.
  *
  * pgAdmin may embed the plan in a larger response object, so the raw text is
  * the stable place to assert the three required JSON keys.

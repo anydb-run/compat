@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'bun:test'
-import { cfgBuild } from './db.js'
 import {
   IN_PUB,
   IN_SLOT,
@@ -13,7 +12,6 @@ import {
   inTableLi,
   outTableLi,
   pubCreateSql,
-  replRun,
   schemaDdl,
   seedSqlLi,
   subCreateSql
@@ -90,18 +88,6 @@ describe('seed and mixed DML workload', () => {
   })
 })
 
-describe('live replication suite', () => {
-  test.skipIf(process.env.PG_E2E_LIVE !== '1')(
-    'outbound, inbound and zero-loopback converge',
-    async () => {
-      const cfg = cfgBuild(process.env),
-        report = await replRun(cfg)
-      expect(report.pg_log_error_li).toEqual([])
-      expect(report.outbound.ok).toBe(true)
-      expect(report.inbound.ok).toBe(true)
-      expect(report.bidirectional.ok).toBe(true)
-      expect(report.ok).toBe(true)
-    },
-    300000
-  )
-})
+// The live outbound/inbound/zero-loopback run is exercised by
+// `runner.js --repl`; this file keeps the pure DDL and workload checks so
+// `bun test` never silently skips a case.

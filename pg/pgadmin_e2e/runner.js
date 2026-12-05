@@ -2,28 +2,46 @@
 // Live E2E entry point.
 //
 // Usage:
-//   bun tool/pgadmin_e2e/runner.js --repl
-//   bun tool/pgadmin_e2e/runner.js --gui
-//   bun tool/pgadmin_e2e/runner.js --repl --gui --json
+//   bun pg/pgadmin_e2e/runner.js
+//   bun pg/pgadmin_e2e/runner.js --pgadmin --json
+//   bun pg/pgadmin_e2e/runner.js --repl
+//   bun pg/pgadmin_e2e/runner.js --dsn "host=127.0.0.1 port=5432 user=anydb"
+//
+// The default run builds `anydb_srv` and starts a mock `anydbd`, then executes
+// the direct pgAdmin catalog/SQL suite. The logical replication suite stays
+// opt-in because it needs a stock PostgreSQL 19 container.
 
 import { parseArgs } from 'node:util'
 import { cfgBuild, envLoad, DEFAULT_ENV_FILE } from './db.js'
+import {
+  DEFAULT_BIN,
+  daemonEnsure,
+  daemonLogOffset,
+  daemonStop,
+  freePort
+} from './daemon.js'
 import { pgadminRun } from './pgadmin_spec.js'
 import { replRun } from './repl_verify.js'
 
 const HELP = `anydb pgAdmin / logical replication E2E
 
 Options:
+  --pgadmin         run the direct pgAdmin catalog/SQL suite (default)
   --repl            run the bidirectional logical replication suite
-  --gui             run the Playwright pgAdmin suite
+  --all             run both suites
   --json            print the full report as JSON
   --chunk <rows>    rows per comparison chunk (default 2000)
   --dml <n>         mixed DML operation budget (default 50000)
   --no-reconnect    skip the stop/start checkpoint recovery step
-  --env <file>      environment file (default docker/.env)
+  --env <file>      environment file (default ../docker/.env)
+  --dsn <dsn>       external anydbd connection string; skips build and start
+  --host <host>     anydbd host (default ANYDBD_HOST or 127.0.0.1)
+  --port <port>     anydbd port (default ANYDBD_PORT or a free port)
+  --bin <path>      anydbd binary (default anydb/target/debug/anydbd)
+  --log <file>      anydbd log file for the zero-ERROR scan
+  --no-build        reuse the existing anydbd binary
+  --no-start        connect to an already running anydbd
   --help            show this help
-
-Both suites are opt-in; with neither flag the replication suite runs.
 `
 
 /**
@@ -50,19 +68,66 @@ const parse = () => {
   const { values } = parseArgs({
     args: Bun.argv.slice(2),
     options: {
+      pgadmin: { type: 'boolean', default: false },
       repl: { type: 'boolean', default: false },
-      gui: { type: 'boolean', default: false },
+      all: { type: 'boolean', default: false },
       json: { type: 'boolean', default: false },
       reconnect: { type: 'boolean', default: true },
       'no-reconnect': { type: 'boolean', default: false },
       chunk: { type: 'string' },
       dml: { type: 'string' },
       env: { type: 'string' },
+      dsn: { type: 'string' },
+      host: { type: 'string' },
+      port: { type: 'string' },
+      bin: { type: 'string' },
+      log: { type: 'string' },
+      'no-build': { type: 'boolean', default: false },
+      'no-start': { type: 'boolean', default: false },
       help: { type: 'boolean', default: false }
     },
     strict: true
   })
   return values
+}
+
+/**
+ * Merges the file environment into the process environment without overriding
+ * real variables, so libpq and the daemon see the same values as `cfgBuild`.
+ */
+export const envMerge = (file_env) => {
+  for (const [key, value] of Object.entries(file_env))
+    if (process.env[key] === undefined) process.env[key] = value
+}
+
+/** Resolves the daemon lifecycle and suite selection for one invocation. */
+export const configResolve = async (argv) => {
+  const env_file = argv.env ?? DEFAULT_ENV_FILE,
+    file_env = await envLoad(env_file)
+  envMerge(file_env)
+  const env = { ...file_env, ...process.env, ENV_FILE: env_file }
+  if (argv.dsn !== undefined) env.ANYDB_DSN = argv.dsn
+  if (argv.host !== undefined) env.ANYDBD_HOST = argv.host
+  if (argv.port !== undefined) env.ANYDBD_PORT = argv.port
+  if (argv.log !== undefined) env.ANYDBD_LOG_FILE = argv.log
+  const cfg = cfgBuild(env),
+    external = Boolean(env.ANYDB_DSN),
+    repl_run = argv.repl || argv.all,
+    admin_run = argv.pgadmin || argv.all || !repl_run,
+    host_kind = cfg.tikvd.kind === 'host',
+    start = admin_run && !repl_run && host_kind && !argv['no-start'] && !external
+  if (start && argv.port === undefined && env.ANYDBD_PORT === undefined)
+    cfg.tikvd.port = freePort(cfg.tikvd.host)
+  return {
+    cfg,
+    admin_run,
+    repl_run,
+    start,
+    build: start && !argv['no-build'],
+    bin: argv.bin ?? env.ANYDBD_BIN ?? DEFAULT_BIN,
+    log_path: env.ANYDBD_LOG_FILE ?? '',
+    env_file
+  }
 }
 
 const printCheckLi = (label, check_li) => {
@@ -71,6 +136,27 @@ const printCheckLi = (label, check_li) => {
     console.log(
       `  ${item.ok ? 'ok  ' : 'FAIL'} ${item.id}${item.detail ? ': ' + item.detail : ''}`
     )
+}
+
+const replReportPrint = (report) => {
+  printCheckLi('replication', [
+    ...(report.session ?? []).map((item) => ({
+      id: `session-${item.label}`,
+      ok: item.ok,
+      detail: item.error
+        ? item.error
+        : `TimeZone=${item.timezone} DateStyle=${item.datestyle}`
+    })),
+    ...(report.pg19_metadata ?? []),
+    ...(report.log_checks ?? []),
+    ...report.outbound.checks,
+    ...report.inbound.checks,
+    ...report.bidirectional.checks
+  ])
+  if (report.pg_log_error_li.length) {
+    console.log('\nPostgreSQL 19 ERROR lines:')
+    for (const line of report.pg_log_error_li) console.log('  ' + line)
+  }
 }
 
 const main = async () => {
@@ -94,75 +180,95 @@ const main = async () => {
     console.error(`runner: ${error.message}`)
     return 1
   }
-  const env_file = argv.env ?? DEFAULT_ENV_FILE,
-    file_env = await envLoad(env_file)
-  // The log helpers read `process.env` directly (ANYDBD_LOG_FILE,
-  // PG_E2E_ALLOW_PG_ERROR); expose --env values there too, without overriding
-  // the real environment.
-  for (const [key, value] of Object.entries(file_env))
-    if (process.env[key] === undefined) process.env[key] = value
-  const cfg = cfgBuild({ ...file_env, ...process.env, ENV_FILE: env_file })
+  const resolved = await configResolve(argv),
+    { cfg, admin_run, repl_run, start, build, bin } = resolved
   if (chunk !== undefined) cfg.repl.chunk = chunk
   if (dml !== undefined) cfg.repl.dml = dml
   if (!argv.reconnect || argv['no-reconnect']) cfg.repl.reconnect = false
-  const run_repl = argv.repl || (!argv.repl && !argv.gui),
-    run_gui = argv.gui,
-    report = {}
-  let failed = false
+  const report = {}
+  let daemon = null,
+    failed = false
+  const cleanup = async () => {
+    if (!daemon) return
+    await daemonStop(daemon)
+    daemon = null
+  }
+  const onSignal = async (code) => {
+    await cleanup()
+    process.exit(code)
+  }
+  process.once('SIGINT', () => onSignal(130))
+  process.once('SIGTERM', () => onSignal(143))
 
-  if (run_repl) {
-    console.log(
-      `anydbd : ${cfg.tikvd.kind} ${cfg.tikvd.host}:${cfg.tikvd.port}`
-    )
-    console.log(
-      `pg19     : docker ${cfg.pg_container} (127.0.0.1:${cfg.pg19.port})`
-    )
-    try {
-      report.repl = await replRun(cfg)
-      printCheckLi('replication', [
-        ...(report.repl.session ?? []).map((item) => ({
-          id: `session-${item.label}`,
-          ok: item.ok,
-          detail: item.error
-            ? item.error
-            : `TimeZone=${item.timezone} DateStyle=${item.datestyle}`
-        })),
-        ...(report.repl.pg19_metadata ?? []),
-        ...(report.repl.log_checks ?? []),
-        ...report.repl.outbound.checks,
-        ...report.repl.inbound.checks,
-        ...report.repl.bidirectional.checks
-      ])
-      if (report.repl.pg_log_error_li.length) {
-        console.log('\nPostgreSQL 19 ERROR lines:')
-        for (const line of report.repl.pg_log_error_li) console.log('  ' + line)
+  try {
+    if (admin_run) {
+      if (start) {
+        const ensured = await daemonEnsure({
+          host: cfg.tikvd.host,
+          port: cfg.tikvd.port,
+          bin,
+          build,
+          start,
+          password: cfg.tikvd.password,
+          log_path: resolved.log_path || undefined
+        })
+        daemon = ensured.daemon
+        cfg.admin.log_file = ensured.log_path
+        cfg.admin.log_offset = 0
+      } else {
+        if (cfg.tikvd.kind === 'host')
+          await daemonEnsure({
+            host: cfg.tikvd.host,
+            port: cfg.tikvd.port,
+            bin,
+            build: false,
+            start: false,
+            password: cfg.tikvd.password
+          })
+        if (cfg.admin.log_file)
+          cfg.admin.log_offset = daemonLogOffset(cfg.admin.log_file)
+      }
+      console.log(
+        `pgAdmin  : direct catalog/SQL on ${cfg.tikvd.host}:${cfg.tikvd.port}`
+      )
+      try {
+        report.pgadmin = await pgadminRun(cfg)
+        printCheckLi('pgAdmin', report.pgadmin.checks)
+        if (report.pgadmin.error)
+          console.error(`pgAdmin error: ${report.pgadmin.error}`)
+        if (!report.pgadmin.ok) failed = true
+      } catch (error) {
+        report.pgadmin = { ok: false, error: error.message }
+        console.error(`pgAdmin E2E failed: ${error.message}`)
         failed = true
       }
-      if (!report.repl.ok) failed = true
-    } catch (error) {
-      report.repl = { ok: false, error: error.message }
-      console.error(`replication E2E failed: ${error.message}`)
-      failed = true
     }
-  }
 
-  if (run_gui) {
-    console.log(`\npgAdmin  : ${cfg.pgadmin.url}`)
-    try {
-      report.gui = await pgadminRun(cfg)
-      printCheckLi('pgAdmin', report.gui.checks)
-      if (report.gui.error) console.error(`pgAdmin error: ${report.gui.error}`)
-      if (!report.gui.ok) failed = true
-    } catch (error) {
-      report.gui = { ok: false, error: error.message }
-      console.error(`pgAdmin E2E failed: ${error.message}`)
-      failed = true
+    if (repl_run) {
+      console.log(
+        `anydbd : ${cfg.tikvd.kind} ${cfg.tikvd.host}:${cfg.tikvd.port}`
+      )
+      console.log(
+        `pg19     : docker ${cfg.pg_container} (127.0.0.1:${cfg.pg19.port})`
+      )
+      try {
+        report.repl = await replRun(cfg)
+        replReportPrint(report.repl)
+        if (!report.repl.ok) failed = true
+      } catch (error) {
+        report.repl = { ok: false, error: error.message }
+        console.error(`replication E2E failed: ${error.message}`)
+        failed = true
+      }
     }
+  } finally {
+    await cleanup()
   }
 
   if (argv.json) console.log(JSON.stringify(report, null, 2))
   else {
-    const elapsed = report.repl?.elapsed_ms ?? report.gui?.elapsed_ms ?? 0
+    const elapsed =
+      report.pgadmin?.elapsed_ms ?? report.repl?.elapsed_ms ?? 0
     console.log(`\nresult: ${failed ? 'FAILED' : 'passed'} (${elapsed} ms)`)
   }
   return failed ? 1 : 0

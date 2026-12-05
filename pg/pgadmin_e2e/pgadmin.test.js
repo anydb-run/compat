@@ -1,112 +1,148 @@
 import { describe, expect, test } from 'bun:test'
+import { existsSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { cfgBuild } from './db.js'
 import {
-  CONSOLE_ALLOW_RE_LI,
-  GUI_ENUM,
-  GUI_PUBLICATION,
-  GUI_ROLE,
-  GUI_SEQUENCE,
-  GUI_TABLE,
-  GUI_TRIGGER,
-  GUI_VIEW,
-  consoleErrorSplit,
-  gridCellLi,
+  DEFAULT_BIN,
+  DEFAULT_HOST,
+  daemonEnsure,
+  daemonStop,
+  freePort
+} from './daemon.js'
+import {
+  ADMIN_PUB,
+  ADMIN_RELATION,
+  ADMIN_SUB,
+  EXPLAIN_JSON_SQL,
+  EXPLAIN_TIKV_SQL,
+  columnNodeSql,
+  databaseNodeSql,
+  indexNodeSql,
+  missingNameLi,
   pgadminRun,
-  treePathLi
+  publicationTableSql,
+  setupSqlLi,
+  sqlScalar,
+  subscriptionPropertySql
 } from './pgadmin_spec.js'
 
-describe('console error filtering', () => {
-  test('drops benign browser noise and keeps real errors', () => {
-    const split = consoleErrorSplit(
-      [
-        'Failed to load resource: the server responded with a status of 401',
-        'favicon.ico 404',
-        'ResizeObserver loop limit exceeded',
-        'Uncaught TypeError: x is not a function',
-        'WebSocket connection closed'
-      ],
-      ['Uncaught ReferenceError: y is not defined']
-    )
-    expect(split.fatal).toEqual([
-      'Uncaught TypeError: x is not a function',
-      'Uncaught ReferenceError: y is not defined'
-    ])
-    expect(split.ignored.length).toBe(4)
-    expect(CONSOLE_ALLOW_RE_LI.length).toBeGreaterThan(0)
-  })
-
-  test('keeps every page error even when no console error exists', () => {
-    expect(consoleErrorSplit([], ['boom']).fatal).toEqual(['boom'])
-  })
-})
-
-describe('object tree paths', () => {
-  test('builds the expansion paths the spec walks', () => {
-    const path = treePathLi('anydbd', 'anydb'),
-      columns = [
-        'anydbd',
-        'Databases',
-        'anydb',
-        'Schemas',
-        'public',
-        'Tables',
-        GUI_TABLE,
-        'Columns'
-      ]
-    expect(path.columns).toEqual(columns)
-    expect(path.tables.at(-1)).toBe('Tables')
-    expect(path.views.at(-1)).toBe('Views')
-    expect(path.sequences.at(-1)).toBe('Sequences')
-    expect(path.publications.at(-1)).toBe('Publications')
-    expect(path.types.at(-1)).toBe('Types')
-    expect(path.triggers.at(-1)).toBe('Triggers')
-    expect(path.login_roles).toEqual(['Login/Group Roles'])
-    expect(GUI_TABLE).toBe('e2e_gui')
-    expect(GUI_VIEW).toBe('e2e_gui_view')
-    expect(GUI_SEQUENCE).toBe('e2e_gui_seq')
-    expect(GUI_PUBLICATION).toBe('e2e_gui_pub')
-    expect(GUI_ENUM).toBe('e2e_gui_mood')
-    expect(GUI_TRIGGER).toBe('e2e_gui_trg')
-    expect(GUI_ROLE).toBe('e2e_gui_role')
-  })
-})
-
-describe('DataGrid cell extraction', () => {
-  test('drops the row-number gutter so count(*) 0 is not the row index', () => {
-    const state = [
-      {
-        cell_li: [
-          { text: '1', gutter: true },
-          { text: '0', gutter: false }
-        ]
-      }
+describe('result helpers', () => {
+  test('missingNameLi reads the requested result column', () => {
+    const row_li = [
+      ['1', 'id'],
+      ['2', 'label']
     ]
-    expect(gridCellLi(state, 1)).toEqual(['0'])
-    expect(gridCellLi(state, 0)).toEqual(['0'])
+    expect(missingNameLi(row_li, ['id'], 1)).toEqual([])
+    expect(missingNameLi(row_li, ['id', 'amount'], 1)).toEqual(['amount'])
+    expect(missingNameLi([], ['id'], 1)).toEqual(['id'])
   })
 
-  test('realigns by header width when the gutter carries no class', () => {
-    const state = [
-      {
-        cell_li: [
-          { text: '1', gutter: false },
-          { text: 'a', gutter: false },
-          { text: 'b', gutter: false }
-        ]
-      }
-    ]
-    expect(gridCellLi(state, 2)).toEqual(['a', 'b'])
-    expect(gridCellLi(state, 0)).toEqual(['1', 'a', 'b'])
+  test('sqlScalar trims psql output and tolerates missing values', () => {
+    expect(sqlScalar(' 19.0 \n')).toBe('19.0')
+    expect(sqlScalar(undefined)).toBe('')
+    expect(sqlScalar(null)).toBe('')
   })
 })
 
-describe('live pgAdmin suite', () => {
-  test.skipIf(process.env.PGADMIN_E2E !== '1')(
-    'logs in, switches tenant, explains and inspects the tree',
+describe('pgAdmin catalog SQL', () => {
+  test('database and column queries follow the pgAdmin templates', () => {
+    const database_sql = databaseNodeSql(),
+      column_sql = columnNodeSql()
+    expect(database_sql).toContain('pg_catalog.pg_database')
+    expect(database_sql).toContain('has_database_privilege')
+    expect(column_sql).toContain('attrelid')
+    expect(column_sql).toContain('format_type')
+    expect(column_sql).toContain('attgenerated')
+    expect(column_sql).toContain(ADMIN_RELATION)
+  })
+
+  test('constraint-backed indexes stay out of the tree, plain indexes stay in', () => {
+    const sql = indexNodeSql()
+    expect(sql).toContain('pg_catalog.pg_index')
+    expect(sql).toContain('con.conname IS NULL')
+    expect(sql).toContain('pg_catalog.pg_depend')
+  })
+
+  test('publication tables keep their schema qualifier', () => {
+    expect(publicationTableSql(ADMIN_PUB)).toContain("pubname = 'pgadmin_e2e_pub'")
+  })
+
+  test('Explain SQL covers the native and TIKV forms', () => {
+    expect(EXPLAIN_JSON_SQL).toStartWith('EXPLAIN (FORMAT JSON)')
+    expect(EXPLAIN_TIKV_SQL).toContain('ANALYZE')
+    expect(EXPLAIN_TIKV_SQL).toContain('TIKV')
+  })
+})
+
+describe('fixture DDL and subscription checks', () => {
+  test('creates the object-tree fixture and an inspectable subscription', () => {
+    const text = setupSqlLi().join('\n')
+    expect(text).toContain('CREATE TYPE')
+    expect(text).toContain('CREATE TABLE')
+    expect(text).toContain('CREATE INDEX')
+    expect(text).toContain('CREATE PUBLICATION')
+    expect(text).toContain('CREATE TRIGGER')
+    expect(text).toContain('CREATE SUBSCRIPTION')
+    expect(text).toContain('connect = false')
+    expect(text).toContain('create_slot = false')
+    expect(text).toContain(`FOR TABLE "public"."pgadmin_e2e_item"`)
+  })
+
+  test('subscription properties avoid the unexposed owner join', () => {
+    const sql = subscriptionPropertySql(ADMIN_SUB)
+    expect(sql).toContain('subpublications')
+    expect(sql).not.toContain('pg_roles')
+  })
+})
+
+describe('live direct pgAdmin suite', () => {
+  test(
+    'passes every catalog, explain and subscription check on a fresh anydbd',
     async () => {
-      const report = await pgadminRun(cfgBuild(process.env))
-      expect(report.console_error_li).toEqual([])
-      expect(report.ok).toBe(true)
+      const host = DEFAULT_HOST,
+        port = freePort(host),
+        password = process.env.ANYDB_PASSWORD ?? 'anydb',
+        log_path = join(
+          tmpdir(),
+          `anydb-pgadmin-test-${process.pid}-${port}.log`
+        ),
+        ensured = await daemonEnsure({
+          host,
+          port,
+          build: !existsSync(DEFAULT_BIN),
+          start: true,
+          password,
+          log_path
+        })
+      try {
+        const cfg = cfgBuild({
+          ...process.env,
+          ANYDBD_KIND: 'host',
+          ANYDBD_HOST: host,
+          ANYDBD_PORT: String(port),
+          ANYDBD_USER: 'anydb',
+          ANYDBD_PASSWORD: password,
+          ANYDBD_DB: 'anydb'
+        })
+        cfg.admin.log_file = ensured.log_path
+        cfg.admin.log_offset = 0
+        const report = await pgadminRun(cfg)
+        if (!report.ok)
+          console.error(
+            report.error ??
+              report.checks
+                .filter((item) => !item.ok)
+                .map((item) => `${item.id}: ${item.detail}`)
+                .join('\n')
+          )
+        expect(report.error).toBeUndefined()
+        expect(report.checks.length).toBeGreaterThan(20)
+        expect(report.checks.every((item) => item.ok)).toBe(true)
+        expect(report.ok).toBe(true)
+      } finally {
+        await daemonStop(ensured.daemon)
+      }
     },
     300000
   )

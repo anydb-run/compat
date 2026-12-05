@@ -4,6 +4,8 @@ import {
   DEFAULT_PG_COMPOSE,
   PSQL_BASE_LI,
   cfgBuild,
+  dsnPairParse,
+  dsnParse,
   envParse,
   psqlEnv,
   psqlPrefixLi
@@ -22,6 +24,60 @@ describe('environment parsing', () => {
   })
 })
 
+describe('connection strings', () => {
+  test('splits keyword/value fields with quotes and backslash escapes', () => {
+    expect(
+      dsnPairParse("host='a b' port=6543 user=anydb password='p\\'w'")
+    ).toEqual([
+      ['host', 'a b'],
+      ['port', '6543'],
+      ['user', 'anydb'],
+      ['password', "p'w"]
+    ])
+  })
+
+  test('parses keyword/value and URI DSNs into the endpoint fields', () => {
+    expect(
+      dsnParse("host=db.internal port=6543 user=alice password='p w' dbname=app")
+    ).toEqual({
+      host: 'db.internal',
+      port: 6543,
+      user: 'alice',
+      password: 'p w',
+      dbname: 'app',
+      sslmode: 'prefer'
+    })
+    expect(dsnParse('postgresql://alice:p%20w@db.internal:6543/app')).toEqual({
+      host: 'db.internal',
+      port: 6543,
+      user: 'alice',
+      password: 'p w',
+      dbname: 'app',
+      sslmode: 'prefer'
+    })
+    expect(dsnParse('')).toEqual({
+      host: '127.0.0.1',
+      port: 5432,
+      user: 'anydb',
+      password: 'anydb',
+      dbname: 'anydb',
+      sslmode: 'prefer'
+    })
+  })
+
+  test('a DSN feeds the anydbd endpoint unless explicit overrides exist', () => {
+    const cfg = cfgBuild({
+      ANYDB_DSN: 'host=db.internal port=6543 user=alice password=secret dbname=app'
+    })
+    expect(cfg.tikvd.host).toBe('db.internal')
+    expect(cfg.tikvd.port).toBe(6543)
+    expect(cfg.tikvd.user).toBe('alice')
+    expect(cfg.tikvd.password).toBe('secret')
+    expect(cfg.tikvd.dbname).toBe('app')
+    expect(cfg.admin.dsn).toContain('host=db.internal')
+  })
+})
+
 describe('configuration', () => {
   test('defaults target the local compose project', () => {
     const cfg = cfgBuild({})
@@ -36,7 +92,8 @@ describe('configuration', () => {
     expect(cfg.repl.chunk).toBe(2000)
     expect(cfg.repl.dml).toBe(50000)
     expect(cfg.repl.sslmode).toBe('disable')
-    expect(cfg.pgadmin.server).toBe('anydbd')
+    expect(cfg.admin.dsn).toBe('')
+    expect(cfg.admin.log_file).toBe('')
   })
 
   test('honors overrides and derives subscription hosts', () => {
@@ -45,7 +102,6 @@ describe('configuration', () => {
       ANYDBD_KIND: 'docker',
       ANYDBD_HOST: 'tikvd.internal',
       ANYDBD_PORT: '6543',
-      PGADMIN_PORT: '25050',
       PG_REPL_CHUNK: '500',
       PG_REPL_DML: '1000',
       PG_REPL_RECONNECT: '0'
@@ -54,7 +110,6 @@ describe('configuration', () => {
     expect(cfg.tikvd.kind).toBe('docker')
     expect(cfg.tikvd.host).toBe('tikvd.internal')
     expect(cfg.tikvd.port).toBe(6543)
-    expect(cfg.pgadmin.url).toBe('http://127.0.0.1:25050')
     expect(cfg.repl.chunk).toBe(500)
     expect(cfg.repl.dml).toBe(1000)
     expect(cfg.repl.reconnect).toBe(false)
