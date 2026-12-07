@@ -122,29 +122,72 @@ describe('backend message templates', () => {
   })
 })
 
+const MODULE_FILE_LI = [
+  'mod.rs',
+  'condition.rs',
+  'constant.rs',
+  'table.rs',
+  'errmsg.rs',
+  'errmsg_bucket.rs',
+  'errmsg_exact_a.rs',
+  'errmsg_exact_b.rs',
+  'errmsg_exact_c.rs',
+  'errmsg_tpl_a.rs',
+  'errmsg_tpl_b.rs',
+  'errmsg_tpl_c.rs'
+]
+
 describe('Rust catalogue renderer', () => {
+  test('emits the twelve-file module tree', () => {
+    const file_map = renderPgErrRs(err_data)
+    expect(Object.keys(file_map).sort()).toEqual([...MODULE_FILE_LI].sort())
+    for (const [file_name, text] of Object.entries(file_map)) {
+      expect(file_name.endsWith('.rs')).toBe(true)
+      expect(text.split('\n').length).toBeLessThanOrEqual(801)
+      rustHygiene(text)
+    }
+  })
+
   test('emits constants, tables and a panic-free lookup', () => {
-    const text = renderPgErrRs(err_data)
-    expect(text).toContain('pub enum Severity')
-    expect(text).toContain('pub struct PgErrorDef')
-    expect(text).toContain('struct PgErrmsgRule')
-    expect(text).not.toContain('pub struct PgErrmsgRule')
-    expect(text).toContain('pub const PG_ERR_TABLE: &[PgErrorDef]')
-    expect(text).toContain('const PG_ERRMSG_TPL_LI: &[PgErrmsgRule]')
-    expect(text).not.toContain('PG_ERRMSG_RULE_LI')
-    expect(text).toContain('pub const SQLSTATE_SYNTAX_ERROR: &str = "42601";')
-    expect(text).toContain(
+    const file_map = renderPgErrRs(err_data)
+    expect(file_map['mod.rs']).toContain('pub enum Severity')
+    expect(file_map['mod.rs']).toContain('pub struct PgErrorDef')
+    expect(file_map['mod.rs']).not.toContain('split by')
+    expect(file_map['constant.rs']).toContain(
+      'pub const SQLSTATE_SYNTAX_ERROR: &str = "42601";'
+    )
+    expect(file_map['constant.rs']).toContain(
       'pub const SQLSTATE_WRONG_OBJECT_TYPE: &str = "42809";'
     )
-    expect(text).toContain('pub fn lookup_errmsg_sqlstate')
-    expect(text).toContain('pub fn lookup_sqlstate')
-    expect(text).toContain('pub fn lookup_condition')
-    expect(text).toContain('best.map(|(sqlstate, ..)| sqlstate)')
-    rustHygiene(text)
+    expect(file_map['condition.rs']).toContain('pub fn lookup_sqlstate')
+    expect(file_map['table.rs']).toContain('pub const PG_ERR_TABLE: &[PgErrorDef]')
+    expect(file_map['table.rs']).toContain('const fn build_class_range()')
+    expect(file_map['table.rs']).toContain('static PG_ERR_CLASS_RANGE')
+    expect(file_map['table.rs']).toContain('pub fn lookup_condition')
+    expect(file_map['errmsg.rs']).toContain('struct PgErrmsgRule')
+    expect(file_map['errmsg.rs']).not.toContain('pub struct PgErrmsgRule')
+    expect(file_map['errmsg.rs']).toContain('const PG_ERRMSG_EXACT_SHARD_LI')
+    expect(file_map['errmsg.rs']).toContain('const PG_ERRMSG_TPL_SHARD_LI')
+    expect(file_map['errmsg.rs']).toContain('fn exact_lookup')
+    expect(file_map['errmsg.rs']).toContain('fn scan_rule_range')
+    expect(file_map['errmsg.rs']).toContain('pub fn lookup_errmsg_sqlstate')
+    expect(file_map['errmsg.rs']).toContain(
+      'best.map(|(sqlstate, ..)| sqlstate)'
+    )
+    expect(file_map['errmsg.rs']).not.toContain('PG_ERRMSG_RULE_LI')
+    expect(file_map['errmsg.rs']).not.toContain('const PG_ERRMSG_ANY_RANGE')
+    expect(file_map['errmsg_bucket.rs']).toContain(
+      'const PG_ERRMSG_ANY_RANGE'
+    )
+    expect(file_map['errmsg_bucket.rs']).toContain(
+      'const PG_ERRMSG_BUCKET_RANGE_LI'
+    )
   })
 
   test('renders deterministically', () => {
-    expect(renderPgErrRs(err_data)).toBe(renderPgErrRs(err_data))
+    expect(JSON.stringify(renderPgErrRs(err_data))).toBe(
+      JSON.stringify(renderPgErrRs(err_data))
+    )
   })
 
   test('catalogue on disk matches the scan', () => {
@@ -153,22 +196,24 @@ describe('Rust catalogue renderer', () => {
     expect(JSON.stringify(JSON.parse(disk))).toBe(JSON.stringify(err_data))
   })
 
-  test.skipIf(!HAS_RUSTC)('generated Rust compiles as a library', () => {
+  test.skipIf(!HAS_RUSTC)('generated Rust modules compile as a library', () => {
     const dir = mkdtempSync(join(tmpdir(), 'pg_err_rs_')),
-      source_path = join(dir, 'pg_err.rs'),
       metadata_path = join(dir, 'pg_err.rmeta')
     try {
-      writeFileSync(source_path, renderPgErrRs(err_data))
+      for (const [file_name, text] of Object.entries(renderPgErrRs(err_data)))
+        writeFileSync(join(dir, file_name), text)
       const result = Bun.spawnSync([
         'rustc',
         '--edition',
-        '2021',
+        '2024',
+        '--crate-name',
+        'pg_err_gen',
         '--crate-type',
         'lib',
         '--emit=metadata',
         '-o',
         metadata_path,
-        source_path
+        join(dir, 'mod.rs')
       ])
       expect(result.stderr.toString()).toBe('')
       expect(result.exitCode).toBe(0)
