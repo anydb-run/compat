@@ -45,6 +45,36 @@ func TestWithDatabaseDSN(t *testing.T) {
 			dsn:  "postgresql://host:5432",
 			want: "postgresql://host:5432/miniflux_e2e",
 		},
+		{
+			name: "uppercase postgres URI replaces the path",
+			dsn:  "POSTGRES://anydb:secret@127.0.0.1:5432/anydb?sslmode=disable",
+			want: "postgres://anydb:secret@127.0.0.1:5432/miniflux_e2e?sslmode=disable",
+		},
+		{
+			name: "mixed-case postgresql URI without a path gains one",
+			dsn:  "PostgreSQL://host:5432",
+			want: "postgresql://host:5432/miniflux_e2e",
+		},
+		{
+			name: "spaces around the equals sign are ignored",
+			dsn:  "host = 127.0.0.1 dbname = old sslmode = disable",
+			want: "host='127.0.0.1' dbname='miniflux_e2e' sslmode='disable'",
+		},
+		{
+			name: "tabs around the equals sign are ignored",
+			dsn:  "host\t=\t127.0.0.1\tuser = anydb",
+			want: "host='127.0.0.1' user='anydb' dbname='miniflux_e2e'",
+		},
+		{
+			name: "spaces around the equals sign keep quoted values intact",
+			dsn:  "password = 'se cret' dbname = old",
+			want: "password='se cret' dbname='miniflux_e2e'",
+		},
+		{
+			name: "spaces around the equals sign keep escapes intact",
+			dsn:  `password = 'it\'s' dbname=old`,
+			want: `password='it\'s' dbname='miniflux_e2e'`,
+		},
 	}
 	for _, test := range testLi {
 		t.Run(test.name, func(t *testing.T) {

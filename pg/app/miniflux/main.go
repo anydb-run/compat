@@ -41,7 +41,7 @@ type checkRun struct {
 }
 
 func main() {
-	dsn := flag.String("dsn", os.Getenv("ANYDB_DSN"), "admin connection string (keyword/value form)")
+	dsn := flag.String("dsn", os.Getenv("ANYDB_DSN"), "admin connection string (keyword/value form or postgres:// / postgresql:// URI)")
 	host := flag.String("host", envOr("ANYDBD_HOST", "127.0.0.1"), "anydbd host")
 	port := flag.Int("port", envInt("ANYDBD_PORT", 5432), "anydbd port")
 	user := flag.String("user", envOr("ANYDBD_USER", defaultUser), "anydbd user")
@@ -193,7 +193,8 @@ type dsnPair struct {
 // withDatabaseDSN points an admin connection string at dbname, handling both
 // PostgreSQL URIs and keyword/value strings.
 func withDatabaseDSN(adminDSN, dbname string) (string, error) {
-	if strings.HasPrefix(adminDSN, "postgres://") || strings.HasPrefix(adminDSN, "postgresql://") {
+	lowerDSN := strings.ToLower(adminDSN)
+	if strings.HasPrefix(lowerDSN, "postgres://") || strings.HasPrefix(lowerDSN, "postgresql://") {
 		u, err := url.Parse(adminDSN)
 		if err != nil {
 			return "", fmt.Errorf("parse connection URI: %w", err)
@@ -242,11 +243,17 @@ func dsnPairSplit(dsn string) ([]dsnPair, error) {
 		for index < len(dsn) && dsn[index] != '=' && !dsnSpace(dsn[index]) {
 			index++
 		}
-		if index >= len(dsn) || dsn[index] != '=' {
-			return nil, fmt.Errorf("invalid connection field %q", dsn[keyStart:index])
-		}
 		key := dsn[keyStart:index]
+		for index < len(dsn) && dsnSpace(dsn[index]) {
+			index++
+		}
+		if index >= len(dsn) || dsn[index] != '=' {
+			return nil, fmt.Errorf("invalid connection field %q", key)
+		}
 		index++
+		for index < len(dsn) && dsnSpace(dsn[index]) {
+			index++
+		}
 		value, next, err := dsnValueParse(dsn, index)
 		if err != nil {
 			return nil, err
@@ -310,7 +317,7 @@ func databaseExist(db *sql.DB, name string) (bool, error) {
 func resetPublicTables(db *sql.DB) error {
 	rowLi, err := db.Query(
 		`SELECT table_name FROM information_schema.tables
-		 WHERE table_schema = 'public' AND table_name <> 'schema_version'
+		 WHERE table_schema = 'public' AND table_type = 'BASE TABLE' AND table_name <> 'schema_version'
 		 ORDER BY table_name`,
 	)
 	if err != nil {
