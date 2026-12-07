@@ -18,13 +18,13 @@ bun pg/pgjdbc/run.js --no-start --no-build --host 10.0.0.5 --port 5432
 
 参数：
 
+- `--dsn`：外部实例连接串，设置后跳过构建与启动。
 - `--host`、`--port`：anydbd 地址，默认 127.0.0.1:5432。
 - `--db`、`--user`、`--password`：连接数据库与凭证。
 - `--bin`：anydbd 可执行文件，默认 anydb/target/debug/anydbd。
 - `--jar`：pgjdbc 驱动 jar，默认使用本地缓存。
 - `--java`：Java 启动器，默认 java。
-- `--build`：启动前重新构建 anydbd。
-- `--no-build`：复用现有二进制，不重新构建。
+- `--no-build`：跳过默认的 anydb_srv 重建，复用现有二进制。
 - `--no-start`：不启动新进程，直接连接现有实例。
 
 ## 驱动解析

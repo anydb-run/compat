@@ -59,7 +59,7 @@ bun pg/sqlsmith/run.js --dry-run --seed 7 --seed-count 2 --max-queries 20
 `generator.test.js` 校验同一份种子产生完全相同的语句列表、参数上限被正确钳制，并用 PostgreSQL 语法解析器确认生成语句始终可解析；`run.test.js` 校验 key-value 与 URI 两类 DSN 的端点解析，以及默认构建、`--no-build`、`--no-start` 与外部端点的开关组合：
 
 ```sh
-bun test pg/sqlsmith
+bun run test:sqlsmith
 ```
 
 ## 配套加固

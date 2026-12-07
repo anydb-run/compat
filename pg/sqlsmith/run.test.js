@@ -1,18 +1,23 @@
 import { describe, expect, test } from 'bun:test'
-import { configResolve, dsnEndpoint, parse } from './run.js'
+import { configResolve, dsnEndpoint } from '../../lib/daemon.js'
+import { parse } from './run.js'
 
 const configOf = (arg_li, env = {}) => configResolve(parse(arg_li), env)
 
 describe('sqlsmith DSN endpoint parsing', () => {
   test('key-value DSNs expose their host and port', () => {
-    expect(dsnEndpoint('host=10.0.0.5 port=6432 user=anydb dbname=anydb')).toEqual({
+    expect(
+      dsnEndpoint('host=10.0.0.5 port=6432 user=anydb dbname=anydb')
+    ).toEqual({
       host: '10.0.0.5',
       port: '6432'
     })
   })
 
   test('URI DSNs expose their host and port', () => {
-    expect(dsnEndpoint('postgresql://anydb:secret@db.example.com:6543/anydb')).toEqual({
+    expect(
+      dsnEndpoint('postgresql://anydb:secret@db.example.com:6543/anydb')
+    ).toEqual({
       host: 'db.example.com',
       port: '6543'
     })
@@ -57,11 +62,17 @@ describe('sqlsmith build and endpoint resolution', () => {
   })
 
   test('--no-build keeps the mock launch but skips cargo', () => {
-    expect(configOf(['--no-build'])).toMatchObject({ start: true, build: false })
+    expect(configOf(['--no-build'])).toMatchObject({
+      start: true,
+      build: false
+    })
   })
 
   test('--no-start connects to an existing daemon without building', () => {
-    expect(configOf(['--no-start'])).toMatchObject({ start: false, build: false })
+    expect(configOf(['--no-start'])).toMatchObject({
+      start: false,
+      build: false
+    })
   })
 
   test('--dsn switches to external mode and probes the parsed endpoint', () => {
@@ -78,7 +89,9 @@ describe('sqlsmith build and endpoint resolution', () => {
   })
 
   test('a URI --dsn also drives the probe endpoint', () => {
-    expect(configOf(['--dsn', 'postgresql://anydb@db.example.com:6543/anydb'])).toMatchObject({
+    expect(
+      configOf(['--dsn', 'postgresql://anydb@db.example.com:6543/anydb'])
+    ).toMatchObject({
       host: 'db.example.com',
       port: '6543',
       external: true,
@@ -88,7 +101,12 @@ describe('sqlsmith build and endpoint resolution', () => {
 
   test('ANYDB_DSN switches to external mode when no flag is present', () => {
     const cfg = configOf([], { ANYDB_DSN: 'host=env-host port=6543' })
-    expect(cfg).toMatchObject({ host: 'env-host', port: '6543', external: true, build: false })
+    expect(cfg).toMatchObject({
+      host: 'env-host',
+      port: '6543',
+      external: true,
+      build: false
+    })
   })
 
   test('an explicit --dsn overrides ANYDB_DSN', () => {
@@ -109,9 +127,9 @@ describe('sqlsmith build and endpoint resolution', () => {
 
   test('ANYDBD_BIN is used when --bin is absent', () => {
     expect(configOf([], { ANYDBD_BIN: '/opt/anydbd' }).bin).toBe('/opt/anydbd')
-    expect(configOf(['--bin', '/opt/flag-anydbd'], { ANYDBD_BIN: '/opt/anydbd' }).bin).toBe(
-      '/opt/flag-anydbd'
-    )
+    expect(
+      configOf(['--bin', '/opt/flag-anydbd'], { ANYDBD_BIN: '/opt/anydbd' }).bin
+    ).toBe('/opt/flag-anydbd')
   })
 
   test('--help parses without touching runtime state', () => {

@@ -6,7 +6,7 @@
 // through `psql` against a live daemon.
 
 import { dbTargetCreate } from './db.js'
-import { daemonLogErrorLi } from './daemon.js'
+import { daemonLogErrorLi } from '../../lib/daemon.js'
 import { explainJsonCheck } from './explain.js'
 import { quoteLiteral, quoteQualified, viewColumnSql } from './sql.js'
 
@@ -71,7 +71,7 @@ export const schemaNodeSql = (schema = '') =>
   'SELECT nsp.oid, nsp.nspname AS name, ' +
   "pg_catalog.has_schema_privilege(nsp.oid, 'CREATE') AS can_create, " +
   "pg_catalog.has_schema_privilege(nsp.oid, 'USAGE') AS has_usage " +
-  'FROM pg_catalog.pg_namespace nsp WHERE nsp.nspname NOT LIKE E\'\\\\_%\' ' +
+  "FROM pg_catalog.pg_namespace nsp WHERE nsp.nspname NOT LIKE E'\\\\_%' " +
   (schema ? `AND nsp.nspname = ${quoteLiteral(schema)} ` : '') +
   'ORDER BY nspname'
 
@@ -110,7 +110,7 @@ export const columnNodeSql = (relation = ADMIN_RELATION) =>
 /** pgAdmin type nodes: `types/templates/types/pg/sql/default/nodes.sql`. */
 export const typeNodeSql = (schema = ADMIN_SCHEMA) =>
   'SELECT t.oid, t.typname AS name FROM pg_catalog.pg_type t ' +
-  "LEFT OUTER JOIN pg_catalog.pg_class ct ON ct.oid=t.typrelid " +
+  'LEFT OUTER JOIN pg_catalog.pg_class ct ON ct.oid=t.typrelid ' +
   "AND ct.relkind <> 'c' " +
   "WHERE t.typtype != 'd' AND t.typname NOT LIKE E'\\\\_%' " +
   `AND t.typnamespace = ${schemaOid(schema)} AND ct.oid IS NULL ` +
@@ -257,8 +257,7 @@ const checkRun = async (check_li, id, run) => {
     try {
       const result = await run(),
         ok = result === true || result?.ok === true,
-        detail =
-          result?.detail ?? (result === true ? '' : String(result ?? ''))
+        detail = result?.detail ?? (result === true ? '' : String(result ?? ''))
       check_li.push({ id, ok, detail })
     } catch (error) {
       check_li.push({ id, ok: false, detail: error.message.split('\n')[0] })
@@ -378,9 +377,11 @@ const queryToolRun = async (target, check_li) => {
     scalarCheck(target, "SELECT 1 = ANY('{1,3}')", 't')
   )
   await checkRun(check_li, 'query-to-hex', async () => {
-    const row = (await target.execRows(
-      'SELECT to_hex(255::bigint), lpad(to_hex(255::bigint), 4, \'0\')'
-    ))[0]
+    const row = (
+      await target.execRows(
+        "SELECT to_hex(255::bigint), lpad(to_hex(255::bigint), 4, '0')"
+      )
+    )[0]
     return {
       ok: row?.[0] === 'ff' && row?.[1] === '00ff',
       detail: JSON.stringify(row)

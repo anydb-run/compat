@@ -9,14 +9,13 @@
 | 文件 | 作用 |
 | --- | --- |
 | `pgadmin_spec.js` | 直接目录探测、Query Tool SQL、Explain 与订阅校验 |
-| `daemon.js` | 构建、启动、探活与回收临时 `anydbd` |
 | `runner.js` | 实时入口与参数解析 |
 | `run_e2e.sh` | 推荐入口，负责环境加载与预检 |
 | `repl_verify.js` | 出站、入站、双向零回环场景 |
 | `verify.js` | 分块流式表比对，首个差异定位 |
 | `pg19.js` | PG 19 元数据断言 |
 | `explain.js` | Explain JSON 校验 |
-| `db.js` | `psql` 端点与环境、连接串解析 |
+| `db.js` | `psql` 端点与环境，连接串解析复用共享实现 |
 | `sql.js` | 标识符、字面量、conninfo 与目录查询 |
 | `canonical.js` / `csv.js` | 规范化行哈希与流式 CSV 解析 |
 | `*.test.js` | 不依赖外部服务的单元测试，另含自建 `anydbd` 的实时目录测试 |
@@ -43,8 +42,8 @@ bun pg/pgadmin_e2e/runner.js --no-start --no-build
 ./pg/pgadmin_e2e/run_e2e.sh --all
 ```
 
-默认情况下 `runner.js` 会执行 `cargo build -p anydb_srv`，在空闲端口启动
-mock `anydbd`，结束或收到中断信号时回收子进程。`--no-build` 复用已有二进制。
+默认情况下 `runner.js` 通过共享的 `lib/daemon.js` 执行 `cargo build -p anydb_srv`，
+在空闲端口启动 mock `anydbd`，结束或收到中断信号时回收子进程。`--no-build` 复用已有二进制。
 `--dsn` 直接连接外部实例；只设置 `ANYDBD_HOST` / `ANYDBD_PORT` 时默认在该
 地址启动 mock，配合 `--no-start` 可接管已有实例。外部实例不会被本套件构建
 或停止。

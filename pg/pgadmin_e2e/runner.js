@@ -12,14 +12,15 @@
 // opt-in because it needs a stock PostgreSQL 19 container.
 
 import { parseArgs } from 'node:util'
-import { cfgBuild, envLoad, DEFAULT_ENV_FILE } from './db.js'
 import {
   DEFAULT_BIN,
   daemonEnsure,
   daemonLogOffset,
+  daemonSignalBind,
   daemonStop,
   freePort
-} from './daemon.js'
+} from '../../lib/daemon.js'
+import { cfgBuild, envLoad, DEFAULT_ENV_FILE } from './db.js'
 import { pgadminRun } from './pgadmin_spec.js'
 import { replRun } from './repl_verify.js'
 
@@ -115,7 +116,8 @@ export const configResolve = async (argv) => {
     repl_run = argv.repl || argv.all,
     admin_run = argv.pgadmin || argv.all || !repl_run,
     host_kind = cfg.tikvd.kind === 'host',
-    start = admin_run && !repl_run && host_kind && !argv['no-start'] && !external
+    start =
+      admin_run && !repl_run && host_kind && !argv['no-start'] && !external
   if (start && argv.port === undefined && env.ANYDBD_PORT === undefined)
     cfg.tikvd.port = freePort(cfg.tikvd.host)
   return {
@@ -188,17 +190,11 @@ const main = async () => {
   const report = {}
   let daemon = null,
     failed = false
-  const cleanup = async () => {
-    if (!daemon) return
-    await daemonStop(daemon)
-    daemon = null
-  }
-  const onSignal = async (code) => {
-    await cleanup()
-    process.exit(code)
-  }
-  process.once('SIGINT', () => onSignal(130))
-  process.once('SIGTERM', () => onSignal(143))
+  const unbind = daemonSignalBind(() => daemon),
+    cleanup = async () => {
+      await daemonStop(daemon)
+      daemon = null
+    }
 
   try {
     if (admin_run) {
@@ -262,13 +258,13 @@ const main = async () => {
       }
     }
   } finally {
+    unbind()
     await cleanup()
   }
 
   if (argv.json) console.log(JSON.stringify(report, null, 2))
   else {
-    const elapsed =
-      report.pgadmin?.elapsed_ms ?? report.repl?.elapsed_ms ?? 0
+    const elapsed = report.pgadmin?.elapsed_ms ?? report.repl?.elapsed_ms ?? 0
     console.log(`\nresult: ${failed ? 'FAILED' : 'passed'} (${elapsed} ms)`)
   }
   return failed ? 1 : 0

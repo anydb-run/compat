@@ -78,8 +78,8 @@ bun pg/sqlancer/run.js --sqlancer-jar target/sqlancer-2.0.0.jar --seed-count 2
 
 运行器不会把类型推断、计划器或意外的 SQL 执行错误当作通过。上游返回非零、anydbd 进程退出、日志出现 panic 或判定不一致时，都会输出上游日志路径并返回非零。
 
-`compat/package.json` 的 `test:pg` 会运行 `pg/sqlancer` 下的快速单元测试，覆盖种子列表、oracle 组合、DSN 端点解析以及构建、启动开关：
+`compat/package.json` 的 `test:pg` 会按目录发现并运行 `pg/sqlancer` 下的快速单元测试，覆盖种子列表、oracle 组合、DSN 端点解析以及构建、启动开关；只跑本套件可用 `test:sqlancer`：
 
 ```sh
-bun test pg/sqlancer
+bun run test:sqlancer
 ```

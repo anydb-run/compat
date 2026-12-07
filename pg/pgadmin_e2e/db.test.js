@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test'
+import { dsnPairParse } from '../../lib/daemon.js'
 import {
   DEFAULT_ENV_FILE,
   DEFAULT_PG_COMPOSE,
   PSQL_BASE_LI,
   cfgBuild,
-  dsnPairParse,
   dsnParse,
   envParse,
   psqlEnv,
@@ -38,7 +38,9 @@ describe('connection strings', () => {
 
   test('parses keyword/value and URI DSNs into the endpoint fields', () => {
     expect(
-      dsnParse("host=db.internal port=6543 user=alice password='p w' dbname=app")
+      dsnParse(
+        "host=db.internal port=6543 user=alice password='p w' dbname=app"
+      )
     ).toEqual({
       host: 'db.internal',
       port: 6543,
@@ -67,7 +69,8 @@ describe('connection strings', () => {
 
   test('a DSN feeds the anydbd endpoint unless explicit overrides exist', () => {
     const cfg = cfgBuild({
-      ANYDB_DSN: 'host=db.internal port=6543 user=alice password=secret dbname=app'
+      ANYDB_DSN:
+        'host=db.internal port=6543 user=alice password=secret dbname=app'
     })
     expect(cfg.tikvd.host).toBe('db.internal')
     expect(cfg.tikvd.port).toBe(6543)

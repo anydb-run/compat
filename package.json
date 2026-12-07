@@ -3,10 +3,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test:pg": "bun test pg/tool pg/app/river pg/pgadmin_e2e pg/psycopg pg/sqlsmith pg/sqllogictest pg/sqlancer",
-    "test:sqlancer": "bun test pg/sqlancer",
-    "test:sqlsmith": "bun test pg/sqlsmith",
-    "test:sqllogictest": "bun test pg/sqllogictest"
+    "test": "bun lib/testRunner.js",
+    "test:pg": "bun lib/testRunner.js pg",
+    "test:mariadb": "bun lib/testRunner.js mariadb",
+    "test:valkey": "bun lib/testRunner.js valkey",
+    "test:oracle": "bun lib/testRunner.js oracle",
+    "test:sqlancer": "bun lib/testRunner.js pg/sqlancer",
+    "test:sqlsmith": "bun lib/testRunner.js pg/sqlsmith",
+    "test:sqllogictest": "bun lib/testRunner.js pg/sqllogictest"
   },
   "devDependencies": {
     "@1-/mdt": "^0.1.14",

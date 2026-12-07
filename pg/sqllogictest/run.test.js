@@ -1,13 +1,8 @@
 import { describe, expect, test } from 'bun:test'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
-import {
-  configResolve,
-  dsnParse,
-  parse,
-  sltFileList,
-  suiteFileList
-} from './run.js'
+import { dsnParse } from '../../lib/daemon.js'
+import { configResolve, parse, sltFileList, suiteFileList } from './run.js'
 
 const configOf = (arg_li, env = {}) => configResolve(parse(arg_li), env)
 
@@ -105,7 +100,9 @@ describe('sqllogictest run configuration', () => {
   })
 
   test('--suite overrides the default suite list', () => {
-    expect(configOf(['--suite', '/tmp/corpus']).suite_li).toEqual(['/tmp/corpus'])
+    expect(configOf(['--suite', '/tmp/corpus']).suite_li).toEqual([
+      '/tmp/corpus'
+    ])
   })
 
   test('--help parses without touching runtime state', () => {
