@@ -6,6 +6,7 @@
 // exec/stream surface so the verifier never cares which side it is reading.
 
 import { join } from 'node:path'
+import { dsnPairParse, dsnParse as daemonDsnParse } from '../../lib/daemon.js'
 
 export const TOOL_DIR = import.meta.dirname,
   REPO_ROOT = join(TOOL_DIR, '..', '..'),
@@ -63,41 +64,8 @@ const DSN_DEFAULT = {
   port: 5432,
   user: 'anydb',
   password: 'anydb',
-  dbname: 'anydb',
+  database: 'anydb',
   sslmode: 'prefer'
-}
-
-/** Splits a libpq keyword/value connection string into ordered pairs. */
-export const dsnPairParse = (dsn) => {
-  const pair_li = []
-  let key = '',
-    val = '',
-    has_val = false,
-    quoted = false
-  for (let index = 0; index < dsn.length; ++index) {
-    const ch = dsn[index]
-    if (quoted) {
-      if (ch === '\\' && index + 1 < dsn.length) val += dsn[++index]
-      else if (ch === "'") quoted = false
-      else val += ch
-    } else if (ch === "'") {
-      has_val = quoted = true
-    } else if (ch === '=' && !has_val) {
-      has_val = true
-    } else if (/\s/.test(ch)) {
-      if (key) pair_li.push([key, has_val ? val : ''])
-      key = val = ''
-      has_val = false
-    } else if (has_val && ch === '\\' && index + 1 < dsn.length) {
-      val += dsn[++index]
-    } else if (has_val) {
-      val += ch
-    } else {
-      key += ch
-    }
-  }
-  if (key) pair_li.push([key, has_val ? val : ''])
-  return pair_li
 }
 
 /**
@@ -107,46 +75,22 @@ export const dsnPairParse = (dsn) => {
  * stay out of the result rather than leaking into a `psql` invocation.
  */
 export const dsnParse = (dsn) => {
-  if (!dsn) return { ...DSN_DEFAULT }
-  if (/^postgres(ql)?:\/\//.test(dsn)) {
-    const rest = dsn.slice(dsn.indexOf('://') + 3),
-      authority = rest.split(/[/?#]/, 1)[0],
-      first = authority.split(',', 1)[0],
-      at = first.lastIndexOf('@'),
-      target = at < 0 ? first : first.slice(at + 1),
-      credential = at < 0 ? '' : first.slice(0, at)
-    let host = target,
-      port = String(DSN_DEFAULT.port)
-    if (target.startsWith('[')) {
-      const end = target.indexOf(']')
-      host = target.slice(1, end)
-      port = target.slice(end + 1).replace(/^:/, '') || port
-    } else {
-      const colon = target.lastIndexOf(':')
-      if (colon >= 0) {
-        host = target.slice(0, colon)
-        port = target.slice(colon + 1)
-      }
-    }
-    const [user, password] = credential
-        ? credential.split(':', 2)
-        : [undefined, undefined],
-      path = rest.slice(authority.length).replace(/^\/+/, '').split(/[?#]/, 1)[0]
-    return {
-      ...DSN_DEFAULT,
-      host: host || DSN_DEFAULT.host,
-      port: envNumber(port, DSN_DEFAULT.port),
-      user: decodeURIComponent(user ?? DSN_DEFAULT.user),
-      password: decodeURIComponent(password ?? DSN_DEFAULT.password),
-      dbname: path ? decodeURIComponent(path) : DSN_DEFAULT.dbname
-    }
-  }
   const field = Object.fromEntries(dsnPairParse(dsn)),
-    out = { ...DSN_DEFAULT }
-  for (const key of ['host', 'user', 'password', 'dbname', 'sslmode'])
-    if (field[key] !== undefined) out[key] = field[key]
-  out.port = envNumber(field.port, DSN_DEFAULT.port)
-  return out
+    cfg = daemonDsnParse(dsn, {
+      host: DSN_DEFAULT.host,
+      port: String(DSN_DEFAULT.port),
+      user: DSN_DEFAULT.user,
+      password: DSN_DEFAULT.password,
+      database: DSN_DEFAULT.database
+    })
+  return {
+    host: cfg.host,
+    port: envNumber(cfg.port, DSN_DEFAULT.port),
+    user: cfg.user,
+    password: cfg.password,
+    dbname: cfg.database,
+    sslmode: field.sslmode ?? DSN_DEFAULT.sslmode
+  }
 }
 
 /** Builds the process environment for every endpoint and scenario. */

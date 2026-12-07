@@ -1,11 +1,6 @@
 import { describe, expect, test } from 'bun:test'
-import {
-  configResolve,
-  defaultDsn,
-  dsnEndpoint,
-  parse,
-  psycopgDir
-} from './run.js'
+import { dsnBuild, dsnEndpoint } from '../../lib/daemon.js'
+import { configResolve, parse, psycopgDir } from './run.js'
 
 const configOf = (arg_li, env = {}) => configResolve(parse(arg_li), env)
 
@@ -14,7 +9,7 @@ describe('psycopg runner arguments', () => {
     const { host, port, dsn, external, start, build, python } = configOf([])
     expect(host).toBe('127.0.0.1')
     expect(port).toBe('5432')
-    expect(dsn).toBe(defaultDsn('127.0.0.1', '5432'))
+    expect(dsn).toBe(dsnBuild('127.0.0.1', '5432'))
     expect(external).toBe(false)
     expect(start).toBe(true)
     expect(build).toBe(true)
@@ -44,7 +39,7 @@ describe('psycopg runner arguments', () => {
 
   test('host and port flow into the default DSN', () => {
     const { dsn } = configOf(['--host', '0.0.0.0', '--port', '6432'])
-    expect(dsn).toBe(defaultDsn('0.0.0.0', '6432'))
+    expect(dsn).toBe(dsnBuild('0.0.0.0', '6432'))
   })
 
   test('environment fallbacks apply when flags are absent', () => {
@@ -102,8 +97,8 @@ describe('psycopg runner probe endpoint', () => {
       'host=10.0.0.5 port=5433 user=anydb dbname=anydb'
     ])
     expect(cfg.external).toBe(true)
-    expect(cfg.probe_host).toBe('10.0.0.5')
-    expect(cfg.probe_port).toBe('5433')
+    expect(cfg.host).toBe('10.0.0.5')
+    expect(cfg.port).toBe('5433')
   })
 
   test('ANYDB_DSN URI resolves the external host and port', () => {
@@ -111,8 +106,8 @@ describe('psycopg runner probe endpoint', () => {
       ANYDB_DSN: 'postgresql://anydb:secret@db.example.com:6432/anydb'
     })
     expect(cfg.external).toBe(true)
-    expect(cfg.probe_host).toBe('db.example.com')
-    expect(cfg.probe_port).toBe('6432')
+    expect(cfg.host).toBe('db.example.com')
+    expect(cfg.port).toBe('6432')
   })
 
   test('--dsn takes precedence over --host and --port for the probe', () => {
@@ -124,8 +119,8 @@ describe('psycopg runner probe endpoint', () => {
       '--port',
       '7777'
     ])
-    expect(cfg.probe_host).toBe('10.0.0.5')
-    expect(cfg.probe_port).toBe('5433')
+    expect(cfg.host).toBe('10.0.0.5')
+    expect(cfg.port).toBe('5433')
   })
 
   test('--no-start without a DSN probes the requested listener', () => {
@@ -137,8 +132,8 @@ describe('psycopg runner probe endpoint', () => {
       '6432'
     ])
     expect(cfg.external).toBe(false)
-    expect(cfg.probe_host).toBe('192.0.2.10')
-    expect(cfg.probe_port).toBe('6432')
+    expect(cfg.host).toBe('192.0.2.10')
+    expect(cfg.port).toBe('6432')
   })
 
   test('keyword DSN keeps quoted values and escapes', () => {

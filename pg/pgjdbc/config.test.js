@@ -1,13 +1,6 @@
 import { describe, expect, test } from 'bun:test'
-import {
-  DEFAULT_PORT,
-  JAR_NAME,
-  adminPort,
-  daemonArgv,
-  jdbcEnv,
-  jdbcUrl,
-  jarCandidateList
-} from './config.js'
+import { DEFAULT_PORT, adminPort, daemonArgv } from '../../lib/daemon.js'
+import { JAR_NAME, jdbcEnv, jdbcUrl, jarCandidateList } from './config.js'
 
 describe('pgjdbc run configuration', () => {
   test('admin port never collides with the PostgreSQL port', () => {
@@ -42,7 +35,9 @@ describe('pgjdbc run configuration', () => {
   })
 
   test('explicit jars win and the local cache precedes the reference build', () => {
-    const rel_li = jarCandidateList('/compat/pg/pgjdbc', '/repo', ['/tmp/a.jar'])
+    const rel_li = jarCandidateList('/compat/pg/pgjdbc', '/repo', [
+      '/tmp/a.jar'
+    ])
     expect(rel_li[0]).toBe('/tmp/a.jar')
     expect(rel_li[1]).toBe('/compat/pg/pgjdbc/lib/' + JAR_NAME)
     expect(rel_li[2]).toBe(

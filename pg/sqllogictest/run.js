@@ -14,29 +14,28 @@
 // connection per `.slt` file, and reports the first mismatch of every record
 // with a stable expected/actual diff.
 
-import {
-  closeSync,
-  existsSync,
-  openSync,
-  readFileSync,
-  writeFileSync
-} from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, relative, resolve } from 'node:path'
-import { parseArgs } from 'node:util'
-
+import {
+  DEFAULT_DB,
+  DEFAULT_HOST,
+  DEFAULT_PASSWORD,
+  DEFAULT_PORT,
+  DEFAULT_USER,
+  REPO_ROOT,
+  configResolve as daemonConfigResolve,
+  daemonEnsure,
+  daemonSignalBind,
+  daemonStop,
+  dsnParse,
+  optParse,
+  sleep
+} from '../../lib/daemon.js'
 import { conditionRuns, errorMatch, resultCompare, sltParse } from './slt.js'
 import { pgConnect } from './wire.js'
 
 const DIR = import.meta.dirname,
-  REPO_ROOT = join(DIR, '..', '..', '..'),
-  ANYDB_DIR = join(REPO_ROOT, 'anydb'),
-  DEFAULT_BIN = join(ANYDB_DIR, 'target', 'debug', 'anydbd'),
-  DEFAULT_HOST = '127.0.0.1',
-  DEFAULT_PORT = '5432',
-  DEFAULT_USER = 'anydb',
-  DEFAULT_PASSWORD = 'secret',
-  DEFAULT_DB = 'anydb',
   DEFAULT_SUITE = join(DIR, 'suite'),
   // Upstream `sqllogictest-rs` PostgreSQL corpus checked out beside this repo.
   UPSTREAM_SUITE = join(
@@ -49,64 +48,20 @@ const DIR = import.meta.dirname,
     'postgres'
   ),
   DEFAULT_SUITE_LI = [DEFAULT_SUITE, UPSTREAM_SUITE],
-  READY_TIMEOUT_MS = 30_000,
-  READY_STEP_MS = 200,
   LOG_PATH = join(tmpdir(), 'anydb-sqllogictest-anydbd.log'),
-  URI_DSN_RE = /^postgres(ql)?:\/\//i,
-  CONNINFO_RE = /([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(?:'((?:[^'\\]|\\.)*)'|(\S+))/g,
   ERROR_KIND_LI = ['any', 'regex', 'sqlstate', 'multiline']
 
-// Parses one libpq key-value connection string into a plain object.
-const conninfoParse = (dsn) => {
-  const kv = {}
-  for (const [, key, quoted, bare] of dsn.matchAll(CONNINFO_RE))
-    kv[key] = quoted === undefined ? bare : quoted.replace(/\\(.)/g, '$1')
-  return kv
-}
-
-// Parses a DSN in URI or key-value form into connection fields.
-export const dsnParse = (dsn) => {
-  if (URI_DSN_RE.test(dsn)) {
-    const url = new URL(dsn),
-      host = url.hostname.replace(/^\[(.*)\]$/, '$1')
-    return {
-      host: host || DEFAULT_HOST,
-      port: url.port || DEFAULT_PORT,
-      user: decodeURIComponent(url.username) || DEFAULT_USER,
-      password: decodeURIComponent(url.password) || DEFAULT_PASSWORD,
-      database: url.pathname.replace(/^\//, '') || DEFAULT_DB
-    }
-  }
-  const kv = conninfoParse(dsn)
+// Resolves the probe endpoint, connection fields and build/start intent.
+// `start` decides whether a local mock is spawned, so `build` only applies to
+// such runs.
+export const configResolve = (opt, env = process.env) => {
+  const cfg = daemonConfigResolve(opt, env),
+    parsed = cfg.external ? dsnParse(cfg.dsn) : null
   return {
-    host: kv.hostaddr || kv.host || DEFAULT_HOST,
-    port: kv.port || DEFAULT_PORT,
-    user: kv.user || DEFAULT_USER,
-    password: kv.password || DEFAULT_PASSWORD,
-    database: kv.dbname || DEFAULT_DB
-  }
-}
-
-// Resolves the probe endpoint and the build/start intent. `start` decides
-// whether a local mock is spawned, so `build` only applies to such runs.
-export const configResolve = (opt, env = {}) => {
-  const dsn = opt.dsn ?? env.ANYDB_DSN,
-    external = dsn !== undefined,
-    parsed = external ? dsnParse(dsn) : null,
-    host = parsed?.host ?? opt.host,
-    port = parsed?.port ?? opt.port,
-    start = !opt['no-start'] && !external
-  return {
-    host,
-    port,
+    ...cfg,
     user: parsed?.user ?? opt.user,
     password: parsed?.password ?? env.ANYDB_PASSWORD ?? DEFAULT_PASSWORD,
     database: parsed?.database ?? opt.db,
-    dsn,
-    external,
-    start,
-    build: start && !opt['no-build'],
-    bin: opt.bin ?? env.ANYDBD_BIN ?? DEFAULT_BIN,
     suite_li: opt.suite
       ? [opt.suite]
       : env.SQLLOGICTEST_SUITE
@@ -116,27 +71,17 @@ export const configResolve = (opt, env = {}) => {
   }
 }
 
-export const parse = (arg_li = Bun.argv.slice(2)) => {
-  const { values: opt } = parseArgs({
-    args: arg_li,
-    options: {
-      dsn: { type: 'string' },
-      host: { type: 'string', default: DEFAULT_HOST },
-      port: { type: 'string', default: DEFAULT_PORT },
+export const parse = (arg_li = Bun.argv.slice(2)) =>
+  optParse(
+    {
       user: { type: 'string', default: DEFAULT_USER },
       db: { type: 'string', default: DEFAULT_DB },
-      bin: { type: 'string' },
       suite: { type: 'string' },
       filter: { type: 'string' },
-      'no-build': { type: 'boolean', default: false },
-      'no-start': { type: 'boolean', default: false },
-      list: { type: 'boolean', default: false },
-      help: { type: 'boolean', default: false }
+      list: { type: 'boolean', default: false }
     },
-    strict: true
-  })
-  return opt
-}
+    arg_li
+  )
 
 // Discovers `.slt` files under one directory in deterministic order.
 export const sltFileList = (suite_dir, filter = '') =>
@@ -157,73 +102,8 @@ export const suiteFileList = (suite_li, filter = '') =>
       : []
   )
 
-// Whether a TCP endpoint accepts connections.
-const listening = async (host, port) => {
-    try {
-      const socket = await Bun.connect({
-        hostname: host,
-        port: Number(port),
-        socket: { data() {}, open() {}, close() {}, error() {} }
-      })
-      socket.end()
-      return true
-    } catch {
-      return false
-    }
-  },
-  sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
-  // Waits until anydbd accepts connections or the deadline expires.
-  waitReady = async (host, port) => {
-    const deadline = Date.now() + READY_TIMEOUT_MS
-    while (Date.now() < deadline) {
-      if (await listening(host, port)) return true
-      await sleep(READY_STEP_MS)
-    }
-    return false
-  },
-  // Rebuilds the daemon so a default run never validates a stale binary.
-  buildDaemon = async () => {
-    console.log('building anydbd')
-    const child = Bun.spawn(['cargo', 'build', '-p', 'anydb_srv'], {
-      cwd: ANYDB_DIR,
-      stdout: 'inherit',
-      stderr: 'inherit'
-    })
-    if ((await child.exited) !== 0) throw new Error('anydbd build failed')
-  },
-  adminPort = (port) => (Number(port) < 60000 ? Number(port) + 1000 : 19187),
-  // Starts anydbd on the requested endpoint and returns its process handle.
-  startDaemon = (cfg) => {
-    writeFileSync(LOG_PATH, '')
-    const log_fd = openSync(LOG_PATH, 'a'),
-      child = Bun.spawn(
-        [
-          cfg.bin,
-          '--mock',
-          '--pg-plain-listen',
-          `${cfg.host}:${cfg.port}`,
-          '--admin-listen',
-          `${cfg.host}:${adminPort(cfg.port)}`
-        ],
-        {
-          cwd: ANYDB_DIR,
-          env: {
-            ...process.env,
-            ANYDB_PASSWORD: process.env.ANYDB_PASSWORD ?? cfg.password
-          },
-          stdout: log_fd,
-          stderr: log_fd
-        }
-      )
-    return { child, log_fd }
-  },
-  stopDaemon = async (daemon) => {
-    daemon.child.kill()
-    await daemon.child.exited
-    closeSync(daemon.log_fd)
-  },
-  // Loads one `.slt` file, expanding includes relative to its directory.
-  fileRecordLoad = (path, seen_li = []) => {
+// Loads one `.slt` file, expanding includes relative to its directory.
+const fileRecordLoad = (path, seen_li = []) => {
     if (seen_li.includes(path)) throw new Error(`include cycle at ${path}`)
     const text = readFileSync(path, 'utf8')
     return sltParse(text, path, (target) => {
@@ -386,65 +266,52 @@ Options:
       )
       return 0
     }
-    const running = await listening(cfg.host, cfg.port)
-    // Reusing an already listening endpoint would test a process run.js did
-    // not build, so require the caller to opt in explicitly.
-    if (running && cfg.start) {
-      console.error(
-        `${cfg.host}:${cfg.port} already serves a daemon; pass --no-start to reuse ` +
-          `it, --dsn for an external endpoint, or --port for another endpoint`
-      )
-      return 1
-    }
-    if (!running && !cfg.start) {
-      console.error(
-        cfg.external
-          ? `no anydbd listening at ${cfg.host}:${cfg.port} from --dsn`
-          : `no anydbd listening on ${cfg.host}:${cfg.port}; start one or drop --no-start`
-      )
-      return 1
-    }
-    if (cfg.build) await buildDaemon()
 
     let daemon = null
-    if (!running) {
-      if (await listening(cfg.host, cfg.port)) {
-        console.error(`${cfg.host}:${cfg.port} became occupied while building`)
-        return 1
-      }
-      console.log(`starting ${cfg.bin} on ${cfg.host}:${cfg.port}`)
-      daemon = startDaemon(cfg)
-      if (!(await waitReady(cfg.host, cfg.port))) {
-        console.error(`anydbd did not become ready; see ${LOG_PATH}`)
-        await stopDaemon(daemon)
-        return 1
-      }
-    }
+    const unbind = daemonSignalBind(() => daemon)
+    try {
+      daemon = (
+        await daemonEnsure({
+          host: cfg.host,
+          port: cfg.port,
+          bin: cfg.bin,
+          build: cfg.build,
+          start: cfg.start,
+          password: cfg.password,
+          log_path: LOG_PATH
+        })
+      ).daemon
 
-    let file_cnt = 0,
-      record_cnt = 0,
-      fail_cnt = 0
-    for (const item of file_li) {
-      const label = relative(REPO_ROOT, item.path),
-        conn = await pgConnect(cfg),
-        { run_cnt, fail_li } = await fileRun(conn, item.path)
-      conn.close()
-      ++file_cnt
-      record_cnt += run_cnt
-      if (fail_li.length === 0) {
-        console.log(`ok   ${label} (${run_cnt} records)`)
-        continue
+      let file_cnt = 0,
+        record_cnt = 0,
+        fail_cnt = 0
+      for (const item of file_li) {
+        const label = relative(REPO_ROOT, item.path),
+          conn = await pgConnect(cfg),
+          { run_cnt, fail_li } = await fileRun(conn, item.path)
+        conn.close()
+        ++file_cnt
+        record_cnt += run_cnt
+        if (fail_li.length === 0) {
+          console.log(`ok   ${label} (${run_cnt} records)`)
+          continue
+        }
+        fail_cnt += fail_li.length
+        console.log(`FAIL ${label} (${fail_li.length}/${run_cnt} records)`)
+        console.log(fail_li.join('\n'))
       }
-      fail_cnt += fail_li.length
-      console.log(`FAIL ${label} (${fail_li.length}/${run_cnt} records)`)
-      console.log(fail_li.join('\n'))
-    }
 
-    if (daemon) await stopDaemon(daemon)
-    console.log(
-      `${file_cnt} files, ${record_cnt} records, ${fail_cnt} failures`
-    )
-    return fail_cnt === 0 ? 0 : 1
+      console.log(
+        `${file_cnt} files, ${record_cnt} records, ${fail_cnt} failures`
+      )
+      return fail_cnt === 0 ? 0 : 1
+    } catch (error) {
+      console.error(error.message)
+      return 1
+    } finally {
+      unbind()
+      await daemonStop(daemon)
+    }
   }
 
 if (import.meta.main) process.exit(await main())

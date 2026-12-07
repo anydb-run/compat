@@ -1,10 +1,6 @@
 import { describe, expect, test } from 'bun:test'
-import {
-  adminPort,
-  daemonArgv,
-  dsnBuild,
-  suiteArgv
-} from './config.js'
+import { adminPort, daemonArgv, dsnBuild } from '../../../lib/daemon.js'
+import { suiteArgv } from './config.js'
 
 describe('river e2e config', () => {
   test('admin port avoids the PostgreSQL port', () => {
@@ -13,8 +9,8 @@ describe('river e2e config', () => {
   })
 
   test('dsn names every connection field', () => {
-    expect(dsnBuild('127.0.0.1', '5432', 'anydb', 'anydb', 'secret')).toBe(
-      'host=127.0.0.1 port=5432 dbname=anydb user=anydb password=secret'
+    expect(dsnBuild('127.0.0.1', '5432', 'anydb', 'secret', 'anydb')).toBe(
+      'host=127.0.0.1 port=5432 user=anydb password=secret dbname=anydb'
     )
   })
 
