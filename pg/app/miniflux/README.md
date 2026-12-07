@@ -24,6 +24,16 @@
 
 脚本会构建 `anydbd`、在空闲端口启动 mock 实例、执行验证，并在退出时回收自己启动的进程。测试库名为 `miniflux_e2e`，每次运行前重建。
 
+统一的兼容测试入口使用 `compat/lib/daemon.js` 管理实例生命周期，与 River 等套件保持一致：
+
+```bash
+bun pg/app/miniflux/run.js
+bun pg/app/miniflux/run.js --no-build
+bun pg/app/miniflux/run.js --dsn "postgres://anydb:secret@127.0.0.1:5432/anydb"
+```
+
+`--dsn` 支持 URI 与关键字值两种连接串，目标测试库名通过 `--dbname` 指定。`--keep` 保留已存在的测试库，仅清空其中的业务表后重跑，因此可连续执行。
+
 常用参数：
 
 - `--no-build`：复用已有的 `anydb/target/debug/anydbd`。

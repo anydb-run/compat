@@ -9,6 +9,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"strconv"
 	"strings"
@@ -61,7 +62,10 @@ func main() {
 			dsnValue(*adminDB),
 		)
 	}
-	targetDSN := adminDSN + " dbname=" + dsnValue(*dbname)
+	targetDSN, err := withDatabaseDSN(adminDSN, *dbname)
+	if err != nil {
+		fail("build test database DSN: %v", err)
+	}
 
 	admin, err := sql.Open("postgres", adminDSN)
 	if err != nil {
@@ -69,13 +73,20 @@ func main() {
 	}
 	defer admin.Close()
 
+	existed, err := databaseExist(admin, *dbname)
+	if err != nil {
+		fail("check test database: %v", err)
+	}
 	if !*keep {
 		if _, err := admin.Exec("DROP DATABASE IF EXISTS " + pq.QuoteIdentifier(*dbname)); err != nil {
 			fail("drop test database: %v", err)
 		}
+		existed = false
 	}
-	if _, err := admin.Exec("CREATE DATABASE " + pq.QuoteIdentifier(*dbname)); err != nil {
-		fail("create test database: %v", err)
+	if !existed {
+		if _, err := admin.Exec("CREATE DATABASE " + pq.QuoteIdentifier(*dbname)); err != nil {
+			fail("create test database: %v", err)
+		}
 	}
 
 	db, err := sql.Open("postgres", targetDSN)
@@ -83,6 +94,12 @@ func main() {
 		fail("open test database: %v", err)
 	}
 	defer db.Close()
+
+	if existed {
+		if err := resetPublicTables(db); err != nil {
+			fail("reset test database: %v", err)
+		}
+	}
 
 	os.Setenv("DATABASE_URL", targetDSN)
 	os.Setenv("FETCHER_ALLOW_PRIVATE_NETWORKS", "1")
@@ -165,6 +182,159 @@ func envInt(key string, fallback int) int {
 func dsnValue(value string) string {
 	escaped := strings.NewReplacer(`\`, `\\`, `'`, `\'`).Replace(value)
 	return "'" + escaped + "'"
+}
+
+// dsnPair is one decoded libpq keyword/value field.
+type dsnPair struct {
+	key   string
+	value string
+}
+
+// withDatabaseDSN points an admin connection string at dbname, handling both
+// PostgreSQL URIs and keyword/value strings.
+func withDatabaseDSN(adminDSN, dbname string) (string, error) {
+	if strings.HasPrefix(adminDSN, "postgres://") || strings.HasPrefix(adminDSN, "postgresql://") {
+		u, err := url.Parse(adminDSN)
+		if err != nil {
+			return "", fmt.Errorf("parse connection URI: %w", err)
+		}
+		u.Path = "/" + dbname
+		return u.String(), nil
+	}
+	pairLi, err := dsnPairSplit(adminDSN)
+	if err != nil {
+		return "", err
+	}
+	replaced := false
+	var out strings.Builder
+	for index := range pairLi {
+		if strings.EqualFold(pairLi[index].key, "dbname") {
+			pairLi[index].value = dbname
+			replaced = true
+		}
+	}
+	if !replaced {
+		pairLi = append(pairLi, dsnPair{key: "dbname", value: dbname})
+	}
+	for index, pair := range pairLi {
+		if index > 0 {
+			out.WriteByte(' ')
+		}
+		out.WriteString(pair.key)
+		out.WriteByte('=')
+		out.WriteString(dsnValue(pair.value))
+	}
+	return out.String(), nil
+}
+
+// dsnPairSplit decodes a libpq keyword/value connection string.
+func dsnPairSplit(dsn string) ([]dsnPair, error) {
+	var pairLi []dsnPair
+	index := 0
+	for index < len(dsn) {
+		for index < len(dsn) && dsnSpace(dsn[index]) {
+			index++
+		}
+		if index >= len(dsn) {
+			break
+		}
+		keyStart := index
+		for index < len(dsn) && dsn[index] != '=' && !dsnSpace(dsn[index]) {
+			index++
+		}
+		if index >= len(dsn) || dsn[index] != '=' {
+			return nil, fmt.Errorf("invalid connection field %q", dsn[keyStart:index])
+		}
+		key := dsn[keyStart:index]
+		index++
+		value, next, err := dsnValueParse(dsn, index)
+		if err != nil {
+			return nil, err
+		}
+		index = next
+		pairLi = append(pairLi, dsnPair{key: key, value: value})
+	}
+	return pairLi, nil
+}
+
+// dsnValueParse decodes one libpq value at index.
+func dsnValueParse(dsn string, index int) (string, int, error) {
+	var out strings.Builder
+	quoted := index < len(dsn) && dsn[index] == '\''
+	if quoted {
+		index++
+	}
+	for index < len(dsn) {
+		ch := dsn[index]
+		if ch == '\\' && index+1 < len(dsn) {
+			out.WriteByte(dsn[index+1])
+			index += 2
+			continue
+		}
+		if quoted {
+			if ch == '\'' {
+				return out.String(), index + 1, nil
+			}
+			out.WriteByte(ch)
+			index++
+			continue
+		}
+		if dsnSpace(ch) {
+			break
+		}
+		out.WriteByte(ch)
+		index++
+	}
+	if quoted {
+		return "", index, fmt.Errorf("unterminated quoted connection value")
+	}
+	return out.String(), index, nil
+}
+
+// dsnSpace reports whether ch separates two keyword/value fields.
+func dsnSpace(ch byte) bool {
+	return ch == ' ' || ch == '\t' || ch == '\n' || ch == '\r'
+}
+
+// databaseExist reports whether a database with the given name is registered.
+func databaseExist(db *sql.DB, name string) (bool, error) {
+	var count int
+	if err := db.QueryRow("SELECT count(*) FROM pg_database WHERE datname = $1", name).Scan(&count); err != nil {
+		return false, err
+	}
+	return count > 0, nil
+}
+
+// resetPublicTables truncates every user table except `schema_version`, so a
+// kept database starts from the migrated schema with no leftover rows.
+func resetPublicTables(db *sql.DB) error {
+	rowLi, err := db.Query(
+		`SELECT table_name FROM information_schema.tables
+		 WHERE table_schema = 'public' AND table_name <> 'schema_version'
+		 ORDER BY table_name`,
+	)
+	if err != nil {
+		return err
+	}
+	var nameLi []string
+	for rowLi.Next() {
+		var name string
+		if err := rowLi.Scan(&name); err != nil {
+			rowLi.Close()
+			return err
+		}
+		nameLi = append(nameLi, pq.QuoteIdentifier(name))
+	}
+	if err := rowLi.Err(); err != nil {
+		rowLi.Close()
+		return err
+	}
+	rowLi.Close()
+	if len(nameLi) == 0 {
+		return nil
+	}
+	_, err = db.Exec("TRUNCATE " + strings.Join(nameLi, ", "))
+	return err
 }
 
 // fail reports a fatal setup error.
