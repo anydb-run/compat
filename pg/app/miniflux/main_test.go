@@ -89,6 +89,49 @@ func TestWithDatabaseDSN(t *testing.T) {
 	}
 }
 
+func TestNormalizeDSN(t *testing.T) {
+	testLi := []struct {
+		name string
+		dsn  string
+		want string
+	}{
+		{
+			name: "uppercase postgres scheme is lowercased",
+			dsn:  "POSTGRES://anydb:anydb@127.0.0.1:5432/anydb?sslmode=disable",
+			want: "postgres://anydb:anydb@127.0.0.1:5432/anydb?sslmode=disable",
+		},
+		{
+			name: "mixed-case postgresql scheme is lowercased",
+			dsn:  "PostgreSQL://host:5432/anydb",
+			want: "postgresql://host:5432/anydb",
+		},
+		{
+			name: "lowercase URI is unchanged",
+			dsn:  "postgres://host/anydb",
+			want: "postgres://host/anydb",
+		},
+		{
+			name: "keyword DSN is unchanged",
+			dsn:  "host=127.0.0.1 user=anydb dbname=anydb",
+			want: "host=127.0.0.1 user=anydb dbname=anydb",
+		},
+	}
+	for _, test := range testLi {
+		t.Run(test.name, func(t *testing.T) {
+			got, err := normalizeDSN(test.dsn)
+			if err != nil {
+				t.Fatalf("normalizeDSN(%q): %v", test.dsn, err)
+			}
+			if got != test.want {
+				t.Fatalf("normalizeDSN(%q) = %q, want %q", test.dsn, got, test.want)
+			}
+		})
+	}
+	if _, err := normalizeDSN("postgres://user:%zz@host/db"); err == nil {
+		t.Fatal("normalizeDSN with an invalid URI returned no error")
+	}
+}
+
 func TestWithDatabaseDSNError(t *testing.T) {
 	for _, dsn := range []string{
 		"postgres://user:%zz@host/db",

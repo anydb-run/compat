@@ -62,6 +62,10 @@ func main() {
 			dsnValue(*adminDB),
 		)
 	}
+	adminDSN, err := normalizeDSN(adminDSN)
+	if err != nil {
+		fail("normalize admin DSN: %v", err)
+	}
 	targetDSN, err := withDatabaseDSN(adminDSN, *dbname)
 	if err != nil {
 		fail("build test database DSN: %v", err)
@@ -190,19 +194,39 @@ type dsnPair struct {
 	value string
 }
 
+// normalizeDSN lowercases a PostgreSQL URI scheme so drivers such as lib/pq
+// accept mixed-case URIs. Keyword/value strings are returned unchanged.
+func normalizeDSN(raw string) (string, error) {
+	lowerDSN := strings.ToLower(raw)
+	for _, scheme := range []string{"postgres://", "postgresql://"} {
+		if strings.HasPrefix(lowerDSN, scheme) {
+			normalized := scheme + raw[len(scheme):]
+			if _, err := url.Parse(normalized); err != nil {
+				return "", fmt.Errorf("parse connection URI: %w", err)
+			}
+			return normalized, nil
+		}
+	}
+	return raw, nil
+}
+
 // withDatabaseDSN points an admin connection string at dbname, handling both
 // PostgreSQL URIs and keyword/value strings.
 func withDatabaseDSN(adminDSN, dbname string) (string, error) {
-	lowerDSN := strings.ToLower(adminDSN)
+	normalized, err := normalizeDSN(adminDSN)
+	if err != nil {
+		return "", err
+	}
+	lowerDSN := strings.ToLower(normalized)
 	if strings.HasPrefix(lowerDSN, "postgres://") || strings.HasPrefix(lowerDSN, "postgresql://") {
-		u, err := url.Parse(adminDSN)
+		u, err := url.Parse(normalized)
 		if err != nil {
 			return "", fmt.Errorf("parse connection URI: %w", err)
 		}
 		u.Path = "/" + dbname
 		return u.String(), nil
 	}
-	pairLi, err := dsnPairSplit(adminDSN)
+	pairLi, err := dsnPairSplit(normalized)
 	if err != nil {
 		return "", err
 	}
