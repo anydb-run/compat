@@ -1,6 +1,40 @@
 // Pure CLI configuration helpers for the pgjdbc wire suite.
 
 import { join } from 'node:path'
+import {
+  DEFAULT_DB,
+  DEFAULT_PASSWORD,
+  DEFAULT_USER,
+  configResolve as daemonConfigResolve,
+  dsnParse,
+  optParse
+} from '../../lib/daemon.js'
+
+export const parse = (arg_li = Bun.argv.slice(2)) =>
+  optParse(
+    {
+      db: { type: 'string', default: DEFAULT_DB },
+      user: { type: 'string', default: DEFAULT_USER },
+      password: { type: 'string', default: DEFAULT_PASSWORD },
+      jar: { type: 'string' },
+      java: { type: 'string', default: 'java' }
+    },
+    arg_li
+  )
+
+// Resolves the endpoint and the connection fields handed to the Java suite.
+// An external DSN carries its own database, user and password, matching the
+// sqllogictest runner.
+export const configResolve = (opt, env = process.env) => {
+  const cfg = daemonConfigResolve(opt, env),
+    parsed = cfg.external ? dsnParse(cfg.dsn) : null
+  return {
+    ...cfg,
+    user: parsed?.user ?? opt.user,
+    password: parsed?.password ?? opt.password,
+    database: parsed?.database ?? opt.db
+  }
+}
 
 export const JAR_VERSION = '42.7.15',
   JAR_NAME = 'postgresql-' + JAR_VERSION + '.jar',

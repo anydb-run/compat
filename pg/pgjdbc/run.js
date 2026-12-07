@@ -11,23 +11,20 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import {
-  DEFAULT_DB,
-  DEFAULT_PASSWORD,
-  DEFAULT_USER,
   REPO_ROOT,
-  configResolve,
   daemonEnsure,
   daemonSignalBind,
-  daemonStop,
-  optParse
+  daemonStop
 } from '../../lib/daemon.js'
 import {
   JAR_NAME,
   JAR_SHA256,
   JAR_URL,
   SUITE_CLASS,
+  configResolve,
   jdbcEnv,
-  jarCandidateList
+  jarCandidateList,
+  parse
 } from './config.js'
 
 const DIR = import.meta.dirname,
@@ -74,18 +71,6 @@ const runInherit = async (argv, cwd, env) => {
       DIR
     )
 
-export const parse = (arg_li = Bun.argv.slice(2)) =>
-  optParse(
-    {
-      db: { type: 'string', default: DEFAULT_DB },
-      user: { type: 'string', default: DEFAULT_USER },
-      password: { type: 'string', default: DEFAULT_PASSWORD },
-      jar: { type: 'string' },
-      java: { type: 'string', default: 'java' }
-    },
-    arg_li
-  )
-
 const help = () => {
   console.log(`pgjdbc wire suite
 
@@ -125,7 +110,7 @@ const main = async () => {
         bin: cfg.bin,
         build: cfg.build,
         start: cfg.start,
-        password: argv.password
+        password: cfg.password
       })
     ).daemon
     out_dir = mkdtempSync(join(tmpdir(), 'anydb-pgjdbc-classes-'))
@@ -135,7 +120,7 @@ const main = async () => {
       DIR,
       {
         ...process.env,
-        ...jdbcEnv(cfg.host, cfg.port, argv.db, argv.user, argv.password)
+        ...jdbcEnv(cfg.host, cfg.port, cfg.database, cfg.user, cfg.password)
       }
     )
   } catch (error) {

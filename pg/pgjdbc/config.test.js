@@ -1,6 +1,22 @@
 import { describe, expect, test } from 'bun:test'
-import { DEFAULT_PORT, adminPort, daemonArgv } from '../../lib/daemon.js'
-import { JAR_NAME, jdbcEnv, jdbcUrl, jarCandidateList } from './config.js'
+import {
+  DEFAULT_DB,
+  DEFAULT_PASSWORD,
+  DEFAULT_PORT,
+  DEFAULT_USER,
+  adminPort,
+  daemonArgv
+} from '../../lib/daemon.js'
+import {
+  JAR_NAME,
+  configResolve,
+  jdbcEnv,
+  jdbcUrl,
+  jarCandidateList,
+  parse
+} from './config.js'
+
+const configOf = (arg_li, env = {}) => configResolve(parse(arg_li), env)
 
 describe('pgjdbc run configuration', () => {
   test('admin port never collides with the PostgreSQL port', () => {
@@ -31,6 +47,62 @@ describe('pgjdbc run configuration', () => {
       ANYDB_JDBC_DB: 'app',
       ANYDB_JDBC_USER: 'user',
       ANYDB_JDBC_PASSWORD: 'pass'
+    })
+  })
+
+  test('defaults keep the documented local connection fields', () => {
+    expect(configOf([])).toMatchObject({
+      host: '127.0.0.1',
+      port: DEFAULT_PORT,
+      user: DEFAULT_USER,
+      password: DEFAULT_PASSWORD,
+      database: DEFAULT_DB,
+      external: false,
+      start: true,
+      build: true
+    })
+  })
+
+  test('--dsn supplies database, user and password to the jdbc environment', () => {
+    expect(
+      configOf(['--dsn', 'postgresql://alice:s%20cret@db.example.com:6543/app'])
+    ).toMatchObject({
+      host: 'db.example.com',
+      port: '6543',
+      user: 'alice',
+      password: 's cret',
+      database: 'app',
+      external: true,
+      start: false,
+      build: false
+    })
+  })
+
+  test('keyword DSNs expose every connection field', () => {
+    const cfg = configOf([
+      '--dsn',
+      'host=10.0.0.5 port=6432 user=bob password=pw dbname=test'
+    ])
+    expect(cfg).toMatchObject({
+      host: '10.0.0.5',
+      port: '6432',
+      user: 'bob',
+      password: 'pw',
+      database: 'test',
+      external: true
+    })
+  })
+
+  test('ANYDB_DSN fills the connection fields when no flag is given', () => {
+    expect(
+      configOf([], { ANYDB_DSN: 'postgresql://env:pw@env-host:6543/env' })
+    ).toMatchObject({
+      host: 'env-host',
+      port: '6543',
+      user: 'env',
+      password: 'pw',
+      database: 'env',
+      external: true
     })
   })
 
