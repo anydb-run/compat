@@ -1,0 +1,2231 @@
+{
+  "ivorysql_version": "6.0",
+  "pg_version": "19.0",
+  "orafce_version": "4.17.3",
+  "sqlstate_cnt": 266,
+  "pragma": {
+    "ansi_no_data_found": 100,
+    "excluded_sqlcode": -1403,
+    "min_sqlcode": -1000000
+  },
+  "ref_ora_cnt": 14,
+  "ref_ora_li": [
+    923,
+    1428,
+    1489,
+    1705,
+    1719,
+    1760,
+    1799,
+    1830,
+    2303,
+    4063,
+    6502,
+    6572,
+    6578,
+    23322
+  ],
+  "ora_cnt": 86,
+  "ora_li": [
+    {
+      "ora": 1,
+      "code": "ORA-00001",
+      "sqlstate": "23000",
+      "condition": "DUP_VAL_ON_INDEX",
+      "message": "unique constraint (string.string) violated"
+    },
+    {
+      "ora": 18,
+      "code": "ORA-00018",
+      "sqlstate": "53000",
+      "condition": "",
+      "message": "maximum number of sessions exceeded"
+    },
+    {
+      "ora": 36,
+      "code": "ORA-00036",
+      "sqlstate": "54001",
+      "condition": "",
+      "message": "maximum number of recursive SQL levels (string) exceeded"
+    },
+    {
+      "ora": 51,
+      "code": "ORA-00051",
+      "sqlstate": "57000",
+      "condition": "TIMEOUT_ON_RESOURCE",
+      "message": "timeout occurred while waiting for a resource"
+    },
+    {
+      "ora": 54,
+      "code": "ORA-00054",
+      "sqlstate": "42000",
+      "condition": "",
+      "message": "resource busy and acquire with NOWAIT specified or timeout expired"
+    },
+    {
+      "ora": 60,
+      "code": "ORA-00060",
+      "sqlstate": "40001",
+      "condition": "",
+      "message": "deadlock detected while waiting for resource"
+    },
+    {
+      "ora": 600,
+      "code": "ORA-00600",
+      "sqlstate": "XX000",
+      "condition": "",
+      "message": "internal error code, arguments: [string], [string], [string], [string]"
+    },
+    {
+      "ora": 900,
+      "code": "ORA-00900",
+      "sqlstate": "42000",
+      "condition": "",
+      "message": "invalid SQL statement"
+    },
+    {
+      "ora": 904,
+      "code": "ORA-00904",
+      "sqlstate": "42000",
+      "condition": "",
+      "message": "string: invalid identifier"
+    },
+    {
+      "ora": 911,
+      "code": "ORA-00911",
+      "sqlstate": "42000",
+      "condition": "",
+      "message": "invalid character"
+    },
+    {
+      "ora": 918,
+      "code": "ORA-00918",
+      "sqlstate": "42000",
+      "condition": "",
+      "message": "column ambiguously defined"
+    },
+    {
+      "ora": 920,
+      "code": "ORA-00920",
+      "sqlstate": "42000",
+      "condition": "",
+      "message": "invalid relational operator"
+    },
+    {
+      "ora": 923,
+      "code": "ORA-00923",
+      "sqlstate": "42000",
+      "condition": "",
+      "message": "FROM keyword not found where expected"
+    },
+    {
+      "ora": 932,
+      "code": "ORA-00932",
+      "sqlstate": "42000",
+      "condition": "",
+      "message": "inconsistent datatypes: expected string got string"
+    },
+    {
+      "ora": 933,
+      "code": "ORA-00933",
+      "sqlstate": "42000",
+      "condition": "",
+      "message": "SQL command not properly ended"
+    },
+    {
+      "ora": 936,
+      "code": "ORA-00936",
+      "sqlstate": "42000",
+      "condition": "",
+      "message": "missing expression"
+    },
+    {
+      "ora": 937,
+      "code": "ORA-00937",
+      "sqlstate": "42000",
+      "condition": "",
+      "message": "not a single-group group function"
+    },
+    {
+      "ora": 942,
+      "code": "ORA-00942",
+      "sqlstate": "42000",
+      "condition": "",
+      "message": "table or view does not exist"
+    },
+    {
+      "ora": 955,
+      "code": "ORA-00955",
+      "sqlstate": "42000",
+      "condition": "",
+      "message": "name is already used by an existing object"
+    },
+    {
+      "ora": 979,
+      "code": "ORA-00979",
+      "sqlstate": "42000",
+      "condition": "",
+      "message": "not a GROUP BY expression"
+    },
+    {
+      "ora": 1001,
+      "code": "ORA-01001",
+      "sqlstate": "24000",
+      "condition": "INVALID_CURSOR",
+      "message": "invalid cursor"
+    },
+    {
+      "ora": 1012,
+      "code": "ORA-01012",
+      "sqlstate": "08000",
+      "condition": "NOT_LOGGED_ON",
+      "message": "not logged on"
+    },
+    {
+      "ora": 1013,
+      "code": "ORA-01013",
+      "sqlstate": "57014",
+      "condition": "",
+      "message": "user requested cancel of current operation"
+    },
+    {
+      "ora": 1017,
+      "code": "ORA-01017",
+      "sqlstate": "72000",
+      "condition": "LOGIN_DENIED",
+      "message": "invalid username/password; logon denied"
+    },
+    {
+      "ora": 1031,
+      "code": "ORA-01031",
+      "sqlstate": "42000",
+      "condition": "",
+      "message": "insufficient privileges"
+    },
+    {
+      "ora": 1400,
+      "code": "ORA-01400",
+      "sqlstate": "23000",
+      "condition": "",
+      "message": "cannot insert NULL into (string)"
+    },
+    {
+      "ora": 1403,
+      "code": "ORA-01403",
+      "sqlstate": "02000",
+      "condition": "NO_DATA_FOUND",
+      "message": "no data found"
+    },
+    {
+      "ora": 1405,
+      "code": "ORA-01405",
+      "sqlstate": "22004",
+      "condition": "",
+      "message": "fetched column value is NULL"
+    },
+    {
+      "ora": 1410,
+      "code": "ORA-01410",
+      "sqlstate": "22000",
+      "condition": "SYS_INVALID_ROWID",
+      "message": "invalid ROWID"
+    },
+    {
+      "ora": 1422,
+      "code": "ORA-01422",
+      "sqlstate": "21000",
+      "condition": "TOO_MANY_ROWS",
+      "message": "exact fetch returns more than requested number of rows"
+    },
+    {
+      "ora": 1426,
+      "code": "ORA-01426",
+      "sqlstate": "22003",
+      "condition": "",
+      "message": "numeric overflow"
+    },
+    {
+      "ora": 1427,
+      "code": "ORA-01427",
+      "sqlstate": "21000",
+      "condition": "",
+      "message": "single-row subquery returns more than one row"
+    },
+    {
+      "ora": 1428,
+      "code": "ORA-01428",
+      "sqlstate": "22023",
+      "condition": "",
+      "message": "argument 'string' is out of range"
+    },
+    {
+      "ora": 1438,
+      "code": "ORA-01438",
+      "sqlstate": "22003",
+      "condition": "",
+      "message": "value larger than specified precision allowed for this column"
+    },
+    {
+      "ora": 1453,
+      "code": "ORA-01453",
+      "sqlstate": "25000",
+      "condition": "",
+      "message": "SET TRANSACTION must be first statement of transaction"
+    },
+    {
+      "ora": 1476,
+      "code": "ORA-01476",
+      "sqlstate": "22012",
+      "condition": "ZERO_DIVIDE",
+      "message": "divisor is equal to zero"
+    },
+    {
+      "ora": 1489,
+      "code": "ORA-01489",
+      "sqlstate": "22001",
+      "condition": "",
+      "message": "result of string concatenation is too long"
+    },
+    {
+      "ora": 1652,
+      "code": "ORA-01652",
+      "sqlstate": "53100",
+      "condition": "",
+      "message": "unable to extend temp segment by string in tablespace string"
+    },
+    {
+      "ora": 1705,
+      "code": "ORA-01705",
+      "sqlstate": "42000",
+      "condition": "",
+      "message": "an outer join cannot be specified on a correlation column"
+    },
+    {
+      "ora": 1719,
+      "code": "ORA-01719",
+      "sqlstate": "42000",
+      "condition": "",
+      "message": "outer join operator (+) not allowed in operand of OR or IN"
+    },
+    {
+      "ora": 1722,
+      "code": "ORA-01722",
+      "sqlstate": "22018",
+      "condition": "INVALID_NUMBER",
+      "message": "invalid number"
+    },
+    {
+      "ora": 1760,
+      "code": "ORA-01760",
+      "sqlstate": "22023",
+      "condition": "",
+      "message": "illegal argument for function"
+    },
+    {
+      "ora": 1790,
+      "code": "ORA-01790",
+      "sqlstate": "42000",
+      "condition": "",
+      "message": "expression must have same datatype as corresponding expression"
+    },
+    {
+      "ora": 1799,
+      "code": "ORA-01799",
+      "sqlstate": "42000",
+      "condition": "",
+      "message": "a column may not be outer-joined to a subquery"
+    },
+    {
+      "ora": 1830,
+      "code": "ORA-01830",
+      "sqlstate": "22007",
+      "condition": "",
+      "message": "date format picture ends before converting entire input string"
+    },
+    {
+      "ora": 1843,
+      "code": "ORA-01843",
+      "sqlstate": "22007",
+      "condition": "",
+      "message": "not a valid month"
+    },
+    {
+      "ora": 1861,
+      "code": "ORA-01861",
+      "sqlstate": "22007",
+      "condition": "",
+      "message": "literal does not match format string"
+    },
+    {
+      "ora": 2091,
+      "code": "ORA-02091",
+      "sqlstate": "40000",
+      "condition": "",
+      "message": "transaction rolled back"
+    },
+    {
+      "ora": 2290,
+      "code": "ORA-02290",
+      "sqlstate": "23000",
+      "condition": "",
+      "message": "check constraint (string.string) violated"
+    },
+    {
+      "ora": 2291,
+      "code": "ORA-02291",
+      "sqlstate": "23000",
+      "condition": "",
+      "message": "integrity constraint (string.string) violated - parent key not found"
+    },
+    {
+      "ora": 2292,
+      "code": "ORA-02292",
+      "sqlstate": "23000",
+      "condition": "",
+      "message": "integrity constraint (string.string) violated - child record found"
+    },
+    {
+      "ora": 2303,
+      "code": "ORA-02303",
+      "sqlstate": "2BP01",
+      "condition": "",
+      "message": "cannot drop or replace a type with type or table dependents"
+    },
+    {
+      "ora": 2396,
+      "code": "ORA-02396",
+      "sqlstate": "08000",
+      "condition": "",
+      "message": "exceeded maximum idle time, please connect again"
+    },
+    {
+      "ora": 3001,
+      "code": "ORA-03001",
+      "sqlstate": "0A000",
+      "condition": "",
+      "message": "unimplemented feature"
+    },
+    {
+      "ora": 3113,
+      "code": "ORA-03113",
+      "sqlstate": "08006",
+      "condition": "",
+      "message": "end-of-file on communication channel"
+    },
+    {
+      "ora": 4061,
+      "code": "ORA-04061",
+      "sqlstate": "65000",
+      "condition": "",
+      "message": "existing state of package body string has been invalidated"
+    },
+    {
+      "ora": 4063,
+      "code": "ORA-04063",
+      "sqlstate": "42000",
+      "condition": "",
+      "message": "string has errors"
+    },
+    {
+      "ora": 4068,
+      "code": "ORA-04068",
+      "sqlstate": "65000",
+      "condition": "",
+      "message": "existing state of packages string has been discarded"
+    },
+    {
+      "ora": 6500,
+      "code": "ORA-06500",
+      "sqlstate": "65000",
+      "condition": "STORAGE_ERROR",
+      "message": "PL/SQL: storage error"
+    },
+    {
+      "ora": 6501,
+      "code": "ORA-06501",
+      "sqlstate": "65000",
+      "condition": "PROGRAM_ERROR",
+      "message": "PL/SQL: program error"
+    },
+    {
+      "ora": 6502,
+      "code": "ORA-06502",
+      "sqlstate": "65000",
+      "condition": "VALUE_ERROR",
+      "message": "PL/SQL: numeric or value error: string"
+    },
+    {
+      "ora": 6504,
+      "code": "ORA-06504",
+      "sqlstate": "65000",
+      "condition": "ROWTYPE_MISMATCH",
+      "message": "PL/SQL: Return types of Result Set variables or query do not match"
+    },
+    {
+      "ora": 6508,
+      "code": "ORA-06508",
+      "sqlstate": "65000",
+      "condition": "",
+      "message": "PL/SQL: could not find program unit being called: string"
+    },
+    {
+      "ora": 6511,
+      "code": "ORA-06511",
+      "sqlstate": "24000",
+      "condition": "CURSOR_ALREADY_OPEN",
+      "message": "PL/SQL: cursor already open"
+    },
+    {
+      "ora": 6512,
+      "code": "ORA-06512",
+      "sqlstate": "65000",
+      "condition": "",
+      "message": "at string line string"
+    },
+    {
+      "ora": 6530,
+      "code": "ORA-06530",
+      "sqlstate": "22000",
+      "condition": "ACCESS_INTO_NULL",
+      "message": "reference to uninitialized composite"
+    },
+    {
+      "ora": 6531,
+      "code": "ORA-06531",
+      "sqlstate": "22000",
+      "condition": "COLLECTION_IS_NULL",
+      "message": "reference to uninitialized collection"
+    },
+    {
+      "ora": 6532,
+      "code": "ORA-06532",
+      "sqlstate": "22000",
+      "condition": "SUBSCRIPT_OUTSIDE_LIMIT",
+      "message": "subscript outside limit"
+    },
+    {
+      "ora": 6533,
+      "code": "ORA-06533",
+      "sqlstate": "22000",
+      "condition": "SUBSCRIPT_BEYOND_COUNT",
+      "message": "subscript beyond count"
+    },
+    {
+      "ora": 6550,
+      "code": "ORA-06550",
+      "sqlstate": "65000",
+      "condition": "",
+      "message": "line string, column string:\nstring"
+    },
+    {
+      "ora": 6572,
+      "code": "ORA-06572",
+      "sqlstate": "65000",
+      "condition": "",
+      "message": "Function string has out arguments."
+    },
+    {
+      "ora": 6578,
+      "code": "ORA-06578",
+      "sqlstate": "65000",
+      "condition": "",
+      "message": "output parameter cannot be a duplicate bind"
+    },
+    {
+      "ora": 6592,
+      "code": "ORA-06592",
+      "sqlstate": "20000",
+      "condition": "CASE_NOT_FOUND",
+      "message": "CASE not found while executing CASE expression"
+    },
+    {
+      "ora": 8177,
+      "code": "ORA-08177",
+      "sqlstate": "40001",
+      "condition": "",
+      "message": "can't serialize access for this transaction"
+    },
+    {
+      "ora": 12505,
+      "code": "ORA-12505",
+      "sqlstate": "08001",
+      "condition": "",
+      "message": "TNS:listener does not currently know of SID given in connect descriptor"
+    },
+    {
+      "ora": 12514,
+      "code": "ORA-12514",
+      "sqlstate": "08001",
+      "condition": "",
+      "message": "TNS:listener does not currently know of service requested in connect descriptor"
+    },
+    {
+      "ora": 12541,
+      "code": "ORA-12541",
+      "sqlstate": "08001",
+      "condition": "",
+      "message": "TNS:no listener"
+    },
+    {
+      "ora": 12560,
+      "code": "ORA-12560",
+      "sqlstate": "08006",
+      "condition": "",
+      "message": "TNS:protocol adapter error"
+    },
+    {
+      "ora": 12571,
+      "code": "ORA-12571",
+      "sqlstate": "08006",
+      "condition": "",
+      "message": "TNS:packet writer failure"
+    },
+    {
+      "ora": 12592,
+      "code": "ORA-12592",
+      "sqlstate": "08006",
+      "condition": "",
+      "message": "TNS:bad packet"
+    },
+    {
+      "ora": 12899,
+      "code": "ORA-12899",
+      "sqlstate": "22001",
+      "condition": "",
+      "message": "value too large for column string (actual: string, maximum: string)"
+    },
+    {
+      "ora": 20000,
+      "code": "ORA-20000",
+      "sqlstate": "HY000",
+      "condition": "",
+      "message": "user application error"
+    },
+    {
+      "ora": 23322,
+      "code": "ORA-23322",
+      "sqlstate": "42501",
+      "condition": "",
+      "message": "user does not have privileges for reading the pipe"
+    },
+    {
+      "ora": 28000,
+      "code": "ORA-28000",
+      "sqlstate": "28000",
+      "condition": "",
+      "message": "the account is locked"
+    },
+    {
+      "ora": 28001,
+      "code": "ORA-28001",
+      "sqlstate": "28001",
+      "condition": "",
+      "message": "password has expired"
+    },
+    {
+      "ora": 30625,
+      "code": "ORA-30625",
+      "sqlstate": "22000",
+      "condition": "SELF_IS_NULL",
+      "message": "method dispatch on NULL SELF argument is disallowed"
+    }
+  ],
+  "sqlstate_li": [
+    {
+      "sqlstate": "00000",
+      "severity": "S",
+      "macro": "ERRCODE_SUCCESSFUL_COMPLETION",
+      "condition": "successful_completion"
+    },
+    {
+      "sqlstate": "01000",
+      "severity": "W",
+      "macro": "ERRCODE_WARNING",
+      "condition": "warning"
+    },
+    {
+      "sqlstate": "0100C",
+      "severity": "W",
+      "macro": "ERRCODE_WARNING_DYNAMIC_RESULT_SETS_RETURNED",
+      "condition": "dynamic_result_sets_returned"
+    },
+    {
+      "sqlstate": "01008",
+      "severity": "W",
+      "macro": "ERRCODE_WARNING_IMPLICIT_ZERO_BIT_PADDING",
+      "condition": "implicit_zero_bit_padding"
+    },
+    {
+      "sqlstate": "01003",
+      "severity": "W",
+      "macro": "ERRCODE_WARNING_NULL_VALUE_ELIMINATED_IN_SET_FUNCTION",
+      "condition": "null_value_eliminated_in_set_function"
+    },
+    {
+      "sqlstate": "01007",
+      "severity": "W",
+      "macro": "ERRCODE_WARNING_PRIVILEGE_NOT_GRANTED",
+      "condition": "privilege_not_granted"
+    },
+    {
+      "sqlstate": "01006",
+      "severity": "W",
+      "macro": "ERRCODE_WARNING_PRIVILEGE_NOT_REVOKED",
+      "condition": "privilege_not_revoked"
+    },
+    {
+      "sqlstate": "01004",
+      "severity": "W",
+      "macro": "ERRCODE_WARNING_STRING_DATA_RIGHT_TRUNCATION",
+      "condition": "string_data_right_truncation"
+    },
+    {
+      "sqlstate": "01P01",
+      "severity": "W",
+      "macro": "ERRCODE_WARNING_DEPRECATED_FEATURE",
+      "condition": "deprecated_feature"
+    },
+    {
+      "sqlstate": "02000",
+      "severity": "W",
+      "macro": "ERRCODE_NO_DATA",
+      "condition": "no_data"
+    },
+    {
+      "sqlstate": "02001",
+      "severity": "W",
+      "macro": "ERRCODE_NO_ADDITIONAL_DYNAMIC_RESULT_SETS_RETURNED",
+      "condition": "no_additional_dynamic_result_sets_returned"
+    },
+    {
+      "sqlstate": "03000",
+      "severity": "E",
+      "macro": "ERRCODE_SQL_STATEMENT_NOT_YET_COMPLETE",
+      "condition": "sql_statement_not_yet_complete"
+    },
+    {
+      "sqlstate": "08000",
+      "severity": "E",
+      "macro": "ERRCODE_CONNECTION_EXCEPTION",
+      "condition": "connection_exception"
+    },
+    {
+      "sqlstate": "08003",
+      "severity": "E",
+      "macro": "ERRCODE_CONNECTION_DOES_NOT_EXIST",
+      "condition": "connection_does_not_exist"
+    },
+    {
+      "sqlstate": "08006",
+      "severity": "E",
+      "macro": "ERRCODE_CONNECTION_FAILURE",
+      "condition": "connection_failure"
+    },
+    {
+      "sqlstate": "08001",
+      "severity": "E",
+      "macro": "ERRCODE_SQLCLIENT_UNABLE_TO_ESTABLISH_SQLCONNECTION",
+      "condition": "sqlclient_unable_to_establish_sqlconnection"
+    },
+    {
+      "sqlstate": "08004",
+      "severity": "E",
+      "macro": "ERRCODE_SQLSERVER_REJECTED_ESTABLISHMENT_OF_SQLCONNECTION",
+      "condition": "sqlserver_rejected_establishment_of_sqlconnection"
+    },
+    {
+      "sqlstate": "08007",
+      "severity": "E",
+      "macro": "ERRCODE_TRANSACTION_RESOLUTION_UNKNOWN",
+      "condition": "transaction_resolution_unknown"
+    },
+    {
+      "sqlstate": "08P01",
+      "severity": "E",
+      "macro": "ERRCODE_PROTOCOL_VIOLATION",
+      "condition": "protocol_violation"
+    },
+    {
+      "sqlstate": "09000",
+      "severity": "E",
+      "macro": "ERRCODE_TRIGGERED_ACTION_EXCEPTION",
+      "condition": "triggered_action_exception"
+    },
+    {
+      "sqlstate": "0A000",
+      "severity": "E",
+      "macro": "ERRCODE_FEATURE_NOT_SUPPORTED",
+      "condition": "feature_not_supported"
+    },
+    {
+      "sqlstate": "0B000",
+      "severity": "E",
+      "macro": "ERRCODE_INVALID_TRANSACTION_INITIATION",
+      "condition": "invalid_transaction_initiation"
+    },
+    {
+      "sqlstate": "0F000",
+      "severity": "E",
+      "macro": "ERRCODE_LOCATOR_EXCEPTION",
+      "condition": "locator_exception"
+    },
+    {
+      "sqlstate": "0F001",
+      "severity": "E",
+      "macro": "ERRCODE_L_E_INVALID_SPECIFICATION",
+      "condition": "invalid_locator_specification"
+    },
+    {
+      "sqlstate": "0L000",
+      "severity": "E",
+      "macro": "ERRCODE_INVALID_GRANTOR",
+      "condition": "invalid_grantor"
+    },
+    {
+      "sqlstate": "0LP01",
+      "severity": "E",
+      "macro": "ERRCODE_INVALID_GRANT_OPERATION",
+      "condition": "invalid_grant_operation"
+    },
+    {
+      "sqlstate": "0P000",
+      "severity": "E",
+      "macro": "ERRCODE_INVALID_ROLE_SPECIFICATION",
+      "condition": "invalid_role_specification"
+    },
+    {
+      "sqlstate": "0Z000",
+      "severity": "E",
+      "macro": "ERRCODE_DIAGNOSTICS_EXCEPTION",
+      "condition": "diagnostics_exception"
+    },
+    {
+      "sqlstate": "0Z002",
+      "severity": "E",
+      "macro": "ERRCODE_STACKED_DIAGNOSTICS_ACCESSED_WITHOUT_ACTIVE_HANDLER",
+      "condition": "stacked_diagnostics_accessed_without_active_handler"
+    },
+    {
+      "sqlstate": "20000",
+      "severity": "E",
+      "macro": "ERRCODE_CASE_NOT_FOUND",
+      "condition": "case_not_found"
+    },
+    {
+      "sqlstate": "21000",
+      "severity": "E",
+      "macro": "ERRCODE_CARDINALITY_VIOLATION",
+      "condition": "cardinality_violation"
+    },
+    {
+      "sqlstate": "22000",
+      "severity": "E",
+      "macro": "ERRCODE_DATA_EXCEPTION",
+      "condition": "data_exception"
+    },
+    {
+      "sqlstate": "2202E",
+      "severity": "E",
+      "macro": "ERRCODE_ARRAY_ELEMENT_ERROR",
+      "condition": ""
+    },
+    {
+      "sqlstate": "2202E",
+      "severity": "E",
+      "macro": "ERRCODE_ARRAY_SUBSCRIPT_ERROR",
+      "condition": "array_subscript_error"
+    },
+    {
+      "sqlstate": "22021",
+      "severity": "E",
+      "macro": "ERRCODE_CHARACTER_NOT_IN_REPERTOIRE",
+      "condition": "character_not_in_repertoire"
+    },
+    {
+      "sqlstate": "22008",
+      "severity": "E",
+      "macro": "ERRCODE_DATETIME_FIELD_OVERFLOW",
+      "condition": "datetime_field_overflow"
+    },
+    {
+      "sqlstate": "22008",
+      "severity": "E",
+      "macro": "ERRCODE_DATETIME_VALUE_OUT_OF_RANGE",
+      "condition": ""
+    },
+    {
+      "sqlstate": "22012",
+      "severity": "E",
+      "macro": "ERRCODE_DIVISION_BY_ZERO",
+      "condition": "division_by_zero"
+    },
+    {
+      "sqlstate": "22005",
+      "severity": "E",
+      "macro": "ERRCODE_ERROR_IN_ASSIGNMENT",
+      "condition": "error_in_assignment"
+    },
+    {
+      "sqlstate": "2200B",
+      "severity": "E",
+      "macro": "ERRCODE_ESCAPE_CHARACTER_CONFLICT",
+      "condition": "escape_character_conflict"
+    },
+    {
+      "sqlstate": "22022",
+      "severity": "E",
+      "macro": "ERRCODE_INDICATOR_OVERFLOW",
+      "condition": "indicator_overflow"
+    },
+    {
+      "sqlstate": "22015",
+      "severity": "E",
+      "macro": "ERRCODE_INTERVAL_FIELD_OVERFLOW",
+      "condition": "interval_field_overflow"
+    },
+    {
+      "sqlstate": "2201E",
+      "severity": "E",
+      "macro": "ERRCODE_INVALID_ARGUMENT_FOR_LOG",
+      "condition": "invalid_argument_for_logarithm"
+    },
+    {
+      "sqlstate": "22014",
+      "severity": "E",
+      "macro": "ERRCODE_INVALID_ARGUMENT_FOR_NTILE",
+      "condition": "invalid_argument_for_ntile_function"
+    },
+    {
+      "sqlstate": "22016",
+      "severity": "E",
+      "macro": "ERRCODE_INVALID_ARGUMENT_FOR_NTH_VALUE",
+      "condition": "invalid_argument_for_nth_value_function"
+    },
+    {
+      "sqlstate": "2201F",
+      "severity": "E",
+      "macro": "ERRCODE_INVALID_ARGUMENT_FOR_POWER_FUNCTION",
+      "condition": "invalid_argument_for_power_function"
+    },
+    {
+      "sqlstate": "2201G",
+      "severity": "E",
+      "macro": "ERRCODE_INVALID_ARGUMENT_FOR_WIDTH_BUCKET_FUNCTION",
+      "condition": "invalid_argument_for_width_bucket_function"
+    },
+    {
+      "sqlstate": "22018",
+      "severity": "E",
+      "macro": "ERRCODE_INVALID_CHARACTER_VALUE_FOR_CAST",
+      "condition": "invalid_character_value_for_cast"
+    },
+    {
+      "sqlstate": "22007",
+      "severity": "E",
+      "macro": "ERRCODE_INVALID_DATETIME_FORMAT",
+      "condition": "invalid_datetime_format"
+    },
+    {
+      "sqlstate": "22019",
+      "severity": "E",
+      "macro": "ERRCODE_INVALID_ESCAPE_CHARACTER",
+      "condition": "invalid_escape_character"
+    },
+    {
+      "sqlstate": "2200D",
+      "severity": "E",
+      "macro": "ERRCODE_INVALID_ESCAPE_OCTET",
+      "condition": "invalid_escape_octet"
+    },
+    {
+      "sqlstate": "22025",
+      "severity": "E",
+      "macro": "ERRCODE_INVALID_ESCAPE_SEQUENCE",
+      "condition": "invalid_escape_sequence"
+    },
+    {
+      "sqlstate": "22P06",
+      "severity": "E",
+      "macro": "ERRCODE_NONSTANDARD_USE_OF_ESCAPE_CHARACTER",
+      "condition": "nonstandard_use_of_escape_character"
+    },
+    {
+      "sqlstate": "22010",
+      "severity": "E",
+      "macro": "ERRCODE_INVALID_INDICATOR_PARAMETER_VALUE",
+      "condition": "invalid_indicator_parameter_value"
+    },
+    {
+      "sqlstate": "22023",
+      "severity": "E",
+      "macro": "ERRCODE_INVALID_PARAMETER_VALUE",
+      "condition": "invalid_parameter_value"
+    },
+    {
+      "sqlstate": "22013",
+      "severity": "E",
+      "macro": "ERRCODE_INVALID_PRECEDING_OR_FOLLOWING_SIZE",
+      "condition": "invalid_preceding_or_following_size"
+    },
+    {
+      "sqlstate": "2201B",
+      "severity": "E",
+      "macro": "ERRCODE_INVALID_REGULAR_EXPRESSION",
+      "condition": "invalid_regular_expression"
+    },
+    {
+      "sqlstate": "2201W",
+      "severity": "E",
+      "macro": "ERRCODE_INVALID_ROW_COUNT_IN_LIMIT_CLAUSE",
+      "condition": "invalid_row_count_in_limit_clause"
+    },
+    {
+      "sqlstate": "2201X",
+      "severity": "E",
+      "macro": "ERRCODE_INVALID_ROW_COUNT_IN_RESULT_OFFSET_CLAUSE",
+      "condition": "invalid_row_count_in_result_offset_clause"
+    },
+    {
+      "sqlstate": "2202H",
+      "severity": "E",
+      "macro": "ERRCODE_INVALID_TABLESAMPLE_ARGUMENT",
+      "condition": "invalid_tablesample_argument"
+    },
+    {
+      "sqlstate": "2202G",
+      "severity": "E",
+      "macro": "ERRCODE_INVALID_TABLESAMPLE_REPEAT",
+      "condition": "invalid_tablesample_repeat"
+    },
+    {
+      "sqlstate": "22009",
+      "severity": "E",
+      "macro": "ERRCODE_INVALID_TIME_ZONE_DISPLACEMENT_VALUE",
+      "condition": "invalid_time_zone_displacement_value"
+    },
+    {
+      "sqlstate": "2200C",
+      "severity": "E",
+      "macro": "ERRCODE_INVALID_USE_OF_ESCAPE_CHARACTER",
+      "condition": "invalid_use_of_escape_character"
+    },
+    {
+      "sqlstate": "2200G",
+      "severity": "E",
+      "macro": "ERRCODE_MOST_SPECIFIC_TYPE_MISMATCH",
+      "condition": "most_specific_type_mismatch"
+    },
+    {
+      "sqlstate": "22004",
+      "severity": "E",
+      "macro": "ERRCODE_NULL_VALUE_NOT_ALLOWED",
+      "condition": "null_value_not_allowed"
+    },
+    {
+      "sqlstate": "22002",
+      "severity": "E",
+      "macro": "ERRCODE_NULL_VALUE_NO_INDICATOR_PARAMETER",
+      "condition": "null_value_no_indicator_parameter"
+    },
+    {
+      "sqlstate": "22003",
+      "severity": "E",
+      "macro": "ERRCODE_NUMERIC_VALUE_OUT_OF_RANGE",
+      "condition": "numeric_value_out_of_range"
+    },
+    {
+      "sqlstate": "2200H",
+      "severity": "E",
+      "macro": "ERRCODE_SEQUENCE_GENERATOR_LIMIT_EXCEEDED",
+      "condition": "sequence_generator_limit_exceeded"
+    },
+    {
+      "sqlstate": "22026",
+      "severity": "E",
+      "macro": "ERRCODE_STRING_DATA_LENGTH_MISMATCH",
+      "condition": "string_data_length_mismatch"
+    },
+    {
+      "sqlstate": "22001",
+      "severity": "E",
+      "macro": "ERRCODE_STRING_DATA_RIGHT_TRUNCATION",
+      "condition": "string_data_right_truncation"
+    },
+    {
+      "sqlstate": "22011",
+      "severity": "E",
+      "macro": "ERRCODE_SUBSTRING_ERROR",
+      "condition": "substring_error"
+    },
+    {
+      "sqlstate": "22027",
+      "severity": "E",
+      "macro": "ERRCODE_TRIM_ERROR",
+      "condition": "trim_error"
+    },
+    {
+      "sqlstate": "22024",
+      "severity": "E",
+      "macro": "ERRCODE_UNTERMINATED_C_STRING",
+      "condition": "unterminated_c_string"
+    },
+    {
+      "sqlstate": "2200F",
+      "severity": "E",
+      "macro": "ERRCODE_ZERO_LENGTH_CHARACTER_STRING",
+      "condition": "zero_length_character_string"
+    },
+    {
+      "sqlstate": "22P01",
+      "severity": "E",
+      "macro": "ERRCODE_FLOATING_POINT_EXCEPTION",
+      "condition": "floating_point_exception"
+    },
+    {
+      "sqlstate": "22P02",
+      "severity": "E",
+      "macro": "ERRCODE_INVALID_TEXT_REPRESENTATION",
+      "condition": "invalid_text_representation"
+    },
+    {
+      "sqlstate": "22P03",
+      "severity": "E",
+      "macro": "ERRCODE_INVALID_BINARY_REPRESENTATION",
+      "condition": "invalid_binary_representation"
+    },
+    {
+      "sqlstate": "22P04",
+      "severity": "E",
+      "macro": "ERRCODE_BAD_COPY_FILE_FORMAT",
+      "condition": "bad_copy_file_format"
+    },
+    {
+      "sqlstate": "22P05",
+      "severity": "E",
+      "macro": "ERRCODE_UNTRANSLATABLE_CHARACTER",
+      "condition": "untranslatable_character"
+    },
+    {
+      "sqlstate": "22P07",
+      "severity": "E",
+      "macro": "ERRCODE_DATUM_VERSION_MISMATCH",
+      "condition": "datum_version_mismatch"
+    },
+    {
+      "sqlstate": "2200L",
+      "severity": "E",
+      "macro": "ERRCODE_NOT_AN_XML_DOCUMENT",
+      "condition": "not_an_xml_document"
+    },
+    {
+      "sqlstate": "2200M",
+      "severity": "E",
+      "macro": "ERRCODE_INVALID_XML_DOCUMENT",
+      "condition": "invalid_xml_document"
+    },
+    {
+      "sqlstate": "2200N",
+      "severity": "E",
+      "macro": "ERRCODE_INVALID_XML_CONTENT",
+      "condition": "invalid_xml_content"
+    },
+    {
+      "sqlstate": "2200S",
+      "severity": "E",
+      "macro": "ERRCODE_INVALID_XML_COMMENT",
+      "condition": "invalid_xml_comment"
+    },
+    {
+      "sqlstate": "2200T",
+      "severity": "E",
+      "macro": "ERRCODE_INVALID_XML_PROCESSING_INSTRUCTION",
+      "condition": "invalid_xml_processing_instruction"
+    },
+    {
+      "sqlstate": "22030",
+      "severity": "E",
+      "macro": "ERRCODE_DUPLICATE_JSON_OBJECT_KEY_VALUE",
+      "condition": "duplicate_json_object_key_value"
+    },
+    {
+      "sqlstate": "22031",
+      "severity": "E",
+      "macro": "ERRCODE_INVALID_ARGUMENT_FOR_SQL_JSON_DATETIME_FUNCTION",
+      "condition": "invalid_argument_for_sql_json_datetime_function"
+    },
+    {
+      "sqlstate": "22032",
+      "severity": "E",
+      "macro": "ERRCODE_INVALID_JSON_TEXT",
+      "condition": "invalid_json_text"
+    },
+    {
+      "sqlstate": "22033",
+      "severity": "E",
+      "macro": "ERRCODE_INVALID_SQL_JSON_SUBSCRIPT",
+      "condition": "invalid_sql_json_subscript"
+    },
+    {
+      "sqlstate": "22034",
+      "severity": "E",
+      "macro": "ERRCODE_MORE_THAN_ONE_SQL_JSON_ITEM",
+      "condition": "more_than_one_sql_json_item"
+    },
+    {
+      "sqlstate": "22035",
+      "severity": "E",
+      "macro": "ERRCODE_NO_SQL_JSON_ITEM",
+      "condition": "no_sql_json_item"
+    },
+    {
+      "sqlstate": "22036",
+      "severity": "E",
+      "macro": "ERRCODE_NON_NUMERIC_SQL_JSON_ITEM",
+      "condition": "non_numeric_sql_json_item"
+    },
+    {
+      "sqlstate": "22037",
+      "severity": "E",
+      "macro": "ERRCODE_NON_UNIQUE_KEYS_IN_A_JSON_OBJECT",
+      "condition": "non_unique_keys_in_a_json_object"
+    },
+    {
+      "sqlstate": "22038",
+      "severity": "E",
+      "macro": "ERRCODE_SINGLETON_SQL_JSON_ITEM_REQUIRED",
+      "condition": "singleton_sql_json_item_required"
+    },
+    {
+      "sqlstate": "22039",
+      "severity": "E",
+      "macro": "ERRCODE_SQL_JSON_ARRAY_NOT_FOUND",
+      "condition": "sql_json_array_not_found"
+    },
+    {
+      "sqlstate": "2203A",
+      "severity": "E",
+      "macro": "ERRCODE_SQL_JSON_MEMBER_NOT_FOUND",
+      "condition": "sql_json_member_not_found"
+    },
+    {
+      "sqlstate": "2203B",
+      "severity": "E",
+      "macro": "ERRCODE_SQL_JSON_NUMBER_NOT_FOUND",
+      "condition": "sql_json_number_not_found"
+    },
+    {
+      "sqlstate": "2203C",
+      "severity": "E",
+      "macro": "ERRCODE_SQL_JSON_OBJECT_NOT_FOUND",
+      "condition": "sql_json_object_not_found"
+    },
+    {
+      "sqlstate": "2203D",
+      "severity": "E",
+      "macro": "ERRCODE_TOO_MANY_JSON_ARRAY_ELEMENTS",
+      "condition": "too_many_json_array_elements"
+    },
+    {
+      "sqlstate": "2203E",
+      "severity": "E",
+      "macro": "ERRCODE_TOO_MANY_JSON_OBJECT_MEMBERS",
+      "condition": "too_many_json_object_members"
+    },
+    {
+      "sqlstate": "2203F",
+      "severity": "E",
+      "macro": "ERRCODE_SQL_JSON_SCALAR_REQUIRED",
+      "condition": "sql_json_scalar_required"
+    },
+    {
+      "sqlstate": "2203G",
+      "severity": "E",
+      "macro": "ERRCODE_SQL_JSON_ITEM_CANNOT_BE_CAST_TO_TARGET_TYPE",
+      "condition": "sql_json_item_cannot_be_cast_to_target_type"
+    },
+    {
+      "sqlstate": "23000",
+      "severity": "E",
+      "macro": "ERRCODE_INTEGRITY_CONSTRAINT_VIOLATION",
+      "condition": "integrity_constraint_violation"
+    },
+    {
+      "sqlstate": "23001",
+      "severity": "E",
+      "macro": "ERRCODE_RESTRICT_VIOLATION",
+      "condition": "restrict_violation"
+    },
+    {
+      "sqlstate": "23502",
+      "severity": "E",
+      "macro": "ERRCODE_NOT_NULL_VIOLATION",
+      "condition": "not_null_violation"
+    },
+    {
+      "sqlstate": "23503",
+      "severity": "E",
+      "macro": "ERRCODE_FOREIGN_KEY_VIOLATION",
+      "condition": "foreign_key_violation"
+    },
+    {
+      "sqlstate": "23505",
+      "severity": "E",
+      "macro": "ERRCODE_UNIQUE_VIOLATION",
+      "condition": "unique_violation"
+    },
+    {
+      "sqlstate": "23514",
+      "severity": "E",
+      "macro": "ERRCODE_CHECK_VIOLATION",
+      "condition": "check_violation"
+    },
+    {
+      "sqlstate": "23P01",
+      "severity": "E",
+      "macro": "ERRCODE_EXCLUSION_VIOLATION",
+      "condition": "exclusion_violation"
+    },
+    {
+      "sqlstate": "24000",
+      "severity": "E",
+      "macro": "ERRCODE_INVALID_CURSOR_STATE",
+      "condition": "invalid_cursor_state"
+    },
+    {
+      "sqlstate": "25000",
+      "severity": "E",
+      "macro": "ERRCODE_INVALID_TRANSACTION_STATE",
+      "condition": "invalid_transaction_state"
+    },
+    {
+      "sqlstate": "25001",
+      "severity": "E",
+      "macro": "ERRCODE_ACTIVE_SQL_TRANSACTION",
+      "condition": "active_sql_transaction"
+    },
+    {
+      "sqlstate": "25002",
+      "severity": "E",
+      "macro": "ERRCODE_BRANCH_TRANSACTION_ALREADY_ACTIVE",
+      "condition": "branch_transaction_already_active"
+    },
+    {
+      "sqlstate": "25008",
+      "severity": "E",
+      "macro": "ERRCODE_HELD_CURSOR_REQUIRES_SAME_ISOLATION_LEVEL",
+      "condition": "held_cursor_requires_same_isolation_level"
+    },
+    {
+      "sqlstate": "25003",
+      "severity": "E",
+      "macro": "ERRCODE_INAPPROPRIATE_ACCESS_MODE_FOR_BRANCH_TRANSACTION",
+      "condition": "inappropriate_access_mode_for_branch_transaction"
+    },
+    {
+      "sqlstate": "25004",
+      "severity": "E",
+      "macro": "ERRCODE_INAPPROPRIATE_ISOLATION_LEVEL_FOR_BRANCH_TRANSACTION",
+      "condition": "inappropriate_isolation_level_for_branch_transaction"
+    },
+    {
+      "sqlstate": "25005",
+      "severity": "E",
+      "macro": "ERRCODE_NO_ACTIVE_SQL_TRANSACTION_FOR_BRANCH_TRANSACTION",
+      "condition": "no_active_sql_transaction_for_branch_transaction"
+    },
+    {
+      "sqlstate": "25006",
+      "severity": "E",
+      "macro": "ERRCODE_READ_ONLY_SQL_TRANSACTION",
+      "condition": "read_only_sql_transaction"
+    },
+    {
+      "sqlstate": "25007",
+      "severity": "E",
+      "macro": "ERRCODE_SCHEMA_AND_DATA_STATEMENT_MIXING_NOT_SUPPORTED",
+      "condition": "schema_and_data_statement_mixing_not_supported"
+    },
+    {
+      "sqlstate": "25P01",
+      "severity": "E",
+      "macro": "ERRCODE_NO_ACTIVE_SQL_TRANSACTION",
+      "condition": "no_active_sql_transaction"
+    },
+    {
+      "sqlstate": "25P02",
+      "severity": "E",
+      "macro": "ERRCODE_IN_FAILED_SQL_TRANSACTION",
+      "condition": "in_failed_sql_transaction"
+    },
+    {
+      "sqlstate": "25P03",
+      "severity": "E",
+      "macro": "ERRCODE_IDLE_IN_TRANSACTION_SESSION_TIMEOUT",
+      "condition": "idle_in_transaction_session_timeout"
+    },
+    {
+      "sqlstate": "26000",
+      "severity": "E",
+      "macro": "ERRCODE_INVALID_SQL_STATEMENT_NAME",
+      "condition": "invalid_sql_statement_name"
+    },
+    {
+      "sqlstate": "27000",
+      "severity": "E",
+      "macro": "ERRCODE_TRIGGERED_DATA_CHANGE_VIOLATION",
+      "condition": "triggered_data_change_violation"
+    },
+    {
+      "sqlstate": "28000",
+      "severity": "E",
+      "macro": "ERRCODE_INVALID_AUTHORIZATION_SPECIFICATION",
+      "condition": "invalid_authorization_specification"
+    },
+    {
+      "sqlstate": "28P01",
+      "severity": "E",
+      "macro": "ERRCODE_INVALID_PASSWORD",
+      "condition": "invalid_password"
+    },
+    {
+      "sqlstate": "2B000",
+      "severity": "E",
+      "macro": "ERRCODE_DEPENDENT_PRIVILEGE_DESCRIPTORS_STILL_EXIST",
+      "condition": "dependent_privilege_descriptors_still_exist"
+    },
+    {
+      "sqlstate": "2BP01",
+      "severity": "E",
+      "macro": "ERRCODE_DEPENDENT_OBJECTS_STILL_EXIST",
+      "condition": "dependent_objects_still_exist"
+    },
+    {
+      "sqlstate": "2D000",
+      "severity": "E",
+      "macro": "ERRCODE_INVALID_TRANSACTION_TERMINATION",
+      "condition": "invalid_transaction_termination"
+    },
+    {
+      "sqlstate": "2F000",
+      "severity": "E",
+      "macro": "ERRCODE_SQL_ROUTINE_EXCEPTION",
+      "condition": "sql_routine_exception"
+    },
+    {
+      "sqlstate": "2F005",
+      "severity": "E",
+      "macro": "ERRCODE_S_R_E_FUNCTION_EXECUTED_NO_RETURN_STATEMENT",
+      "condition": "function_executed_no_return_statement"
+    },
+    {
+      "sqlstate": "2F002",
+      "severity": "E",
+      "macro": "ERRCODE_S_R_E_MODIFYING_SQL_DATA_NOT_PERMITTED",
+      "condition": "modifying_sql_data_not_permitted"
+    },
+    {
+      "sqlstate": "2F003",
+      "severity": "E",
+      "macro": "ERRCODE_S_R_E_PROHIBITED_SQL_STATEMENT_ATTEMPTED",
+      "condition": "prohibited_sql_statement_attempted"
+    },
+    {
+      "sqlstate": "2F004",
+      "severity": "E",
+      "macro": "ERRCODE_S_R_E_READING_SQL_DATA_NOT_PERMITTED",
+      "condition": "reading_sql_data_not_permitted"
+    },
+    {
+      "sqlstate": "34000",
+      "severity": "E",
+      "macro": "ERRCODE_INVALID_CURSOR_NAME",
+      "condition": "invalid_cursor_name"
+    },
+    {
+      "sqlstate": "38000",
+      "severity": "E",
+      "macro": "ERRCODE_EXTERNAL_ROUTINE_EXCEPTION",
+      "condition": "external_routine_exception"
+    },
+    {
+      "sqlstate": "38001",
+      "severity": "E",
+      "macro": "ERRCODE_E_R_E_CONTAINING_SQL_NOT_PERMITTED",
+      "condition": "containing_sql_not_permitted"
+    },
+    {
+      "sqlstate": "38002",
+      "severity": "E",
+      "macro": "ERRCODE_E_R_E_MODIFYING_SQL_DATA_NOT_PERMITTED",
+      "condition": "modifying_sql_data_not_permitted"
+    },
+    {
+      "sqlstate": "38003",
+      "severity": "E",
+      "macro": "ERRCODE_E_R_E_PROHIBITED_SQL_STATEMENT_ATTEMPTED",
+      "condition": "prohibited_sql_statement_attempted"
+    },
+    {
+      "sqlstate": "38004",
+      "severity": "E",
+      "macro": "ERRCODE_E_R_E_READING_SQL_DATA_NOT_PERMITTED",
+      "condition": "reading_sql_data_not_permitted"
+    },
+    {
+      "sqlstate": "39000",
+      "severity": "E",
+      "macro": "ERRCODE_EXTERNAL_ROUTINE_INVOCATION_EXCEPTION",
+      "condition": "external_routine_invocation_exception"
+    },
+    {
+      "sqlstate": "39001",
+      "severity": "E",
+      "macro": "ERRCODE_E_R_I_E_INVALID_SQLSTATE_RETURNED",
+      "condition": "invalid_sqlstate_returned"
+    },
+    {
+      "sqlstate": "39004",
+      "severity": "E",
+      "macro": "ERRCODE_E_R_I_E_NULL_VALUE_NOT_ALLOWED",
+      "condition": "null_value_not_allowed"
+    },
+    {
+      "sqlstate": "39P01",
+      "severity": "E",
+      "macro": "ERRCODE_E_R_I_E_TRIGGER_PROTOCOL_VIOLATED",
+      "condition": "trigger_protocol_violated"
+    },
+    {
+      "sqlstate": "39P02",
+      "severity": "E",
+      "macro": "ERRCODE_E_R_I_E_SRF_PROTOCOL_VIOLATED",
+      "condition": "srf_protocol_violated"
+    },
+    {
+      "sqlstate": "39P03",
+      "severity": "E",
+      "macro": "ERRCODE_E_R_I_E_EVENT_TRIGGER_PROTOCOL_VIOLATED",
+      "condition": "event_trigger_protocol_violated"
+    },
+    {
+      "sqlstate": "3B000",
+      "severity": "E",
+      "macro": "ERRCODE_SAVEPOINT_EXCEPTION",
+      "condition": "savepoint_exception"
+    },
+    {
+      "sqlstate": "3B001",
+      "severity": "E",
+      "macro": "ERRCODE_S_E_INVALID_SPECIFICATION",
+      "condition": "invalid_savepoint_specification"
+    },
+    {
+      "sqlstate": "3D000",
+      "severity": "E",
+      "macro": "ERRCODE_INVALID_CATALOG_NAME",
+      "condition": "invalid_catalog_name"
+    },
+    {
+      "sqlstate": "3F000",
+      "severity": "E",
+      "macro": "ERRCODE_INVALID_SCHEMA_NAME",
+      "condition": "invalid_schema_name"
+    },
+    {
+      "sqlstate": "40000",
+      "severity": "E",
+      "macro": "ERRCODE_TRANSACTION_ROLLBACK",
+      "condition": "transaction_rollback"
+    },
+    {
+      "sqlstate": "40002",
+      "severity": "E",
+      "macro": "ERRCODE_T_R_INTEGRITY_CONSTRAINT_VIOLATION",
+      "condition": "transaction_integrity_constraint_violation"
+    },
+    {
+      "sqlstate": "40001",
+      "severity": "E",
+      "macro": "ERRCODE_T_R_SERIALIZATION_FAILURE",
+      "condition": "serialization_failure"
+    },
+    {
+      "sqlstate": "40003",
+      "severity": "E",
+      "macro": "ERRCODE_T_R_STATEMENT_COMPLETION_UNKNOWN",
+      "condition": "statement_completion_unknown"
+    },
+    {
+      "sqlstate": "40P01",
+      "severity": "E",
+      "macro": "ERRCODE_T_R_DEADLOCK_DETECTED",
+      "condition": "deadlock_detected"
+    },
+    {
+      "sqlstate": "42000",
+      "severity": "E",
+      "macro": "ERRCODE_SYNTAX_ERROR_OR_ACCESS_RULE_VIOLATION",
+      "condition": "syntax_error_or_access_rule_violation"
+    },
+    {
+      "sqlstate": "42601",
+      "severity": "E",
+      "macro": "ERRCODE_SYNTAX_ERROR",
+      "condition": "syntax_error"
+    },
+    {
+      "sqlstate": "42501",
+      "severity": "E",
+      "macro": "ERRCODE_INSUFFICIENT_PRIVILEGE",
+      "condition": "insufficient_privilege"
+    },
+    {
+      "sqlstate": "42846",
+      "severity": "E",
+      "macro": "ERRCODE_CANNOT_COERCE",
+      "condition": "cannot_coerce"
+    },
+    {
+      "sqlstate": "42803",
+      "severity": "E",
+      "macro": "ERRCODE_GROUPING_ERROR",
+      "condition": "grouping_error"
+    },
+    {
+      "sqlstate": "42P20",
+      "severity": "E",
+      "macro": "ERRCODE_WINDOWING_ERROR",
+      "condition": "windowing_error"
+    },
+    {
+      "sqlstate": "42P19",
+      "severity": "E",
+      "macro": "ERRCODE_INVALID_RECURSION",
+      "condition": "invalid_recursion"
+    },
+    {
+      "sqlstate": "42830",
+      "severity": "E",
+      "macro": "ERRCODE_INVALID_FOREIGN_KEY",
+      "condition": "invalid_foreign_key"
+    },
+    {
+      "sqlstate": "42602",
+      "severity": "E",
+      "macro": "ERRCODE_INVALID_NAME",
+      "condition": "invalid_name"
+    },
+    {
+      "sqlstate": "42622",
+      "severity": "E",
+      "macro": "ERRCODE_NAME_TOO_LONG",
+      "condition": "name_too_long"
+    },
+    {
+      "sqlstate": "42939",
+      "severity": "E",
+      "macro": "ERRCODE_RESERVED_NAME",
+      "condition": "reserved_name"
+    },
+    {
+      "sqlstate": "42804",
+      "severity": "E",
+      "macro": "ERRCODE_DATATYPE_MISMATCH",
+      "condition": "datatype_mismatch"
+    },
+    {
+      "sqlstate": "42P18",
+      "severity": "E",
+      "macro": "ERRCODE_INDETERMINATE_DATATYPE",
+      "condition": "indeterminate_datatype"
+    },
+    {
+      "sqlstate": "42P21",
+      "severity": "E",
+      "macro": "ERRCODE_COLLATION_MISMATCH",
+      "condition": "collation_mismatch"
+    },
+    {
+      "sqlstate": "42P22",
+      "severity": "E",
+      "macro": "ERRCODE_INDETERMINATE_COLLATION",
+      "condition": "indeterminate_collation"
+    },
+    {
+      "sqlstate": "42809",
+      "severity": "E",
+      "macro": "ERRCODE_WRONG_OBJECT_TYPE",
+      "condition": "wrong_object_type"
+    },
+    {
+      "sqlstate": "428C9",
+      "severity": "E",
+      "macro": "ERRCODE_GENERATED_ALWAYS",
+      "condition": "generated_always"
+    },
+    {
+      "sqlstate": "42703",
+      "severity": "E",
+      "macro": "ERRCODE_UNDEFINED_COLUMN",
+      "condition": "undefined_column"
+    },
+    {
+      "sqlstate": "34000",
+      "severity": "E",
+      "macro": "ERRCODE_UNDEFINED_CURSOR",
+      "condition": ""
+    },
+    {
+      "sqlstate": "3D000",
+      "severity": "E",
+      "macro": "ERRCODE_UNDEFINED_DATABASE",
+      "condition": ""
+    },
+    {
+      "sqlstate": "42883",
+      "severity": "E",
+      "macro": "ERRCODE_UNDEFINED_FUNCTION",
+      "condition": "undefined_function"
+    },
+    {
+      "sqlstate": "26000",
+      "severity": "E",
+      "macro": "ERRCODE_UNDEFINED_PSTATEMENT",
+      "condition": ""
+    },
+    {
+      "sqlstate": "3F000",
+      "severity": "E",
+      "macro": "ERRCODE_UNDEFINED_SCHEMA",
+      "condition": ""
+    },
+    {
+      "sqlstate": "42P01",
+      "severity": "E",
+      "macro": "ERRCODE_UNDEFINED_TABLE",
+      "condition": "undefined_table"
+    },
+    {
+      "sqlstate": "42P02",
+      "severity": "E",
+      "macro": "ERRCODE_UNDEFINED_PARAMETER",
+      "condition": "undefined_parameter"
+    },
+    {
+      "sqlstate": "42704",
+      "severity": "E",
+      "macro": "ERRCODE_UNDEFINED_OBJECT",
+      "condition": "undefined_object"
+    },
+    {
+      "sqlstate": "42701",
+      "severity": "E",
+      "macro": "ERRCODE_DUPLICATE_COLUMN",
+      "condition": "duplicate_column"
+    },
+    {
+      "sqlstate": "42P03",
+      "severity": "E",
+      "macro": "ERRCODE_DUPLICATE_CURSOR",
+      "condition": "duplicate_cursor"
+    },
+    {
+      "sqlstate": "42P04",
+      "severity": "E",
+      "macro": "ERRCODE_DUPLICATE_DATABASE",
+      "condition": "duplicate_database"
+    },
+    {
+      "sqlstate": "42723",
+      "severity": "E",
+      "macro": "ERRCODE_DUPLICATE_FUNCTION",
+      "condition": "duplicate_function"
+    },
+    {
+      "sqlstate": "42P05",
+      "severity": "E",
+      "macro": "ERRCODE_DUPLICATE_PSTATEMENT",
+      "condition": "duplicate_prepared_statement"
+    },
+    {
+      "sqlstate": "42P06",
+      "severity": "E",
+      "macro": "ERRCODE_DUPLICATE_SCHEMA",
+      "condition": "duplicate_schema"
+    },
+    {
+      "sqlstate": "42P07",
+      "severity": "E",
+      "macro": "ERRCODE_DUPLICATE_TABLE",
+      "condition": "duplicate_table"
+    },
+    {
+      "sqlstate": "42712",
+      "severity": "E",
+      "macro": "ERRCODE_DUPLICATE_ALIAS",
+      "condition": "duplicate_alias"
+    },
+    {
+      "sqlstate": "42710",
+      "severity": "E",
+      "macro": "ERRCODE_DUPLICATE_OBJECT",
+      "condition": "duplicate_object"
+    },
+    {
+      "sqlstate": "42702",
+      "severity": "E",
+      "macro": "ERRCODE_AMBIGUOUS_COLUMN",
+      "condition": "ambiguous_column"
+    },
+    {
+      "sqlstate": "42725",
+      "severity": "E",
+      "macro": "ERRCODE_AMBIGUOUS_FUNCTION",
+      "condition": "ambiguous_function"
+    },
+    {
+      "sqlstate": "42P08",
+      "severity": "E",
+      "macro": "ERRCODE_AMBIGUOUS_PARAMETER",
+      "condition": "ambiguous_parameter"
+    },
+    {
+      "sqlstate": "42P09",
+      "severity": "E",
+      "macro": "ERRCODE_AMBIGUOUS_ALIAS",
+      "condition": "ambiguous_alias"
+    },
+    {
+      "sqlstate": "42P10",
+      "severity": "E",
+      "macro": "ERRCODE_INVALID_COLUMN_REFERENCE",
+      "condition": "invalid_column_reference"
+    },
+    {
+      "sqlstate": "42611",
+      "severity": "E",
+      "macro": "ERRCODE_INVALID_COLUMN_DEFINITION",
+      "condition": "invalid_column_definition"
+    },
+    {
+      "sqlstate": "42P11",
+      "severity": "E",
+      "macro": "ERRCODE_INVALID_CURSOR_DEFINITION",
+      "condition": "invalid_cursor_definition"
+    },
+    {
+      "sqlstate": "42P12",
+      "severity": "E",
+      "macro": "ERRCODE_INVALID_DATABASE_DEFINITION",
+      "condition": "invalid_database_definition"
+    },
+    {
+      "sqlstate": "42P13",
+      "severity": "E",
+      "macro": "ERRCODE_INVALID_FUNCTION_DEFINITION",
+      "condition": "invalid_function_definition"
+    },
+    {
+      "sqlstate": "42P14",
+      "severity": "E",
+      "macro": "ERRCODE_INVALID_PSTATEMENT_DEFINITION",
+      "condition": "invalid_prepared_statement_definition"
+    },
+    {
+      "sqlstate": "42P15",
+      "severity": "E",
+      "macro": "ERRCODE_INVALID_SCHEMA_DEFINITION",
+      "condition": "invalid_schema_definition"
+    },
+    {
+      "sqlstate": "42P16",
+      "severity": "E",
+      "macro": "ERRCODE_INVALID_TABLE_DEFINITION",
+      "condition": "invalid_table_definition"
+    },
+    {
+      "sqlstate": "42P17",
+      "severity": "E",
+      "macro": "ERRCODE_INVALID_OBJECT_DEFINITION",
+      "condition": "invalid_object_definition"
+    },
+    {
+      "sqlstate": "44000",
+      "severity": "E",
+      "macro": "ERRCODE_WITH_CHECK_OPTION_VIOLATION",
+      "condition": "with_check_option_violation"
+    },
+    {
+      "sqlstate": "53000",
+      "severity": "E",
+      "macro": "ERRCODE_INSUFFICIENT_RESOURCES",
+      "condition": "insufficient_resources"
+    },
+    {
+      "sqlstate": "53100",
+      "severity": "E",
+      "macro": "ERRCODE_DISK_FULL",
+      "condition": "disk_full"
+    },
+    {
+      "sqlstate": "53200",
+      "severity": "E",
+      "macro": "ERRCODE_OUT_OF_MEMORY",
+      "condition": "out_of_memory"
+    },
+    {
+      "sqlstate": "53300",
+      "severity": "E",
+      "macro": "ERRCODE_TOO_MANY_CONNECTIONS",
+      "condition": "too_many_connections"
+    },
+    {
+      "sqlstate": "53400",
+      "severity": "E",
+      "macro": "ERRCODE_CONFIGURATION_LIMIT_EXCEEDED",
+      "condition": "configuration_limit_exceeded"
+    },
+    {
+      "sqlstate": "54000",
+      "severity": "E",
+      "macro": "ERRCODE_PROGRAM_LIMIT_EXCEEDED",
+      "condition": "program_limit_exceeded"
+    },
+    {
+      "sqlstate": "54001",
+      "severity": "E",
+      "macro": "ERRCODE_STATEMENT_TOO_COMPLEX",
+      "condition": "statement_too_complex"
+    },
+    {
+      "sqlstate": "54011",
+      "severity": "E",
+      "macro": "ERRCODE_TOO_MANY_COLUMNS",
+      "condition": "too_many_columns"
+    },
+    {
+      "sqlstate": "54023",
+      "severity": "E",
+      "macro": "ERRCODE_TOO_MANY_ARGUMENTS",
+      "condition": "too_many_arguments"
+    },
+    {
+      "sqlstate": "55000",
+      "severity": "E",
+      "macro": "ERRCODE_OBJECT_NOT_IN_PREREQUISITE_STATE",
+      "condition": "object_not_in_prerequisite_state"
+    },
+    {
+      "sqlstate": "55006",
+      "severity": "E",
+      "macro": "ERRCODE_OBJECT_IN_USE",
+      "condition": "object_in_use"
+    },
+    {
+      "sqlstate": "55P02",
+      "severity": "E",
+      "macro": "ERRCODE_CANT_CHANGE_RUNTIME_PARAM",
+      "condition": "cant_change_runtime_param"
+    },
+    {
+      "sqlstate": "55P03",
+      "severity": "E",
+      "macro": "ERRCODE_LOCK_NOT_AVAILABLE",
+      "condition": "lock_not_available"
+    },
+    {
+      "sqlstate": "55P04",
+      "severity": "E",
+      "macro": "ERRCODE_UNSAFE_NEW_ENUM_VALUE_USAGE",
+      "condition": "unsafe_new_enum_value_usage"
+    },
+    {
+      "sqlstate": "57000",
+      "severity": "E",
+      "macro": "ERRCODE_OPERATOR_INTERVENTION",
+      "condition": "operator_intervention"
+    },
+    {
+      "sqlstate": "57014",
+      "severity": "E",
+      "macro": "ERRCODE_QUERY_CANCELED",
+      "condition": "query_canceled"
+    },
+    {
+      "sqlstate": "57P01",
+      "severity": "E",
+      "macro": "ERRCODE_ADMIN_SHUTDOWN",
+      "condition": "admin_shutdown"
+    },
+    {
+      "sqlstate": "57P02",
+      "severity": "E",
+      "macro": "ERRCODE_CRASH_SHUTDOWN",
+      "condition": "crash_shutdown"
+    },
+    {
+      "sqlstate": "57P03",
+      "severity": "E",
+      "macro": "ERRCODE_CANNOT_CONNECT_NOW",
+      "condition": "cannot_connect_now"
+    },
+    {
+      "sqlstate": "57P04",
+      "severity": "E",
+      "macro": "ERRCODE_DATABASE_DROPPED",
+      "condition": "database_dropped"
+    },
+    {
+      "sqlstate": "57P05",
+      "severity": "E",
+      "macro": "ERRCODE_IDLE_SESSION_TIMEOUT",
+      "condition": "idle_session_timeout"
+    },
+    {
+      "sqlstate": "58000",
+      "severity": "E",
+      "macro": "ERRCODE_SYSTEM_ERROR",
+      "condition": "system_error"
+    },
+    {
+      "sqlstate": "58030",
+      "severity": "E",
+      "macro": "ERRCODE_IO_ERROR",
+      "condition": "io_error"
+    },
+    {
+      "sqlstate": "58P01",
+      "severity": "E",
+      "macro": "ERRCODE_UNDEFINED_FILE",
+      "condition": "undefined_file"
+    },
+    {
+      "sqlstate": "58P02",
+      "severity": "E",
+      "macro": "ERRCODE_DUPLICATE_FILE",
+      "condition": "duplicate_file"
+    },
+    {
+      "sqlstate": "F0000",
+      "severity": "E",
+      "macro": "ERRCODE_CONFIG_FILE_ERROR",
+      "condition": "config_file_error"
+    },
+    {
+      "sqlstate": "F0001",
+      "severity": "E",
+      "macro": "ERRCODE_LOCK_FILE_EXISTS",
+      "condition": "lock_file_exists"
+    },
+    {
+      "sqlstate": "HV000",
+      "severity": "E",
+      "macro": "ERRCODE_FDW_ERROR",
+      "condition": "fdw_error"
+    },
+    {
+      "sqlstate": "HV005",
+      "severity": "E",
+      "macro": "ERRCODE_FDW_COLUMN_NAME_NOT_FOUND",
+      "condition": "fdw_column_name_not_found"
+    },
+    {
+      "sqlstate": "HV002",
+      "severity": "E",
+      "macro": "ERRCODE_FDW_DYNAMIC_PARAMETER_VALUE_NEEDED",
+      "condition": "fdw_dynamic_parameter_value_needed"
+    },
+    {
+      "sqlstate": "HV010",
+      "severity": "E",
+      "macro": "ERRCODE_FDW_FUNCTION_SEQUENCE_ERROR",
+      "condition": "fdw_function_sequence_error"
+    },
+    {
+      "sqlstate": "HV021",
+      "severity": "E",
+      "macro": "ERRCODE_FDW_INCONSISTENT_DESCRIPTOR_INFORMATION",
+      "condition": "fdw_inconsistent_descriptor_information"
+    },
+    {
+      "sqlstate": "HV024",
+      "severity": "E",
+      "macro": "ERRCODE_FDW_INVALID_ATTRIBUTE_VALUE",
+      "condition": "fdw_invalid_attribute_value"
+    },
+    {
+      "sqlstate": "HV007",
+      "severity": "E",
+      "macro": "ERRCODE_FDW_INVALID_COLUMN_NAME",
+      "condition": "fdw_invalid_column_name"
+    },
+    {
+      "sqlstate": "HV008",
+      "severity": "E",
+      "macro": "ERRCODE_FDW_INVALID_COLUMN_NUMBER",
+      "condition": "fdw_invalid_column_number"
+    },
+    {
+      "sqlstate": "HV004",
+      "severity": "E",
+      "macro": "ERRCODE_FDW_INVALID_DATA_TYPE",
+      "condition": "fdw_invalid_data_type"
+    },
+    {
+      "sqlstate": "HV006",
+      "severity": "E",
+      "macro": "ERRCODE_FDW_INVALID_DATA_TYPE_DESCRIPTORS",
+      "condition": "fdw_invalid_data_type_descriptors"
+    },
+    {
+      "sqlstate": "HV091",
+      "severity": "E",
+      "macro": "ERRCODE_FDW_INVALID_DESCRIPTOR_FIELD_IDENTIFIER",
+      "condition": "fdw_invalid_descriptor_field_identifier"
+    },
+    {
+      "sqlstate": "HV00B",
+      "severity": "E",
+      "macro": "ERRCODE_FDW_INVALID_HANDLE",
+      "condition": "fdw_invalid_handle"
+    },
+    {
+      "sqlstate": "HV00C",
+      "severity": "E",
+      "macro": "ERRCODE_FDW_INVALID_OPTION_INDEX",
+      "condition": "fdw_invalid_option_index"
+    },
+    {
+      "sqlstate": "HV00D",
+      "severity": "E",
+      "macro": "ERRCODE_FDW_INVALID_OPTION_NAME",
+      "condition": "fdw_invalid_option_name"
+    },
+    {
+      "sqlstate": "HV090",
+      "severity": "E",
+      "macro": "ERRCODE_FDW_INVALID_STRING_LENGTH_OR_BUFFER_LENGTH",
+      "condition": "fdw_invalid_string_length_or_buffer_length"
+    },
+    {
+      "sqlstate": "HV00A",
+      "severity": "E",
+      "macro": "ERRCODE_FDW_INVALID_STRING_FORMAT",
+      "condition": "fdw_invalid_string_format"
+    },
+    {
+      "sqlstate": "HV009",
+      "severity": "E",
+      "macro": "ERRCODE_FDW_INVALID_USE_OF_NULL_POINTER",
+      "condition": "fdw_invalid_use_of_null_pointer"
+    },
+    {
+      "sqlstate": "HV014",
+      "severity": "E",
+      "macro": "ERRCODE_FDW_TOO_MANY_HANDLES",
+      "condition": "fdw_too_many_handles"
+    },
+    {
+      "sqlstate": "HV001",
+      "severity": "E",
+      "macro": "ERRCODE_FDW_OUT_OF_MEMORY",
+      "condition": "fdw_out_of_memory"
+    },
+    {
+      "sqlstate": "HV00P",
+      "severity": "E",
+      "macro": "ERRCODE_FDW_NO_SCHEMAS",
+      "condition": "fdw_no_schemas"
+    },
+    {
+      "sqlstate": "HV00J",
+      "severity": "E",
+      "macro": "ERRCODE_FDW_OPTION_NAME_NOT_FOUND",
+      "condition": "fdw_option_name_not_found"
+    },
+    {
+      "sqlstate": "HV00K",
+      "severity": "E",
+      "macro": "ERRCODE_FDW_REPLY_HANDLE",
+      "condition": "fdw_reply_handle"
+    },
+    {
+      "sqlstate": "HV00Q",
+      "severity": "E",
+      "macro": "ERRCODE_FDW_SCHEMA_NOT_FOUND",
+      "condition": "fdw_schema_not_found"
+    },
+    {
+      "sqlstate": "HV00R",
+      "severity": "E",
+      "macro": "ERRCODE_FDW_TABLE_NOT_FOUND",
+      "condition": "fdw_table_not_found"
+    },
+    {
+      "sqlstate": "HV00L",
+      "severity": "E",
+      "macro": "ERRCODE_FDW_UNABLE_TO_CREATE_EXECUTION",
+      "condition": "fdw_unable_to_create_execution"
+    },
+    {
+      "sqlstate": "HV00M",
+      "severity": "E",
+      "macro": "ERRCODE_FDW_UNABLE_TO_CREATE_REPLY",
+      "condition": "fdw_unable_to_create_reply"
+    },
+    {
+      "sqlstate": "HV00N",
+      "severity": "E",
+      "macro": "ERRCODE_FDW_UNABLE_TO_ESTABLISH_CONNECTION",
+      "condition": "fdw_unable_to_establish_connection"
+    },
+    {
+      "sqlstate": "P0000",
+      "severity": "E",
+      "macro": "ERRCODE_PLPGSQL_ERROR",
+      "condition": "plpgsql_error"
+    },
+    {
+      "sqlstate": "P0001",
+      "severity": "E",
+      "macro": "ERRCODE_RAISE_EXCEPTION",
+      "condition": "raise_exception"
+    },
+    {
+      "sqlstate": "P0002",
+      "severity": "E",
+      "macro": "ERRCODE_NO_DATA_FOUND",
+      "condition": "no_data_found"
+    },
+    {
+      "sqlstate": "P0003",
+      "severity": "E",
+      "macro": "ERRCODE_TOO_MANY_ROWS",
+      "condition": "too_many_rows"
+    },
+    {
+      "sqlstate": "P0004",
+      "severity": "E",
+      "macro": "ERRCODE_ASSERT_FAILURE",
+      "condition": "assert_failure"
+    },
+    {
+      "sqlstate": "XX000",
+      "severity": "E",
+      "macro": "ERRCODE_INTERNAL_ERROR",
+      "condition": "internal_error"
+    },
+    {
+      "sqlstate": "XX001",
+      "severity": "E",
+      "macro": "ERRCODE_DATA_CORRUPTED",
+      "condition": "data_corrupted"
+    },
+    {
+      "sqlstate": "XX002",
+      "severity": "E",
+      "macro": "ERRCODE_INDEX_CORRUPTED",
+      "condition": "index_corrupted"
+    }
+  ]
+}
