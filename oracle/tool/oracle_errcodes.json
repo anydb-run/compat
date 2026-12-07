@@ -8,24 +8,36 @@
     "excluded_sqlcode": -1403,
     "min_sqlcode": -1000000
   },
-  "ref_ora_cnt": 14,
+  "ref_ora_cnt": 26,
   "ref_ora_li": [
     923,
+    932,
+    1001,
+    1403,
+    1422,
     1428,
+    1476,
+    1482,
     1489,
     1705,
     1719,
     1760,
     1799,
     1830,
+    1843,
+    1861,
     2303,
     4063,
     6502,
+    6510,
+    6512,
     6572,
     6578,
-    23322
+    23322,
+    29262,
+    29274
   ],
-  "ora_cnt": 86,
+  "ora_cnt": 90,
   "ora_li": [
     {
       "ora": 1,
@@ -280,6 +292,13 @@
       "message": "divisor is equal to zero"
     },
     {
+      "ora": 1482,
+      "code": "ORA-01482",
+      "sqlstate": "0A000",
+      "condition": "",
+      "message": "unsupported character set"
+    },
+    {
       "ora": 1489,
       "code": "ORA-01489",
       "sqlstate": "22001",
@@ -469,6 +488,13 @@
       "message": "PL/SQL: could not find program unit being called: string"
     },
     {
+      "ora": 6510,
+      "code": "ORA-06510",
+      "sqlstate": "P0001",
+      "condition": "",
+      "message": "PL/SQL: unhandled user-defined exception"
+    },
+    {
       "ora": 6511,
       "code": "ORA-06511",
       "sqlstate": "24000",
@@ -621,6 +647,20 @@
       "sqlstate": "28001",
       "condition": "",
       "message": "password has expired"
+    },
+    {
+      "ora": 29262,
+      "code": "ORA-29262",
+      "sqlstate": "22023",
+      "condition": "BAD_URL",
+      "message": "bad URL"
+    },
+    {
+      "ora": 29274,
+      "code": "ORA-29274",
+      "sqlstate": "22023",
+      "condition": "BAD_FIXED_WIDTH_CHARSET",
+      "message": "fixed-width multibyte character set not allowed for a character stream"
     },
     {
       "ora": 30625,

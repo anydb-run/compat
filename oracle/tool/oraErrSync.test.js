@@ -20,8 +20,9 @@ const LINE_LIMIT = 800,
     20000
   ],
   UPSTREAM_ORA_LI = [
-    923, 1428, 1489, 1705, 1719, 1760, 1799, 1830, 2303, 4063, 6502, 6572,
-    6578, 23322
+    923, 932, 1001, 1403, 1422, 1428, 1476, 1482, 1489, 1705, 1719, 1760,
+    1799, 1830, 1843, 1861, 2303, 4063, 6502, 6510, 6512, 6572, 6578, 23322,
+    29262, 29274
   ],
   RUST_FILE_LI = [
     'condition_a.rs',
@@ -158,7 +159,7 @@ describe('curated ORA catalogue', () => {
         .filter((entry) => entry.condition)
         .map((entry) => entry.condition)
     expect(err_data.ora_cnt).toBe(err_data.ora_li.length)
-    expect(err_data.ora_cnt).toBe(86)
+    expect(err_data.ora_cnt).toBe(90)
     expect([...ora_li].sort((left, right) => left - right)).toEqual(ora_li)
     expect(new Set(ora_li).size).toBe(ora_li.length)
     expect(new Set(condition_li).size).toBe(condition_li.length)

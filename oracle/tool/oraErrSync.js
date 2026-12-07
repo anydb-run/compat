@@ -6,6 +6,7 @@
 //   ../ref/protocol/ivorysql/src/backend/utils/ora_errcodes.txt     SQLSTATE names
 //   ../ref/protocol/ivorysql/src/pl/plisql/src/pl_exception_type.c  PRAGMA bounds
 //   ../ref/protocol/ivorysql/src/**                                 referenced ORA codes
+//   ../ref/protocol/ivorysql/contrib/ivorysql_ora/**                referenced ORA codes
 //   ../ref/suite/orafce/**                                          referenced ORA codes
 //
 // Outputs:
@@ -50,7 +51,8 @@ const TOOL_DIR = import.meta.dirname,
   ORA_SCAN_REL_LI = [
     join('src', 'backend'),
     join('src', 'pl'),
-    join('src', 'oracle_test', 'regress')
+    join('src', 'oracle_test', 'regress'),
+    join('contrib', 'ivorysql_ora')
   ],
   ORA_SCAN_EXT_LI = ['.c', '.h', '.y', '.l', '.sql', '.out', '.md', '.asciidoc', '.sgml'],
   OUTPUT_PATH = join(TOOL_DIR, 'oracle_errcodes.json'),
@@ -110,6 +112,7 @@ const TOOL_DIR = import.meta.dirname,
     [1438, '22003', '', 'value larger than specified precision allowed for this column'],
     [1453, '25000', '', 'SET TRANSACTION must be first statement of transaction'],
     [1476, '22012', 'ZERO_DIVIDE', 'divisor is equal to zero'],
+    [1482, '0A000', '', 'unsupported character set'],
     [1489, '22001', '', 'result of string concatenation is too long'],
     [1652, '53100', '', 'unable to extend temp segment by string in tablespace string'],
     [1705, '42000', '', 'an outer join cannot be specified on a correlation column'],
@@ -137,6 +140,7 @@ const TOOL_DIR = import.meta.dirname,
     [6502, '65000', 'VALUE_ERROR', 'PL/SQL: numeric or value error: string'],
     [6504, '65000', 'ROWTYPE_MISMATCH', 'PL/SQL: Return types of Result Set variables or query do not match'],
     [6508, '65000', '', 'PL/SQL: could not find program unit being called: string'],
+    [6510, 'P0001', '', 'PL/SQL: unhandled user-defined exception'],
     [6511, '24000', 'CURSOR_ALREADY_OPEN', 'PL/SQL: cursor already open'],
     [6512, '65000', '', 'at string line string'],
     [6530, '22000', 'ACCESS_INTO_NULL', 'reference to uninitialized composite'],
@@ -159,6 +163,13 @@ const TOOL_DIR = import.meta.dirname,
     [23322, '42501', '', 'user does not have privileges for reading the pipe'],
     [28000, '28000', '', 'the account is locked'],
     [28001, '28001', '', 'password has expired'],
+    [29262, '22023', 'BAD_URL', 'bad URL'],
+    [
+      29274,
+      '22023',
+      'BAD_FIXED_WIDTH_CHARSET',
+      'fixed-width multibyte character set not allowed for a character stream'
+    ],
     [30625, '22000', 'SELF_IS_NULL', 'method dispatch on NULL SELF argument is disallowed']
   ]
 
