@@ -596,7 +596,7 @@ func (s *e2e) uniqueOptsRun(ctx context.Context) error {
 	}
 	var fresh bool
 	if err := s.pool.QueryRow(ctx,
-		"INSERT INTO "+s.table("river_job")+" (id, kind, max_attempts) VALUES ($1, 'river_e2e_unique_probe', 1) "+
+		"INSERT INTO "+s.table("river_job")+" (id, args, kind, max_attempts) VALUES ($1, '{}'::jsonb, 'river_e2e_unique_probe', 1) "+
 			"ON CONFLICT (id) DO UPDATE SET attempt = river_job.attempt RETURNING (xmax = 0)",
 		first.Job.ID+1_000_000).Scan(&fresh); err != nil {
 		return fmt.Errorf("fresh insert returning xmax: %w", err)
@@ -606,7 +606,7 @@ func (s *e2e) uniqueOptsRun(ctx context.Context) error {
 	}
 	var updated bool
 	if err := s.pool.QueryRow(ctx,
-		"INSERT INTO "+s.table("river_job")+" (id, kind, max_attempts) VALUES ($1, 'river_e2e_unique_probe', 1) "+
+		"INSERT INTO "+s.table("river_job")+" (id, args, kind, max_attempts) VALUES ($1, '{}'::jsonb, 'river_e2e_unique_probe', 1) "+
 			"ON CONFLICT (id) DO UPDATE SET attempt = river_job.attempt RETURNING (xmax != 0)",
 		first.Job.ID+1_000_000).Scan(&updated); err != nil {
 		return fmt.Errorf("upsert returning xmax: %w", err)
