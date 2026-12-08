@@ -22,9 +22,10 @@
 ./run.sh
 ```
 
-脚本会构建 `anydbd`、在空闲端口启动 mock 实例、执行验证，并在退出时回收自己启动的进程。测试库名为 `miniflux_e2e`，每次运行前重建。
-
-统一的兼容测试入口使用 `compat/lib/daemon.js` 管理实例生命周期，与 River 等套件保持一致：
+`run.sh` 只是 `run.js` 的薄封装，参数原样转发。`run.js` 使用
+`compat/lib/daemon.js` 管理实例生命周期，与 River 等套件保持一致：构建
+`anydbd`、在空闲端口启动 mock 实例、执行验证，并在退出时回收自己启动的进程。
+测试库名为 `miniflux_e2e`，每次运行前重建。
 
 ```bash
 bun pg/app/miniflux/run.js
@@ -39,6 +40,7 @@ bun pg/app/miniflux/run.js --dsn "postgres://anydb:secret@127.0.0.1:5432/anydb"
 - `--no-build`：复用已有的 `anydb/target/debug/anydbd`。
 - `--dsn <连接串>`：连接外部 `anydbd`，跳过构建与进程启动。
 - `--dbname <名称>`：指定测试库名称。
+- `--password <密码>`：登录密码，优先于 `ANYDB_PASSWORD` 与默认值。
 - `--keep`：保留已有测试库，仅重建数据。
 - `--bin <路径>`：指定 `anydbd` 可执行文件。
 
@@ -52,14 +54,13 @@ go run . --host 127.0.0.1 --port 5432 --user anydb --password anydb
 
 - `ANYDB_DSN`：外部连接串，优先于地址参数。
 - `ANYDBD_HOST`、`ANYDBD_PORT`：`anydbd` 地址。
-- `ANYDBD_USER`、`ANYDBD_PASSWORD`：登录信息。
+- `ANYDBD_USER`、`ANYDBD_PASSWORD`：登录信息；`ANYDB_PASSWORD` 也可作为密码来源，`--password` 优先级最高。
 - `ANYDBD_ADMIN_DB`：用于创建测试库的管理库，默认 `anydb`。
 - `ANYDBD_BIN`：`anydbd` 可执行文件路径。
 
 ## 前置条件
 
 - Go 1.26 或更高版本。
-- `psql` 可执行文件，用于等待 `anydbd` 就绪。
 - 构建 `anydbd` 时需要 Rust nightly 工具链。
 
 ## 说明

@@ -16,6 +16,8 @@ import uuid
 import psycopg
 from psycopg.types.json import Jsonb
 
+from dsn import param_add
+
 DSN = os.environ.get(
     "ANYDB_DSN",
     "host=127.0.0.1 port=5432 user=anydb password=secret dbname=anydb",
@@ -35,8 +37,7 @@ def connect(**kw):
 
 
 def dsn_with_app():
-    sep = "" if DSN.rstrip().endswith(" ") else " "
-    return DSN + sep + "application_name=" + APP_NAME
+    return param_add(DSN, "application_name", APP_NAME)
 
 
 def table(suffix):
@@ -77,7 +78,7 @@ def handshake_parameter_status():
             "IntervalStyle": "postgres",
             "is_superuser": "on",
             "scram_iterations": "4096",
-            "session_authorization": "anydb",
+            "session_authorization": info.user,
         }
         for key, want in expected.items():
             got = info.parameter_status(key)
@@ -281,7 +282,6 @@ def listen_notify():
 @case
 def cancel_request():
     with connect() as conn:
-        errors = []
 
         def canceller():
             time.sleep(0.3)

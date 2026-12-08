@@ -9,7 +9,8 @@ import { join } from 'node:path'
 import { dsnPairParse, dsnParse as daemonDsnParse } from '../../lib/daemon.js'
 
 export const TOOL_DIR = import.meta.dirname,
-  REPO_ROOT = join(TOOL_DIR, '..', '..'),
+  // The compose project lives beside this harness under `pg/docker`.
+  REPO_ROOT = join(TOOL_DIR, '..'),
   DEFAULT_ENV_FILE = join(REPO_ROOT, 'docker', '.env'),
   DEFAULT_PG_COMPOSE = join(REPO_ROOT, 'docker', 'pg', 'docker-compose.yml'),
   FIELD_SEP = '\x1f',
@@ -63,7 +64,7 @@ const DSN_DEFAULT = {
   host: '127.0.0.1',
   port: 5432,
   user: 'anydb',
-  password: 'anydb',
+  password: 'secret',
   database: 'anydb',
   sslmode: 'prefer'
 }

@@ -1,15 +1,4 @@
 import { describe, expect, test } from 'bun:test'
-import { existsSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import {
-  DEFAULT_BIN,
-  DEFAULT_HOST,
-  daemonEnsure,
-  daemonStop,
-  freePort
-} from '../../lib/daemon.js'
-import { cfgBuild } from './db.js'
 import {
   ADMIN_PUB,
   ADMIN_RELATION,
@@ -20,7 +9,6 @@ import {
   databaseNodeSql,
   indexNodeSql,
   missingNameLi,
-  pgadminRun,
   publicationTableSql,
   setupSqlLi,
   sqlScalar,
@@ -98,50 +86,5 @@ describe('fixture DDL and subscription checks', () => {
   })
 })
 
-describe('live direct pgAdmin suite', () => {
-  test('passes every catalog, explain and subscription check on a fresh anydbd', async () => {
-    const host = DEFAULT_HOST,
-      port = freePort(host),
-      password = process.env.ANYDB_PASSWORD ?? 'anydb',
-      log_path = join(
-        tmpdir(),
-        `anydb-pgadmin-test-${process.pid}-${port}.log`
-      ),
-      ensured = await daemonEnsure({
-        host,
-        port,
-        build: !existsSync(DEFAULT_BIN),
-        start: true,
-        password,
-        log_path
-      })
-    try {
-      const cfg = cfgBuild({
-        ...process.env,
-        ANYDBD_KIND: 'host',
-        ANYDBD_HOST: host,
-        ANYDBD_PORT: String(port),
-        ANYDBD_USER: 'anydb',
-        ANYDBD_PASSWORD: password,
-        ANYDBD_DB: 'anydb'
-      })
-      cfg.admin.log_file = ensured.log_path
-      cfg.admin.log_offset = 0
-      const report = await pgadminRun(cfg)
-      if (!report.ok)
-        console.error(
-          report.error ??
-            report.checks
-              .filter((item) => !item.ok)
-              .map((item) => `${item.id}: ${item.detail}`)
-              .join('\n')
-        )
-      expect(report.error).toBeUndefined()
-      expect(report.checks.length).toBeGreaterThan(20)
-      expect(report.checks.every((item) => item.ok)).toBe(true)
-      expect(report.ok).toBe(true)
-    } finally {
-      await daemonStop(ensured.daemon)
-    }
-  }, 300000)
-})
+// The live daemon run lives in `pgadmin_live.js`; `bun test` stays fast and
+// never starts anydbd.

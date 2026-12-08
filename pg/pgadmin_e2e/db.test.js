@@ -1,4 +1,6 @@
 import { describe, expect, test } from 'bun:test'
+import { existsSync } from 'node:fs'
+import { join } from 'node:path'
 import { dsnPairParse } from '../../lib/daemon.js'
 import {
   DEFAULT_ENV_FILE,
@@ -61,7 +63,7 @@ describe('connection strings', () => {
       host: '127.0.0.1',
       port: 5432,
       user: 'anydb',
-      password: 'anydb',
+      password: 'secret',
       dbname: 'anydb',
       sslmode: 'prefer'
     })
@@ -86,6 +88,12 @@ describe('configuration', () => {
     const cfg = cfgBuild({})
     expect(cfg.env_file).toBe(DEFAULT_ENV_FILE)
     expect(cfg.pg_compose_file).toBe(DEFAULT_PG_COMPOSE)
+    // Both paths live under compat/pg/docker, not compat/docker.
+    expect(DEFAULT_ENV_FILE.endsWith(join('pg', 'docker', '.env'))).toBe(true)
+    expect(
+      DEFAULT_PG_COMPOSE.endsWith(join('pg', 'docker', 'pg', 'docker-compose.yml'))
+    ).toBe(true)
+    expect(existsSync(DEFAULT_PG_COMPOSE)).toBe(true)
     expect(cfg.pg_container).toBe('anydb-pg')
     expect(cfg.pg19.kind).toBe('docker')
     expect(cfg.pg19.service).toBe('postgres')

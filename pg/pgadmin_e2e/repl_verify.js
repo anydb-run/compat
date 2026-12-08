@@ -705,7 +705,9 @@ export const replInbound = async (cfg, ctx = {}) => {
   report.inbound_metadata = inbound_ready
   report.checks.push({
     id: 'inbound-subscription-metadata',
-    ok: true,
+    // A missing subscription catalog is a real gap, not a silent pass; data
+    // convergence still has to prove the copy below.
+    ok: inbound_ready.metadata,
     detail: inbound_ready.metadata
       ? 'pg_subscription_rel / pg_stat_subscription observable'
       : 'subscription catalog not exposed; readiness taken from data convergence'

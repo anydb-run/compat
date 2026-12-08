@@ -23,7 +23,6 @@ import { join } from 'node:path'
 import {
   DEFAULT_DB,
   DEFAULT_HOST,
-  DEFAULT_PASSWORD,
   DEFAULT_PORT,
   DEFAULT_USER,
   REPO_ROOT,
@@ -33,6 +32,8 @@ import {
   daemonLogText,
   daemonSignalBind,
   daemonStop,
+  dsnBuild,
+  dsnParse,
   dsnUriCheck,
   optParse
 } from '../../lib/daemon.js'
@@ -45,8 +46,16 @@ const SQLANCER_SRC = join(REPO_ROOT, 'ref', 'suite', 'sqlancer'),
   DEFAULT_SEED_COUNT = '1',
   DEFAULT_NUM_QUERIES = '200',
   DEFAULT_TIMEOUT_SECONDS = '60',
-  LOG_PATH = join(tmpdir(), 'anydb-sqlancer-anydbd.log'),
-  SQLANCER_LOG_PATH = join(tmpdir(), 'anydb-sqlancer-upstream.log'),
+  // Per-process, per-port daemon log path.
+  logPathOf = (port) =>
+    join(tmpdir(), `anydb-sqlancer-anydbd-${process.pid}-${port}.log`),
+  // One upstream log per round so a later oracle never overwrites it.
+  sqlancerLogPathOf = (seed, oracle) =>
+    join(
+      tmpdir(),
+      `anydb-sqlancer-upstream-${process.pid}-${seed}-` +
+        `${oracle.replaceAll(/[^a-z0-9]+/gi, '_')}.log`
+    ),
   // Upstream PostgreSQL oracle names; `PQS` is paired with each target oracle
   // so SQLancer constrains generated table types to its known set.
   ORACLE_CONFIG_MAP = new Map([
@@ -55,6 +64,8 @@ const SQLANCER_SRC = join(REPO_ROOT, 'ref', 'suite', 'sqlancer'),
     ['tlp', ['PQS,QUERY_PARTITIONING']],
     ['pqs', ['PQS']]
   ])
+
+export { logPathOf, sqlancerLogPathOf }
 
 // Replaces the database name of a URI or key-value DSN.
 const dsnWithDb = (dsn, db) => {
@@ -72,11 +83,19 @@ const dsnWithDb = (dsn, db) => {
   return `${dsn} dbname=${db}`
 }
 
-// Resolves the upstream jar on top of the shared lifecycle configuration.
-export const configResolve = (opt, env = process.env) => ({
-  ...daemonConfigResolve(opt, env),
-  jar: opt['sqlancer-jar'] ?? env.SQLANCER_JAR
-})
+// Resolves the upstream jar and the connection fields on top of the shared
+// lifecycle configuration. An external DSN carries its own credentials.
+export const configResolve = (opt, env = process.env) => {
+  const cfg = daemonConfigResolve(opt, env),
+    parsed = cfg.external ? dsnParse(cfg.dsn) : null
+  return {
+    ...cfg,
+    user: parsed?.user ?? opt.user,
+    password: parsed?.password ?? cfg.password,
+    db: parsed?.database ?? opt.db,
+    jar: opt['sqlancer-jar'] ?? env.SQLANCER_JAR
+  }
+}
 
 export const parse = (arg_li = Bun.argv.slice(2)) =>
   optParse(
@@ -101,8 +120,7 @@ export const oracleConfigGen = (oracle) => ORACLE_CONFIG_MAP.get(oracle) ?? null
 
 // Connection string accepted by psql and libpq.
 const connInfo = (cfg) =>
-    cfg.dsn ??
-    `host=${cfg.host} port=${cfg.port} user=${cfg.user} password=${cfg.password} dbname=${cfg.db}`,
+    cfg.dsn ?? dsnBuild(cfg.host, cfg.port, cfg.user, cfg.password, cfg.db),
   psqlArg = (conn, sql) => [
     'psql',
     conn,
@@ -116,14 +134,11 @@ const connInfo = (cfg) =>
     sql
   ],
   // Runs one statement through psql and returns stdout, stderr and exit code.
-  sqlRun = async (conn, sql) => {
+  sqlRun = async (conn, sql, password) => {
     const child = Bun.spawn(psqlArg(conn, sql), {
         stdout: 'pipe',
         stderr: 'pipe',
-        env: {
-          ...process.env,
-          PGPASSWORD: process.env.ANYDB_PASSWORD ?? DEFAULT_PASSWORD
-        }
+        env: { ...process.env, PGPASSWORD: password }
       }),
       stdout = new Response(child.stdout).text(),
       stderr = new Response(child.stderr).text()
@@ -131,15 +146,15 @@ const connInfo = (cfg) =>
     return { code, stdout: await stdout, stderr: await stderr }
   },
   // Creates the compatibility database when the endpoint does not have it.
-  testDbEnsure = async (conn, test_conn, test_db) => {
-    const probe = await sqlRun(test_conn, 'SELECT 1')
+  testDbEnsure = async (conn, test_conn, test_db, password) => {
+    const probe = await sqlRun(test_conn, 'SELECT 1', password)
     if (probe.code === 0) return
     if (!/does not exist|InvalidCatalogName|3D000/i.test(probe.stderr)) {
       throw new Error(
         `cannot connect to database ${test_db}: ${probe.stderr.trim()}`
       )
     }
-    const created = await sqlRun(conn, `CREATE DATABASE ${test_db}`)
+    const created = await sqlRun(conn, `CREATE DATABASE ${test_db}`, password)
     if (created.code !== 0) {
       throw new Error(
         `cannot create database ${test_db}: ${created.stderr.trim()}`
@@ -205,8 +220,7 @@ const connInfo = (cfg) =>
     seed,
     oracle,
     query_cnt,
-    timeout_seconds,
-    password
+    timeout_seconds
   ) => {
     const work_dir = join(SQLANCER_CACHE, 'work')
     mkdirSync(work_dir, { recursive: true })
@@ -236,7 +250,7 @@ const connInfo = (cfg) =>
           '--username',
           cfg.user,
           '--password',
-          password,
+          cfg.password,
           'postgres',
           '--oracle',
           oracle,
@@ -275,6 +289,7 @@ Options:
   --host <host>            mock listener host (default: ${DEFAULT_HOST})
   --port <port>            mock listener port (default: ${DEFAULT_PORT})
   --user <user>            login role (default: ${DEFAULT_USER})
+  --password <pass>        login password (also ANYDB_PASSWORD)
   --db <db>                admin database (default: ${DEFAULT_DB})
   --bin <path>             anydbd binary (default: anydb/target/debug/anydbd)
   --sqlancer-jar <path>    use an existing upstream jar (also SQLANCER_JAR)
@@ -344,20 +359,21 @@ Options:
       return 2
     }
     const cfg = configResolve(argv),
-      password = process.env.ANYDB_PASSWORD ?? DEFAULT_PASSWORD,
+      password = cfg.password,
+      log_path = logPathOf(cfg.port),
       conn = connInfo({
         dsn: cfg.dsn,
         host: cfg.host,
         port: cfg.port,
-        user: argv.user,
+        user: cfg.user,
         password,
-        db: argv.db
+        db: cfg.db
       }),
       test_conn = connInfo({
         dsn: cfg.dsn ? dsnWithDb(cfg.dsn, DEFAULT_TEST_DB) : undefined,
         host: cfg.host,
         port: cfg.port,
-        user: argv.user,
+        user: cfg.user,
         password,
         db: DEFAULT_TEST_DB
       })
@@ -372,7 +388,7 @@ Options:
           build: cfg.build,
           start: cfg.start,
           password,
-          log_path: LOG_PATH
+          log_path
         })
       ).daemon
 
@@ -389,7 +405,7 @@ Options:
         jar_path = cached
       }
 
-      await testDbEnsure(conn, test_conn, DEFAULT_TEST_DB)
+      await testDbEnsure(conn, test_conn, DEFAULT_TEST_DB, password)
 
       let failed = ''
       for (const item of seed_li) {
@@ -401,29 +417,29 @@ Options:
           }
           console.log(`upstream seed ${item} oracle ${oracle}`)
           const out = await upstreamRun(
-            jar_path,
-            { ...argv, host: cfg.host, port: cfg.port },
-            item,
-            oracle,
-            query_cnt,
-            timeout_seconds,
-            password
-          )
-          writeFileSync(SQLANCER_LOG_PATH, out.stdout + out.stderr)
+              jar_path,
+              cfg,
+              item,
+              oracle,
+              query_cnt,
+              timeout_seconds
+            ),
+            upstream_log = sqlancerLogPathOf(item, oracle)
+          writeFileSync(upstream_log, out.stdout + out.stderr)
           if (out.code !== 0) {
             console.error(out.stderr.trim() || out.stdout.trim())
-            failed = `upstream SQLancer failed for seed ${item} oracle ${oracle}`
+            failed =
+              `upstream SQLancer failed for seed ${item} oracle ${oracle}; ` +
+              `upstream log ${upstream_log}`
             break
           }
           if (argv.verbose) console.log(out.stdout.trim())
         }
       }
       if (daemon)
-        failed = failed || daemonCrashIn(await daemonLogText(LOG_PATH))
+        failed = failed || daemonCrashIn(await daemonLogText(log_path))
       if (failed) {
-        console.error(
-          `sqlancer replay failed: ${failed}; upstream log ${SQLANCER_LOG_PATH}`
-        )
+        console.error(`sqlancer replay failed: ${failed}`)
         return 1
       }
       console.log(

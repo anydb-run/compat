@@ -21,12 +21,15 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import {
+  DEFAULT_DB,
+  DEFAULT_USER,
   REPO_ROOT,
   configResolve as daemonConfigResolve,
   daemonEnsure,
   daemonSignalBind,
   daemonStop,
   dsnBuild,
+  dsnParse,
   optParse
 } from '../../lib/daemon.js'
 
@@ -34,17 +37,34 @@ const DIR = import.meta.dirname,
   SUITE = join(DIR, 'suite.py')
 
 // Resolves pure runtime configuration from parsed arguments and environment.
+// An external DSN carries its own user, password and database.
 export const configResolve = (opt, env = process.env) => {
-  const cfg = daemonConfigResolve(opt, env)
+  const cfg = daemonConfigResolve(opt, env),
+    parsed = cfg.external ? dsnParse(cfg.dsn) : null,
+    user = parsed?.user ?? opt.user ?? DEFAULT_USER,
+    password = parsed?.password ?? cfg.password,
+    database = parsed?.database ?? opt.db ?? DEFAULT_DB
   return {
     ...cfg,
-    dsn: cfg.dsn ?? dsnBuild(cfg.host, cfg.port),
+    user,
+    password,
+    database,
+    dsn:
+      cfg.dsn ??
+      dsnBuild(cfg.host, cfg.port, user, password, database),
     python: opt.python ?? env.PSYCOPG_PYTHON ?? 'python3'
   }
 }
 
 export const parse = (arg_li = Bun.argv.slice(2)) =>
-  optParse({ python: { type: 'string' } }, arg_li)
+  optParse(
+    {
+      user: { type: 'string', default: DEFAULT_USER },
+      db: { type: 'string', default: DEFAULT_DB },
+      python: { type: 'string' }
+    },
+    arg_li
+  )
 
 // Returns the directory that contains the importable `psycopg` package. The
 // reference checkout nests the package under `psycopg/psycopg`; a pip source
@@ -70,10 +90,13 @@ port carried by the DSN. Reuse an existing local daemon with --no-start.
 Options:
   --dsn <dsn>      connection string for an external cluster
                    (default: standalone mock on 127.0.0.1:5432)
-  --host <host>    mock listener host (default: 127.0.0.1)
-  --port <port>    mock listener port (default: 5432)
-  --bin <path>     anydbd binary (default: anydb/target/debug/anydbd)
-  --python <path>  Python interpreter (default: python3)
+  --host <host>      mock listener host (default: 127.0.0.1)
+  --port <port>      mock listener port (default: 5432)
+  --user <user>      login role (default: ${DEFAULT_USER})
+  --password <pass>  login password (also ANYDB_PASSWORD)
+  --db <db>          database (default: ${DEFAULT_DB})
+  --bin <path>       anydbd binary (default: anydb/target/debug/anydbd)
+  --python <path>    Python interpreter (default: python3)
   --no-build       skip the default \`cargo build -p anydb_srv\`
   --no-start       connect to an already running anydbd
   --help           show this help
@@ -96,7 +119,8 @@ const main = async () => {
         port: cfg.port,
         bin: cfg.bin,
         build: cfg.build,
-        start: cfg.start
+        start: cfg.start,
+        password: cfg.password
       })
     ).daemon
     const py_path = psycopgDir(),
@@ -106,6 +130,7 @@ const main = async () => {
         env: {
           ...process.env,
           ANYDB_DSN: cfg.dsn,
+          PGPASSWORD: cfg.password,
           PYTHONPATH: existing ? `${py_path}:${existing}` : py_path
         },
         stdout: 'inherit',

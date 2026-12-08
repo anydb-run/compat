@@ -42,6 +42,39 @@ describe('psycopg runner arguments', () => {
     expect(dsn).toBe(dsnBuild('0.0.0.0', '6432'))
   })
 
+  test('--user, --password and --db shape the default DSN', () => {
+    const cfg = configOf([
+      '--user',
+      'alice',
+      '--password',
+      'p w',
+      '--db',
+      'app'
+    ])
+    expect(cfg).toMatchObject({
+      user: 'alice',
+      password: 'p w',
+      database: 'app'
+    })
+    expect(cfg.dsn).toBe(dsnBuild('127.0.0.1', '5432', 'alice', 'p w', 'app'))
+  })
+
+  test('an external URI keeps its DSN and exposes its credentials', () => {
+    const dsn = 'postgresql://alice:p%20w@db.example.com:6543/app',
+      cfg = configOf(['--dsn', dsn])
+    expect(cfg.dsn).toBe(dsn)
+    expect(cfg.user).toBe('alice')
+    expect(cfg.password).toBe('p w')
+    expect(cfg.database).toBe('app')
+  })
+
+  test('--password overrides ANYDB_PASSWORD and the default', () => {
+    expect(
+      configOf(['--password', 'flag-pw'], { ANYDB_PASSWORD: 'env-pw' }).password
+    ).toBe('flag-pw')
+    expect(configOf([], { ANYDB_PASSWORD: 'env-pw' }).password).toBe('env-pw')
+  })
+
   test('environment fallbacks apply when flags are absent', () => {
     const env = {
       ANYDB_DSN: 'host=db port=5432 user=u dbname=d',
