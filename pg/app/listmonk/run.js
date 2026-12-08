@@ -29,6 +29,7 @@ export const parse = (arg_li = Bun.argv.slice(2)) =>
       dbname: { type: 'string', default: DEFAULT_DB_NAME },
       user: { type: 'string', default: DEFAULT_USER },
       go: { type: 'string', default: 'go' },
+      ref: { type: 'string' },
       keep: { type: 'boolean', default: false }
     },
     arg_li
@@ -51,6 +52,7 @@ Options:
   --password <pass>  login password (default: secret)
   --bin <path>       anydbd binary (default: anydb/target/debug/anydbd)
   --go <path>        Go launcher (default: go)
+  --ref <path>       listmonk source directory (default: ../../../../ref/eco/app/listmonk)
   --keep             keep the test database after the run
   --no-build         reuse the existing anydbd binary
   --no-start         connect to an already running anydbd
@@ -83,7 +85,7 @@ Options:
         })
       ).daemon
       return await runInherit(
-        [argv.go, 'run', ...suiteArgv(dsn, argv.dbname, argv.keep)],
+        [argv.go, 'run', ...suiteArgv(dsn, argv.dbname, argv.keep, argv.ref)],
         DIR
       )
     } catch (error) {

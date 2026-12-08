@@ -470,8 +470,31 @@ func checkRoles(h *harness) error {
 	if err != nil {
 		return err
 	}
-	if len(listRoleLi) == 0 {
-		return fmt.Errorf("list roles = %d", len(listRoleLi))
+	var listRole *auth.ListRole
+	for index := range listRoleLi {
+		if listRoleLi[index].ID == lr.ID {
+			listRole = &listRoleLi[index]
+			break
+		}
+	}
+	if listRole == nil {
+		return fmt.Errorf("list role %d missing from %d roles", lr.ID, len(listRoleLi))
+	}
+	if len(listRole.Lists) != 1 {
+		return fmt.Errorf("list role %d lists = %+v", lr.ID, listRole.Lists)
+	}
+	perm := listRole.Lists[0]
+	if perm.ID != h.listID {
+		return fmt.Errorf("list permission id = %d, want %d", perm.ID, h.listID)
+	}
+	want := []string{auth.PermListGet, auth.PermListManage}
+	if len(perm.Permissions) != len(want) {
+		return fmt.Errorf("list permissions = %v", perm.Permissions)
+	}
+	for index := range want {
+		if perm.Permissions[index] != want[index] {
+			return fmt.Errorf("list permissions = %v, want %v", perm.Permissions, want)
+		}
 	}
 	return nil
 }

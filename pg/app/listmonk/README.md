@@ -42,7 +42,7 @@ go run . --dsn "host=127.0.0.1 port=5432 user=anydb password=secret dbname=anydb
 - `--host`、`--port`：mock 监听地址，默认 127.0.0.1:5432。
 - `--db`、`--user`、`--password`：连接数据库与凭证。
 - `--dbname`：测试数据库名，默认 listmonk_e2e。
-- `--ref`：上游 Listmonk 源码目录，默认 ../../../../ref/eco/app/listmonk。
+- `--ref`：上游 Listmonk 源码目录，默认 ../../../../ref/eco/app/listmonk；`run.js` 会透传给 Go 套件，直接运行 `go run .` 时同样可用。
 - `--bin`：anydbd 可执行文件，默认 anydb/target/debug/anydbd。
 - `--go`：Go 启动器，默认 go。
 - `--keep`：结束后保留测试数据库。
