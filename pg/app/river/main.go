@@ -103,6 +103,7 @@ func run() error {
 		checkResult{"advisory_lock", suite.advisoryLockRun(ctx)},
 		checkResult{"listen_notify", suite.listenNotifyRun(ctx)},
 		checkResult{"batch_copy", suite.batchCopyRun(ctx)},
+		checkResult{"unique_opts", suite.uniqueOptsRun(ctx)},
 	)
 
 	failed := 0

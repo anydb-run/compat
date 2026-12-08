@@ -194,8 +194,11 @@ func (s *e2e) migrationVersionList(ctx context.Context) ([]int, error) {
 // enumStatesCheck verifies the river_job_state ENUM carries every River state.
 func (s *e2e) enumStatesCheck(ctx context.Context) error {
 	row, err := s.pool.Query(ctx,
-		"SELECT e.enumlabel FROM pg_enum e JOIN pg_type t ON t.oid = e.enumtypid "+
-			"WHERE t.typname = 'river_job_state' ORDER BY e.enumsortorder")
+		"SELECT e.enumlabel FROM pg_enum e "+
+			"JOIN pg_type t ON t.oid = e.enumtypid "+
+			"JOIN pg_namespace n ON n.oid = t.typnamespace "+
+			"WHERE t.typname = 'river_job_state' AND n.nspname = $1 "+
+			"ORDER BY e.enumsortorder", s.schema)
 	if err != nil {
 		return fmt.Errorf("query pg_enum: %w", err)
 	}
@@ -438,6 +441,11 @@ func (s *e2e) advisoryLockRun(ctx context.Context) error {
 	}
 	if _, err := contender.Exec(waitCtx, "SELECT pg_advisory_xact_lock($1)", key); err == nil {
 		return errors.New("contending session acquired a held advisory lock")
+	} else {
+		var pgErr *pgconn.PgError
+		if !errors.As(err, &pgErr) || pgErr.Code != "55P03" {
+			return fmt.Errorf("expected lock_not_available 55P03, got %v", err)
+		}
 	}
 	_ = contender.Rollback(context.WithoutCancel(ctx))
 	if err := holder.Commit(ctx); err != nil {
@@ -540,6 +548,71 @@ func (s *e2e) batchCopyRun(ctx context.Context) error {
 	}
 	if args.Value == "" {
 		return errors.New("copy job lost its args")
+	}
+	return nil
+}
+
+// uniqueOptsRun exercises River unique jobs, the `bit(8)` unique_states mask
+// and the `xmax` distinction between a fresh insert and an upsert.
+func (s *e2e) uniqueOptsRun(ctx context.Context) error {
+	queue := "river_e2e_unique"
+	worker := river.NewWorkers()
+	river.AddWorker(worker, &echoWorker{})
+	client, err := s.newClient(&river.Config{
+		Queues:  map[string]river.QueueConfig{queue: {MaxWorkers: 1}},
+		Workers: worker,
+	})
+	if err != nil {
+		return err
+	}
+	defer func() { _ = client.Stop(context.WithoutCancel(ctx)) }()
+	opts := &river.InsertOpts{
+		Queue:      queue,
+		UniqueOpts: river.UniqueOpts{ByArgs: true},
+	}
+	first, err := client.Insert(ctx, echoArgs{Value: "unique"}, opts)
+	if err != nil {
+		return fmt.Errorf("first unique insert: %w", err)
+	}
+	second, err := client.Insert(ctx, echoArgs{Value: "unique"}, opts)
+	if err != nil {
+		return fmt.Errorf("second unique insert: %w", err)
+	}
+	if second.Job.ID != first.Job.ID {
+		return fmt.Errorf("unique insert created job %d, want existing %d", second.Job.ID, first.Job.ID)
+	}
+	var states string
+	var inMask bool
+	if err := s.pool.QueryRow(ctx,
+		"SELECT unique_states::text, "+s.table("river_job_state_in_bitmask")+"(unique_states, state) "+
+			"FROM "+s.table("river_job")+" WHERE id = $1", first.Job.ID).Scan(&states, &inMask); err != nil {
+		return fmt.Errorf("read unique_states: %w", err)
+	}
+	if len(states) != 8 {
+		return fmt.Errorf("unique_states width = %d (%q), want 8", len(states), states)
+	}
+	if !inMask {
+		return fmt.Errorf("unique_states %q does not contain the current state", states)
+	}
+	var fresh bool
+	if err := s.pool.QueryRow(ctx,
+		"INSERT INTO "+s.table("river_job")+" (id, kind, max_attempts) VALUES ($1, 'river_e2e_unique_probe', 1) "+
+			"ON CONFLICT (id) DO UPDATE SET attempt = river_job.attempt RETURNING (xmax = 0)",
+		first.Job.ID+1_000_000).Scan(&fresh); err != nil {
+		return fmt.Errorf("fresh insert returning xmax: %w", err)
+	}
+	if !fresh {
+		return errors.New("fresh insert reported a non-zero xmax")
+	}
+	var updated bool
+	if err := s.pool.QueryRow(ctx,
+		"INSERT INTO "+s.table("river_job")+" (id, kind, max_attempts) VALUES ($1, 'river_e2e_unique_probe', 1) "+
+			"ON CONFLICT (id) DO UPDATE SET attempt = river_job.attempt RETURNING (xmax != 0)",
+		first.Job.ID+1_000_000).Scan(&updated); err != nil {
+		return fmt.Errorf("upsert returning xmax: %w", err)
+	}
+	if !updated {
+		return errors.New("ON CONFLICT DO UPDATE reported a zero xmax")
 	}
 	return nil
 }
