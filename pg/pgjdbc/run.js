@@ -7,13 +7,7 @@
 //   bun pg/pgjdbc/run.js --no-start --host 10.0.0.5 --port 5432
 //   bun pg/pgjdbc/run.js --jar /path/to/postgresql-42.7.15.jar
 
-import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  renameSync,
-  rmSync
-} from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, renameSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import {

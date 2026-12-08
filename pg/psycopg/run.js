@@ -40,7 +40,15 @@ const DIR = import.meta.dirname,
 // An external DSN carries its own user, password and database.
 export const configResolve = (opt, env = process.env) => {
   const cfg = daemonConfigResolve(opt, env),
-    parsed = cfg.external ? dsnParse(cfg.dsn) : null,
+    // The caller already resolved the fallbacks, so hand them to dsnParse
+    // instead of letting its own defaults shadow --user/--password/--db.
+    parsed = cfg.external
+      ? dsnParse(cfg.dsn, {
+          user: opt.user,
+          password: cfg.password,
+          database: opt.db
+        })
+      : null,
     user = parsed?.user ?? opt.user ?? DEFAULT_USER,
     password = parsed?.password ?? cfg.password,
     database = parsed?.database ?? opt.db ?? DEFAULT_DB
@@ -49,9 +57,7 @@ export const configResolve = (opt, env = process.env) => {
     user,
     password,
     database,
-    dsn:
-      cfg.dsn ??
-      dsnBuild(cfg.host, cfg.port, user, password, database),
+    dsn: cfg.dsn ?? dsnBuild(cfg.host, cfg.port, user, password, database),
     python: opt.python ?? env.PSYCOPG_PYTHON ?? 'python3'
   }
 }

@@ -34,9 +34,9 @@ describe('pgjdbc jar installation', () => {
       const tmp_path = join(dir, 'driver.jar.tmp'),
         target = join(dir, 'driver.jar')
       writeFileSync(tmp_path, 'tampered jar bytes')
-      await expect(jarInstall(tmp_path, target, '0'.repeat(64))).rejects.toThrow(
-        'jar checksum mismatch'
-      )
+      await expect(
+        jarInstall(tmp_path, target, '0'.repeat(64))
+      ).rejects.toThrow('jar checksum mismatch')
       expect(existsSync(target)).toBe(false)
       expect(existsSync(tmp_path)).toBe(false)
     } finally {

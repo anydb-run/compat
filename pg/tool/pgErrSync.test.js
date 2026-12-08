@@ -160,7 +160,9 @@ describe('Rust catalogue renderer', () => {
       'pub const SQLSTATE_WRONG_OBJECT_TYPE: &str = "42809";'
     )
     expect(file_map['condition.rs']).toContain('pub fn lookup_sqlstate')
-    expect(file_map['table.rs']).toContain('pub const PG_ERR_TABLE: &[PgErrorDef]')
+    expect(file_map['table.rs']).toContain(
+      'pub const PG_ERR_TABLE: &[PgErrorDef]'
+    )
     expect(file_map['table.rs']).toContain('const fn build_class_range()')
     expect(file_map['table.rs']).toContain('static PG_ERR_CLASS_RANGE')
     expect(file_map['table.rs']).toContain('pub fn lookup_condition')
@@ -176,9 +178,7 @@ describe('Rust catalogue renderer', () => {
     )
     expect(file_map['errmsg.rs']).not.toContain('PG_ERRMSG_RULE_LI')
     expect(file_map['errmsg.rs']).not.toContain('const PG_ERRMSG_ANY_RANGE')
-    expect(file_map['errmsg_bucket.rs']).toContain(
-      'const PG_ERRMSG_ANY_RANGE'
-    )
+    expect(file_map['errmsg_bucket.rs']).toContain('const PG_ERRMSG_ANY_RANGE')
     expect(file_map['errmsg_bucket.rs']).toContain(
       'const PG_ERRMSG_BUCKET_RANGE_LI'
     )

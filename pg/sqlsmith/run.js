@@ -96,8 +96,7 @@ const psqlScript = async (conn, sql, on_error_stop, password) => {
   },
   // Connection string accepted by psql and libpq.
   connInfo = (cfg) =>
-    cfg.dsn ??
-    dsnBuild(cfg.host, cfg.port, cfg.user, cfg.password, cfg.db),
+    cfg.dsn ?? dsnBuild(cfg.host, cfg.port, cfg.user, cfg.password, cfg.db),
   // Replays one seed with the bundled deterministic generator.
   runBuiltin = async (conn, seed, count, depth, password) => {
     const query_li = queryGen(seed, count, depth),

@@ -498,12 +498,14 @@ func checkDDL(r *checkRun) error {
 	if err := execAll(r.db, "CREATE EXTENSION IF NOT EXISTS pg_trgm"); err != nil {
 		return err
 	}
-	got, err = scalar(r.db, "SELECT similarity('hello', 'hallo') > 0.2")
-	if err != nil {
+	// Scan into a bool so the check does not depend on the driver rendering
+	// PostgreSQL true as "t" or "true" in text form.
+	var matched bool
+	if err := r.db.QueryRow("SELECT similarity('hello', 'hallo') > 0.2").Scan(&matched); err != nil {
 		return err
 	}
-	if got != "t" {
-		return fmt.Errorf("pg_trgm similarity: got %q, want t", got)
+	if !matched {
+		return fmt.Errorf("pg_trgm similarity: got false, want true")
 	}
 	return nil
 }

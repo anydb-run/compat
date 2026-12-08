@@ -81,6 +81,27 @@ describe('sqllogictest run configuration', () => {
     })
   })
 
+  test('flag credentials fill a DSN that omits them', () => {
+    expect(
+      configOf([
+        '--dsn',
+        'host=10.0.0.5 port=15432',
+        '--password',
+        'realpw',
+        '--user',
+        'alice',
+        '--db',
+        'mydb'
+      ])
+    ).toMatchObject({
+      host: '10.0.0.5',
+      port: '15432',
+      user: 'alice',
+      password: 'realpw',
+      database: 'mydb'
+    })
+  })
+
   test('ANYDB_DSN is used when no flag is present', () => {
     expect(
       configOf([], { ANYDB_DSN: 'postgresql://env:pw@env-host:6543/env' })

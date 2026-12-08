@@ -39,9 +39,29 @@ CREATE TABLE line_item (
   PRIMARY KEY (order_id, line_no)
 );`,
   TABLE_LI = [
-    { name: 'customer', alias: 'c', col_li: ['id', 'name', 'region', 'credit', 'active', 'created_at'] },
-    { name: 'orders', alias: 'o', col_li: ['id', 'customer_id', 'status', 'amount', 'quantity', 'ordered_at', 'note'] },
-    { name: 'line_item', alias: 'l', col_li: ['order_id', 'line_no', 'sku', 'price', 'qty', 'payload'] }
+    {
+      name: 'customer',
+      alias: 'c',
+      col_li: ['id', 'name', 'region', 'credit', 'active', 'created_at']
+    },
+    {
+      name: 'orders',
+      alias: 'o',
+      col_li: [
+        'id',
+        'customer_id',
+        'status',
+        'amount',
+        'quantity',
+        'ordered_at',
+        'note'
+      ]
+    },
+    {
+      name: 'line_item',
+      alias: 'l',
+      col_li: ['order_id', 'line_no', 'sku', 'price', 'qty', 'payload']
+    }
   ],
   NUM_FUNC_LI = ['abs', 'ceil', 'floor', 'round', 'sign', 'sqrt'],
   TEXT_FUNC_LI = ['lower', 'upper', 'length', 'btrim', 'md5'],
@@ -73,7 +93,8 @@ const rngNew = (seed) => {
     const table = pick(rng, TABLE_LI)
     return `${table.alias}.${pick(rng, table.col_li)}`
   },
-  literal = (rng) => pick(rng, [...NUM_LITERAL_LI, ...TEXT_LITERAL_LI, ...KEYWORD_LI]),
+  literal = (rng) =>
+    pick(rng, [...NUM_LITERAL_LI, ...TEXT_LITERAL_LI, ...KEYWORD_LI]),
   // Builds one scalar expression with a hard AST-height bound. Every operand
   // is parenthesized so the emitted statement is unambiguous at any depth.
   expr = (rng, depth) => {
@@ -123,18 +144,25 @@ const rngNew = (seed) => {
     return `${base} ${join_kind} ${right.name} AS ${right.alias} ON ${on}`
   },
   subquery = (rng, depth) => {
-    if (depth <= 1) return `(SELECT ${targetList(rng, 0)} FROM ${fromClause(rng, 0)} LIMIT 1)`
+    if (depth <= 1)
+      return `(SELECT ${targetList(rng, 0)} FROM ${fromClause(rng, 0)} LIMIT 1)`
     return `(SELECT ${targetList(rng, depth - 1)} FROM ${fromClause(rng, depth - 1)} WHERE ${expr(rng, depth - 1)} LIMIT 1)`
   },
   selectCore = (rng, depth) => {
-    const target = chance(rng, 20) ? `${targetList(rng, depth)}, ${subquery(rng, depth)}` : targetList(rng, depth),
+    const target = chance(rng, 20)
+        ? `${targetList(rng, depth)}, ${subquery(rng, depth)}`
+        : targetList(rng, depth),
       from = fromClause(rng, depth),
       clause_li = [`SELECT ${target} FROM ${from}`]
     if (chance(rng, 70)) clause_li.push(`WHERE ${expr(rng, depth)}`)
     const group_col = colRef(rng)
     if (chance(rng, 25)) clause_li.push(`GROUP BY ${group_col}`)
-    if (chance(rng, 15)) clause_li.push(`HAVING ${expr(rng, Math.max(depth - 1, 1))}`)
-    if (chance(rng, 30)) clause_li.push(`ORDER BY ${colRef(rng)} ${chance(rng, 50) ? 'ASC' : 'DESC'}`)
+    if (chance(rng, 15))
+      clause_li.push(`HAVING ${expr(rng, Math.max(depth - 1, 1))}`)
+    if (chance(rng, 30))
+      clause_li.push(
+        `ORDER BY ${colRef(rng)} ${chance(rng, 50) ? 'ASC' : 'DESC'}`
+      )
     if (chance(rng, 30)) clause_li.push(`LIMIT ${intBetween(rng, 0, 20)}`)
     return clause_li.join(' ')
   },
@@ -160,12 +188,18 @@ const rngNew = (seed) => {
  * `count` is capped at 10000 and `depth` at 8 so a hostile configuration can
  * never turn a replay into an unbounded workload.
  */
-export const queryGen = (seed, count = MAX_QUERY_DEFAULT, depth = MAX_DEPTH_DEFAULT) => {
+export const queryGen = (
+  seed,
+  count = MAX_QUERY_DEFAULT,
+  depth = MAX_DEPTH_DEFAULT
+) => {
   const safe_seed = Number.isInteger(seed) ? seed >>> 0 : 0,
     safe_count = Number.isInteger(count)
       ? Math.min(Math.max(count, 1), MAX_QUERY_COUNT)
       : MAX_QUERY_DEFAULT,
-    safe_depth = Number.isInteger(depth) ? Math.min(Math.max(depth, 0), 8) : MAX_DEPTH_DEFAULT,
+    safe_depth = Number.isInteger(depth)
+      ? Math.min(Math.max(depth, 0), 8)
+      : MAX_DEPTH_DEFAULT,
     rng = rngNew(safe_seed),
     query_li = []
   for (let i = 0; i < safe_count; i += 1) {
@@ -179,10 +213,18 @@ export const queryGen = (seed, count = MAX_QUERY_DEFAULT, depth = MAX_DEPTH_DEFA
  */
 export const seedListGen = (seed, count = 4) => {
   const safe_seed = Number.isInteger(seed) ? seed >>> 0 : 0,
-    safe_count = Number.isInteger(count) ? Math.min(Math.max(count, 1), MAX_SEED_COUNT) : 1,
+    safe_count = Number.isInteger(count)
+      ? Math.min(Math.max(count, 1), MAX_SEED_COUNT)
+      : 1,
     seed_li = []
   for (let i = 0; i < safe_count; i += 1) seed_li.push((safe_seed + i) >>> 0)
   return seed_li
 }
 
-export { MAX_DEPTH_DEFAULT, MAX_QUERY_COUNT, MAX_QUERY_DEFAULT, MAX_SEED_COUNT, SCHEMA_SQL }
+export {
+  MAX_DEPTH_DEFAULT,
+  MAX_QUERY_COUNT,
+  MAX_QUERY_DEFAULT,
+  MAX_SEED_COUNT,
+  SCHEMA_SQL
+}

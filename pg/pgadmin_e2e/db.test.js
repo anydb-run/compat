@@ -91,7 +91,9 @@ describe('configuration', () => {
     // Both paths live under compat/pg/docker, not compat/docker.
     expect(DEFAULT_ENV_FILE.endsWith(join('pg', 'docker', '.env'))).toBe(true)
     expect(
-      DEFAULT_PG_COMPOSE.endsWith(join('pg', 'docker', 'pg', 'docker-compose.yml'))
+      DEFAULT_PG_COMPOSE.endsWith(
+        join('pg', 'docker', 'pg', 'docker-compose.yml')
+      )
     ).toBe(true)
     expect(existsSync(DEFAULT_PG_COMPOSE)).toBe(true)
     expect(cfg.pg_container).toBe('anydb-pg')

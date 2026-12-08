@@ -1,6 +1,11 @@
 import { beforeAll, describe, expect, test } from 'bun:test'
 import { loadModule, parseSync } from 'pgsql-parser'
-import { MAX_QUERY_COUNT, SCHEMA_SQL, queryGen, seedListGen } from './generator.js'
+import {
+  MAX_QUERY_COUNT,
+  SCHEMA_SQL,
+  queryGen,
+  seedListGen
+} from './generator.js'
 
 beforeAll(async () => {
   await loadModule()
@@ -34,7 +39,9 @@ describe('sqlsmith deterministic generator', () => {
 
   test('depth above the cap clamps to the documented maximum', () => {
     expect(queryGen(3, 50, 99)).toEqual(queryGen(3, 50, 8))
-    expect(Math.max(...queryGen(3, 50, 8).map((sql) => sql.length))).toBeLessThan(65_536)
+    expect(
+      Math.max(...queryGen(3, 50, 8).map((sql) => sql.length))
+    ).toBeLessThan(65_536)
   })
 
   test('the schema fixture declares the three fuzzed relations', () => {

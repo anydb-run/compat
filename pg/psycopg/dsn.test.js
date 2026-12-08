@@ -36,7 +36,7 @@ describe('psycopg DSN parameter handling', () => {
         "application_name='app name'"
     )
     expect(paramAdd('host=db.example.com')).toBe(
-      'host=db.example.com application_name=\'app name\''
+      "host=db.example.com application_name='app name'"
     )
   })
 })

@@ -133,6 +133,27 @@ describe('sqlancer build and endpoint resolution', () => {
     ).toMatchObject({ user: 'bob', password: 'pw', db: 'testdb' })
   })
 
+  test('flag credentials fill a DSN that omits them', () => {
+    expect(
+      configOf([
+        '--dsn',
+        'host=10.0.0.5 port=15432',
+        '--password',
+        'realpw',
+        '--user',
+        'alice',
+        '--db',
+        'mydb'
+      ])
+    ).toMatchObject({
+      host: '10.0.0.5',
+      port: '15432',
+      user: 'alice',
+      password: 'realpw',
+      db: 'mydb'
+    })
+  })
+
   test('daemon and per-round upstream logs never overwrite each other', () => {
     expect(logPathOf('15432')).toContain(String(process.pid))
     expect(logPathOf('15432')).not.toBe(logPathOf('15433'))

@@ -87,7 +87,15 @@ const dsnWithDb = (dsn, db) => {
 // lifecycle configuration. An external DSN carries its own credentials.
 export const configResolve = (opt, env = process.env) => {
   const cfg = daemonConfigResolve(opt, env),
-    parsed = cfg.external ? dsnParse(cfg.dsn) : null
+    // The caller already resolved the fallbacks, so hand them to dsnParse
+    // instead of letting its own defaults shadow --user/--password/--db.
+    parsed = cfg.external
+      ? dsnParse(cfg.dsn, {
+          user: opt.user,
+          password: cfg.password,
+          database: opt.db
+        })
+      : null
   return {
     ...cfg,
     user: parsed?.user ?? opt.user,
@@ -214,14 +222,7 @@ const connInfo = (cfg) =>
     return jar
   },
   // Runs one upstream SQLancer configuration for one seed.
-  upstreamRun = async (
-    jar,
-    cfg,
-    seed,
-    oracle,
-    query_cnt,
-    timeout_seconds
-  ) => {
+  upstreamRun = async (jar, cfg, seed, oracle, query_cnt, timeout_seconds) => {
     const work_dir = join(SQLANCER_CACHE, 'work')
     mkdirSync(work_dir, { recursive: true })
     const child = Bun.spawn(

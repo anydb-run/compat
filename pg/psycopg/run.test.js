@@ -68,6 +68,26 @@ describe('psycopg runner arguments', () => {
     expect(cfg.database).toBe('app')
   })
 
+  test('flag credentials fill a DSN that omits them', () => {
+    const dsn = 'host=10.0.0.5 port=15432',
+      cfg = configOf([
+        '--dsn',
+        dsn,
+        '--password',
+        'realpw',
+        '--user',
+        'alice',
+        '--db',
+        'mydb'
+      ])
+    expect(cfg).toMatchObject({
+      dsn,
+      user: 'alice',
+      password: 'realpw',
+      database: 'mydb'
+    })
+  })
+
   test('--password overrides ANYDB_PASSWORD and the default', () => {
     expect(
       configOf(['--password', 'flag-pw'], { ANYDB_PASSWORD: 'env-pw' }).password

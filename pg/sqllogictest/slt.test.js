@@ -123,26 +123,15 @@ describe('sqllogictest result comparison', () => {
 
   test('valuesort keeps the raw value because column types are flattened', () => {
     expect(
-      resultCompare(
-        [
-          ['1.0', 'x']
-        ],
-        'valuesort',
-        0,
-        ['1', 'x'],
-        ['R', 'T']
-      ).ok
+      resultCompare([['1.0', 'x']], 'valuesort', 0, ['1', 'x'], ['R', 'T']).ok
     ).toBe(false)
   })
 
   test('timezone normalization preserves fractional seconds', () => {
     expect(
-      resultCompare(
-        [['2018-01-01 04:00:00.123456+00']],
-        null,
-        0,
-        ['2017-12-31 23:00:00.123456-05']
-      ).ok
+      resultCompare([['2018-01-01 04:00:00.123456+00']], null, 0, [
+        '2017-12-31 23:00:00.123456-05'
+      ]).ok
     ).toBe(true)
     expect(
       resultCompare([['2018-01-01 04:00:00.123+00']], null, 0, [

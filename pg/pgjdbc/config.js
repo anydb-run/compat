@@ -28,7 +28,15 @@ export const parse = (arg_li = Bun.argv.slice(2)) =>
 // sqllogictest runner.
 export const configResolve = (opt, env = process.env) => {
   const cfg = daemonConfigResolve(opt, env),
-    parsed = cfg.external ? dsnParse(cfg.dsn) : null
+    // The caller already resolved the fallbacks, so hand them to dsnParse
+    // instead of letting its own defaults shadow --user/--password/--db.
+    parsed = cfg.external
+      ? dsnParse(cfg.dsn, {
+          user: opt.user,
+          password: cfg.password,
+          database: opt.db
+        })
+      : null
   return {
     ...cfg,
     user: parsed?.user ?? opt.user,

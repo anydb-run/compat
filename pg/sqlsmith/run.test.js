@@ -1,11 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { configResolve, dsnEndpoint } from '../../lib/daemon.js'
-import {
-  logPathOf,
-  parse,
-  psqlArgv,
-  seedFailureDetect
-} from './run.js'
+import { logPathOf, parse, psqlArgv, seedFailureDetect } from './run.js'
 
 const configOf = (arg_li, env = {}) => configResolve(parse(arg_li), env)
 
@@ -25,7 +20,9 @@ describe('sqlsmith setup and replay failures', () => {
     expect(
       seedFailureDetect({ code: 139, stderr: 'segmentation fault' }, 7)
     ).toBe('seed 7 exited with code 139: segmentation fault')
-    expect(seedFailureDetect({ code: 0, stderr: 'ERROR: expected' }, 7)).toBe('')
+    expect(seedFailureDetect({ code: 0, stderr: 'ERROR: expected' }, 7)).toBe(
+      ''
+    )
   })
 
   test('daemon log paths carry the pid and port', () => {
