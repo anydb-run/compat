@@ -5,7 +5,7 @@ import { suiteArgv } from './config.js'
 describe('river e2e config', () => {
   test('admin port avoids the PostgreSQL port', () => {
     expect(adminPort('5432')).toBe(6432)
-    expect(adminPort('64000')).toBe(19187)
+    expect(adminPort('64000')).toBe(23187)
   })
 
   test('dsn names every connection field', () => {

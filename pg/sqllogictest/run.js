@@ -20,7 +20,6 @@ import { dirname, join, relative, resolve } from 'node:path'
 import {
   DEFAULT_DB,
   DEFAULT_HOST,
-  DEFAULT_PASSWORD,
   DEFAULT_PORT,
   DEFAULT_USER,
   REPO_ROOT,
@@ -48,8 +47,11 @@ const DIR = import.meta.dirname,
     'postgres'
   ),
   DEFAULT_SUITE_LI = [DEFAULT_SUITE, UPSTREAM_SUITE],
-  LOG_PATH = join(tmpdir(), 'anydb-sqllogictest-anydbd.log'),
   ERROR_KIND_LI = ['any', 'regex', 'sqlstate', 'multiline']
+
+// A per-process, per-port log path keeps concurrent replays apart.
+export const logPathOf = (port) =>
+  join(tmpdir(), `anydb-sqllogictest-anydbd-${process.pid}-${port}.log`)
 
 // Resolves the probe endpoint, connection fields and build/start intent.
 // `start` decides whether a local mock is spawned, so `build` only applies to
@@ -60,7 +62,7 @@ export const configResolve = (opt, env = process.env) => {
   return {
     ...cfg,
     user: parsed?.user ?? opt.user,
-    password: parsed?.password ?? env.ANYDB_PASSWORD ?? DEFAULT_PASSWORD,
+    password: parsed?.password ?? cfg.password,
     database: parsed?.database ?? opt.db,
     suite_li: opt.suite
       ? [opt.suite]
@@ -219,7 +221,8 @@ const fileRecordLoad = (path, seen_li = []) => {
         out.row_li,
         record.sort_mode ?? sort_mode,
         hash_threshold,
-        record.expect.result_li
+        record.expect.result_li,
+        record.type_li
       )
       if (!compare.ok) fail_li.push(failText(path, record, resultDiff(compare)))
     }
@@ -237,6 +240,7 @@ Options:
   --host <host>    mock listener host (default: ${DEFAULT_HOST})
   --port <port>    mock listener port (default: ${DEFAULT_PORT})
   --user <user>    login role (default: ${DEFAULT_USER})
+  --password <pw>  login password (also ANYDB_PASSWORD)
   --db <db>        database (default: ${DEFAULT_DB})
   --bin <path>     anydbd binary (default: anydb/target/debug/anydbd)
   --suite <dir>    single suite directory (default: local suite plus the
@@ -256,6 +260,11 @@ Options:
     }
     const cfg = configResolve(argv),
       file_li = suiteFileList(cfg.suite_li, cfg.filter)
+    if (cfg.suite_li.includes(UPSTREAM_SUITE) && !existsSync(UPSTREAM_SUITE))
+      console.warn(
+        `warning: upstream suite is missing at ${UPSTREAM_SUITE}; ` +
+          'running only the local suite'
+      )
     if (file_li.length === 0) {
       console.error(`no .slt files under ${cfg.suite_li.join(', ')}`)
       return 1
@@ -278,7 +287,7 @@ Options:
           build: cfg.build,
           start: cfg.start,
           password: cfg.password,
-          log_path: LOG_PATH
+          log_path: logPathOf(cfg.port)
         })
       ).daemon
 

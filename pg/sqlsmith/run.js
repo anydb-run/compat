@@ -20,7 +20,6 @@ import { join } from 'node:path'
 import {
   DEFAULT_DB,
   DEFAULT_HOST,
-  DEFAULT_PASSWORD,
   DEFAULT_PORT,
   DEFAULT_USER,
   configResolve,
@@ -29,6 +28,7 @@ import {
   daemonLogText,
   daemonSignalBind,
   daemonStop,
+  dsnBuild,
   optParse
 } from '../../lib/daemon.js'
 import {
@@ -39,7 +39,10 @@ import {
   seedListGen
 } from './generator.js'
 
-const LOG_PATH = join(tmpdir(), 'anydb-sqlsmith-anydbd.log')
+// A per-process, per-port log path keeps concurrent replays from truncating
+// each other's daemon output.
+export const logPathOf = (port) =>
+  join(tmpdir(), `anydb-sqlsmith-anydbd-${process.pid}-${port}.log`)
 
 export const parse = (arg_li = Bun.argv.slice(2)) =>
   optParse(
@@ -56,19 +59,35 @@ export const parse = (arg_li = Bun.argv.slice(2)) =>
     arg_li
   )
 
-const psqlScript = async (conn, sql) => {
-    const child = Bun.spawn(
-        ['psql', conn, '-X', '-q', '-v', 'ON_ERROR_STOP=0', '-f', '-'],
-        {
-          stdin: 'pipe',
-          stdout: 'ignore',
-          stderr: 'pipe',
-          env: {
-            ...process.env,
-            PGPASSWORD: process.env.ANYDB_PASSWORD ?? DEFAULT_PASSWORD
-          }
-        }
-      ),
+// Argument vector for one psql replay. Schema setup stops on the first error;
+// the fuzz replay keeps going because SQL errors are the expected output.
+export const psqlArgv = (conn, on_error_stop) => [
+  'psql',
+  conn,
+  '-X',
+  '-q',
+  '-v',
+  `ON_ERROR_STOP=${on_error_stop ? 1 : 0}`,
+  '-f',
+  '-'
+]
+
+// Detects a replay that failed outside the ordinary SQL-error path. A broken
+// connection and any other non-zero exit both abort the run.
+export const seedFailureDetect = (out, seed) =>
+  out.code === 0
+    ? ''
+    : /connection|server closed|terminating connection/i.test(out.stderr)
+      ? `connection lost during seed ${seed}`
+      : `seed ${seed} exited with code ${out.code}: ${out.stderr.trim()}`
+
+const psqlScript = async (conn, sql, on_error_stop, password) => {
+    const child = Bun.spawn(psqlArgv(conn, on_error_stop), {
+        stdin: 'pipe',
+        stdout: 'ignore',
+        stderr: 'pipe',
+        env: { ...process.env, PGPASSWORD: password }
+      }),
       stderr = new Response(child.stderr).text()
     child.stdin.write(sql)
     child.stdin.end()
@@ -78,22 +97,26 @@ const psqlScript = async (conn, sql) => {
   // Connection string accepted by psql and libpq.
   connInfo = (cfg) =>
     cfg.dsn ??
-    `host=${cfg.host} port=${cfg.port} user=${cfg.user} password=${cfg.password} dbname=${cfg.db}`,
+    dsnBuild(cfg.host, cfg.port, cfg.user, cfg.password, cfg.db),
   // Replays one seed with the bundled deterministic generator.
-  runBuiltin = async (conn, seed, count, depth) => {
+  runBuiltin = async (conn, seed, count, depth, password) => {
     const query_li = queryGen(seed, count, depth),
       script = `SET statement_timeout = '1s';\nSET search_path = sqlsmith;\n${query_li.join('\n')}\n`,
-      out = await psqlScript(conn, script)
+      out = await psqlScript(conn, script, false, password)
     return { query_cnt: query_li.length, code: out.code, stderr: out.stderr }
   },
   // Replays one seed with the upstream SQLsmith binary when it is available.
-  runUpstream = async (bin, conn, seed, count) => {
+  runUpstream = async (bin, conn, seed, count, password) => {
     const child = Bun.spawn(
         [bin, `--seed=${seed}`, `--max-queries=${count}`, `--target=${conn}`],
         {
           stdout: 'ignore',
           stderr: 'pipe',
-          env: { ...process.env, PGOPTIONS: '-c search_path=sqlsmith' }
+          env: {
+            ...process.env,
+            PGPASSWORD: password,
+            PGOPTIONS: '-c search_path=sqlsmith'
+          }
         }
       ),
       stderr = await new Response(child.stderr).text()
@@ -117,6 +140,7 @@ Options:
   --host <host>         mock listener host (default: ${DEFAULT_HOST})
   --port <port>         mock listener port (default: ${DEFAULT_PORT})
   --user <user>         login role (default: ${DEFAULT_USER})
+  --password <pass>     login password (also ANYDB_PASSWORD)
   --db <db>             database (default: ${DEFAULT_DB})
   --bin <path>          anydbd binary (default: anydb/target/debug/anydbd)
   --sqlsmith-bin <path> upstream SQLsmith binary; omit to use the bundled generator
@@ -155,15 +179,17 @@ Options:
       return 2
     }
     const cfg = configResolve(argv),
+      password = cfg.password,
       conn = connInfo({
         dsn: cfg.dsn,
         host: cfg.host,
         port: cfg.port,
         user: argv.user,
-        password: process.env.ANYDB_PASSWORD ?? DEFAULT_PASSWORD,
+        password,
         db: argv.db
       }),
-      upstream = argv['sqlsmith-bin'] ?? process.env.SQLSMITH_BIN
+      upstream = argv['sqlsmith-bin'] ?? process.env.SQLSMITH_BIN,
+      log_path = logPathOf(cfg.port)
     let daemon = null
     const unbind = daemonSignalBind(() => daemon)
     try {
@@ -174,12 +200,12 @@ Options:
           bin: cfg.bin,
           build: cfg.build,
           start: cfg.start,
-          password: process.env.ANYDB_PASSWORD ?? DEFAULT_PASSWORD,
-          log_path: LOG_PATH
+          password,
+          log_path
         })
       ).daemon
 
-      const setup = await psqlScript(conn, `${SCHEMA_SQL}\n`)
+      const setup = await psqlScript(conn, `${SCHEMA_SQL}\n`, true, password)
       if (setup.code !== 0) {
         console.error(`schema setup failed:\n${setup.stderr}`)
         return 1
@@ -188,8 +214,8 @@ Options:
       let crash = ''
       for (const item of seed_li) {
         const out = upstream
-          ? await runUpstream(upstream, conn, item, max_queries)
-          : await runBuiltin(conn, item, max_queries, max_depth)
+          ? await runUpstream(upstream, conn, item, max_queries, password)
+          : await runBuiltin(conn, item, max_queries, max_depth, password)
         console.log(
           `seed ${item}: ${out.query_cnt} statements, exit ${out.code}`
         )
@@ -198,16 +224,11 @@ Options:
           break
         }
         if (daemon) {
-          crash = daemonCrashIn(await daemonLogText(LOG_PATH))
+          crash = daemonCrashIn(await daemonLogText(log_path))
           if (crash) break
         }
-        if (
-          out.code !== 0 &&
-          /connection|server closed|terminating connection/i.test(out.stderr)
-        ) {
-          crash = `connection lost during seed ${item}`
-          break
-        }
+        crash = seedFailureDetect(out, item)
+        if (crash) break
       }
 
       if (crash) {

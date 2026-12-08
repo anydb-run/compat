@@ -1,6 +1,12 @@
 import { describe, expect, test } from 'bun:test'
 import { dsnEndpoint } from '../../lib/daemon.js'
-import { configResolve, oracleConfigGen, parse } from './run.js'
+import {
+  configResolve,
+  logPathOf,
+  oracleConfigGen,
+  parse,
+  sqlancerLogPathOf
+} from './run.js'
 
 const configOf = (arg_li, env = {}) => configResolve(parse(arg_li), env)
 
@@ -108,6 +114,32 @@ describe('sqlancer build and endpoint resolution', () => {
       port: '7000',
       bin: '/opt/env-anydbd'
     })
+  })
+
+  test('an external DSN supplies the user, password and database', () => {
+    expect(
+      configOf(['--dsn', 'postgresql://alice:p%20w@db.example.com:6543/app'])
+    ).toMatchObject({
+      user: 'alice',
+      password: 'p w',
+      db: 'app',
+      external: true
+    })
+    expect(
+      configOf([
+        '--dsn',
+        'host=10.0.0.5 port=6432 user=bob password=pw dbname=testdb'
+      ])
+    ).toMatchObject({ user: 'bob', password: 'pw', db: 'testdb' })
+  })
+
+  test('daemon and per-round upstream logs never overwrite each other', () => {
+    expect(logPathOf('15432')).toContain(String(process.pid))
+    expect(logPathOf('15432')).not.toBe(logPathOf('15433'))
+    expect(sqlancerLogPathOf(3, 'PQS,NOREC')).not.toBe(
+      sqlancerLogPathOf(3, 'PQS,QUERY_PARTITIONING')
+    )
+    expect(sqlancerLogPathOf(3, 'PQS,NOREC')).toContain('PQS_NOREC')
   })
 
   test('SQLANCER_JAR and --sqlancer-jar select the upstream binary', () => {

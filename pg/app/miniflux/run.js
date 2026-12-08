@@ -10,7 +10,6 @@
 
 import {
   DEFAULT_DB,
-  DEFAULT_PASSWORD,
   DEFAULT_USER,
   configResolve,
   daemonEnsure,
@@ -29,7 +28,6 @@ export const parse = (arg_li = Bun.argv.slice(2)) =>
       db: { type: 'string', default: DEFAULT_DB },
       dbname: { type: 'string', default: DEFAULT_DB_NAME },
       user: { type: 'string', default: DEFAULT_USER },
-      password: { type: 'string', default: DEFAULT_PASSWORD },
       go: { type: 'string', default: 'go' },
       keep: { type: 'boolean', default: false }
     },
@@ -69,7 +67,7 @@ Options:
       // The mock listener has no TLS, so the local DSN must disable SSL.
       dsn = cfg.external
         ? cfg.dsn
-        : dsnBuild(cfg.host, cfg.port, argv.user, argv.password, argv.db) +
+        : dsnBuild(cfg.host, cfg.port, argv.user, cfg.password, argv.db) +
           ' sslmode=disable'
     let daemon = null
     const unbind = daemonSignalBind(() => daemon)
@@ -81,7 +79,7 @@ Options:
           bin: cfg.bin,
           build: cfg.build,
           start: cfg.start,
-          password: argv.password
+          password: cfg.password
         })
       ).daemon
       return await runInherit(
@@ -97,4 +95,4 @@ Options:
     }
   }
 
-process.exit(await main())
+if (import.meta.main) process.exit(await main())

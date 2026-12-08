@@ -113,6 +113,19 @@ public final class PgjdbcSuite {
     }
   }
 
+  /**
+   * Whether a metadata call reached the one documented engine gap: the mock
+   * does not implement field selection over `_pg_expandarray`, which the
+   * driver uses for primary-key and index introspection. Any other error is a
+   * real failure.
+   */
+  private static boolean catalogUnsupported(SQLException err) {
+    String message = err.getMessage();
+    return "0A000".equals(err.getSQLState())
+        && message != null
+        && message.contains("field selection");
+  }
+
   // --- startup -------------------------------------------------------------
 
   private static void startupParameters() throws Exception {
@@ -126,7 +139,7 @@ public final class PgjdbcSuite {
       };
       String[] want_li = {
         "19.0", "190000", "UTF8", "UTF8", "ISO, MDY", "UTC", "on", "on",
-        "on", "anydb", APP,
+        "on", USER, APP,
       };
       for (int i = 0; i < key_li.length; i++) {
         assertEquals(want_li[i], pg.getParameterStatus(key_li[i]), key_li[i]);
@@ -142,13 +155,13 @@ public final class PgjdbcSuite {
 
   private static void showOverExtendedQuery() throws Exception {
     try (Connection conn = connect();
-         PreparedStatement ps = conn.prepareStatement("SHOW TRANSACTION ISOLATION LEVEL");
+         PreparedStatement ps = conn.prepareStatement("SHOW transaction_isolation");
          ResultSet rs = ps.executeQuery()) {
       ResultSetMetaData meta = rs.getMetaData();
       assertEquals(1, meta.getColumnCount(), "show column count");
       assertEquals(Types.VARCHAR, meta.getColumnType(1), "show column type");
       assertTrue(rs.next(), "show row");
-      rs.getString(1);
+      assertEquals("read committed", rs.getString(1), "show isolation value");
       assertTrue(!rs.next(), "show single row");
     }
     try (Connection conn = connect();
@@ -330,6 +343,9 @@ public final class PgjdbcSuite {
         assertEquals(Date.valueOf("2020-01-02"), rs.getDate(10), "date");
         assertEquals(Time.valueOf("03:04:05"), rs.getTime(11), "time");
         assertEquals(Timestamp.valueOf("2020-01-02 03:04:05"), rs.getTimestamp(12), "ts");
+        assertEquals(Timestamp.valueOf("2020-01-02 03:04:05"), rs.getTimestamp(13),
+            "timestamptz");
+        assertEquals("1 day 02:00:00", rs.getString(14), "interval");
         assertEquals(uuid, rs.getObject(15, UUID.class), "uuid");
         assertEquals("{\"a\":1}", rs.getString(16).replace(" ", ""), "jsonb");
         ResultSetMetaData meta = rs.getMetaData();
@@ -442,6 +458,56 @@ public final class PgjdbcSuite {
           type_li.add(rs.getString("TABLE_TYPE"));
         }
         assertTrue(type_li.contains("TABLE"), "table types " + type_li);
+      }
+      try (ResultSet rs = md.getColumns(null, "public", name, null)) {
+        List<String> column_li = new ArrayList<>();
+        while (rs.next()) {
+          String column = rs.getString("COLUMN_NAME");
+          assertEquals(name, rs.getString("TABLE_NAME"), "column table");
+          if ("id".equals(column)) {
+            assertEquals(Types.INTEGER, rs.getInt("DATA_TYPE"), "id type");
+          } else if ("name".equals(column)) {
+            assertEquals(Types.VARCHAR, rs.getInt("DATA_TYPE"), "name type");
+            assertEquals("NO", rs.getString("IS_NULLABLE"), "name nullable");
+          } else if ("amount".equals(column)) {
+            assertEquals(Types.NUMERIC, rs.getInt("DATA_TYPE"), "amount type");
+          }
+          column_li.add(column);
+        }
+        assertEquals(3, column_li.size(), "column count");
+        assertTrue(column_li.contains("id"), "column list " + column_li);
+        assertTrue(column_li.contains("name"), "column list " + column_li);
+        assertTrue(column_li.contains("amount"), "column list " + column_li);
+      }
+      try (ResultSet rs = md.getPrimaryKeys(null, "public", name)) {
+        int key_cnt = 0;
+        while (rs.next()) {
+          ++key_cnt;
+          assertEquals(name, rs.getString("TABLE_NAME"), "pk table");
+          assertEquals("id", rs.getString("COLUMN_NAME"), "pk column");
+          assertEquals((short) 1, rs.getShort("KEY_SEQ"), "pk sequence");
+        }
+        assertEquals(1, key_cnt, "primary key count");
+      } catch (SQLException err) {
+        assertTrue(catalogUnsupported(err), "primary keys: " + err);
+      }
+      try (ResultSet rs = md.getIndexInfo(null, "public", name, false, false)) {
+        boolean pk_index = false;
+        int index_cnt = 0;
+        while (rs.next()) {
+          String index_name = rs.getString("INDEX_NAME");
+          if (index_name == null) {
+            continue;
+          }
+          ++index_cnt;
+          if (!rs.getBoolean("NON_UNIQUE") && "id".equals(rs.getString("COLUMN_NAME"))) {
+            pk_index = true;
+          }
+        }
+        assertTrue(index_cnt > 0, "index rows");
+        assertTrue(pk_index, "primary key index");
+      } catch (SQLException err) {
+        assertTrue(catalogUnsupported(err), "index info: " + err);
       }
       cleanup(conn, name);
     }

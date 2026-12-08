@@ -23,7 +23,7 @@ describe('pgjdbc run configuration', () => {
     expect(adminPort(DEFAULT_PORT)).toBe(6432)
     expect(adminPort('59999')).toBe(60999)
     expect(adminPort('60000')).toBe(19187)
-    expect(adminPort('65535')).toBe(19187)
+    expect(adminPort('65535')).toBe(24722)
   })
 
   test('daemon argv pins the mock listener and admin endpoint', () => {
@@ -61,6 +61,14 @@ describe('pgjdbc run configuration', () => {
       start: true,
       build: true
     })
+  })
+
+  test('--password overrides ANYDB_PASSWORD and the default', () => {
+    expect(
+      configOf(['--password', 'flag-pw'], { ANYDB_PASSWORD: 'env-pw' }).password
+    ).toBe('flag-pw')
+    expect(configOf([], { ANYDB_PASSWORD: 'env-pw' }).password).toBe('env-pw')
+    expect(configOf([]).password).toBe(DEFAULT_PASSWORD)
   })
 
   test('--dsn supplies database, user and password to the jdbc environment', () => {

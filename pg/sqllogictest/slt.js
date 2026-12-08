@@ -16,6 +16,7 @@ export const SORT_NONE = 'nosort',
 const TZ_STAMP_RE =
     /(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}:\d{2}(?:\.\d+)?)([+-])(\d{2})(?::?(\d{2}))?/g,
   WHOLE_FLOAT_RE = /(?<![\w.])-?\d+\.0+(?![\w.])/g,
+  FLOAT_TYPE_CHAR = 'R',
   sortModeOf = (token) =>
     token === SORT_ROW || token === SORT_VALUE || token === SORT_NONE
       ? token
@@ -25,22 +26,49 @@ const TZ_STAMP_RE =
     value.trim().split(/\s+/).filter(Boolean).join(' '),
   // Rewrites `timestamptz` text in any numeric offset to the same instant in
   // UTC. The upstream corpus was recorded under a non-UTC session, so the
-  // offset is a presentation detail rather than a value difference.
+  // offset is a presentation detail rather than a value difference. The
+  // fractional-seconds tail is presentation-neutral and must survive.
   timestampNormalize = (value) =>
     value.replace(TZ_STAMP_RE, (match, date, time, sign, hour, minute) => {
       const stamp = Date.parse(`${date}T${time}Z`)
       if (Number.isNaN(stamp)) return match
       const offset =
           (sign === '-' ? -1 : 1) * (Number(hour) * 60 + Number(minute ?? 0)),
-        iso = new Date(stamp - offset * 60_000).toISOString()
-      return `${iso.slice(0, 10)} ${iso.slice(11, 19)}`
+        iso = new Date(stamp - offset * 60_000).toISOString(),
+        fraction_at = time.indexOf('.'),
+        fraction = fraction_at < 0 ? '' : time.slice(fraction_at)
+      return `${iso.slice(0, 10)} ${iso.slice(11, 19)}${fraction}`
     }),
   // A whole-number float prints as `1` in PostgreSQL and as `1.0` in this
   // engine's float formatter; compare the numeric value instead of the tail.
+  // Only a column declared with the `R` type is a float: applying this to
+  // numeric or text cells would turn a real difference into a false pass.
   floatNormalize = (value) =>
     value.replace(WHOLE_FLOAT_RE, (match) => match.replace(/\.0*$/, '')),
-  cellNormalize = (value) =>
-    floatNormalize(timestampNormalize(normalizeValue(value))),
+  cellNormalize = (value, type = '') =>
+    type === FLOAT_TYPE_CHAR
+      ? floatNormalize(timestampNormalize(normalizeValue(value)))
+      : timestampNormalize(normalizeValue(value)),
+  // The reference runner treats a one-character type string as the default
+  // for every column, while a per-column string maps one character per column.
+  columnTypeLi = (type_li, column_cnt) => {
+    if (column_cnt === 0 || type_li.length === 0) return []
+    if (type_li.length === 1) return Array(column_cnt).fill(type_li[0])
+    return Array.from(
+      { length: column_cnt },
+      (_, index) => type_li[index] ?? type_li[type_li.length - 1]
+    )
+  },
+  // Normalizes an expected line when its token count matches the column count;
+  // otherwise only whitespace and timezone presentation are normalized.
+  expectedLineNormalize = (line, type_li, column_cnt) => {
+    const value_li = normalizeValue(line).split(' ').filter(Boolean)
+    if (column_cnt === 0 || value_li.length !== column_cnt)
+      return cellNormalize(line)
+    return value_li
+      .map((value, index) => cellNormalize(value, type_li[index]))
+      .join(' ')
+  },
   // Parses one error expectation token list into a matcher descriptor.
   errorParse = (token_li) => {
     const text = token_li.join(' ')
@@ -273,18 +301,29 @@ export const resultCompare = (
   row_li,
   sort_mode,
   hash_threshold,
-  expected_li
+  expected_li,
+  type_li = []
 ) => {
   let rows = sortRows(row_li, sort_mode)
   const column_cnt = rows[0]?.length ?? 0,
     value_cnt =
-      sort_mode === SORT_VALUE ? rows.length : rows.length * column_cnt
+      sort_mode === SORT_VALUE ? rows.length : rows.length * column_cnt,
+    // `valuesort` flattens every column into one stream, so the original
+    // column type is no longer known and float normalization is skipped.
+    type_by_col_li =
+      sort_mode === SORT_VALUE ? [] : columnTypeLi(type_li, column_cnt)
   if (hash_threshold > 0 && value_cnt > hash_threshold) {
     const { value_cnt: total, hash } = hashRows(rows)
     rows = [[`${total} values hashing to ${hash}`]]
   }
-  const actual_li = rows.map((row) => row.map(cellNormalize).join(' ')),
-    expected_norm_li = expected_li.map(cellNormalize)
+  const actual_li = rows.map((row) =>
+      row
+        .map((value, index) => cellNormalize(value, type_by_col_li[index]))
+        .join(' ')
+    ),
+    expected_norm_li = expected_li.map((line) =>
+      expectedLineNormalize(line, type_by_col_li, column_cnt)
+    )
   return {
     ok:
       actual_li.length === expected_norm_li.length &&

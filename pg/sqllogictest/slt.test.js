@@ -98,7 +98,7 @@ describe('sqllogictest result comparison', () => {
   })
 
   test('normalizes representation-only float and timezone differences', () => {
-    expect(resultCompare([['1.0']], null, 0, ['1']).ok).toBe(true)
+    expect(resultCompare([['1.0']], null, 0, ['1'], ['R']).ok).toBe(true)
     expect(
       resultCompare(
         [['{"2018-01-01 04:00:00+00","2018-01-01 04:00:01+00"}']],
@@ -107,10 +107,46 @@ describe('sqllogictest result comparison', () => {
         ['{"2017-12-31 23:00:00-05","2017-12-31 23:00:01-05"}']
       ).ok
     ).toBe(true)
-    expect(resultCompare([['2.5']], null, 0, ['2']).ok).toBe(false)
+    expect(resultCompare([['2.5']], null, 0, ['2'], ['R']).ok).toBe(false)
     expect(
       resultCompare([['2018-01-01 04:00:01+00']], null, 0, [
         '2018-01-01 04:00:00+00'
+      ]).ok
+    ).toBe(false)
+  })
+
+  test('float normalization never touches numeric or text cells', () => {
+    expect(resultCompare([['1.0']], null, 0, ['1'], ['T']).ok).toBe(false)
+    expect(resultCompare([['10.00']], null, 0, ['10'], ['I']).ok).toBe(false)
+    expect(resultCompare([['1.0']], null, 0, ['1'], ['?']).ok).toBe(false)
+  })
+
+  test('valuesort keeps the raw value because column types are flattened', () => {
+    expect(
+      resultCompare(
+        [
+          ['1.0', 'x']
+        ],
+        'valuesort',
+        0,
+        ['1', 'x'],
+        ['R', 'T']
+      ).ok
+    ).toBe(false)
+  })
+
+  test('timezone normalization preserves fractional seconds', () => {
+    expect(
+      resultCompare(
+        [['2018-01-01 04:00:00.123456+00']],
+        null,
+        0,
+        ['2017-12-31 23:00:00.123456-05']
+      ).ok
+    ).toBe(true)
+    expect(
+      resultCompare([['2018-01-01 04:00:00.123+00']], null, 0, [
+        '2018-01-01 04:00:00.124+00'
       ]).ok
     ).toBe(false)
   })

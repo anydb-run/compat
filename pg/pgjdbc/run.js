@@ -7,7 +7,13 @@
 //   bun pg/pgjdbc/run.js --no-start --host 10.0.0.5 --port 5432
 //   bun pg/pgjdbc/run.js --jar /path/to/postgresql-42.7.15.jar
 
-import { existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  renameSync,
+  rmSync
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import {
@@ -39,11 +45,26 @@ const runInherit = async (argv, cwd, env) => {
     })
     return child.exited
   },
-  sha256 = async (path) => {
+  sha256Of = async (path) => {
     const bytes = await Bun.file(path).arrayBuffer(),
       hasher = new Bun.CryptoHasher('sha256')
     hasher.update(bytes)
     return hasher.digest('hex')
+  },
+  // Verifies a downloaded artifact before atomically publishing it, so a
+  // truncated or tampered file never lands at the cache path.
+  jarInstall = async (tmp_path, target, expected_sha) => {
+    try {
+      const digest = await sha256Of(tmp_path)
+      if (digest !== expected_sha) {
+        throw new Error('jar checksum mismatch: ' + digest)
+      }
+      renameSync(tmp_path, target)
+      return target
+    } catch (error) {
+      rmSync(tmp_path, { force: true })
+      throw error
+    }
   },
   downloadJar = async (target) => {
     console.log('downloading ' + JAR_URL)
@@ -52,12 +73,14 @@ const runInherit = async (argv, cwd, env) => {
       throw new Error('cannot download ' + JAR_URL + ': ' + response.status)
     }
     mkdirSync(dirname(target), { recursive: true })
-    await Bun.write(target, response)
-    const digest = await sha256(target)
-    if (digest !== JAR_SHA256) {
-      throw new Error('jar checksum mismatch: ' + digest)
+    const tmp_path = target + '.' + process.pid + '.tmp'
+    try {
+      await Bun.write(tmp_path, response)
+    } catch (error) {
+      rmSync(tmp_path, { force: true })
+      throw error
     }
-    return target
+    return jarInstall(tmp_path, target, JAR_SHA256)
   },
   jarResolve = async (dir, explicit_li) => {
     for (const path of jarCandidateList(dir, REPO_ROOT, explicit_li)) {
@@ -70,6 +93,8 @@ const runInherit = async (argv, cwd, env) => {
       ['javac', '-encoding', 'UTF-8', '-cp', jar, '-d', out_dir, SUITE],
       DIR
     )
+
+export { jarInstall, sha256Of }
 
 const help = () => {
   console.log(`pgjdbc wire suite
@@ -133,4 +158,4 @@ const main = async () => {
   }
 }
 
-process.exit(await main())
+if (import.meta.main) process.exit(await main())

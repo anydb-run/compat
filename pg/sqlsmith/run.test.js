@@ -1,8 +1,48 @@
 import { describe, expect, test } from 'bun:test'
 import { configResolve, dsnEndpoint } from '../../lib/daemon.js'
-import { parse } from './run.js'
+import {
+  logPathOf,
+  parse,
+  psqlArgv,
+  seedFailureDetect
+} from './run.js'
 
 const configOf = (arg_li, env = {}) => configResolve(parse(arg_li), env)
+
+describe('sqlsmith setup and replay failures', () => {
+  test('schema setup stops on the first SQL error', () => {
+    expect(psqlArgv('host=h', true)).toContain('ON_ERROR_STOP=1')
+  })
+
+  test('the fuzz replay keeps going after ordinary SQL errors', () => {
+    expect(psqlArgv('host=h', false)).toContain('ON_ERROR_STOP=0')
+  })
+
+  test('setup failure detection aborts on any non-zero exit', () => {
+    expect(
+      seedFailureDetect({ code: 2, stderr: 'connection to server failed' }, 7)
+    ).toBe('connection lost during seed 7')
+    expect(
+      seedFailureDetect({ code: 139, stderr: 'segmentation fault' }, 7)
+    ).toBe('seed 7 exited with code 139: segmentation fault')
+    expect(seedFailureDetect({ code: 0, stderr: 'ERROR: expected' }, 7)).toBe('')
+  })
+
+  test('daemon log paths carry the pid and port', () => {
+    const first = logPathOf('15432'),
+      second = logPathOf('15433')
+    expect(first).toContain(String(process.pid))
+    expect(first).toContain('15432')
+    expect(first).not.toBe(second)
+  })
+
+  test('--password resolves before ANYDB_PASSWORD', () => {
+    expect(
+      configOf(['--password', 'flag-pw'], { ANYDB_PASSWORD: 'env-pw' }).password
+    ).toBe('flag-pw')
+    expect(configOf([], { ANYDB_PASSWORD: 'env-pw' }).password).toBe('env-pw')
+  })
+})
 
 describe('sqlsmith DSN endpoint parsing', () => {
   test('key-value DSNs expose their host and port', () => {

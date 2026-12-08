@@ -3,7 +3,6 @@
 import { join } from 'node:path'
 import {
   DEFAULT_DB,
-  DEFAULT_PASSWORD,
   DEFAULT_USER,
   configResolve as daemonConfigResolve,
   dsnParse,
@@ -15,7 +14,9 @@ export const parse = (arg_li = Bun.argv.slice(2)) =>
     {
       db: { type: 'string', default: DEFAULT_DB },
       user: { type: 'string', default: DEFAULT_USER },
-      password: { type: 'string', default: DEFAULT_PASSWORD },
+      // No password default here: the lifecycle resolves --password over
+      // ANYDB_PASSWORD over the shared default.
+      password: { type: 'string' },
       jar: { type: 'string' },
       java: { type: 'string', default: 'java' }
     },
@@ -31,7 +32,7 @@ export const configResolve = (opt, env = process.env) => {
   return {
     ...cfg,
     user: parsed?.user ?? opt.user,
-    password: parsed?.password ?? opt.password,
+    password: parsed?.password ?? cfg.password,
     database: parsed?.database ?? opt.db
   }
 }

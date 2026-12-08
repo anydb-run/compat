@@ -1,4 +1,4 @@
-#!/usr/bin/env -S bun
+#!/usr/bin/env -S bun --no-env-file
 // Live E2E entry point.
 //
 // Usage:
@@ -11,14 +11,17 @@
 // the direct pgAdmin catalog/SQL suite. The logical replication suite stays
 // opt-in because it needs a stock PostgreSQL 19 container.
 
-import { parseArgs } from 'node:util'
 import {
   DEFAULT_BIN,
+  DEFAULT_HOST,
+  DEFAULT_PASSWORD,
+  configResolve as daemonConfigResolve,
   daemonEnsure,
   daemonLogOffset,
   daemonSignalBind,
   daemonStop,
-  freePort
+  freePort,
+  optParse
 } from '../../lib/daemon.js'
 import { cfgBuild, envLoad, DEFAULT_ENV_FILE } from './db.js'
 import { pgadminRun } from './pgadmin_spec.js'
@@ -38,6 +41,7 @@ Options:
   --dsn <dsn>       external anydbd connection string; skips build and start
   --host <host>     anydbd host (default ANYDBD_HOST or 127.0.0.1)
   --port <port>     anydbd port (default ANYDBD_PORT or a free port)
+  --password <pass> login password (also ANYDB_PASSWORD / ANYDBD_PASSWORD)
   --bin <path>      anydbd binary (default anydb/target/debug/anydbd)
   --log <file>      anydbd log file for the zero-ERROR scan
   --no-build        reuse the existing anydbd binary
@@ -65,10 +69,9 @@ export const positiveIntegerArg = (name, value) => {
   return num
 }
 
-const parse = () => {
-  const { values } = parseArgs({
-    args: Bun.argv.slice(2),
-    options: {
+export const parse = (arg_li = Bun.argv.slice(2)) =>
+  optParse(
+    {
       pgadmin: { type: 'boolean', default: false },
       repl: { type: 'boolean', default: false },
       all: { type: 'boolean', default: false },
@@ -78,19 +81,14 @@ const parse = () => {
       chunk: { type: 'string' },
       dml: { type: 'string' },
       env: { type: 'string' },
-      dsn: { type: 'string' },
-      host: { type: 'string' },
-      port: { type: 'string' },
-      bin: { type: 'string' },
       log: { type: 'string' },
-      'no-build': { type: 'boolean', default: false },
-      'no-start': { type: 'boolean', default: false },
-      help: { type: 'boolean', default: false }
+      // A live E2E must not claim the default 5432 listener by accident, so
+      // the shared default port is replaced with a free-port default below.
+      host: { type: 'string' },
+      port: { type: 'string' }
     },
-    strict: true
-  })
-  return values
-}
+    arg_li
+  )
 
 /**
  * Merges the file environment into the process environment without overriding
@@ -111,22 +109,51 @@ export const configResolve = async (argv) => {
   if (argv.host !== undefined) env.ANYDBD_HOST = argv.host
   if (argv.port !== undefined) env.ANYDBD_PORT = argv.port
   if (argv.log !== undefined) env.ANYDBD_LOG_FILE = argv.log
-  const cfg = cfgBuild(env),
-    external = Boolean(env.ANYDB_DSN),
+  // --password beats ANYDB_PASSWORD, which beats ANYDBD_PASSWORD and the
+  // shared default; the daemon and every client DSN below share this value.
+  const password =
+      argv.password ??
+      env.ANYDB_PASSWORD ??
+      env.ANYDBD_PASSWORD ??
+      DEFAULT_PASSWORD,
+    daemon_cfg = daemonConfigResolve(
+      {
+        ...argv,
+        host: argv.host ?? env.ANYDBD_HOST,
+        port: argv.port ?? env.ANYDBD_PORT,
+        password
+      },
+      env
+    ),
+    cfg = cfgBuild(env),
+    external = daemon_cfg.external,
     repl_run = argv.repl || argv.all,
     admin_run = argv.pgadmin || argv.all || !repl_run,
     host_kind = cfg.tikvd.kind === 'host',
     start =
-      admin_run && !repl_run && host_kind && !argv['no-start'] && !external
-  if (start && argv.port === undefined && env.ANYDBD_PORT === undefined)
-    cfg.tikvd.port = freePort(cfg.tikvd.host)
+      admin_run && !repl_run && host_kind && !argv['no-start'] && !external,
+    port_given = argv.port ?? env.ANYDBD_PORT
+  cfg.tikvd.host = daemon_cfg.host
+  if (daemon_cfg.port !== undefined) cfg.tikvd.port = Number(daemon_cfg.port)
+  if (start && port_given === undefined) {
+    cfg.tikvd.port = freePort(cfg.tikvd.host || DEFAULT_HOST)
+    daemon_cfg.port = String(cfg.tikvd.port)
+  }
+  // An external DSN owns its password unless --password or ANYDB_PASSWORD
+  // overrides it explicitly.
+  if (
+    !external ||
+    argv.password !== undefined ||
+    env.ANYDB_PASSWORD !== undefined
+  )
+    cfg.tikvd.password = password
   return {
     cfg,
     admin_run,
     repl_run,
     start,
     build: start && !argv['no-build'],
-    bin: argv.bin ?? env.ANYDBD_BIN ?? DEFAULT_BIN,
+    bin: daemon_cfg.bin ?? DEFAULT_BIN,
     log_path: env.ANYDBD_LOG_FILE ?? '',
     env_file
   }

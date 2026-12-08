@@ -10,7 +10,6 @@
 
 import {
   DEFAULT_DB,
-  DEFAULT_PASSWORD,
   DEFAULT_USER,
   configResolve,
   daemonEnsure,
@@ -28,7 +27,6 @@ export const parse = (arg_li = Bun.argv.slice(2)) =>
     {
       db: { type: 'string', default: DEFAULT_DB },
       user: { type: 'string', default: DEFAULT_USER },
-      password: { type: 'string', default: DEFAULT_PASSWORD },
       schema: { type: 'string', default: DEFAULT_SCHEMA },
       timeout: { type: 'string', default: DEFAULT_TIMEOUT },
       go: { type: 'string', default: 'go' },
@@ -70,7 +68,7 @@ Options:
     const cfg = configResolve(argv),
       dsn =
         cfg.dsn ??
-        dsnBuild(cfg.host, cfg.port, argv.user, argv.password, argv.db)
+        dsnBuild(cfg.host, cfg.port, argv.user, cfg.password, argv.db)
     let daemon = null
     const unbind = daemonSignalBind(() => daemon)
     try {
@@ -81,7 +79,7 @@ Options:
           bin: cfg.bin,
           build: cfg.build,
           start: cfg.start,
-          password: argv.password
+          password: cfg.password
         })
       ).daemon
       return await runInherit(
@@ -101,4 +99,4 @@ Options:
     }
   }
 
-process.exit(await main())
+if (import.meta.main) process.exit(await main())
