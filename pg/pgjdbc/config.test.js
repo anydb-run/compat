@@ -33,7 +33,15 @@ describe('pgjdbc run configuration', () => {
       '--pg-plain-listen',
       '127.0.0.1:5432',
       '--admin-listen',
-      '127.0.0.1:6432'
+      '127.0.0.1:6432',
+      '--pg-enabled',
+      'true',
+      '--mariadb-enabled',
+      'false',
+      '--oracle-enabled',
+      'false',
+      '--valkey-enabled',
+      'false'
     ])
   })
 
