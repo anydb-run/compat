@@ -27,9 +27,8 @@ describe('pgjdbc run configuration', () => {
   })
 
   test('daemon argv pins the mock listener and admin endpoint', () => {
-    expect(daemonArgv('/bin/anydbd', '127.0.0.1', '5432')).toEqual([
-      '/bin/anydbd',
-      '--mock',
+    expect(daemonArgv('/bin/anydbd-mock', '127.0.0.1', '5432')).toEqual([
+      '/bin/anydbd-mock',
       '--pg-plain-listen',
       '127.0.0.1:5432',
       '--admin-listen',

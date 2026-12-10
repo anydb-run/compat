@@ -4,7 +4,7 @@
 // Two deployment modes:
 //
 // - Standalone mock (default): `bun pg/sqllogictest/run.js` rebuilds
-//   `anydb_srv` and starts `anydbd --mock` on `--host:--port`, then runs the
+//   `anydb_srv_mock` and starts `anydbd-mock` on `--host:--port`, then runs the
 //   local `suite/` and the checked-out upstream `sqllogictest-rs` PostgreSQL
 //   corpus. The mock backend is deterministic and needs no TiKV cluster.
 // - External endpoint: pass `--dsn` (or set `ANYDB_DSN`) for an anydbd that
@@ -239,7 +239,7 @@ const fileRecordLoad = (path, seen_li = []) => {
   help = () => {
     console.log(`sqllogictest corpus runner
 
-Standalone mock (default): rebuilds anydbd and starts \`anydbd --mock\`.
+Standalone mock (default): rebuilds anydbd and starts \`anydbd-mock\`.
 External endpoint: pass --dsn (or set ANYDB_DSN) for an already running
 server; run.js skips the build and process start.
 
@@ -255,7 +255,7 @@ Options:
                    checked-out upstream \`sqllogictest-rs\` PostgreSQL corpus)
   --filter <text>  run files whose relative path contains the text
   --list           print discovered files without connecting
-  --no-build       skip the default \`cargo build -p anydb_srv\`
+  --no-build       skip the default \`cargo build -p anydb_srv_mock\`
   --no-start       connect to an already running anydbd
   --help           show this help
 `)
