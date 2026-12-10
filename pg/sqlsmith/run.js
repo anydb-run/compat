@@ -3,9 +3,9 @@
 //
 // Two deployment modes:
 //
-// - Standalone mock (default): `bun pg/sqlsmith/run.js` rebuilds `anydb_srv`
-//   and starts `anydbd --mock` on `--host:--port`. The mock backend is
-//   deterministic and needs no TiKV cluster.
+// - Standalone mock (default): `bun pg/sqlsmith/run.js` rebuilds
+//   `anydb_srv_mock` and starts `anydbd-mock` on `--host:--port`. The mock
+//   backend is deterministic and needs no TiKV cluster.
 // - External endpoint: pass `--dsn` (or set `ANYDB_DSN`). The runner probes
 //   the host and port from the DSN and never builds or starts a local daemon.
 //
@@ -124,7 +124,7 @@ const psqlScript = async (conn, sql, on_error_stop, password) => {
   help = () => {
     console.log(`SQLsmith bounded-seed replay
 
-Standalone mock (default): rebuilds anydbd and starts \`anydbd --mock\`.
+Standalone mock (default): rebuilds anydbd and starts \`anydbd-mock\`.
 External endpoint: pass --dsn (or set ANYDB_DSN) for an already running
 server; run.js parses its host and port and skips the build and process start.
 Reuse an existing local daemon with --no-start.
@@ -143,7 +143,7 @@ Options:
   --db <db>             database (default: ${DEFAULT_DB})
   --bin <path>          anydbd binary (default: anydb/target/debug/anydbd)
   --sqlsmith-bin <path> upstream SQLsmith binary; omit to use the bundled generator
-  --no-build            skip the default \`cargo build -p anydb_srv\`
+  --no-build            skip the default \`cargo build -p anydb_srv_mock\`
   --no-start            connect to an already running anydbd
   --dry-run             print the generated statements without connecting
   --help                show this help

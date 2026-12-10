@@ -1,7 +1,7 @@
 #!/usr/bin/env -S bun --no-env-file
 // Deterministic bounded-seed upstream SQLancer runner against anydbd.
 //
-// Default mode rebuilds `anydb_srv`, starts `anydbd --mock`, ensures the
+// Default mode rebuilds `anydb_srv_mock`, starts `anydbd-mock`, ensures the
 // compatibility `test` database, builds/caches the real upstream
 // `ref/suite/sqlancer` jar and runs its PostgreSQL `NoREC`, `QUERY_PARTITIONING`
 // (`TLP`) and `PQS` oracles. `--dsn`/`ANYDB_DSN` switch to an external endpoint
@@ -274,7 +274,7 @@ const connInfo = (cfg) =>
   help = () => {
     console.log(`Upstream SQLancer bounded-seed runner
 
-Standalone mock (default): rebuilds anydbd, starts \`anydbd --mock\`, creates
+Standalone mock (default): rebuilds anydbd, starts \`anydbd-mock\`, creates
 the compatibility \`test\` database, builds/caches the real upstream
 \`ref/suite/sqlancer\` jar and runs the PostgreSQL NoREC, TLP and PQS oracles.
 External endpoint: pass --dsn (or set ANYDB_DSN) for an already running
@@ -294,7 +294,7 @@ Options:
   --db <db>                admin database (default: ${DEFAULT_DB})
   --bin <path>             anydbd binary (default: anydb/target/debug/anydbd)
   --sqlancer-jar <path>    use an existing upstream jar (also SQLANCER_JAR)
-  --no-build               skip the default \`cargo build -p anydb_srv\`
+  --no-build               skip the default \`cargo build -p anydb_srv_mock\`
   --no-start               connect to an already running anydbd
   --no-sqlancer-build      require the cached upstream jar instead of building
   --dry-run                print the upstream commands without connecting

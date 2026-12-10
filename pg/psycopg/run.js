@@ -5,7 +5,7 @@
 // Two deployment modes:
 //
 // - Standalone mock (default): `bun pg/psycopg/run.js` rebuilds
-//   `anydb_srv` and starts `anydbd --mock` on `--host:--port`. The mock
+//   `anydb_srv_mock` and starts `anydbd-mock` on `--host:--port`. The mock
 //   backend is deterministic and needs no TiKV cluster.
 // - External cluster: pass `--dsn` (or set `ANYDB_DSN`) for an anydbd that
 //   already runs against TiKV. No local build or process is started; the
@@ -86,7 +86,7 @@ export const psycopgDir = (env = process.env) => {
 const help = () => {
   console.log(`psycopg 3 wire suite
 
-Standalone mock (default): rebuilds anydbd and starts \`anydbd --mock\`.
+Standalone mock (default): rebuilds anydbd and starts \`anydbd-mock\`.
 The default run refuses an endpoint that already serves another daemon, so
 it never validates a process it did not build.
 External cluster: pass --dsn for an anydbd already running against TiKV;
@@ -103,7 +103,7 @@ Options:
   --db <db>          database (default: ${DEFAULT_DB})
   --bin <path>       anydbd binary (default: anydb/target/debug/anydbd)
   --python <path>    Python interpreter (default: python3)
-  --no-build       skip the default \`cargo build -p anydb_srv\`
+  --no-build       skip the default \`cargo build -p anydb_srv_mock\`
   --no-start       connect to an already running anydbd
   --help           show this help
 `)
