@@ -10,7 +10,9 @@ import {
 } from './pgErrSync.js'
 
 const CATALOGUE_PATH = join(import.meta.dirname, 'pg_errcodes.json'),
-  HAS_RUSTC = Bun.spawnSync(['rustc', '--version']).exitCode === 0
+  HAS_RUSTC = Bun.spawnSync(['rustc', '--version']).exitCode === 0,
+  // A cold rustc build can outlast the 5s default while suites run in parallel.
+  RUSTC_BUILD_TIMEOUT_MS = 60_000
 
 const rustHygiene = (text) => {
   const code = text
@@ -196,29 +198,33 @@ describe('Rust catalogue renderer', () => {
     expect(JSON.stringify(JSON.parse(disk))).toBe(JSON.stringify(err_data))
   })
 
-  test.skipIf(!HAS_RUSTC)('generated Rust modules compile as a library', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'pg_err_rs_')),
-      metadata_path = join(dir, 'pg_err.rmeta')
-    try {
-      for (const [file_name, text] of Object.entries(renderPgErrRs(err_data)))
-        writeFileSync(join(dir, file_name), text)
-      const result = Bun.spawnSync([
-        'rustc',
-        '--edition',
-        '2024',
-        '--crate-name',
-        'pg_err_gen',
-        '--crate-type',
-        'lib',
-        '--emit=metadata',
-        '-o',
-        metadata_path,
-        join(dir, 'mod.rs')
-      ])
-      expect(result.stderr.toString()).toBe('')
-      expect(result.exitCode).toBe(0)
-    } finally {
-      rmSync(dir, { recursive: true, force: true })
-    }
-  })
+  test.skipIf(!HAS_RUSTC)(
+    'generated Rust modules compile as a library',
+    () => {
+      const dir = mkdtempSync(join(tmpdir(), 'pg_err_rs_')),
+        metadata_path = join(dir, 'pg_err.rmeta')
+      try {
+        for (const [file_name, text] of Object.entries(renderPgErrRs(err_data)))
+          writeFileSync(join(dir, file_name), text)
+        const result = Bun.spawnSync([
+          'rustc',
+          '--edition',
+          '2024',
+          '--crate-name',
+          'pg_err_gen',
+          '--crate-type',
+          'lib',
+          '--emit=metadata',
+          '-o',
+          metadata_path,
+          join(dir, 'mod.rs')
+        ])
+        expect(result.stderr.toString()).toBe('')
+        expect(result.exitCode).toBe(0)
+      } finally {
+        rmSync(dir, { recursive: true, force: true })
+      }
+    },
+    RUSTC_BUILD_TIMEOUT_MS
+  )
 })

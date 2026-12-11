@@ -20,7 +20,9 @@ import {
 } from './pgRustGen.js'
 
 const SUITE_NAME = 'insert_conflict',
-  HAS_RUSTC = Bun.spawnSync(['rustc', '--version']).exitCode === 0
+  HAS_RUSTC = Bun.spawnSync(['rustc', '--version']).exitCode === 0,
+  // A cold rustc build can outlast the 5s default while suites run in parallel.
+  RUSTC_BUILD_TIMEOUT_MS = 60_000
 
 let suite = null
 
@@ -201,56 +203,60 @@ describe('artifact writer', () => {
     }
   })
 
-  test.skipIf(!HAS_RUSTC)('generated artifacts compile with rustc', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'pg_rgen_rust_')),
-      stub_path = join(dir, 'stub.rs'),
-      stub_lib = join(dir, 'libanydb_parser.rlib'),
-      parser_path = join(dir, PARSER_FILE),
-      case_path = join(dir, CASE_FILE)
-    try {
-      writeFileSync(
-        stub_path,
-        'pub fn parse(_sql: &str) -> Result<(), ()> { Ok(()) }\n'
-      )
-      const stub = Bun.spawnSync([
-        'rustc',
-        '--edition',
-        '2021',
-        '--crate-type',
-        'lib',
-        '-o',
-        stub_lib,
-        stub_path
-      ])
-      expect(stub.exitCode).toBe(0)
-      writeFileSync(parser_path, renderParserTestSuite([suite]))
-      writeFileSync(case_path, renderE2eCaseData([suite]))
-      const case_build = Bun.spawnSync([
+  test.skipIf(!HAS_RUSTC)(
+    'generated artifacts compile with rustc',
+    () => {
+      const dir = mkdtempSync(join(tmpdir(), 'pg_rgen_rust_')),
+        stub_path = join(dir, 'stub.rs'),
+        stub_lib = join(dir, 'libanydb_parser.rlib'),
+        parser_path = join(dir, PARSER_FILE),
+        case_path = join(dir, CASE_FILE)
+      try {
+        writeFileSync(
+          stub_path,
+          'pub fn parse(_sql: &str) -> Result<(), ()> { Ok(()) }\n'
+        )
+        const stub = Bun.spawnSync([
           'rustc',
           '--edition',
           '2021',
           '--crate-type',
           'lib',
-          '--emit=metadata',
           '-o',
-          join(dir, 'case.rmeta'),
-          case_path
-        ]),
-        parser_build = Bun.spawnSync([
-          'rustc',
-          '--edition',
-          '2021',
-          '--test',
-          '--extern',
-          `anydb_parser=${stub_lib}`,
-          '-o',
-          join(dir, 'parser_test'),
-          parser_path
+          stub_lib,
+          stub_path
         ])
-      expect(case_build.exitCode).toBe(0)
-      expect(parser_build.exitCode).toBe(0)
-    } finally {
-      rmSync(dir, { recursive: true, force: true })
-    }
-  })
+        expect(stub.exitCode).toBe(0)
+        writeFileSync(parser_path, renderParserTestSuite([suite]))
+        writeFileSync(case_path, renderE2eCaseData([suite]))
+        const case_build = Bun.spawnSync([
+            'rustc',
+            '--edition',
+            '2021',
+            '--crate-type',
+            'lib',
+            '--emit=metadata',
+            '-o',
+            join(dir, 'case.rmeta'),
+            case_path
+          ]),
+          parser_build = Bun.spawnSync([
+            'rustc',
+            '--edition',
+            '2021',
+            '--test',
+            '--extern',
+            `anydb_parser=${stub_lib}`,
+            '-o',
+            join(dir, 'parser_test'),
+            parser_path
+          ])
+        expect(case_build.exitCode).toBe(0)
+        expect(parser_build.exitCode).toBe(0)
+      } finally {
+        rmSync(dir, { recursive: true, force: true })
+      }
+    },
+    RUSTC_BUILD_TIMEOUT_MS
+  )
 })
