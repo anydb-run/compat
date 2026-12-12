@@ -1,0 +1,18 @@
+[package]
+name = "anydb_compat_valkey_regress"
+description = "Official Valkey 9.2.1 Tcl unit suite replay against a live AnyDB daemon"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.92"
+license = "MulanPSL-2.0"
+repository = "https://atomgit.com/anydb/compat"
+homepage = "https://anydb.run"
+
+[workspace]
+members = []
+
+[dependencies]
+ihash = "0.2.5"
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+sonic-rs = "0.5.12"
