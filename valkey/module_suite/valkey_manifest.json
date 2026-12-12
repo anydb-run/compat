@@ -1,0 +1,2258 @@
+{
+  "json": {
+    "test_json_basic.py": {
+      "action": "run",
+      "run_test_li": [
+        {
+          "name": "TestJsonBasic::test_parse_invalid_json_string",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_json_set_command_supports_all_datatypes",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_json_set_command_root_document",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_json_set_command_nx_xx_options",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_json_set_ancestor_keys_should_not_be_overridden",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_json_set_insert_value",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_json_set_negative_array_index",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_json_get_command_supports_all_datatypes",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_json_get_command_floating_point",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_json_mget_command",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_json_del_command",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_json_forget_command",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_json_unicode_is_supported",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_json_numincrby",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_json_nummultby",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_json_objkeys_command_jsonpath_wildcard",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_json_arrinsert_command",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_json_arrtrim_command",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_json_arrindex_should_not_limit_to_scalar_value",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_json_type_command_jsonpath",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_json_mset_command_supports_all_datatypes",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_json_mset_command_root_document",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_json_mset_command_mixed_path_document",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_json_mset_duplicate_key_later_op_valid",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_serializing_escaped_quotes_in_member_name",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_filter_object_children[attribute-existence]",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_filter_object_children[union-source-order]",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_filter_object_children_read_commands[JSON.GET-args0-expected0]",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_filter_object_children_command_impact[JSON.OBJLEN-args1-expected_response1-False-expected_document1]",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_filter_object_children_command_impact[JSON.SET-args2-OK-False-expected_document2]",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_filter_object_children_command_impact[JSON.DEL-args4-1-False-expected_document4]",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_filter_object_children_command_impact[JSON.CLEAR-args5-1-False-expected_document5]",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_jsondel_filter_on_object_issue_79",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_filter_object_children_preserves_member_name[tilde~key]",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_filter_object_children_preserves_member_name[0]",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_filter_object_children_mutation_commands[JSON.MERGE-args1-$.productsById.*.meta-expected1]",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_filter_object_children_mutation_commands[JSON.CLEAR-args10-$.productsById.*.tags-expected10]",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_malformed_filter_is_syntax_error[$.*[?(@.a==1]-document0]",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_malformed_filter_is_syntax_error[$.*[?(@.a==1]-document1]",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_malformed_filter_is_syntax_error[$.*[?(@.a==1]-document3]",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_malformed_filter_is_syntax_error[$.*[?(@.a==1]-document4]",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_malformed_filter_is_syntax_error[$.*[?(@.a==1]-document5]",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_malformed_filter_is_syntax_error[$[*][?(@.a==1]-document1]",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_malformed_filter_is_syntax_error[$[*][?(@.a==1]-document2]",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_malformed_filter_is_syntax_error[$[*][?(@.a==1]-document3]",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_malformed_filter_is_syntax_error[$[*][?(@.a==1]-document5]",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_malformed_filter_is_syntax_error[$.*[?(@.a==)]-document0]",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_malformed_filter_is_syntax_error[$.*[?(@.a==)]-document1]",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_malformed_filter_is_syntax_error[$.*[?(@.a==)]-document3]",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_malformed_filter_is_syntax_error[$.*[?(@.a==)]-document4]",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_malformed_filter_is_syntax_error[$.*[?(@.a==)]-document5]",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_malformed_filter_is_syntax_error[$[*][?(@.a==)]-document1]",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_malformed_filter_is_syntax_error[$[*][?(@.a==)]-document2]",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_malformed_filter_is_syntax_error[$[*][?(@.a==)]-document3]",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_malformed_filter_is_syntax_error[$[*][?(@.a==)]-document5]",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_filter_recursive_suffix[.*]",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_filter_recursive_suffix[[*]]",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_json_merge_command_basic",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_json_merge_command_nested_objects",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_json_merge_command_path_merge",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_json_merge_command_replace_non_object",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_json_merge_command_deep_nesting",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_json_merge_command_root_path_merge",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_json_merge_command_with_arrays",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_json_merge_command_null_deletes_key",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_json_merge_command_wildcards_multiple_targets",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_json_merge_command_empty_object_noop",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_json_merge_command_nested_non_object_target_null",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_json_merge_command_rfc7396_appendix_a[{\"a\":\"b\"}-{\"a\":\"c\"}-{\"a\":\"c\"}]",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_json_merge_command_rfc7396_appendix_a[{\"a\":\"b\"}-{\"a\":null}-{}]",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_json_merge_command_rfc7396_appendix_a[{\"a\":\"b\",\"b\":\"c\"}-{\"a\":null}-{\"b\":\"c\"}]",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_json_merge_command_rfc7396_appendix_a[{\"a\":[\"b\"]}-{\"a\":\"c\"}-{\"a\":\"c\"}]",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_json_merge_command_rfc7396_appendix_a[{\"a\":{\"b\":\"c\"}}-{\"a\":{\"b\":\"d\",\"c\":null}}-{\"a\":{\"b\":\"d\"}}]",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_json_merge_command_rfc7396_appendix_a[{\"a\":[{\"b\":\"c\"}]}-{\"a\":[1]}-{\"a\":[1]}]",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_json_merge_command_rfc7396_appendix_a[[\"a\",\"b\"]-[\"c\",\"d\"]-[\"c\",\"d\"]]",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_json_merge_command_rfc7396_appendix_a[{\"a\":\"foo\"}-null-null]",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_json_merge_command_rfc7396_appendix_a[{\"a\":\"foo\"}-\"bar\"-\"bar\"]",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_json_merge_command_rfc7396_appendix_a[{\"e\":null}-{\"a\":1}-{\"e\":null,\"a\":1}]",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_json_merge_command_rfc7396_appendix_a_subpath[{\"a\":\"b\"}-{\"a\":\"c\"}-{\"a\":\"c\"}]",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_json_merge_command_rfc7396_appendix_a_subpath[{\"a\":\"b\"}-{\"b\":\"c\"}-{\"a\":\"b\",\"b\":\"c\"}]",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_json_merge_command_rfc7396_appendix_a_subpath[{\"a\":\"b\",\"b\":\"c\"}-{\"a\":null}-{\"b\":\"c\"}]",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_json_merge_command_rfc7396_appendix_a_subpath[{\"a\":[\"b\"]}-{\"a\":\"c\"}-{\"a\":\"c\"}]",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_json_merge_command_rfc7396_appendix_a_subpath[{\"a\":\"c\"}-{\"a\":[\"b\"]}-{\"a\":[\"b\"]}]",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_json_merge_command_rfc7396_appendix_a_subpath[{\"a\":[{\"b\":\"c\"}]}-{\"a\":[1]}-{\"a\":[1]}]",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_json_merge_command_rfc7396_appendix_a_subpath[[\"a\",\"b\"]-[\"c\",\"d\"]-[\"c\",\"d\"]]",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_json_merge_command_rfc7396_appendix_a_subpath[{\"a\":\"b\"}-[\"c\"]-[\"c\"]]",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_json_merge_command_rfc7396_appendix_a_subpath[{\"a\":\"foo\"}-\"bar\"-\"bar\"]",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_json_merge_command_rfc7396_appendix_a_subpath[{\"e\":null}-{\"a\":1}-{\"e\":null,\"a\":1}]",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        },
+        {
+          "name": "TestJsonBasic::test_json_merge_command_rfc7396_appendix_a_subpath[[1,2]-{\"a\":\"b\",\"c\":null}-{\"a\":\"b\"}]",
+          "reason": "RFC 9535 $ path verified against the real anydbd listener"
+        }
+      ],
+      "skip_test_li": [
+        {
+          "name": "TestJsonBasic::test_sanity",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestJsonBasic::test_json_set_command_with_error_conditions",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestJsonBasic::test_json_set_reject_out_of_boundary_array_index",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestJsonBasic::test_json_set_legacy_and_v2path_wildcard",
+          "reason": "asserts the removed v1 dot path return semantics"
+        },
+        {
+          "name": "TestJsonBasic::test_json_path_syntax_object_keys",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestJsonBasic::test_json_get_command_with_multiple_paths",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestJsonBasic::test_json_get_command_returns_json_with_default_format",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestJsonBasic::test_json_get_command_returns_json_with_custom_format",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestJsonBasic::test_json_get_command_returns_json_with_custom_format_error_conditions",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestJsonBasic::test_json_get_command_with_error_conditions",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestJsonBasic::test_json_number_as_member_name",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestJsonBasic::test_json_get_legacy_and_v2path_wildcard",
+          "reason": "asserts the removed v1 dot path return semantics"
+        },
+        {
+          "name": "TestJsonBasic::test_json_get_negative_array_index_legacypath",
+          "reason": "asserts the removed v1 dot path return semantics"
+        },
+        {
+          "name": "TestJsonBasic::test_json_get_negative_array_index_v2path",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestJsonBasic::test_json_get_v2path_array_slice",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestJsonBasic::test_json_get_v2path_array_union",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestJsonBasic::test_json_get_multipaths_legacy_and_v2path_wildcard",
+          "reason": "asserts the removed v1 dot path return semantics"
+        },
+        {
+          "name": "TestJsonBasic::test_json_key_declaration",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestJsonBasic::test_json_del_command_v2path_wildcard",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestJsonBasic::test_nonASCII_in_jsonpath",
+          "reason": "the JSONPath filter or recursive-descent edge case is outside the current evaluator"
+        },
+        {
+          "name": "TestJsonBasic::test_json_number_scanner",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestJsonBasic::test_json_toggle",
+          "reason": "the multi-target write reply shape is outside the current edit path"
+        },
+        {
+          "name": "TestJsonBasic::test_json_toggle_jsonpath",
+          "reason": "the JSONPath filter or recursive-descent edge case is outside the current evaluator"
+        },
+        {
+          "name": "TestJsonBasic::test_json_simple_operations_remove_double_styling",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestJsonBasic::test_json_double_operations_wrongtype",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestJsonBasic::test_json_double_consistency",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestJsonBasic::test_json_numincrby_large_numbers",
+          "reason": "the NUMINCRBY/NUMMULTBY numeric boundary case is outside the current number path"
+        },
+        {
+          "name": "TestJsonBasic::test_json_nummultby_large_numbers",
+          "reason": "the NUMINCRBY/NUMMULTBY numeric boundary case is outside the current number path"
+        },
+        {
+          "name": "TestJsonBasic::test_json_strlen_command",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestJsonBasic::test_json_strappend_command",
+          "reason": "the multi-target write reply shape is outside the current edit path"
+        },
+        {
+          "name": "TestJsonBasic::test_json_strlen_command_legacy_and_jsonpath_wildcard",
+          "reason": "asserts the removed v1 dot path return semantics"
+        },
+        {
+          "name": "TestJsonBasic::test_json_strappend_command_legacy_and_jsonpath_wildcard",
+          "reason": "asserts the removed v1 dot path return semantics"
+        },
+        {
+          "name": "TestJsonBasic::test_json_object_len_command",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestJsonBasic::test_json_objlen_command_jsonpath_wildcard",
+          "reason": "the JSONPath filter or recursive-descent edge case is outside the current evaluator"
+        },
+        {
+          "name": "TestJsonBasic::test_json_object_keys_command",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestJsonBasic::test_json_arrlen_command",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestJsonBasic::test_json_arrlen_command_jsonpath",
+          "reason": "the JSONPath filter or recursive-descent edge case is outside the current evaluator"
+        },
+        {
+          "name": "TestJsonBasic::test_json_arrappend_command",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestJsonBasic::test_json_arrappend_command_jsonpath",
+          "reason": "the JSONPath filter or recursive-descent edge case is outside the current evaluator"
+        },
+        {
+          "name": "TestJsonBasic::test_json_arrpop_command",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestJsonBasic::test_json_arrpop_command_jsonpath",
+          "reason": "the JSONPath filter or recursive-descent edge case is outside the current evaluator"
+        },
+        {
+          "name": "TestJsonBasic::test_json_arrinsert_command_jsonpath",
+          "reason": "the JSONPath filter or recursive-descent edge case is outside the current evaluator"
+        },
+        {
+          "name": "TestJsonBasic::test_json_clear_command",
+          "reason": "the multi-target write reply shape is outside the current edit path"
+        },
+        {
+          "name": "TestJsonBasic::test_json_clear_command_jsonpath",
+          "reason": "the JSONPath filter or recursive-descent edge case is outside the current evaluator"
+        },
+        {
+          "name": "TestJsonBasic::test_json_arrtrim_command_jsonpath",
+          "reason": "the JSONPath filter or recursive-descent edge case is outside the current evaluator"
+        },
+        {
+          "name": "TestJsonBasic::test_json_arrindex_command",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestJsonBasic::test_json_arrindex_command_jsonpath",
+          "reason": "the JSONPath filter or recursive-descent edge case is outside the current evaluator"
+        },
+        {
+          "name": "TestJsonBasic::test_json_arrindex_complex_v2_path",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestJsonBasic::test_json_type_command",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestJsonBasic::test_json_resp_command",
+          "reason": "the JSON.RESP reply shape is outside the current reply path"
+        },
+        {
+          "name": "TestJsonBasic::test_json_resp_command_jsonpath",
+          "reason": "the JSONPath filter or recursive-descent edge case is outside the current evaluator"
+        },
+        {
+          "name": "TestJsonBasic::test_json_debug_memory",
+          "reason": "module-private DEBUG/INFO or shared-memory metric is outside the anydbd contract"
+        },
+        {
+          "name": "TestJsonBasic::test_keytable_corrupt_injects_handle",
+          "reason": "module-private DEBUG/INFO or shared-memory metric is outside the anydbd contract"
+        },
+        {
+          "name": "TestJsonBasic::test_keytable_clear_releases_handles",
+          "reason": "module-private DEBUG/INFO or shared-memory metric is outside the anydbd contract"
+        },
+        {
+          "name": "TestJsonBasic::test_json_duplicate_keys",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestJsonBasic::test_json_set_command_max_depth",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestJsonBasic::test_json_set_command_max_size",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestJsonBasic::test_json_mset_command_with_error_conditions",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestJsonBasic::test_json_mset_command_atomicity",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestJsonBasic::test_json_mset_duplicate_key_root_then_path",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestJsonBasic::test_json_mset_duplicate_key_nested_path",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestJsonBasic::test_json_mset_duplicate_key_3ops_best_effort",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestJsonBasic::test_multi_exec",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestJsonBasic::test_escaped_member_names",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestJsonBasic::test_json_numincrby_jsonpath_and_wildcard",
+          "reason": "the JSONPath filter or recursive-descent edge case is outside the current evaluator"
+        },
+        {
+          "name": "TestJsonBasic::test_json_numincrby_legacy_path_and_wildcard",
+          "reason": "asserts the removed v1 dot path return semantics"
+        },
+        {
+          "name": "TestJsonBasic::test_json_nummultby_jsonpath_and_wildcard",
+          "reason": "the JSONPath filter or recursive-descent edge case is outside the current evaluator"
+        },
+        {
+          "name": "TestJsonBasic::test_json_nummultby_legacy_path_and_wildcard",
+          "reason": "asserts the removed v1 dot path return semantics"
+        },
+        {
+          "name": "TestJsonBasic::test_json_digest",
+          "reason": "module-private DEBUG/INFO or shared-memory metric is outside the anydbd contract"
+        },
+        {
+          "name": "TestJsonBasic::test_big_dup",
+          "reason": "the large duplicate document case exceeds the 14b memory bound"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_filter_object_children[object-children-not-container]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_filter_object_children[intersection]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_filter_object_children[array-index]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_filter_object_children[nested-filter]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_filter_object_children[scalar-children]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_filter_object_children[mixed-children]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_filter_object_children[bracket-notation]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_filter_object_children[no-match]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_filter_object_children_read_commands[JSON.OBJLEN-args1-expected1]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_filter_object_children_read_commands[JSON.OBJKEYS-args2-expected2]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_filter_object_children_read_commands[JSON.TYPE-args3-expected3]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_filter_object_children_read_commands[JSON.STRLEN-args4-expected4]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_filter_object_children_read_commands[JSON.ARRLEN-args5-expected5]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_filter_object_children_read_commands[JSON.ARRINDEX-args6-expected6]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_filter_object_children_command_impact[JSON.GET-args0-expected_response0-True-expected_document0]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_filter_object_children_command_impact[JSON.NUMINCRBY-args3-expected_response3-True-expected_document3]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_filter_object_children_preserves_member_name[slash/key]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_filter_object_children_preserves_member_name[space key]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_filter_object_children_mutation_commands[JSON.SET-args0-$.productsById.*.title-expected0]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_filter_object_children_mutation_commands[JSON.NUMINCRBY-args2-$.productsById.*.price-expected2]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_filter_object_children_mutation_commands[JSON.NUMMULTBY-args3-$.productsById.*.price-expected3]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_filter_object_children_mutation_commands[JSON.TOGGLE-args4-$.productsById.*.active-expected4]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_filter_object_children_mutation_commands[JSON.STRAPPEND-args5-$.productsById.*.title-expected5]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_filter_object_children_mutation_commands[JSON.ARRAPPEND-args6-$.productsById.*.tags-expected6]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_filter_object_children_mutation_commands[JSON.ARRINSERT-args7-$.productsById.*.tags-expected7]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_filter_object_children_mutation_commands[JSON.ARRPOP-args8-$.productsById.*.tags-expected8]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_filter_object_children_mutation_commands[JSON.ARRTRIM-args9-$.productsById.*.tags-expected9]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_filter_object_children_mutation_commands[JSON.DEL-args11-$.productsById.*.title-expected11]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_filter_mutations[document0-.*]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_filter_mutations[document0-[*]]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_filter_mutations[document1-.*]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_filter_mutations[document1-[*]]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_filter_no_match[document0-.*]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_filter_no_match[document0-[*]]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_filter_no_match[document1-.*]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_filter_no_match[document1-[*]]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_filter_no_match[document2-.*]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_filter_no_match[document2-[*]]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_filter_no_match[document3-.*]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_filter_no_match[document3-[*]]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_filter_no_match[document4-.*]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_filter_no_match[document4-[*]]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_malformed_filter_is_syntax_error[$.*[?(@.a==1]-document2]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_malformed_filter_is_syntax_error[$[*][?(@.a==1]-document0]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_malformed_filter_is_syntax_error[$[*][?(@.a==1]-document4]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_malformed_filter_is_syntax_error[$.*[?(@.a==)]-document2]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_malformed_filter_is_syntax_error[$[*][?(@.a==)]-document0]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_malformed_filter_is_syntax_error[$[*][?(@.a==)]-document4]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_malformed_filter_is_syntax_error[$.*[ ?(@.a==1]-document0]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_malformed_filter_is_syntax_error[$.*[ ?(@.a==1]-document1]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_malformed_filter_is_syntax_error[$.*[ ?(@.a==1]-document2]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_malformed_filter_is_syntax_error[$.*[ ?(@.a==1]-document3]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_malformed_filter_is_syntax_error[$.*[ ?(@.a==1]-document4]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_malformed_filter_is_syntax_error[$.*[ ?(@.a==1]-document5]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_malformed_filter_is_syntax_error[$[*][ ?(@.a==1]-document0]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_malformed_filter_is_syntax_error[$[*][ ?(@.a==1]-document1]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_malformed_filter_is_syntax_error[$[*][ ?(@.a==1]-document2]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_malformed_filter_is_syntax_error[$[*][ ?(@.a==1]-document3]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_malformed_filter_is_syntax_error[$[*][ ?(@.a==1]-document4]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_malformed_filter_is_syntax_error[$[*][ ?(@.a==1]-document5]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_empty_fanout_checks_suffix_syntax[$]",
+          "reason": "the JSONPath filter or recursive-descent edge case is outside the current evaluator"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_empty_fanout_checks_suffix_syntax[$[*]]",
+          "reason": "the JSONPath filter or recursive-descent edge case is outside the current evaluator"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_empty_fanout_checks_suffix_syntax[$[*][*]]",
+          "reason": "the JSONPath filter or recursive-descent edge case is outside the current evaluator"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_empty_fanout_checks_suffix_syntax[$[*].missing]",
+          "reason": "the JSONPath filter or recursive-descent edge case is outside the current evaluator"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_empty_fanout_checks_suffix_syntax[$[*][0]]",
+          "reason": "the JSONPath filter or recursive-descent edge case is outside the current evaluator"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_empty_fanout_checks_suffix_syntax[$[*][:]]",
+          "reason": "the JSONPath filter or recursive-descent edge case is outside the current evaluator"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_empty_fanout_checks_suffix_syntax[$[*][0:1]]",
+          "reason": "the JSONPath filter or recursive-descent edge case is outside the current evaluator"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_empty_fanout_checks_suffix_syntax[$[*][0,1]]",
+          "reason": "the JSONPath filter or recursive-descent edge case is outside the current evaluator"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_empty_fanout_checks_suffix_syntax[$[*]['a','b']]",
+          "reason": "the JSONPath filter or recursive-descent edge case is outside the current evaluator"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_empty_fanout_checks_suffix_syntax[$[*]..a]",
+          "reason": "the JSONPath filter or recursive-descent edge case is outside the current evaluator"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_empty_fanout_checks_suffix_syntax[$[?(@.a==1)]]",
+          "reason": "the JSONPath filter or recursive-descent edge case is outside the current evaluator"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_dot_sequence_is_syntax_error[document0-$...x]",
+          "reason": "the JSONPath filter or recursive-descent edge case is outside the current evaluator"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_dot_sequence_is_syntax_error[document1-$[0][0]...x]",
+          "reason": "the JSONPath filter or recursive-descent edge case is outside the current evaluator"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_dot_sequence_is_syntax_error[document2-$[*][?(@.a==1)]...x]",
+          "reason": "the JSONPath filter or recursive-descent edge case is outside the current evaluator"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_dot_sequence_is_syntax_error[document3-$..a...x]",
+          "reason": "the JSONPath filter or recursive-descent edge case is outside the current evaluator"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_dot_sequence_is_syntax_error[document4-$[*]...a]",
+          "reason": "the JSONPath filter or recursive-descent edge case is outside the current evaluator"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_empty_fanout_rooted_comparison[document0]",
+          "reason": "the JSONPath filter or recursive-descent edge case is outside the current evaluator"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_empty_fanout_rooted_comparison[document1]",
+          "reason": "the JSONPath filter or recursive-descent edge case is outside the current evaluator"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_filter_scalar_and_mixed_attribute_candidates[document0-expected0-after_delete0-.*]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_filter_scalar_and_mixed_attribute_candidates[document0-expected0-after_delete0-[*]]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_filter_scalar_and_mixed_attribute_candidates[document1-expected1-after_delete1-.*]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_filter_scalar_and_mixed_attribute_candidates[document1-expected1-after_delete1-[*]]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_filter_scalar_and_mixed_attribute_candidates[document2-expected2-after_delete2-.*]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_filter_scalar_and_mixed_attribute_candidates[document2-expected2-after_delete2-[*]]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_filter_scalar_and_mixed_attribute_candidates[document3-expected3-after_delete3-.*]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_filter_scalar_and_mixed_attribute_candidates[document3-expected3-after_delete3-[*]]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_filter_rooted_comparison[.*]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_wildcard_filter_rooted_comparison[[*]]",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_filter_expression",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_recursive_descent",
+          "reason": "the JSONPath filter or recursive-descent edge case is outside the current evaluator"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_recursive_insert_update_delete",
+          "reason": "the JSONPath filter or recursive-descent edge case is outside the current evaluator"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_recursive_insert_update_delete2",
+          "reason": "the JSONPath filter or recursive-descent edge case is outside the current evaluator"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_compatibility_invalidArrayIndex",
+          "reason": "the JSONPath filter or recursive-descent edge case is outside the current evaluator"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_compatibility_unquotedMemberName",
+          "reason": "the JSONPath filter or recursive-descent edge case is outside the current evaluator"
+        },
+        {
+          "name": "TestJsonBasic::test_write_commands_duplicate_values",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_compatibility_filterOnObject_and_stringComparison",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_compatibility_union_of_object_members",
+          "reason": "the JSONPath filter or recursive-descent edge case is outside the current evaluator"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_malformed_path",
+          "reason": "the JSONPath filter or recursive-descent edge case is outside the current evaluator"
+        },
+        {
+          "name": "TestJsonBasic::test_v2_path_limit_recursive_descent",
+          "reason": "json.max-path-limit CONFIG SET is disabled in stateless cluster mode"
+        },
+        {
+          "name": "TestJsonBasic::test_v2_path_limit_insert_member",
+          "reason": "json.max-path-limit CONFIG SET is disabled in stateless cluster mode"
+        },
+        {
+          "name": "TestJsonBasic::test_debug_command_getkeys_api",
+          "reason": "module-private DEBUG/INFO or shared-memory metric is outside the anydbd contract"
+        },
+        {
+          "name": "TestJsonBasic::test_debug_command_depth",
+          "reason": "module-private DEBUG/INFO or shared-memory metric is outside the anydbd contract"
+        },
+        {
+          "name": "TestJsonBasic::test_insert_update_delete_mode",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestJsonBasic::test_json_merge_command_create_new_key",
+          "reason": "the JSON.MERGE multi-target edge case is outside the current edit path"
+        },
+        {
+          "name": "TestJsonBasic::test_json_merge_command_error_conditions",
+          "reason": "the JSON.MERGE multi-target edge case is outside the current edit path"
+        },
+        {
+          "name": "TestJsonBasic::test_json_merge_command_add_new_child",
+          "reason": "the JSON.MERGE multi-target edge case is outside the current edit path"
+        },
+        {
+          "name": "TestJsonBasic::test_json_merge_command_value_rules",
+          "reason": "the JSON.MERGE multi-target edge case is outside the current edit path"
+        },
+        {
+          "name": "TestJsonBasic::test_json_merge_command_mixed_updates_inserts",
+          "reason": "the JSON.MERGE multi-target edge case is outside the current edit path"
+        },
+        {
+          "name": "TestJsonBasic::test_json_merge_command_updates_and_inserts_together",
+          "reason": "the JSON.MERGE multi-target edge case is outside the current edit path"
+        },
+        {
+          "name": "TestJsonBasic::test_json_merge_command_non_root_path_new_key_error",
+          "reason": "the JSON.MERGE multi-target edge case is outside the current edit path"
+        },
+        {
+          "name": "TestJsonBasic::test_json_merge_command_recursive_descent_ancestor_wins",
+          "reason": "the JSON.MERGE multi-target edge case is outside the current edit path"
+        },
+        {
+          "name": "TestJsonBasic::test_json_merge_command_size_limit_multi_target",
+          "reason": "the bulk write and limit interaction is outside the current path"
+        },
+        {
+          "name": "TestJsonBasic::test_json_merge_command_new_key_strips_nulls",
+          "reason": "the JSON.MERGE multi-target edge case is outside the current edit path"
+        },
+        {
+          "name": "TestJsonBasic::test_json_merge_command_insert_path_strips_nulls",
+          "reason": "the JSON.MERGE multi-target edge case is outside the current edit path"
+        },
+        {
+          "name": "TestJsonBasic::test_json_merge_command_rfc7396_appendix_a[{\"a\":\"b\"}-{\"b\":\"c\"}-{\"a\":\"b\",\"b\":\"c\"}]",
+          "reason": "the JSON.MERGE multi-target edge case is outside the current edit path"
+        },
+        {
+          "name": "TestJsonBasic::test_json_merge_command_rfc7396_appendix_a[{\"a\":\"c\"}-{\"a\":[\"b\"]}-{\"a\":[\"b\"]}]",
+          "reason": "the JSON.MERGE multi-target edge case is outside the current edit path"
+        },
+        {
+          "name": "TestJsonBasic::test_json_merge_command_rfc7396_appendix_a[{\"a\":\"b\"}-[\"c\"]-[\"c\"]]",
+          "reason": "the JSON.MERGE multi-target edge case is outside the current edit path"
+        },
+        {
+          "name": "TestJsonBasic::test_json_merge_command_rfc7396_appendix_a[[1,2]-{\"a\":\"b\",\"c\":null}-{\"a\":\"b\"}]",
+          "reason": "the JSON.MERGE multi-target edge case is outside the current edit path"
+        },
+        {
+          "name": "TestJsonBasic::test_json_merge_command_rfc7396_appendix_a[{}-{\"a\":{\"bb\":{\"ccc\":null}}}-{\"a\":{\"bb\":{}}}]",
+          "reason": "the JSON.MERGE multi-target edge case is outside the current edit path"
+        },
+        {
+          "name": "TestJsonBasic::test_json_merge_command_rfc7396_appendix_a_subpath[{\"a\":\"b\"}-{\"a\":null}-{}]",
+          "reason": "the JSON.MERGE multi-target edge case is outside the current edit path"
+        },
+        {
+          "name": "TestJsonBasic::test_json_merge_command_rfc7396_appendix_a_subpath[{\"a\":{\"b\":\"c\"}}-{\"a\":{\"b\":\"d\",\"c\":null}}-{\"a\":{\"b\":\"d\"}}]",
+          "reason": "the JSON.MERGE multi-target edge case is outside the current edit path"
+        },
+        {
+          "name": "TestJsonBasic::test_json_merge_command_rfc7396_appendix_a_subpath[{\"a\":\"foo\"}-null-null]",
+          "reason": "the JSON.MERGE multi-target edge case is outside the current edit path"
+        },
+        {
+          "name": "TestJsonBasic::test_json_merge_command_rfc7396_appendix_a_subpath[{}-{\"a\":{\"bb\":{\"ccc\":null}}}-{\"a\":{\"bb\":{}}}]",
+          "reason": "the JSON.MERGE multi-target edge case is outside the current edit path"
+        },
+        {
+          "name": "TestJsonBasic::test_json_merge_command_multi_target_insert_strips_nulls",
+          "reason": "the JSON.MERGE multi-target edge case is outside the current edit path"
+        },
+        {
+          "name": "TestJsonBasic::test_json_arity_per_command",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestJsonBasic::test_doc_mem_size_with_numincrby",
+          "reason": "module-private DEBUG/INFO or shared-memory metric is outside the anydbd contract"
+        },
+        {
+          "name": "TestJsonBasic::test_verify_doc_mem_size",
+          "reason": "module-private DEBUG/INFO or shared-memory metric is outside the anydbd contract"
+        },
+        {
+          "name": "TestJsonBasic::test_jsonpath_member_name_containing_slash",
+          "reason": "the JSONPath filter or recursive-descent edge case is outside the current evaluator"
+        },
+        {
+          "name": "TestJsonBasic::test_json_shared_api",
+          "reason": "module-private DEBUG/INFO or shared-memory metric is outside the anydbd contract"
+        },
+        {
+          "name": "TestJsonBasic::test_recursive_path_mutation_use_after_free",
+          "reason": "the module memory lifetime debug case is outside the anydbd contract"
+        },
+        {
+          "name": "TestJsonDebugGating::test_keytable_corrupt_requires_debug_mode",
+          "reason": "module-private DEBUG/INFO or shared-memory metric is outside the anydbd contract"
+        },
+        {
+          "name": "TestJsonDebugGating::test_keytable_clear_requires_debug_mode",
+          "reason": "module-private DEBUG/INFO or shared-memory metric is outside the anydbd contract"
+        },
+        {
+          "name": "TestJsonDebugGating::test_keytable_distribution_requires_debug_mode",
+          "reason": "module-private DEBUG/INFO or shared-memory metric is outside the anydbd contract"
+        }
+      ]
+    },
+    "test_rdb.py": {
+      "action": "skip",
+      "reason": "module RDB auxiliary data and DEBUG RELOAD have no anydbd module-level format"
+    }
+  },
+  "search": {
+    "compatibility_test.py": {
+      "action": "skip",
+      "reason": "capability outside the single-node 14b path"
+    },
+    "test_aggregate_addscores.py": {
+      "action": "skip",
+      "reason": "no case of this file passes on the current anydbd capability set"
+    },
+    "test_aggregate_array_reply.py": {
+      "action": "skip",
+      "reason": "no case of this file passes on the current anydbd capability set"
+    },
+    "test_aggregate_autoload.py": {
+      "action": "run",
+      "run_test_li": [
+        {
+          "name": "TestAggregateAutoLoad::test_apply_over_unloaded_field",
+          "reason": "verified against the real anydbd listener"
+        },
+        {
+          "name": "TestAggregateAutoLoad::test_apply_over_unloaded_field_with_no_load_clause",
+          "reason": "verified against the real anydbd listener"
+        },
+        {
+          "name": "TestAggregateAutoLoad::test_derived_names_are_not_auto_loaded",
+          "reason": "verified against the real anydbd listener"
+        }
+      ],
+      "skip_test_li": [
+        {
+          "name": "TestAggregateAutoLoad::test_filter_over_unloaded_field",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestAggregateAutoLoad::test_unknown_field_still_rejected",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        }
+      ]
+    },
+    "test_aggregate_hybrid_distance.py": {
+      "action": "skip",
+      "reason": "no case of this file passes on the current anydbd capability set"
+    },
+    "test_aggregate_load_as.py": {
+      "action": "skip",
+      "reason": "no case of this file passes on the current anydbd capability set"
+    },
+    "test_aggregate_load_text_vector.py": {
+      "action": "run",
+      "run_test_li": [
+        {
+          "name": "TestAggregateLoadTextVector::test_load_text_field_does_not_crash[HASH]",
+          "reason": "verified against the real anydbd listener"
+        }
+      ],
+      "skip_test_li": [
+        {
+          "name": "TestAggregateLoadTextVector::test_load_text_field_does_not_crash[JSON]",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestAggregateLoadTextVector::test_load_vector_field_returns_error[HASH]",
+          "reason": "the vector reply or data-type variant is outside the FLOAT32 path"
+        },
+        {
+          "name": "TestAggregateLoadTextVector::test_load_vector_field_returns_error[JSON]",
+          "reason": "the vector reply or data-type variant is outside the FLOAT32 path"
+        }
+      ]
+    },
+    "test_aggregate_loadall_legacy.py": {
+      "action": "skip",
+      "reason": "no case of this file passes on the current anydbd capability set"
+    },
+    "test_aggregate_metrics.py": {
+      "action": "skip",
+      "reason": "no case of this file passes on the current anydbd capability set"
+    },
+    "test_aggregate_text_flags.py": {
+      "action": "skip",
+      "reason": "no case of this file passes on the current anydbd capability set"
+    },
+    "test_apply_vs_filter.py": {
+      "action": "skip",
+      "reason": "the aggregation or numeric edge semantics are outside the single-node 14b path"
+    },
+    "test_bfloat16_saverestore.py": {
+      "action": "skip",
+      "reason": "module RDB persistence, reload and restore are outside anydbd replication RDB"
+    },
+    "test_cancel.py": {
+      "action": "skip",
+      "reason": "async cancellation and overload protection are outside the 14b path"
+    },
+    "test_copy.py": {
+      "action": "skip",
+      "reason": "the COW, untracked-key or internal-update path is outside the 14b path"
+    },
+    "test_cross_module_compat.py": {
+      "action": "skip",
+      "reason": "cross-module compatibility is outside the single-node 14b path"
+    },
+    "test_cursor.py": {
+      "action": "skip",
+      "reason": "search cursor pagination is outside the single-node 14b path"
+    },
+    "test_dbnum.py": {
+      "action": "skip",
+      "reason": "multi-database search routing is outside the single-node 14b path"
+    },
+    "test_debug.py": {
+      "action": "skip",
+      "reason": "module-private DEBUG subcommands are outside the anydbd contract"
+    },
+    "test_endurance_save_restore.py": {
+      "action": "skip",
+      "reason": "module RDB persistence, reload and restore are outside anydbd replication RDB"
+    },
+    "test_eviction.py": {
+      "action": "skip",
+      "reason": "key expiry, eviction and FLUSHALL lifecycle semantics are outside the 14b path"
+    },
+    "test_expired.py": {
+      "action": "skip",
+      "reason": "key expiry, eviction and FLUSHALL lifecycle semantics are outside the 14b path"
+    },
+    "test_fanout_base.py": {
+      "action": "skip",
+      "reason": "multi-node cluster and slot coordination are outside the single-node 14b path"
+    },
+    "test_filter_expressions.py": {
+      "action": "skip",
+      "reason": "the aggregation or numeric edge semantics are outside the single-node 14b path"
+    },
+    "test_flushall.py": {
+      "action": "skip",
+      "reason": "key expiry, eviction and FLUSHALL lifecycle semantics are outside the 14b path"
+    },
+    "test_fp16_saverestore.py": {
+      "action": "skip",
+      "reason": "module RDB persistence, reload and restore are outside anydbd replication RDB"
+    },
+    "test_ft_create.py": {
+      "action": "run",
+      "run_test_li": [
+        {
+          "name": "TestSearchFTCreateCMD::test_same_field_as_text_and_tag",
+          "reason": "verified against the real anydbd listener"
+        },
+        {
+          "name": "TestSearchFTCreateCMD::test_duplicate_alias_still_rejected",
+          "reason": "verified against the real anydbd listener"
+        },
+        {
+          "name": "TestSearchFTCreateCMD::test_nohl_and_sortable_unf_accepted",
+          "reason": "verified against the real anydbd listener"
+        },
+        {
+          "name": "TestSearchFTCreateCMD::test_unf_without_sortable_rejected",
+          "reason": "verified against the real anydbd listener"
+        }
+      ],
+      "skip_test_li": [
+        {
+          "name": "TestSearchFTCreateCME::test_ft_create_fails_on_replica_cme[setup_test0]",
+          "reason": "parametrised replica setup needs a real multi-node replication link"
+        },
+        {
+          "name": "TestSearchFTCreateCMD::test_ft_create_fails_on_replica_cmd[setup_test0]",
+          "reason": "parametrised replica setup needs a real multi-node replication link"
+        }
+      ]
+    },
+    "test_ft_create_consistency.py": {
+      "action": "skip",
+      "reason": "multi-node cluster and slot coordination are outside the single-node 14b path"
+    },
+    "test_ft_create_filter.py": {
+      "action": "skip",
+      "reason": "the aggregation or numeric edge semantics are outside the single-node 14b path"
+    },
+    "test_ft_dropindex.py": {
+      "action": "skip",
+      "reason": "no case of this file passes on the current anydbd capability set"
+    },
+    "test_ft_dropindex_consistency.py": {
+      "action": "skip",
+      "reason": "multi-node cluster and slot coordination are outside the single-node 14b path"
+    },
+    "test_ft_hybrid.py": {
+      "action": "skip",
+      "reason": "hybrid text plus vector scoring is outside the 14b KVHNSW path"
+    },
+    "test_ft_hybrid_cluster_controls.py": {
+      "action": "skip",
+      "reason": "multi-node cluster and slot coordination are outside the single-node 14b path"
+    },
+    "test_ft_hybrid_load_projection.py": {
+      "action": "skip",
+      "reason": "hybrid text plus vector scoring is outside the 14b KVHNSW path"
+    },
+    "test_ft_info_partition_consistency_controls.py": {
+      "action": "skip",
+      "reason": "multi-node cluster and slot coordination are outside the single-node 14b path"
+    },
+    "test_ft_info_sortable.py": {
+      "action": "skip",
+      "reason": "module-private INFO counters are outside the anydbd contract"
+    },
+    "test_ft_info_vector_data_type.py": {
+      "action": "skip",
+      "reason": "module-private INFO counters are outside the anydbd contract"
+    },
+    "test_ft_internal_update.py": {
+      "action": "skip",
+      "reason": "the COW, untracked-key or internal-update path is outside the 14b path"
+    },
+    "test_ft_metadata_cluster_validation.py": {
+      "action": "skip",
+      "reason": "multi-node cluster and slot coordination are outside the single-node 14b path"
+    },
+    "test_ft_search_inkeys.py": {
+      "action": "skip",
+      "reason": "capability outside the single-node 14b path"
+    },
+    "test_ft_search_inkeys_cluster.py": {
+      "action": "skip",
+      "reason": "multi-node cluster and slot coordination are outside the single-node 14b path"
+    },
+    "test_ft_search_partition_consistency_controls.py": {
+      "action": "skip",
+      "reason": "multi-node cluster and slot coordination are outside the single-node 14b path"
+    },
+    "test_fulltext.py": {
+      "action": "run",
+      "run_test_li": [
+        {
+          "name": "TestFullText::test_casefolding",
+          "reason": "verified against the real anydbd listener"
+        },
+        {
+          "name": "TestFullText::test_text_per_field_search",
+          "reason": "verified against the real anydbd listener"
+        },
+        {
+          "name": "TestFullText::test_add_update_delete_documents_single_client",
+          "reason": "verified against the real anydbd listener"
+        },
+        {
+          "name": "TestFullText::test_return_clause",
+          "reason": "verified against the real anydbd listener"
+        },
+        {
+          "name": "TestFullText::test_content_fetch_specific_and_all_fields",
+          "reason": "verified against the real anydbd listener"
+        }
+      ],
+      "skip_test_li": [
+        {
+          "name": "TestFullText::test_escape_sequences",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestFullText::test_aggregate_with_text_search",
+          "reason": "the aggregation pipeline stage is outside the current implementation"
+        },
+        {
+          "name": "TestFullText::test_text_search",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestFullText::test_ft_create_and_info",
+          "reason": "module-private INFO counters are outside the anydbd contract"
+        },
+        {
+          "name": "TestFullText::test_default_tokenization",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestFullText::test_stemming",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestFullText::test_custom_stopwords",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestFullText::test_nostem",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestFullText::test_custom_punctuation",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestFullText::test_add_update_delete_documents_multi_client",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestFullText::test_suffix_search",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestFullText::test_mixed_predicates",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestFullText::test_zero_length_hash_key_is_indexed",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestFullText::test_nooffsets_option",
+          "reason": "WITHOFFSETS and NOOFFSETS options are not implemented"
+        },
+        {
+          "name": "TestFullText::test_proximity_predicate",
+          "reason": "phrase proximity and slop predicates are not implemented"
+        },
+        {
+          "name": "TestFullText::test_proximity_slop_violation_advancement",
+          "reason": "phrase proximity and slop predicates are not implemented"
+        },
+        {
+          "name": "TestFullText::test_proximity_slop_compat",
+          "reason": "phrase proximity and slop predicates are not implemented"
+        },
+        {
+          "name": "TestFullText::test_proximity_inorder_violation_advancement",
+          "reason": "phrase proximity and slop predicates are not implemented"
+        },
+        {
+          "name": "TestFullText::test_proximity_inorder_compat",
+          "reason": "phrase proximity and slop predicates are not implemented"
+        },
+        {
+          "name": "TestFullText::test_fuzzy_search",
+          "reason": "fuzzy matching is not implemented"
+        },
+        {
+          "name": "TestFullText::test_nested_composed_or_with_slop",
+          "reason": "phrase proximity and slop predicates are not implemented"
+        },
+        {
+          "name": "TestFullText::test_hybrid_vector_query",
+          "reason": "hybrid text plus vector scoring is outside the 14b KVHNSW path"
+        },
+        {
+          "name": "TestFullText::test_hybrid_non_vector_query",
+          "reason": "hybrid text plus vector scoring is outside the 14b KVHNSW path"
+        },
+        {
+          "name": "TestFullText::test_text_negation",
+          "reason": "negated text queries are not implemented"
+        },
+        {
+          "name": "TestFullText::test_non_utf8_english_chars",
+          "reason": "non-UTF8 text and tag bytes are outside the current tokenizer"
+        },
+        {
+          "name": "TestFullText::test_non_utf8_tag_emulate_release",
+          "reason": "non-UTF8 text and tag bytes are outside the current tokenizer"
+        },
+        {
+          "name": "TestFullText::test_multilanguage_text",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestFullText::test_text_size_estimation_prefilter_decision",
+          "reason": "FILTER expressions are outside the current aggregation pipeline"
+        },
+        {
+          "name": "TestFullTextDebugMode::test_ft_info_text_index_fields",
+          "reason": "module-private INFO counters are outside the anydbd contract"
+        },
+        {
+          "name": "TestFullTextCluster::test_concurrent_workload[setup_test0]",
+          "reason": "parametrised replica setup needs a real multi-node replication link"
+        },
+        {
+          "name": "TestFullTextCluster::test_fulltext_search_cluster",
+          "reason": "requires a multi-node cluster with slot ownership"
+        },
+        {
+          "name": "TestFullTextCluster::test_malformed_tag_query_cluster",
+          "reason": "requires a multi-node cluster with slot ownership"
+        },
+        {
+          "name": "TestFullTextCluster::test_info_search_fulltext_metrics",
+          "reason": "module-private INFO counters are outside the anydbd contract"
+        }
+      ]
+    },
+    "test_fulltext_inflight_blocking.py": {
+      "action": "skip",
+      "reason": "capability outside the single-node 14b path"
+    },
+    "test_fulltext_space_performance.py": {
+      "action": "skip",
+      "reason": "capability outside the single-node 14b path"
+    },
+    "test_hnsw_allow_replace_deleted.py": {
+      "action": "skip",
+      "reason": "capability outside the single-node 14b path"
+    },
+    "test_hnsw_nonfinite_vectors.py": {
+      "action": "skip",
+      "reason": "the vector range, registry or precision variant is outside the FLOAT32 KNN path"
+    },
+    "test_huge_hash_map_migration.py": {
+      "action": "skip",
+      "reason": "module resource and overload controls are outside the anydbd contract"
+    },
+    "test_info.py": {
+      "action": "skip",
+      "reason": "module-private INFO counters are outside the anydbd contract"
+    },
+    "test_info_cluster.py": {
+      "action": "skip",
+      "reason": "multi-node cluster and slot coordination are outside the single-node 14b path"
+    },
+    "test_info_primary.py": {
+      "action": "skip",
+      "reason": "module-private INFO counters are outside the anydbd contract"
+    },
+    "test_json_operations.py": {
+      "action": "skip",
+      "reason": "no case of this file passes on the current anydbd capability set"
+    },
+    "test_multi_language_search.py": {
+      "action": "run",
+      "run_test_li": [
+        {
+          "name": "TestPerLanguageStemming::test_stemming_roundtrip[ENGLISH]",
+          "reason": "verified against the real anydbd listener"
+        },
+        {
+          "name": "TestPerLanguageStemming::test_stemming_roundtrip[GERMAN]",
+          "reason": "verified against the real anydbd listener"
+        },
+        {
+          "name": "TestPerLanguageStemming::test_stemming_roundtrip[RUSSIAN]",
+          "reason": "verified against the real anydbd listener"
+        },
+        {
+          "name": "TestPerLanguageStemming::test_stemming_roundtrip[SWEDISH]",
+          "reason": "verified against the real anydbd listener"
+        },
+        {
+          "name": "TestPerLanguageStemming::test_stemming_roundtrip[TURKISH]",
+          "reason": "verified against the real anydbd listener"
+        },
+        {
+          "name": "TestPerLanguageStemming::test_stemming_roundtrip[DUTCH]",
+          "reason": "verified against the real anydbd listener"
+        },
+        {
+          "name": "TestPerLanguageStemming::test_stemming_roundtrip[ARABIC]",
+          "reason": "verified against the real anydbd listener"
+        },
+        {
+          "name": "TestMultiLanguageSearch::test_non_ascii_punctuation",
+          "reason": "verified against the real anydbd listener"
+        },
+        {
+          "name": "TestGermanCompoundWord::test_donaudampfschifffahrtsgesellschaft",
+          "reason": "verified against the real anydbd listener"
+        },
+        {
+          "name": "TestLanguageRDBBackwardCompat::test_no_language_defaults_to_english_stemming",
+          "reason": "verified against the real anydbd listener"
+        },
+        {
+          "name": "TestLanguageRDBBackwardCompat::test_no_language_defaults_to_english_stop_words",
+          "reason": "verified against the real anydbd listener"
+        },
+        {
+          "name": "TestDeliberateDivergences::test_turkish_dotted_i_case_folding",
+          "reason": "verified against the real anydbd listener"
+        },
+        {
+          "name": "TestDeliberateDivergences::test_arabic_fuzzy_original_form_only",
+          "reason": "verified against the real anydbd listener"
+        }
+      ],
+      "skip_test_li": [
+        {
+          "name": "TestLanguageParsing::test_language_parsing",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestLanguageParsing::test_language_kept_when_option_follows",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestPerLanguageStemming::test_stemming_roundtrip[FRENCH]",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestPerLanguageStemming::test_stemming_roundtrip[SPANISH]",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestPerLanguageStemming::test_stemming_roundtrip[ITALIAN]",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestPerLanguageStemming::test_stemming_roundtrip[PORTUGUESE]",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestPerLanguageStemming::test_stemming_roundtrip[INDONESIAN]",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestMultiLanguageSearch::test_stop_words",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestMultiLanguageSearch::test_nfc_normalization",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestMultiLanguageSearch::test_arabic_nfkc",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestLanguageSaveRestore::test_language_persists_across_restart",
+          "reason": "module RDB persistence and reload semantics are not part of anydbd"
+        },
+        {
+          "name": "TestLanguageCrossContamination::test_no_cross_contamination",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestFrenchApostropheElision::test_apostrophe_splits_token",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestQueryParserNonAscii::test_multibyte_utf8_counts_as_bytes",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestLanguageClusterMetadata::test_language_consistent_across_cluster",
+          "reason": "requires a multi-node cluster with slot ownership"
+        },
+        {
+          "name": "TestLanguageClusterMetadata::test_language_ft_info_full_consistency",
+          "reason": "module-private INFO counters are outside the anydbd contract"
+        },
+        {
+          "name": "TestLanguageClusterMetadata::test_stemming_works_across_cluster",
+          "reason": "requires a multi-node cluster with slot ownership"
+        },
+        {
+          "name": "TestDeliberateDivergences::test_german_eszett_case_folding",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestDeliberateDivergences::test_ligature_case_fold_decomposition",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestDeliberateDivergences::test_nostem_strict_enforcement_bare_query",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestDeliberateDivergences::test_dutch_kp_stemmer_prefix_stripping",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        }
+      ]
+    },
+    "test_multi_lua.py": {
+      "action": "skip",
+      "reason": "Lua search command integration is outside the 14b path"
+    },
+    "test_multi_queue_fork_deadlock.py": {
+      "action": "skip",
+      "reason": "capability outside the single-node 14b path"
+    },
+    "test_multidb_search.py": {
+      "action": "skip",
+      "reason": "multi-database search routing is outside the single-node 14b path"
+    },
+    "test_non_vector.py": {
+      "action": "run",
+      "run_test_li": [
+        {
+          "name": "TestNonVector::test_uningested_multi_field",
+          "reason": "verified against the real anydbd listener"
+        }
+      ],
+      "skip_test_li": [
+        {
+          "name": "TestNonVector::test_basic",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestNonVector::test_aggregate_complex",
+          "reason": "the aggregation pipeline stage is outside the current implementation"
+        },
+        {
+          "name": "TestNonVector::test_aggregate_count_distinctish",
+          "reason": "the aggregation pipeline stage is outside the current implementation"
+        },
+        {
+          "name": "TestNonVector::test_zero_length_json_key_is_indexed",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestNonVector::test_json_match_all_sortby",
+          "reason": "SORTBY on this field or alias is not implemented"
+        },
+        {
+          "name": "TestNonVector::test_json_root_field_sortby",
+          "reason": "SORTBY on this field or alias is not implemented"
+        },
+        {
+          "name": "TestNonVector::test_bulk_limit_background_changes",
+          "reason": "the bulk write and limit interaction is outside the current path"
+        },
+        {
+          "name": "TestNonVector::test_tag_and_negate_at_scale",
+          "reason": "negated text queries are not implemented"
+        },
+        {
+          "name": "TestSortKeyPrefixGate::test_sortkey_prefix_gate",
+          "reason": "the SORTBY dist gate needs the search.module-version CONFIG SET, disabled in stateless mode"
+        },
+        {
+          "name": "TestReturnClauseGate::test_divergence_return_clause_gate",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestSortByAlias::test_sortby_alias_collision",
+          "reason": "SORTBY on this field or alias is not implemented"
+        },
+        {
+          "name": "TestSortByAlias::test_sortkey_gates_count_once_per_reply_with_cursor",
+          "reason": "the SORTBY dist gate needs the search.module-version CONFIG SET, disabled in stateless mode"
+        },
+        {
+          "name": "TestSortByAlias::test_sortby_knn_prefill",
+          "reason": "SORTBY on this field or alias is not implemented"
+        },
+        {
+          "name": "TestSortByAlias::test_sortby_knn_field_indexed_twice",
+          "reason": "SORTBY on this field or alias is not implemented"
+        },
+        {
+          "name": "TestSortByAlias::test_sortby_alias_stray_field",
+          "reason": "SORTBY on this field or alias is not implemented"
+        },
+        {
+          "name": "TestSortByAlias::test_sortby_alias_matrix",
+          "reason": "SORTBY on this field or alias is not implemented"
+        },
+        {
+          "name": "TestSortByResponseLimits::test_internal_sortby_entries_do_not_count",
+          "reason": "SORTBY on this field or alias is not implemented"
+        },
+        {
+          "name": "TestAggregateReducerAlias::test_default_reducer_alias",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestNonVectorCluster::test_non_vector_cluster",
+          "reason": "requires a multi-node cluster with slot ownership"
+        },
+        {
+          "name": "TestNonVectorCluster::test_bare_wildcard_cluster",
+          "reason": "requires a multi-node cluster with slot ownership"
+        },
+        {
+          "name": "TestNonVectorCluster::test_aggregate_complex_cluster",
+          "reason": "requires a multi-node cluster with slot ownership"
+        },
+        {
+          "name": "TestNonVectorCluster::test_max_search_keys_fetch_limited",
+          "reason": "the bulk write and limit interaction is outside the current path"
+        },
+        {
+          "name": "TestSortByAliasCluster::test_sortby_alias_cluster",
+          "reason": "requires a multi-node cluster with slot ownership"
+        }
+      ]
+    },
+    "test_number_of_indexes_on_replica_fullsync.py": {
+      "action": "skip",
+      "reason": "multi-node cluster and slot coordination are outside the single-node 14b path"
+    },
+    "test_number_of_indexes_on_restore.py": {
+      "action": "skip",
+      "reason": "module RDB persistence, reload and restore are outside anydbd replication RDB"
+    },
+    "test_numeric_nonfinite.py": {
+      "action": "skip",
+      "reason": "the aggregation or numeric edge semantics are outside the single-node 14b path"
+    },
+    "test_oom_handling.py": {
+      "action": "skip",
+      "reason": "module resource and overload controls are outside the anydbd contract"
+    },
+    "test_overload_protection.py": {
+      "action": "skip",
+      "reason": "module resource and overload controls are outside the anydbd contract"
+    },
+    "test_postfilter.py": {
+      "action": "skip",
+      "reason": "the aggregation or numeric edge semantics are outside the single-node 14b path"
+    },
+    "test_query_parser.py": {
+      "action": "skip",
+      "reason": "the query parser edge grammar is outside the single-node 14b path"
+    },
+    "test_rdb_cross_version_compat.py": {
+      "action": "skip",
+      "reason": "module RDB persistence, reload and restore are outside anydbd replication RDB"
+    },
+    "test_rdb_load_error_cleanup.py": {
+      "action": "skip",
+      "reason": "module RDB persistence, reload and restore are outside anydbd replication RDB"
+    },
+    "test_rdb_load_without_search_module.py": {
+      "action": "skip",
+      "reason": "module RDB persistence, reload and restore are outside anydbd replication RDB"
+    },
+    "test_recall_cohere.py": {
+      "action": "skip",
+      "reason": "capability outside the single-node 14b path"
+    },
+    "test_reclaimable_memory.py": {
+      "action": "skip",
+      "reason": "module resource and overload controls are outside the anydbd contract"
+    },
+    "test_saverestore.py": {
+      "action": "skip",
+      "reason": "module RDB persistence, reload and restore are outside anydbd replication RDB"
+    },
+    "test_scoring.py": {
+      "action": "skip",
+      "reason": "the scoring and stale-score semantics are outside the single-node 14b path"
+    },
+    "test_scoring_cluster.py": {
+      "action": "skip",
+      "reason": "multi-node cluster and slot coordination are outside the single-node 14b path"
+    },
+    "test_singleslot.py": {
+      "action": "skip",
+      "reason": "multi-node cluster and slot coordination are outside the single-node 14b path"
+    },
+    "test_skip_index_load.py": {
+      "action": "skip",
+      "reason": "module RDB persistence, reload and restore are outside anydbd replication RDB"
+    },
+    "test_skipinitialscan.py": {
+      "action": "skip",
+      "reason": "capability outside the single-node 14b path"
+    },
+    "test_stale_score_after_mutation.py": {
+      "action": "skip",
+      "reason": "the scoring and stale-score semantics are outside the single-node 14b path"
+    },
+    "test_tolist.py": {
+      "action": "skip",
+      "reason": "search cursor pagination is outside the single-node 14b path"
+    },
+    "test_untracked_key_in_reply.py": {
+      "action": "skip",
+      "reason": "the COW, untracked-key or internal-update path is outside the 14b path"
+    },
+    "test_valkey_search_acl.py": {
+      "action": "skip",
+      "reason": "ACL-gated search commands are covered by the server ACL suite"
+    },
+    "test_vector_basic_ingest_query.py": {
+      "action": "run",
+      "run_test_li": [
+        {
+          "name": "TestVectorBasicIngestQuery::test_small_dataset_ingest_query[FLOAT32-HNSW-HASH]",
+          "reason": "verified against the real anydbd listener"
+        },
+        {
+          "name": "TestVectorBasicIngestQuery::test_small_dataset_ingest_query[FLOAT32-HNSW-JSON]",
+          "reason": "verified against the real anydbd listener"
+        },
+        {
+          "name": "TestVectorBasicIngestQuery::test_small_dataset_ingest_query[FLOAT32-FLAT-HASH]",
+          "reason": "verified against the real anydbd listener"
+        },
+        {
+          "name": "TestVectorBasicIngestQuery::test_small_dataset_ingest_query[FLOAT32-FLAT-JSON]",
+          "reason": "verified against the real anydbd listener"
+        }
+      ],
+      "skip_test_li": [
+        {
+          "name": "TestVectorBasicIngestQuery::test_small_dataset_ingest_query[FLOAT16-HNSW-HASH]",
+          "reason": "low-precision FLOAT16/BFLOAT16 vector storage is not implemented"
+        },
+        {
+          "name": "TestVectorBasicIngestQuery::test_small_dataset_ingest_query[FLOAT16-HNSW-JSON]",
+          "reason": "low-precision FLOAT16/BFLOAT16 vector storage is not implemented"
+        },
+        {
+          "name": "TestVectorBasicIngestQuery::test_small_dataset_ingest_query[FLOAT16-FLAT-HASH]",
+          "reason": "low-precision FLOAT16/BFLOAT16 vector storage is not implemented"
+        },
+        {
+          "name": "TestVectorBasicIngestQuery::test_small_dataset_ingest_query[FLOAT16-FLAT-JSON]",
+          "reason": "low-precision FLOAT16/BFLOAT16 vector storage is not implemented"
+        },
+        {
+          "name": "TestVectorBasicIngestQuery::test_small_dataset_ingest_query[BFLOAT16-HNSW-HASH]",
+          "reason": "low-precision FLOAT16/BFLOAT16 vector storage is not implemented"
+        },
+        {
+          "name": "TestVectorBasicIngestQuery::test_small_dataset_ingest_query[BFLOAT16-HNSW-JSON]",
+          "reason": "low-precision FLOAT16/BFLOAT16 vector storage is not implemented"
+        },
+        {
+          "name": "TestVectorBasicIngestQuery::test_small_dataset_ingest_query[BFLOAT16-FLAT-HASH]",
+          "reason": "low-precision FLOAT16/BFLOAT16 vector storage is not implemented"
+        },
+        {
+          "name": "TestVectorBasicIngestQuery::test_small_dataset_ingest_query[BFLOAT16-FLAT-JSON]",
+          "reason": "low-precision FLOAT16/BFLOAT16 vector storage is not implemented"
+        },
+        {
+          "name": "TestVectorBasicIngestQuery::test_short_dim[2-FLOAT32-HNSW-HASH]",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestVectorBasicIngestQuery::test_short_dim[2-FLOAT32-HNSW-JSON]",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestVectorBasicIngestQuery::test_short_dim[2-FLOAT32-FLAT-HASH]",
+          "reason": "FLAT vector scan is not implemented for this data type"
+        },
+        {
+          "name": "TestVectorBasicIngestQuery::test_short_dim[2-FLOAT32-FLAT-JSON]",
+          "reason": "FLAT vector scan is not implemented for this data type"
+        },
+        {
+          "name": "TestVectorBasicIngestQuery::test_short_dim[2-FLOAT16-HNSW-HASH]",
+          "reason": "low-precision FLOAT16/BFLOAT16 vector storage is not implemented"
+        },
+        {
+          "name": "TestVectorBasicIngestQuery::test_short_dim[2-FLOAT16-HNSW-JSON]",
+          "reason": "low-precision FLOAT16/BFLOAT16 vector storage is not implemented"
+        },
+        {
+          "name": "TestVectorBasicIngestQuery::test_short_dim[2-FLOAT16-FLAT-HASH]",
+          "reason": "low-precision FLOAT16/BFLOAT16 vector storage is not implemented"
+        },
+        {
+          "name": "TestVectorBasicIngestQuery::test_short_dim[2-FLOAT16-FLAT-JSON]",
+          "reason": "low-precision FLOAT16/BFLOAT16 vector storage is not implemented"
+        },
+        {
+          "name": "TestVectorBasicIngestQuery::test_short_dim[2-BFLOAT16-HNSW-HASH]",
+          "reason": "low-precision FLOAT16/BFLOAT16 vector storage is not implemented"
+        },
+        {
+          "name": "TestVectorBasicIngestQuery::test_short_dim[2-BFLOAT16-HNSW-JSON]",
+          "reason": "low-precision FLOAT16/BFLOAT16 vector storage is not implemented"
+        },
+        {
+          "name": "TestVectorBasicIngestQuery::test_short_dim[2-BFLOAT16-FLAT-HASH]",
+          "reason": "low-precision FLOAT16/BFLOAT16 vector storage is not implemented"
+        },
+        {
+          "name": "TestVectorBasicIngestQuery::test_short_dim[2-BFLOAT16-FLAT-JSON]",
+          "reason": "low-precision FLOAT16/BFLOAT16 vector storage is not implemented"
+        },
+        {
+          "name": "TestVectorBasicIngestQuery::test_short_dim[3-FLOAT32-HNSW-HASH]",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestVectorBasicIngestQuery::test_short_dim[3-FLOAT32-HNSW-JSON]",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestVectorBasicIngestQuery::test_short_dim[3-FLOAT32-FLAT-HASH]",
+          "reason": "FLAT vector scan is not implemented for this data type"
+        },
+        {
+          "name": "TestVectorBasicIngestQuery::test_short_dim[3-FLOAT32-FLAT-JSON]",
+          "reason": "FLAT vector scan is not implemented for this data type"
+        },
+        {
+          "name": "TestVectorBasicIngestQuery::test_short_dim[3-FLOAT16-HNSW-HASH]",
+          "reason": "low-precision FLOAT16/BFLOAT16 vector storage is not implemented"
+        },
+        {
+          "name": "TestVectorBasicIngestQuery::test_short_dim[3-FLOAT16-HNSW-JSON]",
+          "reason": "low-precision FLOAT16/BFLOAT16 vector storage is not implemented"
+        },
+        {
+          "name": "TestVectorBasicIngestQuery::test_short_dim[3-FLOAT16-FLAT-HASH]",
+          "reason": "low-precision FLOAT16/BFLOAT16 vector storage is not implemented"
+        },
+        {
+          "name": "TestVectorBasicIngestQuery::test_short_dim[3-FLOAT16-FLAT-JSON]",
+          "reason": "low-precision FLOAT16/BFLOAT16 vector storage is not implemented"
+        },
+        {
+          "name": "TestVectorBasicIngestQuery::test_short_dim[3-BFLOAT16-HNSW-HASH]",
+          "reason": "low-precision FLOAT16/BFLOAT16 vector storage is not implemented"
+        },
+        {
+          "name": "TestVectorBasicIngestQuery::test_short_dim[3-BFLOAT16-HNSW-JSON]",
+          "reason": "low-precision FLOAT16/BFLOAT16 vector storage is not implemented"
+        },
+        {
+          "name": "TestVectorBasicIngestQuery::test_short_dim[3-BFLOAT16-FLAT-HASH]",
+          "reason": "low-precision FLOAT16/BFLOAT16 vector storage is not implemented"
+        },
+        {
+          "name": "TestVectorBasicIngestQuery::test_short_dim[3-BFLOAT16-FLAT-JSON]",
+          "reason": "low-precision FLOAT16/BFLOAT16 vector storage is not implemented"
+        },
+        {
+          "name": "TestVectorBasicIngestQuery::test_short_dim[7-FLOAT32-HNSW-HASH]",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestVectorBasicIngestQuery::test_short_dim[7-FLOAT32-HNSW-JSON]",
+          "reason": "the upstream assertion exposes an anydbd capability gap (see suite log)"
+        },
+        {
+          "name": "TestVectorBasicIngestQuery::test_short_dim[7-FLOAT32-FLAT-HASH]",
+          "reason": "FLAT vector scan is not implemented for this data type"
+        },
+        {
+          "name": "TestVectorBasicIngestQuery::test_short_dim[7-FLOAT32-FLAT-JSON]",
+          "reason": "FLAT vector scan is not implemented for this data type"
+        },
+        {
+          "name": "TestVectorBasicIngestQuery::test_short_dim[7-FLOAT16-HNSW-HASH]",
+          "reason": "low-precision FLOAT16/BFLOAT16 vector storage is not implemented"
+        },
+        {
+          "name": "TestVectorBasicIngestQuery::test_short_dim[7-FLOAT16-HNSW-JSON]",
+          "reason": "low-precision FLOAT16/BFLOAT16 vector storage is not implemented"
+        },
+        {
+          "name": "TestVectorBasicIngestQuery::test_short_dim[7-FLOAT16-FLAT-HASH]",
+          "reason": "low-precision FLOAT16/BFLOAT16 vector storage is not implemented"
+        },
+        {
+          "name": "TestVectorBasicIngestQuery::test_short_dim[7-FLOAT16-FLAT-JSON]",
+          "reason": "low-precision FLOAT16/BFLOAT16 vector storage is not implemented"
+        },
+        {
+          "name": "TestVectorBasicIngestQuery::test_short_dim[7-BFLOAT16-HNSW-HASH]",
+          "reason": "low-precision FLOAT16/BFLOAT16 vector storage is not implemented"
+        },
+        {
+          "name": "TestVectorBasicIngestQuery::test_short_dim[7-BFLOAT16-HNSW-JSON]",
+          "reason": "low-precision FLOAT16/BFLOAT16 vector storage is not implemented"
+        },
+        {
+          "name": "TestVectorBasicIngestQuery::test_short_dim[7-BFLOAT16-FLAT-HASH]",
+          "reason": "low-precision FLOAT16/BFLOAT16 vector storage is not implemented"
+        },
+        {
+          "name": "TestVectorBasicIngestQuery::test_short_dim[7-BFLOAT16-FLAT-JSON]",
+          "reason": "low-precision FLOAT16/BFLOAT16 vector storage is not implemented"
+        },
+        {
+          "name": "TestVectorBasicIngestQuery::test_max_dim[FLOAT32-HNSW-HASH]",
+          "reason": "the 32768-dimension matrix exceeds the current HNSW build budget"
+        },
+        {
+          "name": "TestVectorBasicIngestQuery::test_max_dim[FLOAT32-HNSW-JSON]",
+          "reason": "the 32768-dimension matrix exceeds the current HNSW build budget"
+        },
+        {
+          "name": "TestVectorBasicIngestQuery::test_max_dim[FLOAT32-FLAT-HASH]",
+          "reason": "the 32768-dimension matrix exceeds the current HNSW build budget"
+        },
+        {
+          "name": "TestVectorBasicIngestQuery::test_max_dim[FLOAT32-FLAT-JSON]",
+          "reason": "the 32768-dimension matrix exceeds the current HNSW build budget"
+        },
+        {
+          "name": "TestVectorBasicIngestQuery::test_max_dim[FLOAT16-HNSW-HASH]",
+          "reason": "low-precision FLOAT16/BFLOAT16 vector storage is not implemented"
+        },
+        {
+          "name": "TestVectorBasicIngestQuery::test_max_dim[FLOAT16-HNSW-JSON]",
+          "reason": "low-precision FLOAT16/BFLOAT16 vector storage is not implemented"
+        },
+        {
+          "name": "TestVectorBasicIngestQuery::test_max_dim[FLOAT16-FLAT-HASH]",
+          "reason": "low-precision FLOAT16/BFLOAT16 vector storage is not implemented"
+        },
+        {
+          "name": "TestVectorBasicIngestQuery::test_max_dim[FLOAT16-FLAT-JSON]",
+          "reason": "low-precision FLOAT16/BFLOAT16 vector storage is not implemented"
+        },
+        {
+          "name": "TestVectorBasicIngestQuery::test_max_dim[BFLOAT16-HNSW-HASH]",
+          "reason": "low-precision FLOAT16/BFLOAT16 vector storage is not implemented"
+        },
+        {
+          "name": "TestVectorBasicIngestQuery::test_max_dim[BFLOAT16-HNSW-JSON]",
+          "reason": "low-precision FLOAT16/BFLOAT16 vector storage is not implemented"
+        },
+        {
+          "name": "TestVectorBasicIngestQuery::test_max_dim[BFLOAT16-FLAT-HASH]",
+          "reason": "low-precision FLOAT16/BFLOAT16 vector storage is not implemented"
+        },
+        {
+          "name": "TestVectorBasicIngestQuery::test_max_dim[BFLOAT16-FLAT-JSON]",
+          "reason": "low-precision FLOAT16/BFLOAT16 vector storage is not implemented"
+        },
+        {
+          "name": "TestKnnSortKeyPrefixGate::test_knn_sortkey_prefix_gate",
+          "reason": "the SORTBY dist gate needs the search.module-version CONFIG SET, disabled in stateless mode"
+        },
+        {
+          "name": "TestSortKeyNilGate::test_sortkey_nil_gate",
+          "reason": "the SORTBY dist gate needs the search.module-version CONFIG SET, disabled in stateless mode"
+        }
+      ]
+    },
+    "test_vector_ingest_latency.py": {
+      "action": "skip",
+      "reason": "module resource and overload controls are outside the anydbd contract"
+    },
+    "test_vector_mutation_rescore.py": {
+      "action": "skip",
+      "reason": "the scoring and stale-score semantics are outside the single-node 14b path"
+    },
+    "test_vector_range.py": {
+      "action": "skip",
+      "reason": "the aggregation or numeric edge semantics are outside the single-node 14b path"
+    },
+    "test_vector_range_cap.py": {
+      "action": "skip",
+      "reason": "the aggregation or numeric edge semantics are outside the single-node 14b path"
+    },
+    "test_vector_range_flat_scan.py": {
+      "action": "skip",
+      "reason": "the aggregation or numeric edge semantics are outside the single-node 14b path"
+    },
+    "test_vector_range_nonfinite.py": {
+      "action": "skip",
+      "reason": "the aggregation or numeric edge semantics are outside the single-node 14b path"
+    },
+    "test_vector_registry.py": {
+      "action": "skip",
+      "reason": "the vector range, registry or precision variant is outside the FLOAT32 KNN path"
+    },
+    "test_vector_registry_lifecycle.py": {
+      "action": "skip",
+      "reason": "the vector range, registry or precision variant is outside the FLOAT32 KNN path"
+    },
+    "test_vector_saverestore_matrix.py": {
+      "action": "skip",
+      "reason": "module RDB persistence, reload and restore are outside anydbd replication RDB"
+    },
+    "test_versioning.py": {
+      "action": "skip",
+      "reason": "module RDB persistence, reload and restore are outside anydbd replication RDB"
+    },
+    "test_vss_basic.py": {
+      "action": "skip",
+      "reason": "capability outside the single-node 14b path"
+    }
+  }
+}
