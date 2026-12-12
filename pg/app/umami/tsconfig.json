@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/generated/prisma/*": ["../../../.cache/umami/generated/prisma/*"],
+      "@/lib/clickhouse": ["./lib/clickhouse.js"],
+      "@/lib/kafka": ["./lib/kafka.js"],
+      "@/lib/redis": ["./lib/redis.js"],
+      "@/*": ["../../../../ref/eco/app/umami/src/*"],
+      "@prisma/adapter-pg": [
+        "../../../.cache/umami/node_modules/@prisma/adapter-pg/dist/index.mjs"
+      ],
+      "@prisma/extension-read-replicas": [
+        "../../../.cache/umami/node_modules/@prisma/extension-read-replicas/dist/index.mjs"
+      ],
+      "date-fns": ["../../../.cache/umami/node_modules/date-fns/index.js"],
+      "date-fns-tz": [
+        "../../../.cache/umami/node_modules/date-fns-tz/dist/esm/index.js"
+      ],
+      "debug": ["../../../.cache/umami/node_modules/debug/src/index.js"],
+      "uuid": ["../../../.cache/umami/node_modules/uuid/dist-node/index.js"],
+      "zod": ["../../../.cache/umami/node_modules/zod/index.js"]
+    }
+  }
+}

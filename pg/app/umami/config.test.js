@@ -2,12 +2,15 @@ import { describe, expect, test } from 'bun:test'
 import {
   DEFAULT_DB_NAME,
   GENERATOR_OUTPUT,
+  QUERY_DEPENDENCY_LI,
   configResolve,
   dbNameCheck,
+  dependencyStamp,
   dsnUriBuild,
   generatorOutputRewrite,
   parse,
-  postgresUrl
+  postgresUrl,
+  targetUrl
 } from './config.js'
 
 const SCHEMA = `generator client {
@@ -79,5 +82,27 @@ describe('umami migration configuration', () => {
     expect(cfg.admin_db).toBe('postgres')
     expect(cfg.admin_dsn).toBe('postgres://anydb:secret@db:5432/postgres')
     expect(cfg.target_dsn).toBe('postgres://anydb:secret@db:5432/umami')
+  })
+
+  test('the target URL follows the local or external mode', () => {
+    const local = configResolve(parse([]), {})
+    expect(targetUrl(local)).toBe(
+      'postgres://anydb:secret@127.0.0.1:5432/umami?sslmode=disable'
+    )
+    const external = configResolve(
+      parse(['--dsn', 'postgres://anydb:secret@db:5432/anydb']),
+      {}
+    )
+    expect(targetUrl(external)).toBe('postgres://anydb:secret@db:5432/umami')
+  })
+
+  test('the query dependency stamp covers every pinned package', () => {
+    const stamp = dependencyStamp('/cache')
+    for (const [name, version] of QUERY_DEPENDENCY_LI) {
+      expect(stamp).toContain(`${name}@${version}\n`)
+    }
+    expect(stamp.endsWith('/cache\n')).toBe(true)
+    expect(QUERY_DEPENDENCY_LI.map(([name]) => name)).toContain('prisma')
+    expect(QUERY_DEPENDENCY_LI.map(([name]) => name)).toContain('@prisma/client')
   })
 })
