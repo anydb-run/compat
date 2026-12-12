@@ -1,0 +1,143 @@
+// Pure configuration helpers for the Umami migration and introspection runner.
+//
+// The upstream Prisma project stays read-only: every run copies `schema.prisma`
+// and `migrations` into `compat/.cache/umami/prisma` and rewrites only the
+// generator output path there. The migration executor and the schema validator
+// share these constants so no path or timeout is duplicated.
+
+import { join } from 'node:path'
+import {
+  DEFAULT_DB,
+  DEFAULT_HOST,
+  DEFAULT_PASSWORD,
+  DEFAULT_PORT,
+  DEFAULT_USER,
+  configResolve as daemonConfigResolve,
+  dsnParse,
+  dsnUriCheck,
+  optParse
+} from '../../../lib/daemon.js'
+
+export const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..'),
+  REF_PRISMA_DIR = join(REPO_ROOT, 'ref', 'eco', 'app', 'umami', 'prisma'),
+  CACHE_DIR = join(REPO_ROOT, 'compat', '.cache', 'umami'),
+  PRISMA_DIR = join(CACHE_DIR, 'prisma'),
+  SCHEMA_PATH = join(PRISMA_DIR, 'schema.prisma'),
+  MIGRATION_DIR = join(PRISMA_DIR, 'migrations'),
+  CONFIG_WRITE_PATH = join(CACHE_DIR, 'prisma.config.ts'),
+  NODE_MODULES_DIR = join(CACHE_DIR, 'node_modules'),
+  PRISMA_CLI_PATH = join(NODE_MODULES_DIR, 'prisma', 'build', 'index.js'),
+  GENERATOR_OUTPUT = '../generated/prisma',
+  DEFAULT_DB_NAME = 'umami',
+  MIGRATION_CNT = 27,
+  MODEL_CNT = 29,
+  STATEMENT_TIMEOUT = '30s',
+  LOCK_TIMEOUT = '5s',
+  MIGRATION_BUDGET_MS = 30 * 60 * 1000,
+  DB_NAME_RE = /^[A-Za-z_][A-Za-z0-9_]*$/,
+  PRISMA_VERSION = '7.10.1',
+  PRISMA_CONFIG_TEXT = [
+    "import { defineConfig, env } from 'prisma/config'",
+    '',
+    'export default defineConfig({',
+    "  datasource: { url: env('DATABASE_URL') }",
+    '})',
+    ''
+  ].join('\n')
+
+// Rejects a database name that would need quoting or could escape a statement.
+export const dbNameCheck = (name) => {
+  if (!DB_NAME_RE.test(name)) {
+    throw new Error(`invalid database name "${name}"`)
+  }
+  return name
+}
+
+// Rewrites only the generator output path of a copied schema.
+export const generatorOutputRewrite = (text) => {
+  const re = /(generator\s+client\s*\{[^}]*?output\s*=\s*)"[^"]*"/
+  if (!re.test(text)) {
+    throw new Error('schema.prisma has no generator client output line')
+  }
+  return text.replace(re, `$1"${GENERATOR_OUTPUT}"`)
+}
+
+// libpq/pg connection string of one database on the target endpoint.
+export const postgresUrl = (
+  host = DEFAULT_HOST,
+  port = DEFAULT_PORT,
+  user = DEFAULT_USER,
+  password = DEFAULT_PASSWORD,
+  dbname = DEFAULT_DB_NAME
+) =>
+  `postgres://${encodeURIComponent(user)}:${encodeURIComponent(password)}` +
+  `@${host}:${port}/${encodeURIComponent(dbname)}?sslmode=disable`
+
+// Rewrites one connection string to a URI naming `dbname`.
+//
+// Prisma only accepts a URI in `DATABASE_URL` and Bun's SQL client needs one
+// as well, so a libpq keyword/value DSN is converted with the same fields.
+export const dsnUriBuild = (
+  dsn,
+  dbname,
+  fallback = {}
+) => {
+  if (dsnUriCheck(dsn)) {
+    const url = new URL(dsn)
+    url.pathname = '/' + encodeURIComponent(dbname)
+    return url.toString()
+  }
+  const field = dsnParse(dsn, {
+      host: fallback.host ?? DEFAULT_HOST,
+      port: fallback.port ?? DEFAULT_PORT,
+      user: fallback.user ?? DEFAULT_USER,
+      password: fallback.password ?? DEFAULT_PASSWORD
+    }),
+    sslmode = /(^|\s)sslmode\s*=\s*'?([A-Za-z0-9_-]+)'?/.exec(dsn)?.[2]
+  return (
+    `postgres://${encodeURIComponent(field.user)}:` +
+    `${encodeURIComponent(field.password)}@${field.host}:${field.port}/` +
+    `${encodeURIComponent(dbname)}?sslmode=${sslmode ?? 'prefer'}`
+  )
+}
+
+// Resolves the daemon lifecycle plus the migration database and Prisma CLI.
+export const configResolve = (opt, env = process.env) => {
+  const cfg = daemonConfigResolve(opt, env),
+    dbname = dbNameCheck(opt.dbname ?? DEFAULT_DB_NAME),
+    admin_db = opt.db ?? (cfg.external ? 'postgres' : DEFAULT_DB),
+    fallback = {
+      host: cfg.host,
+      port: cfg.port,
+      user: opt.user ?? DEFAULT_USER,
+      password: cfg.password
+    },
+    admin_dsn = cfg.external
+      ? dsnUriBuild(cfg.dsn, admin_db, fallback)
+      : undefined,
+    cli = opt['prisma-cli'] ?? env.UMAMI_PRISMA_CLI ?? PRISMA_CLI_PATH
+  return {
+    ...cfg,
+    dbname,
+    admin_db,
+    user: opt.user ?? DEFAULT_USER,
+    admin_dsn,
+    target_dsn: cfg.external
+      ? dsnUriBuild(cfg.dsn, dbname, fallback)
+      : undefined,
+    cli,
+    no_prepare: opt['no-prepare'] === true
+  }
+}
+
+export const parse = (arg_li = Bun.argv.slice(2)) =>
+  optParse(
+    {
+      db: { type: 'string' },
+      dbname: { type: 'string', default: DEFAULT_DB_NAME },
+      user: { type: 'string', default: DEFAULT_USER },
+      'prisma-cli': { type: 'string' },
+      'no-prepare': { type: 'boolean', default: false }
+    },
+    arg_li
+  )
