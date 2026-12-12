@@ -1,0 +1,6 @@
+{
+  "url": "https://github.com/valkey-io/valkey-test-framework",
+  "commit": "33cc62660ea94d49bd6ab27cb8c09b345fc5d577",
+  "vendor_dir": "py",
+  "note": "Vendored from the commit valkey-json pins in CMakeLists.txt; the runner never clones it."
+}
