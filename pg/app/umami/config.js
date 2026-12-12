@@ -36,6 +36,23 @@ export const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..'),
   MIGRATION_BUDGET_MS = 30 * 60 * 1000,
   DB_NAME_RE = /^[A-Za-z_][A-Za-z0-9_]*$/,
   PRISMA_VERSION = '7.10.1',
+  GENERATED_DIR = join(CACHE_DIR, 'generated', 'prisma'),
+  GENERATED_CLIENT_PATH = join(GENERATED_DIR, 'client.ts'),
+  QUERY_STAMP_PATH = join(CACHE_DIR, 'query.stamp'),
+  // Runtime closure the upstream query and Prisma modules need. The migration
+  // runner materializes only the Prisma CLI; the query suite adds these.
+  QUERY_DEPENDENCY_LI = [
+    ['prisma', PRISMA_VERSION],
+    ['@prisma/client', PRISMA_VERSION],
+    ['@prisma/adapter-pg', PRISMA_VERSION],
+    ['@prisma/extension-read-replicas', '0.5.0'],
+    ['date-fns', '4.1.0'],
+    ['date-fns-tz', '3.2.0'],
+    ['debug', '4.4.3'],
+    ['punycode', '2.3.1'],
+    ['uuid', '14.0.3'],
+    ['zod', '4.6.6']
+  ],
   PRISMA_CONFIG_TEXT = [
     "import { defineConfig, env } from 'prisma/config'",
     '',
@@ -72,6 +89,19 @@ export const postgresUrl = (
 ) =>
   `postgres://${encodeURIComponent(user)}:${encodeURIComponent(password)}` +
   `@${host}:${port}/${encodeURIComponent(dbname)}?sslmode=disable`
+
+// Connection URL of the migrated database for the local or external mode.
+export const targetUrl = (cfg) =>
+  cfg.external
+    ? cfg.target_dsn
+    : postgresUrl(cfg.host, cfg.port, cfg.user, cfg.password, cfg.dbname)
+
+// Stamp that records which dependency closure the query cache holds.
+export const dependencyStamp = (cache_dir = '') =>
+  QUERY_DEPENDENCY_LI.map(([name, version]) => `${name}@${version}`).join('\n') +
+  '\n' +
+  cache_dir +
+  '\n'
 
 // Rewrites one connection string to a URI naming `dbname`.
 //

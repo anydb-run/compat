@@ -20,14 +20,19 @@ import { join } from 'node:path'
 import {
   CACHE_DIR,
   CONFIG_WRITE_PATH,
+  GENERATED_CLIENT_PATH,
+  GENERATED_DIR,
   GENERATOR_OUTPUT,
   NODE_MODULES_DIR,
   PRISMA_CLI_PATH,
   PRISMA_CONFIG_TEXT,
   PRISMA_DIR,
   PRISMA_VERSION,
+  QUERY_DEPENDENCY_LI,
+  QUERY_STAMP_PATH,
   REF_PRISMA_DIR,
-  SCHEMA_PATH
+  SCHEMA_PATH,
+  dependencyStamp
 } from './config.js'
 
 const STAMP_PATH = join(CACHE_DIR, 'prisma.stamp'),
@@ -154,19 +159,19 @@ const packageSelect = (cache_dir, name, range) => {
   return hit_li.at(-1) ?? candidate_li.at(-1)
 }
 
-// Materializes the Prisma closure from Bun's cache into the local node_modules.
-const nodeModulesBuild = () => {
+// Materializes one dependency closure from Bun's cache into node_modules.
+const nodeModulesBuild = (dep_li) => {
   const cache_dir = bunCacheDir()
   if (!cache_dir || !existsSync(cache_dir)) {
     throw new Error(
-      'Prisma is not installed and Bun has no package cache; run ' +
-        '`bun install` in compat/.cache/umami once or pass --prisma-cli'
+      'the query dependencies are not installed and Bun has no package cache; ' +
+        'run `bun install` in compat/.cache/umami'
     )
   }
   rmSync(NODE_MODULES_DIR, { recursive: true, force: true })
   mkdirSync(NODE_MODULES_DIR, { recursive: true })
   const seen = new Set(),
-    pending_li = [['prisma', PRISMA_VERSION, false]]
+    pending_li = dep_li.map(([name, range]) => [name, range, false])
   while (pending_li.length) {
     const [name, range, optional] = pending_li.pop()
     if (seen.has(name)) continue
@@ -200,6 +205,22 @@ const nodeModulesBuild = () => {
   writeFileSync(STAMP_PATH, PRISMA_VERSION + '\n' + cache_dir + '\n')
 }
 
+// Writes the cache package manifest for one dependency set.
+const packageWrite = (dep_li) =>
+  writeFileSync(
+    PACKAGE_PATH,
+    JSON.stringify(
+      {
+        name: '@anydb/compat-pg-umami',
+        private: true,
+        type: 'module',
+        dependencies: Object.fromEntries(dep_li)
+      },
+      null,
+      2
+    ) + '\n'
+  )
+
 // Ensures the Prisma CLI is executable from the cache project.
 export const prismaEnsure = (cli = PRISMA_CLI_PATH) => {
   if (cli !== PRISMA_CLI_PATH) {
@@ -212,20 +233,8 @@ export const prismaEnsure = (cli = PRISMA_CLI_PATH) => {
   if (existsSync(PRISMA_CLI_PATH) && stamp.startsWith(PRISMA_VERSION + '\n'))
     return PRISMA_CLI_PATH
   if (!existsSync(SCHEMA_PATH)) projectCopy()
-  writeFileSync(
-    PACKAGE_PATH,
-    JSON.stringify(
-      {
-        name: '@anydb/compat-pg-umami',
-        private: true,
-        type: 'module',
-        dependencies: { prisma: PRISMA_VERSION }
-      },
-      null,
-      2
-    ) + '\n'
-  )
-  nodeModulesBuild()
+  packageWrite([['prisma', PRISMA_VERSION]])
+  nodeModulesBuild([['prisma', PRISMA_VERSION]])
   if (!existsSync(PRISMA_CLI_PATH)) {
     throw new Error(`Prisma CLI was not materialized at ${PRISMA_CLI_PATH}`)
   }
@@ -237,4 +246,67 @@ export const prismaPrepare = (cli) => {
   mkdirSync(CACHE_DIR, { recursive: true })
   projectCopy()
   return prismaEnsure(cli)
+}
+
+// Installs the query dependency closure when Bun's cache lacks a package.
+const bunInstall = async () => {
+  console.log('installing Umami query dependencies with bun')
+  const child = Bun.spawn([process.execPath, 'install'], {
+    cwd: CACHE_DIR,
+    stdout: 'inherit',
+    stderr: 'inherit'
+  })
+  const code = await child.exited
+  if (code !== 0)
+    throw new Error(`bun install failed with exit code ${code}`)
+}
+
+// Generates the Prisma client the upstream `@/generated/prisma/client` alias
+// resolves to. The datasource URL only satisfies `prisma.config.ts`.
+const prismaGenerate = async (cli, url) => {
+  const runtime = Bun.which('node') ?? process.execPath
+  console.log('generating the Prisma client')
+  const child = Bun.spawn(
+    [runtime, cli, 'generate', '--schema', SCHEMA_PATH],
+    {
+      cwd: CACHE_DIR,
+      env: { ...process.env, DATABASE_URL: url },
+      stdout: 'inherit',
+      stderr: 'inherit'
+    }
+  )
+  const code = await child.exited
+  if (code !== 0)
+    throw new Error(`prisma generate failed with exit code ${code}`)
+}
+
+// Prepares the runtime closure and generated client for the query suite.
+export const queryPrepare = async (url, cli = PRISMA_CLI_PATH, copy = true) => {
+  mkdirSync(CACHE_DIR, { recursive: true })
+  if (copy) projectCopy()
+  const stamp = dependencyStamp(CACHE_DIR),
+    current = existsSync(QUERY_STAMP_PATH)
+      ? readFileSync(QUERY_STAMP_PATH, 'utf8')
+      : ''
+  if (current !== stamp || !existsSync(PRISMA_CLI_PATH)) {
+    packageWrite(QUERY_DEPENDENCY_LI)
+    try {
+      nodeModulesBuild(QUERY_DEPENDENCY_LI)
+    } catch (error) {
+      // A fresh machine may lack some packages in Bun's cache; the manifest
+      // above is already complete, so one online install fills the gap.
+      console.error(error.message)
+      await bunInstall()
+    }
+    writeFileSync(QUERY_STAMP_PATH, stamp)
+  }
+  if (!existsSync(PRISMA_CLI_PATH)) {
+    throw new Error(`Prisma CLI is missing: ${PRISMA_CLI_PATH}`)
+  }
+  rmSync(GENERATED_DIR, { recursive: true, force: true })
+  await prismaGenerate(cli, url)
+  if (!existsSync(GENERATED_CLIENT_PATH)) {
+    throw new Error(`Prisma client was not generated at ${GENERATED_CLIENT_PATH}`)
+  }
+  return cli
 }
