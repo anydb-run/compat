@@ -1,0 +1,28 @@
+# Implicit numeric conversion and unsigned arithmetic.
+statement ok
+CREATE TABLE slt_types (id INT, i INT, u BIGINT, s VARCHAR(20), d DECIMAL(10,2), f DOUBLE)
+
+statement ok
+INSERT INTO slt_types VALUES (1, 2, 3, '4', 5.50, 6.5), (2, 7, 8, '9', 10.25, 11.0)
+
+query I rowsort
+SELECT i + s FROM slt_types
+----
+16
+6
+
+query I
+SELECT '10' = 10
+----
+1
+
+query I
+SELECT CAST(4294967295 AS UNSIGNED) + 1
+----
+4294967296
+
+query R rowsort
+SELECT d + f FROM slt_types
+----
+12
+21.25

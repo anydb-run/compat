@@ -1,0 +1,32 @@
+# Temporal constructors, JSON storage and LIMIT/OFFSET.
+query T
+SELECT DATE('2024-01-02')
+----
+2024-01-02
+
+query T
+SELECT TIMESTAMP('2024-01-02 03:04:05')
+----
+2024-01-02 03:04:05
+
+statement ok
+CREATE TABLE slt_json (id INT, doc JSON)
+
+statement ok
+INSERT INTO slt_json VALUES (1, '{"a": 1}'), (2, '[1, 2]')
+
+query T
+SELECT doc FROM slt_json WHERE id = 1
+----
+{"a": 1}
+
+query I rowsort
+SELECT id FROM slt_json ORDER BY id LIMIT 2 OFFSET 0
+----
+1
+2
+
+query I
+SELECT id FROM slt_json ORDER BY id LIMIT 1 OFFSET 1
+----
+2

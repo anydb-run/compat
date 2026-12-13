@@ -1,0 +1,35 @@
+# Joins, IN subqueries and correlated EXISTS.
+statement ok
+CREATE TABLE slt_a (id INT, name VARCHAR(10))
+
+statement ok
+CREATE TABLE slt_b (id INT, aid INT)
+
+statement ok
+INSERT INTO slt_a VALUES (1, 'one'), (2, 'two'), (3, 'three')
+
+statement ok
+INSERT INTO slt_b VALUES (10, 1), (11, 1), (12, 2)
+
+query T rowsort
+SELECT a.name FROM slt_a a JOIN slt_b b ON a.id = b.aid
+----
+one
+one
+two
+
+query T rowsort
+SELECT name FROM slt_a WHERE id IN (SELECT aid FROM slt_b)
+----
+one
+two
+
+query I
+SELECT COUNT(*) FROM slt_a a WHERE EXISTS (SELECT 1 FROM slt_b b WHERE b.aid = a.id)
+----
+2
+
+query I
+SELECT COUNT(*) FROM slt_a a LEFT JOIN slt_b b ON a.id = b.aid WHERE b.id IS NULL
+----
+1
