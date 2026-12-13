@@ -70,6 +70,7 @@ const TOOL_DIR = import.meta.dirname,
     '.sgml'
   ],
   OUTPUT_PATH = join(TOOL_DIR, 'oracle_errcodes.json'),
+  ORACLE_RS_ROOT = join(REPO_ROOT, 'anydb', 'db', 'oracle'),
   ERR_GEN_DIR = join(
     REPO_ROOT,
     'anydb',
@@ -85,6 +86,13 @@ const TOOL_DIR = import.meta.dirname,
   CONDITION_RE = /^[A-Z][A-Z0-9_]*$/,
   ORA_CODE_RE = /^ORA-[0-9]{5}$/,
   ORA_REF_RE = /ORA-([0-9]{5})/g,
+  RS_CODE_RE = /code:\s*"ORA-([0-9]{5})"/g,
+  RS_FROM_NATIVE_RE = /from_native\(\s*"ORA-([0-9]{5})"/g,
+  RS_ERRNO_RE = /vendor_errno:\s*([0-9]+)/g,
+  RS_RAISE_RE = /RAISE_APPLICATION_ERROR\s*\(\s*-\s*([0-9]+)/g,
+  APP_ERROR_MIN = 20_000,
+  APP_ERROR_MAX = 20_999,
+  APP_ERROR_ORA = 20_000,
   GENERAL_SQLSTATE = 'HY000',
   // The curated Oracle 19c/23ai table: [ORA number, SQLSTATE, condition, message].
   // Codes referenced by IvorySQL 6 or orafce are included, so the upstream scan
@@ -391,12 +399,41 @@ const cmpStr = (left, right) => (left < right ? -1 : left > right ? 1 : 0),
   },
   readdirRecursive = (root) =>
     readdirSync(root, { recursive: true, withFileTypes: true }),
-  scanFileLi = (root) => {
+  scanFileLi = (root, ext_li = ORA_SCAN_EXT_LI) => {
     const file_li = []
     for (const entry of readdirRecursive(root))
-      if (entry.isFile() && ORA_SCAN_EXT_LI.includes(extname(entry.name)))
+      if (entry.isFile() && ext_li.includes(extname(entry.name)))
         file_li.push(join(entry.parentPath, entry.name))
     return file_li.sort(cmpStr)
+  },
+  // Oracle native diagnostics live in Rust sources: the code and number of a
+  // constructed diagnostic and every RAISE_APPLICATION_ERROR code have to stay
+  // covered by the curated catalogue. Test trees are excluded because they
+  // exercise uncatalogued codes on purpose, and the catalogue shards are the
+  // generated output itself.
+  runtimeOra = (raw) => Number.parseInt(raw, 10),
+  // PL/SQL only accepts application codes in -20999..-20000; they all share the
+  // single ORA-20000 catalogue row.
+  raiseOra = (raw) => {
+    const ora = Number.parseInt(raw, 10)
+    if (ora >= APP_ERROR_MIN && ora <= APP_ERROR_MAX) return APP_ERROR_ORA
+    throw new Error(
+      `RAISE_APPLICATION_ERROR code -${ora} is outside -20999..-20000`
+    )
+  },
+  runtimeOraScan = () => {
+    const code_set = new Set()
+    const file_li = scanFileLi(ORACLE_RS_ROOT, ['.rs'])
+    for (const path of file_li) {
+      const part_li = relative(ORACLE_RS_ROOT, path).split(/[\\/]/)
+      if (part_li.includes('tests') || part_li.includes('catalogue')) continue
+      const text = readFileSync(path, 'utf8')
+      for (const re of [RS_CODE_RE, RS_FROM_NATIVE_RE, RS_ERRNO_RE])
+        for (const match of text.matchAll(re)) code_set.add(runtimeOra(match[1]))
+      for (const match of text.matchAll(RS_RAISE_RE))
+        code_set.add(raiseOra(match[1]))
+    }
+    return [...code_set].sort(cmpNum)
   },
   // Collects every `ORA-xxxxx` referenced by the upstream trees.
   oraRefScan = () => {
@@ -693,7 +730,11 @@ const cmpStr = (left, right) => (left < right ? -1 : left > right ? 1 : 0),
         readFileSync(join(IVORYSQL_ROOT_, PRAGMA_REL), 'utf8')
       ),
       ref_ora_li = oraRefScan(),
-      ora_li = catalogueBuild(CURATED_ORA_LI, ref_ora_li)
+      runtime_ora_li = runtimeOraScan(),
+      ora_li = catalogueBuild(
+        CURATED_ORA_LI,
+        [...new Set([...ref_ora_li, ...runtime_ora_li])].sort(cmpNum)
+      )
     return {
       ivorysql_version,
       pg_version,
@@ -702,6 +743,8 @@ const cmpStr = (left, right) => (left < right ? -1 : left > right ? 1 : 0),
       pragma,
       ref_ora_cnt: ref_ora_li.length,
       ref_ora_li,
+      runtime_ora_cnt: runtime_ora_li.length,
+      runtime_ora_li,
       ora_cnt: ora_li.length,
       ora_li,
       sqlstate_li
@@ -746,6 +789,7 @@ export {
   orafceVersion,
   pragmaParse,
   renderOraErrRs,
+  runtimeOraScan,
   sqlstateParse,
   sync
 }
