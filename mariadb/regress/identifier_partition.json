@@ -1,0 +1,74 @@
+{
+  "name": "identifier_partition",
+  "category": "other",
+  "source": "mysql-test/main/identifier_partition.test",
+  "statement_li": [
+    {
+      "line": 16,
+      "sql": "SET NAMES utf8"
+    },
+    {
+      "line": 19,
+      "sql": "CREATE TABLE t1\n(\n  a INT\n)\nPARTITION BY LIST (a)\n(\n  PARTITION I VALUES IN (0),\n  PARTITION ı DEFAULT\n)"
+    },
+    {
+      "line": 30,
+      "sql": "CREATE TABLE t1\n(\n  a INT\n)\nPARTITION BY LIST (a)\n(\n  PARTITION I0 VALUES IN (0),\n  PARTITION I1 VALUES IN (1),\n  PARTITION Id DEFAULT\n)"
+    },
+    {
+      "line": 40,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 41,
+      "sql": "INSERT INTO t1 VALUES (0),(1),(2)"
+    },
+    {
+      "line": 42,
+      "sql": "SELECT * FROM t1 PARTITION (ı0)"
+    },
+    {
+      "line": 43,
+      "sql": "SELECT * FROM t1 PARTITION (ı1)"
+    },
+    {
+      "line": 44,
+      "sql": "SELECT * FROM t1 PARTITION (ıd)"
+    },
+    {
+      "line": 45,
+      "sql": "DROP TABLE t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [
+      "ERROR HY000: Duplicate partition name ı"
+    ],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` int(11) DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci",
+      " PARTITION BY LIST (`a`)",
+      "(PARTITION `I0` VALUES IN (0) ENGINE = MyISAM,",
+      " PARTITION `I1` VALUES IN (1) ENGINE = MyISAM,",
+      " PARTITION `Id` DEFAULT ENGINE = MyISAM)"
+    ],
+    [],
+    [
+      "a",
+      "0"
+    ],
+    [
+      "a",
+      "1"
+    ],
+    [
+      "a",
+      "2"
+    ],
+    []
+  ]
+}

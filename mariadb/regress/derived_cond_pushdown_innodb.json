@@ -1,0 +1,66 @@
+{
+  "name": "derived_cond_pushdown_innodb",
+  "category": "other",
+  "source": "mysql-test/main/derived_cond_pushdown_innodb.test",
+  "statement_li": [
+    {
+      "line": 7,
+      "sql": "CREATE TABLE t1 (c1 BIGINT, KEY (c1)) ENGINE=InnoDB"
+    },
+    {
+      "line": 8,
+      "sql": "INSERT INTO t1 VALUES (1)"
+    },
+    {
+      "line": 9,
+      "sql": "CREATE TABLE t2 (c2 DOUBLE UNSIGNED)"
+    },
+    {
+      "line": 10,
+      "sql": "INSERT INTO t2 VALUES (1)"
+    },
+    {
+      "line": 12,
+      "sql": "SET optimizer_switch='derived_merge=off'"
+    },
+    {
+      "line": 14,
+      "sql": "EXPLAIN EXTENDED\n  SELECT dt1_c1 FROM\n    (SELECT c1 AS dt1_c1 FROM t1) AS dt1\n    JOIN\n    (SELECT 1 AS dt2_c2 FROM t2) AS dt2\n      ON CHARSET(dt2_c2) BETWEEN dt1_c1 AND dt1_c1"
+    },
+    {
+      "line": 21,
+      "sql": "EXPLAIN EXTENDED\n     SELECT dt1_c1 FROM\n       (SELECT c1 AS dt1_c1 FROM t1) AS dt1\n       JOIN\n       (SELECT 1 AS dt2_c2 FROM t2) AS dt2\n          ON COERCIBILITY(dt2_c2) BETWEEN dt1_c1 AND dt1_c1"
+    },
+    {
+      "line": 28,
+      "sql": "SET optimizer_switch=DEFAULT"
+    },
+    {
+      "line": 29,
+      "sql": "DROP TABLE t1, t2"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived3>\tsystem\tNULL\tNULL\tNULL\tNULL\t1\t100.00",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00\tUsing where",
+      "3\tDERIVED\tt2\tsystem\tNULL\tNULL\tNULL\tNULL\t1\t100.00",
+      "2\tDERIVED\tt1\tref\tc1\tc1\t9\tconst\t1\t100.00\tUsing where; Using index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived3>\tsystem\tNULL\tNULL\tNULL\tNULL\t1\t100.00",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00\tUsing where",
+      "3\tDERIVED\tt2\tsystem\tNULL\tNULL\tNULL\tNULL\t1\t100.00",
+      "2\tDERIVED\tt1\tref\tc1\tc1\t9\tconst\t1\t100.00\tUsing where; Using index"
+    ],
+    [],
+    []
+  ]
+}

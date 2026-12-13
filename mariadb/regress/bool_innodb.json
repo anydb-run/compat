@@ -1,0 +1,27 @@
+{
+  "name": "bool_innodb",
+  "category": "type",
+  "source": "mysql-test/main/bool_innodb.test",
+  "statement_li": [
+    {
+      "line": 8,
+      "sql": "CREATE TABLE t (a INT) ENGINE=INNODB"
+    },
+    {
+      "line": 9,
+      "sql": "SELECT SUM(a), ROWNUM() AS r FROM t HAVING r=1"
+    },
+    {
+      "line": 12,
+      "sql": "DROP TABLE t"
+    }
+  ],
+  "expected_li": [
+    [],
+    [
+      "SUM(a)\tr",
+      "NULL\t1"
+    ],
+    []
+  ]
+}

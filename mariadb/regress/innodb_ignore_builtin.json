@@ -1,0 +1,24 @@
+{
+  "name": "innodb_ignore_builtin",
+  "category": "other",
+  "source": "mysql-test/main/innodb_ignore_builtin.test",
+  "statement_li": [
+    {
+      "line": 4,
+      "sql": "show variables like 'ignore_builtin_innodb'"
+    },
+    {
+      "line": 5,
+      "sql": "select PLUGIN_NAME from information_schema.plugins\nwhere PLUGIN_NAME = \"InnoDb\" and PLUGIN_LIBRARY IS NULL"
+    }
+  ],
+  "expected_li": [
+    [
+      "Variable_name\tValue",
+      "ignore_builtin_innodb\tON"
+    ],
+    [
+      "PLUGIN_NAME"
+    ]
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "name": "path_ctype",
+  "category": "other",
+  "source": "mysql-test/main/path_ctype.test",
+  "statement_li": [
+    {
+      "line": 8,
+      "sql": "SET NAMES utf8mb4"
+    },
+    {
+      "line": 9,
+      "sql": "SET PATH _latin1 0xE5"
+    },
+    {
+      "line": 10,
+      "sql": "SELECT @@path"
+    },
+    {
+      "line": 14,
+      "sql": "SET NAMES swe7"
+    },
+    {
+      "line": 15,
+      "sql": "SET PATH '`'"
+    },
+    {
+      "line": 16,
+      "sql": "SET NAMES utf8mb4"
+    },
+    {
+      "line": 17,
+      "sql": "SELECT @@path"
+    },
+    {
+      "line": 21,
+      "sql": "SET PATH CONVERT(_latin1 0xE4 USING utf32)"
+    },
+    {
+      "line": 22,
+      "sql": "SELECT @@path"
+    },
+    {
+      "line": 27,
+      "sql": "SET PATH '😎'"
+    },
+    {
+      "line": 32,
+      "sql": "SET PATH 0xE5"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "@@path",
+      "`å`"
+    ],
+    [],
+    [],
+    [],
+    [
+      "@@path",
+      "`é`"
+    ],
+    [],
+    [
+      "@@path",
+      "`ä`"
+    ],
+    [
+      "ERROR 42000: Variable 'PATH' can't be set to the value of '?'"
+    ],
+    [
+      "ERROR 42000: Variable 'PATH' can't be set to the value of '\\xE5'"
+    ]
+  ]
+}

@@ -1,0 +1,436 @@
+{
+  "name": "func_int",
+  "category": "func",
+  "source": "mysql-test/main/func_int.test",
+  "statement_li": [
+    {
+      "line": 11,
+      "sql": "SELECT ROW(1,1) | 1"
+    },
+    {
+      "line": 13,
+      "sql": "SELECT 1 | ROW(1,1)"
+    },
+    {
+      "line": 16,
+      "sql": "SELECT ROW(1,1) & 1"
+    },
+    {
+      "line": 18,
+      "sql": "SELECT 1 & ROW(1,1)"
+    },
+    {
+      "line": 21,
+      "sql": "SELECT ROW(1,1) << 1"
+    },
+    {
+      "line": 23,
+      "sql": "SELECT 1 << ROW(1,1)"
+    },
+    {
+      "line": 26,
+      "sql": "SELECT ROW(1,1) >> 1"
+    },
+    {
+      "line": 28,
+      "sql": "SELECT 1 >> ROW(1,1)"
+    },
+    {
+      "line": 31,
+      "sql": "SELECT ~ROW(1,1)"
+    },
+    {
+      "line": 34,
+      "sql": "SELECT TO_SECONDS(ROW(1,1))"
+    },
+    {
+      "line": 37,
+      "sql": "SELECT TIMESTAMPDIFF(SECOND,ROW(1,1), 1)"
+    },
+    {
+      "line": 39,
+      "sql": "SELECT TIMESTAMPDIFF(SECOND,1, ROW(1,1))"
+    },
+    {
+      "line": 42,
+      "sql": "SELECT INET_ATON(ROW(1,1))"
+    },
+    {
+      "line": 45,
+      "sql": "SELECT LAST_INSERT_ID(ROW(1,1))"
+    },
+    {
+      "line": 53,
+      "sql": "SELECT STRCMP(ROW(1,1),'')"
+    },
+    {
+      "line": 55,
+      "sql": "SELECT STRCMP('',ROW(1,1))"
+    },
+    {
+      "line": 58,
+      "sql": "SELECT CHAR_LENGTH(ROW(1,1))"
+    },
+    {
+      "line": 61,
+      "sql": "SELECT OCTET_LENGTH(ROW(1,1))"
+    },
+    {
+      "line": 64,
+      "sql": "SELECT UNCOMPRESSED_LENGTH(ROW(1,1))"
+    },
+    {
+      "line": 67,
+      "sql": "SELECT COERCIBILITY(ROW(1,1))"
+    },
+    {
+      "line": 70,
+      "sql": "SELECT ASCII(ROW(1,1))"
+    },
+    {
+      "line": 73,
+      "sql": "SELECT CRC32(ROW(1,1))"
+    },
+    {
+      "line": 76,
+      "sql": "SELECT ORD(ROW(1,1))"
+    },
+    {
+      "line": 79,
+      "sql": "SELECT SIGN(ROW(1,1))"
+    },
+    {
+      "line": 82,
+      "sql": "SELECT LOCATE(ROW(1,1),'a',1)"
+    },
+    {
+      "line": 85,
+      "sql": "SELECT LOCATE('a',ROW(1,1),1)"
+    },
+    {
+      "line": 88,
+      "sql": "SELECT LOCATE('a','a',ROW(1,1))"
+    },
+    {
+      "line": 91,
+      "sql": "SELECT BIT_COUNT(ROW(1,1))"
+    },
+    {
+      "line": 94,
+      "sql": "SELECT BENCHMARK(1, ROW(1,1))"
+    },
+    {
+      "line": 97,
+      "sql": "SELECT BENCHMARK(ROW(1,1),'')"
+    },
+    {
+      "line": 100,
+      "sql": "SELECT SLEEP(ROW(1,1))"
+    },
+    {
+      "line": 103,
+      "sql": "SELECT GET_LOCK('x', ROW(1,1))"
+    },
+    {
+      "line": 106,
+      "sql": "SELECT GET_LOCK(ROW(1,1),'x')"
+    },
+    {
+      "line": 109,
+      "sql": "SELECT PERIOD_ADD(ROW(1,1),1)"
+    },
+    {
+      "line": 111,
+      "sql": "SELECT PERIOD_ADD(1,ROW(1,1))"
+    },
+    {
+      "line": 114,
+      "sql": "SELECT PERIOD_DIFF(ROW(1,1),1)"
+    },
+    {
+      "line": 116,
+      "sql": "SELECT PERIOD_DIFF(1,ROW(1,1))"
+    },
+    {
+      "line": 119,
+      "sql": "SELECT TO_DAYS(ROW(1,1))"
+    },
+    {
+      "line": 122,
+      "sql": "SELECT DAYOFMONTH(ROW(1,1))"
+    },
+    {
+      "line": 125,
+      "sql": "SELECT DAYOFYEAR(ROW(1,1))"
+    },
+    {
+      "line": 128,
+      "sql": "SELECT QUARTER(ROW(1,1))"
+    },
+    {
+      "line": 131,
+      "sql": "SELECT YEAR(ROW(1,1))"
+    },
+    {
+      "line": 134,
+      "sql": "SELECT YEARWEEK(ROW(1,1))"
+    },
+    {
+      "line": 137,
+      "sql": "SELECT WEEK(ROW(1,1))"
+    },
+    {
+      "line": 139,
+      "sql": "SELECT WEEK(ROW(1,1),1)"
+    },
+    {
+      "line": 141,
+      "sql": "SELECT WEEK(1,ROW(1,1))"
+    },
+    {
+      "line": 144,
+      "sql": "SELECT HOUR(ROW(1,1))"
+    },
+    {
+      "line": 147,
+      "sql": "SELECT MINUTE(ROW(1,1))"
+    },
+    {
+      "line": 150,
+      "sql": "SELECT SECOND(ROW(1,1))"
+    },
+    {
+      "line": 153,
+      "sql": "SELECT MICROSECOND(ROW(1,1))"
+    },
+    {
+      "line": 156,
+      "sql": "SELECT JSON_DEPTH(ROW(1,1))"
+    },
+    {
+      "line": 159,
+      "sql": "SELECT JSON_LENGTH(ROW(1,1))"
+    },
+    {
+      "line": 162,
+      "sql": "SELECT JSON_LENGTH('json', ROW(1,1))"
+    },
+    {
+      "line": 165,
+      "sql": "SELECT JSON_LENGTH(ROW(1,1), ROW(1,1))"
+    },
+    {
+      "line": 168,
+      "sql": "SELECT REGEXP_INSTR(ROW(1,1),'')"
+    },
+    {
+      "line": 170,
+      "sql": "SELECT REGEXP_INSTR('',ROW(1,1))"
+    },
+    {
+      "line": 173,
+      "sql": "SELECT FIND_IN_SET(ROW(1,1),'')"
+    },
+    {
+      "line": 175,
+      "sql": "SELECT FIND_IN_SET('',ROW(1,1))"
+    },
+    {
+      "line": 178,
+      "sql": "SELECT RELEASE_LOCK(ROW(1,1))"
+    },
+    {
+      "line": 181,
+      "sql": "SELECT IS_FREE_LOCK(ROW(1,1))"
+    },
+    {
+      "line": 184,
+      "sql": "SELECT IS_USED_LOCK(ROW(1,1))"
+    }
+  ],
+  "expected_li": [
+    [
+      "ERROR HY000: Illegal parameter data type row for operation '|'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation '|'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation '&'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation '&'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation '<<'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation '<<'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation '>>'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation '>>'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation '~'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'to_seconds'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'timestampdiff'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'timestampdiff'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'inet_aton'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'last_insert_id'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'strcmp'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'strcmp'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'char_length'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'octet_length'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'uncompressed_length'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'coercibility'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'ascii'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'crc32'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'ord'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'sign'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'locate'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'locate'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'locate'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'bit_count'"
+    ],
+    [
+      "ERROR 21000: Operand should contain 1 column(s)"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'benchmark'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'sleep'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'get_lock'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'get_lock'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'period_add'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'period_add'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'period_diff'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'period_diff'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'to_days'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'dayofmonth'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'dayofyear'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'quarter'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'year'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'yearweek'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'week'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'week'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'week'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'hour'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'minute'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'second'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'microsecond'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'json_depth'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'json_length'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'json_length'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'json_length'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'regexp_instr'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'regexp_instr'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'find_in_set'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'find_in_set'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'release_lock'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'is_free_lock'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'is_used_lock'"
+    ]
+  ]
+}

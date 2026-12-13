@@ -1,0 +1,57 @@
+{
+  "name": "timezone4",
+  "category": "type",
+  "source": "mysql-test/main/timezone4.test",
+  "statement_li": [
+    {
+      "line": 10,
+      "sql": "select from_unixtime(0)"
+    },
+    {
+      "line": 11,
+      "sql": "select from_unixtime(0.000001)"
+    },
+    {
+      "line": 12,
+      "sql": "select from_unixtime(1)"
+    },
+    {
+      "line": 16,
+      "sql": "select unix_timestamp('1969-12-31 14:00:00')"
+    },
+    {
+      "line": 17,
+      "sql": "select unix_timestamp('1969-12-31 14:00:00.000001')"
+    },
+    {
+      "line": 18,
+      "sql": "select unix_timestamp('1969-12-31 14:00:01')"
+    }
+  ],
+  "expected_li": [
+    [
+      "from_unixtime(0)",
+      "NULL"
+    ],
+    [
+      "from_unixtime(0.000001)",
+      "1969-12-31 14:00:00.000001"
+    ],
+    [
+      "from_unixtime(1)",
+      "1969-12-31 14:00:01"
+    ],
+    [
+      "unix_timestamp('1969-12-31 14:00:00')",
+      "NULL"
+    ],
+    [
+      "unix_timestamp('1969-12-31 14:00:00.000001')",
+      "0.000001"
+    ],
+    [
+      "unix_timestamp('1969-12-31 14:00:01')",
+      "1"
+    ]
+  ]
+}

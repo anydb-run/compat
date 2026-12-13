@@ -1,0 +1,452 @@
+{
+  "name": "type_json",
+  "category": "type",
+  "source": "mysql-test/main/type_json.test",
+  "statement_li": [
+    {
+      "line": 5,
+      "sql": "create or replace table t1(a json)"
+    },
+    {
+      "line": 6,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 9,
+      "sql": "create or replace table t1(a json character set utf8)"
+    },
+    {
+      "line": 11,
+      "sql": "create or replace table t1(a json default '{a:1}')"
+    },
+    {
+      "line": 12,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 14,
+      "sql": "create or replace table t1(a json not null check (json_valid(a)))"
+    },
+    {
+      "line": 15,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 16,
+      "sql": "insert t1 values ('[]')"
+    },
+    {
+      "line": 18,
+      "sql": "insert t1 values ('a')"
+    },
+    {
+      "line": 20,
+      "sql": "create or replace table t1(a json not null)"
+    },
+    {
+      "line": 21,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 22,
+      "sql": "insert t1 values ('[]')"
+    },
+    {
+      "line": 24,
+      "sql": "insert t1 values ('a')"
+    },
+    {
+      "line": 26,
+      "sql": "set timestamp=unix_timestamp('2010:11:12 13:14:15')"
+    },
+    {
+      "line": 27,
+      "sql": "create or replace table t1(a json default(json_object('now', now())))"
+    },
+    {
+      "line": 28,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 29,
+      "sql": "insert t1 values ()"
+    },
+    {
+      "line": 30,
+      "sql": "select * from t1"
+    },
+    {
+      "line": 31,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 33,
+      "sql": "create table t1 (t json) as select json_quote('foo') as t"
+    },
+    {
+      "line": 34,
+      "sql": "create table t2 (a json) as select json_quote('foo') as t"
+    },
+    {
+      "line": 35,
+      "sql": "create table t3 like t1"
+    },
+    {
+      "line": 36,
+      "sql": "select * from t1"
+    },
+    {
+      "line": 37,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 38,
+      "sql": "show create table t2"
+    },
+    {
+      "line": 39,
+      "sql": "show create table t3"
+    },
+    {
+      "line": 40,
+      "sql": "drop table t1,t2,t3"
+    },
+    {
+      "line": 42,
+      "sql": "create table t1 (t json check (length(t) > 0))"
+    },
+    {
+      "line": 43,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 44,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 46,
+      "sql": "create table t1 (t text) engine=myisam"
+    },
+    {
+      "line": 47,
+      "sql": "insert into t1 values (\"{}\"),(\"\")"
+    },
+    {
+      "line": 49,
+      "sql": "create table t2 (t json) select t from t1"
+    },
+    {
+      "line": 51,
+      "sql": "select * from t2"
+    },
+    {
+      "line": 52,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 54,
+      "sql": "create or replace table t1(a json default(json_object('now', 1)) check (json_valid(a)))"
+    },
+    {
+      "line": 55,
+      "sql": "insert into t1 values ()"
+    },
+    {
+      "line": 56,
+      "sql": "insert into t1 values (\"{}\")"
+    },
+    {
+      "line": 58,
+      "sql": "insert into t1 values (\"xxx\")"
+    },
+    {
+      "line": 59,
+      "sql": "select * from t1"
+    },
+    {
+      "line": 60,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 61,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 64,
+      "sql": "select cast('{a:1}' as text)"
+    },
+    {
+      "line": 66,
+      "sql": "select cast('{a:1}' as json)"
+    },
+    {
+      "line": 76,
+      "sql": "SET NAMES utf8"
+    },
+    {
+      "line": 77,
+      "sql": "CREATE TABLE t1 (\n  js0 JSON,\n  js1 TEXT CHECK (JSON_VALID(js1)),\n  js2 TEXT CHECK (LENGTH(js2) > 0 AND JSON_VALID(js2)),\n  js3 TEXT CHECK (LENGTH(js2) > 0 OR JSON_VALID(js2))\n) CHARACTER SET utf8"
+    },
+    {
+      "line": 86,
+      "sql": "SELECT * FROM t1"
+    },
+    {
+      "line": 87,
+      "sql": "SELECT js0, JSON_COMPACT(js0), JSON_COMPACT('{}') FROM t1"
+    },
+    {
+      "line": 91,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 98,
+      "sql": "CREATE TABLE t1 (a JSON)"
+    },
+    {
+      "line": 99,
+      "sql": "INSERT INTO t1 VALUES ('{\"a\":\"b\"}')"
+    },
+    {
+      "line": 103,
+      "sql": "SELECT a, JSON_COMPACT(a), COALESCE(a) FROM t1"
+    },
+    {
+      "line": 104,
+      "sql": "SELECT JSON_ARRAYAGG(1), JSON_ARRAYAGG(a) FROM t1"
+    },
+    {
+      "line": 105,
+      "sql": "SELECT JSON_OBJECTAGG('a','b'), JSON_OBJECTAGG('a',a) FROM t1"
+    },
+    {
+      "line": 109,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 119,
+      "sql": "SELECT json_object('a', (SELECT json_objectagg(b, c) FROM (SELECT 'b','c') d)) AS j FROM DUAL"
+    },
+    {
+      "line": 128,
+      "sql": "create table t1 (a varchar(30))"
+    },
+    {
+      "line": 129,
+      "sql": "insert into t1 values ('root')"
+    },
+    {
+      "line": 130,
+      "sql": "select json_object('attr2',o) from (select a, json_arrayagg(json_object('attr1', a)) as o from t1) u"
+    },
+    {
+      "line": 131,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 133,
+      "sql": "create view v1 as select json_object(_latin1 'a', _latin1'b') as v1_json"
+    },
+    {
+      "line": 134,
+      "sql": "select v1_json from v1"
+    },
+    {
+      "line": 135,
+      "sql": "select json_arrayagg(v1_json) from v1"
+    },
+    {
+      "line": 136,
+      "sql": "drop view v1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`a`))",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'character set utf8)' at line 1"
+    ],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT '{a:1}' CHECK (json_valid(`a`))",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL CHECK (json_valid(`a`))",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [
+      "ERROR 23000: CONSTRAINT `t1.a` failed for `test`.`t1`"
+    ],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL CHECK (json_valid(`a`))",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [
+      "ERROR 23000: CONSTRAINT `t1.a` failed for `test`.`t1`"
+    ],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT json_object('now',current_timestamp()) CHECK (json_valid(`a`))",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [
+      "a",
+      "{\"now\": \"2010-11-12 13:14:15\"}"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "t",
+      "\"foo\""
+    ],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `t` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`t`))",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [
+      "Table\tCreate Table",
+      "t2\tCREATE TABLE `t2` (",
+      "  `a` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`a`)),",
+      "  `t` varchar(38) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [
+      "Table\tCreate Table",
+      "t3\tCREATE TABLE `t3` (",
+      "  `t` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`t`))",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `t` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (octet_length(`t`) > 0)",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [],
+    [],
+    [
+      "ERROR 23000: CONSTRAINT `t2.t` failed for `test`.`t2`"
+    ],
+    [
+      "ERROR 42S02: Table 'test.t2' doesn't exist"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ERROR 23000: CONSTRAINT `t1.a` failed for `test`.`t1`"
+    ],
+    [
+      "a",
+      "{\"now\": 1}",
+      "{}"
+    ],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT json_object('now',1) CHECK (json_valid(`a`))",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'text)' at line 1"
+    ],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'json)' at line 1"
+    ],
+    [],
+    [],
+    [
+      "Catalog\tDatabase\tTable\tTable_alias\tColumn\tColumn_alias\tType\tLength\tMax length\tIs_null\tFlags\tDecimals\tCharsetnr",
+      "def\ttest\tt1\tt1\tjs0\tjs0\t252 (format=json)\t4294967295\t0\tY\t144\t0\t224",
+      "def\ttest\tt1\tt1\tjs1\tjs1\t252 (format=json)\t262140\t0\tY\t16\t0\t224",
+      "def\ttest\tt1\tt1\tjs2\tjs2\t252 (format=json)\t262140\t0\tY\t16\t0\t224",
+      "def\ttest\tt1\tt1\tjs3\tjs3\t252\t262140\t0\tY\t16\t0\t224",
+      "js0\tjs1\tjs2\tjs3"
+    ],
+    [
+      "Catalog\tDatabase\tTable\tTable_alias\tColumn\tColumn_alias\tType\tLength\tMax length\tIs_null\tFlags\tDecimals\tCharsetnr",
+      "def\ttest\tt1\tt1\tjs0\tjs0\t252 (format=json)\t4294967295\t0\tY\t144\t0\t224",
+      "def\t\t\t\t\tJSON_COMPACT(js0)\t251 (format=json)\t4294967295\t0\tY\t128\t0\t224",
+      "def\t\t\t\t\tJSON_COMPACT('{}')\t253 (format=json)\t8\t0\tY\t0\t0\t224",
+      "js0\tJSON_COMPACT(js0)\tJSON_COMPACT('{}')"
+    ],
+    [],
+    [],
+    [],
+    [
+      "Catalog\tDatabase\tTable\tTable_alias\tColumn\tColumn_alias\tType\tLength\tMax length\tIs_null\tFlags\tDecimals\tCharsetnr",
+      "def\ttest\tt1\tt1\ta\ta\t252 (format=json)\t4294967295\t9\tY\t144\t0\t224",
+      "def\t\t\t\t\tJSON_COMPACT(a)\t251 (format=json)\t4294967295\t9\tY\t128\t0\t224",
+      "def\t\t\t\t\tCOALESCE(a)\t251 (format=json)\t4294967295\t9\tY\t128\t39\t224",
+      "a\tJSON_COMPACT(a)\tCOALESCE(a)",
+      "{\"a\":\"b\"}\t{\"a\":\"b\"}\t{\"a\":\"b\"}"
+    ],
+    [
+      "Catalog\tDatabase\tTable\tTable_alias\tColumn\tColumn_alias\tType\tLength\tMax length\tIs_null\tFlags\tDecimals\tCharsetnr",
+      "def\t\t\t\t\tJSON_ARRAYAGG(1)\t252 (format=json)\t16777224\t3\tY\t0\t0\t224",
+      "def\t\t\t\t\tJSON_ARRAYAGG(a)\t252 (format=json)\t16777224\t11\tY\t128\t0\t224",
+      "JSON_ARRAYAGG(1)\tJSON_ARRAYAGG(a)",
+      "[1]\t[{\"a\":\"b\"}]"
+    ],
+    [
+      "Catalog\tDatabase\tTable\tTable_alias\tColumn\tColumn_alias\tType\tLength\tMax length\tIs_null\tFlags\tDecimals\tCharsetnr",
+      "def\t\t\t\t\tJSON_OBJECTAGG('a','b')\t252 (format=json)\t16777216\t9\tY\t0\t0\t224",
+      "def\t\t\t\t\tJSON_OBJECTAGG('a',a)\t252 (format=json)\t16777216\t15\tY\t128\t0\t224",
+      "JSON_OBJECTAGG('a','b')\tJSON_OBJECTAGG('a',a)",
+      "{\"a\":\"b\"}\t{\"a\":{\"a\":\"b\"}}"
+    ],
+    [],
+    [
+      "Catalog\tDatabase\tTable\tTable_alias\tColumn\tColumn_alias\tType\tLength\tMax length\tIs_null\tFlags\tDecimals\tCharsetnr",
+      "def\t\t\t\t\tj\t250 (format=json)\t16777440\t16\tY\t0\t39\t224",
+      "j",
+      "{\"a\": {\"b\":\"c\"}}"
+    ],
+    [],
+    [],
+    [
+      "json_object('attr2',o)",
+      "{\"attr2\": [{\"attr1\": \"root\"}]}"
+    ],
+    [],
+    [],
+    [
+      "v1_json",
+      "{\"a\": \"b\"}"
+    ],
+    [
+      "json_arrayagg(v1_json)",
+      "[{\"a\": \"b\"}]"
+    ],
+    []
+  ]
+}

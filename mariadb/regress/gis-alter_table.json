@@ -1,0 +1,197 @@
+{
+  "name": "gis-alter_table",
+  "category": "other",
+  "source": "mysql-test/main/gis-alter_table.test",
+  "statement_li": [
+    {
+      "line": 3,
+      "sql": "show variables like 'have_geometry'"
+    },
+    {
+      "line": 15,
+      "sql": "CREATE TABLE t1 (a TINYBLOB)"
+    },
+    {
+      "line": 17,
+      "sql": "ALTER TABLE t1 MODIFY a GEOMETRY, ALGORITHM=INPLACE"
+    },
+    {
+      "line": 18,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 20,
+      "sql": "CREATE TABLE t1 (a MEDIUMBLOB)"
+    },
+    {
+      "line": 22,
+      "sql": "ALTER TABLE t1 MODIFY a GEOMETRY, ALGORITHM=INPLACE"
+    },
+    {
+      "line": 23,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 25,
+      "sql": "CREATE TABLE t1 (a BLOB)"
+    },
+    {
+      "line": 27,
+      "sql": "ALTER TABLE t1 MODIFY a GEOMETRY, ALGORITHM=INPLACE"
+    },
+    {
+      "line": 28,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 30,
+      "sql": "CREATE TABLE t1 (a LONGBLOB)"
+    },
+    {
+      "line": 32,
+      "sql": "ALTER TABLE t1 MODIFY a GEOMETRY, ALGORITHM=INPLACE"
+    },
+    {
+      "line": 33,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 39,
+      "sql": "CREATE TABLE t1 (a GEOMETRY)"
+    },
+    {
+      "line": 41,
+      "sql": "ALTER TABLE t1 MODIFY a TINYBLOB, ALGORITHM=INPLACE"
+    },
+    {
+      "line": 42,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 44,
+      "sql": "CREATE TABLE t1 (a GEOMETRY)"
+    },
+    {
+      "line": 46,
+      "sql": "ALTER TABLE t1 MODIFY a MEDIUMBLOB, ALGORITHM=INPLACE"
+    },
+    {
+      "line": 47,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 49,
+      "sql": "CREATE TABLE t1 (a GEOMETRY)"
+    },
+    {
+      "line": 51,
+      "sql": "ALTER TABLE t1 MODIFY a BLOB, ALGORITHM=INPLACE"
+    },
+    {
+      "line": 52,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 54,
+      "sql": "CREATE TABLE t1 (a GEOMETRY)"
+    },
+    {
+      "line": 56,
+      "sql": "ALTER TABLE t1 MODIFY a LONGBLOB, ALGORITHM=INPLACE"
+    },
+    {
+      "line": 57,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 64,
+      "sql": "CREATE TABLE t1 (a GEOMETRY)"
+    },
+    {
+      "line": 66,
+      "sql": "ALTER TABLE t1 MODIFY a POLYGON, ALGORITHM=INPLACE"
+    },
+    {
+      "line": 67,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 70,
+      "sql": "CREATE TABLE t1 (a POLYGON)"
+    },
+    {
+      "line": 71,
+      "sql": "ALTER TABLE t1 MODIFY a GEOMETRY, ALGORITHM=INPLACE"
+    },
+    {
+      "line": 72,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 75,
+      "sql": "CREATE TABLE t1 (a POLYGON)"
+    },
+    {
+      "line": 76,
+      "sql": "ALTER TABLE t1 MODIFY a POLYGON, ALGORITHM=INPLACE"
+    },
+    {
+      "line": 77,
+      "sql": "DROP TABLE t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "ERROR 0A000: ALGORITHM=INPLACE is not supported for this operation. Try ALGORITHM=COPY"
+    ],
+    [],
+    [],
+    [
+      "ERROR 0A000: ALGORITHM=INPLACE is not supported for this operation. Try ALGORITHM=COPY"
+    ],
+    [],
+    [],
+    [
+      "ERROR 0A000: ALGORITHM=INPLACE is not supported for this operation. Try ALGORITHM=COPY"
+    ],
+    [],
+    [],
+    [
+      "ERROR 0A000: ALGORITHM=INPLACE is not supported for this operation. Try ALGORITHM=COPY"
+    ],
+    [],
+    [],
+    [
+      "ERROR 0A000: ALGORITHM=INPLACE is not supported for this operation. Try ALGORITHM=COPY"
+    ],
+    [],
+    [],
+    [
+      "ERROR 0A000: ALGORITHM=INPLACE is not supported for this operation. Try ALGORITHM=COPY"
+    ],
+    [],
+    [],
+    [
+      "ERROR 0A000: ALGORITHM=INPLACE is not supported for this operation. Try ALGORITHM=COPY"
+    ],
+    [],
+    [],
+    [
+      "ERROR 0A000: ALGORITHM=INPLACE is not supported for this operation. Try ALGORITHM=COPY"
+    ],
+    [],
+    [],
+    [
+      "ERROR 0A000: ALGORITHM=INPLACE is not supported for this operation. Try ALGORITHM=COPY"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+  ]
+}

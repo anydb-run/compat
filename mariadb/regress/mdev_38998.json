@@ -1,0 +1,65 @@
+{
+  "name": "mdev_38998",
+  "category": "other",
+  "source": "mysql-test/main/mdev_38998.test",
+  "statement_li": [
+    {
+      "line": 7,
+      "sql": "CREATE TABLE t1 (f INT, CHECK(COT(f)))"
+    },
+    {
+      "line": 10,
+      "sql": "INSERT IGNORE INTO t1 VALUES (0)"
+    },
+    {
+      "line": 14,
+      "sql": "TRUNCATE TABLE t1"
+    },
+    {
+      "line": 15,
+      "sql": "INSERT IGNORE INTO t1 VALUES (0), (1)"
+    },
+    {
+      "line": 17,
+      "sql": "SELECT * FROM t1"
+    },
+    {
+      "line": 20,
+      "sql": "TRUNCATE TABLE t1"
+    },
+    {
+      "line": 21,
+      "sql": "INSERT INTO t1 VALUES (1)"
+    },
+    {
+      "line": 22,
+      "sql": "UPDATE IGNORE t1 SET f=0"
+    },
+    {
+      "line": 24,
+      "sql": "SELECT * FROM t1"
+    },
+    {
+      "line": 26,
+      "sql": "DROP TABLE t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [
+      "f",
+      "1"
+    ],
+    [],
+    [],
+    [],
+    [
+      "f",
+      "1"
+    ],
+    []
+  ]
+}

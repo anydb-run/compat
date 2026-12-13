@@ -1,0 +1,1012 @@
+{
+  "name": "alter_table_locknone",
+  "category": "ddl",
+  "source": "mysql-test/main/alter_table_locknone.test",
+  "statement_li": [
+    {
+      "line": 12,
+      "sql": "create table t1 (a int not null primary key, b int, c varchar(80), e enum('a','b')) engine=myisam"
+    },
+    {
+      "line": 13,
+      "sql": "insert into t1 (a) values (1),(2),(3)"
+    },
+    {
+      "line": 15,
+      "sql": "alter online table t1 modify b int default 5, alter c set default 'X'"
+    },
+    {
+      "line": 16,
+      "sql": "alter online table t1 change b new_name int"
+    },
+    {
+      "line": 17,
+      "sql": "alter online table t1 modify e enum('a','b','c')"
+    },
+    {
+      "line": 18,
+      "sql": "alter online table t1 comment \"new comment\""
+    },
+    {
+      "line": 19,
+      "sql": "alter table t1 add constraint q check (a > 0)"
+    },
+    {
+      "line": 20,
+      "sql": "alter online table t1 drop constraint q"
+    },
+    {
+      "line": 24,
+      "sql": "alter online table t1 algorithm=INPLACE, lock=NONE"
+    },
+    {
+      "line": 25,
+      "sql": "alter online table t1"
+    },
+    {
+      "line": 26,
+      "sql": "alter table t1 algorithm=INPLACE"
+    },
+    {
+      "line": 27,
+      "sql": "alter table t1 lock=NONE"
+    },
+    {
+      "line": 28,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 29,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 34,
+      "sql": "create temporary table t1 (a int not null primary key, b int, c varchar(80), e enum('a','b'))"
+    },
+    {
+      "line": 35,
+      "sql": "insert into t1 (a) values (1),(2),(3)"
+    },
+    {
+      "line": 36,
+      "sql": "alter online table t1 modify b int default 5, alter c set default 'X'"
+    },
+    {
+      "line": 37,
+      "sql": "alter online table t1 change b new_name int"
+    },
+    {
+      "line": 38,
+      "sql": "alter online table t1 modify e enum('a','b','c')"
+    },
+    {
+      "line": 39,
+      "sql": "alter online table t1 comment \"new comment\""
+    },
+    {
+      "line": 40,
+      "sql": "alter online table t1 rename to t2"
+    },
+    {
+      "line": 41,
+      "sql": "show create table t2"
+    },
+    {
+      "line": 42,
+      "sql": "drop table t2"
+    },
+    {
+      "line": 48,
+      "sql": "create table t1 (a int not null primary key, b int, c varchar(80), e enum('a','b')) engine=aria"
+    },
+    {
+      "line": 49,
+      "sql": "insert into t1 (a) values (1),(2),(3)"
+    },
+    {
+      "line": 50,
+      "sql": "alter online table t1 modify b int default 5"
+    },
+    {
+      "line": 51,
+      "sql": "alter online table t1 change b new_name int"
+    },
+    {
+      "line": 52,
+      "sql": "alter online table t1 modify e enum('a','b','c')"
+    },
+    {
+      "line": 53,
+      "sql": "alter online table t1 comment \"new comment\""
+    },
+    {
+      "line": 54,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 55,
+      "sql": "alter online table t1 page_checksum=1"
+    },
+    {
+      "line": 56,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 58,
+      "sql": "create table t1 (a int not null primary key, b int, c varchar(80), e enum('a','b'))"
+    },
+    {
+      "line": 59,
+      "sql": "insert into t1 (a) values (1),(2),(3)"
+    },
+    {
+      "line": 62,
+      "sql": "alter online table t1 rename to t2"
+    },
+    {
+      "line": 64,
+      "sql": "alter table t1 engine=innodb"
+    },
+    {
+      "line": 65,
+      "sql": "alter table t1 add index (b)"
+    },
+    {
+      "line": 66,
+      "sql": "alter online table t1 add index c (c)"
+    },
+    {
+      "line": 67,
+      "sql": "alter online table t1 drop index b"
+    },
+    {
+      "line": 68,
+      "sql": "alter online table t1 comment \"new comment\""
+    },
+    {
+      "line": 69,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 70,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 72,
+      "sql": "create temporary table t1 (a int not null primary key, b int, c varchar(80), e enum('a','b'))"
+    },
+    {
+      "line": 73,
+      "sql": "insert into t1 (a) values (1),(2),(3)"
+    },
+    {
+      "line": 78,
+      "sql": "alter online table t1 drop column b, add b int"
+    },
+    {
+      "line": 79,
+      "sql": "alter online table t1 modify b bigint"
+    },
+    {
+      "line": 80,
+      "sql": "alter online table t1 modify e enum('c','a','b')"
+    },
+    {
+      "line": 81,
+      "sql": "alter online table t1 modify c varchar(50)"
+    },
+    {
+      "line": 82,
+      "sql": "alter online table t1 modify c varchar(100)"
+    },
+    {
+      "line": 83,
+      "sql": "alter online table t1 add f int"
+    },
+    {
+      "line": 84,
+      "sql": "alter online table t1 engine=memory"
+    },
+    {
+      "line": 86,
+      "sql": "alter table t1 engine=innodb"
+    },
+    {
+      "line": 87,
+      "sql": "alter table t1 add index (b)"
+    },
+    {
+      "line": 88,
+      "sql": "alter online table t1 add index c (c)"
+    },
+    {
+      "line": 89,
+      "sql": "alter online table t1 drop index b"
+    },
+    {
+      "line": 90,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 95,
+      "sql": "create table t1 (a int not null primary key, b int, c varchar(80))"
+    },
+    {
+      "line": 96,
+      "sql": "create table t2 (a int not null primary key, b int, c varchar(80))"
+    },
+    {
+      "line": 97,
+      "sql": "create table t3 (a int not null primary key, b int, c varchar(80)) engine=merge UNION=(t1)"
+    },
+    {
+      "line": 99,
+      "sql": "alter online table t3 union=(t1,t2)"
+    },
+    {
+      "line": 100,
+      "sql": "drop table t1,t2,t3"
+    },
+    {
+      "line": 105,
+      "sql": "create table t1 (i int) partition by hash(i) partitions 2"
+    },
+    {
+      "line": 106,
+      "sql": "alter online table t1 comment 'test'"
+    },
+    {
+      "line": 107,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 112,
+      "sql": "create table t1 (a int)"
+    },
+    {
+      "line": 113,
+      "sql": "alter online table t1 modify a int comment 'test'"
+    },
+    {
+      "line": 114,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 116,
+      "sql": "create table t1 (a int) engine=innodb"
+    },
+    {
+      "line": 117,
+      "sql": "alter online table t1 modify a int comment 'test'"
+    },
+    {
+      "line": 118,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 120,
+      "sql": "create table t1 (a int) partition by hash(a) partitions 2"
+    },
+    {
+      "line": 121,
+      "sql": "alter online table t1 modify a int comment 'test'"
+    },
+    {
+      "line": 122,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 130,
+      "sql": "CREATE TABLE t1 (a BINARY(10))"
+    },
+    {
+      "line": 131,
+      "sql": "ALTER TABLE t1 MODIFY a BINARY(10), ALGORITHM=INPLACE"
+    },
+    {
+      "line": 132,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 134,
+      "sql": "CREATE TABLE t1 (a VARBINARY(10))"
+    },
+    {
+      "line": 135,
+      "sql": "ALTER TABLE t1 MODIFY a VARBINARY(10), ALGORITHM=INPLACE"
+    },
+    {
+      "line": 136,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 141,
+      "sql": "CREATE TABLE t1 (a TINYBLOB)"
+    },
+    {
+      "line": 142,
+      "sql": "ALTER TABLE t1 MODIFY a TINYBLOB, ALGORITHM=INPLACE"
+    },
+    {
+      "line": 143,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 145,
+      "sql": "CREATE TABLE t1 (a MEDIUMBLOB)"
+    },
+    {
+      "line": 146,
+      "sql": "ALTER TABLE t1 MODIFY a MEDIUMBLOB, ALGORITHM=INPLACE"
+    },
+    {
+      "line": 147,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 149,
+      "sql": "CREATE TABLE t1 (a BLOB)"
+    },
+    {
+      "line": 150,
+      "sql": "ALTER TABLE t1 MODIFY a BLOB, ALGORITHM=INPLACE"
+    },
+    {
+      "line": 151,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 153,
+      "sql": "CREATE TABLE t1 (a LONGBLOB)"
+    },
+    {
+      "line": 154,
+      "sql": "ALTER TABLE t1 MODIFY a LONGBLOB, ALGORITHM=INPLACE"
+    },
+    {
+      "line": 155,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 160,
+      "sql": "CREATE TABLE t1 (a CHAR(10))"
+    },
+    {
+      "line": 161,
+      "sql": "ALTER TABLE t1 MODIFY a CHAR(10), ALGORITHM=INPLACE"
+    },
+    {
+      "line": 162,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 164,
+      "sql": "CREATE TABLE t1 (a VARCHAR(10))"
+    },
+    {
+      "line": 165,
+      "sql": "ALTER TABLE t1 MODIFY a VARCHAR(10), ALGORITHM=INPLACE"
+    },
+    {
+      "line": 166,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 172,
+      "sql": "CREATE TABLE t1 (a TINYTEXT)"
+    },
+    {
+      "line": 173,
+      "sql": "ALTER TABLE t1 MODIFY a TINYTEXT, ALGORITHM=INPLACE"
+    },
+    {
+      "line": 174,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 176,
+      "sql": "CREATE TABLE t1 (a MEDIUMTEXT)"
+    },
+    {
+      "line": 177,
+      "sql": "ALTER TABLE t1 MODIFY a MEDIUMTEXT, ALGORITHM=INPLACE"
+    },
+    {
+      "line": 178,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 180,
+      "sql": "CREATE TABLE t1 (a TEXT)"
+    },
+    {
+      "line": 181,
+      "sql": "ALTER TABLE t1 MODIFY a TEXT, ALGORITHM=INPLACE"
+    },
+    {
+      "line": 182,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 184,
+      "sql": "CREATE TABLE t1 (a LONGTEXT)"
+    },
+    {
+      "line": 185,
+      "sql": "ALTER TABLE t1 MODIFY a LONGTEXT, ALGORITHM=INPLACE"
+    },
+    {
+      "line": 186,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 191,
+      "sql": "CREATE TABLE t1 (a CHAR(10))"
+    },
+    {
+      "line": 193,
+      "sql": "ALTER TABLE t1 MODIFY a CHAR(10) COLLATE latin1_bin, ALGORITHM=INPLACE"
+    },
+    {
+      "line": 194,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 196,
+      "sql": "CREATE TABLE t1 (a VARCHAR(10))"
+    },
+    {
+      "line": 198,
+      "sql": "ALTER TABLE t1 MODIFY a VARCHAR(10) COLLATE latin1_bin, ALGORITHM=INPLACE"
+    },
+    {
+      "line": 199,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 201,
+      "sql": "CREATE TABLE t1 (a TINYTEXT)"
+    },
+    {
+      "line": 203,
+      "sql": "ALTER TABLE t1 MODIFY a TINYTEXT COLLATE latin1_bin, ALGORITHM=INPLACE"
+    },
+    {
+      "line": 204,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 206,
+      "sql": "CREATE TABLE t1 (a MEDIUMTEXT)"
+    },
+    {
+      "line": 208,
+      "sql": "ALTER TABLE t1 MODIFY a MEDIUMTEXT COLLATE latin1_bin, ALGORITHM=INPLACE"
+    },
+    {
+      "line": 209,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 211,
+      "sql": "CREATE TABLE t1 (a TEXT)"
+    },
+    {
+      "line": 213,
+      "sql": "ALTER TABLE t1 MODIFY a TEXT COLLATE latin1_bin, ALGORITHM=INPLACE"
+    },
+    {
+      "line": 214,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 216,
+      "sql": "CREATE TABLE t1 (a LONGTEXT)"
+    },
+    {
+      "line": 218,
+      "sql": "ALTER TABLE t1 MODIFY a LONGTEXT COLLATE latin1_bin, ALGORITHM=INPLACE"
+    },
+    {
+      "line": 219,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 224,
+      "sql": "CREATE TABLE t1 (a CHAR(10) COLLATE latin1_bin)"
+    },
+    {
+      "line": 226,
+      "sql": "ALTER TABLE t1 MODIFY a CHAR(10) COLLATE latin1_swedish_ci, ALGORITHM=INPLACE"
+    },
+    {
+      "line": 227,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 229,
+      "sql": "CREATE TABLE t1 (a VARCHAR(10) COLLATE latin1_bin)"
+    },
+    {
+      "line": 231,
+      "sql": "ALTER TABLE t1 MODIFY a VARCHAR(10) COLLATE latin1_swedish_ci, ALGORITHM=INPLACE"
+    },
+    {
+      "line": 232,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 234,
+      "sql": "CREATE TABLE t1 (a TINYTEXT COLLATE latin1_bin)"
+    },
+    {
+      "line": 236,
+      "sql": "ALTER TABLE t1 MODIFY a TINYTEXT COLLATE latin1_swedish_ci, ALGORITHM=INPLACE"
+    },
+    {
+      "line": 237,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 239,
+      "sql": "CREATE TABLE t1 (a MEDIUMTEXT COLLATE latin1_bin)"
+    },
+    {
+      "line": 241,
+      "sql": "ALTER TABLE t1 MODIFY a MEDIUMTEXT COLLATE latin1_swedish_ci, ALGORITHM=INPLACE"
+    },
+    {
+      "line": 242,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 244,
+      "sql": "CREATE TABLE t1 (a TEXT COLLATE latin1_bin)"
+    },
+    {
+      "line": 246,
+      "sql": "ALTER TABLE t1 MODIFY a TEXT COLLATE latin1_swedish_ci, ALGORITHM=INPLACE"
+    },
+    {
+      "line": 247,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 249,
+      "sql": "CREATE TABLE t1 (a LONGTEXT COLLATE latin1_bin)"
+    },
+    {
+      "line": 251,
+      "sql": "ALTER TABLE t1 MODIFY a LONGTEXT COLLATE latin1_swedish_ci, ALGORITHM=INPLACE"
+    },
+    {
+      "line": 252,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 257,
+      "sql": "CREATE TABLE t1 (a CHAR(10) COLLATE latin1_general_ci)"
+    },
+    {
+      "line": 259,
+      "sql": "ALTER TABLE t1 MODIFY a CHAR(10) COLLATE latin1_swedish_ci, ALGORITHM=INPLACE"
+    },
+    {
+      "line": 260,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 262,
+      "sql": "CREATE TABLE t1 (a VARCHAR(10) COLLATE latin1_general_ci)"
+    },
+    {
+      "line": 264,
+      "sql": "ALTER TABLE t1 MODIFY a VARCHAR(10) COLLATE latin1_swedish_ci, ALGORITHM=INPLACE"
+    },
+    {
+      "line": 265,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 267,
+      "sql": "CREATE TABLE t1 (a TINYTEXT COLLATE latin1_general_ci)"
+    },
+    {
+      "line": 269,
+      "sql": "ALTER TABLE t1 MODIFY a TINYTEXT COLLATE latin1_swedish_ci, ALGORITHM=INPLACE"
+    },
+    {
+      "line": 270,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 272,
+      "sql": "CREATE TABLE t1 (a MEDIUMTEXT COLLATE latin1_general_ci)"
+    },
+    {
+      "line": 274,
+      "sql": "ALTER TABLE t1 MODIFY a MEDIUMTEXT COLLATE latin1_swedish_ci, ALGORITHM=INPLACE"
+    },
+    {
+      "line": 275,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 277,
+      "sql": "CREATE TABLE t1 (a TEXT COLLATE latin1_general_ci)"
+    },
+    {
+      "line": 279,
+      "sql": "ALTER TABLE t1 MODIFY a TEXT COLLATE latin1_swedish_ci, ALGORITHM=INPLACE"
+    },
+    {
+      "line": 280,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 282,
+      "sql": "CREATE TABLE t1 (a LONGTEXT COLLATE latin1_general_ci)"
+    },
+    {
+      "line": 284,
+      "sql": "ALTER TABLE t1 MODIFY a LONGTEXT COLLATE latin1_swedish_ci, ALGORITHM=INPLACE"
+    },
+    {
+      "line": 285,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 292,
+      "sql": "select @@global.delay_key_write"
+    },
+    {
+      "line": 293,
+      "sql": "create table t1 (a int, b int, key(b))"
+    },
+    {
+      "line": 294,
+      "sql": "flush tables"
+    },
+    {
+      "line": 295,
+      "sql": "flush status"
+    },
+    {
+      "line": 296,
+      "sql": "show status like 'Feature_delay_key_write'"
+    },
+    {
+      "line": 297,
+      "sql": "insert t1 values (1,2),(2,3),(3,4)"
+    },
+    {
+      "line": 298,
+      "sql": "show status like 'Feature_delay_key_write'"
+    },
+    {
+      "line": 299,
+      "sql": "alter online table t1 delay_key_write=1"
+    },
+    {
+      "line": 300,
+      "sql": "show status like 'Feature_delay_key_write'"
+    },
+    {
+      "line": 301,
+      "sql": "flush tables"
+    },
+    {
+      "line": 302,
+      "sql": "insert t1 values (1,2),(2,3),(3,4)"
+    },
+    {
+      "line": 303,
+      "sql": "show status like 'Feature_delay_key_write'"
+    },
+    {
+      "line": 304,
+      "sql": "alter online table t1 delay_key_write=0"
+    },
+    {
+      "line": 305,
+      "sql": "show status like 'Feature_delay_key_write'"
+    },
+    {
+      "line": 306,
+      "sql": "flush tables"
+    },
+    {
+      "line": 307,
+      "sql": "insert t1 values (1,2),(2,3),(3,4)"
+    },
+    {
+      "line": 308,
+      "sql": "show status like 'Feature_delay_key_write'"
+    },
+    {
+      "line": 309,
+      "sql": "drop table t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` int(11) NOT NULL,",
+      "  `new_name` int(11) DEFAULT NULL,",
+      "  `c` varchar(80) DEFAULT 'X',",
+      "  `e` enum('a','b','c') DEFAULT NULL,",
+      "  PRIMARY KEY (`a`)",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci COMMENT='new comment'"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t2\tCREATE TEMPORARY TABLE `t2` (",
+      "  `a` int(11) NOT NULL,",
+      "  `new_name` int(11) DEFAULT NULL,",
+      "  `c` varchar(80) DEFAULT 'X',",
+      "  `e` enum('a','b','c') DEFAULT NULL,",
+      "  PRIMARY KEY (`a`)",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci COMMENT='new comment'"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` int(11) NOT NULL,",
+      "  `new_name` int(11) DEFAULT NULL,",
+      "  `c` varchar(80) DEFAULT NULL,",
+      "  `e` enum('a','b','c') DEFAULT NULL,",
+      "  PRIMARY KEY (`a`)",
+      ") ENGINE=Aria DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci PAGE_CHECKSUM=1 COMMENT='new comment'"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ERROR 0A000: LOCK=NONE/SHARED is not supported for this operation. Try LOCK=EXCLUSIVE"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` int(11) NOT NULL,",
+      "  `b` int(11) DEFAULT NULL,",
+      "  `c` varchar(80) DEFAULT NULL,",
+      "  `e` enum('a','b') DEFAULT NULL,",
+      "  PRIMARY KEY (`a`),",
+      "  KEY `c` (`c`)",
+      ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci COMMENT='new comment'"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ERROR 0A000: LOCK=NONE is not supported for this operation. Try LOCK=EXCLUSIVE"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ERROR 0A000: ALGORITHM=INPLACE is not supported for this operation. Try ALGORITHM=COPY"
+    ],
+    [],
+    [],
+    [
+      "ERROR 0A000: ALGORITHM=INPLACE is not supported for this operation. Try ALGORITHM=COPY"
+    ],
+    [],
+    [],
+    [
+      "ERROR 0A000: ALGORITHM=INPLACE is not supported for this operation. Try ALGORITHM=COPY"
+    ],
+    [],
+    [],
+    [
+      "ERROR 0A000: ALGORITHM=INPLACE is not supported for this operation. Try ALGORITHM=COPY"
+    ],
+    [],
+    [],
+    [
+      "ERROR 0A000: ALGORITHM=INPLACE is not supported for this operation. Try ALGORITHM=COPY"
+    ],
+    [],
+    [],
+    [
+      "ERROR 0A000: ALGORITHM=INPLACE is not supported for this operation. Try ALGORITHM=COPY"
+    ],
+    [],
+    [],
+    [
+      "ERROR 0A000: ALGORITHM=INPLACE is not supported for this operation. Try ALGORITHM=COPY"
+    ],
+    [],
+    [],
+    [
+      "ERROR 0A000: ALGORITHM=INPLACE is not supported for this operation. Try ALGORITHM=COPY"
+    ],
+    [],
+    [],
+    [
+      "ERROR 0A000: ALGORITHM=INPLACE is not supported for this operation. Try ALGORITHM=COPY"
+    ],
+    [],
+    [],
+    [
+      "ERROR 0A000: ALGORITHM=INPLACE is not supported for this operation. Try ALGORITHM=COPY"
+    ],
+    [],
+    [],
+    [
+      "ERROR 0A000: ALGORITHM=INPLACE is not supported for this operation. Try ALGORITHM=COPY"
+    ],
+    [],
+    [],
+    [
+      "ERROR 0A000: ALGORITHM=INPLACE is not supported for this operation. Try ALGORITHM=COPY"
+    ],
+    [],
+    [],
+    [
+      "ERROR 0A000: ALGORITHM=INPLACE is not supported for this operation. Try ALGORITHM=COPY"
+    ],
+    [],
+    [],
+    [
+      "ERROR 0A000: ALGORITHM=INPLACE is not supported for this operation. Try ALGORITHM=COPY"
+    ],
+    [],
+    [],
+    [
+      "ERROR 0A000: ALGORITHM=INPLACE is not supported for this operation. Try ALGORITHM=COPY"
+    ],
+    [],
+    [],
+    [
+      "ERROR 0A000: ALGORITHM=INPLACE is not supported for this operation. Try ALGORITHM=COPY"
+    ],
+    [],
+    [],
+    [
+      "ERROR 0A000: ALGORITHM=INPLACE is not supported for this operation. Try ALGORITHM=COPY"
+    ],
+    [],
+    [],
+    [
+      "ERROR 0A000: ALGORITHM=INPLACE is not supported for this operation. Try ALGORITHM=COPY"
+    ],
+    [],
+    [
+      "@@global.delay_key_write",
+      "ON"
+    ],
+    [],
+    [],
+    [],
+    [
+      "Variable_name\tValue",
+      "Feature_delay_key_write\t0"
+    ],
+    [],
+    [
+      "Variable_name\tValue",
+      "Feature_delay_key_write\t0"
+    ],
+    [],
+    [
+      "Variable_name\tValue",
+      "Feature_delay_key_write\t0"
+    ],
+    [],
+    [],
+    [
+      "Variable_name\tValue",
+      "Feature_delay_key_write\t1"
+    ],
+    [],
+    [
+      "Variable_name\tValue",
+      "Feature_delay_key_write\t1"
+    ],
+    [],
+    [],
+    [
+      "Variable_name\tValue",
+      "Feature_delay_key_write\t1"
+    ],
+    []
+  ]
+}

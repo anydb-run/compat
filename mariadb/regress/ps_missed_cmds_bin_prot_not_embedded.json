@@ -1,0 +1,46 @@
+{
+  "name": "ps_missed_cmds_bin_prot_not_embedded",
+  "category": "other",
+  "source": "mysql-test/main/ps_missed_cmds_bin_prot_not_embedded.test",
+  "statement_li": [
+    {
+      "line": 13,
+      "sql": "SET @save_storage_engine= @@default_storage_engine"
+    },
+    {
+      "line": 14,
+      "sql": "SET default_storage_engine= InnoDB"
+    },
+    {
+      "line": 28,
+      "sql": "CREATE EVENT e1 ON SCHEDULE AT CURRENT_TIMESTAMP - INTERVAL 1 DAY ON COMPLETION PRESERVE DO SET @a=1"
+    },
+    {
+      "line": 30,
+      "sql": "ALTER EVENT e1 COMMENT 'New comment'"
+    },
+    {
+      "line": 32,
+      "sql": "DROP EVENT IF EXISTS e1"
+    },
+    {
+      "line": 38,
+      "sql": "SHOW RELAYLOG EVENTS"
+    },
+    {
+      "line": 40,
+      "sql": "SET default_storage_engine= @save_storage_engine"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "Log_name\tPos\tEvent_type\tServer_id\tEnd_log_pos\tInfo"
+    ],
+    []
+  ]
+}

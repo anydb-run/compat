@@ -1,0 +1,2703 @@
+{
+  "name": "spatial_testing_functions_coveredby",
+  "category": "other",
+  "source": "mysql-test/main/spatial_testing_functions_coveredby.test",
+  "statement_li": [
+    {
+      "line": 22,
+      "sql": "USE test"
+    },
+    {
+      "line": 24,
+      "sql": "CREATE TABLE gis_geometrycollection (fid INTEGER NOT NULL PRIMARY KEY, g GEOMETRY)"
+    },
+    {
+      "line": 31,
+      "sql": "SET @star_elem_vertical= 'POLYGON((5 0,15 25,25 0,15 5,5 0))'"
+    },
+    {
+      "line": 32,
+      "sql": "SET @star_elem_horizontal= 'POLYGON((25 0,0 15,30 15,22 10,25 0))'"
+    },
+    {
+      "line": 33,
+      "sql": "SET @star_center= 'POINT(15 10)'"
+    },
+    {
+      "line": 34,
+      "sql": "SET @star_top= 'POINT(15 25)'"
+    },
+    {
+      "line": 35,
+      "sql": "SET @star_bottom_left= 'POINT(5 0)'"
+    },
+    {
+      "line": 36,
+      "sql": "SET @star_bottom_right= 'POINT(25 0)'"
+    },
+    {
+      "line": 37,
+      "sql": "SET @star_bottom_points= 'MULTIPOINT(5 0,25 0)'"
+    },
+    {
+      "line": 38,
+      "sql": "SET @star_all_points= 'MULTIPOINT(5 0,25 0,15 10,15 25)'"
+    },
+    {
+      "line": 39,
+      "sql": "SET @star_line_horizontal= 'LINESTRING(10 15,20 15)'"
+    },
+    {
+      "line": 40,
+      "sql": "SET @star_line_vertical= 'LINESTRING(15 5,15 25)'"
+    },
+    {
+      "line": 41,
+      "sql": "SET @star_top_to_center= 'LINESTRING(15 25,15 10)'"
+    },
+    {
+      "line": 42,
+      "sql": "SET @star_lines_near_horizontal= 'MULTILINESTRING((25 0,0 15,15 30,0 5))'"
+    },
+    {
+      "line": 43,
+      "sql": "SET @star_lines_near_vertical= 'MULTILINESTRING((0 5,15 25,0 25))'"
+    },
+    {
+      "line": 44,
+      "sql": "SET @star= 'POLYGON((5 0,7 10,0 15,10 15,15 25,20 15,30 15,22 10,25 0,15 5,5 0))'"
+    },
+    {
+      "line": 45,
+      "sql": "SET @star_elem_vertical_val= '((5 0,15 25,25 0,15 5,5 0))'"
+    },
+    {
+      "line": 46,
+      "sql": "SET @star_elem_horizontal_val= '((25 0,0 15,30 15,22 10,25 0))'"
+    },
+    {
+      "line": 47,
+      "sql": "SET @star_of_elems='MULTIPOLYGON(((5 0,15 25,25 0,15 5,5 0)),((25 0,0 15,30 15,22 10,25 0)))'"
+    },
+    {
+      "line": 48,
+      "sql": "SET @star_collection_elems='GEOMETRYCOLLECTION(MULTIPOLYGON(((5 0,15 25,25 0,15 5,5 0)),((25 0,0 15,30 15,22 10,25 0))),POLYGON((5 0,7 10,0 15,10 15,15 25,20 15,30 15,22 10,25 0,15 5,5 0)),LINESTRING(15 25,15 10),MULTIPOINT(5 0,25 0),POINT(15 25))'"
+    },
+    {
+      "line": 49,
+      "sql": "SET @star_collection_multilinestr='GEOMETRYCOLLECTION(MULTIPOLYGON(((5 0,15 25,25 0,15 5,5 0)),((25 0,0 15,30 15,22 10,25 0))),POLYGON((5 0,7 10,0 15,10 15,15 25,20 15,30 15,22 10,25 0,15 5,5 0)),MULTILINESTRING((25 0,0 15,15 30,0 5)),LINESTRING(15 25,15 10),MULTIPOINT(5 0,25 0),POINT(15 25))'"
+    },
+    {
+      "line": 52,
+      "sql": "SET @star_elem_vertical_1= 'POLYGON((5 0,15 25,25 0,15 5,5 0))'"
+    },
+    {
+      "line": 53,
+      "sql": "SET @star_elem_horizontal_1= 'POLYGON((25 0,0 15,30 15,22 10,25 0))'"
+    },
+    {
+      "line": 54,
+      "sql": "SET @star_center_1= 'POINT(15 10)'"
+    },
+    {
+      "line": 55,
+      "sql": "SET @star_top_1= 'POINT(15 25)'"
+    },
+    {
+      "line": 56,
+      "sql": "SET @star_bottom_left_1= 'POINT(5 0)'"
+    },
+    {
+      "line": 57,
+      "sql": "SET @star_bottom_right_1= 'POINT(25 0)'"
+    },
+    {
+      "line": 58,
+      "sql": "SET @star_bottom_points_1= 'MULTIPOINT(5 0,25 0)'"
+    },
+    {
+      "line": 59,
+      "sql": "SET @star_all_points_1= 'MULTIPOINT(5 0,25 0,15 10,15 25)'"
+    },
+    {
+      "line": 60,
+      "sql": "SET @star_line_horizontal_1= 'LINESTRING(10 15,20 15)'"
+    },
+    {
+      "line": 61,
+      "sql": "SET @star_line_vertical_1= 'LINESTRING(15 5,15 25)'"
+    },
+    {
+      "line": 62,
+      "sql": "SET @star_top_to_center_1= 'LINESTRING(15 25,15 10)'"
+    },
+    {
+      "line": 63,
+      "sql": "SET @star_lines_near_horizontal_1= 'MULTILINESTRING((25 0,0 15,15 30,0 5))'"
+    },
+    {
+      "line": 64,
+      "sql": "SET @star_lines_near_vertical_1= 'MULTILINESTRING((0 5,15 25,0 25))'"
+    },
+    {
+      "line": 65,
+      "sql": "SET @star_1= 'POLYGON((5 0,7 10,0 15,10 15,15 25,20 15,30 15,22 10,25 0,15 5,5 0))'"
+    },
+    {
+      "line": 66,
+      "sql": "SET @star_elem_vertical_val_1= '((5 0,15 25,25 0,15 5,5 0))'"
+    },
+    {
+      "line": 67,
+      "sql": "SET @star_elem_horizontal_val_1= '((25 0,0 15,30 15,22 10,25 0))'"
+    },
+    {
+      "line": 68,
+      "sql": "SET @star_of_elems_1='MULTIPOLYGON(((5 0,15 25,25 0,15 5,5 0)),((25 0,0 15,30 15,22 10,25 0)))'"
+    },
+    {
+      "line": 69,
+      "sql": "SET @star_collection_elems_1='GEOMETRYCOLLECTION(MULTIPOLYGON(((5 0,15 25,25 0,15 5,5 0)),((25 0,0 15,30 15,22 10,25 0))),POLYGON((5 0,7 10,0 15,10 15,15 25,20 15,30 15,22 10,25 0,15 5,5 0)),LINESTRING(15 25,15 10),MULTIPOINT(5 0,25 0),POINT(15 25))'"
+    },
+    {
+      "line": 72,
+      "sql": "SET @star_elem_vertical_2= 'POLYGON((15 0,25 25,35 0,25 5,15 0))'"
+    },
+    {
+      "line": 73,
+      "sql": "SET @star_elem_horizontal_2= 'POLYGON((35 0,10 15,40 15,32 10,35 0))'"
+    },
+    {
+      "line": 74,
+      "sql": "SET @star_center_2= 'POINT(25 10)'"
+    },
+    {
+      "line": 75,
+      "sql": "SET @star_top_2= 'POINT(25 25)'"
+    },
+    {
+      "line": 76,
+      "sql": "SET @star_bottom_left_2= 'POINT(15 0)'"
+    },
+    {
+      "line": 77,
+      "sql": "SET @star_bottom_right_2= 'POINT(35 0)'"
+    },
+    {
+      "line": 78,
+      "sql": "SET @star_bottom_points_2= 'MULTIPOINT(15 0,35 0)'"
+    },
+    {
+      "line": 79,
+      "sql": "SET @star_all_points_2= 'MULTIPOINT(15 0,35 0,35 10,25 25)'"
+    },
+    {
+      "line": 80,
+      "sql": "SET @star_line_horizontal_2= 'LINESTRING(20 15,30 15)'"
+    },
+    {
+      "line": 81,
+      "sql": "SET @star_line_vertical_2= 'LINESTRING(25 5,25 25)'"
+    },
+    {
+      "line": 82,
+      "sql": "SET @star_top_to_center_2= 'LINESTRING(25 25,25 10)'"
+    },
+    {
+      "line": 83,
+      "sql": "SET @star_lines_near_horizontal_2= 'MULTILINESTRING((35 0,10 15,25 30,10 5))'"
+    },
+    {
+      "line": 84,
+      "sql": "SET @star_lines_near_vertical_2= 'MULTILINESTRING((10 5,25 25,10 25))'"
+    },
+    {
+      "line": 85,
+      "sql": "SET @star_2= 'POLYGON((15 0,17 10,10 15,20 15,25 25,30 15,40 15,32 10,35 0,25 5,15 0))'"
+    },
+    {
+      "line": 86,
+      "sql": "SET @star_elem_vertical_val_2= '((15 0,25 25,35 0,25 5,15 0))'"
+    },
+    {
+      "line": 87,
+      "sql": "SET @star_elem_horizontal_val_2= '((35 0,10 15,40 15,32 10,35 0))'"
+    },
+    {
+      "line": 88,
+      "sql": "SET @star_of_elems_2='MULTIPOLYGON(((15 0,25 25,35 0,25 5,15 0)),((35 0,10 15,40 15,32 10,35 0)))'"
+    },
+    {
+      "line": 89,
+      "sql": "SET @star_collection_elems_2='GEOMETRYCOLLECTION(MULTIPOLYGON(((15 0,25 25,35 0,25 5,15 0)),((35 0,10 15,40 15,32 10,35 0))),POLYGON((15 0,17 10,10 15,20 15,25 25,30 15,40 15,32 10,35 0,25 5,15 0)),LINESTRING(25 25,25 10),MULTIPOINT(15 0,35 0),POINT(25 25))'"
+    },
+    {
+      "line": 92,
+      "sql": "SET @star_elem_vertical_3= 'POLYGON((65 0,75 25,85 0,75 5,65 0))'"
+    },
+    {
+      "line": 93,
+      "sql": "SET @star_elem_horizontal_3= 'POLYGON((85 0,60 15,90 15,82 10,85 0))'"
+    },
+    {
+      "line": 94,
+      "sql": "SET @star_center_3= 'POINT(75 10)'"
+    },
+    {
+      "line": 95,
+      "sql": "SET @star_top_3= 'POINT(75 25)'"
+    },
+    {
+      "line": 96,
+      "sql": "SET @star_bottom_left_3= 'POINT(65 0)'"
+    },
+    {
+      "line": 97,
+      "sql": "SET @star_bottom_right_3= 'POINT(85 0)'"
+    },
+    {
+      "line": 98,
+      "sql": "SET @star_bottom_points_3= 'MULTIPOINT(65 0,85 0)'"
+    },
+    {
+      "line": 99,
+      "sql": "SET @star_all_points_3= 'MULTIPOINT(65 0,85 0,75 10,75 25)'"
+    },
+    {
+      "line": 100,
+      "sql": "SET @star_line_horizontal_3= 'LINESTRING(70 15,80 15)'"
+    },
+    {
+      "line": 101,
+      "sql": "SET @star_line_vertical_3= 'LINESTRING(75 5,75 25)'"
+    },
+    {
+      "line": 102,
+      "sql": "SET @star_top_to_center_3= 'LINESTRING(75 25,75 10)'"
+    },
+    {
+      "line": 103,
+      "sql": "SET @star_lines_near_horizontal_3= 'MULTILINESTRING((85 0,60 15,85 30,60 5))'"
+    },
+    {
+      "line": 104,
+      "sql": "SET @star_lines_near_vertical_3= 'MULTILINESTRING((60 5,75 25,60 25))'"
+    },
+    {
+      "line": 105,
+      "sql": "SET @star_3= 'POLYGON((65 0,67 10,60 15,70 15,75 25,80 15,90 15,82 10,85 0,75 5,65 0))'"
+    },
+    {
+      "line": 106,
+      "sql": "SET @star_elem_vertical_val_3= '((65 0,75 25,85 0,75 5,65 0))'"
+    },
+    {
+      "line": 107,
+      "sql": "SET @star_elem_horizontal_val_3= '((85 0,60 15,90 15,82 10,85 0))'"
+    },
+    {
+      "line": 108,
+      "sql": "SET @star_of_elems_3='MULTIPOLYGON(((65 0,75 25,85 0,75 5,65 0)),((85 0,60 15,90 15,82 10,85 0)))'"
+    },
+    {
+      "line": 109,
+      "sql": "SET @star_collection_elems_3='GEOMETRYCOLLECTION(MULTIPOLYGON(((65 0,75 25,85 0,75 5,65 0)),((85 0,60 15,90 15,82 10,85 0))),POLYGON((65 0,67 10,60 15,70 15,75 25,80 15,90 15,82 10,85 0,75 5,65 0)),LINESTRING(75 25,75 10),MULTIPOINT(65 0,85 0),POINT(75 25))'"
+    },
+    {
+      "line": 113,
+      "sql": "INSERT INTO gis_geometrycollection VALUES\n (100,ST_GEOMFROMTEXT(@star)),\n (101,ST_GEOMFROMTEXT(@star_elem_vertical)),\n (102,ST_GEOMFROMTEXT(@star_elem_horizontal)),\n (103,ST_GEOMFROMTEXT(@star_of_elems)),\n (104,ST_GEOMFROMTEXT(@star_top)),\n (105,ST_GEOMFROMTEXT(@star_center)),\n (106,ST_GEOMFROMTEXT(@star_bottom_left)),\n (107,ST_GEOMFROMTEXT(@star_bottom_right)),\n (108,ST_GEOMFROMTEXT(@star_bottom_points)),\n (109,ST_GEOMFROMTEXT(@star_all_points)),\n (110,ST_GEOMFROMTEXT(@star_line_horizontal)),\n (111,ST_GEOMFROMTEXT(@star_line_vertical)),\n (112,ST_GEOMFROMTEXT(@star_top_to_center)),\n (113,ST_GEOMFROMTEXT(@star_lines_near_horizontal)),\n (114,ST_GEOMFROMTEXT(@star_lines_near_vertical)),\n (115,ST_GEOMFROMTEXT(@star_collection_elems))"
+    },
+    {
+      "line": 134,
+      "sql": "INSERT INTO gis_geometrycollection VALUES\n (200,ST_GEOMFROMTEXT(@star_1)),\n (201,ST_GEOMFROMTEXT(@star_elem_vertical_1)),\n (202,ST_GEOMFROMTEXT(@star_elem_horizontal_1)),\n (203,ST_GEOMFROMTEXT(@star_of_elems_1)),\n (204,ST_GEOMFROMTEXT(@star_top_1)),\n (205,ST_GEOMFROMTEXT(@star_center_1)),\n (206,ST_GEOMFROMTEXT(@star_bottom_left_1)),\n (207,ST_GEOMFROMTEXT(@star_bottom_right_1)),\n (208,ST_GEOMFROMTEXT(@star_bottom_points_1)),\n (209,ST_GEOMFROMTEXT(@star_all_points_1)),\n (210,ST_GEOMFROMTEXT(@star_line_horizontal_1)),\n (211,ST_GEOMFROMTEXT(@star_line_vertical_1)),\n (212,ST_GEOMFROMTEXT(@star_top_to_center_1)),\n (213,ST_GEOMFROMTEXT(@star_lines_near_horizontal_1)),\n (214,ST_GEOMFROMTEXT(@star_lines_near_vertical_1)),\n (215,ST_GEOMFROMTEXT(@star_collection_elems_1))"
+    },
+    {
+      "line": 155,
+      "sql": "INSERT INTO gis_geometrycollection VALUES\n (300,ST_GEOMFROMTEXT(@star_2)),\n (301,ST_GEOMFROMTEXT(@star_elem_vertical_2)),\n (302,ST_GEOMFROMTEXT(@star_elem_horizontal_2)),\n (303,ST_GEOMFROMTEXT(@star_of_elems_2)),\n (304,ST_GEOMFROMTEXT(@star_top_2)),\n (305,ST_GEOMFROMTEXT(@star_center_2)),\n (306,ST_GEOMFROMTEXT(@star_bottom_left_2)),\n (307,ST_GEOMFROMTEXT(@star_bottom_right_2)),\n (308,ST_GEOMFROMTEXT(@star_bottom_points_2)),\n (309,ST_GEOMFROMTEXT(@star_all_points_2)),\n (310,ST_GEOMFROMTEXT(@star_line_horizontal_2)),\n (311,ST_GEOMFROMTEXT(@star_line_vertical_2)),\n (312,ST_GEOMFROMTEXT(@star_top_to_center_2)),\n (313,ST_GEOMFROMTEXT(@star_lines_near_horizontal_2)),\n (314,ST_GEOMFROMTEXT(@star_lines_near_vertical_2)),\n (315,ST_GEOMFROMTEXT(@star_collection_elems_2))"
+    },
+    {
+      "line": 176,
+      "sql": "INSERT INTO gis_geometrycollection VALUES\n (400,ST_GEOMFROMTEXT(@star_3)),\n (401,ST_GEOMFROMTEXT(@star_elem_vertical_3)),\n (402,ST_GEOMFROMTEXT(@star_elem_horizontal_3)),\n (403,ST_GEOMFROMTEXT(@star_of_elems_3)),\n (404,ST_GEOMFROMTEXT(@star_top_3)),\n (405,ST_GEOMFROMTEXT(@star_center_3)),\n (406,ST_GEOMFROMTEXT(@star_bottom_left_3)),\n (407,ST_GEOMFROMTEXT(@star_bottom_right_3)),\n (408,ST_GEOMFROMTEXT(@star_bottom_points_3)),\n (409,ST_GEOMFROMTEXT(@star_all_points_3)),\n (410,ST_GEOMFROMTEXT(@star_line_horizontal_3)),\n (411,ST_GEOMFROMTEXT(@star_line_vertical_3)),\n (412,ST_GEOMFROMTEXT(@star_top_to_center_3)),\n (413,ST_GEOMFROMTEXT(@star_lines_near_horizontal_3)),\n (414,ST_GEOMFROMTEXT(@star_lines_near_vertical_3)),\n (415,ST_GEOMFROMTEXT(@star_collection_elems_3))"
+    },
+    {
+      "line": 195,
+      "sql": "CREATE TABLE gis_geometrycollection_2 SELECT fid as fid2,g as g2 FROM gis_geometrycollection"
+    },
+    {
+      "line": 200,
+      "sql": "SELECT count(ST_ASTEXT(g) != 'NULL') FROM gis_geometrycollection"
+    },
+    {
+      "line": 202,
+      "sql": "SELECT count(ST_ASTEXT(g2) != 'NULL') FROM gis_geometrycollection_2"
+    },
+    {
+      "line": 215,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_center),ST_GEOMFROMTEXT(@star_center))"
+    },
+    {
+      "line": 217,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_top),ST_GEOMFROMTEXT(@star_center))"
+    },
+    {
+      "line": 219,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_center)) FROM gis_geometrycollection WHERE fid=105"
+    },
+    {
+      "line": 221,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT('POINT(0 0)'),ST_GEOMFROMTEXT('POINT(0 0)')) c"
+    },
+    {
+      "line": 223,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT('POINT(0 0)'),ST_GEOMFROMTEXT('POINT(10 0)')) c"
+    },
+    {
+      "line": 228,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_bottom_left),ST_GEOMFROMTEXT(@star_bottom_points))"
+    },
+    {
+      "line": 230,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_top),ST_GEOMFROMTEXT(@star_bottom_points))"
+    },
+    {
+      "line": 232,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_bottom_points)) FROM gis_geometrycollection WHERE fid=106"
+    },
+    {
+      "line": 234,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT('POINT(0 0)'),ST_GEOMFROMTEXT('MULTIPOINT(0 0)')) c"
+    },
+    {
+      "line": 236,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT('POINT(0 0)'),ST_GEOMFROMTEXT('MULTIPOINT(0 0,10 0)')) c"
+    },
+    {
+      "line": 238,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT('POINT(5 0)'),ST_GEOMFROMTEXT('MULTIPOINT(0 0,5 0,10 0)')) c"
+    },
+    {
+      "line": 240,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT('POINT(10 0)'),ST_GEOMFROMTEXT('MULTIPOINT(0 0,5 0,10 0)')) c"
+    },
+    {
+      "line": 242,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT('POINT(20 0)'),ST_GEOMFROMTEXT('MULTIPOINT(0 0,5 0,10 0)')) c"
+    },
+    {
+      "line": 247,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_top),ST_GEOMFROMTEXT(@star_top_to_center))"
+    },
+    {
+      "line": 249,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_top),ST_GEOMFROMTEXT(@star_line_horizontal))"
+    },
+    {
+      "line": 251,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_top_to_center)) FROM gis_geometrycollection WHERE fid=104"
+    },
+    {
+      "line": 253,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT('POINT(0 0)'),ST_GEOMFROMTEXT('LINESTRING(0 0,10 0)')) c"
+    },
+    {
+      "line": 255,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT('POINT(5 0)'),ST_GEOMFROMTEXT('LINESTRING(0 0,10 0)')) c"
+    },
+    {
+      "line": 257,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT('POINT(20 0)'),ST_GEOMFROMTEXT('LINESTRING(0 0,10 0,20 0)')) c"
+    },
+    {
+      "line": 259,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT('POINT(20 0)'),ST_GEOMFROMTEXT('LINESTRING(0 0,10 0)')) c"
+    },
+    {
+      "line": 264,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_top),ST_GEOMFROMTEXT(@star_lines_near_vertical))"
+    },
+    {
+      "line": 266,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_top),ST_GEOMFROMTEXT(@star_lines_near_horizontal))"
+    },
+    {
+      "line": 268,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_lines_near_vertical)) FROM gis_geometrycollection WHERE fid=104"
+    },
+    {
+      "line": 270,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT('POINT(0 0)'),ST_GEOMFROMTEXT('MULTILINESTRING((0 0,10 0))')) c"
+    },
+    {
+      "line": 272,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT('POINT(10 0)'),ST_GEOMFROMTEXT('MULTILINESTRING((0 0,5 0),(5 0,10 0))')) c"
+    },
+    {
+      "line": 274,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT('POINT(5 0)'),ST_GEOMFROMTEXT('MULTILINESTRING((0 0,5 0,10 0))')) c"
+    },
+    {
+      "line": 276,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT('POINT(20 0)'),ST_GEOMFROMTEXT('MULTILINESTRING((0 0,5 0),(5 0,10 0))')) c"
+    },
+    {
+      "line": 281,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_top),ST_GEOMFROMTEXT(@star))"
+    },
+    {
+      "line": 283,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_center),ST_GEOMFROMTEXT(@star))"
+    },
+    {
+      "line": 285,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_top),ST_GEOMFROMTEXT(@star_elem_horizontal))"
+    },
+    {
+      "line": 287,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_top),ST_GEOMFROMTEXT(@star_elem_vertical))"
+    },
+    {
+      "line": 289,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star)) FROM gis_geometrycollection WHERE fid=104"
+    },
+    {
+      "line": 291,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT('POINT(0 0)'),ST_GEOMFROMTEXT('POLYGON((0 0,10 0,10 10,0 10,0 0))')) c"
+    },
+    {
+      "line": 293,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT('POINT(5 0)'),ST_GEOMFROMTEXT('POLYGON((0 0,10 0,10 10,0 10,0 0))')) c"
+    },
+    {
+      "line": 295,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT('POINT(5 5)'),ST_GEOMFROMTEXT('POLYGON((0 0,10 0,10 10,0 10,0 0),(4 4,4 6,6 6,6 4,4 4))')) c"
+    },
+    {
+      "line": 297,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT('POINT(20 20)'),ST_GEOMFROMTEXT('POLYGON((0 0,10 0,10 10,0 10,0 0))')) c"
+    },
+    {
+      "line": 302,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_top),ST_GEOMFROMTEXT(@star_of_elems))"
+    },
+    {
+      "line": 304,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT('POINT(-0.01 0)'),ST_GEOMFROMTEXT(@star_of_elems))"
+    },
+    {
+      "line": 306,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_of_elems)) FROM gis_geometrycollection WHERE fid=104"
+    },
+    {
+      "line": 308,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT('POINT(0 0)'),ST_GEOMFROMTEXT('MULTIPOLYGON(((0 0,10 0,10 10,0 10,0 0)))')) c"
+    },
+    {
+      "line": 310,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT('POINT(20 20)'),ST_GEOMFROMTEXT('MULTIPOLYGON(((0 0,10 0,10 10,0 10,0 0)),((10 10,10 20,20 20,20 10,10 10)))')) c"
+    },
+    {
+      "line": 312,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT('POINT(5 5)'),ST_GEOMFROMTEXT('MULTIPOLYGON(((0 0,10 0,10 10,0 10,0 0),(4 4,4 6,6 6,6 4,4 4)))')) c"
+    },
+    {
+      "line": 314,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT('POINT(20 20)'),ST_GEOMFROMTEXT('MULTIPOLYGON(((0 0,10 0,10 10,0 10,0 0),(4 4,4 6,6 6,6 4,4 4)))')) c"
+    },
+    {
+      "line": 319,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_top),ST_GEOMFROMTEXT(@star_collection_elems))"
+    },
+    {
+      "line": 321,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT('POINT(-0.01 0)'),ST_GEOMFROMTEXT(@star_collection_elems))"
+    },
+    {
+      "line": 323,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_collection_elems)) FROM gis_geometrycollection WHERE fid=104"
+    },
+    {
+      "line": 325,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_top),ST_GEOMFROMTEXT(@star_collection_multilinestr))"
+    },
+    {
+      "line": 327,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT('POINT(5 5)'),ST_GEOMFROMTEXT('GEOMETRYCOLLECTION(GEOMETRYCOLLECTION())')) c"
+    },
+    {
+      "line": 329,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT('POINT(5 5)'),ST_GEOMFROMTEXT('GEOMETRYCOLLECTION(POINT(5 5))')) c"
+    },
+    {
+      "line": 331,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT('POINT(5 5)'),ST_GEOMFROMTEXT('GEOMETRYCOLLECTION(MULTIPOINT(0 0,5 5,10 10),GEOMETRYCOLLECTION())')) c"
+    },
+    {
+      "line": 333,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT('POINT(0 0)'),ST_GEOMFROMTEXT('GEOMETRYCOLLECTION(GEOMETRYCOLLECTION(POLYGON((0 0,10 0,10 10,0 10,0 0))))')) c"
+    },
+    {
+      "line": 335,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT('POINT(20 20)'),ST_GEOMFROMTEXT('GEOMETRYCOLLECTION(GEOMETRYCOLLECTION(POLYGON((0 0,10 0,10 10,0 10,0 0))))')) c"
+    },
+    {
+      "line": 340,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_all_points),ST_GEOMFROMTEXT(@star_top))"
+    },
+    {
+      "line": 342,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_bottom_points),ST_GEOMFROMTEXT(@star_center))"
+    },
+    {
+      "line": 344,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_bottom_left)) FROM gis_geometrycollection WHERE fid=108"
+    },
+    {
+      "line": 349,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_all_points),ST_GEOMFROMTEXT(@star_bottom_points))"
+    },
+    {
+      "line": 351,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_bottom_points),ST_GEOMFROMTEXT(@star_all_points))"
+    },
+    {
+      "line": 353,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_all_points)) FROM gis_geometrycollection WHERE fid=208"
+    },
+    {
+      "line": 355,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_all_points)) FROM gis_geometrycollection WHERE fid=308"
+    },
+    {
+      "line": 360,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_all_points),ST_GEOMFROMTEXT(@star_top_to_center))"
+    },
+    {
+      "line": 362,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_top_to_center)) FROM gis_geometrycollection WHERE fid=109"
+    },
+    {
+      "line": 364,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_top_to_center)) FROM gis_geometrycollection WHERE fid=209"
+    },
+    {
+      "line": 366,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_top_to_center)) FROM gis_geometrycollection WHERE fid=309"
+    },
+    {
+      "line": 371,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_all_points),ST_GEOMFROMTEXT(@star_lines_near_vertical))"
+    },
+    {
+      "line": 373,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_all_points),ST_GEOMFROMTEXT(@star_lines_near_horizontal))"
+    },
+    {
+      "line": 375,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_lines_near_horizontal)) FROM gis_geometrycollection WHERE fid=109"
+    },
+    {
+      "line": 380,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_all_points),ST_GEOMFROMTEXT(@star_elem_vertical))"
+    },
+    {
+      "line": 382,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_all_points),ST_GEOMFROMTEXT(@star_elem_horizontal))"
+    },
+    {
+      "line": 384,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_elem_horizontal)) FROM gis_geometrycollection WHERE fid=109"
+    },
+    {
+      "line": 386,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_elem_horizontal)) FROM gis_geometrycollection WHERE fid=209"
+    },
+    {
+      "line": 388,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_elem_horizontal)) FROM gis_geometrycollection WHERE fid=309"
+    },
+    {
+      "line": 393,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT('MULTIPOINT(0 0,0 30,30 25)'),ST_GEOMFROMTEXT(@star_of_elems))"
+    },
+    {
+      "line": 395,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_all_points),ST_GEOMFROMTEXT(@star_of_elems))"
+    },
+    {
+      "line": 397,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_of_elems)) FROM gis_geometrycollection WHERE fid=109"
+    },
+    {
+      "line": 399,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_of_elems)) FROM gis_geometrycollection WHERE fid=209"
+    },
+    {
+      "line": 401,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_of_elems)) FROM gis_geometrycollection WHERE fid=309"
+    },
+    {
+      "line": 406,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT('MULTIPOINT(0 0,0 30,30 25)'),ST_GEOMFROMTEXT(@star_collection_elems))"
+    },
+    {
+      "line": 408,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_all_points),ST_GEOMFROMTEXT(@star_collection_elems))"
+    },
+    {
+      "line": 410,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_collection_elems)) FROM gis_geometrycollection WHERE fid=109"
+    },
+    {
+      "line": 412,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_collection_elems)) FROM gis_geometrycollection WHERE fid=209"
+    },
+    {
+      "line": 414,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_collection_elems)) FROM gis_geometrycollection WHERE fid=309"
+    },
+    {
+      "line": 416,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_all_points),ST_GEOMFROMTEXT(@star_collection_multilinestr))"
+    },
+    {
+      "line": 421,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_top_to_center),ST_GEOMFROMTEXT(@star_center))"
+    },
+    {
+      "line": 423,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_top_to_center),ST_GEOMFROMTEXT(@star_bottom_left))"
+    },
+    {
+      "line": 425,
+      "sql": "SELECT MBRCOVEREDBY(g,g2) FROM gis_geometrycollection,gis_geometrycollection_2 WHERE fid=110 and fid2=105"
+    },
+    {
+      "line": 430,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_line_vertical),ST_GEOMFROMTEXT('MULTIPOINT(15 10,15 25)'))"
+    },
+    {
+      "line": 432,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_line_vertical),ST_GEOMFROMTEXT(@star_all_points))"
+    },
+    {
+      "line": 434,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT('MULTIPOINT(15 10,15 25)')) FROM gis_geometrycollection WHERE fid=111"
+    },
+    {
+      "line": 436,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT('MULTIPOINT(15 10,15 25)')) FROM gis_geometrycollection WHERE fid=311"
+    },
+    {
+      "line": 438,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT('MULTIPOINT(15 10,15 25)')) FROM gis_geometrycollection WHERE fid=411"
+    },
+    {
+      "line": 443,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_line_vertical),ST_GEOMFROMTEXT(@star_top_to_center))"
+    },
+    {
+      "line": 445,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_top_to_center),ST_GEOMFROMTEXT(@star_line_vertical))"
+    },
+    {
+      "line": 447,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_top_to_center)) FROM gis_geometrycollection WHERE fid=111"
+    },
+    {
+      "line": 449,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_top_to_center)) FROM gis_geometrycollection WHERE fid=311"
+    },
+    {
+      "line": 451,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_top_to_center)) FROM gis_geometrycollection WHERE fid=411"
+    },
+    {
+      "line": 456,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_line_horizontal),ST_GEOMFROMTEXT(@star_lines_near_horizontal))"
+    },
+    {
+      "line": 458,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_line_horizontal),ST_GEOMFROMTEXT(@star_lines_near_vertical))"
+    },
+    {
+      "line": 460,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_lines_near_horizontal)) FROM gis_geometrycollection WHERE fid=110"
+    },
+    {
+      "line": 465,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_line_horizontal),ST_GEOMFROMTEXT('POLYGON((11 15,19 15,19 10,11 15))'))"
+    },
+    {
+      "line": 467,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_line_horizontal),ST_GEOMFROMTEXT(@star_elem_horizontal))"
+    },
+    {
+      "line": 469,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_line_horizontal),ST_GEOMFROMTEXT(@star_elem_horizontal_2))"
+    },
+    {
+      "line": 471,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_line_horizontal),ST_GEOMFROMTEXT(@star_elem_horizontal_3))"
+    },
+    {
+      "line": 473,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT('POLYGON((11 15,19 15,11 15))')) FROM gis_geometrycollection WHERE fid=110"
+    },
+    {
+      "line": 478,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_line_horizontal),ST_GEOMFROMTEXT('MULTIPOLYGON(((11 15,19 15,11 15)),((25 0,0 15,25 0)))'))"
+    },
+    {
+      "line": 480,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_line_horizontal),ST_GEOMFROMTEXT(@star_of_elems))"
+    },
+    {
+      "line": 482,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_line_horizontal),ST_GEOMFROMTEXT(@star_of_elems_2))"
+    },
+    {
+      "line": 484,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_line_horizontal),ST_GEOMFROMTEXT(@star_of_elems_3))"
+    },
+    {
+      "line": 486,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT('MULTIPOLYGON(((11 15,19 15,11 15)),((25 0,0 15,25 0)))')) c FROM gis_geometrycollection WHERE fid=110"
+    },
+    {
+      "line": 491,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_line_horizontal),ST_GEOMFROMTEXT(@star_collection_elems))"
+    },
+    {
+      "line": 493,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_line_horizontal),ST_GEOMFROMTEXT(@star_collection_elems_2))"
+    },
+    {
+      "line": 495,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_line_horizontal),ST_GEOMFROMTEXT(@star_collection_elems_3))"
+    },
+    {
+      "line": 497,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_collection_elems)) FROM gis_geometrycollection WHERE fid=110"
+    },
+    {
+      "line": 499,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_line_horizontal),ST_GEOMFROMTEXT(@star_collection_multilinestr))"
+    },
+    {
+      "line": 504,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_lines_near_vertical),ST_GEOMFROMTEXT(@star_top))"
+    },
+    {
+      "line": 506,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_lines_near_vertical),ST_GEOMFROMTEXT(@star_center))"
+    },
+    {
+      "line": 508,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_lines_near_vertical),ST_GEOMFROMTEXT(@star_center_2))"
+    },
+    {
+      "line": 510,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_lines_near_vertical),ST_GEOMFROMTEXT(@star_center_3))"
+    },
+    {
+      "line": 512,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_top)) FROM gis_geometrycollection WHERE fid=114"
+    },
+    {
+      "line": 517,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_lines_near_vertical),ST_GEOMFROMTEXT(@star_bottom_points))"
+    },
+    {
+      "line": 519,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_lines_near_vertical),ST_GEOMFROMTEXT(@star_all_points))"
+    },
+    {
+      "line": 521,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_bottom_points)) FROM gis_geometrycollection WHERE fid=114"
+    },
+    {
+      "line": 523,
+      "sql": "SELECT MBRCOVEREDBY(g,g2) FROM gis_geometrycollection,gis_geometrycollection_2 WHERE fid=114 and fid2=108"
+    },
+    {
+      "line": 528,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_lines_near_vertical),ST_GEOMFROMTEXT(@star_line_vertical))"
+    },
+    {
+      "line": 530,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_lines_near_vertical),ST_GEOMFROMTEXT(@star_line_horizontal))"
+    },
+    {
+      "line": 532,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_lines_near_vertical),ST_GEOMFROMTEXT(@star_line_horizontal_2))"
+    },
+    {
+      "line": 534,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_lines_near_vertical),ST_GEOMFROMTEXT(@star_line_horizontal_3))"
+    },
+    {
+      "line": 536,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_line_vertical)) FROM gis_geometrycollection WHERE fid=114"
+    },
+    {
+      "line": 541,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_lines_near_vertical),ST_GEOMFROMTEXT('MULTILINESTRING((0 5,15 25,0 15))'))"
+    },
+    {
+      "line": 543,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_lines_near_vertical),ST_GEOMFROMTEXT(@star_lines_near_horizontal))"
+    },
+    {
+      "line": 545,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_lines_near_vertical),ST_GEOMFROMTEXT(@star_lines_near_horizontal_3))"
+    },
+    {
+      "line": 547,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT('MULTILINESTRING((0 5,15 25,0 15))')) c FROM gis_geometrycollection WHERE fid=114"
+    },
+    {
+      "line": 552,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_lines_near_vertical),ST_GEOMFROMTEXT(@star_elem_vertical))"
+    },
+    {
+      "line": 554,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_lines_near_vertical),ST_GEOMFROMTEXT(@star_elem_horizontal))"
+    },
+    {
+      "line": 556,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_lines_near_vertical),ST_GEOMFROMTEXT(@star_elem_horizontal_2))"
+    },
+    {
+      "line": 558,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_lines_near_vertical),ST_GEOMFROMTEXT(@star_elem_horizontal_3))"
+    },
+    {
+      "line": 560,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_elem_vertical)) FROM gis_geometrycollection WHERE fid=114"
+    },
+    {
+      "line": 565,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT('MULTILINESTRING((0 25,25 0,25 30))'),ST_GEOMFROMTEXT(@star_elem_vertical))"
+    },
+    {
+      "line": 567,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_lines_near_vertical),ST_GEOMFROMTEXT(@star_of_elems))"
+    },
+    {
+      "line": 569,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_of_elems)) FROM gis_geometrycollection WHERE fid=114"
+    },
+    {
+      "line": 574,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT('MULTILINESTRING((0 25,25 0,25 30))'),ST_GEOMFROMTEXT(@star_collection_elems))"
+    },
+    {
+      "line": 576,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_lines_near_vertical),ST_GEOMFROMTEXT(@star_collection_elems))"
+    },
+    {
+      "line": 578,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_collection_elems)) FROM gis_geometrycollection WHERE fid=114"
+    },
+    {
+      "line": 580,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_lines_near_vertical),ST_GEOMFROMTEXT(@star_collection_multilinestr))"
+    },
+    {
+      "line": 585,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star),ST_GEOMFROMTEXT(@star_bottom_left))"
+    },
+    {
+      "line": 587,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_elem_vertical),ST_GEOMFROMTEXT('POINT(0 0)'))"
+    },
+    {
+      "line": 589,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_top)) FROM gis_geometrycollection WHERE fid=100"
+    },
+    {
+      "line": 591,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_center)) FROM gis_geometrycollection WHERE fid=200"
+    },
+    {
+      "line": 593,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_center)) FROM gis_geometrycollection WHERE fid=300"
+    },
+    {
+      "line": 595,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_center)) FROM gis_geometrycollection WHERE fid=400"
+    },
+    {
+      "line": 600,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star),ST_GEOMFROMTEXT(@star_all_points))"
+    },
+    {
+      "line": 602,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_elem_vertical),ST_GEOMFROMTEXT('MULTIPOINT(0 0,30 25)'))"
+    },
+    {
+      "line": 604,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_all_points)) FROM gis_geometrycollection WHERE fid=100"
+    },
+    {
+      "line": 606,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_all_points)) FROM gis_geometrycollection WHERE fid=300"
+    },
+    {
+      "line": 608,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_all_points)) FROM gis_geometrycollection WHERE fid=400"
+    },
+    {
+      "line": 613,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star),ST_GEOMFROMTEXT(@star_line_vertical))"
+    },
+    {
+      "line": 615,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_elem_vertical),ST_GEOMFROMTEXT(@star_line_horizontal))"
+    },
+    {
+      "line": 617,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_line_vertical)) FROM gis_geometrycollection WHERE fid=100"
+    },
+    {
+      "line": 619,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_line_vertical)) FROM gis_geometrycollection WHERE fid=300"
+    },
+    {
+      "line": 621,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_line_vertical)) FROM gis_geometrycollection WHERE fid=400"
+    },
+    {
+      "line": 623,
+      "sql": "SELECT MBRCOVEREDBY(g,g2) FROM gis_geometrycollection,gis_geometrycollection_2 WHERE fid=100 and fid2=111"
+    },
+    {
+      "line": 628,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star),ST_GEOMFROMTEXT(@star_lines_near_vertical))"
+    },
+    {
+      "line": 630,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_elem_vertical),ST_GEOMFROMTEXT(@star_lines_near_horizontal))"
+    },
+    {
+      "line": 632,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_lines_near_vertical)) FROM gis_geometrycollection WHERE fid=100"
+    },
+    {
+      "line": 634,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_lines_near_vertical)) FROM gis_geometrycollection WHERE fid=300"
+    },
+    {
+      "line": 636,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_lines_near_vertical)) FROM gis_geometrycollection WHERE fid=400"
+    },
+    {
+      "line": 641,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star),ST_GEOMFROMTEXT(@star_elem_vertical))"
+    },
+    {
+      "line": 643,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_elem_vertical),ST_GEOMFROMTEXT(@star))"
+    },
+    {
+      "line": 645,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT('POLYGON((25 0,25 5,30 0,25 0))')) c FROM gis_geometrycollection WHERE fid=100"
+    },
+    {
+      "line": 647,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT('POLYGON((25 15,25 20,30 15,25 15))')) c FROM gis_geometrycollection WHERE fid=100"
+    },
+    {
+      "line": 649,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_elem_vertical)) FROM gis_geometrycollection WHERE fid=400"
+    },
+    {
+      "line": 654,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star),ST_GEOMFROMTEXT(@star_of_elems))"
+    },
+    {
+      "line": 656,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_elem_vertical),ST_GEOMFROMTEXT(@star_of_elems))"
+    },
+    {
+      "line": 658,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT('MULTIPOLYGON(((25 0,25 5,30 0,25 0)),((25 15,25 20,30 15,25 15)))')) c FROM gis_geometrycollection WHERE fid=100"
+    },
+    {
+      "line": 660,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_of_elems)) FROM gis_geometrycollection WHERE fid=300"
+    },
+    {
+      "line": 662,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_of_elems)) FROM gis_geometrycollection WHERE fid=400"
+    },
+    {
+      "line": 667,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star),ST_GEOMFROMTEXT(@star_collection_elems))"
+    },
+    {
+      "line": 669,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_elem_vertical),ST_GEOMFROMTEXT(@star_collection_elems))"
+    },
+    {
+      "line": 671,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_collection_elems)) FROM gis_geometrycollection WHERE fid=300"
+    },
+    {
+      "line": 673,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_collection_elems)) FROM gis_geometrycollection WHERE fid=400"
+    },
+    {
+      "line": 675,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star),ST_GEOMFROMTEXT(@star_collection_multilinestr))"
+    },
+    {
+      "line": 680,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_of_elems),ST_GEOMFROMTEXT(@star_top))"
+    },
+    {
+      "line": 682,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_of_elems),ST_GEOMFROMTEXT('POINT(30 30)'))"
+    },
+    {
+      "line": 684,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_top)) FROM gis_geometrycollection WHERE fid=103"
+    },
+    {
+      "line": 686,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_top)) FROM gis_geometrycollection WHERE fid=403"
+    },
+    {
+      "line": 691,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_of_elems),ST_GEOMFROMTEXT(@star_bottom_points))"
+    },
+    {
+      "line": 693,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_of_elems),ST_GEOMFROMTEXT('MULTIPOINT(30 30,0 35)'))"
+    },
+    {
+      "line": 695,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_bottom_points)) FROM gis_geometrycollection WHERE fid=103"
+    },
+    {
+      "line": 697,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_bottom_points)) FROM gis_geometrycollection WHERE fid=403"
+    },
+    {
+      "line": 702,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_of_elems),ST_GEOMFROMTEXT(@star_top_to_center))"
+    },
+    {
+      "line": 704,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_of_elems),ST_GEOMFROMTEXT('LINESTRING(30 30,0 35)'))"
+    },
+    {
+      "line": 706,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_top_to_center)) FROM gis_geometrycollection WHERE fid=103"
+    },
+    {
+      "line": 708,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_top_to_center)) FROM gis_geometrycollection WHERE fid=403"
+    },
+    {
+      "line": 713,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_of_elems),ST_GEOMFROMTEXT(@star_lines_near_vertical))"
+    },
+    {
+      "line": 715,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_of_elems),ST_GEOMFROMTEXT('MULTILINESTRING((0 30,30 30,0 35))'))"
+    },
+    {
+      "line": 717,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_lines_near_vertical)) FROM gis_geometrycollection WHERE fid=103"
+    },
+    {
+      "line": 719,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_lines_near_vertical)) FROM gis_geometrycollection WHERE fid=403"
+    },
+    {
+      "line": 724,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_of_elems),ST_GEOMFROMTEXT(@star_elem_vertical))"
+    },
+    {
+      "line": 726,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_of_elems),ST_GEOMFROMTEXT('POLYGON((25 0,25 5,30 0,25 0))'))"
+    },
+    {
+      "line": 728,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_of_elems),ST_GEOMFROMTEXT('POLYGON((0 0,15 25,35 0,0 0))'))"
+    },
+    {
+      "line": 730,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_elem_vertical)) FROM gis_geometrycollection WHERE fid=103"
+    },
+    {
+      "line": 732,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_elem_vertical)) FROM gis_geometrycollection WHERE fid=303"
+    },
+    {
+      "line": 734,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_elem_vertical)) FROM gis_geometrycollection WHERE fid=403"
+    },
+    {
+      "line": 739,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_of_elems),ST_GEOMFROMTEXT('MULTIPOLYGON(((25 0,25 5,30 0,25 0)),((25 15,25 20,30 15,25 15)))'))"
+    },
+    {
+      "line": 741,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_of_elems),ST_GEOMFROMTEXT('MULTIPOLYGON(((0 0,15 25,35 0,0 0),(5 0,15 25,25 0,15 5,5 0)))'))"
+    },
+    {
+      "line": 743,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_of_elems)) FROM gis_geometrycollection WHERE fid=103"
+    },
+    {
+      "line": 745,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_of_elems)) FROM gis_geometrycollection WHERE fid=303"
+    },
+    {
+      "line": 747,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_of_elems)) FROM gis_geometrycollection WHERE fid=403"
+    },
+    {
+      "line": 749,
+      "sql": "SELECT MBRCOVEREDBY(g,g2) FROM gis_geometrycollection,gis_geometrycollection_2 WHERE fid=103 and fid2=103"
+    },
+    {
+      "line": 754,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_collection_elems)) FROM gis_geometrycollection WHERE fid=103"
+    },
+    {
+      "line": 756,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_collection_elems)) FROM gis_geometrycollection WHERE fid=303"
+    },
+    {
+      "line": 758,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_collection_elems)) FROM gis_geometrycollection WHERE fid=403"
+    },
+    {
+      "line": 760,
+      "sql": "SELECT MBRCOVEREDBY(g,g2) FROM gis_geometrycollection,gis_geometrycollection_2 WHERE fid=103 and fid2=115"
+    },
+    {
+      "line": 762,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_of_elems),ST_GEOMFROMTEXT(@star_collection_elems))"
+    },
+    {
+      "line": 767,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_collection_elems),ST_GEOMFROMTEXT(@star_top))"
+    },
+    {
+      "line": 769,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_collection_elems),ST_GEOMFROMTEXT('POINT(30 30)'))"
+    },
+    {
+      "line": 771,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_top)) FROM gis_geometrycollection WHERE fid=115"
+    },
+    {
+      "line": 773,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_top)) FROM gis_geometrycollection WHERE fid=415"
+    },
+    {
+      "line": 778,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_collection_elems),ST_GEOMFROMTEXT(@star_bottom_points))"
+    },
+    {
+      "line": 780,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_collection_elems),ST_GEOMFROMTEXT('MULTIPOINT(30 30,0 35)'))"
+    },
+    {
+      "line": 782,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_bottom_points)) FROM gis_geometrycollection WHERE fid=115"
+    },
+    {
+      "line": 784,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_bottom_points)) FROM gis_geometrycollection WHERE fid=415"
+    },
+    {
+      "line": 789,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_collection_elems),ST_GEOMFROMTEXT(@star_top_to_center))"
+    },
+    {
+      "line": 791,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_collection_elems),ST_GEOMFROMTEXT('LINESTRING(30 30,0 35)'))"
+    },
+    {
+      "line": 793,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_top_to_center)) FROM gis_geometrycollection WHERE fid=115"
+    },
+    {
+      "line": 795,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_top_to_center)) FROM gis_geometrycollection WHERE fid=415"
+    },
+    {
+      "line": 800,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_collection_elems),ST_GEOMFROMTEXT(@star_lines_near_vertical))"
+    },
+    {
+      "line": 802,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_collection_elems),ST_GEOMFROMTEXT('MULTILINESTRING((0 30,30 30,0 35))'))"
+    },
+    {
+      "line": 804,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_lines_near_vertical)) FROM gis_geometrycollection WHERE fid=115"
+    },
+    {
+      "line": 806,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_lines_near_vertical)) FROM gis_geometrycollection WHERE fid=415"
+    },
+    {
+      "line": 811,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_collection_elems),ST_GEOMFROMTEXT(@star_elem_vertical))"
+    },
+    {
+      "line": 813,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_collection_elems),ST_GEOMFROMTEXT('POLYGON((25 0,25 5,30 0,25 0))'))"
+    },
+    {
+      "line": 815,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_collection_elems),ST_GEOMFROMTEXT('POLYGON((0 0,15 25,35 0,0 0))'))"
+    },
+    {
+      "line": 817,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_elem_vertical)) FROM gis_geometrycollection WHERE fid=115"
+    },
+    {
+      "line": 819,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_elem_vertical)) FROM gis_geometrycollection WHERE fid=315"
+    },
+    {
+      "line": 821,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_elem_vertical)) FROM gis_geometrycollection WHERE fid=415"
+    },
+    {
+      "line": 826,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_collection_elems),ST_GEOMFROMTEXT('MULTIPOLYGON(((25 0,25 5,30 0,25 0)),((25 15,25 20,30 15,25 15)))'))"
+    },
+    {
+      "line": 828,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_collection_elems),ST_GEOMFROMTEXT('MULTIPOLYGON(((0 0,15 25,35 0,0 0),(5 0,15 25,25 0,15 5,5 0)))'))"
+    },
+    {
+      "line": 830,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_collection_elems)) FROM gis_geometrycollection WHERE fid=115"
+    },
+    {
+      "line": 832,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_collection_elems)) FROM gis_geometrycollection WHERE fid=315"
+    },
+    {
+      "line": 834,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_collection_elems)) FROM gis_geometrycollection WHERE fid=415"
+    },
+    {
+      "line": 836,
+      "sql": "SELECT MBRCOVEREDBY(g,g2) FROM gis_geometrycollection,gis_geometrycollection_2 WHERE fid=115 and fid2=103"
+    },
+    {
+      "line": 841,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_collection_elems)) FROM gis_geometrycollection WHERE fid=115"
+    },
+    {
+      "line": 843,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_collection_elems)) FROM gis_geometrycollection WHERE fid=315"
+    },
+    {
+      "line": 845,
+      "sql": "SELECT MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_collection_elems)) FROM gis_geometrycollection WHERE fid=415"
+    },
+    {
+      "line": 847,
+      "sql": "SELECT MBRCOVEREDBY(g,g2) FROM gis_geometrycollection,gis_geometrycollection_2 WHERE fid=115 and fid2=115"
+    },
+    {
+      "line": 849,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_collection_elems),ST_GEOMFROMTEXT(@star_collection_elems))"
+    },
+    {
+      "line": 855,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_top,0),ST_GEOMFROMTEXT(@star_center,0))"
+    },
+    {
+      "line": 857,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_top,4145),ST_GEOMFROMTEXT(@star_center,4145))"
+    },
+    {
+      "line": 859,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_top,4326),ST_GEOMFROMTEXT(@star_center,4326))"
+    },
+    {
+      "line": 861,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_top,4135),ST_GEOMFROMTEXT(@star_center,4135))"
+    },
+    {
+      "line": 863,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_top,4145),ST_GEOMFROMTEXT(@star_center,4145))"
+    },
+    {
+      "line": 865,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_top,4326),ST_GEOMFROMTEXT(@star_center,4326))"
+    },
+    {
+      "line": 867,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_top,4135),ST_GEOMFROMTEXT(@star_center,4135))"
+    },
+    {
+      "line": 869,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_top,-1),ST_GEOMFROMTEXT(@star_center,-1))"
+    },
+    {
+      "line": 871,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_top,-1024),ST_GEOMFROMTEXT(@star_center,-1024))"
+    },
+    {
+      "line": 873,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_top,4294967295000),ST_GEOMFROMTEXT(@star_center,4294967295000))"
+    },
+    {
+      "line": 879,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_top),ST_GEOMFROMTEXT(@star_center,4326))"
+    },
+    {
+      "line": 882,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_top,4145),ST_GEOMFROMTEXT(@star_center,4326))"
+    },
+    {
+      "line": 885,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_top,4145),ST_GEOMFROMTEXT(@star_center,4326))"
+    },
+    {
+      "line": 887,
+      "sql": "SELECT MBRCOVEREDBY(NULL,ST_GEOMFROMTEXT(@star_top))"
+    },
+    {
+      "line": 889,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_of_elems),NULL)"
+    },
+    {
+      "line": 891,
+      "sql": "SELECT MBRCOVEREDBY(g,NULL) FROM gis_geometrycollection,gis_geometrycollection_2 WHERE fid=103 and fid2=103"
+    },
+    {
+      "line": 893,
+      "sql": "SELECT MBRCOVEREDBY(NULL,NULL)"
+    },
+    {
+      "line": 896,
+      "sql": "SELECT MBRCOVEREDBY(fid,NULL) FROM gis_geometrycollection,gis_geometrycollection_2 WHERE fid=103 and fid2=103"
+    },
+    {
+      "line": 899,
+      "sql": "SELECT MBRCOVEREDBY(fid,ST_GEOMFROMTEXT(@star_top)) FROM gis_geometrycollection,gis_geometrycollection_2 WHERE fid=103 and fid2=103"
+    },
+    {
+      "line": 902,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_of_elems),fid) FROM gis_geometrycollection,gis_geometrycollection_2 WHERE fid=103 and fid2=103"
+    },
+    {
+      "line": 904,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT('POINT(a 0)'),ST_GEOMFROMTEXT('LINESTRING(0 0,10 10)')) c"
+    },
+    {
+      "line": 906,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT('POINT(! 0)'),ST_GEOMFROMTEXT('LINESTRING(0 0,10 10)')) c"
+    },
+    {
+      "line": 909,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT('POINT('!' 0)'),ST_GEOMFROMTEXT('LINESTRING(0 0,10 10)'))"
+    },
+    {
+      "line": 911,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT('POINT(12,34 0)'),ST_GEOMFROMTEXT('LINESTRING(0 0,10 10)')) c"
+    },
+    {
+      "line": 913,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT('LINESTRING(a 0,10 10)'),ST_GEOMFROMTEXT('LINESTRING(0 0,10 10)')) c"
+    },
+    {
+      "line": 915,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT('LINESTRING(0 0,! 10)'),ST_GEOMFROMTEXT('LINESTRING(0 0,10 10)')) c"
+    },
+    {
+      "line": 918,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT('LINESTRING('!' 0,10 10)'),ST_GEOMFROMTEXT('LINESTRING(0 0,10 10)'))"
+    },
+    {
+      "line": 920,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT('LINESTRING(12,34 0,10 10)'),ST_GEOMFROMTEXT('LINESTRING(0 0,10 10)')) c"
+    },
+    {
+      "line": 922,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT('POLYGON((a 0,10 10,10 0,0 0))'),ST_GEOMFROMTEXT('LINESTRING(0 0,10 10)')) c"
+    },
+    {
+      "line": 924,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT('POLYGON((0 0,! 10,10 0,0 0))'),ST_GEOMFROMTEXT('LINESTRING(0 0,10 10)')) c"
+    },
+    {
+      "line": 927,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT('POLYGON(('!' 0,10 10,10 0,0 0))'),ST_GEOMFROMTEXT('LINESTRING(0 0,10 10)'))"
+    },
+    {
+      "line": 929,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT('POLYGON((12,34 0,10 10,10 0,0 0))'),ST_GEOMFROMTEXT('LINESTRING(0 0,10 10)')) c"
+    },
+    {
+      "line": 931,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT('POLYGON((12,34 0,10 10,10 0,0 0)'),ST_GEOMFROMTEXT('LINESTRING(0 0,10 10)')) c"
+    },
+    {
+      "line": 934,
+      "sql": "SELECT MBRCOVEREDBY(,)"
+    },
+    {
+      "line": 937,
+      "sql": "SELECT MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_of_elems),)"
+    },
+    {
+      "line": 940,
+      "sql": "SELECT MBRCOVEREDBY(,ST_GEOMFROMTEXT(@star_top))"
+    },
+    {
+      "line": 943,
+      "sql": "DROP TABLE gis_geometrycollection"
+    },
+    {
+      "line": 944,
+      "sql": "DROP TABLE gis_geometrycollection_2"
+    },
+    {
+      "line": 951,
+      "sql": "SELECT MBRCOVEREDBY(\n  ST_GEOMFROMTEXT('POINT(0 0)', 0),\n  ST_GEOMFROMTEXT('POINT(0 0)', 0)\n) c"
+    },
+    {
+      "line": 957,
+      "sql": "SELECT MBRCOVEREDBY(\n  ST_GEOMFROMTEXT('POINT(0 0)', 2000),\n  ST_GEOMFROMTEXT('POINT(0 0)', 2000)\n) c"
+    },
+    {
+      "line": 963,
+      "sql": "SELECT MBRCOVEREDBY(\n  ST_GEOMFROMTEXT('POINT(0 0)', 4326),\n  ST_GEOMFROMTEXT('POINT(0 0)', 4326)\n) c"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "count(ST_ASTEXT(g) != 'NULL')",
+      "64"
+    ],
+    [
+      "count(ST_ASTEXT(g2) != 'NULL')",
+      "64"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_center),ST_GEOMFROMTEXT(@star_center))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_top),ST_GEOMFROMTEXT(@star_center))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_center))",
+      "1"
+    ],
+    [
+      "c",
+      "1"
+    ],
+    [
+      "c",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_bottom_left),ST_GEOMFROMTEXT(@star_bottom_points))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_top),ST_GEOMFROMTEXT(@star_bottom_points))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_bottom_points))",
+      "1"
+    ],
+    [
+      "c",
+      "1"
+    ],
+    [
+      "c",
+      "1"
+    ],
+    [
+      "c",
+      "1"
+    ],
+    [
+      "c",
+      "1"
+    ],
+    [
+      "c",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_top),ST_GEOMFROMTEXT(@star_top_to_center))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_top),ST_GEOMFROMTEXT(@star_line_horizontal))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_top_to_center))",
+      "1"
+    ],
+    [
+      "c",
+      "1"
+    ],
+    [
+      "c",
+      "1"
+    ],
+    [
+      "c",
+      "1"
+    ],
+    [
+      "c",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_top),ST_GEOMFROMTEXT(@star_lines_near_vertical))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_top),ST_GEOMFROMTEXT(@star_lines_near_horizontal))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_lines_near_vertical))",
+      "1"
+    ],
+    [
+      "c",
+      "1"
+    ],
+    [
+      "c",
+      "1"
+    ],
+    [
+      "c",
+      "1"
+    ],
+    [
+      "c",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_top),ST_GEOMFROMTEXT(@star))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_center),ST_GEOMFROMTEXT(@star))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_top),ST_GEOMFROMTEXT(@star_elem_horizontal))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_top),ST_GEOMFROMTEXT(@star_elem_vertical))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star))",
+      "1"
+    ],
+    [
+      "c",
+      "1"
+    ],
+    [
+      "c",
+      "1"
+    ],
+    [
+      "c",
+      "1"
+    ],
+    [
+      "c",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_top),ST_GEOMFROMTEXT(@star_of_elems))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT('POINT(-0.01 0)'),ST_GEOMFROMTEXT(@star_of_elems))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_of_elems))",
+      "1"
+    ],
+    [
+      "c",
+      "1"
+    ],
+    [
+      "c",
+      "1"
+    ],
+    [
+      "c",
+      "1"
+    ],
+    [
+      "c",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_top),ST_GEOMFROMTEXT(@star_collection_elems))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT('POINT(-0.01 0)'),ST_GEOMFROMTEXT(@star_collection_elems))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_collection_elems))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_top),ST_GEOMFROMTEXT(@star_collection_multilinestr))",
+      "1"
+    ],
+    [
+      "c",
+      "NULL"
+    ],
+    [
+      "c",
+      "1"
+    ],
+    [
+      "c",
+      "NULL"
+    ],
+    [
+      "c",
+      "NULL"
+    ],
+    [
+      "c",
+      "NULL"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_all_points),ST_GEOMFROMTEXT(@star_top))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_bottom_points),ST_GEOMFROMTEXT(@star_center))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_bottom_left))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_all_points),ST_GEOMFROMTEXT(@star_bottom_points))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_bottom_points),ST_GEOMFROMTEXT(@star_all_points))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_all_points))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_all_points))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_all_points),ST_GEOMFROMTEXT(@star_top_to_center))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_top_to_center))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_top_to_center))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_top_to_center))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_all_points),ST_GEOMFROMTEXT(@star_lines_near_vertical))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_all_points),ST_GEOMFROMTEXT(@star_lines_near_horizontal))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_lines_near_horizontal))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_all_points),ST_GEOMFROMTEXT(@star_elem_vertical))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_all_points),ST_GEOMFROMTEXT(@star_elem_horizontal))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_elem_horizontal))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_elem_horizontal))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_elem_horizontal))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT('MULTIPOINT(0 0,0 30,30 25)'),ST_GEOMFROMTEXT(@star_of_elems))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_all_points),ST_GEOMFROMTEXT(@star_of_elems))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_of_elems))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_of_elems))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_of_elems))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT('MULTIPOINT(0 0,0 30,30 25)'),ST_GEOMFROMTEXT(@star_collection_elems))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_all_points),ST_GEOMFROMTEXT(@star_collection_elems))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_collection_elems))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_collection_elems))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_collection_elems))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_all_points),ST_GEOMFROMTEXT(@star_collection_multilinestr))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_top_to_center),ST_GEOMFROMTEXT(@star_center))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_top_to_center),ST_GEOMFROMTEXT(@star_bottom_left))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,g2)",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_line_vertical),ST_GEOMFROMTEXT('MULTIPOINT(15 10,15 25)'))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_line_vertical),ST_GEOMFROMTEXT(@star_all_points))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT('MULTIPOINT(15 10,15 25)'))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT('MULTIPOINT(15 10,15 25)'))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT('MULTIPOINT(15 10,15 25)'))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_line_vertical),ST_GEOMFROMTEXT(@star_top_to_center))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_top_to_center),ST_GEOMFROMTEXT(@star_line_vertical))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_top_to_center))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_top_to_center))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_top_to_center))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_line_horizontal),ST_GEOMFROMTEXT(@star_lines_near_horizontal))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_line_horizontal),ST_GEOMFROMTEXT(@star_lines_near_vertical))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_lines_near_horizontal))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_line_horizontal),ST_GEOMFROMTEXT('POLYGON((11 15,19 15,19 10,11 15))'))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_line_horizontal),ST_GEOMFROMTEXT(@star_elem_horizontal))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_line_horizontal),ST_GEOMFROMTEXT(@star_elem_horizontal_2))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_line_horizontal),ST_GEOMFROMTEXT(@star_elem_horizontal_3))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT('POLYGON((11 15,19 15,11 15))'))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_line_horizontal),ST_GEOMFROMTEXT('MULTIPOLYGON(((11 15,19 15,11 15)),((25 0,0 15,25 0)))'))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_line_horizontal),ST_GEOMFROMTEXT(@star_of_elems))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_line_horizontal),ST_GEOMFROMTEXT(@star_of_elems_2))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_line_horizontal),ST_GEOMFROMTEXT(@star_of_elems_3))",
+      "0"
+    ],
+    [
+      "c",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_line_horizontal),ST_GEOMFROMTEXT(@star_collection_elems))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_line_horizontal),ST_GEOMFROMTEXT(@star_collection_elems_2))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_line_horizontal),ST_GEOMFROMTEXT(@star_collection_elems_3))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_collection_elems))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_line_horizontal),ST_GEOMFROMTEXT(@star_collection_multilinestr))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_lines_near_vertical),ST_GEOMFROMTEXT(@star_top))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_lines_near_vertical),ST_GEOMFROMTEXT(@star_center))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_lines_near_vertical),ST_GEOMFROMTEXT(@star_center_2))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_lines_near_vertical),ST_GEOMFROMTEXT(@star_center_3))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_top))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_lines_near_vertical),ST_GEOMFROMTEXT(@star_bottom_points))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_lines_near_vertical),ST_GEOMFROMTEXT(@star_all_points))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_bottom_points))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,g2)",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_lines_near_vertical),ST_GEOMFROMTEXT(@star_line_vertical))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_lines_near_vertical),ST_GEOMFROMTEXT(@star_line_horizontal))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_lines_near_vertical),ST_GEOMFROMTEXT(@star_line_horizontal_2))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_lines_near_vertical),ST_GEOMFROMTEXT(@star_line_horizontal_3))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_line_vertical))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_lines_near_vertical),ST_GEOMFROMTEXT('MULTILINESTRING((0 5,15 25,0 15))'))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_lines_near_vertical),ST_GEOMFROMTEXT(@star_lines_near_horizontal))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_lines_near_vertical),ST_GEOMFROMTEXT(@star_lines_near_horizontal_3))",
+      "0"
+    ],
+    [
+      "c",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_lines_near_vertical),ST_GEOMFROMTEXT(@star_elem_vertical))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_lines_near_vertical),ST_GEOMFROMTEXT(@star_elem_horizontal))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_lines_near_vertical),ST_GEOMFROMTEXT(@star_elem_horizontal_2))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_lines_near_vertical),ST_GEOMFROMTEXT(@star_elem_horizontal_3))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_elem_vertical))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT('MULTILINESTRING((0 25,25 0,25 30))'),ST_GEOMFROMTEXT(@star_elem_vertical))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_lines_near_vertical),ST_GEOMFROMTEXT(@star_of_elems))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_of_elems))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT('MULTILINESTRING((0 25,25 0,25 30))'),ST_GEOMFROMTEXT(@star_collection_elems))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_lines_near_vertical),ST_GEOMFROMTEXT(@star_collection_elems))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_collection_elems))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_lines_near_vertical),ST_GEOMFROMTEXT(@star_collection_multilinestr))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star),ST_GEOMFROMTEXT(@star_bottom_left))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_elem_vertical),ST_GEOMFROMTEXT('POINT(0 0)'))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_top))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_center))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_center))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_center))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star),ST_GEOMFROMTEXT(@star_all_points))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_elem_vertical),ST_GEOMFROMTEXT('MULTIPOINT(0 0,30 25)'))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_all_points))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_all_points))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_all_points))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star),ST_GEOMFROMTEXT(@star_line_vertical))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_elem_vertical),ST_GEOMFROMTEXT(@star_line_horizontal))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_line_vertical))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_line_vertical))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_line_vertical))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,g2)",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star),ST_GEOMFROMTEXT(@star_lines_near_vertical))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_elem_vertical),ST_GEOMFROMTEXT(@star_lines_near_horizontal))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_lines_near_vertical))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_lines_near_vertical))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_lines_near_vertical))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star),ST_GEOMFROMTEXT(@star_elem_vertical))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_elem_vertical),ST_GEOMFROMTEXT(@star))",
+      "1"
+    ],
+    [
+      "c",
+      "0"
+    ],
+    [
+      "c",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_elem_vertical))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star),ST_GEOMFROMTEXT(@star_of_elems))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_elem_vertical),ST_GEOMFROMTEXT(@star_of_elems))",
+      "1"
+    ],
+    [
+      "c",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_of_elems))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_of_elems))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star),ST_GEOMFROMTEXT(@star_collection_elems))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_elem_vertical),ST_GEOMFROMTEXT(@star_collection_elems))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_collection_elems))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_collection_elems))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star),ST_GEOMFROMTEXT(@star_collection_multilinestr))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_of_elems),ST_GEOMFROMTEXT(@star_top))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_of_elems),ST_GEOMFROMTEXT('POINT(30 30)'))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_top))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_top))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_of_elems),ST_GEOMFROMTEXT(@star_bottom_points))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_of_elems),ST_GEOMFROMTEXT('MULTIPOINT(30 30,0 35)'))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_bottom_points))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_bottom_points))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_of_elems),ST_GEOMFROMTEXT(@star_top_to_center))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_of_elems),ST_GEOMFROMTEXT('LINESTRING(30 30,0 35)'))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_top_to_center))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_top_to_center))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_of_elems),ST_GEOMFROMTEXT(@star_lines_near_vertical))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_of_elems),ST_GEOMFROMTEXT('MULTILINESTRING((0 30,30 30,0 35))'))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_lines_near_vertical))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_lines_near_vertical))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_of_elems),ST_GEOMFROMTEXT(@star_elem_vertical))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_of_elems),ST_GEOMFROMTEXT('POLYGON((25 0,25 5,30 0,25 0))'))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_of_elems),ST_GEOMFROMTEXT('POLYGON((0 0,15 25,35 0,0 0))'))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_elem_vertical))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_elem_vertical))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_elem_vertical))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_of_elems),ST_GEOMFROMTEXT('MULTIPOLYGON(((25 0,25 5,30 0,25 0)),((25 15,25 20,30 15,25 15)))'))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_of_elems),ST_GEOMFROMTEXT('MULTIPOLYGON(((0 0,15 25,35 0,0 0),(5 0,15 25,25 0,15 5,5 0)))'))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_of_elems))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_of_elems))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_of_elems))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,g2)",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_collection_elems))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_collection_elems))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_collection_elems))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,g2)",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_of_elems),ST_GEOMFROMTEXT(@star_collection_elems))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_collection_elems),ST_GEOMFROMTEXT(@star_top))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_collection_elems),ST_GEOMFROMTEXT('POINT(30 30)'))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_top))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_top))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_collection_elems),ST_GEOMFROMTEXT(@star_bottom_points))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_collection_elems),ST_GEOMFROMTEXT('MULTIPOINT(30 30,0 35)'))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_bottom_points))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_bottom_points))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_collection_elems),ST_GEOMFROMTEXT(@star_top_to_center))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_collection_elems),ST_GEOMFROMTEXT('LINESTRING(30 30,0 35)'))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_top_to_center))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_top_to_center))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_collection_elems),ST_GEOMFROMTEXT(@star_lines_near_vertical))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_collection_elems),ST_GEOMFROMTEXT('MULTILINESTRING((0 30,30 30,0 35))'))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_lines_near_vertical))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_lines_near_vertical))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_collection_elems),ST_GEOMFROMTEXT(@star_elem_vertical))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_collection_elems),ST_GEOMFROMTEXT('POLYGON((25 0,25 5,30 0,25 0))'))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_collection_elems),ST_GEOMFROMTEXT('POLYGON((0 0,15 25,35 0,0 0))'))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_elem_vertical))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_elem_vertical))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_elem_vertical))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_collection_elems),ST_GEOMFROMTEXT('MULTIPOLYGON(((25 0,25 5,30 0,25 0)),((25 15,25 20,30 15,25 15)))'))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_collection_elems),ST_GEOMFROMTEXT('MULTIPOLYGON(((0 0,15 25,35 0,0 0),(5 0,15 25,25 0,15 5,5 0)))'))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_collection_elems))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_collection_elems))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_collection_elems))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,g2)",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_collection_elems))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_collection_elems))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,ST_GEOMFROMTEXT(@star_collection_elems))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(g,g2)",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_collection_elems),ST_GEOMFROMTEXT(@star_collection_elems))",
+      "1"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_top,0),ST_GEOMFROMTEXT(@star_center,0))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_top,4145),ST_GEOMFROMTEXT(@star_center,4145))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_top,4326),ST_GEOMFROMTEXT(@star_center,4326))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_top,4135),ST_GEOMFROMTEXT(@star_center,4135))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_top,4145),ST_GEOMFROMTEXT(@star_center,4145))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_top,4326),ST_GEOMFROMTEXT(@star_center,4326))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_top,4135),ST_GEOMFROMTEXT(@star_center,4135))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_top,-1),ST_GEOMFROMTEXT(@star_center,-1))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_top,-1024),ST_GEOMFROMTEXT(@star_center,-1024))",
+      "0"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_top,4294967295000),ST_GEOMFROMTEXT(@star_center,4294967295000))",
+      "0"
+    ],
+    [
+      "ERROR HY000: Binary geometry function mbrcoveredby given two geometries of different srids: 0 and 4326, which should have been identical."
+    ],
+    [
+      "ERROR HY000: Binary geometry function mbrcoveredby given two geometries of different srids: 4145 and 4326, which should have been identical."
+    ],
+    [
+      "ERROR HY000: Binary geometry function mbrcoveredby given two geometries of different srids: 4145 and 4326, which should have been identical."
+    ],
+    [
+      "MBRCOVEREDBY(NULL,ST_GEOMFROMTEXT(@star_top))",
+      "NULL"
+    ],
+    [
+      "MBRCOVEREDBY(ST_GEOMFROMTEXT(@star_of_elems),NULL)",
+      "NULL"
+    ],
+    [
+      "MBRCOVEREDBY(g,NULL)",
+      "NULL"
+    ],
+    [
+      "MBRCOVEREDBY(NULL,NULL)",
+      "NULL"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type int for operation 'mbrcoveredby'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type int for operation 'mbrcoveredby'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type int for operation 'mbrcoveredby'"
+    ],
+    [
+      "c",
+      "NULL"
+    ],
+    [
+      "c",
+      "NULL"
+    ],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '!' 0)'),ST_GEOMFROMTEXT('LINESTRING(0 0,10 10)'))' at line 1"
+    ],
+    [
+      "c",
+      "NULL"
+    ],
+    [
+      "c",
+      "NULL"
+    ],
+    [
+      "c",
+      "NULL"
+    ],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '!' 0,10 10)'),ST_GEOMFROMTEXT('LINESTRING(0 0,10 10)'))' at line 1"
+    ],
+    [
+      "c",
+      "NULL"
+    ],
+    [
+      "c",
+      "NULL"
+    ],
+    [
+      "c",
+      "NULL"
+    ],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '!' 0,10 10,10 0,0 0))'),ST_GEOMFROMTEXT('LINESTRING(0 0,10 10)'))' at line 1"
+    ],
+    [
+      "c",
+      "NULL"
+    ],
+    [
+      "c",
+      "NULL"
+    ],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near ')' at line 1"
+    ],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near ')' at line 1"
+    ],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'ST_GEOMFROMTEXT(@star_top))' at line 1"
+    ],
+    [],
+    [],
+    [
+      "c",
+      "1"
+    ],
+    [
+      "c",
+      "1"
+    ],
+    [
+      "c",
+      "1"
+    ]
+  ]
+}

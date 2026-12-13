@@ -1,0 +1,21 @@
+{
+  "name": "partition_ucs2",
+  "category": "other",
+  "source": "mysql-test/main/partition_ucs2.test",
+  "statement_li": [
+    {
+      "line": 12,
+      "sql": "SET NAMES utf8"
+    },
+    {
+      "line": 14,
+      "sql": "CREATE OR REPLACE TABLE t1 (a TIME)\n  PARTITION BY LIST COLUMNS (a) (PARTITION p0 VALUES IN (_ucs2 0x0411))"
+    }
+  ],
+  "expected_li": [
+    [],
+    [
+      "ERROR HY000: This partition function is not allowed"
+    ]
+  ]
+}

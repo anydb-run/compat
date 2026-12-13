@@ -1,0 +1,261 @@
+{
+  "name": "func_equal",
+  "category": "func",
+  "source": "mysql-test/main/func_equal.test",
+  "statement_li": [
+    {
+      "line": 3,
+      "sql": "drop table if exists t1,t2"
+    },
+    {
+      "line": 14,
+      "sql": "select 0<=>0,0.0<=>0.0,0E0=0E0,\"A\"<=>\"A\",NULL<=>NULL"
+    },
+    {
+      "line": 15,
+      "sql": "select 1<=>0,0<=>NULL,NULL<=>0"
+    },
+    {
+      "line": 16,
+      "sql": "select 1.0<=>0.0,0.0<=>NULL,NULL<=>0.0"
+    },
+    {
+      "line": 17,
+      "sql": "select \"A\"<=>\"B\",\"A\"<=>NULL,NULL<=>\"A\""
+    },
+    {
+      "line": 18,
+      "sql": "select 0<=>0.0, 0.0<=>0E0, 0E0<=>\"0\", 10.0<=>1E1, 10<=>10.0, 10<=>1E1"
+    },
+    {
+      "line": 19,
+      "sql": "select 1.0<=>0E1,10<=>NULL,NULL<=>0.0, NULL<=>0E0"
+    },
+    {
+      "line": 25,
+      "sql": "create table t1 (id int, value int)"
+    },
+    {
+      "line": 26,
+      "sql": "create table t2 (id int, value int)"
+    },
+    {
+      "line": 28,
+      "sql": "insert into t1 values (1,null)"
+    },
+    {
+      "line": 29,
+      "sql": "insert into t2 values (1,null)"
+    },
+    {
+      "line": 31,
+      "sql": "select t1.*, t2.*, t1.value<=>t2.value from t1, t2 where t1.id=t2.id and t1.id=1"
+    },
+    {
+      "line": 32,
+      "sql": "select * from t1 where id <=>id"
+    },
+    {
+      "line": 33,
+      "sql": "select * from t1 where value <=> value"
+    },
+    {
+      "line": 34,
+      "sql": "select * from t1 where id <=> value or value<=>id"
+    },
+    {
+      "line": 35,
+      "sql": "drop table t1,t2"
+    },
+    {
+      "line": 40,
+      "sql": "create table t1 (a bigint unsigned)"
+    },
+    {
+      "line": 41,
+      "sql": "insert into t1 values (4828532208463511553)"
+    },
+    {
+      "line": 42,
+      "sql": "select * from t1 where a = '4828532208463511553'"
+    },
+    {
+      "line": 43,
+      "sql": "select * from t1 where a in ('4828532208463511553')"
+    },
+    {
+      "line": 44,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 55,
+      "sql": "CREATE TABLE t0(c0 INT)"
+    },
+    {
+      "line": 56,
+      "sql": "INSERT INTO t0 VALUES (1)"
+    },
+    {
+      "line": 57,
+      "sql": "SELECT (c0 > (NULL <=> 0)) IS NULL AS c1 FROM t0"
+    },
+    {
+      "line": 58,
+      "sql": "DROP TABLE t0"
+    },
+    {
+      "line": 67,
+      "sql": "CREATE FUNCTION f() RETURNS ROW TYPE OF t RETURN 1"
+    },
+    {
+      "line": 68,
+      "sql": "CREATE TABLE t (a INT)"
+    },
+    {
+      "line": 70,
+      "sql": "SELECT ROW(f(),1)=ROW(1,1) AS eq"
+    },
+    {
+      "line": 71,
+      "sql": "DROP FUNCTION f"
+    },
+    {
+      "line": 72,
+      "sql": "DROP TABLE t"
+    },
+    {
+      "line": 80,
+      "sql": "CREATE FUNCTION f() RETURNS ROW TYPE OF t RETURN 1"
+    },
+    {
+      "line": 81,
+      "sql": "CREATE TABLE t (c INT KEY,c2 INT,UNIQUE (c2))"
+    },
+    {
+      "line": 84,
+      "sql": "SELECT ROW(COALESCE(f()),1)=ROW(1,1) AS eq"
+    },
+    {
+      "line": 87,
+      "sql": "SELECT ROW(COALESCE(ROW(1,1)),1)=ROW(1,1) AS eq"
+    },
+    {
+      "line": 90,
+      "sql": "SELECT ROW(1,1)=ROW(COALESCE(f()),1) AS eq"
+    },
+    {
+      "line": 93,
+      "sql": "SELECT ROW(1,1)=ROW(COALESCE(ROW(1,1)),1) AS eq"
+    },
+    {
+      "line": 96,
+      "sql": "SELECT ROW(COALESCE(f()),1)=ROW(COALESCE(f()),1) AS eq"
+    },
+    {
+      "line": 99,
+      "sql": "SELECT ROW(1, COALESCE(f()), 1)=ROW(1, COALESCE(f()), 1) AS eq"
+    },
+    {
+      "line": 101,
+      "sql": "DROP FUNCTION f"
+    },
+    {
+      "line": 102,
+      "sql": "DROP TABLE t"
+    }
+  ],
+  "expected_li": [
+    [],
+    [
+      "0<=>0\t0.0<=>0.0\t0E0=0E0\t\"A\"<=>\"A\"\tNULL<=>NULL",
+      "1\t1\t1\t1\t1"
+    ],
+    [
+      "1<=>0\t0<=>NULL\tNULL<=>0",
+      "0\t0\t0"
+    ],
+    [
+      "1.0<=>0.0\t0.0<=>NULL\tNULL<=>0.0",
+      "0\t0\t0"
+    ],
+    [
+      "\"A\"<=>\"B\"\t\"A\"<=>NULL\tNULL<=>\"A\"",
+      "0\t0\t0"
+    ],
+    [
+      "0<=>0.0\t0.0<=>0E0\t0E0<=>\"0\"\t10.0<=>1E1\t10<=>10.0\t10<=>1E1",
+      "1\t1\t1\t1\t1\t1"
+    ],
+    [
+      "1.0<=>0E1\t10<=>NULL\tNULL<=>0.0\tNULL<=>0E0",
+      "0\t0\t0\t0"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "id\tvalue\tid\tvalue\tt1.value<=>t2.value",
+      "1\tNULL\t1\tNULL\t1"
+    ],
+    [
+      "id\tvalue",
+      "1\tNULL"
+    ],
+    [
+      "id\tvalue",
+      "1\tNULL"
+    ],
+    [
+      "id\tvalue"
+    ],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "4828532208463511553"
+    ],
+    [
+      "a",
+      "4828532208463511553"
+    ],
+    [],
+    [],
+    [],
+    [
+      "c1",
+      "0"
+    ],
+    [],
+    [],
+    [],
+    [
+      "ERROR HY000: Illegal parameter data types row and int for operation '='"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'coalesce'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'coalesce'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'coalesce'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'coalesce'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'coalesce'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'coalesce'"
+    ],
+    [],
+    []
+  ]
+}

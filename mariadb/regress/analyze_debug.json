@@ -1,0 +1,47 @@
+{
+  "name": "analyze_debug",
+  "category": "show",
+  "source": "mysql-test/main/analyze_debug.test",
+  "statement_li": [
+    {
+      "line": 4,
+      "sql": "SET @save_use_stat_tables= @@use_stat_tables"
+    },
+    {
+      "line": 5,
+      "sql": "SET use_stat_tables= PREFERABLY"
+    },
+    {
+      "line": 6,
+      "sql": "CREATE TABLE t1 (a int)"
+    },
+    {
+      "line": 7,
+      "sql": "insert into t1 values (1),(2),(3)"
+    },
+    {
+      "line": 9,
+      "sql": "SET STATEMENT debug_dbug=\"d,fail_2call_open_only_one_table\" for\nANALYZE TABLE t1"
+    },
+    {
+      "line": 12,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 13,
+      "sql": "SET use_stat_tables= @save_use_stat_tables"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t1\tanalyze\tstatus\tOperation failed"
+    ],
+    [],
+    []
+  ]
+}

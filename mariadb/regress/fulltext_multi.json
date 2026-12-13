@@ -1,0 +1,69 @@
+{
+  "name": "fulltext_multi",
+  "category": "other",
+  "source": "mysql-test/main/fulltext_multi.test",
+  "statement_li": [
+    {
+      "line": 3,
+      "sql": "DROP TABLE IF EXISTS t1"
+    },
+    {
+      "line": 6,
+      "sql": "CREATE TABLE t1 (\n  a int(11) NOT NULL auto_increment,\n  b text,\n  c varchar(254) default NULL,\n  PRIMARY KEY (a),\n  FULLTEXT KEY bb(b),\n  FULLTEXT KEY cc(c),\n  FULLTEXT KEY a(b,c)\n)"
+    },
+    {
+      "line": 16,
+      "sql": "INSERT INTO t1 VALUES (1,'lala lolo lili','oooo aaaa pppp')"
+    },
+    {
+      "line": 17,
+      "sql": "INSERT INTO t1 VALUES (2,'asdf fdsa','lkjh fghj')"
+    },
+    {
+      "line": 18,
+      "sql": "INSERT INTO t1 VALUES (3,'qpwoei','zmxnvb')"
+    },
+    {
+      "line": 20,
+      "sql": "SELECT a, round(MATCH  b  AGAINST ('lala lkjh'),5) FROM t1"
+    },
+    {
+      "line": 21,
+      "sql": "SELECT a, round(MATCH  c  AGAINST ('lala lkjh'),5) FROM t1"
+    },
+    {
+      "line": 22,
+      "sql": "SELECT a, round(MATCH b,c AGAINST ('lala lkjh'),5) FROM t1"
+    },
+    {
+      "line": 23,
+      "sql": "drop table t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a\tround(MATCH  b  AGAINST ('lala lkjh'),5)",
+      "1\t0.67003",
+      "2\t0.00000",
+      "3\t0.00000"
+    ],
+    [
+      "a\tround(MATCH  c  AGAINST ('lala lkjh'),5)",
+      "1\t0.00000",
+      "2\t0.67756",
+      "3\t0.00000"
+    ],
+    [
+      "a\tround(MATCH b,c AGAINST ('lala lkjh'),5)",
+      "1\t0.64841",
+      "2\t0.66266",
+      "3\t0.00000"
+    ],
+    []
+  ]
+}

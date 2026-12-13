@@ -1,0 +1,99 @@
+{
+  "name": "rollback",
+  "category": "trans",
+  "source": "mysql-test/main/rollback.test",
+  "statement_li": [
+    {
+      "line": 6,
+      "sql": "drop table if exists t1"
+    },
+    {
+      "line": 11,
+      "sql": "create table t1 (n int not null primary key) engine=myisam"
+    },
+    {
+      "line": 12,
+      "sql": "begin work"
+    },
+    {
+      "line": 13,
+      "sql": "insert into t1 values (4)"
+    },
+    {
+      "line": 14,
+      "sql": "insert into t1 values (5)"
+    },
+    {
+      "line": 15,
+      "sql": "rollback"
+    },
+    {
+      "line": 16,
+      "sql": "select @@warning_count"
+    },
+    {
+      "line": 17,
+      "sql": "select @@error_count"
+    },
+    {
+      "line": 18,
+      "sql": "show warnings"
+    },
+    {
+      "line": 19,
+      "sql": "show errors"
+    },
+    {
+      "line": 20,
+      "sql": "select * from t1"
+    },
+    {
+      "line": 21,
+      "sql": "select @@warning_count"
+    },
+    {
+      "line": 22,
+      "sql": "show warnings"
+    },
+    {
+      "line": 23,
+      "sql": "drop table t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "@@warning_count",
+      "1"
+    ],
+    [
+      "@@error_count",
+      "0"
+    ],
+    [
+      "Level\tCode\tMessage",
+      "Warning\t1196\tSome non-transactional changed tables couldn't be rolled back"
+    ],
+    [
+      "Level\tCode\tMessage"
+    ],
+    [
+      "n",
+      "4",
+      "5"
+    ],
+    [
+      "@@warning_count",
+      "0"
+    ],
+    [
+      "Level\tCode\tMessage"
+    ],
+    []
+  ]
+}

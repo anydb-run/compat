@@ -1,0 +1,430 @@
+{
+  "name": "count_distinct",
+  "category": "query",
+  "source": "mysql-test/main/count_distinct.test",
+  "statement_li": [
+    {
+      "line": 5,
+      "sql": "create table t1 (libname varchar(21) not null, city text, primary key (libname))"
+    },
+    {
+      "line": 6,
+      "sql": "create table t2 (isbn varchar(21) not null, author text, title text, primary key (isbn))"
+    },
+    {
+      "line": 7,
+      "sql": "create table t3 (isbn varchar(21) not null, libname varchar(21) not null, quantity int ,primary key (isbn,libname))"
+    },
+    {
+      "line": 8,
+      "sql": "insert into t2 values ('001','Daffy','A duck''s life')"
+    },
+    {
+      "line": 9,
+      "sql": "insert into t2 values ('002','Bugs','A rabbit\\'s life')"
+    },
+    {
+      "line": 10,
+      "sql": "insert into t2 values ('003','Cowboy','Life on the range')"
+    },
+    {
+      "line": 11,
+      "sql": "insert into t2 values ('000','Anonymous','Wanna buy this book?')"
+    },
+    {
+      "line": 12,
+      "sql": "insert into t2 values ('004','Best Seller','One Heckuva book')"
+    },
+    {
+      "line": 13,
+      "sql": "insert into t2 values ('005','EveryoneBuys','This very book')"
+    },
+    {
+      "line": 14,
+      "sql": "insert into t2 values ('006','San Fran','It is a san fran lifestyle')"
+    },
+    {
+      "line": 15,
+      "sql": "insert into t2 values ('007','BerkAuthor','Cool.Berkley.the.book')"
+    },
+    {
+      "line": 16,
+      "sql": "insert into t3 values('000','New York Public Libra','1')"
+    },
+    {
+      "line": 17,
+      "sql": "insert into t3 values('001','New York Public Libra','2')"
+    },
+    {
+      "line": 18,
+      "sql": "insert into t3 values('002','New York Public Libra','3')"
+    },
+    {
+      "line": 19,
+      "sql": "insert into t3 values('003','New York Public Libra','4')"
+    },
+    {
+      "line": 20,
+      "sql": "insert into t3 values('004','New York Public Libra','5')"
+    },
+    {
+      "line": 21,
+      "sql": "insert into t3 values('005','New York Public Libra','6')"
+    },
+    {
+      "line": 22,
+      "sql": "insert into t3 values('006','San Fransisco Public','5')"
+    },
+    {
+      "line": 23,
+      "sql": "insert into t3 values('007','Berkeley Public1','3')"
+    },
+    {
+      "line": 24,
+      "sql": "insert into t3 values('007','Berkeley Public2','3')"
+    },
+    {
+      "line": 25,
+      "sql": "insert into t3 values('001','NYC Lib','8')"
+    },
+    {
+      "line": 26,
+      "sql": "insert into t1 values ('New York Public Libra','New York')"
+    },
+    {
+      "line": 27,
+      "sql": "insert into t1 values ('San Fransisco Public','San Fran')"
+    },
+    {
+      "line": 28,
+      "sql": "insert into t1 values ('Berkeley Public1','Berkeley')"
+    },
+    {
+      "line": 29,
+      "sql": "insert into t1 values ('Berkeley Public2','Berkeley')"
+    },
+    {
+      "line": 30,
+      "sql": "insert into t1 values ('NYC Lib','New York')"
+    },
+    {
+      "line": 31,
+      "sql": "select t2.isbn,city,t1.libname,count(t1.libname) as a from t3 left join t1 on t3.libname=t1.libname left join t2 on t3.isbn=t2.isbn group by city,t1.libname"
+    },
+    {
+      "line": 32,
+      "sql": "select min(t2.isbn),city,min(t1.libname),count(distinct t1.libname) as a from t3 left join t1 on t3.libname=t1.libname left join t2 on t3.isbn=t2.isbn group by city having count(distinct t1.libname) > 1"
+    },
+    {
+      "line": 33,
+      "sql": "select min(t2.isbn),city,min(t1.libname),count(distinct t1.libname) as a from t3 left join t1 on t3.libname=t1.libname left join t2 on t3.isbn=t2.isbn group by city having count(distinct concat(t1.libname,'a')) > 1"
+    },
+    {
+      "line": 35,
+      "sql": "select min(t2.isbn),city,@bar:=min(t1.libname),count(distinct t1.libname) as a\n       from t3 left join t1 on t3.libname=t1.libname left join t2\n       on t3.isbn=t2.isbn group by city having count(distinct\n       t1.libname) > 1"
+    },
+    {
+      "line": 39,
+      "sql": "SELECT @bar"
+    },
+    {
+      "line": 41,
+      "sql": "select min(t2.isbn),city,concat(@bar:=min(t1.libname)),count(distinct t1.libname) as a\n       from t3 left join t1 on t3.libname=t1.libname left join t2\n       on t3.isbn=t2.isbn group by city having count(distinct\n       t1.libname) > 1"
+    },
+    {
+      "line": 45,
+      "sql": "SELECT @bar"
+    },
+    {
+      "line": 47,
+      "sql": "drop table t1, t2, t3"
+    },
+    {
+      "line": 53,
+      "sql": "create table t1 (f1 int)"
+    },
+    {
+      "line": 54,
+      "sql": "insert into t1 values (1)"
+    },
+    {
+      "line": 55,
+      "sql": "create table t2 (f1 int,f2 int)"
+    },
+    {
+      "line": 56,
+      "sql": "select t1.f1,count(distinct t2.f2),count(distinct 1,NULL) from t1 left join t2 on t1.f1=t2.f1 group by t1.f1"
+    },
+    {
+      "line": 57,
+      "sql": "drop table t1,t2"
+    },
+    {
+      "line": 63,
+      "sql": "create table t1 (f int)"
+    },
+    {
+      "line": 64,
+      "sql": "select count(distinct f) from t1"
+    },
+    {
+      "line": 65,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 73,
+      "sql": "create table t1 (a char(3), b char(20), primary key (a, b))"
+    },
+    {
+      "line": 74,
+      "sql": "insert into t1 values ('ABW', 'Dutch'), ('ABW', 'English')"
+    },
+    {
+      "line": 75,
+      "sql": "select count(distinct a) from t1 group by b"
+    },
+    {
+      "line": 76,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 84,
+      "sql": "create table t1 (f1 int, f2 int)"
+    },
+    {
+      "line": 85,
+      "sql": "insert into t1 values (0,1),(1,2)"
+    },
+    {
+      "line": 86,
+      "sql": "select count(distinct if(f1,3,f2)) from t1"
+    },
+    {
+      "line": 87,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 94,
+      "sql": "create table t1 (i int)"
+    },
+    {
+      "line": 95,
+      "sql": "insert into t1 values (0), (1)"
+    },
+    {
+      "line": 96,
+      "sql": "create view v1 as select * from t1"
+    },
+    {
+      "line": 97,
+      "sql": "select count(distinct i) from v1"
+    },
+    {
+      "line": 98,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 99,
+      "sql": "drop view v1"
+    },
+    {
+      "line": 104,
+      "sql": "create table t1 (user_id char(64) character set utf8)"
+    },
+    {
+      "line": 105,
+      "sql": "insert t1 values(1),(2),(3),(4),(5),(6),(7),(8),(9),(10),(11),(12),(13),(14),(15),(16),(17)"
+    },
+    {
+      "line": 106,
+      "sql": "set @@tmp_table_size = 1024"
+    },
+    {
+      "line": 107,
+      "sql": "select count(distinct user_id) from t1"
+    },
+    {
+      "line": 108,
+      "sql": "alter table t1 modify user_id char(128) character set utf8"
+    },
+    {
+      "line": 109,
+      "sql": "select count(distinct user_id) from t1"
+    },
+    {
+      "line": 110,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 111,
+      "sql": "set @@tmp_table_size = default"
+    },
+    {
+      "line": 118,
+      "sql": "create table t1 (\na VARCHAR(1020),\nb int\n)"
+    },
+    {
+      "line": 122,
+      "sql": "insert into t1 values\n( 0 , 1 ),\n( 1 , 2 ),\n( 2 , 3 ),\n( 3 , 4 ),\n( 4 , 5 ),\n( 5 , 6 ),\n( 6 , 7 ),\n( 7 , 8 ),\n( 8 , 9 ),\n( 9 , 10 ),\n( 0 , 11 ),\n( 1 , 12 ),\n( 2 , 13 ),\n( 3 , 14 )"
+    },
+    {
+      "line": 137,
+      "sql": "set @@tmp_table_size=1024"
+    },
+    {
+      "line": 138,
+      "sql": "select count(distinct a) from t1"
+    },
+    {
+      "line": 139,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 140,
+      "sql": "set @@tmp_table_size = default"
+    },
+    {
+      "line": 149,
+      "sql": "create table t (a int,b date,primary key(a,b))"
+    },
+    {
+      "line": 150,
+      "sql": "select b,count(distinct a) from t group by b having b is null"
+    },
+    {
+      "line": 151,
+      "sql": "drop table t"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "isbn\tcity\tlibname\ta",
+      "007\tBerkeley\tBerkeley Public1\t1",
+      "007\tBerkeley\tBerkeley Public2\t1",
+      "000\tNew York\tNew York Public Libra\t6",
+      "001\tNew York\tNYC Lib\t1",
+      "006\tSan Fran\tSan Fransisco Public\t1"
+    ],
+    [
+      "min(t2.isbn)\tcity\tmin(t1.libname)\ta",
+      "007\tBerkeley\tBerkeley Public1\t2",
+      "000\tNew York\tNew York Public Libra\t2"
+    ],
+    [
+      "min(t2.isbn)\tcity\tmin(t1.libname)\ta",
+      "007\tBerkeley\tBerkeley Public1\t2",
+      "000\tNew York\tNew York Public Libra\t2"
+    ],
+    [
+      "min(t2.isbn)\tcity\t@bar:=min(t1.libname)\ta",
+      "007\tBerkeley\tBerkeley Public1\t2",
+      "000\tNew York\tNew York Public Libra\t2"
+    ],
+    [
+      "@bar",
+      "New York Public Libra"
+    ],
+    [
+      "min(t2.isbn)\tcity\tconcat(@bar:=min(t1.libname))\ta",
+      "007\tBerkeley\tBerkeley Public1\t2",
+      "000\tNew York\tNew York Public Libra\t2"
+    ],
+    [
+      "@bar",
+      "New York Public Libra"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "f1\tcount(distinct t2.f2)\tcount(distinct 1,NULL)",
+      "1\t0\t0"
+    ],
+    [],
+    [],
+    [
+      "count(distinct f)",
+      "0"
+    ],
+    [],
+    [],
+    [],
+    [
+      "count(distinct a)",
+      "1",
+      "1"
+    ],
+    [],
+    [],
+    [],
+    [
+      "count(distinct if(f1,3,f2))",
+      "2"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "count(distinct i)",
+      "2"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "count(distinct user_id)",
+      "17"
+    ],
+    [],
+    [
+      "count(distinct user_id)",
+      "17"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "count(distinct a)",
+      "10"
+    ],
+    [],
+    [],
+    [],
+    [
+      "b\tcount(distinct a)"
+    ],
+    []
+  ]
+}

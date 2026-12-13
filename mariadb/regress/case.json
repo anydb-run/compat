@@ -1,0 +1,1528 @@
+{
+  "name": "case",
+  "category": "func",
+  "source": "mysql-test/main/case.test",
+  "statement_li": [
+    {
+      "line": 5,
+      "sql": "select CASE \"b\" when \"a\" then 1 when \"b\" then 2 END as exp"
+    },
+    {
+      "line": 6,
+      "sql": "select CASE \"c\" when \"a\" then 1 when \"b\" then 2 END as exp"
+    },
+    {
+      "line": 7,
+      "sql": "select CASE \"c\" when \"a\" then 1 when \"b\" then 2 ELSE 3 END as exp"
+    },
+    {
+      "line": 8,
+      "sql": "select CASE BINARY \"b\" when \"a\" then 1 when \"B\" then 2 WHEN \"b\" then \"ok\" END as exp"
+    },
+    {
+      "line": 9,
+      "sql": "select CASE \"b\" when \"a\" then 1 when binary \"B\" then 2 WHEN \"b\" then \"ok\" END as exp"
+    },
+    {
+      "line": 10,
+      "sql": "select CASE concat(\"a\",\"b\") when concat(\"ab\",\"\") then \"a\" when \"b\" then \"b\" end as exp"
+    },
+    {
+      "line": 11,
+      "sql": "select CASE when 1=0 then \"true\" else \"false\" END as exp"
+    },
+    {
+      "line": 12,
+      "sql": "select CASE 1 when 1 then \"one\" WHEN 2 then \"two\" ELSE \"more\" END as exp"
+    },
+    {
+      "line": 13,
+      "sql": "explain extended select CASE 1 when 1 then \"one\" WHEN 2 then \"two\" ELSE \"more\" END as exp"
+    },
+    {
+      "line": 14,
+      "sql": "select CASE 2.0 when 1 then \"one\" WHEN 2.0 then \"two\" ELSE \"more\" END as exp"
+    },
+    {
+      "line": 15,
+      "sql": "select (CASE \"two\" when \"one\" then \"1\" WHEN \"two\" then \"2\" END) | 0 as exp"
+    },
+    {
+      "line": 16,
+      "sql": "select (CASE \"two\" when \"one\" then 1.00 WHEN \"two\" then 2.00 END) +0.0 as exp"
+    },
+    {
+      "line": 17,
+      "sql": "select case 1/0 when \"a\" then \"true\" else \"false\" END as exp"
+    },
+    {
+      "line": 18,
+      "sql": "select case 1/0 when \"a\" then \"true\" END as exp"
+    },
+    {
+      "line": 19,
+      "sql": "select (case 1/0 when \"a\" then \"true\" END) | 0 as exp"
+    },
+    {
+      "line": 20,
+      "sql": "select (case 1/0 when \"a\" then \"true\" END) + 0.0 as exp"
+    },
+    {
+      "line": 21,
+      "sql": "select case when 1>0 then \"TRUE\" else \"FALSE\" END as exp"
+    },
+    {
+      "line": 22,
+      "sql": "select case when 1<0 then \"TRUE\" else \"FALSE\" END as exp"
+    },
+    {
+      "line": 27,
+      "sql": "create table t1 (a int)"
+    },
+    {
+      "line": 28,
+      "sql": "insert into t1 values(1),(2),(3),(4)"
+    },
+    {
+      "line": 29,
+      "sql": "select case a when 1 then 2 when 2 then 3 else 0 end as fcase, count(*) from t1 group by fcase"
+    },
+    {
+      "line": 30,
+      "sql": "explain extended select case a when 1 then 2 when 2 then 3 else 0 end as fcase, count(*) from t1 group by fcase"
+    },
+    {
+      "line": 31,
+      "sql": "select case a when 1 then \"one\" when 2 then \"two\" else \"nothing\" end as fcase, count(*) from t1 group by fcase"
+    },
+    {
+      "line": 32,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 38,
+      "sql": "create table t1 (row int not null, col int not null, val varchar(255) not null)"
+    },
+    {
+      "line": 39,
+      "sql": "insert into t1 values (1,1,'orange'),(1,2,'large'),(2,1,'yellow'),(2,2,'medium'),(3,1,'green'),(3,2,'small')"
+    },
+    {
+      "line": 40,
+      "sql": "select max(case col when 1 then val else null end) as color from t1 group by row"
+    },
+    {
+      "line": 41,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 43,
+      "sql": "SET NAMES latin1"
+    },
+    {
+      "line": 48,
+      "sql": "CREATE TABLE t1 SELECT\n CASE WHEN 1 THEN _latin1'a' COLLATE latin1_danish_ci ELSE _latin1'a' END AS c1,\n CASE WHEN 1 THEN _latin1'a' ELSE _latin1'a' COLLATE latin1_danish_ci END AS c2,\n CASE WHEN 1 THEN 'a' ELSE  1  END AS c3,\n CASE WHEN 1 THEN  1  ELSE 'a' END AS c4,\n CASE WHEN 1 THEN 'a' ELSE 1.0 END AS c5,\n CASE WHEN 1 THEN 1.0 ELSE 'a' END AS c6,\n CASE WHEN 1 THEN  1  ELSE 1.0 END AS c7,\n CASE WHEN 1 THEN 1.0 ELSE  1  END AS c8,\n CASE WHEN 1 THEN 1.0 END AS c9,\n CASE WHEN 1 THEN 0.1e1 else 0.1 END AS c10,\n CASE WHEN 1 THEN 0.1e1 else 1 END AS c11,\n CASE WHEN 1 THEN 0.1e1 else '1' END AS c12"
+    },
+    {
+      "line": 62,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 63,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 66,
+      "sql": "SELECT CASE\n  WHEN 1\n  THEN _latin1'a' COLLATE latin1_danish_ci\n  ELSE _latin1'a' COLLATE latin1_swedish_ci\n  END"
+    },
+    {
+      "line": 73,
+      "sql": "SELECT CASE _latin1'a' COLLATE latin1_general_ci\n  WHEN _latin1'a' COLLATE latin1_danish_ci  THEN 1\n  WHEN _latin1'a' COLLATE latin1_swedish_ci THEN 2\n  END"
+    },
+    {
+      "line": 78,
+      "sql": "SELECT\nCASE _latin1'a' COLLATE latin1_general_ci  WHEN _latin1'A' THEN '1' ELSE 2 END as e1,\nCASE _latin1'a' COLLATE latin1_bin         WHEN _latin1'A' THEN '1' ELSE 2 END as e2,\nCASE _latin1'a' WHEN _latin1'A' COLLATE latin1_swedish_ci THEN '1' ELSE 2 END as e3,\nCASE _latin1'a' WHEN _latin1'A' COLLATE latin1_bin        THEN '1' ELSE 2 END as e4"
+    },
+    {
+      "line": 96,
+      "sql": "CREATE TABLE t1 SELECT COALESCE(_latin1'a',_latin2'a')"
+    },
+    {
+      "line": 98,
+      "sql": "CREATE TABLE t1 SELECT COALESCE('a' COLLATE latin1_swedish_ci,'b' COLLATE latin1_bin)"
+    },
+    {
+      "line": 99,
+      "sql": "CREATE TABLE t1 SELECT\n COALESCE(1), COALESCE(1.0),COALESCE('a'),\n COALESCE(1,1.0), COALESCE(1,'1'),COALESCE(1.1,'1'),\n COALESCE('a' COLLATE latin1_bin,'b')"
+    },
+    {
+      "line": 103,
+      "sql": "explain extended SELECT\n COALESCE(1), COALESCE(1.0),COALESCE('a'),\n COALESCE(1,1.0), COALESCE(1,'1'),COALESCE(1.1,'1'),\n COALESCE('a' COLLATE latin1_bin,'b')"
+    },
+    {
+      "line": 107,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 108,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 111,
+      "sql": "CREATE TABLE t1 SELECT IFNULL('a' COLLATE latin1_swedish_ci, 'b' COLLATE latin1_bin)"
+    },
+    {
+      "line": 114,
+      "sql": "SELECT 'case+union+test'\nUNION\nSELECT CASE LOWER('1') WHEN LOWER('2') THEN 'BUG' ELSE 'nobug' END"
+    },
+    {
+      "line": 118,
+      "sql": "SELECT CASE LOWER('1') WHEN LOWER('2') THEN 'BUG' ELSE 'nobug' END"
+    },
+    {
+      "line": 120,
+      "sql": "SELECT 'case+union+test'\nUNION\nSELECT CASE '1' WHEN '2' THEN 'BUG' ELSE 'nobug' END"
+    },
+    {
+      "line": 128,
+      "sql": "create table t1(a float, b int default 3)"
+    },
+    {
+      "line": 129,
+      "sql": "insert into t1 (a) values (2), (11), (8)"
+    },
+    {
+      "line": 130,
+      "sql": "select min(a), min(case when 1=1 then a else NULL end),\n  min(case when 1!=1 then NULL else a end)\nfrom t1 where b=3 group by b"
+    },
+    {
+      "line": 133,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 140,
+      "sql": "CREATE TABLE t1 (EMPNUM INT)"
+    },
+    {
+      "line": 141,
+      "sql": "INSERT INTO t1 VALUES (0), (2)"
+    },
+    {
+      "line": 142,
+      "sql": "CREATE TABLE t2 (EMPNUM DECIMAL (4, 2))"
+    },
+    {
+      "line": 143,
+      "sql": "INSERT INTO t2 VALUES (0.0), (9.0)"
+    },
+    {
+      "line": 145,
+      "sql": "SELECT COALESCE(t2.EMPNUM,t1.EMPNUM) AS CEMPNUM,\n               t1.EMPNUM AS EMPMUM1, t2.EMPNUM AS EMPNUM2\n  FROM t1 LEFT JOIN t2 ON t1.EMPNUM=t2.EMPNUM"
+    },
+    {
+      "line": 149,
+      "sql": "SELECT IFNULL(t2.EMPNUM,t1.EMPNUM) AS CEMPNUM,\n               t1.EMPNUM AS EMPMUM1, t2.EMPNUM AS EMPNUM2\n  FROM t1 LEFT JOIN t2 ON t1.EMPNUM=t2.EMPNUM"
+    },
+    {
+      "line": 153,
+      "sql": "DROP TABLE t1,t2"
+    },
+    {
+      "line": 160,
+      "sql": "create table t1 (a int, b bigint unsigned)"
+    },
+    {
+      "line": 161,
+      "sql": "create table t2 (c int)"
+    },
+    {
+      "line": 162,
+      "sql": "insert into t1 (a, b) values (1,4572794622775114594), (2,18196094287899841997),\n  (3,11120436154190595086)"
+    },
+    {
+      "line": 164,
+      "sql": "insert into t2 (c) values (1), (2), (3)"
+    },
+    {
+      "line": 165,
+      "sql": "select t1.a, (case t1.a when 0 then 0 else t1.b end) d from t1\n  join t2 on t1.a=t2.c order by d"
+    },
+    {
+      "line": 167,
+      "sql": "select t1.a, (case t1.a when 0 then 0 else t1.b end) d from t1\n  join t2 on t1.a=t2.c where b=11120436154190595086 order by d"
+    },
+    {
+      "line": 169,
+      "sql": "drop table t1, t2"
+    },
+    {
+      "line": 178,
+      "sql": "set @@sql_mode=''"
+    },
+    {
+      "line": 179,
+      "sql": "CREATE TABLE t1(c1 SET('','')CHARACTER SET ucs2)"
+    },
+    {
+      "line": 180,
+      "sql": "INSERT INTO t1 VALUES(990101.102)"
+    },
+    {
+      "line": 181,
+      "sql": "SELECT COALESCE(c1)FROM t1 ORDER BY 1"
+    },
+    {
+      "line": 182,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 183,
+      "sql": "set @@sql_mode=default"
+    },
+    {
+      "line": 191,
+      "sql": "CREATE TABLE t1(a YEAR)"
+    },
+    {
+      "line": 192,
+      "sql": "SELECT 1 FROM t1 WHERE a=1 AND CASE 1 WHEN a THEN 1 ELSE 1 END"
+    },
+    {
+      "line": 193,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 199,
+      "sql": "create table t1 (f1 time)"
+    },
+    {
+      "line": 200,
+      "sql": "insert t1 values ('00:00:00'),('00:01:00')"
+    },
+    {
+      "line": 201,
+      "sql": "select case t1.f1 when '00:00:00' then 1 end from t1"
+    },
+    {
+      "line": 202,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 207,
+      "sql": "CREATE TABLE t1 SELECT CASE WHEN TRUE THEN COALESCE(CAST(NULL AS UNSIGNED)) ELSE 4 END AS a"
+    },
+    {
+      "line": 208,
+      "sql": "DESCRIBE t1"
+    },
+    {
+      "line": 209,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 210,
+      "sql": "CREATE TABLE t1 SELECT CASE WHEN TRUE THEN COALESCE(CAST(NULL AS UNSIGNED)) ELSE 40 END AS a"
+    },
+    {
+      "line": 211,
+      "sql": "DESCRIBE t1"
+    },
+    {
+      "line": 212,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 221,
+      "sql": "CREATE TABLE t1 (a ENUM('5','6') CHARACTER SET BINARY)"
+    },
+    {
+      "line": 222,
+      "sql": "INSERT INTO t1 VALUES ('5'),('6')"
+    },
+    {
+      "line": 223,
+      "sql": "SELECT * FROM t1 WHERE a='5'"
+    },
+    {
+      "line": 224,
+      "sql": "SELECT * FROM t1 WHERE a=1"
+    },
+    {
+      "line": 225,
+      "sql": "SELECT * FROM t1 WHERE CASE a WHEN 1 THEN 1 ELSE 0 END"
+    },
+    {
+      "line": 226,
+      "sql": "SELECT * FROM t1 WHERE CASE a WHEN 1 THEN 1 ELSE 0 END AND a='5'"
+    },
+    {
+      "line": 228,
+      "sql": "EXPLAIN EXTENDED\nSELECT * FROM t1 WHERE CASE a WHEN 1 THEN 1 ELSE 0 END AND a='5'"
+    },
+    {
+      "line": 230,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 232,
+      "sql": "CREATE TABLE t1 (a ENUM('a','b','100')) CHARSET=latin1"
+    },
+    {
+      "line": 233,
+      "sql": "INSERT INTO t1 VALUES ('a'),('b'),('100')"
+    },
+    {
+      "line": 234,
+      "sql": "SELECT * FROM t1 WHERE a='a'"
+    },
+    {
+      "line": 235,
+      "sql": "SELECT * FROM t1 WHERE CASE a WHEN 'a' THEN 1 ELSE 0 END"
+    },
+    {
+      "line": 236,
+      "sql": "SELECT * FROM t1 WHERE CASE a WHEN 'a' THEN 1 ELSE 0 END AND a='a'"
+    },
+    {
+      "line": 238,
+      "sql": "EXPLAIN EXTENDED\nSELECT * FROM t1 WHERE CASE a WHEN 'a' THEN 1 ELSE 0 END AND a='a'"
+    },
+    {
+      "line": 241,
+      "sql": "SELECT * FROM t1 WHERE a=3"
+    },
+    {
+      "line": 242,
+      "sql": "SELECT * FROM t1 WHERE CASE a WHEN 3 THEN 1 ELSE 0 END"
+    },
+    {
+      "line": 243,
+      "sql": "SELECT * FROM t1 WHERE CASE a WHEN 3 THEN 1 ELSE 0 END AND a=3"
+    },
+    {
+      "line": 247,
+      "sql": "EXPLAIN EXTENDED\nSELECT * FROM t1 WHERE CASE a WHEN 3 THEN 1 ELSE 0 END AND a=3"
+    },
+    {
+      "line": 250,
+      "sql": "SELECT * FROM t1 WHERE a=3"
+    },
+    {
+      "line": 251,
+      "sql": "SELECT * FROM t1 WHERE CASE a WHEN '100' THEN 1 ELSE 0 END"
+    },
+    {
+      "line": 252,
+      "sql": "SELECT * FROM t1 WHERE CASE a WHEN '100' THEN 1 ELSE 0 END AND a=3"
+    },
+    {
+      "line": 254,
+      "sql": "EXPLAIN EXTENDED\nSELECT * FROM t1 WHERE CASE a WHEN '100' THEN 1 ELSE 0 END AND a=3"
+    },
+    {
+      "line": 257,
+      "sql": "SELECT * FROM t1 WHERE a='100'"
+    },
+    {
+      "line": 258,
+      "sql": "SELECT * FROM t1 WHERE CASE a WHEN 3 THEN 1 ELSE 0 END"
+    },
+    {
+      "line": 259,
+      "sql": "SELECT * FROM t1 WHERE CASE a WHEN 3 THEN 1 ELSE 0 END AND a='100'"
+    },
+    {
+      "line": 261,
+      "sql": "EXPLAIN EXTENDED\nSELECT * FROM t1 WHERE CASE a WHEN 3 THEN 1 ELSE 0 END AND a='100'"
+    },
+    {
+      "line": 264,
+      "sql": "SELECT * FROM t1 WHERE a='100'"
+    },
+    {
+      "line": 265,
+      "sql": "SELECT * FROM t1 WHERE CASE a WHEN 3 THEN 1 WHEN '100' THEN 1 ELSE 0 END"
+    },
+    {
+      "line": 266,
+      "sql": "SELECT * FROM t1 WHERE CASE a WHEN 3 THEN 1 WHEN '100' THEN 1 ELSE 0 END AND a='100'"
+    },
+    {
+      "line": 268,
+      "sql": "EXPLAIN EXTENDED\nSELECT * FROM t1 WHERE CASE a WHEN 3 THEN 1 WHEN '100' THEN 1 ELSE 0 END AND a='100'"
+    },
+    {
+      "line": 271,
+      "sql": "SELECT * FROM t1 WHERE a=3"
+    },
+    {
+      "line": 272,
+      "sql": "SELECT * FROM t1 WHERE CASE a WHEN 3 THEN 1 WHEN '100' THEN 1 ELSE 0 END"
+    },
+    {
+      "line": 273,
+      "sql": "SELECT * FROM t1 WHERE CASE a WHEN 3 THEN 1 WHEN '100' THEN 1 ELSE 0 END AND a=3"
+    },
+    {
+      "line": 275,
+      "sql": "EXPLAIN EXTENDED\nSELECT * FROM t1 WHERE CASE a WHEN 3 THEN 1 WHEN '100' THEN 1 ELSE 0 END AND a=3"
+    },
+    {
+      "line": 278,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 293,
+      "sql": "select case 'foo' when time'10:00:00' then 'never' when '0' then 'bug' else 'ok' end as exp"
+    },
+    {
+      "line": 294,
+      "sql": "select 'foo' in (time'10:00:00','0')"
+    },
+    {
+      "line": 296,
+      "sql": "create table t1 (a time)"
+    },
+    {
+      "line": 297,
+      "sql": "insert t1 values (100000), (102030), (203040)"
+    },
+    {
+      "line": 299,
+      "sql": "select case 'foo' when a then 'never' when '0' then 'bug' else 'ok' end from t1"
+    },
+    {
+      "line": 300,
+      "sql": "select 'foo' in (a,'0') from t1"
+    },
+    {
+      "line": 301,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 304,
+      "sql": "select case '20:10:05' when date'2020-10-10' then 'never' when time'20:10:5' then 'ok' else 'bug' end as exp"
+    },
+    {
+      "line": 314,
+      "sql": "CREATE TABLE t1 (a BIGINT, b BIGINT UNSIGNED)"
+    },
+    {
+      "line": 315,
+      "sql": "INSERT INTO t1 VALUES (-9223372036854775808,18446744073709551615)"
+    },
+    {
+      "line": 316,
+      "sql": "SELECT\n  CASE -1\n    WHEN -9223372036854775808 THEN 'one'\n    WHEN 18446744073709551615 THEN 'two'\n  END AS c"
+    },
+    {
+      "line": 322,
+      "sql": "PREPARE stmt FROM \"SELECT\n  CASE -1\n    WHEN -9223372036854775808 THEN 'one'\n    WHEN 18446744073709551615 THEN 'two'\n  END AS c\""
+    },
+    {
+      "line": 327,
+      "sql": "EXECUTE stmt"
+    },
+    {
+      "line": 328,
+      "sql": "EXECUTE stmt"
+    },
+    {
+      "line": 329,
+      "sql": "DEALLOCATE PREPARE stmt"
+    },
+    {
+      "line": 331,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 336,
+      "sql": "SELECT\n  CASE TIME'10:20:30'\n    WHEN 102030 THEN 'one'\n    WHEN TIME'10:20:31' THEN 'two'\n  END AS good,\n  CASE TIME'10:20:30'\n    WHEN 102030 THEN 'one'\n    WHEN TIME'10:20:31' THEN 'two'\n    WHEN TIMESTAMP'2001-01-01 10:20:32' THEN 'three'\n  END AS was_bad_now_good"
+    },
+    {
+      "line": 347,
+      "sql": "PREPARE stmt FROM \"SELECT\n  CASE TIME'10:20:30'\n    WHEN 102030 THEN 'one'\n    WHEN TIME'10:20:31' THEN 'two'\n  END AS good,\n  CASE TIME'10:20:30'\n    WHEN 102030 THEN 'one'\n    WHEN TIME'10:20:31' THEN 'two'\n    WHEN TIMESTAMP'2001-01-01 10:20:32' THEN 'three'\n  END AS was_bad_now_good\""
+    },
+    {
+      "line": 357,
+      "sql": "EXECUTE stmt"
+    },
+    {
+      "line": 358,
+      "sql": "EXECUTE stmt"
+    },
+    {
+      "line": 359,
+      "sql": "DEALLOCATE PREPARE stmt"
+    },
+    {
+      "line": 365,
+      "sql": "SET NAMES latin1"
+    },
+    {
+      "line": 366,
+      "sql": "CREATE TABLE t1 (a VARCHAR(10) CHARACTER SET latin1)"
+    },
+    {
+      "line": 367,
+      "sql": "INSERT INTO t1 VALUES ('a'),('b'),('c')"
+    },
+    {
+      "line": 370,
+      "sql": "EXPLAIN EXTENDED SELECT * FROM t1 WHERE a='a' AND CASE a WHEN 'a' THEN 'a' ELSE 'a' END='a'"
+    },
+    {
+      "line": 371,
+      "sql": "EXPLAIN EXTENDED SELECT * FROM t1 WHERE a='a' AND CASE 'a' WHEN a THEN 'a' ELSE 'a' END='a'"
+    },
+    {
+      "line": 374,
+      "sql": "EXPLAIN EXTENDED SELECT * FROM t1 WHERE a='a' AND CASE 'a' WHEN 'a' THEN a ELSE 'a' END='a'"
+    },
+    {
+      "line": 375,
+      "sql": "EXPLAIN EXTENDED SELECT * FROM t1 WHERE a='a' AND CASE 'a' WHEN 'a' THEN 'a' ELSE a END='a'"
+    },
+    {
+      "line": 377,
+      "sql": "ALTER TABLE t1 MODIFY a VARBINARY(10)"
+    },
+    {
+      "line": 382,
+      "sql": "EXPLAIN EXTENDED SELECT * FROM t1 WHERE a='a' AND CASE a WHEN 'a' THEN 'a' ELSE 'a' END='a'"
+    },
+    {
+      "line": 383,
+      "sql": "EXPLAIN EXTENDED SELECT * FROM t1 WHERE a='a' AND CASE 'a' WHEN a THEN 'a' ELSE 'a' END='a'"
+    },
+    {
+      "line": 384,
+      "sql": "EXPLAIN EXTENDED SELECT * FROM t1 WHERE a='a' AND CASE 'a' WHEN 'a' THEN a ELSE 'a' END='a'"
+    },
+    {
+      "line": 385,
+      "sql": "EXPLAIN EXTENDED SELECT * FROM t1 WHERE a='a' AND CASE 'a' WHEN 'a' THEN 'a' ELSE a END='a'"
+    },
+    {
+      "line": 387,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 394,
+      "sql": "CREATE TABLE t1 (a INT, b INT, KEY(a))"
+    },
+    {
+      "line": 395,
+      "sql": "INSERT INTO t1 VALUES (1,1),(2,2),(3,3)"
+    },
+    {
+      "line": 396,
+      "sql": "SELECT * FROM t1 WHERE CASE a WHEN b THEN 1 END=1"
+    },
+    {
+      "line": 397,
+      "sql": "SELECT * FROM t1 WHERE CASE WHEN a THEN b ELSE 1 END=3"
+    },
+    {
+      "line": 399,
+      "sql": "SELECT * FROM t1 WHERE\n  CASE      a WHEN b THEN 1 END=1 AND\n  CASE WHEN a THEN b ELSE 1 END=3"
+    },
+    {
+      "line": 403,
+      "sql": "EXPLAIN EXTENDED\nSELECT * FROM t1 WHERE\n  CASE      a WHEN b THEN 1 END=1 AND\n  CASE WHEN a THEN b ELSE 1 END=3"
+    },
+    {
+      "line": 408,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 415,
+      "sql": "select case 'X' when null then 1 when 'X' then 2 else 3 end"
+    },
+    {
+      "line": 416,
+      "sql": "select case 'X' when 1/1 then 1 when 'X' then 2 else 3 end"
+    },
+    {
+      "line": 417,
+      "sql": "select case 'X' when 1/0 then 1 when 'X' then 2 else 3 end"
+    },
+    {
+      "line": 422,
+      "sql": "create table avg_calc_test (\n  id int(11) not null auto_increment,\n  name varchar(255) default null,\n  primary key (id)\n) auto_increment=1 default charset=latin1"
+    },
+    {
+      "line": 427,
+      "sql": "insert into avg_calc_test (name) values ('orange'), ('blue'), ('black'), ('orange'), ('black')"
+    },
+    {
+      "line": 429,
+      "sql": "select * from (\n  select\n    avg(case when name = 'orange' then 3 when name = 'blue' then 2 when name = 'black' then 1 else 0 end) as metric_val\n  from avg_calc_test\n) t"
+    },
+    {
+      "line": 435,
+      "sql": "create table t1 as\n  select\n    avg(case when name = 'orange' then 3 when name = 'blue' then 2 when name = 'black' then 1 else 0 end) as metric_val\n  from avg_calc_test"
+    },
+    {
+      "line": 440,
+      "sql": "select * from t1"
+    },
+    {
+      "line": 442,
+      "sql": "create or replace table t1 as\n  select\n    avg(least(1,2)) as metric_val\n  from avg_calc_test"
+    },
+    {
+      "line": 447,
+      "sql": "select * from t1"
+    },
+    {
+      "line": 449,
+      "sql": "create or replace table t1 as\n  select avg(coalesce(1,2)) as metric_val from avg_calc_test"
+    },
+    {
+      "line": 452,
+      "sql": "select * from t1"
+    },
+    {
+      "line": 454,
+      "sql": "drop table avg_calc_test, t1"
+    },
+    {
+      "line": 464,
+      "sql": "SELECT CASE WHEN TRUE THEN ROW(1,2) ELSE ROW(2,1) END"
+    },
+    {
+      "line": 466,
+      "sql": "SELECT CASE WHEN TRUE THEN ROW(1,2) ELSE NULL END"
+    },
+    {
+      "line": 468,
+      "sql": "SELECT CASE WHEN TRUE THEN NULL ELSE ROW(2,1) END"
+    },
+    {
+      "line": 470,
+      "sql": "SELECT CASE WHEN TRUE THEN ROW(2,1) END"
+    },
+    {
+      "line": 474,
+      "sql": "SELECT CASE WHEN ROW(1,2) THEN 0 WHEN ROW(2,1) THEN 1 END"
+    },
+    {
+      "line": 476,
+      "sql": "SELECT CASE WHEN ROW(1,2) THEN 0 END"
+    },
+    {
+      "line": 478,
+      "sql": "SELECT CASE WHEN NULL THEN 0 WHEN ROW(1,2) THEN 0 END"
+    },
+    {
+      "line": 480,
+      "sql": "SELECT CASE WHEN ROW(1,2) THEN 0 WHEN NULL THEN 0 END"
+    },
+    {
+      "line": 484,
+      "sql": "SELECT CASE TRUE WHEN TRUE THEN ROW(1,2) ELSE ROW(2,1) END"
+    },
+    {
+      "line": 486,
+      "sql": "SELECT CASE TRUE WHEN TRUE THEN ROW(1,2) ELSE NULL END"
+    },
+    {
+      "line": 488,
+      "sql": "SELECT CASE TRUE WHEN TRUE THEN NULL ELSE ROW(2,1) END"
+    },
+    {
+      "line": 490,
+      "sql": "SELECT CASE TRUE WHEN TRUE THEN ROW(2,1) END"
+    },
+    {
+      "line": 494,
+      "sql": "SELECT CASE ROW(1,2) WHEN ROW(1,2) THEN 0 END"
+    },
+    {
+      "line": 496,
+      "sql": "SELECT CASE NULL WHEN ROW(1,2) THEN 0 END"
+    },
+    {
+      "line": 498,
+      "sql": "SELECT CASE ROW(1,2) WHEN NULL THEN 0 END"
+    },
+    {
+      "line": 502,
+      "sql": "SELECT oracle_schema.DECODE(TRUE, TRUE, /*then1*/ROW(1,2), /*else*/ROW(2,1))"
+    },
+    {
+      "line": 504,
+      "sql": "SELECT oracle_schema.DECODE(TRUE, TRUE, /*then1*/ROW(1,2), /*else*/NULL)"
+    },
+    {
+      "line": 506,
+      "sql": "SELECT oracle_schema.DECODE(TRUE, TRUE, /*then1*/NULL, /*else*/ROW(2,1))"
+    },
+    {
+      "line": 508,
+      "sql": "SELECT oracle_schema.DECODE(TRUE, TRUE, /*then1*/ROW(2,1))"
+    },
+    {
+      "line": 512,
+      "sql": "SELECT oracle_schema.DECODE(/*predicant*/ROW(1,2), /*when1*/ROW(1,2), /*then1*/0)"
+    },
+    {
+      "line": 514,
+      "sql": "SELECT oracle_schema.DECODE(/*predicant*/NULL,     /*when1*/ROW(1,2), /*then1*/0)"
+    },
+    {
+      "line": 516,
+      "sql": "SELECT oracle_schema.DECODE(/*predicant*/ROW(1,2), /*when1*/NULL,     /*then1*/0)"
+    },
+    {
+      "line": 520,
+      "sql": "SELECT IF(0, ROW(1,2), ROW(1,2))"
+    },
+    {
+      "line": 522,
+      "sql": "SELECT IF(0, NULL, ROW(1,2))"
+    },
+    {
+      "line": 524,
+      "sql": "SELECT IF(0, ROW(1,2), NULL)"
+    },
+    {
+      "line": 527,
+      "sql": "SELECT NVL2('0', ROW(1,2), ROW(1,2))"
+    },
+    {
+      "line": 529,
+      "sql": "SELECT NVL2('0', NULL, ROW(1,2))"
+    },
+    {
+      "line": 531,
+      "sql": "SELECT NVL2('0', ROW(1,2), NULL)"
+    },
+    {
+      "line": 534,
+      "sql": "SELECT NVL2(NULL, ROW(1,2), ROW(1,2))"
+    },
+    {
+      "line": 536,
+      "sql": "SELECT NVL2(NULL, NULL, ROW(1,2))"
+    },
+    {
+      "line": 538,
+      "sql": "SELECT NVL2(NULL, ROW(1,2), NULL)"
+    },
+    {
+      "line": 541,
+      "sql": "SELECT COALESCE(ROW(1,2), ROW(1,2))"
+    },
+    {
+      "line": 543,
+      "sql": "SELECT COALESCE(ROW(1,2))"
+    },
+    {
+      "line": 545,
+      "sql": "SELECT COALESCE(ROW(1,2),NULL)"
+    },
+    {
+      "line": 547,
+      "sql": "SELECT COALESCE(NULL,ROW(1,2))"
+    },
+    {
+      "line": 550,
+      "sql": "SELECT IFNULL(ROW(1,2), ROW(1,2))"
+    },
+    {
+      "line": 552,
+      "sql": "SELECT IFNULL(NULL, ROW(1,2))"
+    },
+    {
+      "line": 554,
+      "sql": "SELECT IFNULL(ROW(1,2), NULL)"
+    },
+    {
+      "line": 557,
+      "sql": "SELECT NULLIF(ROW(1,2), ROW(1,2))"
+    },
+    {
+      "line": 559,
+      "sql": "SELECT NULLIF(NULL, ROW(1,2))"
+    },
+    {
+      "line": 561,
+      "sql": "SELECT NULLIF(ROW(1,2), NULL)"
+    },
+    {
+      "line": 570,
+      "sql": "CREATE TABLE t (c INT CHECK(c=CASE c WHEN ROW(1, 1) THEN c=0 END IN (c)=1))"
+    },
+    {
+      "line": 573,
+      "sql": "select CASE 1 WHEN ROW(1, 2) THEN 0 END from dual"
+    },
+    {
+      "line": 576,
+      "sql": "select CASE WHEN NULLIF(1, ROW(1,1)) THEN 0 ELSE 1 END from dual"
+    },
+    {
+      "line": 579,
+      "sql": "select NULLIF(1, ROW(1,2))"
+    }
+  ],
+  "expected_li": [
+    [
+      "exp",
+      "2"
+    ],
+    [
+      "exp",
+      "NULL"
+    ],
+    [
+      "exp",
+      "3"
+    ],
+    [
+      "exp",
+      "ok"
+    ],
+    [
+      "exp",
+      "ok"
+    ],
+    [
+      "exp",
+      "a"
+    ],
+    [
+      "exp",
+      "false"
+    ],
+    [
+      "exp",
+      "one"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tNo tables used"
+    ],
+    [
+      "exp",
+      "two"
+    ],
+    [
+      "exp",
+      "2"
+    ],
+    [
+      "exp",
+      "2.00"
+    ],
+    [
+      "exp",
+      "false"
+    ],
+    [
+      "exp",
+      "NULL"
+    ],
+    [
+      "exp",
+      "NULL"
+    ],
+    [
+      "exp",
+      "NULL"
+    ],
+    [
+      "exp",
+      "TRUE"
+    ],
+    [
+      "exp",
+      "FALSE"
+    ],
+    [],
+    [],
+    [
+      "fcase\tcount(*)",
+      "0\t2",
+      "2\t1",
+      "3\t1"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t4\t100.00\tUsing temporary; Using filesort"
+    ],
+    [
+      "fcase\tcount(*)",
+      "nothing\t2",
+      "one\t1",
+      "two\t1"
+    ],
+    [],
+    [],
+    [],
+    [
+      "color",
+      "orange",
+      "yellow",
+      "green"
+    ],
+    [],
+    [],
+    [
+      ";"
+    ],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `c1` varchar(1) CHARACTER SET latin1 COLLATE latin1_danish_ci DEFAULT NULL,",
+      "  `c2` varchar(1) CHARACTER SET latin1 COLLATE latin1_danish_ci DEFAULT NULL,",
+      "  `c3` varchar(1) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL,",
+      "  `c4` varchar(1) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL,",
+      "  `c5` varchar(4) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL,",
+      "  `c6` varchar(4) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL,",
+      "  `c7` decimal(2,1) NOT NULL,",
+      "  `c8` decimal(2,1) NOT NULL,",
+      "  `c9` decimal(2,1) DEFAULT NULL,",
+      "  `c10` double NOT NULL,",
+      "  `c11` double NOT NULL,",
+      "  `c12` varchar(5) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [
+      "ERROR HY000: Illegal mix of collations (latin1_danish_ci,EXPLICIT) and (latin1_swedish_ci,EXPLICIT) for operation 'case'"
+    ],
+    [
+      "ERROR HY000: Illegal mix of collations (latin1_general_ci,EXPLICIT), (latin1_danish_ci,EXPLICIT), (latin1_swedish_ci,EXPLICIT) for operation 'case'"
+    ],
+    [
+      ";",
+      "e1\te2\te3\te4",
+      "1\t2\t1\t2"
+    ],
+    [
+      "ERROR HY000: Illegal mix of collations (latin1_swedish_ci,COERCIBLE) and (latin2_general_ci,COERCIBLE) for operation 'coalesce'"
+    ],
+    [
+      "ERROR HY000: Illegal mix of collations (latin1_swedish_ci,EXPLICIT) and (latin1_bin,EXPLICIT) for operation 'coalesce'"
+    ],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tNo tables used"
+    ],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `COALESCE(1)` int(2) NOT NULL,",
+      "  `COALESCE(1.0)` decimal(2,1) NOT NULL,",
+      "  `COALESCE('a')` varchar(1) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL,",
+      "  `COALESCE(1,1.0)` decimal(2,1) NOT NULL,",
+      "  `COALESCE(1,'1')` varchar(1) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL,",
+      "  `COALESCE(1.1,'1')` varchar(4) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL,",
+      "  `COALESCE('a' COLLATE latin1_bin,'b')` varchar(1) CHARACTER SET latin1 COLLATE latin1_bin NOT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [
+      "ERROR HY000: Illegal mix of collations (latin1_swedish_ci,EXPLICIT) and (latin1_bin,EXPLICIT) for operation 'ifnull'"
+    ],
+    [
+      "case+union+test",
+      "case+union+test",
+      "nobug"
+    ],
+    [
+      "CASE LOWER('1') WHEN LOWER('2') THEN 'BUG' ELSE 'nobug' END",
+      "nobug"
+    ],
+    [
+      "case+union+test",
+      "case+union+test",
+      "nobug"
+    ],
+    [],
+    [],
+    [
+      "min(a)\tmin(case when 1=1 then a else NULL end)\tmin(case when 1!=1 then NULL else a end)",
+      "2\t2\t2"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "CEMPNUM\tEMPMUM1\tEMPNUM2",
+      "0.00\t0\t0.00",
+      "2.00\t2\tNULL"
+    ],
+    [
+      "CEMPNUM\tEMPMUM1\tEMPNUM2",
+      "0.00\t0\t0.00",
+      "2.00\t2\tNULL"
+    ],
+    [
+      "End of 4.1 tests"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a\td",
+      "1\t4572794622775114594",
+      "3\t11120436154190595086",
+      "2\t18196094287899841997"
+    ],
+    [
+      "a\td",
+      "3\t11120436154190595086"
+    ],
+    [
+      "End of 5.0 tests"
+    ],
+    [],
+    [],
+    [],
+    [
+      "COALESCE(c1)"
+    ],
+    [],
+    [],
+    [],
+    [
+      "1"
+    ],
+    [],
+    [],
+    [],
+    [
+      "case t1.f1 when '00:00:00' then 1 end",
+      "1",
+      "NULL"
+    ],
+    [],
+    [],
+    [
+      "Field\tType\tNull\tKey\tDefault\tExtra",
+      "a\tdecimal(1,0)\tYES\t\tNULL"
+    ],
+    [],
+    [],
+    [
+      "Field\tType\tNull\tKey\tDefault\tExtra",
+      "a\tdecimal(2,0)\tYES\t\tNULL"
+    ],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "5"
+    ],
+    [
+      "a",
+      "5"
+    ],
+    [
+      "a",
+      "5"
+    ],
+    [
+      "a",
+      "5"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00\tUsing where"
+    ],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "a"
+    ],
+    [
+      "a",
+      "a"
+    ],
+    [
+      "a",
+      "a"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t3\t100.00\tUsing where"
+    ],
+    [
+      "a",
+      "100"
+    ],
+    [
+      "a",
+      "100"
+    ],
+    [
+      "a",
+      "100"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t3\t100.00\tUsing where"
+    ],
+    [
+      "a",
+      "100"
+    ],
+    [
+      "a",
+      "100"
+    ],
+    [
+      "a",
+      "100"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t3\t100.00\tUsing where"
+    ],
+    [
+      "a",
+      "100"
+    ],
+    [
+      "a",
+      "100"
+    ],
+    [
+      "a",
+      "100"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t3\t100.00\tUsing where"
+    ],
+    [
+      "a",
+      "100"
+    ],
+    [
+      "a",
+      "100"
+    ],
+    [
+      "a",
+      "100"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t3\t100.00\tUsing where"
+    ],
+    [
+      "a",
+      "100"
+    ],
+    [
+      "a",
+      "100"
+    ],
+    [
+      "a",
+      "100"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t3\t100.00\tUsing where"
+    ],
+    [],
+    [
+      "exp",
+      "ok"
+    ],
+    [
+      "'foo' in (time'10:00:00','0')",
+      "0"
+    ],
+    [],
+    [],
+    [
+      "case 'foo' when a then 'never' when '0' then 'bug' else 'ok' end",
+      "ok",
+      "ok",
+      "ok"
+    ],
+    [
+      "'foo' in (a,'0')",
+      "0",
+      "0",
+      "0"
+    ],
+    [],
+    [
+      "exp",
+      "ok"
+    ],
+    [],
+    [],
+    [
+      "c",
+      "NULL"
+    ],
+    [],
+    [
+      "c",
+      "NULL"
+    ],
+    [
+      "c",
+      "NULL"
+    ],
+    [],
+    [],
+    [
+      "good\twas_bad_now_good",
+      "one\tone"
+    ],
+    [],
+    [
+      "good\twas_bad_now_good",
+      "one\tone"
+    ],
+    [
+      "good\twas_bad_now_good",
+      "one\tone"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t3\t100.00\tUsing where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t3\t100.00\tUsing where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t3\t100.00\tUsing where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t3\t100.00\tUsing where"
+    ],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t3\t100.00\tUsing where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t3\t100.00\tUsing where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t3\t100.00\tUsing where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t3\t100.00\tUsing where"
+    ],
+    [],
+    [],
+    [],
+    [
+      "a\tb",
+      "1\t1",
+      "2\t2",
+      "3\t3"
+    ],
+    [
+      "a\tb",
+      "3\t3"
+    ],
+    [
+      "a\tb",
+      "3\t3"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t3\t100.00\tUsing where"
+    ],
+    [],
+    [
+      "case 'X' when null then 1 when 'X' then 2 else 3 end",
+      "2"
+    ],
+    [
+      "case 'X' when 1/1 then 1 when 'X' then 2 else 3 end",
+      "2"
+    ],
+    [
+      "case 'X' when 1/0 then 1 when 'X' then 2 else 3 end",
+      "2"
+    ],
+    [],
+    [],
+    [
+      "metric_val",
+      "2.0000"
+    ],
+    [],
+    [
+      "metric_val",
+      "2.0000"
+    ],
+    [],
+    [
+      "metric_val",
+      "1.0000"
+    ],
+    [],
+    [
+      "metric_val",
+      "1.0000"
+    ],
+    [],
+    [
+      "ERROR HY000: Illegal parameter data types row and row for operation 'case'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data types row and null for operation 'case'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data types null and row for operation 'case'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'case'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'case'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'case'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'case'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'case'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data types row and row for operation 'case'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data types row and null for operation 'case'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data types null and row for operation 'case'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'case'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'CASE WHEN'"
+    ],
+    [
+      "ERROR 21000: Operand should contain 1 column(s)"
+    ],
+    [
+      "ERROR 21000: Operand should contain 2 column(s)"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data types row and row for operation 'decode'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data types row and null for operation 'decode'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data types null and row for operation 'decode'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'decode'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'CASE WHEN'"
+    ],
+    [
+      "ERROR 21000: Operand should contain 1 column(s)"
+    ],
+    [
+      "ERROR 21000: Operand should contain 2 column(s)"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data types row and row for operation 'if'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'if'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'if'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data types row and row for operation 'nvl2'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'nvl2'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'nvl2'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data types row and row for operation 'nvl2'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'nvl2'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'nvl2'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data types row and row for operation 'coalesce'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'coalesce'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data types row and null for operation 'coalesce'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data types null and row for operation 'coalesce'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data types row and row for operation 'ifnull'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data types null and row for operation 'ifnull'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data types row and null for operation 'ifnull'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'nullif'"
+    ],
+    [
+      "ERROR 21000: Operand should contain 1 column(s)"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type row for operation 'nullif'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data types int and row for operation 'case..when'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data types int and row for operation 'case..when'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data types int and row for operation 'nullif'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data types int and row for operation 'nullif'"
+    ]
+  ]
+}

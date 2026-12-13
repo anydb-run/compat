@@ -1,0 +1,683 @@
+{
+  "name": "help",
+  "category": "other",
+  "source": "mysql-test/main/help.test",
+  "statement_li": [
+    {
+      "line": 16,
+      "sql": "insert ignore into mysql.help_category(help_category_id,name)values(10001,'impossible_category_1')"
+    },
+    {
+      "line": 17,
+      "sql": "select @category1_id:= 10001"
+    },
+    {
+      "line": 18,
+      "sql": "insert ignore into mysql.help_category(help_category_id,name)values(10002,'impossible_category_2')"
+    },
+    {
+      "line": 19,
+      "sql": "select @category2_id:= 10002"
+    },
+    {
+      "line": 20,
+      "sql": "insert ignore into mysql.help_category(help_category_id,name,parent_category_id)values(10003,'impossible_category_3',@category2_id)"
+    },
+    {
+      "line": 21,
+      "sql": "select @category3_id:= 10003"
+    },
+    {
+      "line": 23,
+      "sql": "insert ignore into mysql.help_topic(help_topic_id,name,help_category_id,description,example)values(10101,'impossible_function_1',@category1_id,'description of \\n impossible_function1\\n','example of \\n impossible_function1')"
+    },
+    {
+      "line": 24,
+      "sql": "select @topic1_id:= 10101"
+    },
+    {
+      "line": 25,
+      "sql": "insert ignore into mysql.help_topic(help_topic_id,name,help_category_id,description,example)values(10102,'impossible_function_2',@category1_id,'description of \\n impossible_function2\\n','example of \\n impossible_function2')"
+    },
+    {
+      "line": 26,
+      "sql": "select @topic2_id:= 10102"
+    },
+    {
+      "line": 27,
+      "sql": "insert ignore into mysql.help_topic(help_topic_id,name,help_category_id,description,example)values(10103,'impossible_function_3',@category2_id,'description of \\n impossible_function3\\n','example of \\n impossible_function3')"
+    },
+    {
+      "line": 28,
+      "sql": "select @topic3_id:= 10103"
+    },
+    {
+      "line": 29,
+      "sql": "insert ignore into mysql.help_topic(help_topic_id,name,help_category_id,description,example)values(10104,'impossible_function_4',@category2_id,'description of \\n impossible_function4\\n','example of \\n impossible_function4')"
+    },
+    {
+      "line": 30,
+      "sql": "select @topic4_id:= 10104"
+    },
+    {
+      "line": 31,
+      "sql": "insert ignore into mysql.help_topic(help_topic_id,name,help_category_id,description,example)values(10105,'impossible_function_7',@category3_id,'description of \\n impossible_function5\\n','example of \\n impossible_function7')"
+    },
+    {
+      "line": 32,
+      "sql": "select @topic5_id:= 10105"
+    },
+    {
+      "line": 34,
+      "sql": "insert into mysql.help_keyword(help_keyword_id,name)values(10201,'impossible_function_1')"
+    },
+    {
+      "line": 35,
+      "sql": "select @keyword1_id:= 10201"
+    },
+    {
+      "line": 36,
+      "sql": "insert into mysql.help_keyword(help_keyword_id,name)values(10202,'impossible_function_5')"
+    },
+    {
+      "line": 37,
+      "sql": "select @keyword2_id:= 10202"
+    },
+    {
+      "line": 38,
+      "sql": "insert into mysql.help_keyword(help_keyword_id,name)values(10203,'impossible_function_6')"
+    },
+    {
+      "line": 39,
+      "sql": "select @keyword3_id:= 10203"
+    },
+    {
+      "line": 41,
+      "sql": "insert into mysql.help_relation(help_keyword_id,help_topic_id)values(@keyword1_id,@topic2_id)"
+    },
+    {
+      "line": 42,
+      "sql": "insert into mysql.help_relation(help_keyword_id,help_topic_id)values(@keyword2_id,@topic1_id)"
+    },
+    {
+      "line": 43,
+      "sql": "insert into mysql.help_relation(help_keyword_id,help_topic_id)values(@keyword3_id,@topic3_id)"
+    },
+    {
+      "line": 44,
+      "sql": "insert into mysql.help_relation(help_keyword_id,help_topic_id)values(@keyword3_id,@topic4_id)"
+    },
+    {
+      "line": 47,
+      "sql": "help 'function_of_my_dream'"
+    },
+    {
+      "line": 48,
+      "sql": "help '%possible_f%'"
+    },
+    {
+      "line": 49,
+      "sql": "help 'impossible_func%'"
+    },
+    {
+      "line": 50,
+      "sql": "help 'impossible_category%'"
+    },
+    {
+      "line": 51,
+      "sql": "help 'impossible_%'"
+    },
+    {
+      "line": 53,
+      "sql": "help '%function_1'"
+    },
+    {
+      "line": 54,
+      "sql": "help '%function_2'"
+    },
+    {
+      "line": 55,
+      "sql": "help '%function_3'"
+    },
+    {
+      "line": 56,
+      "sql": "help '%function_4'"
+    },
+    {
+      "line": 57,
+      "sql": "help '%function_5'"
+    },
+    {
+      "line": 58,
+      "sql": "help '%function_6'"
+    },
+    {
+      "line": 59,
+      "sql": "help '%function_7'"
+    },
+    {
+      "line": 61,
+      "sql": "help '%category_2'"
+    },
+    {
+      "line": 62,
+      "sql": "help 'impossible_function_1'"
+    },
+    {
+      "line": 63,
+      "sql": "help 'impossible_category_1'"
+    },
+    {
+      "line": 66,
+      "sql": "help 'impossible_function_1'"
+    },
+    {
+      "line": 67,
+      "sql": "SET sql_mode=PAD_CHAR_TO_FULL_LENGTH"
+    },
+    {
+      "line": 68,
+      "sql": "help 'impossible_function_1'"
+    },
+    {
+      "line": 69,
+      "sql": "SET sql_mode=DEFAULT"
+    },
+    {
+      "line": 72,
+      "sql": "set sql_mode=\"\""
+    },
+    {
+      "line": 74,
+      "sql": "alter table mysql.help_relation engine=innodb"
+    },
+    {
+      "line": 75,
+      "sql": "alter table mysql.help_keyword engine=innodb"
+    },
+    {
+      "line": 76,
+      "sql": "alter table mysql.help_topic engine=innodb"
+    },
+    {
+      "line": 77,
+      "sql": "alter table mysql.help_category engine=innodb"
+    },
+    {
+      "line": 79,
+      "sql": "set sql_mode=default"
+    },
+    {
+      "line": 82,
+      "sql": "help 'function_of_my_dream'"
+    },
+    {
+      "line": 83,
+      "sql": "help '%possible_f%'"
+    },
+    {
+      "line": 84,
+      "sql": "help 'impossible_func%'"
+    },
+    {
+      "line": 85,
+      "sql": "help 'impossible_category%'"
+    },
+    {
+      "line": 86,
+      "sql": "help 'impossible_%'"
+    },
+    {
+      "line": 88,
+      "sql": "help '%function_1'"
+    },
+    {
+      "line": 89,
+      "sql": "help '%function_2'"
+    },
+    {
+      "line": 90,
+      "sql": "help '%function_3'"
+    },
+    {
+      "line": 91,
+      "sql": "help '%function_4'"
+    },
+    {
+      "line": 92,
+      "sql": "help '%function_5'"
+    },
+    {
+      "line": 93,
+      "sql": "help '%function_6'"
+    },
+    {
+      "line": 94,
+      "sql": "help '%function_7'"
+    },
+    {
+      "line": 96,
+      "sql": "help '%category_2'"
+    },
+    {
+      "line": 97,
+      "sql": "help 'impossible_function_1'"
+    },
+    {
+      "line": 98,
+      "sql": "help 'impossible_category_1'"
+    },
+    {
+      "line": 101,
+      "sql": "alter table mysql.help_relation engine=aria"
+    },
+    {
+      "line": 102,
+      "sql": "alter table mysql.help_keyword engine=aria"
+    },
+    {
+      "line": 103,
+      "sql": "alter table mysql.help_topic engine=aria"
+    },
+    {
+      "line": 104,
+      "sql": "alter table mysql.help_category engine=aria"
+    },
+    {
+      "line": 106,
+      "sql": "delete from mysql.help_topic where help_topic_id=@topic1_id"
+    },
+    {
+      "line": 107,
+      "sql": "delete from mysql.help_topic where help_topic_id=@topic2_id"
+    },
+    {
+      "line": 108,
+      "sql": "delete from mysql.help_topic where help_topic_id=@topic3_id"
+    },
+    {
+      "line": 109,
+      "sql": "delete from mysql.help_topic where help_topic_id=@topic4_id"
+    },
+    {
+      "line": 110,
+      "sql": "delete from mysql.help_topic where help_topic_id=@topic5_id"
+    },
+    {
+      "line": 112,
+      "sql": "delete from mysql.help_category where help_category_id=@category3_id"
+    },
+    {
+      "line": 113,
+      "sql": "delete from mysql.help_category where help_category_id=@category2_id"
+    },
+    {
+      "line": 114,
+      "sql": "delete from mysql.help_category where help_category_id=@category1_id"
+    },
+    {
+      "line": 116,
+      "sql": "delete from mysql.help_keyword where help_keyword_id=@keyword1_id"
+    },
+    {
+      "line": 117,
+      "sql": "delete from mysql.help_keyword where help_keyword_id=@keyword2_id"
+    },
+    {
+      "line": 118,
+      "sql": "delete from mysql.help_keyword where help_keyword_id=@keyword3_id"
+    },
+    {
+      "line": 120,
+      "sql": "delete from mysql.help_relation where help_keyword_id=@keyword1_id and help_topic_id=@topic2_id"
+    },
+    {
+      "line": 121,
+      "sql": "delete from mysql.help_relation where help_keyword_id=@keyword2_id and help_topic_id=@topic1_id"
+    },
+    {
+      "line": 122,
+      "sql": "delete from mysql.help_relation where help_keyword_id=@keyword3_id and help_topic_id=@topic3_id"
+    },
+    {
+      "line": 123,
+      "sql": "delete from mysql.help_relation where help_keyword_id=@keyword3_id and help_topic_id=@topic4_id"
+    },
+    {
+      "line": 125,
+      "sql": "flush tables"
+    },
+    {
+      "line": 135,
+      "sql": "CREATE TABLE t1 (i INT)"
+    },
+    {
+      "line": 136,
+      "sql": "LOCK TABLES t1 WRITE"
+    },
+    {
+      "line": 137,
+      "sql": "HELP no_such_topic"
+    },
+    {
+      "line": 138,
+      "sql": "UNLOCK TABLES"
+    },
+    {
+      "line": 139,
+      "sql": "DROP TABLE t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [
+      "@category1_id:= 10001",
+      "10001"
+    ],
+    [],
+    [
+      "@category2_id:= 10002",
+      "10002"
+    ],
+    [],
+    [
+      "@category3_id:= 10003",
+      "10003"
+    ],
+    [],
+    [
+      "@topic1_id:= 10101",
+      "10101"
+    ],
+    [],
+    [
+      "@topic2_id:= 10102",
+      "10102"
+    ],
+    [],
+    [
+      "@topic3_id:= 10103",
+      "10103"
+    ],
+    [],
+    [
+      "@topic4_id:= 10104",
+      "10104"
+    ],
+    [],
+    [
+      "@topic5_id:= 10105",
+      "10105"
+    ],
+    [],
+    [
+      "@keyword1_id:= 10201",
+      "10201"
+    ],
+    [],
+    [
+      "@keyword2_id:= 10202",
+      "10202"
+    ],
+    [],
+    [
+      "@keyword3_id:= 10203",
+      "10203"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "name\tis_it_category"
+    ],
+    [
+      "name\tis_it_category",
+      "impossible_function_1\tN",
+      "impossible_function_2\tN",
+      "impossible_function_3\tN",
+      "impossible_function_4\tN",
+      "impossible_function_7\tN"
+    ],
+    [
+      "name\tis_it_category",
+      "impossible_function_1\tN",
+      "impossible_function_2\tN",
+      "impossible_function_3\tN",
+      "impossible_function_4\tN",
+      "impossible_function_7\tN"
+    ],
+    [
+      "name\tis_it_category",
+      "impossible_category_1\tY",
+      "impossible_category_2\tY",
+      "impossible_category_3\tY"
+    ],
+    [
+      "name\tis_it_category",
+      "impossible_function_1\tN",
+      "impossible_function_2\tN",
+      "impossible_function_3\tN",
+      "impossible_function_4\tN",
+      "impossible_function_7\tN",
+      "impossible_category_1\tY",
+      "impossible_category_2\tY",
+      "impossible_category_3\tY"
+    ],
+    [
+      "name\tdescription\texample",
+      "impossible_function_1\tdescription of",
+      " impossible_function1",
+      "\texample of",
+      " impossible_function1"
+    ],
+    [
+      "name\tdescription\texample",
+      "impossible_function_2\tdescription of",
+      " impossible_function2",
+      "\texample of",
+      " impossible_function2"
+    ],
+    [
+      "name\tdescription\texample",
+      "impossible_function_3\tdescription of",
+      " impossible_function3",
+      "\texample of",
+      " impossible_function3"
+    ],
+    [
+      "name\tdescription\texample",
+      "impossible_function_4\tdescription of",
+      " impossible_function4",
+      "\texample of",
+      " impossible_function4"
+    ],
+    [
+      "name\tdescription\texample",
+      "impossible_function_1\tdescription of",
+      " impossible_function1",
+      "\texample of",
+      " impossible_function1"
+    ],
+    [
+      "name\tis_it_category",
+      "impossible_function_3\tN",
+      "impossible_function_4\tN"
+    ],
+    [
+      "name\tdescription\texample",
+      "impossible_function_7\tdescription of",
+      " impossible_function5",
+      "\texample of",
+      " impossible_function7"
+    ],
+    [
+      "source_category_name\tname\tis_it_category",
+      "impossible_category_2\timpossible_function_3\tN",
+      "impossible_category_2\timpossible_function_4\tN",
+      "impossible_category_2\timpossible_category_3\tY"
+    ],
+    [
+      "name\tdescription\texample",
+      "impossible_function_1\tdescription of",
+      " impossible_function1",
+      "\texample of",
+      " impossible_function1"
+    ],
+    [
+      "source_category_name\tname\tis_it_category",
+      "impossible_category_1\timpossible_function_1\tN",
+      "impossible_category_1\timpossible_function_2\tN"
+    ],
+    [
+      "name\tdescription\texample",
+      "impossible_function_1\tdescription of",
+      " impossible_function1",
+      "\texample of",
+      " impossible_function1"
+    ],
+    [],
+    [
+      "name\tdescription\texample",
+      "impossible_function_1\tdescription of",
+      " impossible_function1",
+      "\texample of",
+      " impossible_function1"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "name\tis_it_category"
+    ],
+    [
+      "name\tis_it_category",
+      "impossible_function_1\tN",
+      "impossible_function_2\tN",
+      "impossible_function_3\tN",
+      "impossible_function_4\tN",
+      "impossible_function_7\tN"
+    ],
+    [
+      "name\tis_it_category",
+      "impossible_function_1\tN",
+      "impossible_function_2\tN",
+      "impossible_function_3\tN",
+      "impossible_function_4\tN",
+      "impossible_function_7\tN"
+    ],
+    [
+      "name\tis_it_category",
+      "impossible_category_1\tY",
+      "impossible_category_2\tY",
+      "impossible_category_3\tY"
+    ],
+    [
+      "name\tis_it_category",
+      "impossible_function_1\tN",
+      "impossible_function_2\tN",
+      "impossible_function_3\tN",
+      "impossible_function_4\tN",
+      "impossible_function_7\tN",
+      "impossible_category_1\tY",
+      "impossible_category_2\tY",
+      "impossible_category_3\tY"
+    ],
+    [
+      "name\tdescription\texample",
+      "impossible_function_1\tdescription of",
+      " impossible_function1",
+      "\texample of",
+      " impossible_function1"
+    ],
+    [
+      "name\tdescription\texample",
+      "impossible_function_2\tdescription of",
+      " impossible_function2",
+      "\texample of",
+      " impossible_function2"
+    ],
+    [
+      "name\tdescription\texample",
+      "impossible_function_3\tdescription of",
+      " impossible_function3",
+      "\texample of",
+      " impossible_function3"
+    ],
+    [
+      "name\tdescription\texample",
+      "impossible_function_4\tdescription of",
+      " impossible_function4",
+      "\texample of",
+      " impossible_function4"
+    ],
+    [
+      "name\tdescription\texample",
+      "impossible_function_1\tdescription of",
+      " impossible_function1",
+      "\texample of",
+      " impossible_function1"
+    ],
+    [
+      "name\tis_it_category",
+      "impossible_function_3\tN",
+      "impossible_function_4\tN"
+    ],
+    [
+      "name\tdescription\texample",
+      "impossible_function_7\tdescription of",
+      " impossible_function5",
+      "\texample of",
+      " impossible_function7"
+    ],
+    [
+      "source_category_name\tname\tis_it_category",
+      "impossible_category_2\timpossible_function_3\tN",
+      "impossible_category_2\timpossible_function_4\tN",
+      "impossible_category_2\timpossible_category_3\tY"
+    ],
+    [
+      "name\tdescription\texample",
+      "impossible_function_1\tdescription of",
+      " impossible_function1",
+      "\texample of",
+      " impossible_function1"
+    ],
+    [
+      "source_category_name\tname\tis_it_category",
+      "impossible_category_1\timpossible_function_1\tN",
+      "impossible_category_1\timpossible_function_2\tN"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "name\tis_it_category"
+    ],
+    [],
+    []
+  ]
+}

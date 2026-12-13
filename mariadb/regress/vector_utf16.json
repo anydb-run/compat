@@ -1,0 +1,48 @@
+{
+  "name": "vector_utf16",
+  "category": "other",
+  "source": "mysql-test/main/vector_utf16.test",
+  "statement_li": [
+    {
+      "line": 1,
+      "sql": "set collation_connection=utf16_general_ci"
+    },
+    {
+      "line": 2,
+      "sql": "set character_set_results=utf16"
+    },
+    {
+      "line": 3,
+      "sql": "select hex(vec_fromtext('[1,2,3]'))"
+    },
+    {
+      "line": 4,
+      "sql": "select vec_totext(x'0000803F0000004000004040FFFFFFFF0000807F000080FF')"
+    },
+    {
+      "line": 5,
+      "sql": "set character_set_results=default"
+    },
+    {
+      "line": 6,
+      "sql": "select vec_totext(x'0000803F0000004000004040FFFFFFFF0000807F000080FF')"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "",
+      "\u00000\u00000\u00000\u00000\u00008\u00000\u00003\u0000F\u00000\u00000\u00000\u00000\u00000\u00000\u00004\u00000\u00000\u00000\u00000\u00000\u00004\u00000\u00004\u00000"
+    ],
+    [
+      "",
+      "\u0000[\u00001\u0000,\u00002\u0000,\u00003\u0000,\u0000N\u0000a\u0000N\u0000,\u0000I\u0000n\u0000f\u0000,\u0000-\u0000I\u0000n\u0000f\u0000]"
+    ],
+    [],
+    [
+      "vec_totext(x'0000803F0000004000004040FFFFFFFF0000807F000080FF')",
+      "[1,2,3,NaN,Inf,-Inf]"
+    ]
+  ]
+}

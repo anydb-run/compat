@@ -1,0 +1,118 @@
+{
+  "name": "create_drop_db",
+  "category": "ddl",
+  "source": "mysql-test/main/create_drop_db.test",
+  "statement_li": [
+    {
+      "line": 4,
+      "sql": "CREATE DATABASE IF NOT EXISTS db1"
+    },
+    {
+      "line": 6,
+      "sql": "CREATE DATABASE IF NOT EXISTS db1"
+    },
+    {
+      "line": 7,
+      "sql": "CREATE TABLE db1.t1 (a INT)"
+    },
+    {
+      "line": 8,
+      "sql": "SHOW TABLES IN db1"
+    },
+    {
+      "line": 10,
+      "sql": "CREATE OR REPLACE DATABASE db1"
+    },
+    {
+      "line": 11,
+      "sql": "SHOW TABLES IN db1"
+    },
+    {
+      "line": 14,
+      "sql": "CREATE OR REPLACE DATABASE IF NOT EXISTS db2"
+    },
+    {
+      "line": 16,
+      "sql": "DROP DATABASE db1"
+    },
+    {
+      "line": 18,
+      "sql": "DROP DATABASE IF EXISTS db1"
+    },
+    {
+      "line": 21,
+      "sql": "DROP DATABASE db1"
+    },
+    {
+      "line": 23,
+      "sql": "CREATE OR REPLACE DATABASE db1"
+    },
+    {
+      "line": 24,
+      "sql": "SHOW TABLES IN db1"
+    },
+    {
+      "line": 27,
+      "sql": "CREATE DATABASE db1"
+    },
+    {
+      "line": 29,
+      "sql": "DROP DATABASE IF EXISTS db1"
+    },
+    {
+      "line": 30,
+      "sql": "DROP DATABASE IF EXISTS db1"
+    }
+  ],
+  "expected_li": [
+    [
+      "affected rows: 1"
+    ],
+    [
+      "affected rows: 0"
+    ],
+    [
+      "affected rows: 0"
+    ],
+    [
+      "Tables_in_db1",
+      "t1",
+      "affected rows: 1"
+    ],
+    [
+      "affected rows: 2"
+    ],
+    [
+      "Tables_in_db1",
+      "affected rows: 0"
+    ],
+    [
+      "ERROR HY000: Incorrect usage of OR REPLACE and IF NOT EXISTS"
+    ],
+    [
+      "affected rows: 0"
+    ],
+    [
+      "affected rows: 0"
+    ],
+    [
+      "ERROR HY000: Can't drop database 'db1'; database doesn't exist"
+    ],
+    [
+      "affected rows: 1"
+    ],
+    [
+      "Tables_in_db1",
+      "affected rows: 0"
+    ],
+    [
+      "ERROR HY000: Can't create database 'db1'; database exists"
+    ],
+    [
+      "affected rows: 0"
+    ],
+    [
+      "affected rows: 0"
+    ]
+  ]
+}

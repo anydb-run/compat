@@ -1,0 +1,243 @@
+{
+  "name": "func_numconv_debug",
+  "category": "func",
+  "source": "mysql-test/main/func_numconv_debug.test",
+  "statement_li": [
+    {
+      "line": 7,
+      "sql": "SET debug_dbug='+d,numconv_format'"
+    },
+    {
+      "line": 13,
+      "sql": "SELECT to_number('', '9') AS c"
+    },
+    {
+      "line": 14,
+      "sql": "SELECT to_number('', '0') AS c"
+    },
+    {
+      "line": 15,
+      "sql": "SELECT to_number('', '9.9') AS c"
+    },
+    {
+      "line": 16,
+      "sql": "SELECT to_number('', '0.0') AS c"
+    },
+    {
+      "line": 17,
+      "sql": "SELECT to_number('', '.9') AS c"
+    },
+    {
+      "line": 18,
+      "sql": "SELECT to_number('', '.0') AS c"
+    },
+    {
+      "line": 20,
+      "sql": "SELECT to_number('', '9$9') AS c"
+    },
+    {
+      "line": 21,
+      "sql": "SELECT to_number('', '0$0') AS c"
+    },
+    {
+      "line": 22,
+      "sql": "SELECT to_number('', '9B9') AS c"
+    },
+    {
+      "line": 23,
+      "sql": "SELECT to_number('', '0B0') AS c"
+    },
+    {
+      "line": 25,
+      "sql": "SELECT to_number('', '9.9$') AS c"
+    },
+    {
+      "line": 26,
+      "sql": "SELECT to_number('', '9.9B') AS c"
+    },
+    {
+      "line": 29,
+      "sql": "SELECT to_number('', '9C9') AS c"
+    },
+    {
+      "line": 30,
+      "sql": "SHOW WARNINGS"
+    },
+    {
+      "line": 33,
+      "sql": "SELECT to_number('', '9.9C') AS c"
+    },
+    {
+      "line": 34,
+      "sql": "SHOW WARNINGS"
+    },
+    {
+      "line": 41,
+      "sql": "SELECT to_number('', '$9') AS c"
+    },
+    {
+      "line": 42,
+      "sql": "SELECT to_number('', '$0') AS c"
+    },
+    {
+      "line": 43,
+      "sql": "SELECT to_number('', 'B9') AS c"
+    },
+    {
+      "line": 44,
+      "sql": "SELECT to_number('', 'B0') AS c"
+    },
+    {
+      "line": 47,
+      "sql": "SELECT to_number('', 'C9') AS c"
+    },
+    {
+      "line": 48,
+      "sql": "SHOW WARNINGS"
+    },
+    {
+      "line": 50,
+      "sql": "SELECT to_number('', 'L0') AS c"
+    },
+    {
+      "line": 51,
+      "sql": "SHOW WARNINGS"
+    },
+    {
+      "line": 57,
+      "sql": "SELECT to_number('', '9PR') AS c"
+    },
+    {
+      "line": 62,
+      "sql": "SELECT to_number('', 'FMS9') AS c"
+    },
+    {
+      "line": 64,
+      "sql": "SELECT to_number('', 'FMTM') AS c"
+    },
+    {
+      "line": 65,
+      "sql": "SHOW WARNINGS"
+    },
+    {
+      "line": 67,
+      "sql": "SET debug_dbug=DEFAULT"
+    }
+  ],
+  "expected_li": [
+    [],
+    [
+      "c",
+      "0"
+    ],
+    [
+      "c",
+      "0"
+    ],
+    [
+      "c",
+      "0"
+    ],
+    [
+      "c",
+      "0"
+    ],
+    [
+      "c",
+      "0"
+    ],
+    [
+      "c",
+      "0"
+    ],
+    [
+      "c",
+      "0"
+    ],
+    [
+      "c",
+      "0"
+    ],
+    [
+      "c",
+      "0"
+    ],
+    [
+      "c",
+      "0"
+    ],
+    [
+      "c",
+      "0"
+    ],
+    [
+      "c",
+      "0"
+    ],
+    [
+      "ERROR 42000: This version of MariaDB doesn't yet support '<number format>='9C9''"
+    ],
+    [
+      "Level\tCode\tMessage",
+      "Note\t1105\tA='9[C]9'",
+      "Error\t1235\tThis version of MariaDB doesn't yet support '<number format>='9C9''"
+    ],
+    [
+      "ERROR 42000: This version of MariaDB doesn't yet support '<number format>='9.9C''"
+    ],
+    [
+      "Level\tCode\tMessage",
+      "Note\t1105\tA='9[.]9'RC='C'",
+      "Error\t1235\tThis version of MariaDB doesn't yet support '<number format>='9.9C''"
+    ],
+    [
+      "c",
+      "0"
+    ],
+    [
+      "c",
+      "0"
+    ],
+    [
+      "c",
+      "0"
+    ],
+    [
+      "c",
+      "0"
+    ],
+    [
+      "ERROR 42000: This version of MariaDB doesn't yet support '<number format>='C9''"
+    ],
+    [
+      "Level\tCode\tMessage",
+      "Note\t1105\tLC='C'A='9'",
+      "Error\t1235\tThis version of MariaDB doesn't yet support '<number format>='C9''"
+    ],
+    [
+      "ERROR 42000: This version of MariaDB doesn't yet support '<number format>='L0''"
+    ],
+    [
+      "Level\tCode\tMessage",
+      "Note\t1105\tLC='L'A='0'",
+      "Error\t1235\tThis version of MariaDB doesn't yet support '<number format>='L0''"
+    ],
+    [
+      "c",
+      "0"
+    ],
+    [
+      "c",
+      "0"
+    ],
+    [
+      "ERROR 42000: This version of MariaDB doesn't yet support '<number format>='FMTM''"
+    ],
+    [
+      "Level\tCode\tMessage",
+      "Note\t1105\tFFl='FM'A=''TM='TM'",
+      "Error\t1235\tThis version of MariaDB doesn't yet support '<number format>='FMTM''"
+    ],
+    []
+  ]
+}

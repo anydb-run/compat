@@ -1,0 +1,37 @@
+{
+  "name": "fulltext_charsets",
+  "category": "other",
+  "source": "mysql-test/main/fulltext_charsets.test",
+  "statement_li": [
+    {
+      "line": 4,
+      "sql": "set names utf8mb4"
+    },
+    {
+      "line": 6,
+      "sql": "create table t1 (a int, b text, fulltext (b)) charset=utf8mb4 collate=utf8mb4_unicode_ci"
+    },
+    {
+      "line": 7,
+      "sql": "insert t1 values (1000, 'C͓̙̯͔̩ͅͅi̩̘̜̲a̯̲̬̳̜̖̤o͕͓̜͓̺̖̗,̠̬͚ ̺T͇̲h͈̱e ̬̜D̖o̦̖͔̗͖̩̘c̣̼t̝͉̫̮̗o͉̫̭r̙͎̗.͓̪̥')"
+    },
+    {
+      "line": 8,
+      "sql": "select a from t1 where match(b) against ('ciao' in boolean mode)"
+    },
+    {
+      "line": 9,
+      "sql": "drop table t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [
+      "a",
+      "1000"
+    ],
+    []
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "name": "ctype_utf16_def",
+  "category": "type",
+  "source": "mysql-test/main/ctype_utf16_def.test",
+  "statement_li": [
+    {
+      "line": 2,
+      "sql": "call mtr.add_suppression(\"'utf16' can not be used as client character set\")"
+    },
+    {
+      "line": 7,
+      "sql": "SHOW VARIABLES LIKE 'collation_server'"
+    },
+    {
+      "line": 8,
+      "sql": "SHOW VARIABLES LIKE 'character_set_server'"
+    },
+    {
+      "line": 9,
+      "sql": "SHOW VARIABLES LIKE 'ft_stopword_file'"
+    },
+    {
+      "line": 15,
+      "sql": "SET GLOBAL ft_boolean_syntax='+ -><()~*:\"\"&|'"
+    },
+    {
+      "line": 16,
+      "sql": "SET GLOBAL ft_boolean_syntax=DEFAULT"
+    }
+  ],
+  "expected_li": [
+    [],
+    [
+      "Variable_name\tValue",
+      "collation_server\tutf16_general_ci"
+    ],
+    [
+      "Variable_name\tValue",
+      "character_set_server\tutf16"
+    ],
+    [
+      "Variable_name\tValue",
+      "ft_stopword_file\t(built-in)"
+    ],
+    [],
+    []
+  ]
+}

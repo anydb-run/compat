@@ -1,0 +1,160 @@
+{
+  "name": "create_drop_view",
+  "category": "ddl",
+  "source": "mysql-test/main/create_drop_view.test",
+  "statement_li": [
+    {
+      "line": 1,
+      "sql": "CREATE TABLE t1(id INT)"
+    },
+    {
+      "line": 2,
+      "sql": "CREATE VIEW IF NOT EXISTS v1 AS SELECT * FROM t1 WHERE id>10"
+    },
+    {
+      "line": 3,
+      "sql": "INSERT INTO t1 VALUES (5), (8), (10), (20), (30)"
+    },
+    {
+      "line": 4,
+      "sql": "SELECT * FROM t1"
+    },
+    {
+      "line": 5,
+      "sql": "SELECT * FROM v1"
+    },
+    {
+      "line": 8,
+      "sql": "CREATE VIEW v1 AS SELECT * FROM t1 WHERE id>11"
+    },
+    {
+      "line": 9,
+      "sql": "SELECT VIEW_DEFINITION FROM INFORMATION_SCHEMA.VIEWS WHERE TABLE_NAME='v1'"
+    },
+    {
+      "line": 11,
+      "sql": "CREATE VIEW IF NOT EXISTS v1 AS SELECT * FROM t1 WHERE id>12"
+    },
+    {
+      "line": 12,
+      "sql": "SELECT VIEW_DEFINITION FROM INFORMATION_SCHEMA.VIEWS WHERE TABLE_NAME='v1'"
+    },
+    {
+      "line": 15,
+      "sql": "CREATE OR REPLACE VIEW IF NOT EXISTS v1 AS SELECT * FROM t1 WHERE id>13"
+    },
+    {
+      "line": 16,
+      "sql": "SELECT VIEW_DEFINITION FROM INFORMATION_SCHEMA.VIEWS WHERE TABLE_NAME='v1'"
+    },
+    {
+      "line": 18,
+      "sql": "CREATE OR REPLACE VIEW v1 AS SELECT * FROM t1 WHERE id>14"
+    },
+    {
+      "line": 19,
+      "sql": "SELECT VIEW_DEFINITION FROM INFORMATION_SCHEMA.VIEWS WHERE TABLE_NAME='v1'"
+    },
+    {
+      "line": 21,
+      "sql": "INSERT INTO t1 VALUES (50), (80), (3), (2), (40)"
+    },
+    {
+      "line": 22,
+      "sql": "SELECT * FROM t1"
+    },
+    {
+      "line": 23,
+      "sql": "SELECT * FROM v1"
+    },
+    {
+      "line": 25,
+      "sql": "DROP TABLE IF EXISTS v1"
+    },
+    {
+      "line": 26,
+      "sql": "DROP VIEW IF EXISTS v1"
+    },
+    {
+      "line": 27,
+      "sql": "DROP VIEW IF EXISTS v1"
+    },
+    {
+      "line": 28,
+      "sql": "DROP VIEW IF EXISTS t1"
+    },
+    {
+      "line": 29,
+      "sql": "DROP TABLE t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [
+      "id",
+      "5",
+      "8",
+      "10",
+      "20",
+      "30"
+    ],
+    [
+      "id",
+      "20",
+      "30"
+    ],
+    [
+      "ERROR 42S01: Table 'v1' already exists"
+    ],
+    [
+      "VIEW_DEFINITION",
+      "select `test`.`t1`.`id` AS `id` from `test`.`t1` where `test`.`t1`.`id` > 10"
+    ],
+    [],
+    [
+      "VIEW_DEFINITION",
+      "select `test`.`t1`.`id` AS `id` from `test`.`t1` where `test`.`t1`.`id` > 10"
+    ],
+    [
+      "ERROR HY000: Incorrect usage of OR REPLACE and IF NOT EXISTS"
+    ],
+    [
+      "VIEW_DEFINITION",
+      "select `test`.`t1`.`id` AS `id` from `test`.`t1` where `test`.`t1`.`id` > 10"
+    ],
+    [],
+    [
+      "VIEW_DEFINITION",
+      "select `test`.`t1`.`id` AS `id` from `test`.`t1` where `test`.`t1`.`id` > 14"
+    ],
+    [],
+    [
+      "id",
+      "5",
+      "8",
+      "10",
+      "20",
+      "30",
+      "50",
+      "80",
+      "3",
+      "2",
+      "40"
+    ],
+    [
+      "id",
+      "20",
+      "30",
+      "50",
+      "80",
+      "40"
+    ],
+    [],
+    [],
+    [],
+    [],
+    []
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "name": "stat_tables_partition",
+  "category": "other",
+  "source": "mysql-test/main/stat_tables_partition.test",
+  "statement_li": [
+    {
+      "line": 7,
+      "sql": "SET use_stat_tables = 'preferably'"
+    },
+    {
+      "line": 9,
+      "sql": "CREATE TABLE t1 (pk int PRIMARY KEY, a bit(1), INDEX idx(a)\n) ENGINE=MyISAM PARTITION BY KEY(pk) PARTITIONS 2"
+    },
+    {
+      "line": 11,
+      "sql": "INSERT INTO t1 VALUES (1,1),(2,0),(3,0),(4,1)"
+    },
+    {
+      "line": 13,
+      "sql": "ANALYZE TABLE t1"
+    },
+    {
+      "line": 14,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 19,
+      "sql": "CREATE TABLE t1 (\n  id int(11) auto_increment primary key,\n  c1 int(11) DEFAULT NULL\n) PARTITION BY RANGE (id) (\n  PARTITION p0 VALUES LESS THAN (4),\n  PARTITION p1 VALUES LESS THAN MAXVALUE\n)"
+    },
+    {
+      "line": 27,
+      "sql": "insert into t1(c1) values (1),(1),(1),(1),  (1),(1),(1),(1)"
+    },
+    {
+      "line": 28,
+      "sql": "insert into t1(c1) select c1 from t1"
+    },
+    {
+      "line": 29,
+      "sql": "insert into t1(c1) select c1 from t1"
+    },
+    {
+      "line": 31,
+      "sql": "select count(*) from t1"
+    },
+    {
+      "line": 32,
+      "sql": "select count(*) from t1 where id <4"
+    },
+    {
+      "line": 33,
+      "sql": "flush status"
+    },
+    {
+      "line": 34,
+      "sql": "set session use_stat_tables='preferably'"
+    },
+    {
+      "line": 37,
+      "sql": "alter table t1 analyze partition p0"
+    },
+    {
+      "line": 40,
+      "sql": "show session status like 'Handler_read_rnd%'"
+    },
+    {
+      "line": 41,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 43,
+      "sql": "SET use_stat_tables = DEFAULT"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t1\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.t1\tanalyze\tstatus\tOK"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "count(*)",
+      "32"
+    ],
+    [
+      "count(*)",
+      "3"
+    ],
+    [],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t1\tanalyze\tstatus\tOK"
+    ],
+    [
+      "Variable_name\tValue",
+      "Handler_read_rnd\t0",
+      "Handler_read_rnd_deleted\t0",
+      "Handler_read_rnd_next\t0"
+    ],
+    [],
+    []
+  ]
+}

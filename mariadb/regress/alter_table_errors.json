@@ -1,0 +1,159 @@
+{
+  "name": "alter_table_errors",
+  "category": "ddl",
+  "source": "mysql-test/main/alter_table_errors.test",
+  "statement_li": [
+    {
+      "line": 7,
+      "sql": "create table t (a int, v int as (a)) engine=innodb"
+    },
+    {
+      "line": 9,
+      "sql": "alter table t change column a b tinyint, algorithm=inplace"
+    },
+    {
+      "line": 10,
+      "sql": "show create table t"
+    },
+    {
+      "line": 11,
+      "sql": "drop table t"
+    },
+    {
+      "line": 13,
+      "sql": "create temporary table t1 (a int, v int as (a))"
+    },
+    {
+      "line": 15,
+      "sql": "alter table t1 change column a b int, algorithm=inplace"
+    },
+    {
+      "line": 16,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 18,
+      "sql": "create temporary table t2 (a int, v int as (a))"
+    },
+    {
+      "line": 19,
+      "sql": "lock table t2 write"
+    },
+    {
+      "line": 21,
+      "sql": "alter table t2 change column a b int, algorithm=inplace"
+    },
+    {
+      "line": 22,
+      "sql": "show create table t2"
+    },
+    {
+      "line": 23,
+      "sql": "drop temporary table t1, t2"
+    },
+    {
+      "line": 24,
+      "sql": "unlock tables"
+    },
+    {
+      "line": 29,
+      "sql": "create temporary table t1 (a int)"
+    },
+    {
+      "line": 30,
+      "sql": "alter table t1 add column f text"
+    },
+    {
+      "line": 32,
+      "sql": "insert into t1 values ('x','foo')"
+    },
+    {
+      "line": 33,
+      "sql": "drop temporary table t1"
+    },
+    {
+      "line": 40,
+      "sql": "create table t1 (a int) engine=myisam"
+    },
+    {
+      "line": 41,
+      "sql": "insert into t1 values (8)"
+    },
+    {
+      "line": 42,
+      "sql": "insert into t1 select seq from seq_1_to_100"
+    },
+    {
+      "line": 44,
+      "sql": "alter table t1 add unique (a)"
+    },
+    {
+      "line": 45,
+      "sql": "alter table t1 engine=aria"
+    },
+    {
+      "line": 47,
+      "sql": "alter table t1 add unique (a)"
+    },
+    {
+      "line": 48,
+      "sql": "drop table t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [
+      "ERROR 0A000: ALGORITHM=INPLACE is not supported. Reason: Cannot change column type. Try ALGORITHM=COPY"
+    ],
+    [
+      "Table\tCreate Table",
+      "t\tCREATE TABLE `t` (",
+      "  `a` int(11) DEFAULT NULL,",
+      "  `v` int(11) GENERATED ALWAYS AS (`a`) VIRTUAL",
+      ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [],
+    [
+      "ERROR 0A000: ALGORITHM=INPLACE is not supported for this operation. Try ALGORITHM=COPY"
+    ],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TEMPORARY TABLE `t1` (",
+      "  `a` int(11) DEFAULT NULL,",
+      "  `v` int(11) GENERATED ALWAYS AS (`a`) VIRTUAL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [],
+    [
+      "ERROR 0A000: ALGORITHM=INPLACE is not supported for this operation. Try ALGORITHM=COPY"
+    ],
+    [
+      "Table\tCreate Table",
+      "t2\tCREATE TEMPORARY TABLE `t2` (",
+      "  `a` int(11) DEFAULT NULL,",
+      "  `v` int(11) GENERATED ALWAYS AS (`a`) VIRTUAL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ERROR 22007: Incorrect integer value: 'x' for column `test`.`t1`.`a` at row 1"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ERROR 23000: Duplicate entry '8' for key 'a'"
+    ],
+    [],
+    [
+      "ERROR 23000: Duplicate entry '8' for key 'a'"
+    ],
+    []
+  ]
+}

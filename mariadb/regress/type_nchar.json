@@ -1,0 +1,154 @@
+{
+  "name": "type_nchar",
+  "category": "type",
+  "source": "mysql-test/main/type_nchar.test",
+  "statement_li": [
+    {
+      "line": 5,
+      "sql": "drop table if exists t1"
+    },
+    {
+      "line": 8,
+      "sql": "create table t1 (c nchar(10))"
+    },
+    {
+      "line": 9,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 10,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 12,
+      "sql": "create table t1 (c national char(10))"
+    },
+    {
+      "line": 13,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 14,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 16,
+      "sql": "create table t1 (c national varchar(10))"
+    },
+    {
+      "line": 17,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 18,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 20,
+      "sql": "create table t1 (c nvarchar(10))"
+    },
+    {
+      "line": 21,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 22,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 24,
+      "sql": "create table t1 (c nchar varchar(10))"
+    },
+    {
+      "line": 25,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 26,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 28,
+      "sql": "create table t1 (c national character varying(10))"
+    },
+    {
+      "line": 29,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 30,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 32,
+      "sql": "create table t1 (c nchar varying(10))"
+    },
+    {
+      "line": 33,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 34,
+      "sql": "drop table t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `c` char(10) CHARACTER SET utf8mb3 COLLATE utf8mb3_uca1400_ai_ci DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `c` char(10) CHARACTER SET utf8mb3 COLLATE utf8mb3_uca1400_ai_ci DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `c` varchar(10) CHARACTER SET utf8mb3 COLLATE utf8mb3_uca1400_ai_ci DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `c` varchar(10) CHARACTER SET utf8mb3 COLLATE utf8mb3_uca1400_ai_ci DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `c` varchar(10) CHARACTER SET utf8mb3 COLLATE utf8mb3_uca1400_ai_ci DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `c` varchar(10) CHARACTER SET utf8mb3 COLLATE utf8mb3_uca1400_ai_ci DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `c` varchar(10) CHARACTER SET utf8mb3 COLLATE utf8mb3_uca1400_ai_ci DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    []
+  ]
+}

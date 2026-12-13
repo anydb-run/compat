@@ -1,0 +1,39 @@
+{
+  "name": "insert_update_autoinc-7150",
+  "category": "dml",
+  "source": "mysql-test/main/insert_update_autoinc-7150.test",
+  "statement_li": [
+    {
+      "line": 4,
+      "sql": "create table t1 (a int(10) auto_increment primary key, b int(11))"
+    },
+    {
+      "line": 5,
+      "sql": "insert t1 values (null,1)"
+    },
+    {
+      "line": 6,
+      "sql": "insert t1 values (null,2), (1,-1), (null,3) on duplicate key update b=values(b)"
+    },
+    {
+      "line": 7,
+      "sql": "select * from t1"
+    },
+    {
+      "line": 8,
+      "sql": "drop table t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [
+      "a\tb",
+      "1\t-1",
+      "2\t2",
+      "3\t3"
+    ],
+    []
+  ]
+}

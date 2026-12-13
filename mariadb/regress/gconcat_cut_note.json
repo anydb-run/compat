@@ -1,0 +1,131 @@
+{
+  "name": "gconcat_cut_note",
+  "category": "other",
+  "source": "mysql-test/main/gconcat_cut_note.test",
+  "statement_li": [
+    {
+      "line": 12,
+      "sql": "CREATE TABLE t1 (grp INT, t TEXT)"
+    },
+    {
+      "line": 13,
+      "sql": "INSERT INTO t1 SELECT seq, REPEAT(CHAR(64 + seq), 200) FROM seq_1_to_3"
+    },
+    {
+      "line": 15,
+      "sql": "SET SESSION group_concat_max_len= 100"
+    },
+    {
+      "line": 22,
+      "sql": "SELECT grp, LENGTH(GROUP_CONCAT(t ORDER BY t)) AS len FROM t1 GROUP BY grp"
+    },
+    {
+      "line": 29,
+      "sql": "SELECT grp, LENGTH(GROUP_CONCAT(t ORDER BY t)) AS gc_len,\n       LENGTH(JSON_ARRAYAGG(t ORDER BY t)) AS ja_len FROM t1 GROUP BY grp"
+    },
+    {
+      "line": 35,
+      "sql": "SELECT grp, LENGTH(GROUP_CONCAT(t ORDER BY t)) AS len FROM t1 GROUP BY grp"
+    },
+    {
+      "line": 42,
+      "sql": "SELECT LENGTH(GROUP_CONCAT(t ORDER BY t)) AS len FROM t1"
+    },
+    {
+      "line": 47,
+      "sql": "SET SESSION group_concat_max_len= DEFAULT"
+    },
+    {
+      "line": 48,
+      "sql": "SELECT grp, LENGTH(GROUP_CONCAT(t ORDER BY t)) AS len FROM t1 GROUP BY grp"
+    },
+    {
+      "line": 50,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 57,
+      "sql": "CREATE TABLE t2 (t TEXT)"
+    },
+    {
+      "line": 58,
+      "sql": "INSERT INTO t2 VALUES ('aa'), (REPEAT('z', 200)), ('bb')"
+    },
+    {
+      "line": 59,
+      "sql": "SET SESSION group_concat_max_len= 100"
+    },
+    {
+      "line": 66,
+      "sql": "SELECT GROUP_CONCAT(t ORDER BY t LIMIT 2) AS gc FROM t2"
+    },
+    {
+      "line": 72,
+      "sql": "SELECT LENGTH(GROUP_CONCAT(t ORDER BY t LIMIT 1 OFFSET 2)) AS gc_len FROM t2"
+    },
+    {
+      "line": 78,
+      "sql": "SELECT LENGTH(GROUP_CONCAT(DISTINCT t LIMIT 1 OFFSET 2)) AS gc_len FROM t2"
+    },
+    {
+      "line": 80,
+      "sql": "SET SESSION group_concat_max_len= DEFAULT"
+    },
+    {
+      "line": 81,
+      "sql": "DROP TABLE t2"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [
+      "grp\tlen",
+      "1\t100",
+      "2\t100",
+      "3\t100"
+    ],
+    [
+      "grp\tgc_len\tja_len",
+      "1\t100\t102",
+      "2\t100\t102",
+      "3\t100\t102"
+    ],
+    [
+      "grp\tlen",
+      "1\t100",
+      "2\t100",
+      "3\t100"
+    ],
+    [
+      "len",
+      "100"
+    ],
+    [],
+    [
+      "grp\tlen",
+      "1\t200",
+      "2\t200",
+      "3\t200"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gc",
+      "aa,bb"
+    ],
+    [
+      "gc_len",
+      "100"
+    ],
+    [
+      "gc_len",
+      "100"
+    ],
+    [],
+    []
+  ]
+}

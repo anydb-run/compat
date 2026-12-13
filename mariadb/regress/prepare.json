@@ -1,0 +1,346 @@
+{
+  "name": "prepare",
+  "category": "other",
+  "source": "mysql-test/main/prepare.test",
+  "statement_li": [
+    {
+      "line": 6,
+      "sql": "PREPARE stmt1 FROM \"\nSELECT table_name FROM information_schema.tables\nWHERE table_name = 't1_first'\nUNION ALL\nSELECT table_name FROM information_schema.tables\nWHERE table_name = 't1_second'\""
+    },
+    {
+      "line": 12,
+      "sql": "execute stmt1"
+    },
+    {
+      "line": 13,
+      "sql": "execute stmt1"
+    },
+    {
+      "line": 15,
+      "sql": "create or replace table t1 (a int primary key, table_name char(40))"
+    },
+    {
+      "line": 16,
+      "sql": "insert into t1 values(1,\"t1_first\")"
+    },
+    {
+      "line": 17,
+      "sql": "insert into t1 values(2,\"t1_second\")"
+    },
+    {
+      "line": 19,
+      "sql": "PREPARE stmt2 FROM \"\nSELECT table_name FROM t1\nWHERE table_name = 't1_first'\nUNION ALL\nSELECT table_name FROM t1\nWHERE table_name = 't1_second'\""
+    },
+    {
+      "line": 26,
+      "sql": "execute stmt2"
+    },
+    {
+      "line": 27,
+      "sql": "execute stmt2"
+    },
+    {
+      "line": 28,
+      "sql": "flush tables"
+    },
+    {
+      "line": 29,
+      "sql": "execute stmt2"
+    },
+    {
+      "line": 30,
+      "sql": "alter table t1 add column b int"
+    },
+    {
+      "line": 31,
+      "sql": "execute stmt2"
+    },
+    {
+      "line": 32,
+      "sql": "execute stmt2"
+    },
+    {
+      "line": 33,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 35,
+      "sql": "execute stmt2"
+    },
+    {
+      "line": 36,
+      "sql": "create or replace table t1 (a int primary key, table_name char(40))"
+    },
+    {
+      "line": 37,
+      "sql": "insert into t1 values(1,\"t1_first\")"
+    },
+    {
+      "line": 38,
+      "sql": "execute stmt2"
+    },
+    {
+      "line": 40,
+      "sql": "deallocate prepare stmt1"
+    },
+    {
+      "line": 41,
+      "sql": "deallocate prepare stmt2"
+    },
+    {
+      "line": 42,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 47,
+      "sql": "prepare p1 from 'select concat(?)'"
+    },
+    {
+      "line": 48,
+      "sql": "execute p1 using 17864960750176564435"
+    },
+    {
+      "line": 49,
+      "sql": "prepare p1 from 'select SQRT(?) is not null'"
+    },
+    {
+      "line": 50,
+      "sql": "execute p1 using 17864960750176564435"
+    },
+    {
+      "line": 59,
+      "sql": "create table t1 (pk int, v1 varchar(1))"
+    },
+    {
+      "line": 60,
+      "sql": "insert t1 values (1,'v'),(2,'v'),(3,'c')"
+    },
+    {
+      "line": 61,
+      "sql": "create table t2 (pk int, v1 varchar(1))"
+    },
+    {
+      "line": 62,
+      "sql": "insert t2 values (1,'x')"
+    },
+    {
+      "line": 63,
+      "sql": "create table t3 (pk int, i1 int, v1 varchar(1))"
+    },
+    {
+      "line": 64,
+      "sql": "insert t3 values (10,8,9)"
+    },
+    {
+      "line": 65,
+      "sql": "execute immediate 'select straight_join 1 from (t1 join t2 on (t1.v1 = t2.v1))\nwhere (3, 6) in (select tc.pk,  t3.i1 from (t3 join t1 as tc on (tc.v1 = t3.v1)) having tc.pk > 1 );'"
+    },
+    {
+      "line": 67,
+      "sql": "drop table t1, t2, t3"
+    },
+    {
+      "line": 77,
+      "sql": "CREATE TABLE t1 (a_id INT AUTO_INCREMENT PRIMARY KEY, a_text VARCHAR(20))"
+    },
+    {
+      "line": 78,
+      "sql": "CREATE TABLE t2 (b_id INT AUTO_INCREMENT PRIMARY KEY, b_a_id INT)"
+    },
+    {
+      "line": 80,
+      "sql": "INSERT INTO t1 VALUES (NULL, 'word1')"
+    },
+    {
+      "line": 81,
+      "sql": "INSERT INTO t2 VALUES (NULL, 1), (NULL, NULL)"
+    },
+    {
+      "line": 83,
+      "sql": "PREPARE q FROM 'SELECT * FROM t2\n LEFT JOIN t1 ON (t1.a_id = t2.b_a_id)\nWHERE ((? IS NULL) OR (t1.a_text = ?))'"
+    },
+    {
+      "line": 87,
+      "sql": "SET @var = 'word1'"
+    },
+    {
+      "line": 89,
+      "sql": "EXECUTE q USING @var, @var"
+    },
+    {
+      "line": 91,
+      "sql": "EXECUTE q USING @nul, @nul"
+    },
+    {
+      "line": 93,
+      "sql": "PREPARE q2 FROM 'SELECT * FROM t2\n LEFT JOIN t1 ON (t1.a_id = t2.b_a_id)\nWHERE ((? IS NULL) OR (t1.a_text = ?))'"
+    },
+    {
+      "line": 98,
+      "sql": "SET @var = 'word1'"
+    },
+    {
+      "line": 99,
+      "sql": "EXECUTE q2 USING @nul, @nul"
+    },
+    {
+      "line": 101,
+      "sql": "deallocate prepare q"
+    },
+    {
+      "line": 102,
+      "sql": "deallocate prepare q2"
+    },
+    {
+      "line": 103,
+      "sql": "drop table t1,t2"
+    },
+    {
+      "line": 113,
+      "sql": "set names utf8mb4"
+    },
+    {
+      "line": 115,
+      "sql": "CREATE TABLE t1 (\n  id INT,\n  cs VARCHAR(10),\n  KEY(cs)\n) COLLATE=utf8mb4_general_ci"
+    },
+    {
+      "line": 121,
+      "sql": "INSERT INTO t1 (id, cs) VALUES (1, 'AA1AA'),(2, 'BB2BB'),(3, 'CC3CC')"
+    },
+    {
+      "line": 123,
+      "sql": "PREPARE s FROM 'SELECT id, cs FROM t1 WHERE UPPER(cs) IN (?, ?)'"
+    },
+    {
+      "line": 124,
+      "sql": "EXECUTE s USING 'AA1AA', 'BB2BB'"
+    },
+    {
+      "line": 126,
+      "sql": "deallocate prepare s"
+    },
+    {
+      "line": 127,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 128,
+      "sql": "set names default"
+    }
+  ],
+  "expected_li": [
+    [],
+    [
+      "table_name"
+    ],
+    [
+      "table_name"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "table_name",
+      "t1_first",
+      "t1_second"
+    ],
+    [
+      "table_name",
+      "t1_first",
+      "t1_second"
+    ],
+    [],
+    [
+      "table_name",
+      "t1_first",
+      "t1_second"
+    ],
+    [],
+    [
+      "table_name",
+      "t1_first",
+      "t1_second"
+    ],
+    [
+      "table_name",
+      "t1_first",
+      "t1_second"
+    ],
+    [],
+    [
+      "ERROR 42S02: Table 'test.t1' doesn't exist"
+    ],
+    [],
+    [],
+    [
+      "table_name",
+      "t1_first"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "concat(?)",
+      "17864960750176564435"
+    ],
+    [],
+    [
+      "SQRT(?) is not null",
+      "1"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "1"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "expect row count 1"
+    ],
+    [
+      "b_id\tb_a_id\ta_id\ta_text",
+      "1\t1\t1\tword1",
+      "expect row count = 2"
+    ],
+    [
+      "b_id\tb_a_id\ta_id\ta_text",
+      "1\t1\t1\tword1",
+      "2\tNULL\tNULL\tNULL"
+    ],
+    [
+      "expect row count 2"
+    ],
+    [],
+    [
+      "b_id\tb_a_id\ta_id\ta_text",
+      "1\t1\t1\tword1",
+      "2\tNULL\tNULL\tNULL"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "id\tcs",
+      "1\tAA1AA",
+      "2\tBB2BB"
+    ],
+    [],
+    [],
+    []
+  ]
+}

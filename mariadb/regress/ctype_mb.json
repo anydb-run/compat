@@ -1,0 +1,147 @@
+{
+  "name": "ctype_mb",
+  "category": "type",
+  "source": "mysql-test/main/ctype_mb.test",
+  "statement_li": [
+    {
+      "line": 5,
+      "sql": "drop table if exists t1"
+    },
+    {
+      "line": 8,
+      "sql": "CREATE TABLE t1 SELECT _utf8'test' as c1, _utf8'тест' as c2"
+    },
+    {
+      "line": 9,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 10,
+      "sql": "DELETE FROM t1"
+    },
+    {
+      "line": 11,
+      "sql": "ALTER TABLE t1 ADD c3 CHAR(4) CHARACTER SET utf8"
+    },
+    {
+      "line": 12,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 13,
+      "sql": "INSERT IGNORE INTO t1 VALUES ('aaaabbbbccccdddd','aaaabbbbccccdddd','aaaabbbbccccdddd')"
+    },
+    {
+      "line": 14,
+      "sql": "SELECT * FROM t1"
+    },
+    {
+      "line": 15,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 17,
+      "sql": "CREATE TABLE t1 (a CHAR(4) CHARACTER SET utf8, KEY key_a(a(3)))"
+    },
+    {
+      "line": 18,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 19,
+      "sql": "SHOW KEYS FROM t1"
+    },
+    {
+      "line": 20,
+      "sql": "ALTER TABLE t1 CHANGE a a CHAR(4)"
+    },
+    {
+      "line": 21,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 22,
+      "sql": "SHOW KEYS FROM t1"
+    },
+    {
+      "line": 23,
+      "sql": "ALTER TABLE t1 CHANGE a a CHAR(4) CHARACTER SET utf8"
+    },
+    {
+      "line": 24,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 25,
+      "sql": "SHOW KEYS FROM t1"
+    },
+    {
+      "line": 26,
+      "sql": "DROP TABLE t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `c1` varchar(4) NOT NULL,",
+      "  `c2` varchar(4) NOT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `c1` varchar(4) NOT NULL,",
+      "  `c2` varchar(4) NOT NULL,",
+      "  `c3` char(4) DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [
+      "c1\tc2\tc3",
+      "aaaa\taaaa\taaaa"
+    ],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` char(4) DEFAULT NULL,",
+      "  KEY `key_a` (`a`(3))",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [
+      "Table\tNon_unique\tKey_name\tSeq_in_index\tColumn_name\tCollation\tCardinality\tSub_part\tPacked\tNull\tIndex_type\tComment\tIndex_comment\tIgnored",
+      "t1\t1\tkey_a\t1\ta\tA\tNULL\t3\tNULL\tYES\tBTREE\t\t\tNO"
+    ],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` char(4) DEFAULT NULL,",
+      "  KEY `key_a` (`a`(3))",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [
+      "Table\tNon_unique\tKey_name\tSeq_in_index\tColumn_name\tCollation\tCardinality\tSub_part\tPacked\tNull\tIndex_type\tComment\tIndex_comment\tIgnored",
+      "t1\t1\tkey_a\t1\ta\tA\tNULL\t3\tNULL\tYES\tBTREE\t\t\tNO"
+    ],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` char(4) DEFAULT NULL,",
+      "  KEY `key_a` (`a`(3))",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [
+      "Table\tNon_unique\tKey_name\tSeq_in_index\tColumn_name\tCollation\tCardinality\tSub_part\tPacked\tNull\tIndex_type\tComment\tIndex_comment\tIgnored",
+      "t1\t1\tkey_a\t1\ta\tA\tNULL\t3\tNULL\tYES\tBTREE\t\t\tNO"
+    ],
+    []
+  ]
+}

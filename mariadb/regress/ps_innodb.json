@@ -1,0 +1,268 @@
+{
+  "name": "ps_innodb",
+  "category": "other",
+  "source": "mysql-test/main/ps_innodb.test",
+  "statement_li": [
+    {
+      "line": 8,
+      "sql": "set @save_sql_mode=@@sql_mode"
+    },
+    {
+      "line": 9,
+      "sql": "set sql_mode='STRICT_TRANS_TABLES'"
+    },
+    {
+      "line": 11,
+      "sql": "CREATE TABLE t1 (id int, count int) engine=innodb"
+    },
+    {
+      "line": 12,
+      "sql": "insert into t1 values (1,1),(0,2)"
+    },
+    {
+      "line": 14,
+      "sql": "update t1 set count = count + 1 where id = '1bad'"
+    },
+    {
+      "line": 16,
+      "sql": "prepare stmt from \"update t1 set count = count + 1 where id = '1bad'\""
+    },
+    {
+      "line": 18,
+      "sql": "execute stmt"
+    },
+    {
+      "line": 19,
+      "sql": "deallocate prepare stmt"
+    },
+    {
+      "line": 21,
+      "sql": "prepare stmt from 'update t1 set count = count + 1 where id = ?'"
+    },
+    {
+      "line": 22,
+      "sql": "set @a = '1bad'"
+    },
+    {
+      "line": 24,
+      "sql": "execute stmt using @a"
+    },
+    {
+      "line": 25,
+      "sql": "deallocate prepare stmt"
+    },
+    {
+      "line": 26,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 28,
+      "sql": "CREATE TABLE t1 (id decimal(10,5), count int) engine=innodb"
+    },
+    {
+      "line": 29,
+      "sql": "insert into t1 values (1,1),(0,2)"
+    },
+    {
+      "line": 31,
+      "sql": "update t1 set count = count + 1 where id = '1bad'"
+    },
+    {
+      "line": 33,
+      "sql": "prepare stmt from \"update t1 set count = count + 1 where id = '1bad'\""
+    },
+    {
+      "line": 35,
+      "sql": "execute stmt"
+    },
+    {
+      "line": 36,
+      "sql": "deallocate prepare stmt"
+    },
+    {
+      "line": 38,
+      "sql": "prepare stmt from 'update t1 set count = count + 1 where id = ?'"
+    },
+    {
+      "line": 39,
+      "sql": "set @a = '1bad'"
+    },
+    {
+      "line": 41,
+      "sql": "execute stmt using @a"
+    },
+    {
+      "line": 42,
+      "sql": "deallocate prepare stmt"
+    },
+    {
+      "line": 43,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 45,
+      "sql": "CREATE TABLE t1 (id double, count int) engine=innodb"
+    },
+    {
+      "line": 46,
+      "sql": "insert into t1 values (1,1),(0,2)"
+    },
+    {
+      "line": 48,
+      "sql": "update t1 set count = count + 1 where id = '1bad'"
+    },
+    {
+      "line": 50,
+      "sql": "prepare stmt from \"update t1 set count = count + 1 where id = '1bad'\""
+    },
+    {
+      "line": 52,
+      "sql": "execute stmt"
+    },
+    {
+      "line": 53,
+      "sql": "deallocate prepare stmt"
+    },
+    {
+      "line": 55,
+      "sql": "prepare stmt from 'update t1 set count = count + 1 where id = ?'"
+    },
+    {
+      "line": 56,
+      "sql": "set @a = '1bad'"
+    },
+    {
+      "line": 58,
+      "sql": "execute stmt using @a"
+    },
+    {
+      "line": 59,
+      "sql": "deallocate prepare stmt"
+    },
+    {
+      "line": 60,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 62,
+      "sql": "CREATE TABLE t1 (id date, count int) engine=innodb"
+    },
+    {
+      "line": 63,
+      "sql": "insert into t1 values (\"2019-06-11\",1),(\"2019-06-12\",2)"
+    },
+    {
+      "line": 65,
+      "sql": "update t1 set count = count + 1 where id = '1bad'"
+    },
+    {
+      "line": 67,
+      "sql": "prepare stmt from \"update t1 set count = count + 1 where id = '1bad'\""
+    },
+    {
+      "line": 69,
+      "sql": "execute stmt"
+    },
+    {
+      "line": 70,
+      "sql": "deallocate prepare stmt"
+    },
+    {
+      "line": 72,
+      "sql": "prepare stmt from 'update t1 set count = count + 1 where id = ?'"
+    },
+    {
+      "line": 73,
+      "sql": "set @a = '1bad'"
+    },
+    {
+      "line": 75,
+      "sql": "execute stmt using @a"
+    },
+    {
+      "line": 76,
+      "sql": "deallocate prepare stmt"
+    },
+    {
+      "line": 77,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 78,
+      "sql": "set sql_mode=@save_sql_mode"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [
+      "ERROR 22007: Truncated incorrect DECIMAL value: '1bad'"
+    ],
+    [],
+    [
+      "ERROR 22007: Truncated incorrect DECIMAL value: '1bad'"
+    ],
+    [],
+    [],
+    [],
+    [
+      "ERROR 22007: Truncated incorrect DECIMAL value: '1bad'"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ERROR 22007: Truncated incorrect DECIMAL value: '1bad'"
+    ],
+    [],
+    [
+      "ERROR 22007: Truncated incorrect DECIMAL value: '1bad'"
+    ],
+    [],
+    [],
+    [],
+    [
+      "ERROR 22007: Truncated incorrect DECIMAL value: '1bad'"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ERROR 22007: Truncated incorrect DOUBLE value: '1bad'"
+    ],
+    [],
+    [
+      "ERROR 22007: Truncated incorrect DOUBLE value: '1bad'"
+    ],
+    [],
+    [],
+    [],
+    [
+      "ERROR 22007: Truncated incorrect DOUBLE value: '1bad'"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ERROR 22007: Truncated incorrect datetime value: '1bad'"
+    ],
+    [],
+    [
+      "ERROR 22007: Truncated incorrect datetime value: '1bad'"
+    ],
+    [],
+    [],
+    [],
+    [
+      "ERROR 22007: Truncated incorrect datetime value: '1bad'"
+    ],
+    [],
+    [],
+    []
+  ]
+}

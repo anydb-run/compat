@@ -1,0 +1,1403 @@
+{
+  "name": "temporal_literal",
+  "category": "other",
+  "source": "mysql-test/main/temporal_literal.test",
+  "statement_li": [
+    {
+      "line": 2,
+      "sql": "DROP TABLE IF EXISTS t1, t2"
+    },
+    {
+      "line": 5,
+      "sql": "SET NAMES latin1"
+    },
+    {
+      "line": 12,
+      "sql": "SELECT DATE'xxxx'"
+    },
+    {
+      "line": 14,
+      "sql": "SELECT DATE'01'"
+    },
+    {
+      "line": 16,
+      "sql": "SELECT DATE'01-01'"
+    },
+    {
+      "line": 18,
+      "sql": "SELECT DATE'2001'"
+    },
+    {
+      "line": 20,
+      "sql": "SELECT DATE'2001-01'"
+    },
+    {
+      "line": 21,
+      "sql": "SELECT DATE'2001-00-00'"
+    },
+    {
+      "line": 22,
+      "sql": "SELECT DATE'2001-01-00'"
+    },
+    {
+      "line": 23,
+      "sql": "SELECT DATE'0000-00-00'"
+    },
+    {
+      "line": 25,
+      "sql": "SELECT DATE'2001-01-01 00:00:00'"
+    },
+    {
+      "line": 26,
+      "sql": "SELECT DATE'01:01:01'"
+    },
+    {
+      "line": 27,
+      "sql": "SELECT DATE'01-01-01'"
+    },
+    {
+      "line": 28,
+      "sql": "SELECT DATE'2010-01-01'"
+    },
+    {
+      "line": 29,
+      "sql": "SELECT DATE '2010-01-01'"
+    },
+    {
+      "line": 30,
+      "sql": "CREATE TABLE t1 AS SELECT DATE'2010-01-01'"
+    },
+    {
+      "line": 31,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 32,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 33,
+      "sql": "CREATE TABLE t1 AS SELECT\n  {d'2001-01-01'},\n  { d '2001-01-01' },\n  {d'2001-01-01 10:10:10'}"
+    },
+    {
+      "line": 37,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 38,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 39,
+      "sql": "EXPLAIN EXTENDED SELECT {d'2010-01-01'}"
+    },
+    {
+      "line": 40,
+      "sql": "EXPLAIN EXTENDED SELECT DATE'2010-01-01'"
+    },
+    {
+      "line": 45,
+      "sql": "SET sql_mode=no_zero_in_date"
+    },
+    {
+      "line": 47,
+      "sql": "SELECT DATE'2001-00-00'"
+    },
+    {
+      "line": 49,
+      "sql": "SELECT DATE'2001-01-00'"
+    },
+    {
+      "line": 50,
+      "sql": "SELECT DATE'0000-00-00'"
+    },
+    {
+      "line": 52,
+      "sql": "SET sql_mode=no_zero_date"
+    },
+    {
+      "line": 54,
+      "sql": "SELECT DATE'0000-00-00'"
+    },
+    {
+      "line": 55,
+      "sql": "SET sql_mode=default"
+    },
+    {
+      "line": 61,
+      "sql": "SELECT TIME'xxxx'"
+    },
+    {
+      "line": 63,
+      "sql": "SELECT TIME'900:00:00'"
+    },
+    {
+      "line": 65,
+      "sql": "SELECT TIME'-900:00:00'"
+    },
+    {
+      "line": 66,
+      "sql": "SELECT TIME'1 24:00:00'"
+    },
+    {
+      "line": 67,
+      "sql": "SELECT TIME'30 24:00:00'"
+    },
+    {
+      "line": 69,
+      "sql": "SELECT TIME'0000-00-00 00:00:00'"
+    },
+    {
+      "line": 71,
+      "sql": "SELECT TIME'40 24:00:00'"
+    },
+    {
+      "line": 72,
+      "sql": "SELECT TIME'10'"
+    },
+    {
+      "line": 73,
+      "sql": "SELECT TIME'10:10'"
+    },
+    {
+      "line": 74,
+      "sql": "SELECT TIME'10:11.12'"
+    },
+    {
+      "line": 75,
+      "sql": "SELECT TIME'10:10:10'"
+    },
+    {
+      "line": 76,
+      "sql": "SELECT TIME'10:10:10.'"
+    },
+    {
+      "line": 77,
+      "sql": "SELECT TIME'10:10:10.1'"
+    },
+    {
+      "line": 78,
+      "sql": "SELECT TIME'10:10:10.12'"
+    },
+    {
+      "line": 79,
+      "sql": "SELECT TIME'10:10:10.123'"
+    },
+    {
+      "line": 80,
+      "sql": "SELECT TIME'10:10:10.1234'"
+    },
+    {
+      "line": 81,
+      "sql": "SELECT TIME'10:10:10.12345'"
+    },
+    {
+      "line": 82,
+      "sql": "SELECT TIME'10:10:10.123456'"
+    },
+    {
+      "line": 83,
+      "sql": "SELECT TIME'-10:00:00'"
+    },
+    {
+      "line": 84,
+      "sql": "SELECT TIME '10:11:12'"
+    },
+    {
+      "line": 85,
+      "sql": "CREATE TABLE t1 AS SELECT\n  TIME'10:10:10',\n  TIME'10:10:10.',\n  TIME'10:10:10.1',\n  TIME'10:10:10.12',\n  TIME'10:10:10.123',\n  TIME'10:10:10.1234',\n  TIME'10:10:10.12345',\n  TIME'10:10:10.123456'"
+    },
+    {
+      "line": 94,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 95,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 96,
+      "sql": "CREATE TABLE t1 AS SELECT\n  {t'10:10:10'},\n  { t '10:10:10' },\n  {t'10:10:10.'},\n  {t'10:10:10.123456'},\n  {t'2001-01-01'}"
+    },
+    {
+      "line": 102,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 103,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 104,
+      "sql": "EXPLAIN EXTENDED SELECT {t'10:01:01'}"
+    },
+    {
+      "line": 105,
+      "sql": "EXPLAIN EXTENDED SELECT TIME'10:01:01'"
+    },
+    {
+      "line": 112,
+      "sql": "SELECT TIMESTAMP'xxxx'"
+    },
+    {
+      "line": 114,
+      "sql": "SELECT TIMESTAMP'2010'"
+    },
+    {
+      "line": 116,
+      "sql": "SELECT TIMESTAMP'2010-01'"
+    },
+    {
+      "line": 118,
+      "sql": "SELECT TIMESTAMP'2010-01-01'"
+    },
+    {
+      "line": 119,
+      "sql": "SELECT TIMESTAMP'2010-01-01 00'"
+    },
+    {
+      "line": 120,
+      "sql": "SELECT TIMESTAMP'2010-01-01 00:01'"
+    },
+    {
+      "line": 121,
+      "sql": "SELECT TIMESTAMP'2010-01-01 10:10:10'"
+    },
+    {
+      "line": 122,
+      "sql": "SELECT TIMESTAMP'2010-01-01 10:10:10.'"
+    },
+    {
+      "line": 123,
+      "sql": "SELECT TIMESTAMP'2010-01-01 10:10:10.1'"
+    },
+    {
+      "line": 124,
+      "sql": "SELECT TIMESTAMP'2010-01-01 10:10:10.12'"
+    },
+    {
+      "line": 125,
+      "sql": "SELECT TIMESTAMP'2010-01-01 10:10:10.123'"
+    },
+    {
+      "line": 126,
+      "sql": "SELECT TIMESTAMP'2010-01-01 10:10:10.1234'"
+    },
+    {
+      "line": 127,
+      "sql": "SELECT TIMESTAMP'2010-01-01 10:10:10.12345'"
+    },
+    {
+      "line": 128,
+      "sql": "SELECT TIMESTAMP'2010-01-01 10:10:10.123456'"
+    },
+    {
+      "line": 129,
+      "sql": "SELECT TIMESTAMP '2010-01-01 10:20:30'"
+    },
+    {
+      "line": 130,
+      "sql": "CREATE TABLE t1 AS SELECT\n  TIMESTAMP'2010-01-01 10:10:10',\n  TIMESTAMP'2010-01-01 10:10:10.',\n  TIMESTAMP'2010-01-01 10:10:10.1',\n  TIMESTAMP'2010-01-01 10:10:10.12',\n  TIMESTAMP'2010-01-01 10:10:10.123',\n  TIMESTAMP'2010-01-01 10:10:10.1234',\n  TIMESTAMP'2010-01-01 10:10:10.12345',\n  TIMESTAMP'2010-01-01 10:10:10.123456'"
+    },
+    {
+      "line": 139,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 140,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 141,
+      "sql": "CREATE TABLE t1 AS SELECT\n  {ts'2001-01-01 10:10:10'},\n  { ts '2001-01-01 10:10:10' },\n  {ts'2001-01-01 10:10:10.'},\n  {ts'2001-01-01 10:10:10.123456'},\n  {ts'2001-01-01'}"
+    },
+    {
+      "line": 147,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 148,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 149,
+      "sql": "EXPLAIN EXTENDED SELECT {ts'2010-01-01 10:10:10'}"
+    },
+    {
+      "line": 150,
+      "sql": "EXPLAIN EXTENDED SELECT TIMESTAMP'2010-01-01 10:10:10'"
+    },
+    {
+      "line": 155,
+      "sql": "SELECT TIMESTAMP'2001-00-00 00:00:00.999999'"
+    },
+    {
+      "line": 156,
+      "sql": "SELECT TIMESTAMP'2001-00-01 00:00:00.999999'"
+    },
+    {
+      "line": 157,
+      "sql": "SELECT TIMESTAMP'2001-01-00 00:00:00.999999'"
+    },
+    {
+      "line": 159,
+      "sql": "SELECT TIMESTAMP'2001-00-00 00:00:00.9999999'"
+    },
+    {
+      "line": 160,
+      "sql": "SELECT TIMESTAMP'2001-00-01 00:00:00.9999999'"
+    },
+    {
+      "line": 161,
+      "sql": "SELECT TIMESTAMP'2001-01-00 00:00:00.9999999'"
+    },
+    {
+      "line": 167,
+      "sql": "CREATE TABLE t1 (a DATETIME(6))"
+    },
+    {
+      "line": 168,
+      "sql": "INSERT INTO t1 VALUES ('2001-00-00 00:00:00.9999999')"
+    },
+    {
+      "line": 169,
+      "sql": "INSERT INTO t1 VALUES ('2001-00-01 00:00:00.9999999')"
+    },
+    {
+      "line": 170,
+      "sql": "INSERT INTO t1 VALUES ('2001-01-00 00:00:00.9999999')"
+    },
+    {
+      "line": 171,
+      "sql": "SELECT * FROM t1"
+    },
+    {
+      "line": 172,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 173,
+      "sql": "CREATE TABLE t1 (a DATETIME(5))"
+    },
+    {
+      "line": 174,
+      "sql": "INSERT INTO t1 VALUES ('2001-00-00 00:00:00.9999999')"
+    },
+    {
+      "line": 175,
+      "sql": "INSERT INTO t1 VALUES ('2001-00-01 00:00:00.9999999')"
+    },
+    {
+      "line": 176,
+      "sql": "INSERT INTO t1 VALUES ('2001-01-00 00:00:00.9999999')"
+    },
+    {
+      "line": 177,
+      "sql": "SELECT * FROM t1"
+    },
+    {
+      "line": 178,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 179,
+      "sql": "CREATE TABLE t1 (a DATETIME)"
+    },
+    {
+      "line": 180,
+      "sql": "INSERT INTO t1 VALUES ('2001-00-00 00:00:00.9999999')"
+    },
+    {
+      "line": 181,
+      "sql": "INSERT INTO t1 VALUES ('2001-00-01 00:00:00.9999999')"
+    },
+    {
+      "line": 182,
+      "sql": "INSERT INTO t1 VALUES ('2001-01-00 00:00:00.9999999')"
+    },
+    {
+      "line": 183,
+      "sql": "SELECT * FROM t1"
+    },
+    {
+      "line": 184,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 189,
+      "sql": "CREATE TABLE t1 (a DATE)"
+    },
+    {
+      "line": 190,
+      "sql": "INSERT INTO t1 VALUES ('2001-01-01'),('2003-01-01')"
+    },
+    {
+      "line": 191,
+      "sql": "SELECT * FROM t1 WHERE a BETWEEN DATE'2001-01-01' AND DATE'2002-01-01'"
+    },
+    {
+      "line": 192,
+      "sql": "SELECT DATE'2001-01-01' FROM t1 GROUP BY DATE'2001-01-01'"
+    },
+    {
+      "line": 193,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 198,
+      "sql": "SET timestamp=unix_timestamp('2001-02-03 10:20:30')"
+    },
+    {
+      "line": 199,
+      "sql": "SELECT TO_DAYS(TIME'00:00:00')"
+    },
+    {
+      "line": 200,
+      "sql": "SELECT TO_SECONDS(TIME'00:00:00')"
+    },
+    {
+      "line": 201,
+      "sql": "SELECT DAYOFYEAR(TIME'00:00:00')"
+    },
+    {
+      "line": 202,
+      "sql": "SELECT WEEK(TIME'00:00:00')"
+    },
+    {
+      "line": 203,
+      "sql": "SELECT YEARWEEK(TIME'00:00:00')"
+    },
+    {
+      "line": 204,
+      "sql": "SELECT WEEKDAY(TIME'00:00:00')"
+    },
+    {
+      "line": 205,
+      "sql": "SELECT CONVERT_TZ(TIME'00:00:00','+00:00','+01:00')"
+    },
+    {
+      "line": 206,
+      "sql": "SELECT DATE_ADD(TIME'00:00:00', INTERVAL 1 HOUR)"
+    },
+    {
+      "line": 207,
+      "sql": "SELECT TIMESTAMPDIFF(SECOND,TIME'00:00:00', TIME'00:00:00')"
+    },
+    {
+      "line": 208,
+      "sql": "SET timestamp=DEFAULT"
+    },
+    {
+      "line": 214,
+      "sql": "SELECT 'a' LIKE 'a' ESCAPE DATE'2001-01-01'"
+    },
+    {
+      "line": 216,
+      "sql": "SELECT 'a' LIKE 'a' ESCAPE TIMESTAMP'2001-01-01 00:00:00'"
+    },
+    {
+      "line": 218,
+      "sql": "SELECT 'a' LIKE 'a' ESCAPE TIME'00:00:00'"
+    },
+    {
+      "line": 224,
+      "sql": "SELECT TIME'10:10:10.1234567'"
+    },
+    {
+      "line": 226,
+      "sql": "SELECT TIME('10:10:10.1234567')"
+    },
+    {
+      "line": 228,
+      "sql": "SELECT TIME'10:10:10.123456xyz'"
+    },
+    {
+      "line": 230,
+      "sql": "SELECT TIME'10:10:10.1234567xyz'"
+    },
+    {
+      "line": 231,
+      "sql": "SELECT TIME('10:10:10.123456xyz')"
+    },
+    {
+      "line": 232,
+      "sql": "SELECT TIME('10:10:10.1234567xyz')"
+    },
+    {
+      "line": 235,
+      "sql": "SELECT TIMESTAMP'2001-01-01 10:10:10.1234567'"
+    },
+    {
+      "line": 237,
+      "sql": "SELECT TIMESTAMP('2001-01-01 10:10:10.1234567')"
+    },
+    {
+      "line": 239,
+      "sql": "SELECT TIMESTAMP'2001-01-01 10:10:10.123456xyz'"
+    },
+    {
+      "line": 241,
+      "sql": "SELECT TIMESTAMP'2001-01-01 10:10:10.1234567xyz'"
+    },
+    {
+      "line": 242,
+      "sql": "SELECT TIMESTAMP('2001-01-01 10:10:10.123456xyz')"
+    },
+    {
+      "line": 243,
+      "sql": "SELECT TIMESTAMP('2001-01-01 10:10:10.1234567xyz')"
+    },
+    {
+      "line": 245,
+      "sql": "CREATE TABLE t1 (a TIME(6))"
+    },
+    {
+      "line": 247,
+      "sql": "INSERT INTO t1 VALUES (TIME'10:20:30.1234567')"
+    },
+    {
+      "line": 249,
+      "sql": "INSERT INTO t1 VALUES (TIME('10:20:30.1234567'))"
+    },
+    {
+      "line": 250,
+      "sql": "SELECT * FROM t1"
+    },
+    {
+      "line": 251,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 256,
+      "sql": "CREATE TABLE t1\n(\n  year    INT NOT NULL,\n  product VARCHAR(32) NOT NULL,\n  profit  INT\n)"
+    },
+    {
+      "line": 262,
+      "sql": "INSERT INTO t1 VALUES ('2001','car',101)"
+    },
+    {
+      "line": 263,
+      "sql": "INSERT INTO t1 VALUES ('2001','gas',102)"
+    },
+    {
+      "line": 264,
+      "sql": "INSERT INTO t1 VALUES ('2001','toy',103)"
+    },
+    {
+      "line": 265,
+      "sql": "INSERT INTO t1 VALUES ('2002','car',201)"
+    },
+    {
+      "line": 266,
+      "sql": "INSERT INTO t1 VALUES ('2002','gas',202)"
+    },
+    {
+      "line": 267,
+      "sql": "INSERT INTO t1 VALUES ('2002','toy',203)"
+    },
+    {
+      "line": 268,
+      "sql": "SET sql_mode=DEFAULT"
+    },
+    {
+      "line": 269,
+      "sql": "PREPARE stmt FROM \"SELECT DATE'2001-00-00' AS c,year, SUM(profit) FROM t1 GROUP BY c,year WITH ROLLUP\""
+    },
+    {
+      "line": 270,
+      "sql": "EXECUTE stmt"
+    },
+    {
+      "line": 271,
+      "sql": "SET sql_mode='no_zero_in_date'"
+    },
+    {
+      "line": 272,
+      "sql": "EXECUTE stmt"
+    },
+    {
+      "line": 273,
+      "sql": "SET sql_mode=DEFAULT"
+    },
+    {
+      "line": 274,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 279,
+      "sql": "SET sql_mode=DEFAULT"
+    },
+    {
+      "line": 280,
+      "sql": "PREPARE stmt FROM \"SELECT CAST(DATE'2001-00-00' AS SIGNED) AS c\""
+    },
+    {
+      "line": 281,
+      "sql": "SET sql_mode='no_zero_in_date'"
+    },
+    {
+      "line": 282,
+      "sql": "EXECUTE stmt"
+    },
+    {
+      "line": 283,
+      "sql": "SET sql_mode=DEFAULT"
+    },
+    {
+      "line": 284,
+      "sql": "PREPARE stmt FROM \"SELECT CAST(DATE'2001-00-00' AS CHAR) AS c\""
+    },
+    {
+      "line": 285,
+      "sql": "SET sql_mode='no_zero_in_date'"
+    },
+    {
+      "line": 286,
+      "sql": "EXECUTE stmt"
+    },
+    {
+      "line": 287,
+      "sql": "SET sql_mode=DEFAULT"
+    },
+    {
+      "line": 288,
+      "sql": "PREPARE stmt FROM \"SELECT CAST(DATE'2001-00-00' AS DECIMAL(30,0)) AS c\""
+    },
+    {
+      "line": 289,
+      "sql": "SET sql_mode='no_zero_in_date'"
+    },
+    {
+      "line": 290,
+      "sql": "EXECUTE stmt"
+    },
+    {
+      "line": 291,
+      "sql": "SET sql_mode=DEFAULT"
+    },
+    {
+      "line": 292,
+      "sql": "PREPARE stmt FROM \"SELECT CAST(DATE'2001-00-00' AS DOUBLE) AS c\""
+    },
+    {
+      "line": 293,
+      "sql": "SET sql_mode='no_zero_in_date'"
+    },
+    {
+      "line": 294,
+      "sql": "EXECUTE stmt"
+    },
+    {
+      "line": 301,
+      "sql": "SET sql_mode=DEFAULT"
+    },
+    {
+      "line": 302,
+      "sql": "PREPARE stmt FROM \"CREATE TABLE t1 AS SELECT CAST(DATE'2001-00-00' AS CHAR) AS c\""
+    },
+    {
+      "line": 303,
+      "sql": "EXECUTE stmt"
+    },
+    {
+      "line": 304,
+      "sql": "SHOW COLUMNS FROM t1"
+    },
+    {
+      "line": 305,
+      "sql": "SELECT * FROM t1"
+    },
+    {
+      "line": 306,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 307,
+      "sql": "SET sql_mode='no_zero_in_date'"
+    },
+    {
+      "line": 308,
+      "sql": "EXECUTE stmt"
+    },
+    {
+      "line": 309,
+      "sql": "SHOW COLUMNS FROM t1"
+    },
+    {
+      "line": 310,
+      "sql": "SELECT * FROM t1"
+    },
+    {
+      "line": 311,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 312,
+      "sql": "SET sql_mode=DEFAULT"
+    },
+    {
+      "line": 314,
+      "sql": "CREATE TABLE t1 AS SELECT\n  DATE'2001-01-01',\n  DATE'0000-01-01',\n  DATE'2001-00-00',\n  DATE'2001-00-01',\n  DATE'2001-01-00'"
+    },
+    {
+      "line": 320,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 321,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 323,
+      "sql": "CREATE TABLE t1 AS SELECT\n  TIMESTAMP'2001-01-01 00:00:00',\n  TIMESTAMP'0000-01-01 00:00:00',\n  TIMESTAMP'2001-00-00 00:00:00',\n  TIMESTAMP'2001-00-01 00:00:00',\n  TIMESTAMP'2001-01-00 00:00:00'"
+    },
+    {
+      "line": 329,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 330,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 335,
+      "sql": "SET sql_mode=DEFAULT"
+    },
+    {
+      "line": 336,
+      "sql": "PREPARE stmt FROM \"SELECT (SELECT DATE'2001-00-00') AS c\""
+    },
+    {
+      "line": 337,
+      "sql": "EXECUTE stmt"
+    },
+    {
+      "line": 338,
+      "sql": "SET sql_mode='no_zero_in_date'"
+    },
+    {
+      "line": 339,
+      "sql": "EXECUTE stmt"
+    },
+    {
+      "line": 340,
+      "sql": "DEALLOCATE PREPARE stmt"
+    },
+    {
+      "line": 342,
+      "sql": "SET sql_mode=DEFAULT"
+    },
+    {
+      "line": 343,
+      "sql": "PREPARE stmt FROM \"SELECT (SELECT TIMESTAMP'2001-00-00 10:20:30') AS c\""
+    },
+    {
+      "line": 344,
+      "sql": "EXECUTE stmt"
+    },
+    {
+      "line": 345,
+      "sql": "SET sql_mode='no_zero_in_date'"
+    },
+    {
+      "line": 346,
+      "sql": "EXECUTE stmt"
+    },
+    {
+      "line": 347,
+      "sql": "DEALLOCATE PREPARE stmt"
+    },
+    {
+      "line": 348,
+      "sql": "SET sql_mode=DEFAULT"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "ERROR HY000: Incorrect DATE value: 'xxxx'"
+    ],
+    [
+      "ERROR HY000: Incorrect DATE value: '01'"
+    ],
+    [
+      "ERROR HY000: Incorrect DATE value: '01-01'"
+    ],
+    [
+      "ERROR HY000: Incorrect DATE value: '2001'"
+    ],
+    [
+      "ERROR HY000: Incorrect DATE value: '2001-01'"
+    ],
+    [
+      "DATE'2001-00-00'",
+      "2001-00-00"
+    ],
+    [
+      "DATE'2001-01-00'",
+      "2001-01-00"
+    ],
+    [
+      "DATE'0000-00-00'",
+      "0000-00-00"
+    ],
+    [
+      "ERROR HY000: Incorrect DATE value: '2001-01-01 00:00:00'"
+    ],
+    [
+      "DATE'01:01:01'",
+      "2001-01-01"
+    ],
+    [
+      "DATE'01-01-01'",
+      "2001-01-01"
+    ],
+    [
+      "DATE'2010-01-01'",
+      "2010-01-01"
+    ],
+    [
+      "DATE '2010-01-01'",
+      "2010-01-01"
+    ],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `DATE'2010-01-01'` date NOT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `{d'2001-01-01'}` date NOT NULL,",
+      "  `{ d '2001-01-01' }` date NOT NULL,",
+      "  `2001-01-01 10:10:10` varchar(19) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tNo tables used"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tNo tables used"
+    ],
+    [],
+    [
+      "ERROR HY000: Incorrect DATE value: '2001-00-00'"
+    ],
+    [
+      "ERROR HY000: Incorrect DATE value: '2001-01-00'"
+    ],
+    [
+      "DATE'0000-00-00'",
+      "0000-00-00"
+    ],
+    [],
+    [
+      "ERROR HY000: Incorrect DATE value: '0000-00-00'"
+    ],
+    [],
+    [
+      "ERROR HY000: Incorrect TIME value: 'xxxx'"
+    ],
+    [
+      "ERROR HY000: Incorrect TIME value: '900:00:00'"
+    ],
+    [
+      "ERROR HY000: Incorrect TIME value: '-900:00:00'"
+    ],
+    [
+      "TIME'1 24:00:00'",
+      "48:00:00"
+    ],
+    [
+      "TIME'30 24:00:00'",
+      "744:00:00"
+    ],
+    [
+      "ERROR HY000: Incorrect TIME value: '0000-00-00 00:00:00'"
+    ],
+    [
+      "ERROR HY000: Incorrect TIME value: '40 24:00:00'"
+    ],
+    [
+      "TIME'10'",
+      "00:00:10"
+    ],
+    [
+      "TIME'10:10'",
+      "10:10:00"
+    ],
+    [
+      "TIME'10:11.12'",
+      "10:11:00.12"
+    ],
+    [
+      "TIME'10:10:10'",
+      "10:10:10"
+    ],
+    [
+      "TIME'10:10:10.'",
+      "10:10:10"
+    ],
+    [
+      "TIME'10:10:10.1'",
+      "10:10:10.1"
+    ],
+    [
+      "TIME'10:10:10.12'",
+      "10:10:10.12"
+    ],
+    [
+      "TIME'10:10:10.123'",
+      "10:10:10.123"
+    ],
+    [
+      "TIME'10:10:10.1234'",
+      "10:10:10.1234"
+    ],
+    [
+      "TIME'10:10:10.12345'",
+      "10:10:10.12345"
+    ],
+    [
+      "TIME'10:10:10.123456'",
+      "10:10:10.123456"
+    ],
+    [
+      "TIME'-10:00:00'",
+      "-10:00:00"
+    ],
+    [
+      "TIME '10:11:12'",
+      "10:11:12"
+    ],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `TIME'10:10:10'` time NOT NULL,",
+      "  `TIME'10:10:10.'` time NOT NULL,",
+      "  `TIME'10:10:10.1'` time(1) NOT NULL,",
+      "  `TIME'10:10:10.12'` time(2) NOT NULL,",
+      "  `TIME'10:10:10.123'` time(3) NOT NULL,",
+      "  `TIME'10:10:10.1234'` time(4) NOT NULL,",
+      "  `TIME'10:10:10.12345'` time(5) NOT NULL,",
+      "  `TIME'10:10:10.123456'` time(6) NOT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `{t'10:10:10'}` time NOT NULL,",
+      "  `{ t '10:10:10' }` time NOT NULL,",
+      "  `{t'10:10:10.'}` time NOT NULL,",
+      "  `{t'10:10:10.123456'}` time(6) NOT NULL,",
+      "  `2001-01-01` varchar(10) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tNo tables used"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tNo tables used"
+    ],
+    [
+      "ERROR HY000: Incorrect DATETIME value: 'xxxx'"
+    ],
+    [
+      "ERROR HY000: Incorrect DATETIME value: '2010'"
+    ],
+    [
+      "ERROR HY000: Incorrect DATETIME value: '2010-01'"
+    ],
+    [
+      "ERROR HY000: Incorrect DATETIME value: '2010-01-01'"
+    ],
+    [
+      "TIMESTAMP'2010-01-01 00'",
+      "2010-01-01 00:00:00"
+    ],
+    [
+      "TIMESTAMP'2010-01-01 00:01'",
+      "2010-01-01 00:01:00"
+    ],
+    [
+      "TIMESTAMP'2010-01-01 10:10:10'",
+      "2010-01-01 10:10:10"
+    ],
+    [
+      "TIMESTAMP'2010-01-01 10:10:10.'",
+      "2010-01-01 10:10:10"
+    ],
+    [
+      "TIMESTAMP'2010-01-01 10:10:10.1'",
+      "2010-01-01 10:10:10.1"
+    ],
+    [
+      "TIMESTAMP'2010-01-01 10:10:10.12'",
+      "2010-01-01 10:10:10.12"
+    ],
+    [
+      "TIMESTAMP'2010-01-01 10:10:10.123'",
+      "2010-01-01 10:10:10.123"
+    ],
+    [
+      "TIMESTAMP'2010-01-01 10:10:10.1234'",
+      "2010-01-01 10:10:10.1234"
+    ],
+    [
+      "TIMESTAMP'2010-01-01 10:10:10.12345'",
+      "2010-01-01 10:10:10.12345"
+    ],
+    [
+      "TIMESTAMP'2010-01-01 10:10:10.123456'",
+      "2010-01-01 10:10:10.123456"
+    ],
+    [
+      "TIMESTAMP '2010-01-01 10:20:30'",
+      "2010-01-01 10:20:30"
+    ],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `TIMESTAMP'2010-01-01 10:10:10'` datetime NOT NULL,",
+      "  `TIMESTAMP'2010-01-01 10:10:10.'` datetime NOT NULL,",
+      "  `TIMESTAMP'2010-01-01 10:10:10.1'` datetime(1) NOT NULL,",
+      "  `TIMESTAMP'2010-01-01 10:10:10.12'` datetime(2) NOT NULL,",
+      "  `TIMESTAMP'2010-01-01 10:10:10.123'` datetime(3) NOT NULL,",
+      "  `TIMESTAMP'2010-01-01 10:10:10.1234'` datetime(4) NOT NULL,",
+      "  `TIMESTAMP'2010-01-01 10:10:10.12345'` datetime(5) NOT NULL,",
+      "  `TIMESTAMP'2010-01-01 10:10:10.123456'` datetime(6) NOT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `{ts'2001-01-01 10:10:10'}` datetime NOT NULL,",
+      "  `{ ts '2001-01-01 10:10:10' }` datetime NOT NULL,",
+      "  `{ts'2001-01-01 10:10:10.'}` datetime NOT NULL,",
+      "  `{ts'2001-01-01 10:10:10.123456'}` datetime(6) NOT NULL,",
+      "  `2001-01-01` varchar(10) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tNo tables used"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tNo tables used"
+    ],
+    [
+      "TIMESTAMP'2001-00-00 00:00:00.999999'",
+      "2001-00-00 00:00:00.999999"
+    ],
+    [
+      "TIMESTAMP'2001-00-01 00:00:00.999999'",
+      "2001-00-01 00:00:00.999999"
+    ],
+    [
+      "TIMESTAMP'2001-01-00 00:00:00.999999'",
+      "2001-01-00 00:00:00.999999"
+    ],
+    [
+      "TIMESTAMP'2001-00-00 00:00:00.9999999'",
+      "2001-00-00 00:00:00.999999"
+    ],
+    [
+      "TIMESTAMP'2001-00-01 00:00:00.9999999'",
+      "2001-00-01 00:00:00.999999"
+    ],
+    [
+      "TIMESTAMP'2001-01-00 00:00:00.9999999'",
+      "2001-01-00 00:00:00.999999"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "2001-00-00 00:00:00.999999",
+      "2001-00-01 00:00:00.999999",
+      "2001-01-00 00:00:00.999999"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "2001-00-00 00:00:00.99999",
+      "2001-00-01 00:00:00.99999",
+      "2001-01-00 00:00:00.99999"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "2001-00-00 00:00:00",
+      "2001-00-01 00:00:00",
+      "2001-01-00 00:00:00"
+    ],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "2001-01-01"
+    ],
+    [
+      "DATE'2001-01-01'",
+      "2001-01-01"
+    ],
+    [],
+    [],
+    [
+      "TO_DAYS(TIME'00:00:00')",
+      "730884"
+    ],
+    [
+      "TO_SECONDS(TIME'00:00:00')",
+      "63148377600"
+    ],
+    [
+      "DAYOFYEAR(TIME'00:00:00')",
+      "34"
+    ],
+    [
+      "WEEK(TIME'00:00:00')",
+      "4"
+    ],
+    [
+      "YEARWEEK(TIME'00:00:00')",
+      "200104"
+    ],
+    [
+      "WEEKDAY(TIME'00:00:00')",
+      "5"
+    ],
+    [
+      "CONVERT_TZ(TIME'00:00:00','+00:00','+01:00')",
+      "2001-02-03 01:00:00"
+    ],
+    [
+      "DATE_ADD(TIME'00:00:00', INTERVAL 1 HOUR)",
+      "01:00:00"
+    ],
+    [
+      "TIMESTAMPDIFF(SECOND,TIME'00:00:00', TIME'00:00:00')",
+      "0"
+    ],
+    [],
+    [
+      "ERROR HY000: Incorrect arguments to ESCAPE"
+    ],
+    [
+      "ERROR HY000: Incorrect arguments to ESCAPE"
+    ],
+    [
+      "ERROR HY000: Incorrect arguments to ESCAPE"
+    ],
+    [
+      "TIME'10:10:10.1234567'",
+      "10:10:10.123456"
+    ],
+    [
+      "TIME('10:10:10.1234567')",
+      "10:10:10.123456"
+    ],
+    [
+      "ERROR HY000: Incorrect TIME value: '10:10:10.123456xyz'"
+    ],
+    [
+      "ERROR HY000: Incorrect TIME value: '10:10:10.1234567xyz'"
+    ],
+    [
+      "TIME('10:10:10.123456xyz')",
+      "10:10:10.123456"
+    ],
+    [
+      "TIME('10:10:10.1234567xyz')",
+      "10:10:10.123456"
+    ],
+    [
+      "TIMESTAMP'2001-01-01 10:10:10.1234567'",
+      "2001-01-01 10:10:10.123456"
+    ],
+    [
+      "TIMESTAMP('2001-01-01 10:10:10.1234567')",
+      "2001-01-01 10:10:10.123456"
+    ],
+    [
+      "ERROR HY000: Incorrect DATETIME value: '2001-01-01 10:10:10.123456xyz'"
+    ],
+    [
+      "ERROR HY000: Incorrect DATETIME value: '2001-01-01 10:10:10.1234567xyz'"
+    ],
+    [
+      "TIMESTAMP('2001-01-01 10:10:10.123456xyz')",
+      "2001-01-01 10:10:10.123456"
+    ],
+    [
+      "TIMESTAMP('2001-01-01 10:10:10.1234567xyz')",
+      "2001-01-01 10:10:10.123456"
+    ],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "10:20:30.123456",
+      "10:20:30.123456"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "c\tyear\tSUM(profit)",
+      "2001-00-00\t2001\t306",
+      "2001-00-00\t2002\t606",
+      "2001-00-00\tNULL\t912",
+      "NULL\tNULL\t912"
+    ],
+    [],
+    [
+      "c\tyear\tSUM(profit)",
+      "NULL\t2001\t306",
+      "NULL\t2002\t606",
+      "NULL\tNULL\t912",
+      "NULL\tNULL\t912"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "c",
+      "NULL"
+    ],
+    [],
+    [],
+    [],
+    [
+      "c",
+      "NULL"
+    ],
+    [],
+    [],
+    [],
+    [
+      "c",
+      "NULL"
+    ],
+    [],
+    [],
+    [],
+    [
+      "c",
+      "NULL"
+    ],
+    [],
+    [],
+    [],
+    [
+      "Field\tType\tNull\tKey\tDefault\tExtra",
+      "c\tvarchar(10)\tYES\t\tNULL"
+    ],
+    [
+      "c",
+      "2001-00-00"
+    ],
+    [],
+    [],
+    [],
+    [
+      "Field\tType\tNull\tKey\tDefault\tExtra",
+      "c\tvarchar(10)\tYES\t\tNULL"
+    ],
+    [
+      "c",
+      "NULL"
+    ],
+    [],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `DATE'2001-01-01'` date NOT NULL,",
+      "  `DATE'0000-01-01'` date NOT NULL,",
+      "  `DATE'2001-00-00'` date DEFAULT NULL,",
+      "  `DATE'2001-00-01'` date DEFAULT NULL,",
+      "  `DATE'2001-01-00'` date DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `TIMESTAMP'2001-01-01 00:00:00'` datetime NOT NULL,",
+      "  `TIMESTAMP'0000-01-01 00:00:00'` datetime NOT NULL,",
+      "  `TIMESTAMP'2001-00-00 00:00:00'` datetime DEFAULT NULL,",
+      "  `TIMESTAMP'2001-00-01 00:00:00'` datetime DEFAULT NULL,",
+      "  `TIMESTAMP'2001-01-00 00:00:00'` datetime DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [],
+    [],
+    [
+      "c",
+      "2001-00-00"
+    ],
+    [],
+    [
+      "c",
+      "NULL"
+    ],
+    [],
+    [],
+    [],
+    [
+      "c",
+      "2001-00-00 10:20:30"
+    ],
+    [],
+    [
+      "c",
+      "NULL"
+    ],
+    [],
+    []
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "name": "bulk_replace",
+  "category": "dml",
+  "source": "mysql-test/main/bulk_replace.test",
+  "statement_li": [
+    {
+      "line": 6,
+      "sql": "drop table if exists t1"
+    },
+    {
+      "line": 8,
+      "sql": "CREATE TABLE t1 (a int, unique (a), b int not null, unique(b), c int not null, index(c))"
+    },
+    {
+      "line": 9,
+      "sql": "replace into t1 values (1,1,1),(2,2,2),(3,1,3)"
+    },
+    {
+      "line": 11,
+      "sql": "select * from t1",
+      "sorted": true
+    },
+    {
+      "line": 12,
+      "sql": "check table t1"
+    },
+    {
+      "line": 13,
+      "sql": "drop table t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [
+      "a\tb\tc",
+      "2\t2\t2",
+      "3\t1\t3"
+    ],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t1\tcheck\tstatus\tOK"
+    ],
+    []
+  ]
+}

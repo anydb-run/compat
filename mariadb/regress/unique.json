@@ -1,0 +1,61 @@
+{
+  "name": "unique",
+  "category": "other",
+  "source": "mysql-test/main/unique.test",
+  "statement_li": [
+    {
+      "line": 1,
+      "sql": "ALTER DATABASE test CHARACTER SET latin1 COLLATE latin1_swedish_ci"
+    },
+    {
+      "line": 9,
+      "sql": "CREATE TABLE t1 (pk INT AUTO_INCREMENT PRIMARY KEY, a varchar(30000), UNIQUE (a)) ENGINE=innodb"
+    },
+    {
+      "line": 10,
+      "sql": "INSERT INTO t1 (a) VALUES (20),(NULL),(NULL),(NULL),(NULL),(NULL),(NULL)"
+    },
+    {
+      "line": 11,
+      "sql": "SELECT * FROM t1 WHERE a BETWEEN '1' AND '100'"
+    },
+    {
+      "line": 12,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 20,
+      "sql": "CREATE TABLE t2 (n BLOB, UNIQUE(n))"
+    },
+    {
+      "line": 21,
+      "sql": "INSERT INTO t2 VALUES (1)"
+    },
+    {
+      "line": 22,
+      "sql": "DELETE FROM t2 WHERE n = 1"
+    },
+    {
+      "line": 23,
+      "sql": "DROP TABLE t2"
+    },
+    {
+      "line": 1,
+      "sql": "ALTER DATABASE test CHARACTER SET utf8mb4 COLLATE utf8mb4_uca1400_ai_ci"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [
+      "pk\ta"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+  ]
+}

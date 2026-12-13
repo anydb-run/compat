@@ -1,0 +1,1035 @@
+{
+  "name": "except",
+  "category": "other",
+  "source": "mysql-test/main/except.test",
+  "statement_li": [
+    {
+      "line": 8,
+      "sql": "set @save_optimizer_switch=@@optimizer_switch"
+    },
+    {
+      "line": 9,
+      "sql": "set @save_join_cache_level=@@join_cache_level"
+    },
+    {
+      "line": 11,
+      "sql": "set optimizer_switch=\"index_merge=on,index_merge_union=on,index_merge_sort_union=on,index_merge_intersection=on,index_merge_sort_intersection=off,index_condition_pushdown=on,derived_merge=on,derived_with_keys=on,firstmatch=on,loosescan=on,duplicateweedout=on,materialization=on,in_to_exists=on,semijoin=on,partial_match_rowid_merge=on,partial_match_table_scan=on,subquery_cache=on,mrr=off,mrr_cost_based=off,mrr_sort_keys=off,outer_join_with_cache=on,semijoin_with_cache=on,join_cache_incremental=on,join_cache_hashed=on,join_cache_bka=on,optimize_join_buffer_size=on,table_elimination=on,extended_keys=on,exists_to_in=on,orderby_uses_equalities=on,condition_pushdown_for_derived=on,split_materialized=on,condition_pushdown_for_subquery=on,rowid_filter=on,condition_pushdown_from_having=on\""
+    },
+    {
+      "line": 13,
+      "sql": "set optimizer_use_condition_selectivity=4"
+    },
+    {
+      "line": 14,
+      "sql": "set optimizer_search_depth=62"
+    },
+    {
+      "line": 15,
+      "sql": "set join_buffer_space_limit=2097152"
+    },
+    {
+      "line": 16,
+      "sql": "set join_cache_level=2"
+    },
+    {
+      "line": 17,
+      "sql": "set join_buffer_size=262144"
+    },
+    {
+      "line": 3,
+      "sql": "set @@join_buffer_size=256*1024"
+    },
+    {
+      "line": 5,
+      "sql": "create table t1 (a int, b int) engine=MyISAM"
+    },
+    {
+      "line": 6,
+      "sql": "create table t2 (c int, d int) engine=MyISAM"
+    },
+    {
+      "line": 7,
+      "sql": "insert into t1 values (1,1),(2,2)"
+    },
+    {
+      "line": 8,
+      "sql": "insert into t2 values (2,2),(3,3)"
+    },
+    {
+      "line": 10,
+      "sql": "(select a,b from t1) except (select c,d from t2)"
+    },
+    {
+      "line": 11,
+      "sql": "EXPLAIN (select a,b from t1) except (select c,d from t2)"
+    },
+    {
+      "line": 12,
+      "sql": "EXPLAIN extended (select a,b from t1) except (select c,d from t2)"
+    },
+    {
+      "line": 13,
+      "sql": "EXPLAIN extended select * from ((select a,b from t1) except (select c,d from t2)) a"
+    },
+    {
+      "line": 15,
+      "sql": "EXPLAIN format=json (select a,b from t1) except (select c,d from t2)"
+    },
+    {
+      "line": 18,
+      "sql": "ANALYZE format=json (select a,b from t1) except (select c,d from t2)"
+    },
+    {
+      "line": 20,
+      "sql": "ANALYZE format=json select * from ((select a,b from t1) except (select c,d from t2)) a"
+    },
+    {
+      "line": 21,
+      "sql": "select * from ((select a,b from t1) except (select c,d from t2)) a"
+    },
+    {
+      "line": 23,
+      "sql": "prepare stmt from \"(select a,b from t1) except (select c,d from t2)\""
+    },
+    {
+      "line": 24,
+      "sql": "execute stmt"
+    },
+    {
+      "line": 25,
+      "sql": "execute stmt"
+    },
+    {
+      "line": 27,
+      "sql": "prepare stmt from \"select * from ((select a,b from t1) except (select c,d from t2)) a\""
+    },
+    {
+      "line": 28,
+      "sql": "execute stmt"
+    },
+    {
+      "line": 29,
+      "sql": "execute stmt"
+    },
+    {
+      "line": 31,
+      "sql": "drop tables t1,t2"
+    },
+    {
+      "line": 34,
+      "sql": "create table t1 (a int, b int) engine=MyISAM"
+    },
+    {
+      "line": 35,
+      "sql": "create table t2 (c int, d int) engine=MyISAM"
+    },
+    {
+      "line": 36,
+      "sql": "create table t3 (e int, f int) engine=MyISAM"
+    },
+    {
+      "line": 37,
+      "sql": "create table t4 (g int, h int) engine=MyISAM"
+    },
+    {
+      "line": 38,
+      "sql": "insert into t1 values (1,1),(2,2)"
+    },
+    {
+      "line": 39,
+      "sql": "insert into t2 values (2,2),(3,3)"
+    },
+    {
+      "line": 40,
+      "sql": "insert into t3 values (4,4),(5,5)"
+    },
+    {
+      "line": 41,
+      "sql": "insert into t4 values (4,4),(7,7)"
+    },
+    {
+      "line": 43,
+      "sql": "(select a,b,e,f from t1,t3) except (select c,d,g,h from t2,t4)"
+    },
+    {
+      "line": 44,
+      "sql": "EXPLAIN (select a,b,e,f from t1,t3) except (select c,d,g,h from t2,t4)"
+    },
+    {
+      "line": 45,
+      "sql": "EXPLAIN (select a,b,e,f from t1,t3) except (select c,d,g,h from t2,t4)"
+    },
+    {
+      "line": 46,
+      "sql": "EXPLAIN extended select * from ((select a,b,e,f from t1,t3) except (select c,d,g,h from t2,t4)) a"
+    },
+    {
+      "line": 48,
+      "sql": "EXPLAIN format=json (select a,b,e,f from t1,t3) except (select c,d,g,h from t2,t4)"
+    },
+    {
+      "line": 51,
+      "sql": "ANALYZE format=json (select a,b,e,f from t1,t3) except (select c,d,g,h from t2,t4)"
+    },
+    {
+      "line": 53,
+      "sql": "ANALYZE format=json select * from ((select a,b,e,f from t1,t3) except\n(select c,d,g,h from t2,t4)) a"
+    },
+    {
+      "line": 55,
+      "sql": "select * from ((select a,b,e,f from t1,t3) except (select c,d,g,h from t2,t4)) a"
+    },
+    {
+      "line": 57,
+      "sql": "prepare stmt from \"(select a,b,e,f from t1,t3) except (select c,d,g,h from t2,t4)\""
+    },
+    {
+      "line": 58,
+      "sql": "execute stmt"
+    },
+    {
+      "line": 59,
+      "sql": "execute stmt"
+    },
+    {
+      "line": 61,
+      "sql": "prepare stmt from \"select * from ((select a,b,e,f from t1,t3) except (select c,d,g,h from t2,t4)) a\""
+    },
+    {
+      "line": 62,
+      "sql": "execute stmt"
+    },
+    {
+      "line": 63,
+      "sql": "execute stmt"
+    },
+    {
+      "line": 65,
+      "sql": "drop tables t1,t2,t3,t4"
+    },
+    {
+      "line": 67,
+      "sql": "select 1 as a from dual except select 1 from dual"
+    },
+    {
+      "line": 68,
+      "sql": "(select 1 from dual) except (select 1 from dual)"
+    },
+    {
+      "line": 70,
+      "sql": "(select 1 from dual into @v) except (select 1 from dual)"
+    },
+    {
+      "line": 72,
+      "sql": "select 1 from dual ORDER BY 1 except select 1 from dual"
+    },
+    {
+      "line": 74,
+      "sql": "select 1 as a from dual union all select 1 from dual"
+    },
+    {
+      "line": 77,
+      "sql": "create table t1 (a int, b blob, a1 int, b1 blob) engine=MyISAM"
+    },
+    {
+      "line": 78,
+      "sql": "create table t2 (c int, d blob, c1 int, d1 blob) engine=MyISAM"
+    },
+    {
+      "line": 79,
+      "sql": "insert into t1 values (1,\"ddd\", 1, \"sdfrrwwww\"),(2, \"fgh\", 2, \"dffggtt\")"
+    },
+    {
+      "line": 80,
+      "sql": "insert into t2 values (2, \"fgh\", 2, \"dffggtt\"),(3, \"ffggddd\", 3, \"dfgg\")"
+    },
+    {
+      "line": 82,
+      "sql": "(select a,b,b1 from t1) except (select c,d,d1 from t2)"
+    },
+    {
+      "line": 84,
+      "sql": "create table t3 (select a,b,b1 from t1) except (select c,d,d1 from t2)"
+    },
+    {
+      "line": 85,
+      "sql": "show create table t3"
+    },
+    {
+      "line": 87,
+      "sql": "drop tables t1,t2,t3"
+    },
+    {
+      "line": 93,
+      "sql": "CREATE TABLE t (i INT)"
+    },
+    {
+      "line": 94,
+      "sql": "INSERT INTO t VALUES (1),(2)"
+    },
+    {
+      "line": 96,
+      "sql": "SELECT * FROM t WHERE i != ANY ( SELECT 3 EXCEPT SELECT 3 )"
+    },
+    {
+      "line": 98,
+      "sql": "drop table t"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a\tb",
+      "1\t1"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tPRIMARY\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t2",
+      "2\tEXCEPT\tt2\tALL\tNULL\tNULL\tNULL\tNULL\t2",
+      "NULL\tEXCEPT RESULT\t<except1,2>\tALL\tNULL\tNULL\tNULL\tNULL\tNULL"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00",
+      "2\tEXCEPT\tt2\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00",
+      "NULL\tEXCEPT RESULT\t<except1,2>\tALL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00",
+      "2\tDERIVED\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00",
+      "3\tEXCEPT\tt2\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00",
+      "NULL\tEXCEPT RESULT\t<except2,3>\tALL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL"
+    ],
+    [
+      "EXPLAIN",
+      "{",
+      "  \"query_block\": {",
+      "    \"union_result\": {",
+      "      \"table_name\": \"<except1,2>\",",
+      "      \"access_type\": \"ALL\",",
+      "      \"query_specifications\": [",
+      "        {",
+      "          \"query_block\": {",
+      "            \"select_id\": 1,",
+      "            \"cost\": \"REPLACED\",",
+      "            \"nested_loop\": [",
+      "              {",
+      "                \"table\": {",
+      "                  \"table_name\": \"t1\",",
+      "                  \"access_type\": \"ALL\",",
+      "                  \"loops\": 1,",
+      "                  \"rows\": 2,",
+      "                  \"cost\": \"REPLACED\",",
+      "                  \"filtered\": 100",
+      "                }",
+      "              }",
+      "            ]",
+      "          }",
+      "        },",
+      "        {",
+      "          \"query_block\": {",
+      "            \"select_id\": 2,",
+      "            \"operation\": \"EXCEPT\",",
+      "            \"cost\": \"REPLACED\",",
+      "            \"nested_loop\": [",
+      "              {",
+      "                \"table\": {",
+      "                  \"table_name\": \"t2\",",
+      "                  \"access_type\": \"ALL\",",
+      "                  \"loops\": 1,",
+      "                  \"rows\": 2,",
+      "                  \"cost\": \"REPLACED\",",
+      "                  \"filtered\": 100",
+      "                }",
+      "              }",
+      "            ]",
+      "          }",
+      "        }",
+      "      ]",
+      "    }",
+      "  }",
+      "}"
+    ],
+    [
+      "ANALYZE",
+      "{",
+      "  \"query_optimization\": {",
+      "    \"r_total_time_ms\": \"REPLACED\"",
+      "  },",
+      "  \"query_block\": {",
+      "    \"union_result\": {",
+      "      \"table_name\": \"<except1,2>\",",
+      "      \"access_type\": \"ALL\",",
+      "      \"r_loops\": 1,",
+      "      \"r_rows\": 1,",
+      "      \"query_specifications\": [",
+      "        {",
+      "          \"query_block\": {",
+      "            \"select_id\": 1,",
+      "            \"cost\": \"REPLACED\",",
+      "            \"r_loops\": 1,",
+      "            \"r_total_time_ms\": \"REPLACED\",",
+      "            \"nested_loop\": [",
+      "              {",
+      "                \"table\": {",
+      "                  \"table_name\": \"t1\",",
+      "                  \"access_type\": \"ALL\",",
+      "                  \"loops\": 1,",
+      "                  \"r_loops\": 1,",
+      "                  \"rows\": 2,",
+      "                  \"r_rows\": 2,",
+      "                  \"cost\": \"REPLACED\",",
+      "                  \"r_table_time_ms\": \"REPLACED\",",
+      "                  \"r_other_time_ms\": \"REPLACED\",",
+      "                  \"r_engine_stats\": REPLACED,",
+      "                  \"filtered\": 100,",
+      "                  \"r_total_filtered\": 100,",
+      "                  \"r_filtered\": 100",
+      "                }",
+      "              }",
+      "            ]",
+      "          }",
+      "        },",
+      "        {",
+      "          \"query_block\": {",
+      "            \"select_id\": 2,",
+      "            \"operation\": \"EXCEPT\",",
+      "            \"cost\": \"REPLACED\",",
+      "            \"r_loops\": 1,",
+      "            \"r_total_time_ms\": \"REPLACED\",",
+      "            \"nested_loop\": [",
+      "              {",
+      "                \"table\": {",
+      "                  \"table_name\": \"t2\",",
+      "                  \"access_type\": \"ALL\",",
+      "                  \"loops\": 1,",
+      "                  \"r_loops\": 1,",
+      "                  \"rows\": 2,",
+      "                  \"r_rows\": 2,",
+      "                  \"cost\": \"REPLACED\",",
+      "                  \"r_table_time_ms\": \"REPLACED\",",
+      "                  \"r_other_time_ms\": \"REPLACED\",",
+      "                  \"r_engine_stats\": REPLACED,",
+      "                  \"filtered\": 100,",
+      "                  \"r_total_filtered\": 100,",
+      "                  \"r_filtered\": 100",
+      "                }",
+      "              }",
+      "            ]",
+      "          }",
+      "        }",
+      "      ]",
+      "    }",
+      "  }",
+      "}"
+    ],
+    [
+      "ANALYZE",
+      "{",
+      "  \"query_optimization\": {",
+      "    \"r_total_time_ms\": \"REPLACED\"",
+      "  },",
+      "  \"query_block\": {",
+      "    \"select_id\": 1,",
+      "    \"cost\": \"REPLACED\",",
+      "    \"r_loops\": 1,",
+      "    \"r_total_time_ms\": \"REPLACED\",",
+      "    \"nested_loop\": [",
+      "      {",
+      "        \"table\": {",
+      "          \"table_name\": \"<derived2>\",",
+      "          \"access_type\": \"ALL\",",
+      "          \"loops\": 1,",
+      "          \"r_loops\": 1,",
+      "          \"rows\": 2,",
+      "          \"r_rows\": 1,",
+      "          \"cost\": \"REPLACED\",",
+      "          \"r_table_time_ms\": \"REPLACED\",",
+      "          \"r_other_time_ms\": \"REPLACED\",",
+      "          \"filtered\": 100,",
+      "          \"r_total_filtered\": 100,",
+      "          \"r_filtered\": 100,",
+      "          \"materialized\": {",
+      "            \"query_block\": {",
+      "              \"union_result\": {",
+      "                \"table_name\": \"<except2,3>\",",
+      "                \"access_type\": \"ALL\",",
+      "                \"r_loops\": 1,",
+      "                \"r_rows\": 1,",
+      "                \"query_specifications\": [",
+      "                  {",
+      "                    \"query_block\": {",
+      "                      \"select_id\": 2,",
+      "                      \"cost\": \"REPLACED\",",
+      "                      \"r_loops\": 1,",
+      "                      \"r_total_time_ms\": \"REPLACED\",",
+      "                      \"nested_loop\": [",
+      "                        {",
+      "                          \"table\": {",
+      "                            \"table_name\": \"t1\",",
+      "                            \"access_type\": \"ALL\",",
+      "                            \"loops\": 1,",
+      "                            \"r_loops\": 1,",
+      "                            \"rows\": 2,",
+      "                            \"r_rows\": 2,",
+      "                            \"cost\": \"REPLACED\",",
+      "                            \"r_table_time_ms\": \"REPLACED\",",
+      "                            \"r_other_time_ms\": \"REPLACED\",",
+      "                            \"r_engine_stats\": REPLACED,",
+      "                            \"filtered\": 100,",
+      "                            \"r_total_filtered\": 100,",
+      "                            \"r_filtered\": 100",
+      "                          }",
+      "                        }",
+      "                      ]",
+      "                    }",
+      "                  },",
+      "                  {",
+      "                    \"query_block\": {",
+      "                      \"select_id\": 3,",
+      "                      \"operation\": \"EXCEPT\",",
+      "                      \"cost\": \"REPLACED\",",
+      "                      \"r_loops\": 1,",
+      "                      \"r_total_time_ms\": \"REPLACED\",",
+      "                      \"nested_loop\": [",
+      "                        {",
+      "                          \"table\": {",
+      "                            \"table_name\": \"t2\",",
+      "                            \"access_type\": \"ALL\",",
+      "                            \"loops\": 1,",
+      "                            \"r_loops\": 1,",
+      "                            \"rows\": 2,",
+      "                            \"r_rows\": 2,",
+      "                            \"cost\": \"REPLACED\",",
+      "                            \"r_table_time_ms\": \"REPLACED\",",
+      "                            \"r_other_time_ms\": \"REPLACED\",",
+      "                            \"r_engine_stats\": REPLACED,",
+      "                            \"filtered\": 100,",
+      "                            \"r_total_filtered\": 100,",
+      "                            \"r_filtered\": 100",
+      "                          }",
+      "                        }",
+      "                      ]",
+      "                    }",
+      "                  }",
+      "                ]",
+      "              }",
+      "            }",
+      "          }",
+      "        }",
+      "      }",
+      "    ]",
+      "  }",
+      "}"
+    ],
+    [
+      "a\tb",
+      "1\t1"
+    ],
+    [],
+    [
+      "a\tb",
+      "1\t1"
+    ],
+    [
+      "a\tb",
+      "1\t1"
+    ],
+    [],
+    [
+      "a\tb",
+      "1\t1"
+    ],
+    [
+      "a\tb",
+      "1\t1"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a\tb\te\tf",
+      "1\t1\t4\t4",
+      "1\t1\t5\t5",
+      "2\t2\t5\t5"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tPRIMARY\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t2",
+      "1\tPRIMARY\tt3\tALL\tNULL\tNULL\tNULL\tNULL\t2\tUsing join buffer (flat, BNL join)",
+      "2\tEXCEPT\tt2\tALL\tNULL\tNULL\tNULL\tNULL\t2",
+      "2\tEXCEPT\tt4\tALL\tNULL\tNULL\tNULL\tNULL\t2\tUsing join buffer (flat, BNL join)",
+      "NULL\tEXCEPT RESULT\t<except1,2>\tALL\tNULL\tNULL\tNULL\tNULL\tNULL"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tPRIMARY\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t2",
+      "1\tPRIMARY\tt3\tALL\tNULL\tNULL\tNULL\tNULL\t2\tUsing join buffer (flat, BNL join)",
+      "2\tEXCEPT\tt2\tALL\tNULL\tNULL\tNULL\tNULL\t2",
+      "2\tEXCEPT\tt4\tALL\tNULL\tNULL\tNULL\tNULL\t2\tUsing join buffer (flat, BNL join)",
+      "NULL\tEXCEPT RESULT\t<except1,2>\tALL\tNULL\tNULL\tNULL\tNULL\tNULL"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t4\t100.00",
+      "2\tDERIVED\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00",
+      "2\tDERIVED\tt3\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00\tUsing join buffer (flat, BNL join)",
+      "3\tEXCEPT\tt2\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00",
+      "3\tEXCEPT\tt4\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00\tUsing join buffer (flat, BNL join)",
+      "NULL\tEXCEPT RESULT\t<except2,3>\tALL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL"
+    ],
+    [
+      "EXPLAIN",
+      "{",
+      "  \"query_block\": {",
+      "    \"union_result\": {",
+      "      \"table_name\": \"<except1,2>\",",
+      "      \"access_type\": \"ALL\",",
+      "      \"query_specifications\": [",
+      "        {",
+      "          \"query_block\": {",
+      "            \"select_id\": 1,",
+      "            \"cost\": \"REPLACED\",",
+      "            \"nested_loop\": [",
+      "              {",
+      "                \"table\": {",
+      "                  \"table_name\": \"t1\",",
+      "                  \"access_type\": \"ALL\",",
+      "                  \"loops\": 1,",
+      "                  \"rows\": 2,",
+      "                  \"cost\": \"REPLACED\",",
+      "                  \"filtered\": 100",
+      "                }",
+      "              },",
+      "              {",
+      "                \"block-nl-join\": {",
+      "                  \"table\": {",
+      "                    \"table_name\": \"t3\",",
+      "                    \"access_type\": \"ALL\",",
+      "                    \"loops\": 2,",
+      "                    \"rows\": 2,",
+      "                    \"cost\": \"REPLACED\",",
+      "                    \"filtered\": 100",
+      "                  },",
+      "                  \"buffer_type\": \"flat\",",
+      "                  \"buffer_size\": \"119\",",
+      "                  \"join_type\": \"BNL\"",
+      "                }",
+      "              }",
+      "            ]",
+      "          }",
+      "        },",
+      "        {",
+      "          \"query_block\": {",
+      "            \"select_id\": 2,",
+      "            \"operation\": \"EXCEPT\",",
+      "            \"cost\": \"REPLACED\",",
+      "            \"nested_loop\": [",
+      "              {",
+      "                \"table\": {",
+      "                  \"table_name\": \"t2\",",
+      "                  \"access_type\": \"ALL\",",
+      "                  \"loops\": 1,",
+      "                  \"rows\": 2,",
+      "                  \"cost\": \"REPLACED\",",
+      "                  \"filtered\": 100",
+      "                }",
+      "              },",
+      "              {",
+      "                \"block-nl-join\": {",
+      "                  \"table\": {",
+      "                    \"table_name\": \"t4\",",
+      "                    \"access_type\": \"ALL\",",
+      "                    \"loops\": 2,",
+      "                    \"rows\": 2,",
+      "                    \"cost\": \"REPLACED\",",
+      "                    \"filtered\": 100",
+      "                  },",
+      "                  \"buffer_type\": \"flat\",",
+      "                  \"buffer_size\": \"119\",",
+      "                  \"join_type\": \"BNL\"",
+      "                }",
+      "              }",
+      "            ]",
+      "          }",
+      "        }",
+      "      ]",
+      "    }",
+      "  }",
+      "}"
+    ],
+    [
+      "ANALYZE",
+      "{",
+      "  \"query_optimization\": {",
+      "    \"r_total_time_ms\": \"REPLACED\"",
+      "  },",
+      "  \"query_block\": {",
+      "    \"union_result\": {",
+      "      \"table_name\": \"<except1,2>\",",
+      "      \"access_type\": \"ALL\",",
+      "      \"r_loops\": 1,",
+      "      \"r_rows\": 3,",
+      "      \"query_specifications\": [",
+      "        {",
+      "          \"query_block\": {",
+      "            \"select_id\": 1,",
+      "            \"cost\": \"REPLACED\",",
+      "            \"r_loops\": 1,",
+      "            \"r_total_time_ms\": \"REPLACED\",",
+      "            \"nested_loop\": [",
+      "              {",
+      "                \"table\": {",
+      "                  \"table_name\": \"t1\",",
+      "                  \"access_type\": \"ALL\",",
+      "                  \"loops\": 1,",
+      "                  \"r_loops\": 1,",
+      "                  \"rows\": 2,",
+      "                  \"r_rows\": 2,",
+      "                  \"cost\": \"REPLACED\",",
+      "                  \"r_table_time_ms\": \"REPLACED\",",
+      "                  \"r_other_time_ms\": \"REPLACED\",",
+      "                  \"r_engine_stats\": REPLACED,",
+      "                  \"filtered\": 100,",
+      "                  \"r_total_filtered\": 100,",
+      "                  \"r_filtered\": 100",
+      "                }",
+      "              },",
+      "              {",
+      "                \"block-nl-join\": {",
+      "                  \"table\": {",
+      "                    \"table_name\": \"t3\",",
+      "                    \"access_type\": \"ALL\",",
+      "                    \"loops\": 2,",
+      "                    \"r_loops\": 1,",
+      "                    \"rows\": 2,",
+      "                    \"r_rows\": 2,",
+      "                    \"cost\": \"REPLACED\",",
+      "                    \"r_table_time_ms\": \"REPLACED\",",
+      "                    \"r_other_time_ms\": \"REPLACED\",",
+      "                    \"r_engine_stats\": REPLACED,",
+      "                    \"filtered\": 100,",
+      "                    \"r_total_filtered\": 100,",
+      "                    \"r_filtered\": 100",
+      "                  },",
+      "                  \"buffer_type\": \"flat\",",
+      "                  \"buffer_size\": \"119\",",
+      "                  \"join_type\": \"BNL\",",
+      "                  \"r_loops\": 2,",
+      "                  \"r_filtered\": 100,",
+      "                  \"r_unpack_time_ms\": \"REPLACED\",",
+      "                  \"r_other_time_ms\": \"REPLACED\",",
+      "                  \"r_effective_rows\": 2",
+      "                }",
+      "              }",
+      "            ]",
+      "          }",
+      "        },",
+      "        {",
+      "          \"query_block\": {",
+      "            \"select_id\": 2,",
+      "            \"operation\": \"EXCEPT\",",
+      "            \"cost\": \"REPLACED\",",
+      "            \"r_loops\": 1,",
+      "            \"r_total_time_ms\": \"REPLACED\",",
+      "            \"nested_loop\": [",
+      "              {",
+      "                \"table\": {",
+      "                  \"table_name\": \"t2\",",
+      "                  \"access_type\": \"ALL\",",
+      "                  \"loops\": 1,",
+      "                  \"r_loops\": 1,",
+      "                  \"rows\": 2,",
+      "                  \"r_rows\": 2,",
+      "                  \"cost\": \"REPLACED\",",
+      "                  \"r_table_time_ms\": \"REPLACED\",",
+      "                  \"r_other_time_ms\": \"REPLACED\",",
+      "                  \"r_engine_stats\": REPLACED,",
+      "                  \"filtered\": 100,",
+      "                  \"r_total_filtered\": 100,",
+      "                  \"r_filtered\": 100",
+      "                }",
+      "              },",
+      "              {",
+      "                \"block-nl-join\": {",
+      "                  \"table\": {",
+      "                    \"table_name\": \"t4\",",
+      "                    \"access_type\": \"ALL\",",
+      "                    \"loops\": 2,",
+      "                    \"r_loops\": 1,",
+      "                    \"rows\": 2,",
+      "                    \"r_rows\": 2,",
+      "                    \"cost\": \"REPLACED\",",
+      "                    \"r_table_time_ms\": \"REPLACED\",",
+      "                    \"r_other_time_ms\": \"REPLACED\",",
+      "                    \"r_engine_stats\": REPLACED,",
+      "                    \"filtered\": 100,",
+      "                    \"r_total_filtered\": 100,",
+      "                    \"r_filtered\": 100",
+      "                  },",
+      "                  \"buffer_type\": \"flat\",",
+      "                  \"buffer_size\": \"119\",",
+      "                  \"join_type\": \"BNL\",",
+      "                  \"r_loops\": 2,",
+      "                  \"r_filtered\": 100,",
+      "                  \"r_unpack_time_ms\": \"REPLACED\",",
+      "                  \"r_other_time_ms\": \"REPLACED\",",
+      "                  \"r_effective_rows\": 2",
+      "                }",
+      "              }",
+      "            ]",
+      "          }",
+      "        }",
+      "      ]",
+      "    }",
+      "  }",
+      "}"
+    ],
+    [
+      "ANALYZE",
+      "{",
+      "  \"query_optimization\": {",
+      "    \"r_total_time_ms\": \"REPLACED\"",
+      "  },",
+      "  \"query_block\": {",
+      "    \"select_id\": 1,",
+      "    \"cost\": \"REPLACED\",",
+      "    \"r_loops\": 1,",
+      "    \"r_total_time_ms\": \"REPLACED\",",
+      "    \"nested_loop\": [",
+      "      {",
+      "        \"table\": {",
+      "          \"table_name\": \"<derived2>\",",
+      "          \"access_type\": \"ALL\",",
+      "          \"loops\": 1,",
+      "          \"r_loops\": 1,",
+      "          \"rows\": 4,",
+      "          \"r_rows\": 3,",
+      "          \"cost\": \"REPLACED\",",
+      "          \"r_table_time_ms\": \"REPLACED\",",
+      "          \"r_other_time_ms\": \"REPLACED\",",
+      "          \"filtered\": 100,",
+      "          \"r_total_filtered\": 100,",
+      "          \"r_filtered\": 100,",
+      "          \"materialized\": {",
+      "            \"query_block\": {",
+      "              \"union_result\": {",
+      "                \"table_name\": \"<except2,3>\",",
+      "                \"access_type\": \"ALL\",",
+      "                \"r_loops\": 1,",
+      "                \"r_rows\": 3,",
+      "                \"query_specifications\": [",
+      "                  {",
+      "                    \"query_block\": {",
+      "                      \"select_id\": 2,",
+      "                      \"cost\": \"REPLACED\",",
+      "                      \"r_loops\": 1,",
+      "                      \"r_total_time_ms\": \"REPLACED\",",
+      "                      \"nested_loop\": [",
+      "                        {",
+      "                          \"table\": {",
+      "                            \"table_name\": \"t1\",",
+      "                            \"access_type\": \"ALL\",",
+      "                            \"loops\": 1,",
+      "                            \"r_loops\": 1,",
+      "                            \"rows\": 2,",
+      "                            \"r_rows\": 2,",
+      "                            \"cost\": \"REPLACED\",",
+      "                            \"r_table_time_ms\": \"REPLACED\",",
+      "                            \"r_other_time_ms\": \"REPLACED\",",
+      "                            \"r_engine_stats\": REPLACED,",
+      "                            \"filtered\": 100,",
+      "                            \"r_total_filtered\": 100,",
+      "                            \"r_filtered\": 100",
+      "                          }",
+      "                        },",
+      "                        {",
+      "                          \"block-nl-join\": {",
+      "                            \"table\": {",
+      "                              \"table_name\": \"t3\",",
+      "                              \"access_type\": \"ALL\",",
+      "                              \"loops\": 2,",
+      "                              \"r_loops\": 1,",
+      "                              \"rows\": 2,",
+      "                              \"r_rows\": 2,",
+      "                              \"cost\": \"REPLACED\",",
+      "                              \"r_table_time_ms\": \"REPLACED\",",
+      "                              \"r_other_time_ms\": \"REPLACED\",",
+      "                              \"r_engine_stats\": REPLACED,",
+      "                              \"filtered\": 100,",
+      "                              \"r_total_filtered\": 100,",
+      "                              \"r_filtered\": 100",
+      "                            },",
+      "                            \"buffer_type\": \"flat\",",
+      "                            \"buffer_size\": \"119\",",
+      "                            \"join_type\": \"BNL\",",
+      "                            \"r_loops\": 2,",
+      "                            \"r_filtered\": 100,",
+      "                            \"r_unpack_time_ms\": \"REPLACED\",",
+      "                            \"r_other_time_ms\": \"REPLACED\",",
+      "                            \"r_effective_rows\": 2",
+      "                          }",
+      "                        }",
+      "                      ]",
+      "                    }",
+      "                  },",
+      "                  {",
+      "                    \"query_block\": {",
+      "                      \"select_id\": 3,",
+      "                      \"operation\": \"EXCEPT\",",
+      "                      \"cost\": \"REPLACED\",",
+      "                      \"r_loops\": 1,",
+      "                      \"r_total_time_ms\": \"REPLACED\",",
+      "                      \"nested_loop\": [",
+      "                        {",
+      "                          \"table\": {",
+      "                            \"table_name\": \"t2\",",
+      "                            \"access_type\": \"ALL\",",
+      "                            \"loops\": 1,",
+      "                            \"r_loops\": 1,",
+      "                            \"rows\": 2,",
+      "                            \"r_rows\": 2,",
+      "                            \"cost\": \"REPLACED\",",
+      "                            \"r_table_time_ms\": \"REPLACED\",",
+      "                            \"r_other_time_ms\": \"REPLACED\",",
+      "                            \"r_engine_stats\": REPLACED,",
+      "                            \"filtered\": 100,",
+      "                            \"r_total_filtered\": 100,",
+      "                            \"r_filtered\": 100",
+      "                          }",
+      "                        },",
+      "                        {",
+      "                          \"block-nl-join\": {",
+      "                            \"table\": {",
+      "                              \"table_name\": \"t4\",",
+      "                              \"access_type\": \"ALL\",",
+      "                              \"loops\": 2,",
+      "                              \"r_loops\": 1,",
+      "                              \"rows\": 2,",
+      "                              \"r_rows\": 2,",
+      "                              \"cost\": \"REPLACED\",",
+      "                              \"r_table_time_ms\": \"REPLACED\",",
+      "                              \"r_other_time_ms\": \"REPLACED\",",
+      "                              \"r_engine_stats\": REPLACED,",
+      "                              \"filtered\": 100,",
+      "                              \"r_total_filtered\": 100,",
+      "                              \"r_filtered\": 100",
+      "                            },",
+      "                            \"buffer_type\": \"flat\",",
+      "                            \"buffer_size\": \"119\",",
+      "                            \"join_type\": \"BNL\",",
+      "                            \"r_loops\": 2,",
+      "                            \"r_filtered\": 100,",
+      "                            \"r_unpack_time_ms\": \"REPLACED\",",
+      "                            \"r_other_time_ms\": \"REPLACED\",",
+      "                            \"r_effective_rows\": 2",
+      "                          }",
+      "                        }",
+      "                      ]",
+      "                    }",
+      "                  }",
+      "                ]",
+      "              }",
+      "            }",
+      "          }",
+      "        }",
+      "      }",
+      "    ]",
+      "  }",
+      "}"
+    ],
+    [
+      "a\tb\te\tf",
+      "1\t1\t4\t4",
+      "1\t1\t5\t5",
+      "2\t2\t5\t5"
+    ],
+    [],
+    [
+      "a\tb\te\tf",
+      "1\t1\t4\t4",
+      "1\t1\t5\t5",
+      "2\t2\t5\t5"
+    ],
+    [
+      "a\tb\te\tf",
+      "1\t1\t4\t4",
+      "1\t1\t5\t5",
+      "2\t2\t5\t5"
+    ],
+    [],
+    [
+      "a\tb\te\tf",
+      "1\t1\t4\t4",
+      "1\t1\t5\t5",
+      "2\t2\t5\t5"
+    ],
+    [
+      "a\tb\te\tf",
+      "1\t1\t4\t4",
+      "1\t1\t5\t5",
+      "2\t2\t5\t5"
+    ],
+    [],
+    [
+      "a"
+    ],
+    [
+      "1"
+    ],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'into @v) except (select 1 from dual)' at line 1"
+    ],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'except select 1 from dual' at line 1"
+    ],
+    [
+      "a",
+      "1",
+      "1"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a\tb\tb1",
+      "1\tddd\tsdfrrwwww"
+    ],
+    [],
+    [
+      "Table\tCreate Table",
+      "t3\tCREATE TABLE `t3` (",
+      "  `a` int(11) DEFAULT NULL,",
+      "  `b` blob DEFAULT NULL,",
+      "  `b1` blob DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [],
+    [],
+    [
+      "i"
+    ],
+    []
+  ]
+}

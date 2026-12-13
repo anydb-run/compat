@@ -1,0 +1,163 @@
+{
+  "name": "win_bit",
+  "category": "other",
+  "source": "mysql-test/main/win_bit.test",
+  "statement_li": [
+    {
+      "line": 1,
+      "sql": "create table t1 (\n  pk int primary key,\n  a int,\n  b int\n)"
+    },
+    {
+      "line": 7,
+      "sql": "create table t2 (\n  pk int primary key,\n  a int,\n  b int\n)"
+    },
+    {
+      "line": 15,
+      "sql": "insert into t1 values\n( 1 , 0, 1),\n( 2 , 0, 2),\n( 3 , 1, 4),\n( 4 , 1, 8),\n( 5 , 2, 32),\n( 6 , 2, 64),\n( 7 , 2, 128),\n( 8 , 2, 16)"
+    },
+    {
+      "line": 25,
+      "sql": "insert into t2 values\n( 1 , 0, 2),\n( 2 , 0, 2),\n( 3 , 1, 4),\n( 4 , 1, 4),\n( 5 , 2, 16),\n( 6 , 2, 64),\n( 7 , 2, 128),\n( 8 , 2, 16)"
+    },
+    {
+      "line": 38,
+      "sql": "select pk, a, b,\n    bit_or(b) over (order by pk) as bit_or,\n    bit_and(b) over (order by pk) as bit_and,\n    bit_xor(b) over (order by pk) as bit_xor\nfrom t1"
+    },
+    {
+      "line": 44,
+      "sql": "select pk, a, b,\n    bit_or(b) over (order by pk) as bit_or,\n    bit_and(b) over (order by pk) as bit_and,\n    bit_xor(b) over (order by pk) as bit_xor\nfrom t2"
+    },
+    {
+      "line": 51,
+      "sql": "select pk, a, b,\n    bit_or(b) over (partition by a order by pk) as bit_or,\n    bit_and(b) over (partition by a order by pk) as bit_and,\n    bit_xor(b) over (partition by a order by pk) as bit_xor\nfrom t1"
+    },
+    {
+      "line": 57,
+      "sql": "select pk, a, b,\n    bit_or(b) over (partition by a order by pk) as bit_or,\n    bit_and(b) over (partition by a order by pk) as bit_and,\n    bit_xor(b) over (partition by a order by pk) as bit_xor\nfrom t2"
+    },
+    {
+      "line": 64,
+      "sql": "select pk, a, b,\n    bit_or(b) over (partition by a order by pk ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING) as bit_or,\n    bit_and(b) over (partition by a order by pk) as bit_and,\n    bit_xor(b) over (partition by a order by pk) as bit_xor\nfrom t1"
+    },
+    {
+      "line": 70,
+      "sql": "select pk, a, b,\n    bit_or(b) over (partition by a order by pk) as bit_or,\n    bit_and(b) over (partition by a order by pk) as bit_and,\n    bit_xor(b) over (partition by a order by pk) as bit_xor\nfrom t2"
+    },
+    {
+      "line": 88,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 89,
+      "sql": "drop table t2"
+    },
+    {
+      "line": 94,
+      "sql": "CREATE TABLE t1 (pk INT PRIMARY KEY,a INT,b INT)"
+    },
+    {
+      "line": 95,
+      "sql": "INSERT INTO t1 VALUES (1,0,NULL),(2,0,1),(3,0,2),(4,0,NULL),(5,0,3),(6,1,7),(7,1,NULL),(8,1,6),(9,1,0),(10,1,5),(11,1,NULL),(12,1,NULL)"
+    },
+    {
+      "line": 96,
+      "sql": "SELECT pk,b,BIT_AND(b) OVER w AS bit_and,BIT_OR(b) OVER w AS bit_or,BIT_XOR(b) OVER w AS bit_xor FROM t1 WINDOW w AS (ORDER BY pk ROWS BETWEEN 1 PRECEDING AND CURRENT ROW) ORDER BY pk"
+    },
+    {
+      "line": 97,
+      "sql": "DROP TABLE t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [
+      "pk\ta\tb\tbit_or\tbit_and\tbit_xor",
+      "1\t0\t1\t1\t1\t1",
+      "2\t0\t2\t3\t0\t3",
+      "3\t1\t4\t7\t0\t7",
+      "4\t1\t8\t15\t0\t15",
+      "5\t2\t32\t47\t0\t47",
+      "6\t2\t64\t111\t0\t111",
+      "7\t2\t128\t239\t0\t239",
+      "8\t2\t16\t255\t0\t255"
+    ],
+    [
+      "pk\ta\tb\tbit_or\tbit_and\tbit_xor",
+      "1\t0\t2\t2\t2\t2",
+      "2\t0\t2\t2\t2\t0",
+      "3\t1\t4\t6\t0\t4",
+      "4\t1\t4\t6\t0\t0",
+      "5\t2\t16\t22\t0\t16",
+      "6\t2\t64\t86\t0\t80",
+      "7\t2\t128\t214\t0\t208",
+      "8\t2\t16\t214\t0\t192"
+    ],
+    [
+      "pk\ta\tb\tbit_or\tbit_and\tbit_xor",
+      "1\t0\t1\t1\t1\t1",
+      "2\t0\t2\t3\t0\t3",
+      "3\t1\t4\t4\t4\t4",
+      "4\t1\t8\t12\t0\t12",
+      "5\t2\t32\t32\t32\t32",
+      "6\t2\t64\t96\t0\t96",
+      "7\t2\t128\t224\t0\t224",
+      "8\t2\t16\t240\t0\t240"
+    ],
+    [
+      "pk\ta\tb\tbit_or\tbit_and\tbit_xor",
+      "1\t0\t2\t2\t2\t2",
+      "2\t0\t2\t2\t2\t0",
+      "3\t1\t4\t4\t4\t4",
+      "4\t1\t4\t4\t4\t0",
+      "5\t2\t16\t16\t16\t16",
+      "6\t2\t64\t80\t0\t80",
+      "7\t2\t128\t208\t0\t208",
+      "8\t2\t16\t208\t0\t192"
+    ],
+    [
+      "pk\ta\tb\tbit_or\tbit_and\tbit_xor",
+      "1\t0\t1\t3\t1\t1",
+      "2\t0\t2\t3\t0\t3",
+      "3\t1\t4\t12\t4\t4",
+      "4\t1\t8\t12\t0\t12",
+      "5\t2\t32\t96\t32\t32",
+      "6\t2\t64\t224\t0\t96",
+      "7\t2\t128\t208\t0\t224",
+      "8\t2\t16\t144\t0\t240"
+    ],
+    [
+      "pk\ta\tb\tbit_or\tbit_and\tbit_xor",
+      "1\t0\t2\t2\t2\t2",
+      "2\t0\t2\t2\t2\t0",
+      "3\t1\t4\t4\t4\t4",
+      "4\t1\t4\t4\t4\t0",
+      "5\t2\t16\t16\t16\t16",
+      "6\t2\t64\t80\t0\t80",
+      "7\t2\t128\t208\t0\t208",
+      "8\t2\t16\t208\t0\t192"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "pk\tb\tbit_and\tbit_or\tbit_xor",
+      "1\tNULL\t18446744073709551615\t0\t0",
+      "2\t1\t1\t1\t1",
+      "3\t2\t0\t3\t3",
+      "4\tNULL\t2\t2\t2",
+      "5\t3\t3\t3\t3",
+      "6\t7\t3\t7\t4",
+      "7\tNULL\t7\t7\t7",
+      "8\t6\t6\t6\t6",
+      "9\t0\t0\t6\t6",
+      "10\t5\t0\t5\t5",
+      "11\tNULL\t5\t5\t5",
+      "12\tNULL\t18446744073709551615\t0\t0"
+    ],
+    []
+  ]
+}

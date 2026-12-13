@@ -1,0 +1,277 @@
+{
+  "name": "identifier",
+  "category": "other",
+  "source": "mysql-test/main/identifier.test",
+  "statement_li": [
+    {
+      "line": 22,
+      "sql": "SET NAMES utf8"
+    },
+    {
+      "line": 24,
+      "sql": "CREATE TABLE t1 (I int, ı int)"
+    },
+    {
+      "line": 29,
+      "sql": "CREATE TABLE t1 (a int, b int, KEY I(a), KEY ı(b))"
+    },
+    {
+      "line": 33,
+      "sql": "SET @@lc_time_names=it_ıT"
+    },
+    {
+      "line": 34,
+      "sql": "SELECT @@lc_time_names"
+    },
+    {
+      "line": 35,
+      "sql": "SET @@lc_time_names=DEFAULT"
+    },
+    {
+      "line": 45,
+      "sql": "CREATE VIEW v1 AS SELECT 1"
+    },
+    {
+      "line": 46,
+      "sql": "SELECT COUNT(*) FROM INFORMATION_SCHEMA.VIEWS WHERE TABLE_NAME='v1'"
+    },
+    {
+      "line": 47,
+      "sql": "SELECT COUNT(*) FROM INFORMATION_SCHEMA.VıEWS WHERE TABLE_NAME='v1'"
+    },
+    {
+      "line": 48,
+      "sql": "DROP VIEW v1"
+    },
+    {
+      "line": 52,
+      "sql": "CREATE OR REPLACE TABLE t1 (pk int, c int)"
+    },
+    {
+      "line": 53,
+      "sql": "INSERT INTO t1 VALUES (1,1)"
+    },
+    {
+      "line": 54,
+      "sql": "INSERT INTO t1 VALUES (1,2)"
+    },
+    {
+      "line": 55,
+      "sql": "INSERT INTO t1 VALUES (1,3)"
+    },
+    {
+      "line": 56,
+      "sql": "INSERT INTO t1 VALUES (2,1)"
+    },
+    {
+      "line": 57,
+      "sql": "INSERT INTO t1 VALUES (2,2)"
+    },
+    {
+      "line": 58,
+      "sql": "INSERT INTO t1 VALUES (2,3)"
+    },
+    {
+      "line": 59,
+      "sql": "SELECT pk, COUNT(*) OVER I AS cnt\nFROM t1\nWINDOW ı AS (PARTITION BY c ORDER BY pk ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING)"
+    },
+    {
+      "line": 62,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 66,
+      "sql": "SELECT CEIL(10.6)"
+    },
+    {
+      "line": 67,
+      "sql": "SELECT CEıL(10.6)"
+    },
+    {
+      "line": 69,
+      "sql": "CREATE FUNCTION I() RETURNS INT RETURN 1"
+    },
+    {
+      "line": 70,
+      "sql": "SELECT ı()"
+    },
+    {
+      "line": 71,
+      "sql": "DROP FUNCTION ı"
+    },
+    {
+      "line": 75,
+      "sql": "WITH I AS (SELECT 'a1' AS a, 'b1' AS b) SELECT * FROM ı"
+    },
+    {
+      "line": 80,
+      "sql": "INSTALL PLUGIN arıa SONAME 'not important'"
+    },
+    {
+      "line": 84,
+      "sql": "CREATE TABLE t1 (a INT) ENGINE=MyıSAM"
+    },
+    {
+      "line": 85,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 86,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 90,
+      "sql": "SELECT @@CHARACTER_SET_CLıENT"
+    },
+    {
+      "line": 94,
+      "sql": "SET @I='i'"
+    },
+    {
+      "line": 95,
+      "sql": "SELECT @ı"
+    },
+    {
+      "line": 100,
+      "sql": "CREATE TABLE t1(\n   x INT,\n   start_timestamp TIMESTAMP(6) GENERATED ALWAYS AS ROW START,\n   end_timestamp TIMESTAMP(6) GENERATED ALWAYS AS ROW END,\n   PERIOD FOR SYSTEM_TIME(start_tımestamp, end_tımestamp)\n) WITH SYSTEM VERSIONING"
+    },
+    {
+      "line": 106,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 107,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 114,
+      "sql": "BEGIN NOT ATOMIC\nlabel_ı:\n   LOOP\nlabel_I:\n     LOOP\n       LEAVE label_I;\n     END LOOP;\n     LEAVE label_ı;\n   END LOOP;\nEND;"
+    },
+    {
+      "line": 128,
+      "sql": "BEGIN NOT ATOMIC\n   label_ı:\n   LOOP\n      SELECT 'looping' AS stage;\n      LEAVE label_I;\n   END LOOP;\n   SELECT 'out of loop' AS stage;\nEND;"
+    },
+    {
+      "line": 142,
+      "sql": "CREATE TABLE t1 (a INT);\nINSERT INTO t1 VALUES (1),(2),(3);\nSELECT 'a' AS I FROM t1 GROUP BY ı;\nSELECT 'a' AS ı FROM t1 GROUP BY I;"
+    },
+    {
+      "line": 147,
+      "sql": "SELECT 'a' AS İ FROM t1 GROUP BY i;"
+    },
+    {
+      "line": 149,
+      "sql": "SELECT 'a' AS i FROM t1 GROUP BY İ;\nDROP TABLE t1;"
+    }
+  ],
+  "expected_li": [
+    [],
+    [
+      "ERROR 42S21: Duplicate column name 'ı'"
+    ],
+    [
+      "ERROR 42000: Duplicate key name 'ı'"
+    ],
+    [],
+    [
+      "@@lc_time_names",
+      "it_IT"
+    ],
+    [],
+    [],
+    [
+      "COUNT(*)",
+      "1"
+    ],
+    [
+      "COUNT(*)",
+      "1"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "pk\tcnt",
+      "1\t2",
+      "2\t2",
+      "1\t2",
+      "2\t2",
+      "1\t2",
+      "2\t2"
+    ],
+    [],
+    [
+      "CEIL(10.6)",
+      "11"
+    ],
+    [
+      "CEıL(10.6)",
+      "11"
+    ],
+    [],
+    [
+      "ı()",
+      "1"
+    ],
+    [],
+    [
+      "a\tb",
+      "a1\tb1"
+    ],
+    [
+      "ERROR HY000: Plugin 'arıa' already installed"
+    ],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` int(11) DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [
+      "@@CHARACTER_SET_CLıENT",
+      "utf8mb4"
+    ],
+    [],
+    [
+      "@ı",
+      "i"
+    ],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `x` int(11) DEFAULT NULL,",
+      "  `start_timestamp` timestamp(6) GENERATED ALWAYS AS ROW START,",
+      "  `end_timestamp` timestamp(6) GENERATED ALWAYS AS ROW END,",
+      "  PERIOD FOR SYSTEM_TIME (`start_timestamp`, `end_timestamp`)",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci WITH SYSTEM VERSIONING"
+    ],
+    [],
+    [
+      "$$",
+      "ERROR 42000: Redefining label label_I"
+    ],
+    [
+      "$$",
+      "stage",
+      "looping",
+      "stage",
+      "out of loop"
+    ],
+    [
+      "ı",
+      "a"
+    ],
+    [
+      "ERROR 42S22: Unknown column 'i' in 'GROUP BY'"
+    ],
+    []
+  ]
+}

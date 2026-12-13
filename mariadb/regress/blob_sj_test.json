@@ -1,0 +1,102 @@
+{
+  "name": "blob_sj_test",
+  "category": "type",
+  "source": "mysql-test/main/blob_sj_test.test",
+  "statement_li": [
+    {
+      "line": 7,
+      "sql": "set @save_optimizer_switch=@@optimizer_switch"
+    },
+    {
+      "line": 8,
+      "sql": "set optimizer_switch='semijoin=on,firstmatch=off,loosescan=off'"
+    },
+    {
+      "line": 9,
+      "sql": "set @blob_len = 16"
+    },
+    {
+      "line": 10,
+      "sql": "set @prefix_len = 6"
+    },
+    {
+      "line": 11,
+      "sql": "set @suffix_len = @blob_len - @prefix_len"
+    },
+    {
+      "line": 13,
+      "sql": "create table t1 (a1 blob(16), a2 blob(16))"
+    },
+    {
+      "line": 14,
+      "sql": "create table t2 (b1 blob(16), b2 blob(16))"
+    },
+    {
+      "line": 16,
+      "sql": "insert into t1 values\n(concat('1 - 00', repeat('x', @suffix_len)), concat('2 - 00', repeat('x', @suffix_len)))"
+    },
+    {
+      "line": 18,
+      "sql": "insert into t1 values\n(concat('1 - 01', repeat('x', @suffix_len)), concat('2 - 01', repeat('x', @suffix_len)))"
+    },
+    {
+      "line": 20,
+      "sql": "insert into t1 values\n(concat('1 - 02', repeat('x', @suffix_len)), concat('2 - 02', repeat('x', @suffix_len)))"
+    },
+    {
+      "line": 23,
+      "sql": "insert into t2 values\n(concat('1 - 01', repeat('x', @suffix_len)), concat('2 - 01', repeat('x', @suffix_len)))"
+    },
+    {
+      "line": 25,
+      "sql": "insert into t2 values\n(concat('1 - 02', repeat('x', @suffix_len)), concat('2 - 02', repeat('x', @suffix_len)))"
+    },
+    {
+      "line": 27,
+      "sql": "insert into t2 values\n(concat('1 - 03', repeat('x', @suffix_len)), concat('2 - 03', repeat('x', @suffix_len)))"
+    },
+    {
+      "line": 30,
+      "sql": "explain extended select left(a1,7), left(a2,7) from t1 where a1 in (select b1 from t2 where b1 > '0')"
+    },
+    {
+      "line": 31,
+      "sql": "select left(a1,7), left(a2,7) from t1 where a1 in (select b1 from t2 where b1 > '0')"
+    },
+    {
+      "line": 33,
+      "sql": "drop table t1, t2"
+    },
+    {
+      "line": 34,
+      "sql": "set optimizer_switch=@save_optimizer_switch"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t3\t100.00\tUsing where",
+      "1\tPRIMARY\tt2\tALL\tNULL\tNULL\tNULL\tNULL\t3\t33.33\tUsing where; Start temporary; End temporary; Using join buffer (flat, BNL join)"
+    ],
+    [
+      "left(a1,7)\tleft(a2,7)",
+      "1 - 01x\t2 - 01x",
+      "1 - 02x\t2 - 02x"
+    ],
+    [],
+    []
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "name": "partition_truncate",
+  "category": "other",
+  "source": "mysql-test/main/partition_truncate.test",
+  "statement_li": [
+    {
+      "line": 6,
+      "sql": "drop table if exists t1, t2, t3, t4"
+    },
+    {
+      "line": 9,
+      "sql": "create table t1 (a int)\npartition by list (a)\n(partition p1 values in (0))"
+    },
+    {
+      "line": 13,
+      "sql": "alter table t1 truncate partition p1,p1"
+    },
+    {
+      "line": 15,
+      "sql": "alter table t1 truncate partition p0"
+    },
+    {
+      "line": 16,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 18,
+      "sql": "create table t1 (a int)\npartition by list (a)\nsubpartition by hash (a)\nsubpartitions 1\n(partition p1 values in (1)\n (subpartition sp1))"
+    },
+    {
+      "line": 25,
+      "sql": "alter table t1 truncate partition sp1"
+    },
+    {
+      "line": 26,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 28,
+      "sql": "create table t1 (a int)"
+    },
+    {
+      "line": 29,
+      "sql": "insert into t1 values (1), (3), (8)"
+    },
+    {
+      "line": 31,
+      "sql": "alter table t1 truncate partition p0"
+    },
+    {
+      "line": 32,
+      "sql": "select count(*) from t1"
+    },
+    {
+      "line": 33,
+      "sql": "drop table t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "ERROR HY000: Incorrect partition name"
+    ],
+    [
+      "ERROR HY000: Unknown partition 'p0' in table 't1'"
+    ],
+    [],
+    [],
+    [
+      "ERROR HY000: Incorrect partition name"
+    ],
+    [],
+    [],
+    [],
+    [
+      "ERROR HY000: Partition management on a not partitioned table is not possible"
+    ],
+    [
+      "count(*)",
+      "3"
+    ],
+    []
+  ]
+}

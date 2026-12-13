@@ -1,0 +1,1143 @@
+{
+  "name": "spatial_utility_function_isvalid",
+  "category": "other",
+  "source": "mysql-test/main/spatial_utility_function_isvalid.test",
+  "statement_li": [
+    {
+      "line": 23,
+      "sql": "USE test"
+    },
+    {
+      "line": 25,
+      "sql": "CREATE TABLE gis_geometrycollection (fid INTEGER NOT NULL PRIMARY KEY, g GEOMETRY)"
+    },
+    {
+      "line": 32,
+      "sql": "SET @star_elem_vertical= 'POLYGON((5 0,15 25,25 0,15 5,5 0))'"
+    },
+    {
+      "line": 33,
+      "sql": "SET @star_elem_horizontal= 'POLYGON((25 0,0 15,30 15,22 10,25 0))'"
+    },
+    {
+      "line": 34,
+      "sql": "SET @star_center= 'POINT(15 10)'"
+    },
+    {
+      "line": 35,
+      "sql": "SET @star_top= 'POINT(15 25)'"
+    },
+    {
+      "line": 36,
+      "sql": "SET @star_bottom_left= 'POINT(5 0)'"
+    },
+    {
+      "line": 37,
+      "sql": "SET @star_bottom_right= 'POINT(25 0)'"
+    },
+    {
+      "line": 38,
+      "sql": "SET @star_bottom_points= 'MULTIPOINT(5 0,25 0)'"
+    },
+    {
+      "line": 39,
+      "sql": "SET @star_all_points= 'MULTIPOINT(5 0,25 0,15 10,15 25)'"
+    },
+    {
+      "line": 40,
+      "sql": "SET @star_line_horizontal= 'LINESTRING(10 15,20 15)'"
+    },
+    {
+      "line": 41,
+      "sql": "SET @star_line_vertical= 'LINESTRING(15 5,15 25)'"
+    },
+    {
+      "line": 42,
+      "sql": "SET @star_top_to_center= 'LINESTRING(15 25,15 10)'"
+    },
+    {
+      "line": 43,
+      "sql": "SET @star_lines_near_horizontal= 'MULTILINESTRING((25 0,0 15,15 30,0 5))'"
+    },
+    {
+      "line": 44,
+      "sql": "SET @star_lines_near_vertical= 'MULTILINESTRING((0 5,15 25,0 25))'"
+    },
+    {
+      "line": 45,
+      "sql": "SET @star= 'POLYGON((5 0,7 10,0 15,10 15,15 25,20 15,30 15,22 10,25 0,15 5,5 0))'"
+    },
+    {
+      "line": 46,
+      "sql": "SET @star_of_elems='MULTIPOLYGON(((5 0,15 25,25 0,15 5,5 0)),((25 0,0 15,30 15,22 10,25 0)))'"
+    },
+    {
+      "line": 47,
+      "sql": "SET @star_collection_elems='GEOMETRYCOLLECTION(MULTIPOLYGON(((5 0,15 25,25 0,15 5,5 0)),((25 0,0 15,30 15,22 10,25 0))),POLYGON((5 0,7 10,0 15,10 15,15 25,20 15,30 15,22 10,25 0,15 5,5 0)),LINESTRING(15 25,15 10),MULTIPOINT(5 0,25 0),POINT(15 25))'"
+    },
+    {
+      "line": 48,
+      "sql": "SET @star_collection_multilinestr='GEOMETRYCOLLECTION(MULTIPOLYGON(((5 0,15 25,25 0,15 5,5 0)),((25 0,0 15,30 15,22 10,25 0))),POLYGON((5 0,7 10,0 15,10 15,15 25,20 15,30 15,22 10,25 0,15 5,5 0)),MULTILINESTRING((25 0,0 15,15 30,0 5)),LINESTRING(15 25,15 10),MULTIPOINT(5 0,25 0),POINT(15 25))'"
+    },
+    {
+      "line": 52,
+      "sql": "INSERT INTO gis_geometrycollection VALUES\n (100,ST_GEOMFROMTEXT(@star)),\n (101,ST_GEOMFROMTEXT(@star_elem_vertical)),\n (102,ST_GEOMFROMTEXT(@star_elem_horizontal)),\n (103,ST_GEOMFROMTEXT(@star_of_elems)),\n (104,ST_GEOMFROMTEXT(@star_top)),\n (105,ST_GEOMFROMTEXT(@star_center)),\n (106,ST_GEOMFROMTEXT(@star_bottom_left)),\n (107,ST_GEOMFROMTEXT(@star_bottom_right)),\n (108,ST_GEOMFROMTEXT(@star_bottom_points)),\n (109,ST_GEOMFROMTEXT(@star_all_points)),\n (110,ST_GEOMFROMTEXT(@star_line_horizontal)),\n (111,ST_GEOMFROMTEXT(@star_line_vertical)),\n (112,ST_GEOMFROMTEXT(@star_top_to_center)),\n (113,ST_GEOMFROMTEXT(@star_lines_near_horizontal)),\n (114,ST_GEOMFROMTEXT(@star_lines_near_vertical)),\n (115,ST_GEOMFROMTEXT(@star_collection_elems)),\n (116,ST_GEOMFROMTEXT(@star_collection_multilinestr))"
+    },
+    {
+      "line": 75,
+      "sql": "SELECT count(ST_ASTEXT(g) != 'NULL') FROM gis_geometrycollection"
+    },
+    {
+      "line": 84,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT(@star_center))"
+    },
+    {
+      "line": 86,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT(@star_top))"
+    },
+    {
+      "line": 88,
+      "sql": "SELECT ST_ISVALID(g) FROM gis_geometrycollection WHERE fid=105"
+    },
+    {
+      "line": 90,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('POINT(2.34 -2.34)'))"
+    },
+    {
+      "line": 92,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('POINT(1e308 -1e308)'))"
+    },
+    {
+      "line": 97,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT(@star_all_points))"
+    },
+    {
+      "line": 99,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT(@star_bottom_points))"
+    },
+    {
+      "line": 101,
+      "sql": "SELECT ST_ISVALID(g) FROM gis_geometrycollection WHERE fid=108"
+    },
+    {
+      "line": 103,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('MULTIPOINT(0 0,0 0,0 0,0 0)'))"
+    },
+    {
+      "line": 105,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('MULTIPOINT(0 0,0 5,5 5,5 0,0 0)'))"
+    },
+    {
+      "line": 107,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('MULTIPOINT(1 -1,1e308 -1e308,0.0001 0.000)')) c"
+    },
+    {
+      "line": 112,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT(@star_top_to_center))"
+    },
+    {
+      "line": 114,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT(@star_line_horizontal))"
+    },
+    {
+      "line": 116,
+      "sql": "SELECT ST_ISVALID(g) FROM gis_geometrycollection WHERE fid=110"
+    },
+    {
+      "line": 118,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('LINESTRING(0 0)'))"
+    },
+    {
+      "line": 120,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('LINESTRING(0 0,-0.00 0,0.0 0)'))"
+    },
+    {
+      "line": 122,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('LINESTRING(0 0,0 5,5 5,5 0,0 0)'))"
+    },
+    {
+      "line": 124,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('LINESTRING(1 -1,1e308 -1e308,0.0001 0.000)')) c"
+    },
+    {
+      "line": 129,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT(@star_lines_near_vertical))"
+    },
+    {
+      "line": 131,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT(@star_lines_near_horizontal))"
+    },
+    {
+      "line": 133,
+      "sql": "SELECT ST_ISVALID(g) FROM gis_geometrycollection WHERE fid=114"
+    },
+    {
+      "line": 135,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('MULTILINESTRING((0 0))'))"
+    },
+    {
+      "line": 137,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('MULTILINESTRING((0 0,1 1,2 2),(3 3))')) c"
+    },
+    {
+      "line": 139,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('MULTILINESTRING((0 0,-0.00 0),(0.0 0))')) c"
+    },
+    {
+      "line": 141,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('MULTILINESTRING((0 0,0 5,5 5,5 0,0 0))')) c"
+    },
+    {
+      "line": 143,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('MULTILINESTRING((0 10,10 0),(10 0,0 0),(0 0,10 10))')) c"
+    },
+    {
+      "line": 145,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('MULTILINESTRING((1 -1,1e308 -1e308,0.0001 0.000),(2 2,4 -9.002))')) c"
+    },
+    {
+      "line": 150,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT(@star))"
+    },
+    {
+      "line": 152,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT(@star_elem_vertical))"
+    },
+    {
+      "line": 154,
+      "sql": "SELECT ST_ISVALID(g) FROM gis_geometrycollection WHERE fid=100"
+    },
+    {
+      "line": 156,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('POLYGON((0 0))'))"
+    },
+    {
+      "line": 158,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('POLYGON((0 0,0 5,5 5,0 0))'))"
+    },
+    {
+      "line": 160,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('POLYGON((0 0,0 10,10 10,10 0,0 0,0 0))')) c"
+    },
+    {
+      "line": 162,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('POLYGON((0 0,0 10,10 10,10 0,0 0,0 0,-10 0,-10 -10,0 -10,0 0))')) c"
+    },
+    {
+      "line": 164,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('POLYGON((0 0,0 10,10 10,10 0,0 0,0 0),(4 4,4 6,6 6,6 4,4 4))')) c"
+    },
+    {
+      "line": 166,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('POLYGON((0 0,0 10,10 10,10 0,0 0,0 0),(0 0,0 10,10 10,10 0,0 0))')) c"
+    },
+    {
+      "line": 168,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('POLYGON((4 4,4 6,6 6,6 4,4 4,4 4),(0 0,0 10,10 10,10 0,0 0))')) c"
+    },
+    {
+      "line": 170,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('POLYGON((4 4,4 6,6 6,6 4,4 4,4 4),(8 8,8 10,10 10,10 8,8 8))')) c"
+    },
+    {
+      "line": 172,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('POLYGON((0 0,0 10,10 10,10 0,0 0,0 0),(4 4,6 4,6 6,4 6,4 4),(4 4,4 6,6 6,6 4,4 4))')) c"
+    },
+    {
+      "line": 174,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('POLYGON((0 0,0 10,10 10,10 0,0 0,0 0),(4 4,6 4,6 6,4 6,4 4),(6 6,6 8,8 8,8 6,6 6))')) c"
+    },
+    {
+      "line": 179,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT(@star_of_elems))"
+    },
+    {
+      "line": 181,
+      "sql": "SELECT ST_ISVALID(g) FROM gis_geometrycollection WHERE fid=103"
+    },
+    {
+      "line": 183,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('MULTIPOLYGON(((0 0,0 5,5 5,0 0)))'))"
+    },
+    {
+      "line": 185,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('MULTIPOLYGON(((1 1, 1 1, 1 1, 1 1, 1 1)))')) c"
+    },
+    {
+      "line": 187,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('MULTIPOLYGON(((0 10,10 0,0 0,0 10)),((0 0,10 10,10 0,0 0)))')) c"
+    },
+    {
+      "line": 189,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('MULTIPOLYGON(((0 0,0 10,10 10,0 0)),((10 10,10 15,15 15,10 10)))')) c"
+    },
+    {
+      "line": 191,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('MULTIPOLYGON(((0 0,0 10,10 10,10 0,0 0,0 0)),((4 4,4 6,6 6,6 4,4 4,4 4)))')) c"
+    },
+    {
+      "line": 193,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('MULTIPOLYGON(((0 0,0 10,10 10,10 0,0 0,0 0),(4 4,4 6,6 6,6 4,4 4)))')) c"
+    },
+    {
+      "line": 195,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('MULTIPOLYGON(((0 0,0 10,10 10,10 0,0 0,0 0),(0 0,0 10,10 10,10 0,0 0)))')) c"
+    },
+    {
+      "line": 197,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('MULTIPOLYGON(((4 4,4 6,6 6,6 4,4 4,4 4),(0 0,0 10,10 10,10 0,0 0)))')) c"
+    },
+    {
+      "line": 199,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('MULTIPOLYGON(((4 4,4 6,6 6,6 4,4 4,4 4),(8 8,8 10,10 10,10 8,8 8)))')) c"
+    },
+    {
+      "line": 201,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('MULTIPOLYGON(((10 10,10 0,5 10,10 10)),((0 10,0 20,5 10,0 10)))')) c"
+    },
+    {
+      "line": 203,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('MULTIPOLYGON(((0 0,0 10,10 10,10 0,0 0,0 0),(4 4,4 6,6 6,6 4,4 4)),((4 4,4 6,6 6,6 4,4 4,4 4)))')) c"
+    },
+    {
+      "line": 205,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('MULTIPOLYGON(((0 0,0 10,10 10,10 0,0 0,0 0),(0 0,0 10,10 10,10 0,0 0)),((0 0,0 10,10 10,10 0,0 0,0 0)))')) c"
+    },
+    {
+      "line": 207,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('MULTIPOLYGON(((0 0,0 10,10 10,10 0,0 0,0 0),(0 0,0 10,10 10,10 0,0 0)),((0 0,0 10,10 10,10 0,0 0,0 0),(4 4,4 6,6 6,4 4)))')) c"
+    },
+    {
+      "line": 212,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT(@star_collection_elems))"
+    },
+    {
+      "line": 214,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT(@star_collection_multilinestr))"
+    },
+    {
+      "line": 216,
+      "sql": "SELECT ST_ISVALID(g) FROM gis_geometrycollection WHERE fid=115"
+    },
+    {
+      "line": 218,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION()'))"
+    },
+    {
+      "line": 220,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION(LINESTRING(0 0))')) c"
+    },
+    {
+      "line": 222,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION(GEOMETRYCOLLECTION(GEOMETRYCOLLECTION()))')) c"
+    },
+    {
+      "line": 224,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION(POINT(10 10),MULTIPOINT(0 0,10 10))')) c"
+    },
+    {
+      "line": 226,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION(GEOMETRYCOLLECTION(POINT(10 10),MULTIPOINT(0 0,10 10)))')) c"
+    },
+    {
+      "line": 228,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION(LINESTRING(0 0),POINT(10 10))')) c"
+    },
+    {
+      "line": 230,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION(LINESTRING(0 0),GEOMETRYCOLLECTION())')) c"
+    },
+    {
+      "line": 232,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION(POLYGON((0 0,1 1,2 2,0 0)),GEOMETRYCOLLECTION())')) c"
+    },
+    {
+      "line": 234,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION(LINESTRING(0 0,10 10,20 20),POLYGON((0 0,10 10,100 100,0 0)))')) c"
+    },
+    {
+      "line": 236,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION(LINESTRING(0 0),POLYGON((0 0,0 10,10 10,10 0,0 0,0 0),(4 4,4 6,6 6,6 4,4 4)))')) c"
+    },
+    {
+      "line": 238,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION(LINESTRING(1 1,2 2,3 3),'\n                                                     'MULTILINESTRING((0 0,0 10,10 10,10 0),(10 10,10 15,15 15,10 10)))')) c"
+    },
+    {
+      "line": 241,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION(POINT(10 10),'\n                                                     'MULTIPOINT(0 0,10 10),'\n                                                     'LINESTRING(1 1,2 2,3 3),'\n                                                     'MULTILINESTRING((0 0,0 10,10 10,10 0),(10 10,10 15,15 15,10 10)))')) c"
+    },
+    {
+      "line": 246,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION(POLYGON((0 0,0 10,10 10,10 0,0 0,0 0)))')) c"
+    },
+    {
+      "line": 249,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION(GEOMETRYCOLLECTION('\n                                                           'GEOMETRYCOLLECTION(POLYGON((0 0,0 10,10 10,10 0,0 0,0 0)))))')) c"
+    },
+    {
+      "line": 252,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION(POLYGON((0 0,0 10,10 10,10 0,0 0,0 0),(4 4,4 6,6 6,6 4,4 4)),'\n                                                     'MULTIPOLYGON(((0 0,0 10,10 10,10 0,0 0,0 0)),((10 10,10 15,15 15,15 10,10 10))))')) c"
+    },
+    {
+      "line": 254,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION(GEOMETRYCOLLECTION(POINT(10 10),'\n                                                                        'MULTIPOINT(0 0,10 10)),'\n                                                     'GEOMETRYCOLLECTION(LINESTRING(1 1,2 2,3 3),'\n                                                                        'MULTILINESTRING((0 0,0 10,10 10,10 0),(10 10,10 15,15 15,10 10))))')) c"
+    },
+    {
+      "line": 258,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION(GEOMETRYCOLLECTION(POINT(10 10),'\n                                                                        'MULTIPOINT(0 0,10 10)),'\n                                                     'GEOMETRYCOLLECTION(LINESTRING(1 1,2 2,3 3),'\n                                                                        'MULTILINESTRING((0 0,0 10,10 10,10 0),(10 10,10 15,15 15,10 10))),'\n                                                     'GEOMETRYCOLLECTION(POLYGON((0 0,0 10,10 10,10 0,0 0,0 0),(4 4,4 6,6 6,6 4,4 4)),'\n                                                                        'MULTIPOLYGON(((0 0,0 10,10 10,10 0,0 0,0 0)),((10 10,10 15,15 15,15 10,10 10)))))')) c"
+    },
+    {
+      "line": 264,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION(GEOMETRYCOLLECTION(POINT(10 10),'\n                                                                        'MULTIPOINT(0 0,10 10)),'\n                                                     'GEOMETRYCOLLECTION(LINESTRING(1 1,2 2,3 3),'\n                                                                        'MULTILINESTRING((0 0,0 10,10 10,10 0),(10 10,10 15,15 15,10 10))),'\n                                                     'GEOMETRYCOLLECTION(GEOMETRYCOLLECTION()))')) c"
+    },
+    {
+      "line": 270,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION(POINT(0 0),'\n                                                     'LINESTRING(1 1,2 2,3 3),'\n                                                     'POLYGON((0 0,0 10,10 10,10 0,0 0,0 0),(4 4,4 6,6 6,6 4,4 4)),'\n                                                     'MULTIPOINT(0 0,10 10),'\n                                                     'MULTILINESTRING((0 0,0 10,10 10,10 0),(10 10,10 15,15 15,10 10)),'\n                                                     'MULTIPOLYGON(((0 0,0 10,10 10,10 0,0 0,0 0)),((10 10,10 15,15 15,15 10,10 10))))')) c"
+    },
+    {
+      "line": 277,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION(MULTILINESTRING((-7 -2,-9 3,-2 -8),(3 7,5 6,-7 -9,7 -1,-2 -8,2 9,4 6,-5 -5)),'\n                                                     'MULTILINESTRING((2 -2,2 -3,2 -1,-10 7,1 -2,-2 0,-9 -2,10 5,-7 -8,-9 -1,1 -1,-2 3,5 -9,-8 -9,-10 -9)),'\n                                                     'MULTIPOINT(-7 -5,6 9,7 4))')) c"
+    },
+    {
+      "line": 286,
+      "sql": "SELECT ST_ISVALID()"
+    },
+    {
+      "line": 288,
+      "sql": "SELECT ST_ISVALID(NULL)"
+    },
+    {
+      "line": 290,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('POINT()'))"
+    },
+    {
+      "line": 292,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('LINESTRING()'))"
+    },
+    {
+      "line": 294,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('POLYGON(())'))"
+    },
+    {
+      "line": 296,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('MULTIPOINT()'))"
+    },
+    {
+      "line": 298,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('MULTILINESTRING(())'))"
+    },
+    {
+      "line": 300,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('MULTIPOLYGON((()))'))"
+    },
+    {
+      "line": 302,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('POINT(a 0)'))"
+    },
+    {
+      "line": 304,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('POINT(! 0)'))"
+    },
+    {
+      "line": 307,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('POINT('!' 0)'))"
+    },
+    {
+      "line": 309,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('POINT(12,34 0)'))"
+    },
+    {
+      "line": 311,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('LINESTRING(a 0,10 10)'))"
+    },
+    {
+      "line": 313,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('LINESTRING(0 0,! 10)'))"
+    },
+    {
+      "line": 316,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('LINESTRING('!' 0,10 10)'))"
+    },
+    {
+      "line": 318,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('LINESTRING(12,34 0,10 10)'))"
+    },
+    {
+      "line": 320,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('POLYGON((a 0,10 10,10 0,0 0))'))"
+    },
+    {
+      "line": 322,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('POLYGON((0 0,! 10,10 0,0 0))'))"
+    },
+    {
+      "line": 325,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('POLYGON(('!' 0,10 10,10 0,0 0))'))"
+    },
+    {
+      "line": 327,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('POLYGON((12,34 0,10 10,10 0,0 0))'))"
+    },
+    {
+      "line": 329,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT(@star_center,-1024))"
+    },
+    {
+      "line": 331,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT(@star_all_points,-1))"
+    },
+    {
+      "line": 333,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT(@star_lines_near_vertical,4236))"
+    },
+    {
+      "line": 335,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT(@star_elem_vertical,4294967295))"
+    },
+    {
+      "line": 337,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT(@star_of_elems,4294967297))"
+    },
+    {
+      "line": 339,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT(@star_collection_elems,4294967295000))"
+    },
+    {
+      "line": 343,
+      "sql": "SELECT ST_ISVALID( x'e6100000010100000000000000000000000000000000000000') c"
+    },
+    {
+      "line": 346,
+      "sql": "DROP TABLE gis_geometrycollection"
+    },
+    {
+      "line": 351,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('POLYGON((72.8714768817168\n-167.0048853643874,9274.40641550926 3433.5957427942167,-58.09039811390054\n187.50989457746405,-81.09039811390053 179.50989457746405,-207.99999999999997\n135.36742435621204,-208 1,-208 0,-208 -276.9111154485375,49.8714768817168\n-176.0048853643874,72.8714768817168 -167.0048853643874))')) c"
+    },
+    {
+      "line": 357,
+      "sql": "SELECT ST_ISVALID(ST_GEOMFROMTEXT('POLYGON((-200 0,-207.99999999999997\n135.36742435621204,-208 1,-208 0,-208 -276.9111154485375,-200 0))')) c"
+    },
+    {
+      "line": 363,
+      "sql": "create or replace table tb1 as SELECT  st_validate(POINTFROMTEXT(' POINT( 4 1 ) ')) a"
+    },
+    {
+      "line": 364,
+      "sql": "create or replace table tb1 as SELECT  st_validate(ST_GeomFromText (' linestring( 4 1,4 4 ) ')) a"
+    },
+    {
+      "line": 365,
+      "sql": "create table tb2 as  SELECT (st_validate (ST_collect(( POINTFROMTEXT(' POINT( 4 1 ) ') ))  )) a"
+    },
+    {
+      "line": 366,
+      "sql": "drop table tb1, tb2"
+    },
+    {
+      "line": 371,
+      "sql": "select ST_isvalid(ST_GEOMFROMTEXT('multipolygon(((28 26,28 0,84 0,84 42,28 26),(52 18,66 23,73 9,48 6,52 18)), ((59 18,67 18,67 13,59 13,59 18)))')) c"
+    },
+    {
+      "line": 373,
+      "sql": "select ST_isvalid(ST_GEOMFROMTEXT(' MULTIPOLYGON((( 0 0, 6 0, 1 2, 0 0)), (( 7 7, 1 8, 7 0, 7 7 ))) ')) c"
+    },
+    {
+      "line": 376,
+      "sql": "SELECT ST_isvalid(ST_GEOMFROMTEXT(' MULTIPOLYGON((( 40 40, 80 40, 100 0, 120 40, 160 40, 130 70, 150 110, 100 90, 50 110, 70 70, 40 40)), ((70 50, 80 50, 80 60, 70 60, 70 50)))')) c"
+    },
+    {
+      "line": 379,
+      "sql": "SELECT ST_isvalid(ST_GEOMFROMTEXT(' MULTIPOLYGON((( 40 40, 80 40, 100 0, 120 40, 160 40, 130 70, 150 110, 100 90, 50 110, 70 70, 40 40)), ((90 50, 100 50, 100 60, 90 60, 90 50)))')) c"
+    },
+    {
+      "line": 382,
+      "sql": "SELECT ST_isvalid(ST_GEOMFROMTEXT(' MULTIPOLYGON((( 40 40, 80 40, 100 0, 120 40, 160 40, 130 70, 150 110, 100 90, 50 110, 70 70, 40 40)), ((60 20, 70 20, 70 30, 60 30, 60 20)))')) c"
+    },
+    {
+      "line": 384,
+      "sql": "SELECT ST_isvalid(ST_GEOMFROMTEXT(' MULTIPOLYGON((( 80 200, 110 210, 140 270, 70 280, 40 250, 60 220, 80 200)), (( 120 210, 160 260, 140 260, 120 210)))')) c"
+    },
+    {
+      "line": 386,
+      "sql": "SELECT ST_isvalid(ST_GEOMFROMTEXT(' MULTIPOLYGON((( 80 200, 110 210, 140 270, 70 280, 40 250, 60 220, 80 200)), (( 90 220, 110 240, 60 250, 90 220)))')) c"
+    },
+    {
+      "line": 388,
+      "sql": "SELECT ST_isvalid(ST_GEOMFROMTEXT(' MULTIPOLYGON((( 0 0, 5 5, 5 0, 0 5, 0 0)), (( 2 0, 3 0, 2 1, 2 0 ))) ')) c"
+    },
+    {
+      "line": 389,
+      "sql": "SELECT ST_isvalid(ST_GEOMFROMTEXT(' MULTIPOLYGON((( 0 0, 3 0, 0 3, 0 0)), (( 3 0, 3 3, 0 3, 3 0))) ')) c"
+    },
+    {
+      "line": 391,
+      "sql": "SELECT ST_IsValid(ST_GEOMFROMTEXT(' POLYGON( ( 0 0, 0 0, 8 0, 0 0 ) )  ')) c"
+    },
+    {
+      "line": 392,
+      "sql": "SELECT ST_IsValid(ST_GEOMFROMTEXT('  MULTIPOLYGON( ( ( 2 2, 2 8, 8 8, 8 2, 2 2 ), ( 4 4, 4 6, 6 6, 6 4, 4 4 ) ), ( ( 2 2, 1 2, 0 5, 2 9, 2 2 ) ) ) ')) c"
+    },
+    {
+      "line": 393,
+      "sql": "SELECT ST_IsValid(ST_GEOMFROMTEXT('  MULTIPOLYGON( ( (2 2, 2 4, 4 4, 4 2, 2 2) ), ( (3 5, 2 5, 2 4, 3 4, 3 5) ) ) ')) c"
+    },
+    {
+      "line": 398,
+      "sql": "SELECT st_astext(ST_VALIDATE(ST_SYMDIFFERENCE(ST_GEOMFROMTEXT(' MULTIPOLYGON( ( ( 2 2, 2 8, 8 8, 8 2, 2 2 ), ( 4 4, 4 6, 6 6, 6 4, 4 4 ) ), ( (0 2,1 2,1 3,0 3,0 2) ) ) '),  ST_GEOMFROMTEXT(' POLYGON( ( 6 6, 5 8, 0 8, 8 1, 7 6, 6 6 ) ) ') ) ) ) <> '' c"
+    },
+    {
+      "line": 404,
+      "sql": "CREATE TABLE t0 (c0 INT,c1 POINT)"
+    },
+    {
+      "line": 405,
+      "sql": "INSERT INTO t0 VALUES (-4, Point(0,0))"
+    },
+    {
+      "line": 406,
+      "sql": "INSERT INTO t0 VALUES (6, NULL)"
+    },
+    {
+      "line": 407,
+      "sql": "INSERT INTO t0 VALUES (9, Point(1,1))"
+    },
+    {
+      "line": 408,
+      "sql": "SELECT ST_ISVALID(t0.c1) FROM t0"
+    },
+    {
+      "line": 409,
+      "sql": "SELECT ST_ASTEXT(t0.c1) FROM t0"
+    },
+    {
+      "line": 410,
+      "sql": "DROP TABLE t0"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "count(ST_ASTEXT(g) != 'NULL')",
+      "17"
+    ],
+    [
+      "ST_ISVALID(ST_GEOMFROMTEXT(@star_center))",
+      "1"
+    ],
+    [
+      "ST_ISVALID(ST_GEOMFROMTEXT(@star_top))",
+      "1"
+    ],
+    [
+      "ST_ISVALID(g)",
+      "1"
+    ],
+    [
+      "ST_ISVALID(ST_GEOMFROMTEXT('POINT(2.34 -2.34)'))",
+      "1"
+    ],
+    [
+      "ST_ISVALID(ST_GEOMFROMTEXT('POINT(1e308 -1e308)'))",
+      "1"
+    ],
+    [
+      "ST_ISVALID(ST_GEOMFROMTEXT(@star_all_points))",
+      "1"
+    ],
+    [
+      "ST_ISVALID(ST_GEOMFROMTEXT(@star_bottom_points))",
+      "1"
+    ],
+    [
+      "ST_ISVALID(g)",
+      "1"
+    ],
+    [
+      "ST_ISVALID(ST_GEOMFROMTEXT('MULTIPOINT(0 0,0 0,0 0,0 0)'))",
+      "1"
+    ],
+    [
+      "ST_ISVALID(ST_GEOMFROMTEXT('MULTIPOINT(0 0,0 5,5 5,5 0,0 0)'))",
+      "1"
+    ],
+    [
+      "c",
+      "1"
+    ],
+    [
+      "ST_ISVALID(ST_GEOMFROMTEXT(@star_top_to_center))",
+      "1"
+    ],
+    [
+      "ST_ISVALID(ST_GEOMFROMTEXT(@star_line_horizontal))",
+      "1"
+    ],
+    [
+      "ST_ISVALID(g)",
+      "1"
+    ],
+    [
+      "ST_ISVALID(ST_GEOMFROMTEXT('LINESTRING(0 0)'))",
+      "0"
+    ],
+    [
+      "ST_ISVALID(ST_GEOMFROMTEXT('LINESTRING(0 0,-0.00 0,0.0 0)'))",
+      "0"
+    ],
+    [
+      "ST_ISVALID(ST_GEOMFROMTEXT('LINESTRING(0 0,0 5,5 5,5 0,0 0)'))",
+      "1"
+    ],
+    [
+      "c",
+      "1"
+    ],
+    [
+      "ST_ISVALID(ST_GEOMFROMTEXT(@star_lines_near_vertical))",
+      "1"
+    ],
+    [
+      "ST_ISVALID(ST_GEOMFROMTEXT(@star_lines_near_horizontal))",
+      "1"
+    ],
+    [
+      "ST_ISVALID(g)",
+      "1"
+    ],
+    [
+      "ST_ISVALID(ST_GEOMFROMTEXT('MULTILINESTRING((0 0))'))",
+      "0"
+    ],
+    [
+      "c",
+      "0"
+    ],
+    [
+      "c",
+      "0"
+    ],
+    [
+      "c",
+      "1"
+    ],
+    [
+      "c",
+      "1"
+    ],
+    [
+      "c",
+      "1"
+    ],
+    [
+      "ST_ISVALID(ST_GEOMFROMTEXT(@star))",
+      "1"
+    ],
+    [
+      "ST_ISVALID(ST_GEOMFROMTEXT(@star_elem_vertical))",
+      "1"
+    ],
+    [
+      "ST_ISVALID(g)",
+      "1"
+    ],
+    [
+      "ST_ISVALID(ST_GEOMFROMTEXT('POLYGON((0 0))'))",
+      "0"
+    ],
+    [
+      "ST_ISVALID(ST_GEOMFROMTEXT('POLYGON((0 0,0 5,5 5,0 0))'))",
+      "1"
+    ],
+    [
+      "c",
+      "1"
+    ],
+    [
+      "c",
+      "0"
+    ],
+    [
+      "c",
+      "1"
+    ],
+    [
+      "c",
+      "0"
+    ],
+    [
+      "c",
+      "0"
+    ],
+    [
+      "c",
+      "0"
+    ],
+    [
+      "c",
+      "0"
+    ],
+    [
+      "c",
+      "1"
+    ],
+    [
+      "ST_ISVALID(ST_GEOMFROMTEXT(@star_of_elems))",
+      "0"
+    ],
+    [
+      "ST_ISVALID(g)",
+      "0"
+    ],
+    [
+      "ST_ISVALID(ST_GEOMFROMTEXT('MULTIPOLYGON(((0 0,0 5,5 5,0 0)))'))",
+      "1"
+    ],
+    [
+      "c",
+      "0"
+    ],
+    [
+      "c",
+      "0"
+    ],
+    [
+      "c",
+      "1"
+    ],
+    [
+      "c",
+      "0"
+    ],
+    [
+      "c",
+      "1"
+    ],
+    [
+      "c",
+      "0"
+    ],
+    [
+      "c",
+      "0"
+    ],
+    [
+      "c",
+      "0"
+    ],
+    [
+      "c",
+      "1"
+    ],
+    [
+      "c",
+      "0"
+    ],
+    [
+      "c",
+      "0"
+    ],
+    [
+      "c",
+      "0"
+    ],
+    [
+      "ST_ISVALID(ST_GEOMFROMTEXT(@star_collection_elems))",
+      "0"
+    ],
+    [
+      "ST_ISVALID(ST_GEOMFROMTEXT(@star_collection_multilinestr))",
+      "0"
+    ],
+    [
+      "ST_ISVALID(g)",
+      "0"
+    ],
+    [
+      "ST_ISVALID(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION()'))",
+      "1"
+    ],
+    [
+      "c",
+      "0"
+    ],
+    [
+      "c",
+      "NULL"
+    ],
+    [
+      "c",
+      "1"
+    ],
+    [
+      "c",
+      "NULL"
+    ],
+    [
+      "c",
+      "0"
+    ],
+    [
+      "c",
+      "NULL"
+    ],
+    [
+      "c",
+      "NULL"
+    ],
+    [
+      "c",
+      "0"
+    ],
+    [
+      "c",
+      "0"
+    ],
+    [
+      "c",
+      "1"
+    ],
+    [
+      "c",
+      "1"
+    ],
+    [
+      "c",
+      "1"
+    ],
+    [
+      "c",
+      "NULL"
+    ],
+    [
+      "c",
+      "1"
+    ],
+    [
+      "c",
+      "NULL"
+    ],
+    [
+      "c",
+      "NULL"
+    ],
+    [
+      "c",
+      "NULL"
+    ],
+    [
+      "c",
+      "1"
+    ],
+    [
+      "c",
+      "1"
+    ],
+    [
+      "ERROR 42000: Incorrect parameter count in the call to native function 'ST_ISVALID'"
+    ],
+    [
+      "ST_ISVALID(NULL)",
+      "NULL"
+    ],
+    [
+      "ST_ISVALID(ST_GEOMFROMTEXT('POINT()'))",
+      "NULL"
+    ],
+    [
+      "ST_ISVALID(ST_GEOMFROMTEXT('LINESTRING()'))",
+      "NULL"
+    ],
+    [
+      "ST_ISVALID(ST_GEOMFROMTEXT('POLYGON(())'))",
+      "NULL"
+    ],
+    [
+      "ST_ISVALID(ST_GEOMFROMTEXT('MULTIPOINT()'))",
+      "NULL"
+    ],
+    [
+      "ST_ISVALID(ST_GEOMFROMTEXT('MULTILINESTRING(())'))",
+      "NULL"
+    ],
+    [
+      "ST_ISVALID(ST_GEOMFROMTEXT('MULTIPOLYGON((()))'))",
+      "NULL"
+    ],
+    [
+      "ST_ISVALID(ST_GEOMFROMTEXT('POINT(a 0)'))",
+      "NULL"
+    ],
+    [
+      "ST_ISVALID(ST_GEOMFROMTEXT('POINT(! 0)'))",
+      "NULL"
+    ],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '!' 0)'))' at line 1"
+    ],
+    [
+      "ST_ISVALID(ST_GEOMFROMTEXT('POINT(12,34 0)'))",
+      "NULL"
+    ],
+    [
+      "ST_ISVALID(ST_GEOMFROMTEXT('LINESTRING(a 0,10 10)'))",
+      "NULL"
+    ],
+    [
+      "ST_ISVALID(ST_GEOMFROMTEXT('LINESTRING(0 0,! 10)'))",
+      "NULL"
+    ],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '!' 0,10 10)'))' at line 1"
+    ],
+    [
+      "ST_ISVALID(ST_GEOMFROMTEXT('LINESTRING(12,34 0,10 10)'))",
+      "NULL"
+    ],
+    [
+      "ST_ISVALID(ST_GEOMFROMTEXT('POLYGON((a 0,10 10,10 0,0 0))'))",
+      "NULL"
+    ],
+    [
+      "ST_ISVALID(ST_GEOMFROMTEXT('POLYGON((0 0,! 10,10 0,0 0))'))",
+      "NULL"
+    ],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '!' 0,10 10,10 0,0 0))'))' at line 1"
+    ],
+    [
+      "ST_ISVALID(ST_GEOMFROMTEXT('POLYGON((12,34 0,10 10,10 0,0 0))'))",
+      "NULL"
+    ],
+    [
+      "ST_ISVALID(ST_GEOMFROMTEXT(@star_center,-1024))",
+      "1"
+    ],
+    [
+      "ST_ISVALID(ST_GEOMFROMTEXT(@star_all_points,-1))",
+      "1"
+    ],
+    [
+      "ST_ISVALID(ST_GEOMFROMTEXT(@star_lines_near_vertical,4236))",
+      "1"
+    ],
+    [
+      "ST_ISVALID(ST_GEOMFROMTEXT(@star_elem_vertical,4294967295))",
+      "1"
+    ],
+    [
+      "ST_ISVALID(ST_GEOMFROMTEXT(@star_of_elems,4294967297))",
+      "0"
+    ],
+    [
+      "ST_ISVALID(ST_GEOMFROMTEXT(@star_collection_elems,4294967295000))",
+      "0"
+    ],
+    [
+      "c",
+      "1"
+    ],
+    [],
+    [
+      "c",
+      "1"
+    ],
+    [
+      "c",
+      "1"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "c",
+      "1"
+    ],
+    [
+      "c",
+      "1"
+    ],
+    [
+      "c",
+      "0"
+    ],
+    [
+      "c",
+      "0"
+    ],
+    [
+      "c",
+      "1"
+    ],
+    [
+      "c",
+      "1"
+    ],
+    [
+      "c",
+      "0"
+    ],
+    [
+      "c",
+      "0"
+    ],
+    [
+      "c",
+      "0"
+    ],
+    [
+      "c",
+      "0"
+    ],
+    [
+      "c",
+      "0"
+    ],
+    [
+      "c",
+      "0"
+    ],
+    [
+      "c",
+      "1"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ST_ISVALID(t0.c1)",
+      "1",
+      "NULL",
+      "1"
+    ],
+    [
+      "ST_ASTEXT(t0.c1)",
+      "POINT(0 0)",
+      "NULL",
+      "POINT(1 1)"
+    ],
+    []
+  ]
+}

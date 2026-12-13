@@ -1,0 +1,22 @@
+{
+  "name": "sysdate_is_now",
+  "category": "other",
+  "source": "mysql-test/main/sysdate_is_now.test",
+  "statement_li": [
+    {
+      "line": 9,
+      "sql": "set timestamp=1"
+    },
+    {
+      "line": 10,
+      "sql": "SELECT sleep(1),NOW()-SYSDATE() as zero"
+    }
+  ],
+  "expected_li": [
+    [],
+    [
+      "sleep(1)\tzero",
+      "0\t0"
+    ]
+  ]
+}

@@ -1,0 +1,2861 @@
+{
+  "name": "type_num",
+  "category": "type",
+  "source": "mysql-test/main/type_num.test",
+  "statement_li": [
+    {
+      "line": 8,
+      "sql": "SET sql_mode='STRICT_ALL_TABLES'"
+    },
+    {
+      "line": 10,
+      "sql": "CREATE TABLE t1 (a FLOAT)"
+    },
+    {
+      "line": 11,
+      "sql": "INSERT INTO t1 VALUES ('1 ')"
+    },
+    {
+      "line": 12,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 13,
+      "sql": "CREATE TABLE t1 (a DOUBLE)"
+    },
+    {
+      "line": 14,
+      "sql": "INSERT INTO t1 VALUES ('1 ')"
+    },
+    {
+      "line": 15,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 16,
+      "sql": "CREATE TABLE t1 (a TINYINT)"
+    },
+    {
+      "line": 17,
+      "sql": "INSERT INTO t1 VALUES ('1 ')"
+    },
+    {
+      "line": 18,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 19,
+      "sql": "CREATE TABLE t1 (a SMALLINT)"
+    },
+    {
+      "line": 20,
+      "sql": "INSERT INTO t1 VALUES ('1 ')"
+    },
+    {
+      "line": 21,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 22,
+      "sql": "CREATE TABLE t1 (a INT)"
+    },
+    {
+      "line": 23,
+      "sql": "INSERT INTO t1 VALUES ('1 ')"
+    },
+    {
+      "line": 24,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 25,
+      "sql": "CREATE TABLE t1 (a BIGINT)"
+    },
+    {
+      "line": 26,
+      "sql": "INSERT INTO t1 VALUES ('1 ')"
+    },
+    {
+      "line": 27,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 28,
+      "sql": "CREATE TABLE t1 (a DECIMAL)"
+    },
+    {
+      "line": 29,
+      "sql": "INSERT INTO t1 VALUES ('1 ')"
+    },
+    {
+      "line": 30,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 33,
+      "sql": "CREATE TABLE t1 (a FLOAT)"
+    },
+    {
+      "line": 35,
+      "sql": "INSERT INTO t1 VALUES ('')"
+    },
+    {
+      "line": 36,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 37,
+      "sql": "CREATE TABLE t1 (a DOUBLE)"
+    },
+    {
+      "line": 39,
+      "sql": "INSERT INTO t1 VALUES ('')"
+    },
+    {
+      "line": 40,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 41,
+      "sql": "CREATE TABLE t1 (a TINYINT)"
+    },
+    {
+      "line": 43,
+      "sql": "INSERT INTO t1 VALUES ('')"
+    },
+    {
+      "line": 44,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 45,
+      "sql": "CREATE TABLE t1 (a SMALLINT)"
+    },
+    {
+      "line": 47,
+      "sql": "INSERT INTO t1 VALUES ('')"
+    },
+    {
+      "line": 48,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 49,
+      "sql": "CREATE TABLE t1 (a INT)"
+    },
+    {
+      "line": 51,
+      "sql": "INSERT INTO t1 VALUES ('')"
+    },
+    {
+      "line": 52,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 53,
+      "sql": "CREATE TABLE t1 (a BIGINT)"
+    },
+    {
+      "line": 55,
+      "sql": "INSERT INTO t1 VALUES ('')"
+    },
+    {
+      "line": 56,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 57,
+      "sql": "CREATE TABLE t1 (a DECIMAL)"
+    },
+    {
+      "line": 59,
+      "sql": "INSERT INTO t1 VALUES ('')"
+    },
+    {
+      "line": 60,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 63,
+      "sql": "CREATE TABLE t1 (a FLOAT)"
+    },
+    {
+      "line": 65,
+      "sql": "INSERT INTO t1 VALUES ('x')"
+    },
+    {
+      "line": 66,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 67,
+      "sql": "CREATE TABLE t1 (a DOUBLE)"
+    },
+    {
+      "line": 69,
+      "sql": "INSERT INTO t1 VALUES ('x')"
+    },
+    {
+      "line": 70,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 71,
+      "sql": "CREATE TABLE t1 (a TINYINT)"
+    },
+    {
+      "line": 73,
+      "sql": "INSERT INTO t1 VALUES ('x')"
+    },
+    {
+      "line": 74,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 75,
+      "sql": "CREATE TABLE t1 (a SMALLINT)"
+    },
+    {
+      "line": 77,
+      "sql": "INSERT INTO t1 VALUES ('x')"
+    },
+    {
+      "line": 78,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 79,
+      "sql": "CREATE TABLE t1 (a INT)"
+    },
+    {
+      "line": 81,
+      "sql": "INSERT INTO t1 VALUES ('x')"
+    },
+    {
+      "line": 82,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 83,
+      "sql": "CREATE TABLE t1 (a BIGINT)"
+    },
+    {
+      "line": 85,
+      "sql": "INSERT INTO t1 VALUES ('x')"
+    },
+    {
+      "line": 86,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 87,
+      "sql": "CREATE TABLE t1 (a DECIMAL)"
+    },
+    {
+      "line": 89,
+      "sql": "INSERT INTO t1 VALUES ('x')"
+    },
+    {
+      "line": 90,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 93,
+      "sql": "CREATE TABLE t1 (a FLOAT)"
+    },
+    {
+      "line": 95,
+      "sql": "INSERT INTO t1 VALUES (' x')"
+    },
+    {
+      "line": 96,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 97,
+      "sql": "CREATE TABLE t1 (a DOUBLE)"
+    },
+    {
+      "line": 99,
+      "sql": "INSERT INTO t1 VALUES (' x')"
+    },
+    {
+      "line": 100,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 101,
+      "sql": "CREATE TABLE t1 (a TINYINT)"
+    },
+    {
+      "line": 103,
+      "sql": "INSERT INTO t1 VALUES (' x')"
+    },
+    {
+      "line": 104,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 105,
+      "sql": "CREATE TABLE t1 (a SMALLINT)"
+    },
+    {
+      "line": 107,
+      "sql": "INSERT INTO t1 VALUES (' x')"
+    },
+    {
+      "line": 108,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 109,
+      "sql": "CREATE TABLE t1 (a INT)"
+    },
+    {
+      "line": 111,
+      "sql": "INSERT INTO t1 VALUES (' x')"
+    },
+    {
+      "line": 112,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 113,
+      "sql": "CREATE TABLE t1 (a BIGINT)"
+    },
+    {
+      "line": 115,
+      "sql": "INSERT INTO t1 VALUES (' x')"
+    },
+    {
+      "line": 116,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 117,
+      "sql": "CREATE TABLE t1 (a DECIMAL)"
+    },
+    {
+      "line": 119,
+      "sql": "INSERT INTO t1 VALUES (' x')"
+    },
+    {
+      "line": 120,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 123,
+      "sql": "CREATE TABLE t1 (a FLOAT)"
+    },
+    {
+      "line": 125,
+      "sql": "INSERT INTO t1 VALUES ('.')"
+    },
+    {
+      "line": 126,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 127,
+      "sql": "CREATE TABLE t1 (a DOUBLE)"
+    },
+    {
+      "line": 129,
+      "sql": "INSERT INTO t1 VALUES ('.')"
+    },
+    {
+      "line": 130,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 131,
+      "sql": "CREATE TABLE t1 (a TINYINT)"
+    },
+    {
+      "line": 133,
+      "sql": "INSERT INTO t1 VALUES ('.')"
+    },
+    {
+      "line": 134,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 135,
+      "sql": "CREATE TABLE t1 (a SMALLINT)"
+    },
+    {
+      "line": 137,
+      "sql": "INSERT INTO t1 VALUES ('.')"
+    },
+    {
+      "line": 138,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 139,
+      "sql": "CREATE TABLE t1 (a INT)"
+    },
+    {
+      "line": 141,
+      "sql": "INSERT INTO t1 VALUES ('.')"
+    },
+    {
+      "line": 142,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 143,
+      "sql": "CREATE TABLE t1 (a BIGINT)"
+    },
+    {
+      "line": 145,
+      "sql": "INSERT INTO t1 VALUES ('.')"
+    },
+    {
+      "line": 146,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 147,
+      "sql": "CREATE TABLE t1 (a DECIMAL)"
+    },
+    {
+      "line": 149,
+      "sql": "INSERT INTO t1 VALUES ('.')"
+    },
+    {
+      "line": 150,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 153,
+      "sql": "CREATE TABLE t1 (a FLOAT)"
+    },
+    {
+      "line": 155,
+      "sql": "INSERT INTO t1 VALUES ('-')"
+    },
+    {
+      "line": 156,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 157,
+      "sql": "CREATE TABLE t1 (a DOUBLE)"
+    },
+    {
+      "line": 159,
+      "sql": "INSERT INTO t1 VALUES ('-')"
+    },
+    {
+      "line": 160,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 161,
+      "sql": "CREATE TABLE t1 (a TINYINT)"
+    },
+    {
+      "line": 163,
+      "sql": "INSERT INTO t1 VALUES ('-')"
+    },
+    {
+      "line": 164,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 165,
+      "sql": "CREATE TABLE t1 (a SMALLINT)"
+    },
+    {
+      "line": 167,
+      "sql": "INSERT INTO t1 VALUES ('-')"
+    },
+    {
+      "line": 168,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 169,
+      "sql": "CREATE TABLE t1 (a INT)"
+    },
+    {
+      "line": 171,
+      "sql": "INSERT INTO t1 VALUES ('-')"
+    },
+    {
+      "line": 172,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 173,
+      "sql": "CREATE TABLE t1 (a BIGINT)"
+    },
+    {
+      "line": 175,
+      "sql": "INSERT INTO t1 VALUES ('-')"
+    },
+    {
+      "line": 176,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 177,
+      "sql": "CREATE TABLE t1 (a DECIMAL)"
+    },
+    {
+      "line": 179,
+      "sql": "INSERT INTO t1 VALUES ('-')"
+    },
+    {
+      "line": 180,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 183,
+      "sql": "CREATE TABLE t1 (a FLOAT)"
+    },
+    {
+      "line": 185,
+      "sql": "INSERT INTO t1 VALUES ('+')"
+    },
+    {
+      "line": 186,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 187,
+      "sql": "CREATE TABLE t1 (a DOUBLE)"
+    },
+    {
+      "line": 189,
+      "sql": "INSERT INTO t1 VALUES ('+')"
+    },
+    {
+      "line": 190,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 191,
+      "sql": "CREATE TABLE t1 (a TINYINT)"
+    },
+    {
+      "line": 193,
+      "sql": "INSERT INTO t1 VALUES ('+')"
+    },
+    {
+      "line": 194,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 195,
+      "sql": "CREATE TABLE t1 (a SMALLINT)"
+    },
+    {
+      "line": 197,
+      "sql": "INSERT INTO t1 VALUES ('+')"
+    },
+    {
+      "line": 198,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 199,
+      "sql": "CREATE TABLE t1 (a INT)"
+    },
+    {
+      "line": 201,
+      "sql": "INSERT INTO t1 VALUES ('+')"
+    },
+    {
+      "line": 202,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 203,
+      "sql": "CREATE TABLE t1 (a BIGINT)"
+    },
+    {
+      "line": 205,
+      "sql": "INSERT INTO t1 VALUES ('+')"
+    },
+    {
+      "line": 206,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 207,
+      "sql": "CREATE TABLE t1 (a DECIMAL)"
+    },
+    {
+      "line": 209,
+      "sql": "INSERT INTO t1 VALUES ('+')"
+    },
+    {
+      "line": 210,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 213,
+      "sql": "CREATE TABLE t1 (a FLOAT)"
+    },
+    {
+      "line": 215,
+      "sql": "INSERT INTO t1 VALUES ('1x')"
+    },
+    {
+      "line": 216,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 217,
+      "sql": "CREATE TABLE t1 (a DOUBLE)"
+    },
+    {
+      "line": 219,
+      "sql": "INSERT INTO t1 VALUES ('1x')"
+    },
+    {
+      "line": 220,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 221,
+      "sql": "CREATE TABLE t1 (a TINYINT)"
+    },
+    {
+      "line": 223,
+      "sql": "INSERT INTO t1 VALUES ('1x')"
+    },
+    {
+      "line": 224,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 225,
+      "sql": "CREATE TABLE t1 (a SMALLINT)"
+    },
+    {
+      "line": 227,
+      "sql": "INSERT INTO t1 VALUES ('1x')"
+    },
+    {
+      "line": 228,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 229,
+      "sql": "CREATE TABLE t1 (a INT)"
+    },
+    {
+      "line": 231,
+      "sql": "INSERT INTO t1 VALUES ('1x')"
+    },
+    {
+      "line": 232,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 233,
+      "sql": "CREATE TABLE t1 (a BIGINT)"
+    },
+    {
+      "line": 235,
+      "sql": "INSERT INTO t1 VALUES ('1x')"
+    },
+    {
+      "line": 236,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 237,
+      "sql": "CREATE TABLE t1 (a DECIMAL)"
+    },
+    {
+      "line": 239,
+      "sql": "INSERT INTO t1 VALUES ('1x')"
+    },
+    {
+      "line": 240,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 243,
+      "sql": "CREATE TABLE t1 (a FLOAT)"
+    },
+    {
+      "line": 245,
+      "sql": "INSERT INTO t1 VALUES ('1e')"
+    },
+    {
+      "line": 246,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 247,
+      "sql": "CREATE TABLE t1 (a DOUBLE)"
+    },
+    {
+      "line": 249,
+      "sql": "INSERT INTO t1 VALUES ('1e')"
+    },
+    {
+      "line": 250,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 251,
+      "sql": "CREATE TABLE t1 (a TINYINT)"
+    },
+    {
+      "line": 253,
+      "sql": "INSERT INTO t1 VALUES ('1e')"
+    },
+    {
+      "line": 254,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 255,
+      "sql": "CREATE TABLE t1 (a SMALLINT)"
+    },
+    {
+      "line": 257,
+      "sql": "INSERT INTO t1 VALUES ('1e')"
+    },
+    {
+      "line": 258,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 259,
+      "sql": "CREATE TABLE t1 (a INT)"
+    },
+    {
+      "line": 261,
+      "sql": "INSERT INTO t1 VALUES ('1e')"
+    },
+    {
+      "line": 262,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 263,
+      "sql": "CREATE TABLE t1 (a BIGINT)"
+    },
+    {
+      "line": 265,
+      "sql": "INSERT INTO t1 VALUES ('1e')"
+    },
+    {
+      "line": 266,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 267,
+      "sql": "CREATE TABLE t1 (a DECIMAL)"
+    },
+    {
+      "line": 269,
+      "sql": "INSERT INTO t1 VALUES ('1e')"
+    },
+    {
+      "line": 270,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 273,
+      "sql": "CREATE TABLE t1 (a FLOAT)"
+    },
+    {
+      "line": 275,
+      "sql": "INSERT INTO t1 VALUES ('1e+')"
+    },
+    {
+      "line": 276,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 277,
+      "sql": "CREATE TABLE t1 (a DOUBLE)"
+    },
+    {
+      "line": 279,
+      "sql": "INSERT INTO t1 VALUES ('1e+')"
+    },
+    {
+      "line": 280,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 281,
+      "sql": "CREATE TABLE t1 (a TINYINT)"
+    },
+    {
+      "line": 283,
+      "sql": "INSERT INTO t1 VALUES ('1e+')"
+    },
+    {
+      "line": 284,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 285,
+      "sql": "CREATE TABLE t1 (a SMALLINT)"
+    },
+    {
+      "line": 287,
+      "sql": "INSERT INTO t1 VALUES ('1e+')"
+    },
+    {
+      "line": 288,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 289,
+      "sql": "CREATE TABLE t1 (a INT)"
+    },
+    {
+      "line": 291,
+      "sql": "INSERT INTO t1 VALUES ('1e+')"
+    },
+    {
+      "line": 292,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 293,
+      "sql": "CREATE TABLE t1 (a BIGINT)"
+    },
+    {
+      "line": 295,
+      "sql": "INSERT INTO t1 VALUES ('1e+')"
+    },
+    {
+      "line": 296,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 297,
+      "sql": "CREATE TABLE t1 (a DECIMAL)"
+    },
+    {
+      "line": 299,
+      "sql": "INSERT INTO t1 VALUES ('1e+')"
+    },
+    {
+      "line": 300,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 303,
+      "sql": "CREATE TABLE t1 (a FLOAT)"
+    },
+    {
+      "line": 305,
+      "sql": "INSERT INTO t1 VALUES ('1E-')"
+    },
+    {
+      "line": 306,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 307,
+      "sql": "CREATE TABLE t1 (a DOUBLE)"
+    },
+    {
+      "line": 309,
+      "sql": "INSERT INTO t1 VALUES ('1E-')"
+    },
+    {
+      "line": 310,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 311,
+      "sql": "CREATE TABLE t1 (a TINYINT)"
+    },
+    {
+      "line": 313,
+      "sql": "INSERT INTO t1 VALUES ('1E-')"
+    },
+    {
+      "line": 314,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 315,
+      "sql": "CREATE TABLE t1 (a SMALLINT)"
+    },
+    {
+      "line": 317,
+      "sql": "INSERT INTO t1 VALUES ('1E-')"
+    },
+    {
+      "line": 318,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 319,
+      "sql": "CREATE TABLE t1 (a INT)"
+    },
+    {
+      "line": 321,
+      "sql": "INSERT INTO t1 VALUES ('1E-')"
+    },
+    {
+      "line": 322,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 323,
+      "sql": "CREATE TABLE t1 (a BIGINT)"
+    },
+    {
+      "line": 325,
+      "sql": "INSERT INTO t1 VALUES ('1E-')"
+    },
+    {
+      "line": 326,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 327,
+      "sql": "CREATE TABLE t1 (a DECIMAL)"
+    },
+    {
+      "line": 329,
+      "sql": "INSERT INTO t1 VALUES ('1E-')"
+    },
+    {
+      "line": 330,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 333,
+      "sql": "CREATE TABLE t1 (a FLOAT)"
+    },
+    {
+      "line": 335,
+      "sql": "INSERT INTO t1 VALUES ('1Ex')"
+    },
+    {
+      "line": 336,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 337,
+      "sql": "CREATE TABLE t1 (a DOUBLE)"
+    },
+    {
+      "line": 339,
+      "sql": "INSERT INTO t1 VALUES ('1Ex')"
+    },
+    {
+      "line": 340,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 341,
+      "sql": "CREATE TABLE t1 (a TINYINT)"
+    },
+    {
+      "line": 343,
+      "sql": "INSERT INTO t1 VALUES ('1Ex')"
+    },
+    {
+      "line": 344,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 345,
+      "sql": "CREATE TABLE t1 (a SMALLINT)"
+    },
+    {
+      "line": 347,
+      "sql": "INSERT INTO t1 VALUES ('1Ex')"
+    },
+    {
+      "line": 348,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 349,
+      "sql": "CREATE TABLE t1 (a INT)"
+    },
+    {
+      "line": 351,
+      "sql": "INSERT INTO t1 VALUES ('1Ex')"
+    },
+    {
+      "line": 352,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 353,
+      "sql": "CREATE TABLE t1 (a BIGINT)"
+    },
+    {
+      "line": 355,
+      "sql": "INSERT INTO t1 VALUES ('1Ex')"
+    },
+    {
+      "line": 356,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 357,
+      "sql": "CREATE TABLE t1 (a DECIMAL)"
+    },
+    {
+      "line": 359,
+      "sql": "INSERT INTO t1 VALUES ('1Ex')"
+    },
+    {
+      "line": 360,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 363,
+      "sql": "CREATE TABLE t1 (a FLOAT)"
+    },
+    {
+      "line": 365,
+      "sql": "INSERT INTO t1 VALUES ('1e+x')"
+    },
+    {
+      "line": 366,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 367,
+      "sql": "CREATE TABLE t1 (a DOUBLE)"
+    },
+    {
+      "line": 369,
+      "sql": "INSERT INTO t1 VALUES ('1e+x')"
+    },
+    {
+      "line": 370,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 371,
+      "sql": "CREATE TABLE t1 (a TINYINT)"
+    },
+    {
+      "line": 373,
+      "sql": "INSERT INTO t1 VALUES ('1e+x')"
+    },
+    {
+      "line": 374,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 375,
+      "sql": "CREATE TABLE t1 (a SMALLINT)"
+    },
+    {
+      "line": 377,
+      "sql": "INSERT INTO t1 VALUES ('1e+x')"
+    },
+    {
+      "line": 378,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 379,
+      "sql": "CREATE TABLE t1 (a INT)"
+    },
+    {
+      "line": 381,
+      "sql": "INSERT INTO t1 VALUES ('1e+x')"
+    },
+    {
+      "line": 382,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 383,
+      "sql": "CREATE TABLE t1 (a BIGINT)"
+    },
+    {
+      "line": 385,
+      "sql": "INSERT INTO t1 VALUES ('1e+x')"
+    },
+    {
+      "line": 386,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 387,
+      "sql": "CREATE TABLE t1 (a DECIMAL)"
+    },
+    {
+      "line": 389,
+      "sql": "INSERT INTO t1 VALUES ('1e+x')"
+    },
+    {
+      "line": 390,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 393,
+      "sql": "CREATE TABLE t1 (a FLOAT)"
+    },
+    {
+      "line": 395,
+      "sql": "INSERT INTO t1 VALUES ('1e1000')"
+    },
+    {
+      "line": 396,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 397,
+      "sql": "CREATE TABLE t1 (a DOUBLE)"
+    },
+    {
+      "line": 399,
+      "sql": "INSERT INTO t1 VALUES ('1e1000')"
+    },
+    {
+      "line": 400,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 401,
+      "sql": "CREATE TABLE t1 (a TINYINT)"
+    },
+    {
+      "line": 403,
+      "sql": "INSERT INTO t1 VALUES ('1e1000')"
+    },
+    {
+      "line": 404,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 405,
+      "sql": "CREATE TABLE t1 (a SMALLINT)"
+    },
+    {
+      "line": 407,
+      "sql": "INSERT INTO t1 VALUES ('1e1000')"
+    },
+    {
+      "line": 408,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 409,
+      "sql": "CREATE TABLE t1 (a INT)"
+    },
+    {
+      "line": 411,
+      "sql": "INSERT INTO t1 VALUES ('1e1000')"
+    },
+    {
+      "line": 412,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 413,
+      "sql": "CREATE TABLE t1 (a BIGINT)"
+    },
+    {
+      "line": 415,
+      "sql": "INSERT INTO t1 VALUES ('1e1000')"
+    },
+    {
+      "line": 416,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 417,
+      "sql": "CREATE TABLE t1 (a DECIMAL)"
+    },
+    {
+      "line": 419,
+      "sql": "INSERT INTO t1 VALUES ('1e1000')"
+    },
+    {
+      "line": 420,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 423,
+      "sql": "SET sql_mode=DEFAULT"
+    },
+    {
+      "line": 425,
+      "sql": "CREATE TABLE t1 (\n  f4  FLOAT,\n  f8  DOUBLE,\n  i1  TINYINT,\n  i2  SMALLINT,\n  i4  INT,\n  i8  BIGINT,\n  d   DECIMAL\n)"
+    },
+    {
+      "line": 435,
+      "sql": "INSERT INTO t1 VALUES ('1 ','1 ','1 ','1 ','1 ','1 ','1 ')"
+    },
+    {
+      "line": 436,
+      "sql": "INSERT IGNORE INTO t1 VALUES ('','','','','','','')"
+    },
+    {
+      "line": 437,
+      "sql": "INSERT IGNORE INTO t1 VALUES ('x','x','x','x','x','x','x')"
+    },
+    {
+      "line": 438,
+      "sql": "INSERT IGNORE INTO t1 VALUES (' x',' x',' x',' x',' x',' x',' x')"
+    },
+    {
+      "line": 439,
+      "sql": "INSERT IGNORE INTO t1 VALUES ('.','.','.','.','.','.','.')"
+    },
+    {
+      "line": 440,
+      "sql": "INSERT IGNORE INTO t1 VALUES ('-','-','-','-','-','-','-')"
+    },
+    {
+      "line": 441,
+      "sql": "INSERT IGNORE INTO t1 VALUES ('+','+','+','+','+','+','+')"
+    },
+    {
+      "line": 442,
+      "sql": "INSERT IGNORE INTO t1 VALUES ('1x','1x','1x','1x','1x','1x','1x')"
+    },
+    {
+      "line": 443,
+      "sql": "INSERT IGNORE INTO t1 VALUES ('1e','1e','1e','1e','1e','1e','1e')"
+    },
+    {
+      "line": 444,
+      "sql": "INSERT IGNORE INTO t1 VALUES ('1e-','1e-','1e-','1e-','1e-','1e-','1e-')"
+    },
+    {
+      "line": 445,
+      "sql": "INSERT IGNORE INTO t1 VALUES ('1E+','1E+','1E+','1E+','1E+','1E+','1E+')"
+    },
+    {
+      "line": 446,
+      "sql": "INSERT IGNORE INTO t1 VALUES ('1e1000','1e1000','1e1000','1e1000','1e1000','1e1000','1e1000')"
+    },
+    {
+      "line": 448,
+      "sql": "DELETE FROM t1"
+    },
+    {
+      "line": 449,
+      "sql": "INSERT INTO t1 VALUES (0,0,0,0,0,0,0)"
+    },
+    {
+      "line": 450,
+      "sql": "INSERT INTO t1 VALUES (0,0,0,0,0,0,0)"
+    },
+    {
+      "line": 451,
+      "sql": "INSERT INTO t1 VALUES (1,1,1,1,1,1,1)"
+    },
+    {
+      "line": 452,
+      "sql": "INSERT INTO t1 VALUES (1,1,1,1,1,1,1)"
+    },
+    {
+      "line": 453,
+      "sql": "INSERT INTO t1 VALUES (2,2,2,2,2,2,2)"
+    },
+    {
+      "line": 454,
+      "sql": "INSERT INTO t1 VALUES (2,2,2,2,2,2,2)"
+    },
+    {
+      "line": 455,
+      "sql": "INSERT INTO t1 VALUES (3,3,3,3,3,3,3)"
+    },
+    {
+      "line": 456,
+      "sql": "INSERT INTO t1 VALUES (3,3,3,3,3,3,3)"
+    },
+    {
+      "line": 457,
+      "sql": "INSERT INTO t1 VALUES (4,4,4,4,4,4,4)"
+    },
+    {
+      "line": 458,
+      "sql": "INSERT INTO t1 VALUES (4,4,4,4,4,4,4)"
+    },
+    {
+      "line": 459,
+      "sql": "INSERT INTO t1 VALUES (5,5,5,5,5,5,5)"
+    },
+    {
+      "line": 460,
+      "sql": "INSERT INTO t1 VALUES (5,5,5,5,5,5,5)"
+    },
+    {
+      "line": 462,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE f4='1 '"
+    },
+    {
+      "line": 463,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE f8='1 '"
+    },
+    {
+      "line": 464,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE i1='1 '"
+    },
+    {
+      "line": 465,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE i2='1 '"
+    },
+    {
+      "line": 466,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE i4='1 '"
+    },
+    {
+      "line": 467,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE i8='1 '"
+    },
+    {
+      "line": 468,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE d='1 '"
+    },
+    {
+      "line": 470,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE f4=''"
+    },
+    {
+      "line": 471,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE f8=''"
+    },
+    {
+      "line": 472,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE i1=''"
+    },
+    {
+      "line": 473,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE i2=''"
+    },
+    {
+      "line": 474,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE i4=''"
+    },
+    {
+      "line": 475,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE i8=''"
+    },
+    {
+      "line": 476,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE d=''"
+    },
+    {
+      "line": 478,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE f4='x'"
+    },
+    {
+      "line": 479,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE f8='x'"
+    },
+    {
+      "line": 480,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE i1='x'"
+    },
+    {
+      "line": 481,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE i2='x'"
+    },
+    {
+      "line": 482,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE i4='x'"
+    },
+    {
+      "line": 483,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE i8='x'"
+    },
+    {
+      "line": 484,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE d='x'"
+    },
+    {
+      "line": 486,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE f4=' x'"
+    },
+    {
+      "line": 487,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE f8=' x'"
+    },
+    {
+      "line": 488,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE i1=' x'"
+    },
+    {
+      "line": 489,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE i2=' x'"
+    },
+    {
+      "line": 490,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE i4=' x'"
+    },
+    {
+      "line": 491,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE i8=' x'"
+    },
+    {
+      "line": 492,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE d=' x'"
+    },
+    {
+      "line": 494,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE f4='.'"
+    },
+    {
+      "line": 495,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE f8='.'"
+    },
+    {
+      "line": 496,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE i1='.'"
+    },
+    {
+      "line": 497,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE i2='.'"
+    },
+    {
+      "line": 498,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE i4='.'"
+    },
+    {
+      "line": 499,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE i8='.'"
+    },
+    {
+      "line": 500,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE d='.'"
+    },
+    {
+      "line": 502,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE f4='-'"
+    },
+    {
+      "line": 503,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE f8='-'"
+    },
+    {
+      "line": 504,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE i1='-'"
+    },
+    {
+      "line": 505,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE i2='-'"
+    },
+    {
+      "line": 506,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE i4='-'"
+    },
+    {
+      "line": 507,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE i8='-'"
+    },
+    {
+      "line": 508,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE d='-'"
+    },
+    {
+      "line": 510,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE f4='+'"
+    },
+    {
+      "line": 511,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE f8='+'"
+    },
+    {
+      "line": 512,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE i1='+'"
+    },
+    {
+      "line": 513,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE i2='+'"
+    },
+    {
+      "line": 514,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE i4='+'"
+    },
+    {
+      "line": 515,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE i8='+'"
+    },
+    {
+      "line": 516,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE d='+'"
+    },
+    {
+      "line": 518,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE f4='1x'"
+    },
+    {
+      "line": 519,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE f8='1x'"
+    },
+    {
+      "line": 520,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE i1='1x'"
+    },
+    {
+      "line": 521,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE i2='1x'"
+    },
+    {
+      "line": 522,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE i4='1x'"
+    },
+    {
+      "line": 523,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE i8='1x'"
+    },
+    {
+      "line": 524,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE d='1x'"
+    },
+    {
+      "line": 526,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE f4='1e'"
+    },
+    {
+      "line": 527,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE f8='1e'"
+    },
+    {
+      "line": 528,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE i1='1e'"
+    },
+    {
+      "line": 529,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE i2='1e'"
+    },
+    {
+      "line": 530,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE i4='1e'"
+    },
+    {
+      "line": 531,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE i8='1e'"
+    },
+    {
+      "line": 532,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE d='1e'"
+    },
+    {
+      "line": 534,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE f4='1e+'"
+    },
+    {
+      "line": 535,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE f8='1e+'"
+    },
+    {
+      "line": 536,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE i1='1e+'"
+    },
+    {
+      "line": 537,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE i2='1e+'"
+    },
+    {
+      "line": 538,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE i4='1e+'"
+    },
+    {
+      "line": 539,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE i8='1e+'"
+    },
+    {
+      "line": 540,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE d='1e+'"
+    },
+    {
+      "line": 542,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE f4='1E-'"
+    },
+    {
+      "line": 543,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE f8='1E-'"
+    },
+    {
+      "line": 544,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE i1='1E-'"
+    },
+    {
+      "line": 545,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE i2='1E-'"
+    },
+    {
+      "line": 546,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE i4='1E-'"
+    },
+    {
+      "line": 547,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE i8='1E-'"
+    },
+    {
+      "line": 548,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE d='1E-'"
+    },
+    {
+      "line": 550,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE f4='1Ex'"
+    },
+    {
+      "line": 551,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE f8='1Ex'"
+    },
+    {
+      "line": 552,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE i1='1Ex'"
+    },
+    {
+      "line": 553,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE i2='1Ex'"
+    },
+    {
+      "line": 554,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE i4='1Ex'"
+    },
+    {
+      "line": 555,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE i8='1Ex'"
+    },
+    {
+      "line": 556,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE d='1Ex'"
+    },
+    {
+      "line": 558,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE f4='1e+x'"
+    },
+    {
+      "line": 559,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE f8='1e+x'"
+    },
+    {
+      "line": 560,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE i1='1e+x'"
+    },
+    {
+      "line": 561,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE i2='1e+x'"
+    },
+    {
+      "line": 562,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE i4='1e+x'"
+    },
+    {
+      "line": 563,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE i8='1e+x'"
+    },
+    {
+      "line": 564,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE d='1e+x'"
+    },
+    {
+      "line": 566,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE f4='1e1000'"
+    },
+    {
+      "line": 567,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE f8='1e1000'"
+    },
+    {
+      "line": 568,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE i1='1e1000'"
+    },
+    {
+      "line": 569,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE i2='1e1000'"
+    },
+    {
+      "line": 570,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE i4='1e1000'"
+    },
+    {
+      "line": 571,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE i8='1e1000'"
+    },
+    {
+      "line": 572,
+      "sql": "SELECT COUNT(*) FROM t1 WHERE d='1e1000'"
+    },
+    {
+      "line": 574,
+      "sql": "ALTER TABLE t1\n  ADD KEY f4(f4),\n  ADD KEY f8(f8),\n  ADD KEY i1(i1),\n  ADD KEY i2(i2),\n  ADD KEY i4(i4),\n  ADD KEY i8(i8),\n  ADD KEY d(d)"
+    },
+    {
+      "line": 583,
+      "sql": "SELECT COUNT(*) FROM t1 FORCE INDEX(f4) WHERE f4='1 '"
+    },
+    {
+      "line": 584,
+      "sql": "SELECT COUNT(*) FROM t1 FORCE INDEX(f8) WHERE f8='1 '"
+    },
+    {
+      "line": 585,
+      "sql": "SELECT COUNT(*) FROM t1 FORCE INDEX(i1) WHERE i1='1 '"
+    },
+    {
+      "line": 586,
+      "sql": "SELECT COUNT(*) FROM t1 FORCE INDEX(i2) WHERE i2='1 '"
+    },
+    {
+      "line": 587,
+      "sql": "SELECT COUNT(*) FROM t1 FORCE INDEX(i4) WHERE i4='1 '"
+    },
+    {
+      "line": 588,
+      "sql": "SELECT COUNT(*) FROM t1 FORCE INDEX(i8) WHERE i8='1 '"
+    },
+    {
+      "line": 589,
+      "sql": "SELECT COUNT(*) FROM t1 FORCE INDEX(d) WHERE d='1 '"
+    },
+    {
+      "line": 591,
+      "sql": "SELECT COUNT(*) FROM t1 FORCE INDEX(f4) WHERE f4=''"
+    },
+    {
+      "line": 592,
+      "sql": "SELECT COUNT(*) FROM t1 FORCE INDEX(f8) WHERE f8=''"
+    },
+    {
+      "line": 593,
+      "sql": "SELECT COUNT(*) FROM t1 FORCE INDEX(i1) WHERE i1=''"
+    },
+    {
+      "line": 594,
+      "sql": "SELECT COUNT(*) FROM t1 FORCE INDEX(i2) WHERE i2=''"
+    },
+    {
+      "line": 595,
+      "sql": "SELECT COUNT(*) FROM t1 FORCE INDEX(i4) WHERE i4=''"
+    },
+    {
+      "line": 596,
+      "sql": "SELECT COUNT(*) FROM t1 FORCE INDEX(i8) WHERE i8=''"
+    },
+    {
+      "line": 597,
+      "sql": "SELECT COUNT(*) FROM t1 FORCE INDEX(d)  WHERE d=''"
+    },
+    {
+      "line": 603,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 605,
+      "sql": "SELECT\n  CAST('1 ' AS SIGNED),\n  CAST('1 ' AS UNSIGNED),\n  CAST('1 ' AS DECIMAL),\n  CAST('1 ' AS DOUBLE)"
+    },
+    {
+      "line": 611,
+      "sql": "SELECT\n  CAST('' AS SIGNED),\n  CAST('' AS UNSIGNED),\n  CAST('' AS DECIMAL),\n  CAST('' AS DOUBLE)"
+    },
+    {
+      "line": 617,
+      "sql": "SELECT\n  CAST('x' AS SIGNED),\n  CAST('x' AS UNSIGNED),\n  CAST('x' AS DECIMAL),\n  CAST('x' AS DOUBLE)"
+    },
+    {
+      "line": 623,
+      "sql": "SELECT\n  CAST(' x' AS SIGNED),\n  CAST(' x' AS UNSIGNED),\n  CAST(' x' AS DECIMAL),\n  CAST(' x' AS DOUBLE)"
+    },
+    {
+      "line": 629,
+      "sql": "SELECT\n  CAST('.' AS SIGNED),\n  CAST('.' AS UNSIGNED),\n  CAST('.' AS DECIMAL),\n  CAST('.' AS DOUBLE)"
+    },
+    {
+      "line": 635,
+      "sql": "SELECT\n  CAST('-' AS SIGNED),\n  CAST('-' AS UNSIGNED),\n  CAST('-' AS DECIMAL),\n  CAST('-' AS DOUBLE)"
+    },
+    {
+      "line": 641,
+      "sql": "SELECT\n  CAST('+' AS SIGNED),\n  CAST('+' AS UNSIGNED),\n  CAST('+' AS DECIMAL),\n  CAST('+' AS DOUBLE)"
+    },
+    {
+      "line": 647,
+      "sql": "SELECT\n  CAST('1x' AS SIGNED),\n  CAST('1x' AS UNSIGNED),\n  CAST('1x' AS DECIMAL),\n  CAST('1x' AS DOUBLE)"
+    },
+    {
+      "line": 653,
+      "sql": "SELECT\n  CAST('1e' AS SIGNED),\n  CAST('1e' AS UNSIGNED),\n  CAST('1e' AS DECIMAL),\n  CAST('1e' AS DOUBLE)"
+    },
+    {
+      "line": 659,
+      "sql": "SELECT\n  CAST('1e-' AS SIGNED),\n  CAST('1e-' AS UNSIGNED),\n  CAST('1e-' AS DECIMAL),\n  CAST('1e-' AS DOUBLE)"
+    },
+    {
+      "line": 665,
+      "sql": "SELECT\n  CAST('1E+' AS SIGNED),\n  CAST('1E+' AS UNSIGNED),\n  CAST('1E+' AS DECIMAL),\n  CAST('1E+' AS DOUBLE)"
+    },
+    {
+      "line": 692,
+      "sql": "SELECT NULL+1 AS c0,\n       COALESCE(NULL)+1 AS c2,\n       COALESCE(COALESCE(NULL))+1 AS c3,\n       ''+1 AS c4,\n       COALESCE('')+1 AS c5,\n       COALESCE(COALESCE(''))+1 AS c6"
+    },
+    {
+      "line": 710,
+      "sql": "CREATE TABLE t1 (a INT SIGNED ZEROFILL)"
+    },
+    {
+      "line": 712,
+      "sql": "CREATE TABLE t1 (a INT SIGNED UNSIGNED)"
+    },
+    {
+      "line": 714,
+      "sql": "CREATE TABLE t1 (a INT ZEROFILL UNSIGNED ZEROFILL)"
+    },
+    {
+      "line": 717,
+      "sql": "CREATE OR REPLACE TABLE t1 (a INT SIGNED)"
+    },
+    {
+      "line": 718,
+      "sql": "CREATE OR REPLACE TABLE t1 (a INT UNSIGNED)"
+    },
+    {
+      "line": 719,
+      "sql": "CREATE OR REPLACE TABLE t1 (a INT ZEROFILL)"
+    },
+    {
+      "line": 721,
+      "sql": "CREATE OR REPLACE TABLE t1 (a INT UNSIGNED ZEROFILL)"
+    },
+    {
+      "line": 722,
+      "sql": "CREATE OR REPLACE TABLE t1 (a INT ZEROFILL UNSIGNED)"
+    },
+    {
+      "line": 723,
+      "sql": "DROP TABLE t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ERROR 22007: Incorrect double value: '' for column `test`.`t1`.`a` at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 22007: Incorrect double value: '' for column `test`.`t1`.`a` at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 22007: Incorrect integer value: '' for column `test`.`t1`.`a` at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 22007: Incorrect integer value: '' for column `test`.`t1`.`a` at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 22007: Incorrect integer value: '' for column `test`.`t1`.`a` at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 22007: Incorrect integer value: '' for column `test`.`t1`.`a` at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 22007: Incorrect decimal value: '' for column `test`.`t1`.`a` at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 22007: Incorrect double value: 'x' for column `test`.`t1`.`a` at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 22007: Incorrect double value: 'x' for column `test`.`t1`.`a` at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 22007: Incorrect integer value: 'x' for column `test`.`t1`.`a` at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 22007: Incorrect integer value: 'x' for column `test`.`t1`.`a` at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 22007: Incorrect integer value: 'x' for column `test`.`t1`.`a` at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 22007: Incorrect integer value: 'x' for column `test`.`t1`.`a` at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 22007: Incorrect decimal value: 'x' for column `test`.`t1`.`a` at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 22007: Incorrect double value: ' x' for column `test`.`t1`.`a` at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 22007: Incorrect double value: ' x' for column `test`.`t1`.`a` at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 22007: Incorrect integer value: ' x' for column `test`.`t1`.`a` at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 22007: Incorrect integer value: ' x' for column `test`.`t1`.`a` at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 22007: Incorrect integer value: ' x' for column `test`.`t1`.`a` at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 22007: Incorrect integer value: ' x' for column `test`.`t1`.`a` at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 22007: Incorrect decimal value: ' x' for column `test`.`t1`.`a` at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 22007: Incorrect double value: '.' for column `test`.`t1`.`a` at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 22007: Incorrect double value: '.' for column `test`.`t1`.`a` at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 22007: Incorrect integer value: '.' for column `test`.`t1`.`a` at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 22007: Incorrect integer value: '.' for column `test`.`t1`.`a` at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 22007: Incorrect integer value: '.' for column `test`.`t1`.`a` at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 22007: Incorrect integer value: '.' for column `test`.`t1`.`a` at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 22007: Incorrect decimal value: '.' for column `test`.`t1`.`a` at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 22007: Incorrect double value: '-' for column `test`.`t1`.`a` at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 22007: Incorrect double value: '-' for column `test`.`t1`.`a` at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 22007: Incorrect integer value: '-' for column `test`.`t1`.`a` at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 22007: Incorrect integer value: '-' for column `test`.`t1`.`a` at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 22007: Incorrect integer value: '-' for column `test`.`t1`.`a` at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 22007: Incorrect integer value: '-' for column `test`.`t1`.`a` at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 22007: Incorrect decimal value: '-' for column `test`.`t1`.`a` at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 22007: Incorrect double value: '+' for column `test`.`t1`.`a` at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 22007: Incorrect double value: '+' for column `test`.`t1`.`a` at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 22007: Incorrect integer value: '+' for column `test`.`t1`.`a` at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 22007: Incorrect integer value: '+' for column `test`.`t1`.`a` at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 22007: Incorrect integer value: '+' for column `test`.`t1`.`a` at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 22007: Incorrect integer value: '+' for column `test`.`t1`.`a` at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 22007: Incorrect decimal value: '+' for column `test`.`t1`.`a` at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 01000: Data truncated for column 'a' at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 01000: Data truncated for column 'a' at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 01000: Data truncated for column 'a' at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 01000: Data truncated for column 'a' at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 01000: Data truncated for column 'a' at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 01000: Data truncated for column 'a' at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 01000: Data truncated for column 'a' at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 01000: Data truncated for column 'a' at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 01000: Data truncated for column 'a' at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 01000: Data truncated for column 'a' at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 01000: Data truncated for column 'a' at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 01000: Data truncated for column 'a' at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 01000: Data truncated for column 'a' at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 01000: Data truncated for column 'a' at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 01000: Data truncated for column 'a' at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 01000: Data truncated for column 'a' at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 01000: Data truncated for column 'a' at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 01000: Data truncated for column 'a' at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 01000: Data truncated for column 'a' at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 01000: Data truncated for column 'a' at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 01000: Data truncated for column 'a' at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 01000: Data truncated for column 'a' at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 01000: Data truncated for column 'a' at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 01000: Data truncated for column 'a' at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 01000: Data truncated for column 'a' at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 01000: Data truncated for column 'a' at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 01000: Data truncated for column 'a' at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 01000: Data truncated for column 'a' at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 01000: Data truncated for column 'a' at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 01000: Data truncated for column 'a' at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 01000: Data truncated for column 'a' at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 01000: Data truncated for column 'a' at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 01000: Data truncated for column 'a' at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 01000: Data truncated for column 'a' at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 01000: Data truncated for column 'a' at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 01000: Data truncated for column 'a' at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 01000: Data truncated for column 'a' at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 01000: Data truncated for column 'a' at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 01000: Data truncated for column 'a' at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 01000: Data truncated for column 'a' at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 01000: Data truncated for column 'a' at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 01000: Data truncated for column 'a' at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 22003: Out of range value for column 'a' at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 22003: Out of range value for column 'a' at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 22003: Out of range value for column 'a' at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 22003: Out of range value for column 'a' at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 22003: Out of range value for column 'a' at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 22003: Out of range value for column 'a' at row 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 22003: Out of range value for column 'a' at row 1"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "0"
+    ],
+    [
+      "COUNT(*)",
+      "0"
+    ],
+    [
+      "COUNT(*)",
+      "0"
+    ],
+    [
+      "COUNT(*)",
+      "0"
+    ],
+    [
+      "COUNT(*)",
+      "0"
+    ],
+    [
+      "COUNT(*)",
+      "0"
+    ],
+    [
+      "COUNT(*)",
+      "0"
+    ],
+    [],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [
+      "COUNT(*)",
+      "2"
+    ],
+    [],
+    [
+      "CAST('1 ' AS SIGNED)\tCAST('1 ' AS UNSIGNED)\tCAST('1 ' AS DECIMAL)\tCAST('1 ' AS DOUBLE)",
+      "1\t1\t1\t1"
+    ],
+    [
+      "CAST('' AS SIGNED)\tCAST('' AS UNSIGNED)\tCAST('' AS DECIMAL)\tCAST('' AS DOUBLE)",
+      "0\t0\t0\t0"
+    ],
+    [
+      "CAST('x' AS SIGNED)\tCAST('x' AS UNSIGNED)\tCAST('x' AS DECIMAL)\tCAST('x' AS DOUBLE)",
+      "0\t0\t0\t0"
+    ],
+    [
+      "CAST(' x' AS SIGNED)\tCAST(' x' AS UNSIGNED)\tCAST(' x' AS DECIMAL)\tCAST(' x' AS DOUBLE)",
+      "0\t0\t0\t0"
+    ],
+    [
+      "CAST('.' AS SIGNED)\tCAST('.' AS UNSIGNED)\tCAST('.' AS DECIMAL)\tCAST('.' AS DOUBLE)",
+      "0\t0\t0\t0"
+    ],
+    [
+      "CAST('-' AS SIGNED)\tCAST('-' AS UNSIGNED)\tCAST('-' AS DECIMAL)\tCAST('-' AS DOUBLE)",
+      "0\t0\t0\t0"
+    ],
+    [
+      "CAST('+' AS SIGNED)\tCAST('+' AS UNSIGNED)\tCAST('+' AS DECIMAL)\tCAST('+' AS DOUBLE)",
+      "0\t0\t0\t0"
+    ],
+    [
+      "CAST('1x' AS SIGNED)\tCAST('1x' AS UNSIGNED)\tCAST('1x' AS DECIMAL)\tCAST('1x' AS DOUBLE)",
+      "1\t1\t1\t1"
+    ],
+    [
+      "CAST('1e' AS SIGNED)\tCAST('1e' AS UNSIGNED)\tCAST('1e' AS DECIMAL)\tCAST('1e' AS DOUBLE)",
+      "1\t1\t1\t1"
+    ],
+    [
+      "CAST('1e-' AS SIGNED)\tCAST('1e-' AS UNSIGNED)\tCAST('1e-' AS DECIMAL)\tCAST('1e-' AS DOUBLE)",
+      "1\t1\t1\t1"
+    ],
+    [
+      "CAST('1E+' AS SIGNED)\tCAST('1E+' AS UNSIGNED)\tCAST('1E+' AS DECIMAL)\tCAST('1E+' AS DOUBLE)",
+      "1\t1\t1\t1"
+    ],
+    [
+      "Catalog\tDatabase\tTable\tTable_alias\tColumn\tColumn_alias\tType\tLength\tMax length\tIs_null\tFlags\tDecimals\tCharsetnr",
+      "def\t\t\t\t\tc0\t5\t17\t0\tY\t32896\t0\t63",
+      "def\t\t\t\t\tc2\t5\t17\t0\tY\t32896\t0\t63",
+      "def\t\t\t\t\tc3\t5\t17\t0\tY\t32896\t0\t63",
+      "def\t\t\t\t\tc4\t5\t23\t1\tN\t32897\t31\t63",
+      "def\t\t\t\t\tc5\t5\t17\t1\tN\t32897\t0\t63",
+      "def\t\t\t\t\tc6\t5\t17\t1\tN\t32897\t0\t63",
+      "c0\tc2\tc3\tc4\tc5\tc6",
+      "NULL\tNULL\tNULL\t1\t1\t1"
+    ],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'ZEROFILL)' at line 1"
+    ],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'UNSIGNED)' at line 1"
+    ],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'ZEROFILL)' at line 1"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+  ]
+}

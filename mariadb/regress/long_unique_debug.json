@@ -1,0 +1,968 @@
+{
+  "name": "long_unique_debug",
+  "category": "other",
+  "source": "mysql-test/main/long_unique_debug.test",
+  "statement_li": [
+    {
+      "line": 10,
+      "sql": "SET debug_dbug=\"d,same_long_unique_hash\""
+    },
+    {
+      "line": 11,
+      "sql": "create table t1(a blob unique)"
+    },
+    {
+      "line": 13,
+      "sql": "FLUSH STATUS"
+    },
+    {
+      "line": 14,
+      "sql": "insert into t1 values('xyz')"
+    },
+    {
+      "line": 15,
+      "sql": "insert into t1 values('abc')"
+    },
+    {
+      "line": 16,
+      "sql": "insert into t1 values('sachin')"
+    },
+    {
+      "line": 18,
+      "sql": "insert into t1 values('sachin')"
+    },
+    {
+      "line": 19,
+      "sql": "insert into t1 values('maria')"
+    },
+    {
+      "line": 21,
+      "sql": "insert into t1 values('maria')"
+    },
+    {
+      "line": 22,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 23,
+      "sql": "SHOW STATUS LIKE 'handler_read_next'"
+    },
+    {
+      "line": 25,
+      "sql": "SET debug_dbug=\"\""
+    },
+    {
+      "line": 26,
+      "sql": "create table t1(a blob unique)"
+    },
+    {
+      "line": 27,
+      "sql": "FLUSH STATUS"
+    },
+    {
+      "line": 29,
+      "sql": "insert into t1 values('xyz')"
+    },
+    {
+      "line": 30,
+      "sql": "insert into t1 values('abc')"
+    },
+    {
+      "line": 31,
+      "sql": "insert into t1 values('sachin')"
+    },
+    {
+      "line": 33,
+      "sql": "insert into t1 values('sachin')"
+    },
+    {
+      "line": 34,
+      "sql": "insert into t1 values('maria')"
+    },
+    {
+      "line": 36,
+      "sql": "insert into t1 values('maria')"
+    },
+    {
+      "line": 37,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 38,
+      "sql": "SHOW STATUS LIKE 'handler_read_next'"
+    },
+    {
+      "line": 40,
+      "sql": "SET debug_dbug=\"d,same_long_unique_hash\""
+    },
+    {
+      "line": 41,
+      "sql": "create table t1(a blob unique, b blob unique)"
+    },
+    {
+      "line": 43,
+      "sql": "insert into t1 values('xyz', 11)"
+    },
+    {
+      "line": 44,
+      "sql": "insert into t1 values('abc', 22)"
+    },
+    {
+      "line": 45,
+      "sql": "insert into t1 values('sachin', 1)"
+    },
+    {
+      "line": 47,
+      "sql": "insert into t1 values('sachin', 4)"
+    },
+    {
+      "line": 48,
+      "sql": "insert into t1 values('maria', 2)"
+    },
+    {
+      "line": 50,
+      "sql": "insert into t1 values('maria', 3)"
+    },
+    {
+      "line": 51,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 53,
+      "sql": "create table t1(a blob , b blob , unique(a,b))"
+    },
+    {
+      "line": 55,
+      "sql": "insert into t1 values('xyz', 11)"
+    },
+    {
+      "line": 56,
+      "sql": "insert into t1 values('abc', 22)"
+    },
+    {
+      "line": 57,
+      "sql": "insert into t1 values('sachin', 1)"
+    },
+    {
+      "line": 59,
+      "sql": "insert into t1 values('sachin', 1)"
+    },
+    {
+      "line": 60,
+      "sql": "insert into t1 values('maria', 2)"
+    },
+    {
+      "line": 62,
+      "sql": "insert into t1 values('maria', 2)"
+    },
+    {
+      "line": 63,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 66,
+      "sql": "SET debug_dbug=\"d,print_long_unique_internal_state\""
+    },
+    {
+      "line": 67,
+      "sql": "create table t1 ( a blob unique)"
+    },
+    {
+      "line": 68,
+      "sql": "SET debug_dbug=\"\""
+    },
+    {
+      "line": 69,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 71,
+      "sql": "SET debug_dbug=\"d,print_long_unique_internal_state\""
+    },
+    {
+      "line": 72,
+      "sql": "create table t1 ( a blob unique, b blob unique , c blob  unique)"
+    },
+    {
+      "line": 73,
+      "sql": "SET debug_dbug=\"\""
+    },
+    {
+      "line": 74,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 76,
+      "sql": "SET debug_dbug=\"d,print_long_unique_internal_state\""
+    },
+    {
+      "line": 77,
+      "sql": "create table t1 ( a blob , b blob , c blob , d blob , unique (a,b), unique(c, d))"
+    },
+    {
+      "line": 78,
+      "sql": "SET debug_dbug=\"\""
+    },
+    {
+      "line": 79,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 81,
+      "sql": "SET debug_dbug=\"d,print_long_unique_internal_state\""
+    },
+    {
+      "line": 82,
+      "sql": "create table t1(a int primary key, b blob unique , c blob unique not null)"
+    },
+    {
+      "line": 83,
+      "sql": "SET debug_dbug=\"\""
+    },
+    {
+      "line": 84,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 87,
+      "sql": "SET debug_dbug=\"d,print_long_unique_internal_state\""
+    },
+    {
+      "line": 88,
+      "sql": "create table t1(a int ,b int , c int,  unique(a, b, c) using hash)"
+    },
+    {
+      "line": 89,
+      "sql": "SET debug_dbug=\"\""
+    },
+    {
+      "line": 90,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 93,
+      "sql": "SET debug_dbug=\"d,print_long_unique_internal_state\""
+    },
+    {
+      "line": 94,
+      "sql": "create table t1(a int ,b int , c int,  unique(a, b, c) using hash) engine=memory"
+    },
+    {
+      "line": 95,
+      "sql": "SET debug_dbug=\"\""
+    },
+    {
+      "line": 96,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 102,
+      "sql": "create table t1 (id int primary key, a text, v text as (concat('v-', a)) virtual,\n                 unique (a), key (v(10))) engine=innodb"
+    },
+    {
+      "line": 104,
+      "sql": "set debug_dbug= 'd,same_long_unique_hash'"
+    },
+    {
+      "line": 105,
+      "sql": "insert t1 (id, a) values (1, 'a1'), (2, 'b1')"
+    },
+    {
+      "line": 106,
+      "sql": "update t1 set a= 'a2' where id = 1"
+    },
+    {
+      "line": 107,
+      "sql": "check table t1 extended"
+    },
+    {
+      "line": 108,
+      "sql": "select * from t1 force index (v) order by v"
+    },
+    {
+      "line": 109,
+      "sql": "set debug_dbug= default"
+    },
+    {
+      "line": 110,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 113,
+      "sql": "create table t1 (id int primary key, a text, v text as (concat('v-', a)) virtual,\n                 unique (a), key (v(10))) engine=innodb"
+    },
+    {
+      "line": 115,
+      "sql": "set debug_dbug= 'd,same_long_unique_hash'"
+    },
+    {
+      "line": 116,
+      "sql": "insert t1 (id, a) values (1, 'a1'), (2, 'b1')"
+    },
+    {
+      "line": 117,
+      "sql": "set transaction isolation level read committed"
+    },
+    {
+      "line": 118,
+      "sql": "update t1 set a= 'a2' where id = 1"
+    },
+    {
+      "line": 119,
+      "sql": "check table t1 extended"
+    },
+    {
+      "line": 120,
+      "sql": "select * from t1 force index (v) order by v"
+    },
+    {
+      "line": 121,
+      "sql": "set debug_dbug= default"
+    },
+    {
+      "line": 122,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 125,
+      "sql": "create table t1 (id int primary key, a text, v text as (concat('v-', a)) virtual,\n                 unique (a), key (v(10))) engine=innodb"
+    },
+    {
+      "line": 127,
+      "sql": "set debug_dbug= 'd,same_long_unique_hash'"
+    },
+    {
+      "line": 128,
+      "sql": "insert t1 (id, a) values (1, 'a1'), (2, 'b1'), (3, 'c1')"
+    },
+    {
+      "line": 130,
+      "sql": "update t1 set a= 'c1' where id = 1"
+    },
+    {
+      "line": 131,
+      "sql": "update ignore t1 set a= if(id = 1, 'b1', 'c2') where id in (1, 3)"
+    },
+    {
+      "line": 132,
+      "sql": "check table t1 extended"
+    },
+    {
+      "line": 133,
+      "sql": "select * from t1 force index (v) order by v"
+    },
+    {
+      "line": 134,
+      "sql": "set debug_dbug= default"
+    },
+    {
+      "line": 135,
+      "sql": "drop table t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ERROR 23000: Duplicate entry 'sachin' for key 'a'"
+    ],
+    [],
+    [
+      "ERROR 23000: Duplicate entry 'maria' for key 'a'"
+    ],
+    [],
+    [
+      "Variable_name\tValue",
+      "Handler_read_next\t11"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ERROR 23000: Duplicate entry 'sachin' for key 'a'"
+    ],
+    [],
+    [
+      "ERROR 23000: Duplicate entry 'maria' for key 'a'"
+    ],
+    [],
+    [
+      "Variable_name\tValue",
+      "Handler_read_next\t0"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ERROR 23000: Duplicate entry 'sachin' for key 'a'"
+    ],
+    [],
+    [
+      "ERROR 23000: Duplicate entry 'maria' for key 'a'"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ERROR 23000: Duplicate entry 'sachin-1' for key 'a'"
+    ],
+    [],
+    [
+      "ERROR 23000: Duplicate entry 'maria-2' for key 'a'"
+    ],
+    [],
+    [],
+    [
+      "",
+      "Printing  Table  keyinfo",
+      "",
+      "table->s->reclength 19",
+      "table->s->fields 2",
+      "",
+      "table->key_info[0] user_defined_key_parts = 1",
+      "table->key_info[0] algorithm == HA_KEY_ALG_LONG_HASH = 1",
+      "table->key_info[0] flags & HA_NOSAME = 0",
+      "",
+      "table->s->key_info[0] user_defined_key_parts = 1",
+      "table->s->key_info[0] algorithm == HA_KEY_ALG_LONG_HASH = 1",
+      "table->s->key_info[0] flags & HA_NOSAME = 1",
+      "",
+      "Printing table->key_info[0].key_part[0] info",
+      "key_part->offset = 11",
+      "key_part->field_name = DB_ROW_HASH_1",
+      "key_part->length = 8",
+      "key_part->null_bit = 2",
+      "key_part->null_offset = 0",
+      "",
+      "Printing share->key_info[0].key_part[0] info",
+      "key_part->offset = 1",
+      "key_part->field_name = a",
+      "key_part->length = 0",
+      "key_part->null_bit = 1",
+      "key_part->null_offset = 0",
+      "",
+      "Printing table->fields",
+      "",
+      "table->field[0]->field_name a",
+      "table->field[0]->offset = 1",
+      "table->field[0]->field_length = 10",
+      "table->field[0]->null_pos wrt to record 0 = 0",
+      "table->field[0]->null_bit_pos = 1",
+      "table->field[1]->field_name DB_ROW_HASH_1",
+      "table->field[1]->offset = 11",
+      "table->field[1]->field_length = 8",
+      "table->field[1]->null_pos wrt to record 0 = 0",
+      "table->field[1]->null_bit_pos = 2"
+    ],
+    [],
+    [],
+    [],
+    [
+      "",
+      "Printing  Table  keyinfo",
+      "",
+      "table->s->reclength 55",
+      "table->s->fields 6",
+      "",
+      "table->key_info[0] user_defined_key_parts = 1",
+      "table->key_info[0] algorithm == HA_KEY_ALG_LONG_HASH = 1",
+      "table->key_info[0] flags & HA_NOSAME = 0",
+      "",
+      "table->s->key_info[0] user_defined_key_parts = 1",
+      "table->s->key_info[0] algorithm == HA_KEY_ALG_LONG_HASH = 1",
+      "table->s->key_info[0] flags & HA_NOSAME = 1",
+      "",
+      "Printing table->key_info[0].key_part[0] info",
+      "key_part->offset = 31",
+      "key_part->field_name = DB_ROW_HASH_1",
+      "key_part->length = 8",
+      "key_part->null_bit = 8",
+      "key_part->null_offset = 0",
+      "",
+      "Printing share->key_info[0].key_part[0] info",
+      "key_part->offset = 1",
+      "key_part->field_name = a",
+      "key_part->length = 0",
+      "key_part->null_bit = 1",
+      "key_part->null_offset = 0",
+      "",
+      "table->key_info[1] user_defined_key_parts = 1",
+      "table->key_info[1] algorithm == HA_KEY_ALG_LONG_HASH = 1",
+      "table->key_info[1] flags & HA_NOSAME = 0",
+      "",
+      "table->s->key_info[1] user_defined_key_parts = 1",
+      "table->s->key_info[1] algorithm == HA_KEY_ALG_LONG_HASH = 1",
+      "table->s->key_info[1] flags & HA_NOSAME = 1",
+      "",
+      "Printing table->key_info[1].key_part[0] info",
+      "key_part->offset = 39",
+      "key_part->field_name = DB_ROW_HASH_2",
+      "key_part->length = 8",
+      "key_part->null_bit = 16",
+      "key_part->null_offset = 0",
+      "",
+      "Printing share->key_info[1].key_part[0] info",
+      "key_part->offset = 11",
+      "key_part->field_name = b",
+      "key_part->length = 0",
+      "key_part->null_bit = 2",
+      "key_part->null_offset = 0",
+      "",
+      "table->key_info[2] user_defined_key_parts = 1",
+      "table->key_info[2] algorithm == HA_KEY_ALG_LONG_HASH = 1",
+      "table->key_info[2] flags & HA_NOSAME = 0",
+      "",
+      "table->s->key_info[2] user_defined_key_parts = 1",
+      "table->s->key_info[2] algorithm == HA_KEY_ALG_LONG_HASH = 1",
+      "table->s->key_info[2] flags & HA_NOSAME = 1",
+      "",
+      "Printing table->key_info[2].key_part[0] info",
+      "key_part->offset = 47",
+      "key_part->field_name = DB_ROW_HASH_3",
+      "key_part->length = 8",
+      "key_part->null_bit = 32",
+      "key_part->null_offset = 0",
+      "",
+      "Printing share->key_info[2].key_part[0] info",
+      "key_part->offset = 21",
+      "key_part->field_name = c",
+      "key_part->length = 0",
+      "key_part->null_bit = 4",
+      "key_part->null_offset = 0",
+      "",
+      "Printing table->fields",
+      "",
+      "table->field[0]->field_name a",
+      "table->field[0]->offset = 1",
+      "table->field[0]->field_length = 10",
+      "table->field[0]->null_pos wrt to record 0 = 0",
+      "table->field[0]->null_bit_pos = 1",
+      "table->field[1]->field_name b",
+      "table->field[1]->offset = 11",
+      "table->field[1]->field_length = 10",
+      "table->field[1]->null_pos wrt to record 0 = 0",
+      "table->field[1]->null_bit_pos = 2",
+      "table->field[2]->field_name c",
+      "table->field[2]->offset = 21",
+      "table->field[2]->field_length = 10",
+      "table->field[2]->null_pos wrt to record 0 = 0",
+      "table->field[2]->null_bit_pos = 4",
+      "table->field[3]->field_name DB_ROW_HASH_1",
+      "table->field[3]->offset = 31",
+      "table->field[3]->field_length = 8",
+      "table->field[3]->null_pos wrt to record 0 = 0",
+      "table->field[3]->null_bit_pos = 8",
+      "table->field[4]->field_name DB_ROW_HASH_2",
+      "table->field[4]->offset = 39",
+      "table->field[4]->field_length = 8",
+      "table->field[4]->null_pos wrt to record 0 = 0",
+      "table->field[4]->null_bit_pos = 16",
+      "table->field[5]->field_name DB_ROW_HASH_3",
+      "table->field[5]->offset = 47",
+      "table->field[5]->field_length = 8",
+      "table->field[5]->null_pos wrt to record 0 = 0",
+      "table->field[5]->null_bit_pos = 32"
+    ],
+    [],
+    [],
+    [],
+    [
+      "",
+      "Printing  Table  keyinfo",
+      "",
+      "table->s->reclength 57",
+      "table->s->fields 6",
+      "",
+      "table->key_info[0] user_defined_key_parts = 1",
+      "table->key_info[0] algorithm == HA_KEY_ALG_LONG_HASH = 1",
+      "table->key_info[0] flags & HA_NOSAME = 0",
+      "",
+      "table->s->key_info[0] user_defined_key_parts = 2",
+      "table->s->key_info[0] algorithm == HA_KEY_ALG_LONG_HASH = 1",
+      "table->s->key_info[0] flags & HA_NOSAME = 1",
+      "",
+      "Printing table->key_info[0].key_part[0] info",
+      "key_part->offset = 41",
+      "key_part->field_name = DB_ROW_HASH_1",
+      "key_part->length = 8",
+      "key_part->null_bit = 16",
+      "key_part->null_offset = 0",
+      "",
+      "Printing share->key_info[0].key_part[0] info",
+      "key_part->offset = 1",
+      "key_part->field_name = a",
+      "key_part->length = 0",
+      "key_part->null_bit = 1",
+      "key_part->null_offset = 0",
+      "",
+      "Printing share->key_info[0].key_part[1] info",
+      "key_part->offset = 11",
+      "key_part->field_name = b",
+      "key_part->length = 0",
+      "key_part->null_bit = 2",
+      "key_part->null_offset = 0",
+      "",
+      "table->key_info[1] user_defined_key_parts = 1",
+      "table->key_info[1] algorithm == HA_KEY_ALG_LONG_HASH = 1",
+      "table->key_info[1] flags & HA_NOSAME = 0",
+      "",
+      "table->s->key_info[1] user_defined_key_parts = 2",
+      "table->s->key_info[1] algorithm == HA_KEY_ALG_LONG_HASH = 1",
+      "table->s->key_info[1] flags & HA_NOSAME = 1",
+      "",
+      "Printing table->key_info[1].key_part[0] info",
+      "key_part->offset = 49",
+      "key_part->field_name = DB_ROW_HASH_2",
+      "key_part->length = 8",
+      "key_part->null_bit = 32",
+      "key_part->null_offset = 0",
+      "",
+      "Printing share->key_info[1].key_part[0] info",
+      "key_part->offset = 21",
+      "key_part->field_name = c",
+      "key_part->length = 0",
+      "key_part->null_bit = 4",
+      "key_part->null_offset = 0",
+      "",
+      "Printing share->key_info[1].key_part[1] info",
+      "key_part->offset = 31",
+      "key_part->field_name = d",
+      "key_part->length = 0",
+      "key_part->null_bit = 8",
+      "key_part->null_offset = 0",
+      "",
+      "Printing table->fields",
+      "",
+      "table->field[0]->field_name a",
+      "table->field[0]->offset = 1",
+      "table->field[0]->field_length = 10",
+      "table->field[0]->null_pos wrt to record 0 = 0",
+      "table->field[0]->null_bit_pos = 1",
+      "table->field[1]->field_name b",
+      "table->field[1]->offset = 11",
+      "table->field[1]->field_length = 10",
+      "table->field[1]->null_pos wrt to record 0 = 0",
+      "table->field[1]->null_bit_pos = 2",
+      "table->field[2]->field_name c",
+      "table->field[2]->offset = 21",
+      "table->field[2]->field_length = 10",
+      "table->field[2]->null_pos wrt to record 0 = 0",
+      "table->field[2]->null_bit_pos = 4",
+      "table->field[3]->field_name d",
+      "table->field[3]->offset = 31",
+      "table->field[3]->field_length = 10",
+      "table->field[3]->null_pos wrt to record 0 = 0",
+      "table->field[3]->null_bit_pos = 8",
+      "table->field[4]->field_name DB_ROW_HASH_1",
+      "table->field[4]->offset = 41",
+      "table->field[4]->field_length = 8",
+      "table->field[4]->null_pos wrt to record 0 = 0",
+      "table->field[4]->null_bit_pos = 16",
+      "table->field[5]->field_name DB_ROW_HASH_2",
+      "table->field[5]->offset = 49",
+      "table->field[5]->field_length = 8",
+      "table->field[5]->null_pos wrt to record 0 = 0",
+      "table->field[5]->null_bit_pos = 32"
+    ],
+    [],
+    [],
+    [],
+    [
+      "",
+      "Printing  Table  keyinfo",
+      "",
+      "table->s->reclength 41",
+      "table->s->fields 5",
+      "",
+      "table->key_info[0] user_defined_key_parts = 1",
+      "table->key_info[0] algorithm == HA_KEY_ALG_LONG_HASH = 0",
+      "table->key_info[0] flags & HA_NOSAME = 1",
+      "",
+      "table->s->key_info[0] user_defined_key_parts = 1",
+      "table->s->key_info[0] algorithm == HA_KEY_ALG_LONG_HASH = 0",
+      "table->s->key_info[0] flags & HA_NOSAME = 1",
+      "",
+      "Printing table->key_info[0].key_part[0] info",
+      "key_part->offset = 1",
+      "key_part->field_name = a",
+      "key_part->length = 4",
+      "key_part->null_bit = 0",
+      "key_part->null_offset = 0",
+      "",
+      "Printing share->key_info[0].key_part[0] info",
+      "key_part->offset = 1",
+      "key_part->field_name = a",
+      "key_part->length = 4",
+      "key_part->null_bit = 0",
+      "key_part->null_offset = 0",
+      "",
+      "table->key_info[1] user_defined_key_parts = 1",
+      "table->key_info[1] algorithm == HA_KEY_ALG_LONG_HASH = 1",
+      "table->key_info[1] flags & HA_NOSAME = 0",
+      "",
+      "table->s->key_info[1] user_defined_key_parts = 1",
+      "table->s->key_info[1] algorithm == HA_KEY_ALG_LONG_HASH = 1",
+      "table->s->key_info[1] flags & HA_NOSAME = 1",
+      "",
+      "Printing table->key_info[1].key_part[0] info",
+      "key_part->offset = 25",
+      "key_part->field_name = DB_ROW_HASH_1",
+      "key_part->length = 8",
+      "key_part->null_bit = 2",
+      "key_part->null_offset = 0",
+      "",
+      "Printing share->key_info[1].key_part[0] info",
+      "key_part->offset = 5",
+      "key_part->field_name = b",
+      "key_part->length = 0",
+      "key_part->null_bit = 1",
+      "key_part->null_offset = 0",
+      "",
+      "table->key_info[2] user_defined_key_parts = 1",
+      "table->key_info[2] algorithm == HA_KEY_ALG_LONG_HASH = 1",
+      "table->key_info[2] flags & HA_NOSAME = 0",
+      "",
+      "table->s->key_info[2] user_defined_key_parts = 1",
+      "table->s->key_info[2] algorithm == HA_KEY_ALG_LONG_HASH = 1",
+      "table->s->key_info[2] flags & HA_NOSAME = 1",
+      "",
+      "Printing table->key_info[2].key_part[0] info",
+      "key_part->offset = 33",
+      "key_part->field_name = DB_ROW_HASH_2",
+      "key_part->length = 8",
+      "key_part->null_bit = 0",
+      "key_part->null_offset = 0",
+      "",
+      "Printing share->key_info[2].key_part[0] info",
+      "key_part->offset = 15",
+      "key_part->field_name = c",
+      "key_part->length = 0",
+      "key_part->null_bit = 0",
+      "key_part->null_offset = 0",
+      "",
+      "Printing table->fields",
+      "",
+      "table->field[0]->field_name a",
+      "table->field[0]->offset = 1",
+      "table->field[0]->field_length = 4",
+      "table->field[0]->null_pos wrt to record 0 = -1",
+      "table->field[0]->null_bit_pos = 0",
+      "table->field[1]->field_name b",
+      "table->field[1]->offset = 5",
+      "table->field[1]->field_length = 10",
+      "table->field[1]->null_pos wrt to record 0 = 0",
+      "table->field[1]->null_bit_pos = 1",
+      "table->field[2]->field_name c",
+      "table->field[2]->offset = 15",
+      "table->field[2]->field_length = 10",
+      "table->field[2]->null_pos wrt to record 0 = -1",
+      "table->field[2]->null_bit_pos = 0",
+      "table->field[3]->field_name DB_ROW_HASH_1",
+      "table->field[3]->offset = 25",
+      "table->field[3]->field_length = 8",
+      "table->field[3]->null_pos wrt to record 0 = 0",
+      "table->field[3]->null_bit_pos = 2",
+      "table->field[4]->field_name DB_ROW_HASH_2",
+      "table->field[4]->offset = 33",
+      "table->field[4]->field_length = 8",
+      "table->field[4]->null_pos wrt to record 0 = -1",
+      "table->field[4]->null_bit_pos = 0"
+    ],
+    [],
+    [],
+    [],
+    [
+      "",
+      "Printing  Table  keyinfo",
+      "",
+      "table->s->reclength 21",
+      "table->s->fields 4",
+      "",
+      "table->key_info[0] user_defined_key_parts = 1",
+      "table->key_info[0] algorithm == HA_KEY_ALG_LONG_HASH = 1",
+      "table->key_info[0] flags & HA_NOSAME = 0",
+      "",
+      "table->s->key_info[0] user_defined_key_parts = 3",
+      "table->s->key_info[0] algorithm == HA_KEY_ALG_LONG_HASH = 1",
+      "table->s->key_info[0] flags & HA_NOSAME = 1",
+      "",
+      "Printing table->key_info[0].key_part[0] info",
+      "key_part->offset = 13",
+      "key_part->field_name = DB_ROW_HASH_1",
+      "key_part->length = 8",
+      "key_part->null_bit = 16",
+      "key_part->null_offset = 0",
+      "",
+      "Printing share->key_info[0].key_part[0] info",
+      "key_part->offset = 1",
+      "key_part->field_name = a",
+      "key_part->length = 4",
+      "key_part->null_bit = 2",
+      "key_part->null_offset = 0",
+      "",
+      "Printing share->key_info[0].key_part[1] info",
+      "key_part->offset = 5",
+      "key_part->field_name = b",
+      "key_part->length = 4",
+      "key_part->null_bit = 4",
+      "key_part->null_offset = 0",
+      "",
+      "Printing share->key_info[0].key_part[2] info",
+      "key_part->offset = 9",
+      "key_part->field_name = c",
+      "key_part->length = 4",
+      "key_part->null_bit = 8",
+      "key_part->null_offset = 0",
+      "",
+      "Printing table->fields",
+      "",
+      "table->field[0]->field_name a",
+      "table->field[0]->offset = 1",
+      "table->field[0]->field_length = 4",
+      "table->field[0]->null_pos wrt to record 0 = 0",
+      "table->field[0]->null_bit_pos = 2",
+      "table->field[1]->field_name b",
+      "table->field[1]->offset = 5",
+      "table->field[1]->field_length = 4",
+      "table->field[1]->null_pos wrt to record 0 = 0",
+      "table->field[1]->null_bit_pos = 4",
+      "table->field[2]->field_name c",
+      "table->field[2]->offset = 9",
+      "table->field[2]->field_length = 4",
+      "table->field[2]->null_pos wrt to record 0 = 0",
+      "table->field[2]->null_bit_pos = 8",
+      "table->field[3]->field_name DB_ROW_HASH_1",
+      "table->field[3]->offset = 13",
+      "table->field[3]->field_length = 8",
+      "table->field[3]->null_pos wrt to record 0 = 0",
+      "table->field[3]->null_bit_pos = 16"
+    ],
+    [],
+    [],
+    [],
+    [
+      "",
+      "Printing  Table  keyinfo",
+      "",
+      "table->s->reclength 13",
+      "table->s->fields 3",
+      "",
+      "table->key_info[0] user_defined_key_parts = 3",
+      "table->key_info[0] algorithm == HA_KEY_ALG_LONG_HASH = 0",
+      "table->key_info[0] flags & HA_NOSAME = 1",
+      "",
+      "table->s->key_info[0] user_defined_key_parts = 3",
+      "table->s->key_info[0] algorithm == HA_KEY_ALG_LONG_HASH = 0",
+      "table->s->key_info[0] flags & HA_NOSAME = 1",
+      "",
+      "Printing table->key_info[0].key_part[0] info",
+      "key_part->offset = 1",
+      "key_part->field_name = a",
+      "key_part->length = 4",
+      "key_part->null_bit = 2",
+      "key_part->null_offset = 0",
+      "",
+      "Printing share->key_info[0].key_part[0] info",
+      "key_part->offset = 1",
+      "key_part->field_name = a",
+      "key_part->length = 4",
+      "key_part->null_bit = 2",
+      "key_part->null_offset = 0",
+      "",
+      "Printing share->key_info[0].key_part[1] info",
+      "key_part->offset = 5",
+      "key_part->field_name = b",
+      "key_part->length = 4",
+      "key_part->null_bit = 4",
+      "key_part->null_offset = 0",
+      "",
+      "Printing share->key_info[0].key_part[2] info",
+      "key_part->offset = 9",
+      "key_part->field_name = c",
+      "key_part->length = 4",
+      "key_part->null_bit = 8",
+      "key_part->null_offset = 0",
+      "",
+      "Printing table->fields",
+      "",
+      "table->field[0]->field_name a",
+      "table->field[0]->offset = 1",
+      "table->field[0]->field_length = 4",
+      "table->field[0]->null_pos wrt to record 0 = 0",
+      "table->field[0]->null_bit_pos = 2",
+      "table->field[1]->field_name b",
+      "table->field[1]->offset = 5",
+      "table->field[1]->field_length = 4",
+      "table->field[1]->null_pos wrt to record 0 = 0",
+      "table->field[1]->null_bit_pos = 4",
+      "table->field[2]->field_name c",
+      "table->field[2]->offset = 9",
+      "table->field[2]->field_length = 4",
+      "table->field[2]->null_pos wrt to record 0 = 0",
+      "table->field[2]->null_bit_pos = 8"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t1\tcheck\tstatus\tOK"
+    ],
+    [
+      "id\ta\tv",
+      "1\ta2\tv-a2",
+      "2\tb1\tv-b1"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t1\tcheck\tstatus\tOK"
+    ],
+    [
+      "id\ta\tv",
+      "1\ta2\tv-a2",
+      "2\tb1\tv-b1"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ERROR 23000: Duplicate entry 'c1' for key 'a'"
+    ],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t1\tcheck\tstatus\tOK"
+    ],
+    [
+      "id\ta\tv",
+      "1\ta1\tv-a1",
+      "2\tb1\tv-b1",
+      "3\tc2\tv-c2"
+    ],
+    [],
+    []
+  ]
+}

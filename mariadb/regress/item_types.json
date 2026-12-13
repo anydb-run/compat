@@ -1,0 +1,176 @@
+{
+  "name": "item_types",
+  "category": "other",
+  "source": "mysql-test/main/item_types.test",
+  "statement_li": [
+    {
+      "line": 5,
+      "sql": "CREATE TABLE t1 (a DATETIME)"
+    },
+    {
+      "line": 6,
+      "sql": "SET optimizer_switch='derived_merge=off'"
+    },
+    {
+      "line": 7,
+      "sql": "SELECT * FROM (SELECT * FROM t1) AS t1 WHERE a=''"
+    },
+    {
+      "line": 8,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 10,
+      "sql": "CREATE TABLE t1 (c YEAR)"
+    },
+    {
+      "line": 11,
+      "sql": "CREATE TABLE t2 (c INT)"
+    },
+    {
+      "line": 12,
+      "sql": "SELECT * FROM t1 JOIN t2 ON t1.c=t2.c WHERE t1.c<=>5"
+    },
+    {
+      "line": 13,
+      "sql": "DROP TABLE t1, t2"
+    },
+    {
+      "line": 15,
+      "sql": "SET optimizer_switch=default"
+    },
+    {
+      "line": 21,
+      "sql": "CREATE TABLE t1 (a date)"
+    },
+    {
+      "line": 22,
+      "sql": "CREATE ALGORITHM=TEMPTABLE VIEW v1 AS SELECT * FROM t1"
+    },
+    {
+      "line": 24,
+      "sql": "SELECT a FROM v1 WHERE a IN ('a', 'b', 'c')"
+    },
+    {
+      "line": 27,
+      "sql": "CREATE VIEW v2 AS SELECT '' as a"
+    },
+    {
+      "line": 28,
+      "sql": "SELECT * FROM v2 WHERE a='' AND CASE '' WHEN '' THEN '' ELSE a END=''"
+    },
+    {
+      "line": 30,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 31,
+      "sql": "DROP VIEW v1, v2"
+    },
+    {
+      "line": 37,
+      "sql": "CREATE VIEW t AS SELECT 1 AS a"
+    },
+    {
+      "line": 38,
+      "sql": "SELECT * FROM t WHERE a=b''"
+    },
+    {
+      "line": 39,
+      "sql": "drop view t"
+    },
+    {
+      "line": 45,
+      "sql": "CREATE VIEW v AS SELECT version() AS f"
+    },
+    {
+      "line": 46,
+      "sql": "SELECT * FROM v WHERE f = '10.5.20'"
+    },
+    {
+      "line": 47,
+      "sql": "drop view v"
+    },
+    {
+      "line": 54,
+      "sql": "CREATE VIEW t AS SELECT 0 AS a"
+    },
+    {
+      "line": 55,
+      "sql": "SELECT * FROM t WHERE a=ALL (SELECT 0)"
+    },
+    {
+      "line": 56,
+      "sql": "DROP VIEW t"
+    },
+    {
+      "line": 64,
+      "sql": "CREATE VIEW v1 (f,f2) AS SELECT connection_id(),pi()"
+    },
+    {
+      "line": 65,
+      "sql": "CREATE TABLE t1 AS SELECT 1"
+    },
+    {
+      "line": 66,
+      "sql": "SELECT * FROM v1 JOIN t1 ON f=f2"
+    },
+    {
+      "line": 67,
+      "sql": "DROP VIEW v1"
+    },
+    {
+      "line": 68,
+      "sql": "DROP TABLE t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "a"
+    ],
+    [],
+    [],
+    [],
+    [
+      "c\tc"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a"
+    ],
+    [],
+    [
+      "a"
+    ],
+    [],
+    [],
+    [],
+    [
+      "a"
+    ],
+    [],
+    [],
+    [
+      "f"
+    ],
+    [],
+    [],
+    [
+      "a",
+      "0"
+    ],
+    [],
+    [],
+    [],
+    [
+      "f\tf2\t1"
+    ],
+    [],
+    []
+  ]
+}

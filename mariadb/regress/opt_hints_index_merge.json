@@ -1,0 +1,787 @@
+{
+  "name": "opt_hints_index_merge",
+  "category": "other",
+  "source": "mysql-test/main/opt_hints_index_merge.test",
+  "statement_li": [
+    {
+      "line": 3,
+      "sql": "CREATE TABLE t1 (f1 INT, f2 INT, f3 CHAR(1), f4 CHAR(1), f5 CHAR(1), f6 CHAR(1), f7 CHAR(1),\nPRIMARY KEY (f5, f1), KEY (f2), KEY (f3), KEY (f4), KEY(f7) ) ENGINE=INNODB"
+    },
+    {
+      "line": 5,
+      "sql": "INSERT INTO t1 VALUES (1, 1, 'a', 'h', 'i', '', ''), (2, 3, 'a', 'h', 'i', '', ''),\n                      (3, 2, 'b', '', 'j', '', ''), (4, 2, 'b', '', 'j', '', '')"
+    },
+    {
+      "line": 7,
+      "sql": "INSERT INTO t1 VALUES (5, 1, 'a', 'h', 'i', '', ''), (6, 3, 'a', 'h', 'i', '', ''),\n                      (7, 2, 'b', '', 'j', '', ''), (8, 2, 'b', '', 'j', '', '')"
+    },
+    {
+      "line": 9,
+      "sql": "INSERT INTO t1 SELECT f1 + 8, f2, f3, f4, f5, f6, f7 FROM t1"
+    },
+    {
+      "line": 10,
+      "sql": "INSERT INTO t1 SELECT f1 + 16, f2, f3, f4, f5, f6, f7 FROM t1"
+    },
+    {
+      "line": 11,
+      "sql": "INSERT INTO t1 VALUES (33, 3, 'c', 'g', '', '', ''), (34, 4, 'c', 'g', '', '', ''),\n                      (35, 5, 'd', 'f', '', '', ''), (36, 6, 'd', 'f', '', '', '')"
+    },
+    {
+      "line": 13,
+      "sql": "INSERT INTO t1 SELECT f1 + 36, f2, f3, f4, f5, f6, f7 FROM t1"
+    },
+    {
+      "line": 14,
+      "sql": "INSERT INTO t1 SELECT f1 + 72, f2, f3, f4, f5, f6, f7 FROM t1"
+    },
+    {
+      "line": 15,
+      "sql": "INSERT INTO t1 SELECT f1 + 144, f2, f3, f4, f5, f6, f7 FROM t1"
+    },
+    {
+      "line": 16,
+      "sql": "ANALYZE TABLE t1"
+    },
+    {
+      "line": 19,
+      "sql": "EXPLAIN SELECT COUNT(*) FROM t1 WHERE f4 = 'h' AND f2 = 2"
+    },
+    {
+      "line": 20,
+      "sql": "EXPLAIN SELECT COUNT(*) FROM t1 WHERE f4 = 'h' AND f3 = 'b'"
+    },
+    {
+      "line": 21,
+      "sql": "EXPLAIN SELECT COUNT(*) FROM t1 WHERE f4 = 'h' AND f2 = 2 AND f3 = 'b'"
+    },
+    {
+      "line": 23,
+      "sql": "EXPLAIN SELECT * FROM t1 WHERE f2 BETWEEN 5 AND 6 OR f3 = 'c' OR f4 = 'f'"
+    },
+    {
+      "line": 24,
+      "sql": "EXPLAIN SELECT * FROM t1 WHERE (f2 BETWEEN 5 AND 6 OR f3 = 'c') AND (f2 BETWEEN 5 AND 6 OR f4 = 'f')"
+    },
+    {
+      "line": 26,
+      "sql": "EXPLAIN SELECT f1 FROM t1 WHERE f2 = 5 OR f3 = 'c' OR f4 = 'f'"
+    },
+    {
+      "line": 31,
+      "sql": "SET optimizer_switch='index_merge_intersection=off'"
+    },
+    {
+      "line": 33,
+      "sql": "EXPLAIN SELECT /*+ INDEX_MERGE(t1 f4, f2) */ COUNT(*) FROM t1 WHERE f4 = 'h' AND f2 = 2"
+    },
+    {
+      "line": 35,
+      "sql": "EXPLAIN SELECT /*+ INDEX_MERGE(t1 f2, f4, f3) */ COUNT(*) FROM t1 WHERE f4 = 'h' AND f2 = 2 AND f3 = 'b'"
+    },
+    {
+      "line": 37,
+      "sql": "EXPLAIN SELECT /*+ INDEX_MERGE(t1 f4, f3) */ COUNT(*) FROM t1 WHERE f4 = 'h' AND f2 = 2 AND f3 = 'b'"
+    },
+    {
+      "line": 42,
+      "sql": "EXPLAIN SELECT /*+ INDEX_MERGE(t1 f2, f4, f3) */ COUNT(*) FROM t1 WHERE f4 = 'h' AND f3 = 'b' AND f5 = 'i'"
+    },
+    {
+      "line": 44,
+      "sql": "EXPLAIN SELECT /*+ INDEX_MERGE(t1 PRIMARY, f4, f3) */ COUNT(*) FROM t1 WHERE f4 = 'h' AND f3 = 'b' AND f5 = 'i'"
+    },
+    {
+      "line": 47,
+      "sql": "EXPLAIN SELECT count(*) FROM t1 WHERE f2 = 3 AND f5 > '' AND f3 = 'c'"
+    },
+    {
+      "line": 48,
+      "sql": "EXPLAIN SELECT /*+ INDEX_MERGE(t1 f3, PRIMARY) */ count(*) FROM t1 WHERE f2 = 3 AND f5 > '' AND f3 = 'c'"
+    },
+    {
+      "line": 49,
+      "sql": "EXPLAIN SELECT /*+ INDEX_MERGE(t1 f2, PRIMARY) */ count(*) FROM t1 WHERE f2 = 3 AND f5 > '' AND f3 = 'c'"
+    },
+    {
+      "line": 51,
+      "sql": "EXPLAIN SELECT /*+ INDEX_MERGE(t1 f2, f4, f5) */ f3 FROM t1 WHERE f4 = 'h' AND f2 = 2 AND f3 = 'b'"
+    },
+    {
+      "line": 54,
+      "sql": "EXPLAIN SELECT /*+ INDEX_MERGE(t1) */ COUNT(*) FROM t1 WHERE f4 = 'd' AND f2 = 2 AND f3 = 'b'"
+    },
+    {
+      "line": 56,
+      "sql": "EXPLAIN SELECT /*+ INDEX_MERGE(t1) */ COUNT(*) FROM t1 WHERE f4 = 'h' AND f2 = 2 AND f3 = 'b'"
+    },
+    {
+      "line": 58,
+      "sql": "EXPLAIN SELECT /*+ INDEX_MERGE(t1 f2, f3, f4, f7) */ COUNT(*) FROM t1 WHERE f4 = '' AND f2 = 2 AND f3 = 'b' AND f7 = ''"
+    },
+    {
+      "line": 60,
+      "sql": "EXPLAIN SELECT /*+ INDEX_MERGE(t1) */ COUNT(*) FROM t1 WHERE f4 = 'd' AND f2 = 2 AND f3 = 'b' AND f7 = ''"
+    },
+    {
+      "line": 62,
+      "sql": "EXPLAIN SELECT /*+ INDEX_MERGE(t1) */ COUNT(*) FROM t1 WHERE f4 = '' AND f2 = 2 AND f3 = 'b' AND f7 = ''"
+    },
+    {
+      "line": 64,
+      "sql": "SET optimizer_switch='index_merge=off'"
+    },
+    {
+      "line": 66,
+      "sql": "EXPLAIN SELECT COUNT(*) FROM t1 WHERE f4 = 'h' AND f2 = 2 AND f3 = 'b'"
+    },
+    {
+      "line": 68,
+      "sql": "EXPLAIN SELECT /*+ INDEX_MERGE(t1 f2, f3, f4) */ COUNT(*) FROM t1 WHERE f4 = 'h' AND f2 = 2 AND f3 = 'b'"
+    },
+    {
+      "line": 69,
+      "sql": "SET optimizer_switch='index_merge=on'"
+    },
+    {
+      "line": 72,
+      "sql": "SET optimizer_switch='index_merge_intersection=on'"
+    },
+    {
+      "line": 74,
+      "sql": "EXPLAIN SELECT /*+ NO_INDEX_MERGE(t1 f4) */ COUNT(*) FROM t1 WHERE f4 = 'h' AND f2 = 2"
+    },
+    {
+      "line": 76,
+      "sql": "EXPLAIN SELECT /*+ NO_INDEX_MERGE(t1) */ COUNT(*) FROM t1 WHERE f4 = 'h' AND f2 = 2 AND f3 = 'b'"
+    },
+    {
+      "line": 78,
+      "sql": "EXPLAIN SELECT /*+ NO_INDEX_MERGE(t1 f3) */ COUNT(*) FROM t1 WHERE f4 = 'h' AND f2 = 2"
+    },
+    {
+      "line": 80,
+      "sql": "EXPLAIN SELECT /*+ NO_INDEX_MERGE(t1 f4) */ COUNT(*) FROM t1 WHERE f4 = 'h' AND f2 = 2 AND f3 = 'b'"
+    },
+    {
+      "line": 83,
+      "sql": "EXPLAIN SELECT count(*) FROM t1 WHERE f2 = 3 AND f5 > '' AND f3 = 'c'"
+    },
+    {
+      "line": 85,
+      "sql": "EXPLAIN SELECT /*+ NO_INDEX_MERGE(t1 PRIMARY) */ count(*) FROM t1 WHERE f2 = 3 AND f5 > '' AND f3 = 'c'"
+    },
+    {
+      "line": 87,
+      "sql": "EXPLAIN SELECT /*+ NO_INDEX_MERGE(t1 f3) */ count(*) FROM t1 WHERE f2 = 3 AND f5 > '' AND f3 = 'c'"
+    },
+    {
+      "line": 90,
+      "sql": "EXPLAIN SELECT COUNT(*) FROM t1 WHERE f4 = 'x' AND f2 = 5 AND f3 = 'n'"
+    },
+    {
+      "line": 92,
+      "sql": "EXPLAIN SELECT /*+ INDEX_MERGE(t1) */ COUNT(*) FROM t1 WHERE f4 = 'x' AND f2 = 5 AND f3 = 'n'"
+    },
+    {
+      "line": 94,
+      "sql": "EXPLAIN SELECT /*+ INDEX_MERGE(t1 f4, f2) */ COUNT(*) FROM t1 WHERE f4 = 'x' AND f2 = 5 AND f3 = 'n'"
+    },
+    {
+      "line": 96,
+      "sql": "EXPLAIN SELECT /*+ INDEX_MERGE(t1 f3, f2) */ COUNT(*) FROM t1 WHERE f4 = 'x' AND f2 = 5 AND f3 = 'n'"
+    },
+    {
+      "line": 98,
+      "sql": "EXPLAIN SELECT /*+ INDEX_MERGE(t1 f4, f3) */ COUNT(*) FROM t1 WHERE f4 = 'x' AND f2 = 5 AND f3 = 'n'"
+    },
+    {
+      "line": 101,
+      "sql": "EXPLAIN SELECT /*+ INDEX_MERGE(t1 f2, f4) */ COUNT(*) FROM t1 WHERE f4 = 'h' AND f2 > 2"
+    },
+    {
+      "line": 104,
+      "sql": "SET optimizer_switch='index_merge_union=off,index_merge=off'"
+    },
+    {
+      "line": 106,
+      "sql": "EXPLAIN SELECT /*+ INDEX_MERGE(t1 f2, f3, f4) */ f1 FROM t1 WHERE f2 = 5 OR f3 = 'c' OR f4 = 'f'"
+    },
+    {
+      "line": 108,
+      "sql": "EXPLAIN SELECT /*+ INDEX_MERGE(t1 f2, f3) */ f1 FROM t1 WHERE f2 = 5 OR f3 = 'c' OR f4 = 'f'"
+    },
+    {
+      "line": 110,
+      "sql": "EXPLAIN SELECT /*+ INDEX_MERGE(t1 f2, f3) */ f1 FROM t1 WHERE (f2 = 5 OR f3 = 'c') AND (f1 = 4 OR f4 = 'f')"
+    },
+    {
+      "line": 112,
+      "sql": "EXPLAIN SELECT /*+ INDEX_MERGE(t1 PRIMARY, f4) */ f1 FROM t1 WHERE (f2 = 5 OR f3 = 'c') AND (f5 = 'i' OR f4 = 'f')"
+    },
+    {
+      "line": 114,
+      "sql": "SET optimizer_switch='index_merge_union=on,index_merge=on'"
+    },
+    {
+      "line": 116,
+      "sql": "EXPLAIN SELECT /*+ NO_INDEX_MERGE(t1 f2, f3, f4) */ f1 FROM t1 WHERE f2 = 5 OR f3 = 'c' OR f4 = 'f'"
+    },
+    {
+      "line": 118,
+      "sql": "EXPLAIN SELECT /*+ NO_INDEX_MERGE(t1 f2, f3) */ f1 FROM t1 WHERE (f2 = 5 OR f3 = 'c') AND (f1 = 4 OR f4 = 'f')"
+    },
+    {
+      "line": 120,
+      "sql": "EXPLAIN SELECT /*+ NO_INDEX_MERGE(t1 f4) */ f1 FROM t1 WHERE (f2 = 5 OR f3 = 'c') AND (f1 = 4 OR f4 = 'f')"
+    },
+    {
+      "line": 122,
+      "sql": "EXPLAIN SELECT * FROM t1 WHERE f2 = 400 AND (f3 = 'x' OR f4 = 'n')"
+    },
+    {
+      "line": 125,
+      "sql": "SET optimizer_switch='index_merge_sort_union=off,index_merge=off'"
+    },
+    {
+      "line": 127,
+      "sql": "EXPLAIN SELECT /*+ INDEX_MERGE(t1 f2, f4) */ * FROM t1 WHERE (f2 BETWEEN 5 AND 6 OR f3 = 'c') AND (f2 BETWEEN 5 AND 6 OR f4 = 'f')"
+    },
+    {
+      "line": 129,
+      "sql": "EXPLAIN SELECT /*+ INDEX_MERGE(t1 f2, f3) */ * FROM t1 WHERE (f2 BETWEEN 5 AND 6 OR f3 = 'c') AND (f2 BETWEEN 5 AND 6 OR f4 = 'f')"
+    },
+    {
+      "line": 131,
+      "sql": "EXPLAIN SELECT /*+ INDEX_MERGE(t1 f3) */ * FROM t1 WHERE (f2 BETWEEN 5 AND 6 OR f3 = 'c') AND (f2 BETWEEN 5 AND 6 OR f4 = 'f')"
+    },
+    {
+      "line": 133,
+      "sql": "SET optimizer_switch='index_merge_sort_union=on,index_merge=on'"
+    },
+    {
+      "line": 135,
+      "sql": "EXPLAIN SELECT /*+ NO_INDEX_MERGE(t1 f2, f4) */ * FROM t1 WHERE (f2 BETWEEN 5 AND 6 OR f3 = 'c') AND (f2 BETWEEN 5 AND 6 OR f4 = 'f')"
+    },
+    {
+      "line": 137,
+      "sql": "EXPLAIN SELECT /*+ NO_INDEX_MERGE(t1 f2, f3) */ * FROM t1 WHERE (f2 BETWEEN 5 AND 6 OR f3 = 'c') AND (f2 BETWEEN 5 AND 6 OR f4 = 'f')"
+    },
+    {
+      "line": 139,
+      "sql": "EXPLAIN SELECT /*+ NO_INDEX_MERGE(t1 f4) */ * FROM t1 WHERE (f2 BETWEEN 5 AND 6 OR f3 = 'c') AND (f2 BETWEEN 5 AND 6 OR f4 = 'f')"
+    },
+    {
+      "line": 141,
+      "sql": "EXPLAIN SELECT /*+ NO_INDEX_MERGE(t1 f3) */ * FROM t1 WHERE (f2 BETWEEN 5 AND 6 OR f3 = 'c') AND (f2 BETWEEN 5 AND 6 OR f4 = 'f')"
+    },
+    {
+      "line": 144,
+      "sql": "EXPLAIN SELECT * FROM t1 WHERE (f2 BETWEEN 1 AND 200 OR f3 = 'c') AND (f2 BETWEEN 1 AND 200 OR f4 = 'f')"
+    },
+    {
+      "line": 146,
+      "sql": "EXPLAIN SELECT /*+ INDEX_MERGE(t1) */ * FROM t1 WHERE (f2 BETWEEN 1 AND 200 OR f3 = 'c') AND (f2 BETWEEN 1 AND 200 OR f4 = 'f')"
+    },
+    {
+      "line": 148,
+      "sql": "EXPLAIN SELECT /*+ INDEX_MERGE(t1 f2, f4) */ * FROM t1 WHERE (f2 BETWEEN 1 AND 200 OR f3 = 'c') AND (f2 BETWEEN 1 AND 200 OR f4 = 'f')"
+    },
+    {
+      "line": 151,
+      "sql": "EXPLAIN SELECT f1 FROM t1 WHERE (f2 = 5 OR f3 = 'c' OR f4 = 'f') AND (f2 BETWEEN 1 AND 200 OR f3 = 'c')"
+    },
+    {
+      "line": 153,
+      "sql": "EXPLAIN SELECT /*+ INDEX_MERGE(t1 f2, f3) */ f1 FROM t1 WHERE (f2 = 5 OR f3 = 'c' OR f4 = 'f') AND (f2 BETWEEN 1 AND 200 OR f3 = 'c')"
+    },
+    {
+      "line": 156,
+      "sql": "SET optimizer_switch=default"
+    },
+    {
+      "line": 158,
+      "sql": "EXPLAIN SELECT /*+ INDEX_MERGE(t1) */ COUNT(*) FROM t1 WHERE (f4 = 'h' AND f2 = 2 AND f3 = 'b') OR (f7 = 'd' AND f6 = 'e')"
+    },
+    {
+      "line": 160,
+      "sql": "EXPLAIN SELECT /*+ INDEX_MERGE(t1 f2,f3,f7) */ COUNT(*) FROM t1 WHERE (f4 = 'h' AND f2 = 2 AND f3 = 'b') OR (f7 = 'd' AND f6 = 'e')"
+    },
+    {
+      "line": 162,
+      "sql": "EXPLAIN SELECT /*+ INDEX_MERGE(t1) */ f3 FROM t1 WHERE f4 = 'f' AND f2 = 3 AND f5 > ''"
+    },
+    {
+      "line": 164,
+      "sql": "EXPLAIN SELECT /*+ INDEX_MERGE(t1) */ f3 FROM t1 WHERE f2 = 3 AND f4 = 'g' AND f5 = ''"
+    },
+    {
+      "line": 166,
+      "sql": "EXPLAIN SELECT f3 FROM t1 WHERE f2 = 3 AND f4 = '' AND f5 > ''"
+    },
+    {
+      "line": 168,
+      "sql": "EXPLAIN SELECT /*+ INDEX_MERGE(t1) */ f3 FROM t1 WHERE f2 = 3 AND f4 = '' AND f5 > ''"
+    },
+    {
+      "line": 170,
+      "sql": "EXPLAIN SELECT /*+ INDEX_MERGE(t1) */ f3 FROM t1 WHERE (f2 = 3 AND f4 = '' AND f5 > '') OR (f7 = 'd' AND f6 = 'e')"
+    },
+    {
+      "line": 172,
+      "sql": "EXPLAIN SELECT /*+ INDEX_MERGE(t1 f2, PRIMARY, f7) */ f3 FROM t1 WHERE (f2 = 3 AND f4 = '' AND f5 > '') OR (f7 = 'd' AND f6 = 'e')"
+    },
+    {
+      "line": 174,
+      "sql": "EXPLAIN SELECT /*+ INDEX_MERGE(t1) */ f2 FROM t1 WHERE f2 = 2 AND f4 = 'g' AND f5 = ''"
+    },
+    {
+      "line": 176,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 179,
+      "sql": "CREATE TABLE t1 (key1 varchar(10), key2 varchar(10), key3 int, key(key1), key(key2), key(key3)) ENGINE=INNODB"
+    },
+    {
+      "line": 180,
+      "sql": "INSERT INTO t1 (key1, key2, key3) VALUES ('foo', 'bar', 2), ('baz', 'qux', 1)"
+    },
+    {
+      "line": 181,
+      "sql": "EXPLAIN SELECT * FROM t1 WHERE (t1.key1='foo' OR t1.key2='bar') ORDER BY t1.key3 LIMIT 1"
+    },
+    {
+      "line": 182,
+      "sql": "EXPLAIN SELECT /*+ INDEX_MERGE(t1) */ * FROM t1 WHERE (t1.key1='foo' OR t1.key2='bar') ORDER BY t1.key3 LIMIT 1"
+    },
+    {
+      "line": 183,
+      "sql": "EXPLAIN SELECT /*+ INDEX_MERGE(t1 key1, key2) */ * FROM t1 WHERE (t1.key1='foo' OR t1.key2='bar') ORDER BY t1.key3 LIMIT 1"
+    },
+    {
+      "line": 184,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 187,
+      "sql": "create table ten(a int primary key)"
+    },
+    {
+      "line": 188,
+      "sql": "insert into ten values (0),(1),(2),(3),(4),(5),(6),(7),(8),(9)"
+    },
+    {
+      "line": 189,
+      "sql": "create table one_k(a int primary key)"
+    },
+    {
+      "line": 190,
+      "sql": "insert into one_k select A.a + B.a* 10 + C.a * 100 from ten A, ten B, ten C"
+    },
+    {
+      "line": 191,
+      "sql": "create table t1 (a int, b int, c int, d int, index(a),index(b),index(c),index(d))"
+    },
+    {
+      "line": 192,
+      "sql": "insert into t1 select a,a,a,a from test.one_k"
+    },
+    {
+      "line": 194,
+      "sql": "explain select /*+ INDEX_MERGE(t1 c,d) */ *  from t1 where (a <3 or b <3 ) and (c=3 and d=4)"
+    },
+    {
+      "line": 195,
+      "sql": "explain select /*+ INDEX_MERGE(t1 a,b) */ *  from t1 where (a <3 or b <3 ) and (c=3 and d=4)"
+    },
+    {
+      "line": 196,
+      "sql": "explain select /*+ INDEX_MERGE(t1 a,b) */ *  from t1 where (a <3 or b <3 ) and (c<2 and d<2)"
+    },
+    {
+      "line": 198,
+      "sql": "create table t2 ( c1 int, c2 int, c3 int, index(c1),index(c2),index(c3))"
+    },
+    {
+      "line": 199,
+      "sql": "insert into t2 select mod(a,1000), mod(a, 250), mod(a, 75) from test.one_k"
+    },
+    {
+      "line": 200,
+      "sql": "insert into t2 select mod(a,1000), mod(a, 250), mod(a, 75) from test.one_k"
+    },
+    {
+      "line": 201,
+      "sql": "set optimizer_switch='rowid_filter=off'"
+    },
+    {
+      "line": 202,
+      "sql": "alter table t2 add c1a int"
+    },
+    {
+      "line": 203,
+      "sql": "update t2 set c1a=c1"
+    },
+    {
+      "line": 204,
+      "sql": "alter table t2 add index(c1a)"
+    },
+    {
+      "line": 205,
+      "sql": "set optimizer_trace=1"
+    },
+    {
+      "line": 207,
+      "sql": "explain select /*+ INDEX_MERGE(t2 c1,c2,c1a) */ * from t2 where c1=1 and c2=1 and c3=1 or c1a=1"
+    },
+    {
+      "line": 208,
+      "sql": "explain select * from t2 where c1< 100 and c2<1"
+    },
+    {
+      "line": 209,
+      "sql": "explain select /*+ NO_INDEX_MERGE(t2) */ * from t2 where c1< 100 and c2<1"
+    },
+    {
+      "line": 211,
+      "sql": "drop table ten, one_k, t1, t2"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t1\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.t1\tanalyze\tstatus\tOK"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex_merge\tf2,f4\tf2,f4\t5,5\tNULL\t56\tUsing intersect(f2,f4); Using where; Using index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex_merge\tf3,f4\tf3,f4\t5,5\tNULL\t56\tUsing intersect(f3,f4); Using where; Using index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex_merge\tf2,f3,f4\tf2,f3,f4\t5,5,5\tNULL\t25\tUsing intersect(f2,f3,f4); Using where; Using index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex_merge\tf2,f3,f4\tf2,f3,f4\t5,5,5\tNULL\t48\tUsing sort_union(f2,f3,f4); Using where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex_merge\tf2,f3,f4\tf2,f3\t5,5\tNULL\t32\tUsing sort_union(f2,f3); Using where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex_merge\tf2,f3,f4\tf2,f3,f4\t5,5,5\tNULL\t40\tUsing union(f2,f3,f4); Using where"
+    ],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex_merge\tf2,f4\tf2,f4\t5,5\tNULL\t56\tUsing intersect(f2,f4); Using where; Using index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex_merge\tf2,f3,f4\tf2,f3,f4\t5,5,5\tNULL\t25\tUsing intersect(f2,f3,f4); Using where; Using index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex_merge\tf2,f3,f4\tf3,f4\t5,5\tNULL\t56\tUsing intersect(f3,f4); Using where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex_merge\tPRIMARY,f3,f4\tf3,f4\t9,9\tNULL\t1\tUsing intersect(f3,f4); Using where; Using index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex_merge\tPRIMARY,f3,f4\tf3,f4\t9,9\tNULL\t1\tUsing intersect(f3,f4); Using where; Using index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\trange\tPRIMARY,f2,f3\tf3\t9\tNULL\t1\tUsing index condition; Using where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\trange\tPRIMARY,f2,f3\tf3\t9\tNULL\t1\tUsing index condition; Using where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\trange\tPRIMARY,f2,f3\tf2\t9\tNULL\t64\tUsing index condition; Using where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex_merge\tf2,f3,f4\tf2,f4\t5,5\tNULL\t56\tUsing intersect(f2,f4); Using where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex_merge\tf2,f3,f4\tf4,f2\t5,5\tNULL\t1\tUsing intersect(f4,f2); Using where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex_merge\tf2,f3,f4\tf2,f3,f4\t5,5,5\tNULL\t25\tUsing intersect(f2,f3,f4); Using where; Using index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex_merge\tf2,f3,f4,f7\tf2,f3,f4,f7\t5,5,5,5\tNULL\t25\tUsing intersect(f2,f3,f4,f7); Using where; Using index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex_merge\tf2,f3,f4,f7\tf4,f2\t5,5\tNULL\t1\tUsing intersect(f4,f2); Using where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex_merge\tf2,f3,f4,f7\tf2,f3,f4\t5,5,5\tNULL\t25\tUsing intersect(f2,f3,f4); Using where"
+    ],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tALL\tf2,f3,f4\tNULL\tNULL\tNULL\t288\tUsing where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex_merge\tf2,f3,f4\tf2,f3,f4\t5,5,5\tNULL\t25\tUsing intersect(f2,f3,f4); Using where; Using index"
+    ],
+    [],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tALL\tf2,f4\tNULL\tNULL\tNULL\t288\tUsing where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tALL\tf2,f3,f4\tNULL\tNULL\tNULL\t288\tUsing where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex_merge\tf2,f4\tf2,f4\t5,5\tNULL\t56\tUsing intersect(f2,f4); Using where; Using index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tALL\tf2,f3,f4\tNULL\tNULL\tNULL\t288\tUsing where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\trange\tPRIMARY,f2,f3\tf3\t9\tNULL\t1\tUsing index condition; Using where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\trange\tPRIMARY,f2,f3\tf3\t9\tNULL\t1\tUsing index condition; Using where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\trange\tPRIMARY,f2,f3\tPRIMARY\t4\tNULL\t256\tUsing where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tref\tf2,f3,f4\tf3\t5\tconst\t1\tUsing index condition; Using where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex_merge\tf2,f3,f4\tf3,f4\t5,5\tNULL\t1\tUsing intersect(f3,f4); Using where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex_merge\tf2,f3,f4\tf4,f2\t5,5\tNULL\t1\tUsing intersect(f4,f2); Using where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex_merge\tf2,f3,f4\tf3,f2\t5,5\tNULL\t1\tUsing intersect(f3,f2); Using where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex_merge\tf2,f3,f4\tf3,f4\t5,5\tNULL\t1\tUsing intersect(f3,f4); Using where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tref|filter\tf2,f4\tf4|f2\t5|5\tconst\t128 (33%)\tUsing index condition; Using where; Using rowid filter"
+    ],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex_merge\tf2,f3,f4\tf2,f3,f4\t5,5,5\tNULL\t40\tUsing union(f2,f3,f4); Using where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tALL\tf2,f3,f4\tNULL\tNULL\tNULL\t288\tUsing where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex_merge\tf2,f3,f4\tf2,f3\t5,5\tNULL\t24\tUsing union(f2,f3); Using where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex_merge\tPRIMARY,f2,f3,f4\tPRIMARY,f4\t4,5\tNULL\t144\tUsing union(PRIMARY,f4); Using where"
+    ],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tALL\tf2,f3,f4\tNULL\tNULL\tNULL\t288\tUsing where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tALL\tf2,f3,f4\tNULL\tNULL\tNULL\t288\tUsing where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex_merge\tf2,f3,f4\tf2,f3\t5,5\tNULL\t24\tUsing union(f2,f3); Using where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tref\tf2,f3,f4\tf2\t5\tconst\t1\tUsing where"
+    ],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex_merge\tf2,f3,f4\tf2,f4\t5,5\tNULL\t32\tUsing sort_union(f2,f4); Using where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex_merge\tf2,f3,f4\tf2,f3\t5,5\tNULL\t32\tUsing sort_union(f2,f3); Using where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tALL\tf2,f3,f4\tNULL\tNULL\tNULL\t288\tUsing where"
+    ],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tALL\tf2,f3,f4\tNULL\tNULL\tNULL\t288\tUsing where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tALL\tf2,f3,f4\tNULL\tNULL\tNULL\t288\tUsing where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex_merge\tf2,f3,f4\tf2,f3\t5,5\tNULL\t32\tUsing sort_union(f2,f3); Using where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex_merge\tf2,f3,f4\tf2,f4\t5,5\tNULL\t32\tUsing sort_union(f2,f4); Using where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tALL\tf2,f3,f4\tNULL\tNULL\tNULL\t288\tUsing where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex_merge\tf2,f3,f4\tf2,f3\t5,5\tNULL\t288\tUsing sort_union(f2,f3); Using where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex_merge\tf2,f3,f4\tf2,f4\t5,5\tNULL\t288\tUsing sort_union(f2,f4); Using where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex_merge\tf2,f3,f4\tf2,f3,f4\t5,5,5\tNULL\t40\tUsing union(f2,f3,f4); Using where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex_merge\tf2,f3,f4\tf2,f3\t5,5\tNULL\t288\tUsing sort_union(f2,f3); Using where"
+    ],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex_merge\tf2,f3,f4,f7\tf2,f3,f4,f7\t5,5,5,5\tNULL\t26\tUsing union(intersect(f2,f3,f4),f7); Using where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex_merge\tf2,f3,f4,f7\tf2,f3,f7\t5,5,5\tNULL\t57\tUsing union(intersect(f2,f3),f7); Using where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\trange\tPRIMARY,f2,f4\tf4\t9\tNULL\t1\tUsing index condition; Using where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex_merge\tPRIMARY,f2,f4\tf2,f4\t9,9\tNULL\t1\tUsing intersect(f2,f4); Using where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\trange\tPRIMARY,f2,f4\tPRIMARY\t4\tNULL\t256\tUsing where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\trange\tPRIMARY,f2,f4\tPRIMARY\t4\tNULL\t256\tUsing where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex_merge\tPRIMARY,f2,f4,f7\tf2,f7\t9,5\tNULL\t65\tUsing sort_union(f2,f7); Using where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex_merge\tPRIMARY,f2,f4,f7\tf2,f7\t9,5\tNULL\t65\tUsing sort_union(f2,f7); Using where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex_merge\tPRIMARY,f2,f4\tf2,f4\t9,9\tNULL\t1\tUsing intersect(f2,f4); Using where; Using index"
+    ],
+    [],
+    [],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex\tkey1,key2\tkey3\t5\tNULL\t1\tUsing where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex_merge\tkey1,key2\tkey1,key2\t43,43\tNULL\t2\tUsing union(key1,key2); Using where; Using filesort"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex_merge\tkey1,key2\tkey1,key2\t43,43\tNULL\t2\tUsing union(key1,key2); Using where; Using filesort"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex_merge\ta,b,c,d\tc,d\t5,5\tNULL\t1\tUsing intersect(c,d); Using where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex_merge\ta,b,c,d\ta,b\t5,5\tNULL\t6\tUsing sort_union(a,b); Using where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex_merge\ta,b,c,d\ta,b\t5,5\tNULL\t6\tUsing sort_union(a,b); Using where"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt2\tindex_merge\tc1,c2,c3,c1a\tc1,c2,c1a\t5,5,5\tNULL\t3\tUsing union(intersect(c1,c2),c1a); Using where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt2\trange\tc1,c2\tc2\t5\tNULL\t8\tUsing index condition; Using where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt2\trange\tc1,c2\tc2\t5\tNULL\t8\tUsing index condition; Using where"
+    ],
+    []
+  ]
+}

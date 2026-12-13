@@ -1,0 +1,79 @@
+{
+  "name": "mdev-35721-ubsan",
+  "category": "other",
+  "source": "mysql-test/main/mdev-35721-ubsan.test",
+  "statement_li": [
+    {
+      "line": 4,
+      "sql": "CREATE TABLE t (c1 VARCHAR(10),c2 VARCHAR(10),PRIMARY KEY(c1,c2),FULLTEXT KEY k (c2)) ENGINE=InnoDB"
+    },
+    {
+      "line": 5,
+      "sql": "INSERT INTO t VALUES ('a','b')"
+    },
+    {
+      "line": 7,
+      "sql": "DROP TABLE t"
+    },
+    {
+      "line": 9,
+      "sql": "CREATE TABLE t (c1 VARCHAR(10),c2 VARCHAR(10),PRIMARY KEY(c1,c2),FULLTEXT KEY k (c2)) ENGINE=InnoDB"
+    },
+    {
+      "line": 10,
+      "sql": "DELETE FROM t"
+    },
+    {
+      "line": 12,
+      "sql": "DROP TABLE t"
+    },
+    {
+      "line": 14,
+      "sql": "CREATE TABLE t (a INT(1),d INT(1),b VARCHAR(1),c CHAR(1),c3 INT(1) GENERATED ALWAYS AS ((a + LENGTH (d))) STORED,c2 CHAR(1) GENERATED ALWAYS AS (SUBSTR(b,0,0)) VIRTUAL,k1 CHAR(1) GENERATED ALWAYS AS (SUBSTR(b,0,0)) VIRTUAL,PRIMARY KEY(b (1),a,d),KEY d (d),KEY a (a),KEY c_renamed (c (1),b (1)),KEY b (b (1),c (1),a),KEY k1 (k1),KEY a_2 (a,k1),KEY k1_2 (k1,d)) DEFAULT CHARSET=latin1 ENGINE=InnoDB"
+    },
+    {
+      "line": 15,
+      "sql": "DELETE FROM t"
+    },
+    {
+      "line": 17,
+      "sql": "DROP TABLE t"
+    },
+    {
+      "line": 19,
+      "sql": "CREATE TABLE t (a INT,ROW_START TIMESTAMP(6) AS ROW START,ROW_END TIMESTAMP(6) AS ROW END,PERIOD FOR SYSTEM_TIME(ROW_START,ROW_END),INDEX (ROW_START),INDEX (ROW_END),PRIMARY KEY(ROW_END,a,ROW_START),INDEX (ROW_END,ROW_START,a)) WITH SYSTEM VERSIONING ENGINE=InnoDB"
+    },
+    {
+      "line": 20,
+      "sql": "SHOW INDEX FROM t"
+    },
+    {
+      "line": 22,
+      "sql": "DROP TABLE t"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "Table\tNon_unique\tKey_name\tSeq_in_index\tColumn_name\tCollation\tCardinality\tSub_part\tPacked\tNull\tIndex_type\tComment\tIndex_comment\tIgnored",
+      "t\t0\tPRIMARY\t1\tROW_END\tA\t0\tNULL\tNULL\t\tBTREE\t\t\tNO",
+      "t\t0\tPRIMARY\t2\ta\tA\t0\tNULL\tNULL\t\tBTREE\t\t\tNO",
+      "t\t0\tPRIMARY\t3\tROW_START\tA\t0\tNULL\tNULL\t\tBTREE\t\t\tNO",
+      "t\t1\tROW_START\t1\tROW_START\tA\t0\tNULL\tNULL\t\tBTREE\t\t\tNO",
+      "t\t1\tROW_END\t1\tROW_END\tA\t0\tNULL\tNULL\t\tBTREE\t\t\tNO",
+      "t\t1\tROW_END_2\t1\tROW_END\tA\t0\tNULL\tNULL\t\tBTREE\t\t\tNO",
+      "t\t1\tROW_END_2\t2\tROW_START\tA\t0\tNULL\tNULL\t\tBTREE\t\t\tNO",
+      "t\t1\tROW_END_2\t3\ta\tA\t0\tNULL\tNULL\t\tBTREE\t\t\tNO"
+    ],
+    []
+  ]
+}

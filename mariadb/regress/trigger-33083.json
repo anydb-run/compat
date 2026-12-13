@@ -1,0 +1,166 @@
+{
+  "name": "trigger-33083",
+  "category": "ddl",
+  "source": "mysql-test/main/trigger-33083.test",
+  "statement_li": [
+    {
+      "line": 12,
+      "sql": "CREATE TABLE t1 (id INT PRIMARY KEY, val INT)"
+    },
+    {
+      "line": 13,
+      "sql": "CREATE TABLE log (id INT AUTO_INCREMENT PRIMARY KEY, msg VARCHAR(255))"
+    },
+    {
+      "line": 15,
+      "sql": "INSERT INTO t1 VALUES (1, 1)"
+    },
+    {
+      "line": 17,
+      "sql": "CREATE TRIGGER t1_before_update BEFORE UPDATE ON t1 FOR EACH ROW\n  INSERT INTO log (msg) VALUES ('before update')"
+    },
+    {
+      "line": 20,
+      "sql": "CREATE TRIGGER t1_after_update AFTER UPDATE ON t1 FOR EACH ROW\n  INSERT INTO log (msg) VALUES ('after update')"
+    },
+    {
+      "line": 27,
+      "sql": "TRUNCATE log"
+    },
+    {
+      "line": 28,
+      "sql": "UPDATE t1 SET val = 1 WHERE id = 1"
+    },
+    {
+      "line": 29,
+      "sql": "SELECT * FROM log ORDER BY id"
+    },
+    {
+      "line": 30,
+      "sql": "TRUNCATE log"
+    },
+    {
+      "line": 36,
+      "sql": "INSERT INTO t1 (id, val) VALUES (1, 1) ON DUPLICATE KEY UPDATE val = 1"
+    },
+    {
+      "line": 37,
+      "sql": "SELECT * FROM log ORDER BY id"
+    },
+    {
+      "line": 38,
+      "sql": "TRUNCATE log"
+    },
+    {
+      "line": 44,
+      "sql": "DROP TRIGGER t1_before_update"
+    },
+    {
+      "line": 45,
+      "sql": "DROP TRIGGER t1_after_update"
+    },
+    {
+      "line": 50,
+      "sql": "CREATE TRIGGER t1_before_update_fail BEFORE UPDATE ON t1 FOR EACH ROW\n  SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Error in BEFORE UPDATE'"
+    },
+    {
+      "line": 58,
+      "sql": "UPDATE t1 SET val = 1 WHERE id = 1"
+    },
+    {
+      "line": 61,
+      "sql": "TRUNCATE log"
+    },
+    {
+      "line": 63,
+      "sql": "INSERT INTO t1 (id, val) VALUES (1, 1) ON DUPLICATE KEY UPDATE val = 1"
+    },
+    {
+      "line": 65,
+      "sql": "DROP TRIGGER t1_before_update_fail"
+    },
+    {
+      "line": 67,
+      "sql": "CREATE TRIGGER t1_before_update_log BEFORE UPDATE ON t1 FOR EACH ROW\n  INSERT INTO log (msg) VALUES ('before update')"
+    },
+    {
+      "line": 69,
+      "sql": "CREATE TRIGGER t1_after_update_fail AFTER UPDATE ON t1 FOR EACH ROW\n  SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Error in AFTER UPDATE'"
+    },
+    {
+      "line": 77,
+      "sql": "UPDATE t1 SET val = 1 WHERE id = 1"
+    },
+    {
+      "line": 78,
+      "sql": "SELECT * FROM log ORDER BY id"
+    },
+    {
+      "line": 79,
+      "sql": "TRUNCATE log"
+    },
+    {
+      "line": 86,
+      "sql": "INSERT INTO t1 (id, val) VALUES (1, 1) ON DUPLICATE KEY UPDATE val = 1"
+    },
+    {
+      "line": 87,
+      "sql": "SELECT * FROM log ORDER BY id"
+    },
+    {
+      "line": 92,
+      "sql": "DROP TABLE t1, log"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "id\tmsg",
+      "1\tbefore update",
+      "2\tafter update"
+    ],
+    [],
+    [],
+    [
+      "id\tmsg",
+      "1\tbefore update",
+      "2\tafter update"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ERROR 45000: Error in BEFORE UPDATE"
+    ],
+    [],
+    [
+      "ERROR 45000: Error in BEFORE UPDATE"
+    ],
+    [],
+    [],
+    [],
+    [
+      "ERROR 45000: Error in AFTER UPDATE"
+    ],
+    [
+      "id\tmsg",
+      "1\tbefore update"
+    ],
+    [],
+    [
+      "ERROR 45000: Error in AFTER UPDATE"
+    ],
+    [
+      "id\tmsg",
+      "1\tbefore update"
+    ],
+    []
+  ]
+}

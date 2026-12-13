@@ -1,0 +1,48 @@
+{
+  "name": "func_timestamp",
+  "category": "func",
+  "source": "mysql-test/main/func_timestamp.test",
+  "statement_li": [
+    {
+      "line": 6,
+      "sql": "drop table if exists t1"
+    },
+    {
+      "line": 10,
+      "sql": "set time_zone=\"+03:00\""
+    },
+    {
+      "line": 12,
+      "sql": "create table t1 (Zeit time, Tag tinyint not null, Monat tinyint not null,\nJahr smallint not null, index(Tag), index(Monat), index(Jahr) )"
+    },
+    {
+      "line": 14,
+      "sql": "insert into t1 values (\"09:26:00\",16,9,1998),(\"09:26:00\",16,9,1998)"
+    },
+    {
+      "line": 15,
+      "sql": "SELECT CONCAT(Jahr,'-',Monat,'-',Tag,' ',Zeit) AS Date,\n   UNIX_TIMESTAMP(CONCAT(Jahr,'-',Monat,'-',Tag,' ',Zeit)) AS Unix\nFROM t1"
+    },
+    {
+      "line": 18,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 23,
+      "sql": "set time_zone= @@global.time_zone"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [
+      "Date\tUnix",
+      "1998-9-16 09:26:00\t905927160.000000",
+      "1998-9-16 09:26:00\t905927160.000000"
+    ],
+    [],
+    []
+  ]
+}

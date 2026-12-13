@@ -1,0 +1,455 @@
+{
+  "name": "spatial_utility_function_collect",
+  "category": "other",
+  "source": "mysql-test/main/spatial_utility_function_collect.test",
+  "statement_li": [
+    {
+      "line": 20,
+      "sql": "CREATE TABLE table_simple_aggregation ( running_number INTEGER NOT NULL\nAUTO_INCREMENT, grouping_condition INTEGER, location GEOMETRY , PRIMARY KEY (\nrunning_number))"
+    },
+    {
+      "line": 23,
+      "sql": "INSERT INTO table_simple_aggregation ( grouping_condition, location ) VALUES\n( 0,ST_GEOMFROMTEXT('POINT(0 0)',4326)),\n( 1,ST_GEOMFROMTEXT('POINT(0 0)',4326)),\n( 0,ST_GEOMFROMTEXT('POINT(1 0)',4326)),\n( 1,ST_GEOMFROMTEXT('POINT(2 0)',4326)),\n( 0,ST_GEOMFROMTEXT('POINT(3 0)',4326))"
+    },
+    {
+      "line": 33,
+      "sql": "SELECT ST_EQUALS( (SELECT ST_COLLECT( location ) AS t FROM\ntable_simple_aggregation) , ST_GEOMFROMTEXT('MULTIPOINT(0 0,0 0,1 0,2\n0,3 0) ',4326)) c"
+    },
+    {
+      "line": 38,
+      "sql": "SELECT ST_EQUALS( (SELECT ST_COLLECT( DISTINCT location ) AS t FROM\ntable_simple_aggregation) , ST_GEOMFROMTEXT('MULTIPOINT(0 0,1 0,2 0,3\n0) ',4326)) c"
+    },
+    {
+      "line": 47,
+      "sql": "SELECT ST_ASTEXT(ST_COLLECT( DISTINCT location )) AS t FROM\ntable_simple_aggregation GROUP BY grouping_condition",
+      "sorted": true
+    },
+    {
+      "line": 50,
+      "sql": "INSERT INTO table_simple_aggregation (location) VALUES\n( ST_GEOMFROMTEXT('POINT(0 -0)'         ,4326)),\n( NULL)"
+    },
+    {
+      "line": 57,
+      "sql": "SELECT ST_EQUALS((SELECT ST_COLLECT(LOCATION) AS T FROM\ntable_simple_aggregation), ST_GEOMFROMTEXT('GEOMETRYCOLLECTION( MULTIPOINT(0\n0,1 0,3 0), MULTIPOINT(2 0,0 0), POINT(0 0))',4326)) c"
+    },
+    {
+      "line": 64,
+      "sql": "SELECT  (SELECT ST_COLLECT(location) AS t FROM table_simple_aggregation WHERE\nlocation = NULL) IS NULL c"
+    },
+    {
+      "line": 68,
+      "sql": "SELECT  (SELECT ST_COLLECT(location) AS t FROM table_simple_aggregation WHERE\nst_srid(location)=2110) IS NULL c"
+    },
+    {
+      "line": 71,
+      "sql": "INSERT INTO table_simple_aggregation (location) VALUES\n( ST_GEOMFROMTEXT('POINT(0 -0)'         ,4326)),\n( NULL),\n( NULL)"
+    },
+    {
+      "line": 75,
+      "sql": "SELECT ST_ASTEXT(ST_COLLECT(location) OVER ( ORDER BY running_number\nROWS BETWEEN 1 PRECEDING AND CURRENT ROW)) c FROM table_simple_aggregation"
+    },
+    {
+      "line": 81,
+      "sql": "SELECT ST_ASTEXT(ST_COLLECT(DISTINCT location)) AS geo, SUM(running_number)\nOVER()  FROM table_simple_aggregation GROUP BY running_number",
+      "sorted": true
+    },
+    {
+      "line": 87,
+      "sql": "SELECT ST_ASTEXT(ST_COLLECT(DISTINCT location)) AS geo, SUM(grouping_condition)\nOVER(), grouping_condition FROM table_simple_aggregation GROUP BY\ngrouping_condition",
+      "sorted": true
+    },
+    {
+      "line": 93,
+      "sql": "SELECT ST_ASTEXT(ST_COLLECT(location)) AS geo, SUM(grouping_condition) OVER(),\ngrouping_condition FROM table_simple_aggregation GROUP BY grouping_condition",
+      "sorted": true
+    },
+    {
+      "line": 96,
+      "sql": "SELECT ST_ASTEXT(ST_COLLECT(location)) AS geo, SUM(running_number) OVER()  FROM\ntable_simple_aggregation GROUP BY running_number",
+      "sorted": true
+    },
+    {
+      "line": 100,
+      "sql": "set session group_concat_max_len= 10"
+    },
+    {
+      "line": 102,
+      "sql": "SELECT ST_COLLECT( location ) AS t FROM table_simple_aggregation"
+    },
+    {
+      "line": 104,
+      "sql": "set session group_concat_max_len= 1048576"
+    },
+    {
+      "line": 108,
+      "sql": "DROP TABLE table_simple_aggregation"
+    },
+    {
+      "line": 112,
+      "sql": "CREATE TABLE multi_srs_table ( running_number INTEGER NOT NULL AUTO_INCREMENT,\ngeometry GEOMETRY , PRIMARY KEY ( running_number ))"
+    },
+    {
+      "line": 114,
+      "sql": "INSERT INTO multi_srs_table( geometry ) VALUES\n(ST_GEOMFROMTEXT('POINT(60 -24)'         ,4326)),\n(ST_GEOMFROMTEXT('POINT(61 -24)'         ,4326)),\n(ST_GEOMFROMTEXT('POINT(38 77)'))"
+    },
+    {
+      "line": 122,
+      "sql": "SELECT ST_ASTEXT(ST_COLLECT(geometry)) AS t FROM multi_srs_table"
+    },
+    {
+      "line": 130,
+      "sql": "SELECT st_srid(geometry),ST_ASTEXT(ST_COLLECT( geometry )) AS t FROM\nmulti_srs_table GROUP BY ST_SRID(geometry)",
+      "sorted": true
+    },
+    {
+      "line": 135,
+      "sql": "SELECT st_srid(geometry),ST_ASTEXT(ST_COLLECT( geometry )) AS t FROM\nmulti_srs_table GROUP BY ST_SRID(geometry) WITH ROLLUP"
+    },
+    {
+      "line": 139,
+      "sql": "INSERT INTO multi_srs_table( geometry ) VALUES\n(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION(POINT(60 -24))'         ,4326))"
+    },
+    {
+      "line": 142,
+      "sql": "SELECT st_srid(geometry),ST_ASTEXT( geometry ) AS t FROM\nmulti_srs_table GROUP BY ST_SRID(geometry)",
+      "sorted": true
+    },
+    {
+      "line": 147,
+      "sql": "DROP TABLE multi_srs_table"
+    },
+    {
+      "line": 150,
+      "sql": "CREATE TABLE simple_table ( running_number INTEGER NOT NULL AUTO_INCREMENT ,\ngeo GEOMETRY, PRIMARY KEY ( RUNNING_NUMBER))"
+    },
+    {
+      "line": 152,
+      "sql": "INSERT INTO simple_table ( geo) VALUES\n(ST_GEOMFROMTEXT('POINT(0 0)')),\n(ST_GEOMFROMTEXT('LINESTRING(1 0, 1 1)')),\n(ST_GEOMFROMTEXT('LINESTRING(2 0, 2 1)')),\n(ST_GEOMFROMTEXT('POLYGON((3 0, 0 0, 0 3, 3 3, 3 0))')),\n(ST_GEOMFROMTEXT('POLYGON((4 0, 0 0, 0 4, 4 4, 4 0))')),\n(ST_GEOMFROMTEXT('MULTIPOINT(5 0)')),\n(ST_GEOMFROMTEXT('MULTIPOINT(6 0)')),\n(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION EMPTY')),\n(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION EMPTY'))"
+    },
+    {
+      "line": 175,
+      "sql": "SELECT ST_ASTEXT(ST_COLLECT(geo) OVER( ORDER BY running_number ROWS BETWEEN 1\nPRECEDING AND CURRENT ROW)) AS geocollect  FROM simple_table"
+    },
+    {
+      "line": 182,
+      "sql": "SELECT ST_ASTEXT(ST_COLLECT(DISTINCT geo) OVER( ORDER BY running_number ROWS BETWEEN 1\nPRECEDING AND CURRENT ROW)) AS geocollect FROM simple_table"
+    },
+    {
+      "line": 187,
+      "sql": "SELECT ST_ASTEXT(ST_COLLECT(geo)) FROM simple_table GROUP BY geo WITH ROLLUP"
+    },
+    {
+      "line": 191,
+      "sql": "SELECT CAST(ST_COLLECT(geo) AS DECIMAL ) FROM simple_table"
+    },
+    {
+      "line": 193,
+      "sql": "DROP TABLE simple_table"
+    },
+    {
+      "line": 198,
+      "sql": "SELECT ST_astext(ST_collect(( POINTFROMTEXT(' POINT( 4 1 ) ') )))"
+    },
+    {
+      "line": 199,
+      "sql": "CREATE TABLE tb1 AS SELECT (ST_collect(( POINTFROMTEXT(' POINT( 4 1 ) ') )) )"
+    },
+    {
+      "line": 200,
+      "sql": "DROP TABLE tb1"
+    },
+    {
+      "line": 205,
+      "sql": "create view v1 as SELECT ST_COLLECT(ST_GEOMFROMTEXT('POINT(0 0)'))"
+    },
+    {
+      "line": 206,
+      "sql": "drop view v1"
+    },
+    {
+      "line": 207,
+      "sql": "create view v1 as SELECT GROUP_CONCAT(ST_GEOMFROMTEXT('POINT(0 0)'))"
+    },
+    {
+      "line": 208,
+      "sql": "drop view v1"
+    },
+    {
+      "line": 213,
+      "sql": "CREATE TABLE t1 (a int, p point)"
+    },
+    {
+      "line": 214,
+      "sql": "INSERT INTO t1 (a, p) VALUES (0,st_geomfromtext('POINT(1 1)')), ( 1,st_geomfromtext('POINT(0 0)')), ( 0,st_geomfromtext('POINT(1 1)'))"
+    },
+    {
+      "line": 215,
+      "sql": "SELECT st_astext(ST_COLLECT(p)) FROM t1 GROUP BY a"
+    },
+    {
+      "line": 216,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 222,
+      "sql": "SELECT 1 FROM dual WHERE group_concat(1, 1)"
+    },
+    {
+      "line": 229,
+      "sql": "select st_collect(1), st_collect(1) is null"
+    },
+    {
+      "line": 237,
+      "sql": "CREATE TABLE t (c INT)"
+    },
+    {
+      "line": 238,
+      "sql": "SELECT ST_COLLECT(c) FROM t"
+    },
+    {
+      "line": 239,
+      "sql": "SELECT ST_ASTEXT(ST_ENVELOPE(ST_COLLECT(c))) FROM t"
+    },
+    {
+      "line": 241,
+      "sql": "DROP TABLE t"
+    },
+    {
+      "line": 246,
+      "sql": "SELECT ST_COLLECT('')"
+    },
+    {
+      "line": 247,
+      "sql": "SELECT ST_COLLECT('') IS NULL"
+    },
+    {
+      "line": 248,
+      "sql": "SELECT ST_COLLECT('not wkb')"
+    },
+    {
+      "line": 249,
+      "sql": "CREATE TABLE t1 (a VARCHAR(16))"
+    },
+    {
+      "line": 250,
+      "sql": "INSERT INTO t1 VALUES (''), ('not wkb'), (NULL)"
+    },
+    {
+      "line": 251,
+      "sql": "SELECT ST_COLLECT(a) FROM t1"
+    },
+    {
+      "line": 252,
+      "sql": "DROP TABLE t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "c",
+      "1"
+    ],
+    [
+      "c",
+      "1"
+    ],
+    [
+      "t",
+      "MULTIPOINT(0 0,1 0,3 0)",
+      "MULTIPOINT(0 0,2 0)"
+    ],
+    [],
+    [
+      "c",
+      "1"
+    ],
+    [
+      "c",
+      "1"
+    ],
+    [
+      "c",
+      "1"
+    ],
+    [],
+    [
+      "c",
+      "MULTIPOINT(0 0)",
+      "MULTIPOINT(0 0,0 0)",
+      "MULTIPOINT(0 0,1 0)",
+      "MULTIPOINT(1 0,2 0)",
+      "MULTIPOINT(2 0,3 0)",
+      "MULTIPOINT(3 0,0 0)",
+      "MULTIPOINT(0 0)",
+      "MULTIPOINT(0 0)",
+      "MULTIPOINT(0 0)",
+      "NULL",
+      "Excercising multiple code paths."
+    ],
+    [
+      "geo\tSUM(running_number)",
+      "OVER()",
+      "MULTIPOINT(0 0)\t55",
+      "MULTIPOINT(0 0)\t55",
+      "MULTIPOINT(0 0)\t55",
+      "MULTIPOINT(0 0)\t55",
+      "MULTIPOINT(1 0)\t55",
+      "MULTIPOINT(2 0)\t55",
+      "MULTIPOINT(3 0)\t55",
+      "NULL\t55",
+      "NULL\t55",
+      "NULL\t55"
+    ],
+    [
+      "geo\tSUM(grouping_condition)",
+      "OVER()\tgrouping_condition",
+      "MULTIPOINT(0 0)\t1\tNULL",
+      "MULTIPOINT(0 0,1 0,3 0)\t1\t0",
+      "MULTIPOINT(0 0,2 0)\t1\t1"
+    ],
+    [
+      "geo\tSUM(grouping_condition) OVER()\tgrouping_condition",
+      "MULTIPOINT(0 0,0 0)\t1\tNULL",
+      "MULTIPOINT(0 0,1 0,3 0)\t1\t0",
+      "MULTIPOINT(0 0,2 0)\t1\t1"
+    ],
+    [
+      "geo\tSUM(running_number) OVER()",
+      "MULTIPOINT(0 0)\t55",
+      "MULTIPOINT(0 0)\t55",
+      "MULTIPOINT(0 0)\t55",
+      "MULTIPOINT(0 0)\t55",
+      "MULTIPOINT(1 0)\t55",
+      "MULTIPOINT(2 0)\t55",
+      "MULTIPOINT(3 0)\t55",
+      "NULL\t55",
+      "NULL\t55",
+      "NULL\t55"
+    ],
+    [],
+    [
+      "t",
+      "NULL"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ERROR HY000: Arguments to function st_collect( contains geometries with different SRIDs: 4326 and 0. All geometries must have the same SRID."
+    ],
+    [
+      "st_srid(geometry)\tt",
+      "0\tMULTIPOINT(38 77)",
+      "4326\tMULTIPOINT(60 -24,61 -24)",
+      "Rollup needs all SRIDs to be the same."
+    ],
+    [
+      "ERROR HY000: Arguments to function st_collect( contains geometries with different SRIDs: 0 and 4326. All geometries must have the same SRID."
+    ],
+    [],
+    [
+      "st_srid(geometry)\tt",
+      "0\tPOINT(38 77)",
+      "4326\tPOINT(60 -24)"
+    ],
+    [],
+    [],
+    [],
+    [
+      "geocollect",
+      "MULTIPOINT(0 0)",
+      "GEOMETRYCOLLECTION(POINT(0 0),LINESTRING(1 0,1 1))",
+      "MULTILINESTRING((1 0,1 1),(2 0,2 1))",
+      "GEOMETRYCOLLECTION(LINESTRING(2 0,2 1),POLYGON((3 0,0 0,0 3,3 3,3 0)))",
+      "MULTIPOLYGON(((3 0,0 0,0 3,3 3,3 0)),((4 0,0 0,0 4,4 4,4 0)))",
+      "GEOMETRYCOLLECTION(POLYGON((4 0,0 0,0 4,4 4,4 0)),MULTIPOINT(5 0))",
+      "GEOMETRYCOLLECTION(MULTIPOINT(5 0),MULTIPOINT(6 0))",
+      "GEOMETRYCOLLECTION(MULTIPOINT(6 0),GEOMETRYCOLLECTION EMPTY)",
+      "GEOMETRYCOLLECTION(GEOMETRYCOLLECTION EMPTY,GEOMETRYCOLLECTION EMPTY)"
+    ],
+    [
+      "geocollect",
+      "MULTIPOINT(0 0)",
+      "GEOMETRYCOLLECTION(POINT(0 0),LINESTRING(1 0,1 1))",
+      "MULTILINESTRING((1 0,1 1),(2 0,2 1))",
+      "GEOMETRYCOLLECTION(LINESTRING(2 0,2 1),POLYGON((3 0,0 0,0 3,3 3,3 0)))",
+      "MULTIPOLYGON(((3 0,0 0,0 3,3 3,3 0)),((4 0,0 0,0 4,4 4,4 0)))",
+      "GEOMETRYCOLLECTION(POLYGON((4 0,0 0,0 4,4 4,4 0)),MULTIPOINT(5 0))",
+      "GEOMETRYCOLLECTION(MULTIPOINT(5 0),MULTIPOINT(6 0))",
+      "GEOMETRYCOLLECTION(MULTIPOINT(6 0),GEOMETRYCOLLECTION EMPTY)",
+      "GEOMETRYCOLLECTION(GEOMETRYCOLLECTION EMPTY)"
+    ],
+    [
+      "ST_ASTEXT(ST_COLLECT(geo))",
+      "MULTIPOINT(0 0)",
+      "MULTILINESTRING((2 0,2 1))",
+      "MULTILINESTRING((1 0,1 1))",
+      "MULTIPOLYGON(((3 0,0 0,0 3,3 3,3 0)))",
+      "MULTIPOLYGON(((4 0,0 0,0 4,4 4,4 0)))",
+      "GEOMETRYCOLLECTION(MULTIPOINT(5 0))",
+      "GEOMETRYCOLLECTION(MULTIPOINT(6 0))",
+      "GEOMETRYCOLLECTION(GEOMETRYCOLLECTION EMPTY,GEOMETRYCOLLECTION EMPTY)",
+      "GEOMETRYCOLLECTION(POINT(0 0),LINESTRING(2 0,2 1),LINESTRING(1 0,1 1),POLYGON((3 0,0 0,0 3,3 3,3 0)),POLYGON((4 0,0 0,0 4,4 4,4 0)),MULTIPOINT(5 0),MULTIPOINT(6 0),GEOMETRYCOLLECTION EMPTY,GEOMETRYCOLLECTION EMPTY)"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type geometry for operation 'decimal_typecast'"
+    ],
+    [],
+    [
+      "ST_astext(ST_collect(( POINTFROMTEXT(' POINT( 4 1 ) ') )))",
+      "MULTIPOINT(4 1)"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "st_astext(ST_COLLECT(p))",
+      "MULTIPOINT(1 1,1 1)",
+      "MULTIPOINT(0 0)"
+    ],
+    [],
+    [
+      "ERROR HY000: Invalid use of group function"
+    ],
+    [
+      "st_collect(1)\tst_collect(1) is null",
+      "NULL\t1"
+    ],
+    [],
+    [
+      "ST_COLLECT(c)",
+      "NULL"
+    ],
+    [
+      "ST_ASTEXT(ST_ENVELOPE(ST_COLLECT(c)))",
+      "NULL"
+    ],
+    [],
+    [
+      "ST_COLLECT('')",
+      "NULL"
+    ],
+    [
+      "ST_COLLECT('') IS NULL",
+      "1"
+    ],
+    [
+      "ST_COLLECT('not wkb')",
+      "NULL"
+    ],
+    [],
+    [],
+    [
+      "ST_COLLECT(a)",
+      "NULL"
+    ],
+    []
+  ]
+}

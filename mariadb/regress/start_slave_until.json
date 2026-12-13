@@ -1,0 +1,88 @@
+{
+  "name": "start_slave_until",
+  "category": "other",
+  "source": "mysql-test/main/start_slave_until.test",
+  "statement_li": [
+    {
+      "line": 27,
+      "sql": "START slave until MASTER_LOG_FILE='master-bin.000001', MASTER_LOG_POS=4, MASTER_USE_GTID=NO, MASTER_DEMOTE_TO_SLAVE=1"
+    },
+    {
+      "line": 30,
+      "sql": "START slave until RELAY_LOG_FILE='master-bin.000001', RELAY_LOG_POS=4, MASTER_USE_GTID=NO, MASTER_DEMOTE_TO_SLAVE=1"
+    },
+    {
+      "line": 41,
+      "sql": "START slave until MASTER_LOG_FILE='master-bin.000001', RELAY_LOG_POS=4"
+    },
+    {
+      "line": 44,
+      "sql": "START slave until RELAY_LOG_FILE='master-bin.000001', MASTER_LOG_POS=4"
+    },
+    {
+      "line": 47,
+      "sql": "START slave until MASTER_LOG_FILE='master-bin.000001'"
+    },
+    {
+      "line": 50,
+      "sql": "START slave until RELAY_LOG_FILE='master-bin.000001'"
+    },
+    {
+      "line": 53,
+      "sql": "START slave until RELAY_LOG_POS=4"
+    },
+    {
+      "line": 56,
+      "sql": "START slave until MASTER_LOG_POS=4"
+    },
+    {
+      "line": 64,
+      "sql": "START slave until MASTER_LOG_FILE='master-bin.000001', MASTER_LOG_POS=4"
+    },
+    {
+      "line": 67,
+      "sql": "START slave until RELAY_LOG_FILE='master-bin.000001', RELAY_LOG_POS=4"
+    },
+    {
+      "line": 70,
+      "sql": "START slave UNTIL MASTER_GTID_POS = '0-1-1'"
+    }
+  ],
+  "expected_li": [
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'MASTER_USE_GTID=NO, MASTER_DEMOTE_TO_SLAVE=1' at line 1"
+    ],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'MASTER_USE_GTID=NO, MASTER_DEMOTE_TO_SLAVE=1' at line 1",
+      "ER_BAD_SLAVE: Dummy error which should be treated as a passing test as this is a parser test not a logical one"
+    ],
+    [
+      "ERROR HY000: Incorrect parameter or combination of parameters for START SLAVE UNTIL"
+    ],
+    [
+      "ERROR HY000: Incorrect parameter or combination of parameters for START SLAVE UNTIL"
+    ],
+    [
+      "ERROR HY000: Incorrect parameter or combination of parameters for START SLAVE UNTIL"
+    ],
+    [
+      "ERROR HY000: Incorrect parameter or combination of parameters for START SLAVE UNTIL"
+    ],
+    [
+      "ERROR HY000: Incorrect parameter or combination of parameters for START SLAVE UNTIL"
+    ],
+    [
+      "ERROR HY000: Incorrect parameter or combination of parameters for START SLAVE UNTIL"
+    ],
+    [
+      "ERROR HY000: Misconfigured slave: MASTER_HOST was not set; Fix in config file or with CHANGE MASTER TO"
+    ],
+    [
+      "ERROR HY000: Misconfigured slave: MASTER_HOST was not set; Fix in config file or with CHANGE MASTER TO"
+    ],
+    [
+      "ERROR HY000: Misconfigured slave: MASTER_HOST was not set; Fix in config file or with CHANGE MASTER TO",
+      "==== End of test main.start_slave_until ===="
+    ]
+  ]
+}

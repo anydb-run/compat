@@ -1,0 +1,54 @@
+{
+  "name": "grant_plugin",
+  "category": "privilege",
+  "source": "mysql-test/main/grant_plugin.test",
+  "statement_li": [
+    {
+      "line": 12,
+      "sql": "install soname 'auth_0x0100'"
+    },
+    {
+      "line": 13,
+      "sql": "CREATE USER foo@localhost IDENTIFIED VIA auth_0x0100"
+    },
+    {
+      "line": 14,
+      "sql": "uninstall plugin auth_0x0100"
+    },
+    {
+      "line": 16,
+      "sql": "create table t as select Priv from mysql.global_priv where User = \"foo\" and host=\"localhost\""
+    },
+    {
+      "line": 18,
+      "sql": "SET PASSWORD FOR foo@localhost = \"1111\""
+    },
+    {
+      "line": 19,
+      "sql": "select global_priv.Priv = t.Priv as \"Nothing changed\" from mysql.global_priv join t where User = \"foo\" and host=\"localhost\""
+    },
+    {
+      "line": 21,
+      "sql": "drop table t"
+    },
+    {
+      "line": 23,
+      "sql": "DROP USER foo@localhost"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [
+      "ERROR HY000: Plugin 'auth_0x0100' is not loaded"
+    ],
+    [
+      "Nothing changed",
+      "1"
+    ],
+    [],
+    []
+  ]
+}

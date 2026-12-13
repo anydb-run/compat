@@ -1,0 +1,267 @@
+{
+  "name": "subselect_offset",
+  "category": "other",
+  "source": "mysql-test/main/subselect_offset.test",
+  "statement_li": [
+    {
+      "line": 5,
+      "sql": "create table t1 (a int)"
+    },
+    {
+      "line": 6,
+      "sql": "insert into t1 values (1),(2)"
+    },
+    {
+      "line": 7,
+      "sql": "create table t2 (a int)"
+    },
+    {
+      "line": 8,
+      "sql": "insert into t2 values (1),(2),(3)"
+    },
+    {
+      "line": 11,
+      "sql": "select t1.a in (select t2.a from t2 offset 10 rows) from t1"
+    },
+    {
+      "line": 13,
+      "sql": "select t1.a not in (select t2.a from t2 offset 10 rows) from t1"
+    },
+    {
+      "line": 15,
+      "sql": "select t1.a = any (select t2.a from t2 offset 10 rows) from t1"
+    },
+    {
+      "line": 17,
+      "sql": "select t1.a > all (select t2.a from t2 offset 10 rows) from t1"
+    },
+    {
+      "line": 19,
+      "sql": "select t1.a in ((select t2.a from t2 offset 10 rows)) from t1"
+    },
+    {
+      "line": 21,
+      "sql": "select t1.a in (select t2.a from t2 union select t2.a from t2 offset 10 rows)\nfrom t1"
+    },
+    {
+      "line": 24,
+      "sql": "select t1.a in (select t2.a from t2 union (select t2.a from t2 offset 10 rows))\nfrom t1"
+    },
+    {
+      "line": 27,
+      "sql": "select row(t1.a, 1) in (select t2.a, 1 from t2 offset 10 rows) from t1"
+    },
+    {
+      "line": 29,
+      "sql": "select * from t1 where t1.a in (select t2.a from t2 offset 10 rows)"
+    },
+    {
+      "line": 31,
+      "sql": "prepare stmt from \"select t1.a in (select t2.a from t2 offset ? rows) from t1\""
+    },
+    {
+      "line": 33,
+      "sql": "select t1.a in (select t2.a from t2 limit 1 offset 10) from t1"
+    },
+    {
+      "line": 35,
+      "sql": "select * from t1 where t1.a in (values (1),(2) offset 1 rows)"
+    },
+    {
+      "line": 38,
+      "sql": "select exists (select t2.a from t2 offset 10 rows) from t1"
+    },
+    {
+      "line": 39,
+      "sql": "select (select t2.a from t2 order by t2.a offset 2 rows) from t1"
+    },
+    {
+      "line": 41,
+      "sql": "select a from t1 where exists (select * from t2 where t2.a=t1.a offset 1 rows)"
+    },
+    {
+      "line": 43,
+      "sql": "select a from t1 where exists (select * from t2 where t2.a=t1.a limit 1)",
+      "sorted": true
+    },
+    {
+      "line": 46,
+      "sql": "create view v1 as select (select t2.a from t2 order by t2.a offset 2 rows) as c"
+    },
+    {
+      "line": 47,
+      "sql": "create view v2 as select a from t2 order by a offset 2 rows"
+    },
+    {
+      "line": 48,
+      "sql": "create view v3 as select a from t2 union select a from t2 order by a\noffset 2 rows"
+    },
+    {
+      "line": 50,
+      "sql": "create view v4 as values (1),(2) offset 1 rows"
+    },
+    {
+      "line": 51,
+      "sql": "show create view v1"
+    },
+    {
+      "line": 52,
+      "sql": "show create view v2"
+    },
+    {
+      "line": 53,
+      "sql": "show create view v3"
+    },
+    {
+      "line": 54,
+      "sql": "show create view v4"
+    },
+    {
+      "line": 55,
+      "sql": "select * from v1"
+    },
+    {
+      "line": 56,
+      "sql": "select * from v2"
+    },
+    {
+      "line": 57,
+      "sql": "select * from v3"
+    },
+    {
+      "line": 58,
+      "sql": "select * from v4"
+    },
+    {
+      "line": 59,
+      "sql": "explain extended select a from t2 order by a offset 2 rows"
+    },
+    {
+      "line": 60,
+      "sql": "drop view v1, v2, v3, v4"
+    },
+    {
+      "line": 63,
+      "sql": "select * from (select a from t2 order by a offset 2 rows) dt"
+    },
+    {
+      "line": 64,
+      "sql": "explain select * from (select a from t2 order by a offset 2 rows) dt"
+    },
+    {
+      "line": 66,
+      "sql": "drop table t1, t2"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [
+      "ERROR 42000: This version of MariaDB doesn't yet support 'OFFSET & IN/ALL/ANY/SOME subquery'"
+    ],
+    [
+      "ERROR 42000: This version of MariaDB doesn't yet support 'OFFSET & IN/ALL/ANY/SOME subquery'"
+    ],
+    [
+      "ERROR 42000: This version of MariaDB doesn't yet support 'OFFSET & IN/ALL/ANY/SOME subquery'"
+    ],
+    [
+      "ERROR 42000: This version of MariaDB doesn't yet support 'OFFSET & IN/ALL/ANY/SOME subquery'"
+    ],
+    [
+      "ERROR 42000: This version of MariaDB doesn't yet support 'OFFSET & IN/ALL/ANY/SOME subquery'"
+    ],
+    [
+      "ERROR 42000: This version of MariaDB doesn't yet support 'OFFSET & IN/ALL/ANY/SOME subquery'"
+    ],
+    [
+      "ERROR 42000: This version of MariaDB doesn't yet support 'OFFSET & IN/ALL/ANY/SOME subquery'"
+    ],
+    [
+      "ERROR 42000: This version of MariaDB doesn't yet support 'OFFSET & IN/ALL/ANY/SOME subquery'"
+    ],
+    [
+      "ERROR 42000: This version of MariaDB doesn't yet support 'OFFSET & IN/ALL/ANY/SOME subquery'"
+    ],
+    [
+      "ERROR 42000: This version of MariaDB doesn't yet support 'OFFSET & IN/ALL/ANY/SOME subquery'"
+    ],
+    [
+      "ERROR 42000: This version of MariaDB doesn't yet support 'LIMIT & IN/ALL/ANY/SOME subquery'"
+    ],
+    [
+      "ERROR 42000: This version of MariaDB doesn't yet support 'OFFSET & IN/ALL/ANY/SOME subquery'"
+    ],
+    [
+      "exists (select t2.a from t2 offset 10 rows)",
+      "0",
+      "0"
+    ],
+    [
+      "(select t2.a from t2 order by t2.a offset 2 rows)",
+      "3",
+      "3"
+    ],
+    [
+      "a"
+    ],
+    [
+      "a",
+      "1",
+      "2"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "View\tCreate View\tcharacter_set_client\tcollation_connection",
+      "v1\tCREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `v1` AS select (select `t2`.`a` from `t2` order by `t2`.`a` offset 2 rows) AS `c`\tlatin1\tlatin1_swedish_ci"
+    ],
+    [
+      "View\tCreate View\tcharacter_set_client\tcollation_connection",
+      "v2\tCREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `v2` AS select `t2`.`a` AS `a` from `t2` order by `t2`.`a` offset 2 rows\tlatin1\tlatin1_swedish_ci"
+    ],
+    [
+      "View\tCreate View\tcharacter_set_client\tcollation_connection",
+      "v3\tCREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `v3` AS select `t2`.`a` AS `a` from `t2` union select `t2`.`a` AS `a` from `t2` order by `a` offset 2 rows\tlatin1\tlatin1_swedish_ci"
+    ],
+    [
+      "View\tCreate View\tcharacter_set_client\tcollation_connection",
+      "v4\tCREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `v4` AS values (1),(2) offset 1 rows\tlatin1\tlatin1_swedish_ci"
+    ],
+    [
+      "c",
+      "3"
+    ],
+    [
+      "a",
+      "3"
+    ],
+    [
+      "a",
+      "3"
+    ],
+    [
+      "1",
+      "2"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt2\tALL\tNULL\tNULL\tNULL\tNULL\t3\t100.00\tUsing filesort"
+    ],
+    [],
+    [
+      "a",
+      "3"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t3",
+      "2\tDERIVED\tt2\tALL\tNULL\tNULL\tNULL\tNULL\t3\tUsing filesort"
+    ],
+    []
+  ]
+}

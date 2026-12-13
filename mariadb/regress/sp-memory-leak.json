@@ -1,0 +1,56 @@
+{
+  "name": "sp-memory-leak",
+  "category": "other",
+  "source": "mysql-test/main/sp-memory-leak.test",
+  "statement_li": [
+    {
+      "line": 7,
+      "sql": "BEGIN NOT ATOMIC\n  IF SCALAR() expected_THEN_here;\nEND"
+    },
+    {
+      "line": 16,
+      "sql": "BEGIN NOT ATOMIC\n  WHILE SCALAR() expected_DO_here;\nEND"
+    },
+    {
+      "line": 25,
+      "sql": "BEGIN NOT ATOMIC\n  REPEAT SELECT 1; UNTIL SCALAR() expected_END_here;\nEND"
+    },
+    {
+      "line": 38,
+      "sql": "BEGIN NOT ATOMIC\n  DECLARE cur CURSOR (a INT) FOR SELECT a+1;\n  OPEN cur(sp_followed_by_syntax_error();\n  CLOSE cur;\nEND;"
+    },
+    {
+      "line": 48,
+      "sql": "BEGIN NOT ATOMIC\n  DECLARE cur CURSOR (a INT) FOR SELECT a+1;\n  OPEN cur(1,sp_followed_by_syntax_error();\n  CLOSE cur;\nEND;"
+    }
+  ],
+  "expected_li": [
+    [
+      "$$",
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'expected_THEN_here;",
+      "END' at line 2"
+    ],
+    [
+      "$$",
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'expected_DO_here;",
+      "END' at line 2"
+    ],
+    [
+      "$$",
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'expected_END_here;",
+      "END' at line 2"
+    ],
+    [
+      "$$",
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near ';",
+      "CLOSE cur;",
+      "END' at line 3"
+    ],
+    [
+      "$$",
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near ';",
+      "CLOSE cur;",
+      "END' at line 3"
+    ]
+  ]
+}

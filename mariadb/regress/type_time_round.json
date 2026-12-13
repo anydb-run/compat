@@ -1,0 +1,753 @@
+{
+  "name": "type_time_round",
+  "category": "type",
+  "source": "mysql-test/main/type_time_round.test",
+  "statement_li": [
+    {
+      "line": 1,
+      "sql": "SET sql_mode=IF(@@version LIKE '%MariaDB%', 'TIME_ROUND_FRACTIONAL', '')"
+    },
+    {
+      "line": 2,
+      "sql": "SET @default_sql_mode=@@sql_mode"
+    },
+    {
+      "line": 8,
+      "sql": "CREATE TABLE t1 (a TIME(3), b TIME(4))"
+    },
+    {
+      "line": 9,
+      "sql": "INSERT INTO t1 VALUES(NULL,'00:00:00.9999')"
+    },
+    {
+      "line": 10,
+      "sql": "UPDATE t1 SET a=b"
+    },
+    {
+      "line": 11,
+      "sql": "SELECT a FROM t1"
+    },
+    {
+      "line": 12,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 14,
+      "sql": "CREATE TABLE t1 (a TIME(3), b VARCHAR(64))"
+    },
+    {
+      "line": 15,
+      "sql": "INSERT INTO t1 VALUES(NULL,'00:00:00.9999')"
+    },
+    {
+      "line": 16,
+      "sql": "INSERT INTO t1 VALUES(NULL,'00:00:00.9999999')"
+    },
+    {
+      "line": 17,
+      "sql": "UPDATE t1 SET a=b"
+    },
+    {
+      "line": 18,
+      "sql": "SELECT a FROM t1"
+    },
+    {
+      "line": 19,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 21,
+      "sql": "CREATE TABLE t1 (a TIME(3), b DECIMAL(38,10))"
+    },
+    {
+      "line": 22,
+      "sql": "INSERT INTO t1 VALUES(NULL,0.9999)"
+    },
+    {
+      "line": 23,
+      "sql": "INSERT INTO t1 VALUES(NULL,0.9999999)"
+    },
+    {
+      "line": 24,
+      "sql": "UPDATE t1 SET a=b"
+    },
+    {
+      "line": 25,
+      "sql": "SELECT a FROM t1"
+    },
+    {
+      "line": 26,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 28,
+      "sql": "CREATE TABLE t1 (a TIME(3), b DOUBLE)"
+    },
+    {
+      "line": 29,
+      "sql": "INSERT INTO t1 VALUES(NULL,0.9999)"
+    },
+    {
+      "line": 30,
+      "sql": "INSERT INTO t1 VALUES(NULL,0.9999999)"
+    },
+    {
+      "line": 31,
+      "sql": "UPDATE t1 SET a=b"
+    },
+    {
+      "line": 32,
+      "sql": "SELECT a FROM t1"
+    },
+    {
+      "line": 33,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 35,
+      "sql": "CREATE TABLE t1 (a TIME(6), b VARCHAR(64))"
+    },
+    {
+      "line": 36,
+      "sql": "INSERT INTO t1 VALUES(NULL,'00:00:00.9999999')"
+    },
+    {
+      "line": 37,
+      "sql": "UPDATE t1 SET a=b"
+    },
+    {
+      "line": 38,
+      "sql": "SELECT a FROM t1"
+    },
+    {
+      "line": 39,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 41,
+      "sql": "CREATE TABLE t1 (a TIME(6), b DECIMAL(38,10))"
+    },
+    {
+      "line": 42,
+      "sql": "INSERT INTO t1 VALUES(NULL,0.9999999)"
+    },
+    {
+      "line": 43,
+      "sql": "UPDATE t1 SET a=b"
+    },
+    {
+      "line": 44,
+      "sql": "SELECT a FROM t1"
+    },
+    {
+      "line": 45,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 47,
+      "sql": "CREATE TABLE t1 (a TIME(6), b DOUBLE)"
+    },
+    {
+      "line": 48,
+      "sql": "INSERT INTO t1 VALUES(NULL,0.9999999)"
+    },
+    {
+      "line": 49,
+      "sql": "UPDATE t1 SET a=b"
+    },
+    {
+      "line": 50,
+      "sql": "SELECT a FROM t1"
+    },
+    {
+      "line": 51,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 57,
+      "sql": "CREATE TABLE t1 (a TIME(4))"
+    },
+    {
+      "line": 58,
+      "sql": "INSERT INTO t1 VALUES('00:00:00.9999')"
+    },
+    {
+      "line": 59,
+      "sql": "ALTER TABLE t1 MODIFY a TIME(3)"
+    },
+    {
+      "line": 60,
+      "sql": "SELECT a FROM t1"
+    },
+    {
+      "line": 61,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 63,
+      "sql": "CREATE TABLE t1 (a VARCHAR(64))"
+    },
+    {
+      "line": 64,
+      "sql": "INSERT INTO t1 VALUES('00:00:00.9999')"
+    },
+    {
+      "line": 65,
+      "sql": "INSERT INTO t1 VALUES('00:00:00.9999999')"
+    },
+    {
+      "line": 66,
+      "sql": "ALTER TABLE t1 MODIFY a TIME(3)"
+    },
+    {
+      "line": 67,
+      "sql": "SELECT a FROM t1"
+    },
+    {
+      "line": 68,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 70,
+      "sql": "CREATE TABLE t1 (a DECIMAL(38,10))"
+    },
+    {
+      "line": 71,
+      "sql": "INSERT INTO t1 VALUES(0.9999)"
+    },
+    {
+      "line": 72,
+      "sql": "INSERT INTO t1 VALUES(0.9999999)"
+    },
+    {
+      "line": 73,
+      "sql": "ALTER TABLE t1 MODIFY a TIME(3)"
+    },
+    {
+      "line": 74,
+      "sql": "SELECT a FROM t1"
+    },
+    {
+      "line": 75,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 77,
+      "sql": "CREATE TABLE t1 (a DOUBLE)"
+    },
+    {
+      "line": 78,
+      "sql": "INSERT INTO t1 VALUES(0.9999)"
+    },
+    {
+      "line": 79,
+      "sql": "INSERT INTO t1 VALUES(0.9999999)"
+    },
+    {
+      "line": 80,
+      "sql": "ALTER TABLE t1 MODIFY a TIME(3)"
+    },
+    {
+      "line": 81,
+      "sql": "SELECT a FROM t1"
+    },
+    {
+      "line": 82,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 88,
+      "sql": "CREATE TABLE t1 (a TIME(4))"
+    },
+    {
+      "line": 89,
+      "sql": "INSERT INTO t1 VALUES('00:00:00.9999')"
+    },
+    {
+      "line": 90,
+      "sql": "SELECT a, CAST(a AS TIME(3)) FROM t1"
+    },
+    {
+      "line": 91,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 93,
+      "sql": "CREATE TABLE t1 (a VARCHAR(64))"
+    },
+    {
+      "line": 94,
+      "sql": "INSERT INTO t1 VALUES('00:00:00.9999')"
+    },
+    {
+      "line": 95,
+      "sql": "INSERT INTO t1 VALUES('00:00:00.9999999')"
+    },
+    {
+      "line": 96,
+      "sql": "SELECT a, CAST(a AS TIME(3)) FROM t1"
+    },
+    {
+      "line": 97,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 99,
+      "sql": "CREATE TABLE t1 (a DECIMAL(38,10))"
+    },
+    {
+      "line": 100,
+      "sql": "INSERT INTO t1 VALUES(0.9999)"
+    },
+    {
+      "line": 101,
+      "sql": "INSERT INTO t1 VALUES(0.9999999)"
+    },
+    {
+      "line": 102,
+      "sql": "SELECT a, CAST(a AS TIME(3)) FROM t1"
+    },
+    {
+      "line": 103,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 105,
+      "sql": "CREATE TABLE t1 (a DOUBLE)"
+    },
+    {
+      "line": 106,
+      "sql": "INSERT INTO t1 VALUES(0.9999)"
+    },
+    {
+      "line": 107,
+      "sql": "INSERT INTO t1 VALUES(0.9999999)"
+    },
+    {
+      "line": 108,
+      "sql": "SELECT a, CAST(a AS TIME(3)) FROM t1"
+    },
+    {
+      "line": 109,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 111,
+      "sql": "CREATE TABLE t1 (a VARCHAR(64))"
+    },
+    {
+      "line": 112,
+      "sql": "INSERT INTO t1 VALUES('00:00:00.9999999')"
+    },
+    {
+      "line": 113,
+      "sql": "SELECT a, CAST(a AS TIME(6)) FROM t1"
+    },
+    {
+      "line": 114,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 116,
+      "sql": "CREATE TABLE t1 (a DECIMAL(38,10))"
+    },
+    {
+      "line": 117,
+      "sql": "INSERT INTO t1 VALUES(0.9999999)"
+    },
+    {
+      "line": 118,
+      "sql": "SELECT a, CAST(a AS TIME(6)) FROM t1"
+    },
+    {
+      "line": 119,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 121,
+      "sql": "CREATE TABLE t1 (a DOUBLE)"
+    },
+    {
+      "line": 122,
+      "sql": "INSERT INTO t1 VALUES(0.9999999)"
+    },
+    {
+      "line": 123,
+      "sql": "SELECT a, CAST(a AS TIME(6)) FROM t1"
+    },
+    {
+      "line": 124,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 131,
+      "sql": "SET time_zone='+00:00'"
+    },
+    {
+      "line": 132,
+      "sql": "SET timestamp=UNIX_TIMESTAMP('2010-12-31 23:59:59.999999')"
+    },
+    {
+      "line": 133,
+      "sql": "CREATE OR REPLACE TABLE t1 (id SERIAL, a TIME(4))"
+    },
+    {
+      "line": 134,
+      "sql": "INSERT INTO t1 (a) VALUES (now(6))"
+    },
+    {
+      "line": 135,
+      "sql": "INSERT INTO t1 (a) VALUES (CURRENT_TIMESTAMP(6))"
+    },
+    {
+      "line": 136,
+      "sql": "INSERT INTO t1 (a) VALUES (CURRENT_TIME(6))"
+    },
+    {
+      "line": 137,
+      "sql": "SELECT * FROM t1"
+    },
+    {
+      "line": 138,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 139,
+      "sql": "SET timestamp=DEFAULT"
+    },
+    {
+      "line": 140,
+      "sql": "SET time_zone=DEFAULT"
+    },
+    {
+      "line": 147,
+      "sql": "CREATE TABLE t1 (a TIME(6))"
+    },
+    {
+      "line": 148,
+      "sql": "INSERT INTO t1 VALUES (0.999999)"
+    },
+    {
+      "line": 149,
+      "sql": "INSERT INTO t1 VALUES (0.9999999)"
+    },
+    {
+      "line": 150,
+      "sql": "SELECT * FROM t1 WHERE a=0.9999999"
+    },
+    {
+      "line": 151,
+      "sql": "SELECT * FROM t1 WHERE a='0.9999999'"
+    },
+    {
+      "line": 152,
+      "sql": "SELECT * FROM t1 WHERE a='0.9999999' AND a>='0.9999999'"
+    },
+    {
+      "line": 153,
+      "sql": "SELECT * FROM t1 WHERE a='0.9999999' AND CONCAT(a)='00:00:01.000000'"
+    },
+    {
+      "line": 154,
+      "sql": "EXPLAIN EXTENDED SELECT * FROM t1 WHERE a='0.9999999' AND a>='0.9999999'"
+    },
+    {
+      "line": 155,
+      "sql": "EXPLAIN EXTENDED SELECT * FROM t1 WHERE a='0.9999999' AND CONCAT(a)='00:00:01.000000'"
+    },
+    {
+      "line": 156,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 163,
+      "sql": "CREATE TABLE t1 (a VARCHAR(64))"
+    },
+    {
+      "line": 164,
+      "sql": "INSERT t1 VALUES ('22:59:59.9999999')"
+    },
+    {
+      "line": 165,
+      "sql": "SELECT * FROM t1 WHERE a=TIME'23:00:00'"
+    },
+    {
+      "line": 166,
+      "sql": "SELECT * FROM t1 WHERE CONCAT(a)=TIME'23:00:00'"
+    },
+    {
+      "line": 167,
+      "sql": "SELECT * FROM t1 WHERE COALESCE(a)=TIME'23:00:00'"
+    },
+    {
+      "line": 168,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 170,
+      "sql": "CREATE TABLE t1 (a DECIMAL(32,7))"
+    },
+    {
+      "line": 171,
+      "sql": "INSERT t1 VALUES (225959.9999999)"
+    },
+    {
+      "line": 172,
+      "sql": "SELECT * FROM t1 WHERE a=TIME'23:00:00'"
+    },
+    {
+      "line": 173,
+      "sql": "SELECT * FROM t1 WHERE COALESCE(a)=TIME'23:00:00'"
+    },
+    {
+      "line": 174,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 182,
+      "sql": "SELECT TIME'838:59:59.999999'"
+    },
+    {
+      "line": 184,
+      "sql": "SELECT TIME'838:59:59.9999999'"
+    },
+    {
+      "line": 186,
+      "sql": "SELECT TIME'839:00:00'"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "00:00:01.000"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "00:00:01.000",
+      "00:00:01.000"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "00:00:01.000",
+      "00:00:00.000"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "00:00:01.000",
+      "00:00:00.000"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "00:00:01.000000"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "00:00:00.000000"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "00:00:00.000000"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "00:00:01.000"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "00:00:01.000",
+      "00:00:01.000"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "00:00:01.000",
+      "00:00:00.000"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "00:00:01.000",
+      "00:00:01.000"
+    ],
+    [],
+    [],
+    [],
+    [
+      "a\tCAST(a AS TIME(3))",
+      "00:00:00.9999\t00:00:01.000"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a\tCAST(a AS TIME(3))",
+      "00:00:00.9999\t00:00:01.000",
+      "00:00:00.9999999\t00:00:01.000"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a\tCAST(a AS TIME(3))",
+      "0.9999000000\t00:00:01.000",
+      "0.9999999000\tNULL"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a\tCAST(a AS TIME(3))",
+      "0.9999\t00:00:01.000",
+      "0.9999999\tNULL"
+    ],
+    [],
+    [],
+    [],
+    [
+      "a\tCAST(a AS TIME(6))",
+      "00:00:00.9999999\t00:00:01.000000"
+    ],
+    [],
+    [],
+    [],
+    [
+      "a\tCAST(a AS TIME(6))",
+      "0.9999999000\tNULL"
+    ],
+    [],
+    [],
+    [],
+    [
+      "a\tCAST(a AS TIME(6))",
+      "0.9999999\tNULL"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "id\ta",
+      "1\t24:00:00.0000",
+      "2\t24:00:00.0000",
+      "3\t24:00:00.0000"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "00:00:00.000000",
+      "00:00:00.000000"
+    ],
+    [
+      "a"
+    ],
+    [
+      "a"
+    ],
+    [
+      "a"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00\tUsing where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00\tUsing where"
+    ],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "22:59:59.9999999"
+    ],
+    [
+      "a",
+      "22:59:59.9999999"
+    ],
+    [
+      "a",
+      "22:59:59.9999999"
+    ],
+    [],
+    [],
+    [],
+    [
+      "a"
+    ],
+    [
+      "a"
+    ],
+    [],
+    [
+      "TIME'838:59:59.999999'",
+      "838:59:59.999999"
+    ],
+    [
+      "ERROR HY000: Incorrect TIME value: '838:59:59.9999999'"
+    ],
+    [
+      "ERROR HY000: Incorrect TIME value: '839:00:00'"
+    ]
+  ]
+}

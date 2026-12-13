@@ -1,0 +1,462 @@
+{
+  "name": "row-checksum",
+  "category": "other",
+  "source": "mysql-test/main/row-checksum.test",
+  "statement_li": [
+    {
+      "line": 8,
+      "sql": "create table t1 (a int null, v varchar(100)) engine=myisam checksum=0"
+    },
+    {
+      "line": 9,
+      "sql": "insert into t1 values(null, null), (1, \"hello\")"
+    },
+    {
+      "line": 10,
+      "sql": "checksum table t1"
+    },
+    {
+      "line": 11,
+      "sql": "checksum table t1 quick"
+    },
+    {
+      "line": 12,
+      "sql": "checksum table t1 extended"
+    },
+    {
+      "line": 13,
+      "sql": "drop table if exists t1"
+    },
+    {
+      "line": 14,
+      "sql": "create table t1 (a int null, v varchar(100)) engine=myisam checksum=1"
+    },
+    {
+      "line": 15,
+      "sql": "insert into t1 values(null, null), (1, \"hello\")"
+    },
+    {
+      "line": 16,
+      "sql": "checksum table t1"
+    },
+    {
+      "line": 17,
+      "sql": "checksum table t1 quick"
+    },
+    {
+      "line": 18,
+      "sql": "checksum table t1 extended"
+    },
+    {
+      "line": 19,
+      "sql": "drop table if exists t1"
+    },
+    {
+      "line": 21,
+      "sql": "create table t1 (a int null, v varchar(100)) engine=innodb checksum=0"
+    },
+    {
+      "line": 22,
+      "sql": "insert into t1 values(null, null), (1, \"hello\")"
+    },
+    {
+      "line": 23,
+      "sql": "checksum table t1"
+    },
+    {
+      "line": 24,
+      "sql": "checksum table t1 quick"
+    },
+    {
+      "line": 25,
+      "sql": "checksum table t1 extended"
+    },
+    {
+      "line": 26,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 28,
+      "sql": "create table t1 (a int null, v varchar(100)) engine=maria checksum=0"
+    },
+    {
+      "line": 29,
+      "sql": "insert into t1 values(null, null), (1, \"hello\")"
+    },
+    {
+      "line": 30,
+      "sql": "checksum table t1"
+    },
+    {
+      "line": 31,
+      "sql": "checksum table t1 quick"
+    },
+    {
+      "line": 32,
+      "sql": "checksum table t1 extended"
+    },
+    {
+      "line": 33,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 34,
+      "sql": "create table t1 (a int null, v varchar(100)) engine=maria checksum=1"
+    },
+    {
+      "line": 35,
+      "sql": "insert into t1 values(null, null), (1, \"hello\")"
+    },
+    {
+      "line": 36,
+      "sql": "checksum table t1"
+    },
+    {
+      "line": 37,
+      "sql": "checksum table t1 quick"
+    },
+    {
+      "line": 38,
+      "sql": "checksum table t1 extended"
+    },
+    {
+      "line": 39,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 46,
+      "sql": "create table t1 (a int null, v varchar(100)) engine=myisam checksum=1 row_format=fixed"
+    },
+    {
+      "line": 47,
+      "sql": "insert into t1 values(null, null), (1, \"hello\")"
+    },
+    {
+      "line": 48,
+      "sql": "checksum table t1"
+    },
+    {
+      "line": 49,
+      "sql": "checksum table t1 quick"
+    },
+    {
+      "line": 50,
+      "sql": "checksum table t1 extended"
+    },
+    {
+      "line": 51,
+      "sql": "drop table if exists t1"
+    },
+    {
+      "line": 53,
+      "sql": "create table t1 (a int null, v varchar(100)) engine=innodb checksum=0 row_format=compact"
+    },
+    {
+      "line": 54,
+      "sql": "insert into t1 values(null, null), (1, \"hello\")"
+    },
+    {
+      "line": 55,
+      "sql": "checksum table t1"
+    },
+    {
+      "line": 56,
+      "sql": "checksum table t1 quick"
+    },
+    {
+      "line": 57,
+      "sql": "checksum table t1 extended"
+    },
+    {
+      "line": 58,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 64,
+      "sql": "CREATE TABLE t1 ( c1 int NOT NULL, c2 int NOT NULL, c4 varchar(20), c5 varchar(20), c6 varchar(20), c7 varchar(20), c8 varchar(20), c9 varchar(20), c10 varchar(20), c11 varchar(20), c12 varchar(20), c13 varchar(20), c14 varchar(20), c15 varchar(20), c16 varchar(20), c19 int NOT NULL, c20 int NOT NULL, c21 varchar(20), c22 VARCHAR(20), c23 varchar(20))"
+    },
+    {
+      "line": 66,
+      "sql": "insert into t1 values (5,0,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,0,0,\"dog\",NULL,NULL)"
+    },
+    {
+      "line": 68,
+      "sql": "CHECKSUM TABLE t1 EXTENDED"
+    },
+    {
+      "line": 69,
+      "sql": "UPDATE t1 SET c21='cat' WHERE  c1=5"
+    },
+    {
+      "line": 71,
+      "sql": "CHECKSUM TABLE t1 EXTENDED"
+    },
+    {
+      "line": 73,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 82,
+      "sql": "create table t1 ( a int, b int as (a) virtual, c text) engine=myisam checksum=1"
+    },
+    {
+      "line": 83,
+      "sql": "insert ignore t1 values (1,2,'foo'),(2,3,'bar')"
+    },
+    {
+      "line": 84,
+      "sql": "checksum table t1 extended"
+    },
+    {
+      "line": 85,
+      "sql": "checksum table t1"
+    },
+    {
+      "line": 86,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 88,
+      "sql": "create table t1 ( a int, b int as (a) virtual, c text, key(b)) engine=myisam checksum=1"
+    },
+    {
+      "line": 89,
+      "sql": "insert ignore t1 values (1,2,'foo'),(2,3,'bar')"
+    },
+    {
+      "line": 90,
+      "sql": "checksum table t1 extended"
+    },
+    {
+      "line": 91,
+      "sql": "checksum table t1"
+    },
+    {
+      "line": 92,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 94,
+      "sql": "create table t1 ( a int, b int as (a) stored, c text) engine=myisam checksum=1"
+    },
+    {
+      "line": 95,
+      "sql": "insert ignore t1 values (1,2,'foo'),(2,3,'bar')"
+    },
+    {
+      "line": 96,
+      "sql": "checksum table t1 extended"
+    },
+    {
+      "line": 97,
+      "sql": "checksum table t1"
+    },
+    {
+      "line": 98,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 108,
+      "sql": "SET SQL_MODE=\"\""
+    },
+    {
+      "line": 110,
+      "sql": "CREATE TABLE t (v1 VARCHAR (255) AS (c1) PERSISTENT, c1 VARCHAR(50)) COLLATE=latin1_general_ci ENGINE=MyISAM"
+    },
+    {
+      "line": 111,
+      "sql": "INSERT INTO t VALUES(1,0xff00fef0)"
+    },
+    {
+      "line": 112,
+      "sql": "CHECKSUM TABLE t EXTENDED"
+    },
+    {
+      "line": 114,
+      "sql": "drop table t"
+    },
+    {
+      "line": 117,
+      "sql": "CREATE TABLE t (a BLOB, b BLOB GENERATED ALWAYS AS (a) VIRTUAL) ENGINE=MyISAM"
+    },
+    {
+      "line": 118,
+      "sql": "INSERT INTO t values (1,1),(2,2)"
+    },
+    {
+      "line": 119,
+      "sql": "CHECKSUM TABLE t"
+    },
+    {
+      "line": 121,
+      "sql": "drop table t"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "Table\tChecksum",
+      "test.t1\t229851577"
+    ],
+    [
+      "Table\tChecksum",
+      "test.t1\tNULL"
+    ],
+    [
+      "Table\tChecksum",
+      "test.t1\t229851577"
+    ],
+    [],
+    [],
+    [],
+    [
+      "Table\tChecksum",
+      "test.t1\t229851577"
+    ],
+    [
+      "Table\tChecksum",
+      "test.t1\t229851577"
+    ],
+    [
+      "Table\tChecksum",
+      "test.t1\t229851577"
+    ],
+    [],
+    [],
+    [],
+    [
+      "Table\tChecksum",
+      "test.t1\t229851577"
+    ],
+    [
+      "Table\tChecksum",
+      "test.t1\tNULL"
+    ],
+    [
+      "Table\tChecksum",
+      "test.t1\t229851577"
+    ],
+    [],
+    [],
+    [],
+    [
+      "Table\tChecksum",
+      "test.t1\t229851577"
+    ],
+    [
+      "Table\tChecksum",
+      "test.t1\tNULL"
+    ],
+    [
+      "Table\tChecksum",
+      "test.t1\t229851577"
+    ],
+    [],
+    [],
+    [],
+    [
+      "Table\tChecksum",
+      "test.t1\t229851577"
+    ],
+    [
+      "Table\tChecksum",
+      "test.t1\t229851577"
+    ],
+    [
+      "Table\tChecksum",
+      "test.t1\t229851577"
+    ],
+    [],
+    [],
+    [],
+    [
+      "Table\tChecksum",
+      "test.t1\t3885665021"
+    ],
+    [
+      "Table\tChecksum",
+      "test.t1\t3885665021"
+    ],
+    [
+      "Table\tChecksum",
+      "test.t1\t3885665021"
+    ],
+    [],
+    [],
+    [],
+    [
+      "Table\tChecksum",
+      "test.t1\t229851577"
+    ],
+    [
+      "Table\tChecksum",
+      "test.t1\tNULL"
+    ],
+    [
+      "Table\tChecksum",
+      "test.t1\t229851577"
+    ],
+    [],
+    [],
+    [],
+    [
+      "Table\tChecksum",
+      "test.t1\t2514025256"
+    ],
+    [],
+    [
+      "Table\tChecksum",
+      "test.t1\t2326430205"
+    ],
+    [],
+    [],
+    [],
+    [
+      "Table\tChecksum",
+      "test.t1\t4101438232"
+    ],
+    [
+      "Table\tChecksum",
+      "test.t1\t4101438232"
+    ],
+    [],
+    [],
+    [],
+    [
+      "Table\tChecksum",
+      "test.t1\t4101438232"
+    ],
+    [
+      "Table\tChecksum",
+      "test.t1\t4101438232"
+    ],
+    [],
+    [],
+    [],
+    [
+      "Table\tChecksum",
+      "test.t1\t2897795735"
+    ],
+    [
+      "Table\tChecksum",
+      "test.t1\t2897795735"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "Table\tChecksum",
+      "test.t\t1051406892"
+    ],
+    [],
+    [],
+    [],
+    [
+      "Table\tChecksum",
+      "test.t\t3642141250"
+    ],
+    []
+  ]
+}

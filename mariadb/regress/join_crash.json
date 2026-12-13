@@ -1,0 +1,176 @@
+{
+  "name": "join_crash",
+  "category": "query",
+  "source": "mysql-test/main/join_crash.test",
+  "statement_li": [
+    {
+      "line": 6,
+      "sql": "DROP TABLE IF EXISTS t1,t2,t3,t4"
+    },
+    {
+      "line": 9,
+      "sql": "CREATE TABLE t1 (\n  project_id int(11) NOT NULL auto_increment,\n  project_row_lock int(11) NOT NULL default '0',\n  project_name varchar(80) NOT NULL default '',\n  client_ptr int(11) NOT NULL default '0',\n  project_contact_ptr int(11) default NULL,\n  client_contact_ptr int(11) default NULL,\n  billing_contact_ptr int(11) default NULL,\n  comments mediumtext,\n  PRIMARY KEY  (project_id),\n  UNIQUE KEY project (client_ptr,project_name)\n) ENGINE=MyISAM PACK_KEYS=1"
+    },
+    {
+      "line": 22,
+      "sql": "INSERT INTO t1 VALUES (1,0,'Rejected Time',1,NULL,NULL,NULL,NULL)"
+    },
+    {
+      "line": 23,
+      "sql": "INSERT INTO t1 VALUES (209,0,'MDGRAD Proposal/Investigation',97,NULL,NULL,NULL,'')"
+    },
+    {
+      "line": 24,
+      "sql": "INSERT INTO t1 VALUES (208,0,'Font 9 Design',84,NULL,NULL,NULL,'')"
+    },
+    {
+      "line": 25,
+      "sql": "INSERT INTO t1 VALUES (207,0,'Web Based Order Processing',95,NULL,NULL,NULL,'')"
+    },
+    {
+      "line": 26,
+      "sql": "INSERT INTO t1 VALUES (205,0,'Mac Screen Saver',95,NULL,NULL,NULL,'')"
+    },
+    {
+      "line": 27,
+      "sql": "INSERT INTO t1 VALUES (206,0,'Web Site',96,NULL,NULL,NULL,'')"
+    },
+    {
+      "line": 28,
+      "sql": "INSERT INTO t1 VALUES (204,0,'Magnafire Glue',94,NULL,NULL,NULL,'')"
+    },
+    {
+      "line": 29,
+      "sql": "INSERT INTO t1 VALUES (203,0,'Print Bid',93,NULL,NULL,NULL,'')"
+    },
+    {
+      "line": 30,
+      "sql": "INSERT INTO t1 VALUES (202,0,'EPOC Port',92,NULL,NULL,NULL,'')"
+    },
+    {
+      "line": 31,
+      "sql": "INSERT INTO t1 VALUES (201,0,'TravelMate',88,NULL,NULL,NULL,'')"
+    },
+    {
+      "line": 33,
+      "sql": "CREATE TABLE t2 (\n  period_id int(11) NOT NULL auto_increment,\n  period_type enum('user_table','client_table','role_table','member_table','project_table') default NULL,\n  period_key int(11) default NULL,\n  start_date datetime default NULL,\n  end_date datetime default NULL,\n  work_load int(11) default NULL,\n  PRIMARY KEY  (period_id),\n  KEY period_index (period_type,period_key),\n  KEY date_index (start_date,end_date)\n) ENGINE=MyISAM PACK_KEYS=1"
+    },
+    {
+      "line": 45,
+      "sql": "INSERT INTO t2 VALUES (1,'user_table',98,'2000-01-01 00:00:00',NULL,NULL)"
+    },
+    {
+      "line": 46,
+      "sql": "INSERT INTO t2 VALUES (2,'user_table',99,'2000-01-01 00:00:00',NULL,NULL)"
+    },
+    {
+      "line": 47,
+      "sql": "INSERT INTO t2 VALUES (3,'user_table',100,'2000-01-01 00:00:00',NULL,NULL)"
+    },
+    {
+      "line": 48,
+      "sql": "INSERT INTO t2 VALUES (49,'project_table',148,'2000-01-01 00:00:00',NULL,NULL)"
+    },
+    {
+      "line": 49,
+      "sql": "INSERT INTO t2 VALUES (50,'client_table',68,'2000-01-01 00:00:00',NULL,NULL)"
+    },
+    {
+      "line": 50,
+      "sql": "INSERT INTO t2 VALUES (51,'project_table',149,'2000-01-01 00:00:00',NULL,NULL)"
+    },
+    {
+      "line": 51,
+      "sql": "INSERT INTO t2 VALUES (52,'project_table',150,'2000-01-01 00:00:00',NULL,NULL)"
+    },
+    {
+      "line": 52,
+      "sql": "INSERT INTO t2 VALUES (53,'client_table',69,'2000-01-01 00:00:00',NULL,NULL)"
+    },
+    {
+      "line": 53,
+      "sql": "INSERT INTO t2 VALUES (54,'project_table',151,'2000-01-01 00:00:00',NULL,NULL)"
+    },
+    {
+      "line": 54,
+      "sql": "INSERT INTO t2 VALUES (55,'client_table',70,'2000-01-01 00:00:00',NULL,NULL)"
+    },
+    {
+      "line": 55,
+      "sql": "INSERT INTO t2 VALUES (155,'role_table',1,'2000-01-01 00:00:00',NULL,NULL)"
+    },
+    {
+      "line": 56,
+      "sql": "INSERT INTO t2 VALUES (156,'role_table',2,'2000-01-01 00:00:00',NULL,NULL)"
+    },
+    {
+      "line": 57,
+      "sql": "INSERT INTO t2 VALUES (160,'member_table',1,'2000-01-01 00:00:00',NULL,1)"
+    },
+    {
+      "line": 58,
+      "sql": "INSERT INTO t2 VALUES (161,'member_table',2,'2000-01-01 00:00:00',NULL,1)"
+    },
+    {
+      "line": 59,
+      "sql": "INSERT INTO t2 VALUES (162,'member_table',3,'2000-01-01 00:00:00',NULL,1)"
+    },
+    {
+      "line": 61,
+      "sql": "CREATE TABLE t3 (\n  budget_id int(11) NOT NULL auto_increment,\n  project_ptr int(11) NOT NULL default '0',\n  po_number varchar(20) NOT NULL default '',\n  status enum('open','closed') default NULL,\n  date_received datetime default NULL,\n  amount_received float(10,2) default NULL,\n  adjustment float(10,2) default NULL,\n  PRIMARY KEY  (budget_id),\n  UNIQUE KEY po (project_ptr,po_number)\n) ENGINE=MyISAM PACK_KEYS=1"
+    },
+    {
+      "line": 73,
+      "sql": "CREATE TABLE t4 (\n  client_id int(11) NOT NULL auto_increment,\n  client_row_lock int(11) NOT NULL default '0',\n  client_name varchar(80) NOT NULL default '',\n  contact_ptr int(11) default NULL,\n  comments mediumtext,\n  PRIMARY KEY  (client_id),\n  UNIQUE KEY client_name (client_name)\n) ENGINE=MyISAM PACK_KEYS=1"
+    },
+    {
+      "line": 83,
+      "sql": "INSERT INTO t4 VALUES (1,0,'CPS',NULL,NULL)"
+    },
+    {
+      "line": 88,
+      "sql": "select distinct\n    t1.project_id as project_id,\n    t1.project_name as project_name,\n    t1.client_ptr as client_ptr,\n    t1.comments as comments,\n    sum( t3.amount_received ) + sum( t3.adjustment ) as total_budget\nfrom\n    t2 as client_period ,\n    t2 as project_period,\n    t3 left join t1 on (t3.project_ptr = t1.project_id and\n                        t3.date_received <= '2001-03-22 14:15:09')\n       left join t4 on t4.client_id = t1.client_ptr\n   where\n        1\n        and ( client_period.period_type = 'client_table'\n            and client_period.period_key = t4.client_id\n            and ( client_period.start_date <= '2001-03-22 14:15:09' or isnull( client_period.start_date ))\n            and ( client_period.end_date > '2001-03-21 14:15:09' or isnull( client_period.end_date ))\n            )\n        and ( project_period.period_type = 'project_table'\n        and project_period.period_key = t1.project_id\n        and ( project_period.start_date <= '2001-03-22 14:15:09' or isnull( project_period.start_date ))\n        and ( project_period.end_date > '2001-03-21 14:15:09' or isnull( project_period.end_date )) )\n    group by\n        client_id,\n        project_id ,\n        client_period.period_id ,\n        project_period.period_id\n    order by\n        client_name asc,\n        project_name asc"
+    },
+    {
+      "line": 119,
+      "sql": "DROP TABLE t1,t2,t3,t4"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "project_id\tproject_name\tclient_ptr\tcomments\ttotal_budget"
+    ],
+    []
+  ]
+}

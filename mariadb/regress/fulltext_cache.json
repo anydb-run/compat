@@ -1,0 +1,139 @@
+{
+  "name": "fulltext_cache",
+  "category": "other",
+  "source": "mysql-test/main/fulltext_cache.test",
+  "statement_li": [
+    {
+      "line": 6,
+      "sql": "drop table if exists t1, t2"
+    },
+    {
+      "line": 9,
+      "sql": "CREATE TABLE t1 (\n  id int(10) unsigned NOT NULL auto_increment,\n  q varchar(255) default NULL,\n  PRIMARY KEY (id)\n)"
+    },
+    {
+      "line": 14,
+      "sql": "INSERT INTO t1 VALUES (1,'aaaaaaaaa dsaass de')"
+    },
+    {
+      "line": 15,
+      "sql": "INSERT INTO t1 VALUES (2,'ssde df s fsda sad er')"
+    },
+    {
+      "line": 16,
+      "sql": "CREATE TABLE t2 (\n  id int(10) unsigned NOT NULL auto_increment,\n  id2 int(10) unsigned default NULL,\n  item varchar(255) default NULL,\n  PRIMARY KEY (id),\n  FULLTEXT KEY item(item)\n)"
+    },
+    {
+      "line": 23,
+      "sql": "INSERT INTO t2 VALUES (1,1,'sushi')"
+    },
+    {
+      "line": 24,
+      "sql": "INSERT INTO t2 VALUES (2,1,'Bolo de Chocolate')"
+    },
+    {
+      "line": 25,
+      "sql": "INSERT INTO t2 VALUES (3,1,'Feijoada')"
+    },
+    {
+      "line": 26,
+      "sql": "INSERT INTO t2 VALUES (4,1,'Mousse de Chocolate')"
+    },
+    {
+      "line": 27,
+      "sql": "INSERT INTO t2 VALUES (5,2,'um copo de Vodka')"
+    },
+    {
+      "line": 28,
+      "sql": "INSERT INTO t2 VALUES (6,2,'um chocolate Snickers')"
+    },
+    {
+      "line": 29,
+      "sql": "INSERT INTO t2 VALUES (7,1,'Bife')"
+    },
+    {
+      "line": 30,
+      "sql": "INSERT INTO t2 VALUES (8,1,'Pizza de Salmao')"
+    },
+    {
+      "line": 32,
+      "sql": "SELECT t1.q, t2.item, t2.id, round(MATCH t2.item AGAINST ('sushi'),6)\nas x FROM t1, t2 WHERE (t2.id2 = t1.id) ORDER BY x DESC,t2.id"
+    },
+    {
+      "line": 35,
+      "sql": "SELECT t1.q, t2.item, t2.id, MATCH t2.item AGAINST ('sushi' IN BOOLEAN MODE)\nas x FROM t1, t2 WHERE (t2.id2 = t1.id) ORDER BY x DESC,t2.id"
+    },
+    {
+      "line": 38,
+      "sql": "SELECT t1.q, t2.item, t2.id, round(MATCH t2.item AGAINST ('sushi'),6)\nas x FROM t2, t1 WHERE (t2.id2 = t1.id) ORDER BY x DESC,t2.id"
+    },
+    {
+      "line": 41,
+      "sql": "SELECT t1.q, t2.item, t2.id, MATCH t2.item AGAINST ('sushi' IN BOOLEAN MODE)\nas x FROM t2, t1 WHERE (t2.id2 = t1.id) ORDER BY x DESC,t2.id"
+    },
+    {
+      "line": 44,
+      "sql": "drop table t1, t2"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "q\titem\tid\tx",
+      "aaaaaaaaa dsaass de\tsushi\t1\t1.923787",
+      "aaaaaaaaa dsaass de\tBolo de Chocolate\t2\t0.000000",
+      "aaaaaaaaa dsaass de\tFeijoada\t3\t0.000000",
+      "aaaaaaaaa dsaass de\tMousse de Chocolate\t4\t0.000000",
+      "ssde df s fsda sad er\tum copo de Vodka\t5\t0.000000",
+      "ssde df s fsda sad er\tum chocolate Snickers\t6\t0.000000",
+      "aaaaaaaaa dsaass de\tBife\t7\t0.000000",
+      "aaaaaaaaa dsaass de\tPizza de Salmao\t8\t0.000000"
+    ],
+    [
+      "q\titem\tid\tx",
+      "aaaaaaaaa dsaass de\tsushi\t1\t1",
+      "aaaaaaaaa dsaass de\tBolo de Chocolate\t2\t0",
+      "aaaaaaaaa dsaass de\tFeijoada\t3\t0",
+      "aaaaaaaaa dsaass de\tMousse de Chocolate\t4\t0",
+      "ssde df s fsda sad er\tum copo de Vodka\t5\t0",
+      "ssde df s fsda sad er\tum chocolate Snickers\t6\t0",
+      "aaaaaaaaa dsaass de\tBife\t7\t0",
+      "aaaaaaaaa dsaass de\tPizza de Salmao\t8\t0"
+    ],
+    [
+      "q\titem\tid\tx",
+      "aaaaaaaaa dsaass de\tsushi\t1\t1.923787",
+      "aaaaaaaaa dsaass de\tBolo de Chocolate\t2\t0.000000",
+      "aaaaaaaaa dsaass de\tFeijoada\t3\t0.000000",
+      "aaaaaaaaa dsaass de\tMousse de Chocolate\t4\t0.000000",
+      "ssde df s fsda sad er\tum copo de Vodka\t5\t0.000000",
+      "ssde df s fsda sad er\tum chocolate Snickers\t6\t0.000000",
+      "aaaaaaaaa dsaass de\tBife\t7\t0.000000",
+      "aaaaaaaaa dsaass de\tPizza de Salmao\t8\t0.000000"
+    ],
+    [
+      "q\titem\tid\tx",
+      "aaaaaaaaa dsaass de\tsushi\t1\t1",
+      "aaaaaaaaa dsaass de\tBolo de Chocolate\t2\t0",
+      "aaaaaaaaa dsaass de\tFeijoada\t3\t0",
+      "aaaaaaaaa dsaass de\tMousse de Chocolate\t4\t0",
+      "ssde df s fsda sad er\tum copo de Vodka\t5\t0",
+      "ssde df s fsda sad er\tum chocolate Snickers\t6\t0",
+      "aaaaaaaaa dsaass de\tBife\t7\t0",
+      "aaaaaaaaa dsaass de\tPizza de Salmao\t8\t0"
+    ],
+    []
+  ]
+}

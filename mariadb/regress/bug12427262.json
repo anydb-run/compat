@@ -1,0 +1,144 @@
+{
+  "name": "bug12427262",
+  "category": "other",
+  "source": "mysql-test/main/bug12427262.test",
+  "statement_li": [
+    {
+      "line": 9,
+      "sql": "create database show_table_lw_db"
+    },
+    {
+      "line": 10,
+      "sql": "use show_table_lw_db"
+    },
+    {
+      "line": 11,
+      "sql": "create table t1 (c1 int)"
+    },
+    {
+      "line": 12,
+      "sql": "create table t2 (c1 int)"
+    },
+    {
+      "line": 13,
+      "sql": "create table t3 (c1 int)"
+    },
+    {
+      "line": 14,
+      "sql": "create table t4 (c1 int)"
+    },
+    {
+      "line": 15,
+      "sql": "create table t5 (c1 int)"
+    },
+    {
+      "line": 16,
+      "sql": "create table t6 (c1 int)"
+    },
+    {
+      "line": 17,
+      "sql": "create table t7 (c1 int)"
+    },
+    {
+      "line": 18,
+      "sql": "create table t8 (c1 int)"
+    },
+    {
+      "line": 19,
+      "sql": "create table t9 (c1 int)"
+    },
+    {
+      "line": 20,
+      "sql": "create table t10 (c1 int)"
+    },
+    {
+      "line": 26,
+      "sql": "select Sum(ALL(COUNT_READ)) from performance_schema.file_summary_by_instance where FILE_NAME\nlike \"%show_table_lw_db%\" AND FILE_NAME like \"%.frm%\" AND EVENT_NAME='wait/io/file/sql/FRM'\ninto @count_read_before"
+    },
+    {
+      "line": 30,
+      "sql": "show tables"
+    },
+    {
+      "line": 34,
+      "sql": "select Sum(ALL(COUNT_READ)) from performance_schema.file_summary_by_instance where FILE_NAME\nlike \"%show_table_lw_db%\" AND FILE_NAME like \"%.frm%\" AND EVENT_NAME='wait/io/file/sql/FRM'\ninto @count_read_after"
+    },
+    {
+      "line": 39,
+      "sql": "select @count_read_after-@count_read_before"
+    },
+    {
+      "line": 41,
+      "sql": "show full tables"
+    },
+    {
+      "line": 46,
+      "sql": "select Sum(ALL(COUNT_READ)) from performance_schema.file_summary_by_instance where FILE_NAME\nlike \"%show_table_lw_db%\" AND FILE_NAME like \"%.frm%\" AND EVENT_NAME='wait/io/file/sql/FRM'\ninto @count_read_after"
+    },
+    {
+      "line": 51,
+      "sql": "select @count_read_after-@count_read_before"
+    },
+    {
+      "line": 55,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 56,
+      "sql": "drop database show_table_lw_db"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "Tables_in_show_table_lw_db",
+      "t1",
+      "t10",
+      "t2",
+      "t3",
+      "t4",
+      "t5",
+      "t6",
+      "t7",
+      "t8",
+      "t9"
+    ],
+    [],
+    [
+      "@count_read_after-@count_read_before",
+      "0.00000000000000000000000000000000000000"
+    ],
+    [
+      "Tables_in_show_table_lw_db\tTable_type",
+      "t1\tBASE TABLE",
+      "t10\tBASE TABLE",
+      "t2\tBASE TABLE",
+      "t3\tBASE TABLE",
+      "t4\tBASE TABLE",
+      "t5\tBASE TABLE",
+      "t6\tBASE TABLE",
+      "t7\tBASE TABLE",
+      "t8\tBASE TABLE",
+      "t9\tBASE TABLE"
+    ],
+    [],
+    [
+      "@count_read_after-@count_read_before",
+      "10.00000000000000000000000000000000000000"
+    ],
+    [],
+    []
+  ]
+}

@@ -1,0 +1,372 @@
+{
+  "name": "type_temporal_innodb",
+  "category": "type",
+  "source": "mysql-test/main/type_temporal_innodb.test",
+  "statement_li": [
+    {
+      "line": 12,
+      "sql": "SELECT TIME'00:00:00'=''"
+    },
+    {
+      "line": 14,
+      "sql": "CREATE TABLE t1 (a ENUM('a'), b TIME, c INT, KEY(b)) ENGINE=InnoDB"
+    },
+    {
+      "line": 15,
+      "sql": "INSERT IGNORE INTO t1 VALUES ('','00:00:00',0)"
+    },
+    {
+      "line": 16,
+      "sql": "SELECT * FROM t1 WHERE b=''"
+    },
+    {
+      "line": 17,
+      "sql": "SELECT * FROM t1 IGNORE KEY (b) WHERE b=''"
+    },
+    {
+      "line": 18,
+      "sql": "SELECT * FROM t1 WHERE a=b"
+    },
+    {
+      "line": 19,
+      "sql": "SELECT 1 FROM t1 WHERE (SELECT a FROM t1 group by c) = b"
+    },
+    {
+      "line": 21,
+      "sql": "ALTER TABLE t1 ENGINE=MyISAM"
+    },
+    {
+      "line": 22,
+      "sql": "SELECT * FROM t1 WHERE b=''"
+    },
+    {
+      "line": 23,
+      "sql": "SELECT * FROM t1 IGNORE KEY (b) WHERE b=''"
+    },
+    {
+      "line": 24,
+      "sql": "SELECT * FROM t1 WHERE a=b"
+    },
+    {
+      "line": 25,
+      "sql": "SELECT 1 FROM t1 WHERE (SELECT a FROM t1 group by c) = b"
+    },
+    {
+      "line": 26,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 29,
+      "sql": "SELECT DATE'0000-00-00'=''"
+    },
+    {
+      "line": 31,
+      "sql": "CREATE TABLE t1 (a ENUM('a'), b DATE, c INT, KEY(b)) ENGINE=InnoDB"
+    },
+    {
+      "line": 32,
+      "sql": "INSERT IGNORE INTO t1 VALUES ('','0000-00-00',0)"
+    },
+    {
+      "line": 33,
+      "sql": "SELECT * FROM t1 WHERE b=''"
+    },
+    {
+      "line": 34,
+      "sql": "SELECT * FROM t1 IGNORE KEY (b) WHERE b=''"
+    },
+    {
+      "line": 35,
+      "sql": "SELECT * FROM t1 WHERE a=b"
+    },
+    {
+      "line": 36,
+      "sql": "SELECT 1 FROM t1 WHERE (SELECT a FROM t1 group by c) = b"
+    },
+    {
+      "line": 38,
+      "sql": "ALTER TABLE t1 ENGINE=MyISAM"
+    },
+    {
+      "line": 39,
+      "sql": "SELECT * FROM t1 WHERE b=''"
+    },
+    {
+      "line": 40,
+      "sql": "SELECT * FROM t1 IGNORE KEY (b) WHERE b=''"
+    },
+    {
+      "line": 41,
+      "sql": "SELECT * FROM t1 WHERE a=b"
+    },
+    {
+      "line": 42,
+      "sql": "SELECT 1 FROM t1 WHERE (SELECT a FROM t1 group by c) = b"
+    },
+    {
+      "line": 43,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 46,
+      "sql": "SELECT TIMESTAMP'0000-00-00 00:00:00'=''"
+    },
+    {
+      "line": 48,
+      "sql": "CREATE TABLE t1 (a ENUM('a'), b DATETIME, c INT, KEY(b)) ENGINE=InnoDB"
+    },
+    {
+      "line": 49,
+      "sql": "INSERT IGNORE INTO t1 VALUES ('','0000-00-00 00:00:00',0)"
+    },
+    {
+      "line": 50,
+      "sql": "SELECT * FROM t1 WHERE b=''"
+    },
+    {
+      "line": 51,
+      "sql": "SELECT * FROM t1 IGNORE KEY (b) WHERE b=''"
+    },
+    {
+      "line": 52,
+      "sql": "SELECT * FROM t1 WHERE a=b"
+    },
+    {
+      "line": 53,
+      "sql": "SELECT 1 FROM t1 WHERE (SELECT a FROM t1 group by c) = b"
+    },
+    {
+      "line": 55,
+      "sql": "ALTER TABLE t1 ENGINE=MyISAM"
+    },
+    {
+      "line": 56,
+      "sql": "SELECT * FROM t1 WHERE b=''"
+    },
+    {
+      "line": 57,
+      "sql": "SELECT * FROM t1 IGNORE KEY (b) WHERE b=''"
+    },
+    {
+      "line": 58,
+      "sql": "SELECT * FROM t1 WHERE a=b"
+    },
+    {
+      "line": 59,
+      "sql": "SELECT 1 FROM t1 WHERE (SELECT a FROM t1 group by c) = b"
+    },
+    {
+      "line": 60,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 65,
+      "sql": "CREATE TABLE t1 (d DATE) ENGINE=InnoDB"
+    },
+    {
+      "line": 66,
+      "sql": "INSERT INTO t1 VALUES ('2012-12-21')"
+    },
+    {
+      "line": 67,
+      "sql": "SELECT * FROM t1 WHERE LEAST( UTC_TIME(), d )"
+    },
+    {
+      "line": 68,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 74,
+      "sql": "CREATE TABLE t1 (c1 DATE , c2 TIMESTAMP) ENGINE=InnoDB"
+    },
+    {
+      "line": 75,
+      "sql": "INSERT INTO t1  VALUES ('2006-07-17','0000-00-00 00:00:00')"
+    },
+    {
+      "line": 76,
+      "sql": "CREATE TABLE t2 (pk INT, a1 TIME) Engine=InnoDB"
+    },
+    {
+      "line": 77,
+      "sql": "INSERT INTO t2 VALUES (6,'00:00:00')"
+    },
+    {
+      "line": 78,
+      "sql": "SET SESSION sql_mode= 'strict_all_tables,no_zero_date'"
+    },
+    {
+      "line": 80,
+      "sql": "CREATE TABLE tbl SELECT * FROM t1 WHERE t1.c1 = (SELECT c2 FROM t2 WHERE pk = 6)"
+    },
+    {
+      "line": 82,
+      "sql": "DROP TABLE t1,t2"
+    },
+    {
+      "line": 83,
+      "sql": "SET sql_mode=DEFAULT"
+    },
+    {
+      "line": 93,
+      "sql": "CREATE TABLE t1 (f TIMESTAMP DEFAULT 0) ENGINE=InnoDB"
+    },
+    {
+      "line": 94,
+      "sql": "INSERT INTO t1 VALUES ('2024-02-29')"
+    },
+    {
+      "line": 95,
+      "sql": "SELECT * FROM t1 WHERE SUBSTR(1 FROM BIT_LENGTH(f) FOR DEFAULT(f))"
+    },
+    {
+      "line": 96,
+      "sql": "DROP TABLE t1"
+    }
+  ],
+  "expected_li": [
+    [
+      "TIME'00:00:00'=''",
+      "1"
+    ],
+    [],
+    [],
+    [
+      "a\tb\tc",
+      "\t00:00:00\t0"
+    ],
+    [
+      "a\tb\tc",
+      "\t00:00:00\t0"
+    ],
+    [
+      "a\tb\tc",
+      "\t00:00:00\t0"
+    ],
+    [
+      "1",
+      "1"
+    ],
+    [],
+    [
+      "a\tb\tc",
+      "\t00:00:00\t0"
+    ],
+    [
+      "a\tb\tc",
+      "\t00:00:00\t0"
+    ],
+    [
+      "a\tb\tc",
+      "\t00:00:00\t0"
+    ],
+    [
+      "1",
+      "1"
+    ],
+    [],
+    [
+      "DATE'0000-00-00'=''",
+      "1"
+    ],
+    [],
+    [],
+    [
+      "a\tb\tc",
+      "\t0000-00-00\t0"
+    ],
+    [
+      "a\tb\tc",
+      "\t0000-00-00\t0"
+    ],
+    [
+      "a\tb\tc",
+      "\t0000-00-00\t0"
+    ],
+    [
+      "1",
+      "1"
+    ],
+    [],
+    [
+      "a\tb\tc",
+      "\t0000-00-00\t0"
+    ],
+    [
+      "a\tb\tc",
+      "\t0000-00-00\t0"
+    ],
+    [
+      "a\tb\tc",
+      "\t0000-00-00\t0"
+    ],
+    [
+      "1",
+      "1"
+    ],
+    [],
+    [
+      "TIMESTAMP'0000-00-00 00:00:00'=''",
+      "1"
+    ],
+    [],
+    [],
+    [
+      "a\tb\tc",
+      "\t0000-00-00 00:00:00\t0"
+    ],
+    [
+      "a\tb\tc",
+      "\t0000-00-00 00:00:00\t0"
+    ],
+    [
+      "a\tb\tc",
+      "\t0000-00-00 00:00:00\t0"
+    ],
+    [
+      "1",
+      "1"
+    ],
+    [],
+    [
+      "a\tb\tc",
+      "\t0000-00-00 00:00:00\t0"
+    ],
+    [
+      "a\tb\tc",
+      "\t0000-00-00 00:00:00\t0"
+    ],
+    [
+      "a\tb\tc",
+      "\t0000-00-00 00:00:00\t0"
+    ],
+    [
+      "1",
+      "1"
+    ],
+    [],
+    [],
+    [],
+    [
+      "d",
+      "2012-12-21"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ERROR 22007: Truncated incorrect datetime value: '0000-00-00 00:00:00'"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "f"
+    ],
+    []
+  ]
+}

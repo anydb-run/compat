@@ -1,0 +1,95 @@
+{
+  "name": "fulltext_distinct",
+  "category": "other",
+  "source": "mysql-test/main/fulltext_distinct.test",
+  "statement_li": [
+    {
+      "line": 7,
+      "sql": "DROP TABLE IF EXISTS t1, t2"
+    },
+    {
+      "line": 10,
+      "sql": "CREATE TABLE t1 (\n id mediumint unsigned NOT NULL auto_increment,\n tag char(6) NOT NULL default '',\n value text NOT NULL default '',\n PRIMARY KEY (id),\n KEY kt(tag),\n KEY kv(value(15)),\n FULLTEXT KEY kvf(value)\n) ENGINE=MyISAM"
+    },
+    {
+      "line": 19,
+      "sql": "CREATE TABLE t2 (\n id_t2 mediumint unsigned NOT NULL default '0',\n id_t1 mediumint unsigned NOT NULL default '0',\n field_number tinyint unsigned NOT NULL default '0',\n PRIMARY KEY (id_t2,id_t1,field_number),\n KEY id_t1(id_t1)\n) ENGINE=MyISAM"
+    },
+    {
+      "line": 27,
+      "sql": "INSERT INTO t1 (tag,value) VALUES ('foo123','bar111')"
+    },
+    {
+      "line": 28,
+      "sql": "INSERT INTO t1 (tag,value) VALUES ('foo123','bar222')"
+    },
+    {
+      "line": 29,
+      "sql": "INSERT INTO t1 (tag,value) VALUES ('bar345','baz333 ar')"
+    },
+    {
+      "line": 31,
+      "sql": "INSERT INTO t2 VALUES (2231626,64280,0)"
+    },
+    {
+      "line": 32,
+      "sql": "INSERT INTO t2 VALUES (2231626,64281,0)"
+    },
+    {
+      "line": 33,
+      "sql": "INSERT INTO t2 VALUES (12346, 3, 1)"
+    },
+    {
+      "line": 35,
+      "sql": "SELECT * FROM t1"
+    },
+    {
+      "line": 35,
+      "sql": "SELECT * FROM t2"
+    },
+    {
+      "line": 37,
+      "sql": "SELECT DISTINCT t2.id_t2 FROM t2, t1\nWHERE MATCH (t1.value) AGAINST ('baz333') AND t1.id = t2.id_t1"
+    },
+    {
+      "line": 40,
+      "sql": "SELECT DISTINCT t2.id_t2 FROM t2, t1\nWHERE MATCH (t1.value) AGAINST ('baz333' IN BOOLEAN MODE)\nAND t1.id = t2.id_t1"
+    },
+    {
+      "line": 44,
+      "sql": "DROP TABLE t1, t2"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "id\ttag\tvalue",
+      "1\tfoo123\tbar111",
+      "2\tfoo123\tbar222",
+      "3\tbar345\tbaz333 ar"
+    ],
+    [
+      "id_t2\tid_t1\tfield_number",
+      "12346\t3\t1",
+      "2231626\t64280\t0",
+      "2231626\t64281\t0"
+    ],
+    [
+      "id_t2",
+      "12346"
+    ],
+    [
+      "id_t2",
+      "12346"
+    ],
+    []
+  ]
+}

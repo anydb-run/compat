@@ -1,0 +1,93 @@
+{
+  "name": "deprecated_features",
+  "category": "other",
+  "source": "mysql-test/main/deprecated_features.test",
+  "statement_li": [
+    {
+      "line": 2,
+      "sql": "set global log_bin_trust_routine_creators=1"
+    },
+    {
+      "line": 4,
+      "sql": "set table_type='MyISAM'"
+    },
+    {
+      "line": 6,
+      "sql": "select @@table_type='MyISAM'"
+    },
+    {
+      "line": 8,
+      "sql": "backup table t1 to 'data.txt'"
+    },
+    {
+      "line": 10,
+      "sql": "restore table t1 from 'data.txt'"
+    },
+    {
+      "line": 12,
+      "sql": "show plugin"
+    },
+    {
+      "line": 14,
+      "sql": "load table t1 from master"
+    },
+    {
+      "line": 16,
+      "sql": "load data from master"
+    },
+    {
+      "line": 18,
+      "sql": "SHOW INNODB STATUS"
+    },
+    {
+      "line": 20,
+      "sql": "create table t1 (t6 timestamp) type=myisam"
+    },
+    {
+      "line": 22,
+      "sql": "show table types"
+    },
+    {
+      "line": 24,
+      "sql": "show mutex status"
+    }
+  ],
+  "expected_li": [
+    [
+      "ERROR HY000: Unknown system variable 'log_bin_trust_routine_creators'"
+    ],
+    [
+      "ERROR HY000: Unknown system variable 'table_type'"
+    ],
+    [
+      "ERROR HY000: Unknown system variable 'table_type'"
+    ],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'table t1 to 'data.txt'' at line 1"
+    ],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'restore table t1 from 'data.txt'' at line 1"
+    ],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'plugin' at line 1"
+    ],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'table t1 from master' at line 1"
+    ],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'from master' at line 1"
+    ],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'INNODB STATUS' at line 1"
+    ],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'type=myisam' at line 1"
+    ],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'types' at line 1"
+    ],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'mutex status' at line 1"
+    ]
+  ]
+}

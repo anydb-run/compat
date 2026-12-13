@@ -1,0 +1,47 @@
+{
+  "name": "innodb_utf8",
+  "category": "other",
+  "source": "mysql-test/main/innodb_utf8.test",
+  "statement_li": [
+    {
+      "line": 11,
+      "sql": "drop table if exists t1"
+    },
+    {
+      "line": 18,
+      "sql": "CREATE TABLE t1 (a VARCHAR(5) COLLATE utf8_unicode_ci PRIMARY KEY)\nENGINE=InnoDB"
+    },
+    {
+      "line": 20,
+      "sql": "INSERT INTO t1 VALUES (0xEFBCA4EFBCA4EFBCA4)"
+    },
+    {
+      "line": 21,
+      "sql": "DELETE FROM t1"
+    },
+    {
+      "line": 22,
+      "sql": "INSERT INTO t1 VALUES ('DDD')"
+    },
+    {
+      "line": 23,
+      "sql": "SELECT * FROM t1"
+    },
+    {
+      "line": 24,
+      "sql": "DROP TABLE t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "DDD"
+    ],
+    []
+  ]
+}

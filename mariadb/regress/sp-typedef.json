@@ -1,0 +1,23 @@
+{
+  "name": "sp-typedef",
+  "category": "other",
+  "source": "mysql-test/main/sp-typedef.test",
+  "statement_li": [
+    {
+      "line": 6,
+      "sql": "CREATE PACKAGE pkg FUNCTION func (a IN INT) RETURN INT"
+    },
+    {
+      "line": 9,
+      "sql": "CREATE PACKAGE pkg FUNCTION func (a UNKNOWN) RETURN INT"
+    }
+  ],
+  "expected_li": [
+    [
+      "ERROR HY000: Unknown data type: 'IN'"
+    ],
+    [
+      "ERROR HY000: Unknown data type: 'UNKNOWN'"
+    ]
+  ]
+}

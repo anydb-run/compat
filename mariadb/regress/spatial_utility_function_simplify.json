@@ -1,0 +1,1347 @@
+{
+  "name": "spatial_utility_function_simplify",
+  "category": "other",
+  "source": "mysql-test/main/spatial_utility_function_simplify.test",
+  "statement_li": [
+    {
+      "line": 22,
+      "sql": "USE test"
+    },
+    {
+      "line": 24,
+      "sql": "CREATE TABLE gis_geometrycollection (fid INTEGER NOT NULL PRIMARY KEY, g GEOMETRY)"
+    },
+    {
+      "line": 31,
+      "sql": "SET @star_elem_vertical= 'POLYGON((5 0,15 25,25 0,15 5,5 0))'"
+    },
+    {
+      "line": 32,
+      "sql": "SET @star_elem_horizontal= 'POLYGON((25 0,0 15,30 15,22 10,25 0))'"
+    },
+    {
+      "line": 33,
+      "sql": "SET @star_center= 'POINT(15 10)'"
+    },
+    {
+      "line": 34,
+      "sql": "SET @star_top= 'POINT(15 25)'"
+    },
+    {
+      "line": 35,
+      "sql": "SET @star_bottom_left= 'POINT(5 0)'"
+    },
+    {
+      "line": 36,
+      "sql": "SET @star_bottom_right= 'POINT(25 0)'"
+    },
+    {
+      "line": 37,
+      "sql": "SET @star_bottom_points= 'MULTIPOINT(5 0,25 0)'"
+    },
+    {
+      "line": 38,
+      "sql": "SET @star_all_points= 'MULTIPOINT(5 0,25 0,15 10,15 25)'"
+    },
+    {
+      "line": 39,
+      "sql": "SET @star_line_horizontal= 'LINESTRING(10 15,20 15)'"
+    },
+    {
+      "line": 40,
+      "sql": "SET @star_line_vertical= 'LINESTRING(15 5,15 25)'"
+    },
+    {
+      "line": 41,
+      "sql": "SET @star_top_to_center= 'LINESTRING(15 25,15 10)'"
+    },
+    {
+      "line": 42,
+      "sql": "SET @star_lines_near_horizontal= 'MULTILINESTRING((25 0,0 15,15 30,0 5))'"
+    },
+    {
+      "line": 43,
+      "sql": "SET @star_lines_near_vertical= 'MULTILINESTRING((0 5,15 25,0 25))'"
+    },
+    {
+      "line": 44,
+      "sql": "SET @star= 'POLYGON((5 0,7 10,0 15,10 15,15 25,20 15,30 15,22 10,25 0,15 5,5 0))'"
+    },
+    {
+      "line": 45,
+      "sql": "SET @star_of_elems='MULTIPOLYGON(((5 0,15 25,25 0,15 5,5 0)),((25 0,0 15,30 15,22 10,25 0)))'"
+    },
+    {
+      "line": 46,
+      "sql": "SET @star_collection_elems='GEOMETRYCOLLECTION(MULTIPOLYGON(((5 0,15 25,25 0,15 5,5 0)),((25 0,0 15,30 15,22 10,25 0))),POLYGON((5 0,7 10,0 15,10 15,15 25,20 15,30 15,22 10,25 0,15 5,5 0)),LINESTRING(15 25,15 10),MULTIPOINT(5 0,25 0),POINT(15 25))'"
+    },
+    {
+      "line": 47,
+      "sql": "SET @star_collection_multilinestr='GEOMETRYCOLLECTION(MULTIPOLYGON(((5 0,15 25,25 0,15 5,5 0)),((25 0,0 15,30 15,22 10,25 0))),POLYGON((5 0,7 10,0 15,10 15,15 25,20 15,30 15,22 10,25 0,15 5,5 0)),MULTILINESTRING((25 0,0 15,15 30,0 5)),LINESTRING(15 25,15 10),MULTIPOINT(5 0,25 0),POINT(15 25))'"
+    },
+    {
+      "line": 50,
+      "sql": "INSERT INTO gis_geometrycollection VALUES\n (100,ST_GEOMFROMTEXT(@star)),\n (101,ST_GEOMFROMTEXT(@star_elem_vertical)),\n (102,ST_GEOMFROMTEXT(@star_elem_horizontal)),\n (103,ST_GEOMFROMTEXT(@star_of_elems)),\n (104,ST_GEOMFROMTEXT(@star_top)),\n (105,ST_GEOMFROMTEXT(@star_center)),\n (106,ST_GEOMFROMTEXT(@star_bottom_left)),\n (107,ST_GEOMFROMTEXT(@star_bottom_right)),\n (108,ST_GEOMFROMTEXT(@star_bottom_points)),\n (109,ST_GEOMFROMTEXT(@star_all_points)),\n (110,ST_GEOMFROMTEXT(@star_line_horizontal)),\n (111,ST_GEOMFROMTEXT(@star_line_vertical)),\n (112,ST_GEOMFROMTEXT(@star_top_to_center)),\n (113,ST_GEOMFROMTEXT(@star_lines_near_horizontal)),\n (114,ST_GEOMFROMTEXT(@star_lines_near_vertical)),\n (115,ST_GEOMFROMTEXT(@star_collection_elems)),\n (116,ST_GEOMFROMTEXT(@star_collection_multilinestr))"
+    },
+    {
+      "line": 73,
+      "sql": "SELECT count(ST_ASTEXT(g) != 'NULL') FROM gis_geometrycollection"
+    },
+    {
+      "line": 79,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('POINT(17 14)'), 1))"
+    },
+    {
+      "line": 81,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('POINT(-8 2)'), 2))"
+    },
+    {
+      "line": 83,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('POINT(9 0)'), 3))"
+    },
+    {
+      "line": 85,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('POINT(10 -8)'), 4))"
+    },
+    {
+      "line": 87,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('POINT(20 -2)'), 5))"
+    },
+    {
+      "line": 89,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('POINT(7 13)'), 10))"
+    },
+    {
+      "line": 91,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('POINT(-16 11)'), 1000))"
+    },
+    {
+      "line": 93,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('POINT(-5 -2)'), 2000000))"
+    },
+    {
+      "line": 95,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('POINT(-10 6)'), 1234567890)) c"
+    },
+    {
+      "line": 97,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('POINT(-16 -8)'), 111111111111)) c"
+    },
+    {
+      "line": 103,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('MULTIPOINT(19 -4, -2 -6, -8 2)'), 1)) c"
+    },
+    {
+      "line": 105,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('MULTIPOINT(-3 14, 19 8, 10 -8)'), 2)) c"
+    },
+    {
+      "line": 107,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('MULTIPOINT(1 -8, -1 12, -11 16)'), 3)) c"
+    },
+    {
+      "line": 109,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('MULTIPOINT(-16 11, -2 -7, -11 11)'), 4)) c"
+    },
+    {
+      "line": 111,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('MULTIPOINT(19 12, 0 9, 5 10, 20 -16, 7 -17, 9 -18, 19 -7)'), 10)) c"
+    },
+    {
+      "line": 113,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('MULTIPOINT(-1 11, -17 -11, -15 16, 6 -6, 11 -13, -4 -12, -13 -5)'), 1000)) c"
+    },
+    {
+      "line": 115,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('MULTIPOINT(17 -11, -19 -6, 5 17, -14 13, 20 13, 20 2, 0 -12)'), 200000)) c"
+    },
+    {
+      "line": 117,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('MULTIPOINT(-15 12, 17 -12, -7 14, 1 6, 19 -10, 11 -9, 0 -17)'), 9999999)) c"
+    },
+    {
+      "line": 119,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('MULTIPOINT(3 -13, 18 -2, -5 -13, -12 1, 20 0, -6 14, 5 -4)'), 1234567890)) c"
+    },
+    {
+      "line": 125,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('LINESTRING(0 0,5 5,10 10)'), 1)) c"
+    },
+    {
+      "line": 127,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('LINESTRING(0 0,5 0,5 5)'), 3.5)) c"
+    },
+    {
+      "line": 129,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('LINESTRING(0 0,5 0,5 5)'), 3.6)) c"
+    },
+    {
+      "line": 131,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('LINESTRING(0 0,4 4,6 -6,10 0)'), 5)) c"
+    },
+    {
+      "line": 133,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('LINESTRING(0 0,5 0,5 5,0 5,0 0)'), 3.5)) c"
+    },
+    {
+      "line": 135,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('LINESTRING(0 0,5 0,5 5,0 5,0 0)'), 3.6)) c"
+    },
+    {
+      "line": 137,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('LINESTRING(0 0,5 5,0 10,-5 5,0 0)'), 4.9)) c"
+    },
+    {
+      "line": 139,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('LINESTRING(0 0,5 5,0 10,-5 5,0 0)'), 5)) c"
+    },
+    {
+      "line": 141,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('LINESTRING(0 0,1 1,3 -3,5 5,7 -7,9 9,10 10)'), 1)) c"
+    },
+    {
+      "line": 150,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('LINESTRING(0 0,0 1,1 1,1 2,2 2,2 3,3 3,3 4,4 4,4 5,5 5)'), 0.8)) c"
+    },
+    {
+      "line": 152,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('LINESTRING(0 0,1 1,2 0,3 -1,4 0,5 1,6 0,7 -1,8 0,9 1,10 0)'), 0.9)) c"
+    },
+    {
+      "line": 154,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('LINESTRING(0 0,1 1,2 0,3 -1,4 0,5 1,6 0,7 -1,8 0,9 1,10 0)'), 1)) c"
+    },
+    {
+      "line": 156,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('LINESTRING(0 0,1 1,2 0,3 1,4 0,5 1,6 0,5 -1,4 0,3 -1,2 0,1 -1,0 0)'), 0.6)) c"
+    },
+    {
+      "line": 161,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('LINESTRING(0 0,1 1,2 0,3 1,4 0,5 1,6 0,5 -1,4 0,3 -1,2 0,1 -1,0 0)'), 0.8)) c"
+    },
+    {
+      "line": 167,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('MULTILINESTRING((0 0,5 5,10 10))'), 1)) c"
+    },
+    {
+      "line": 169,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('MULTILINESTRING((0 0,5 5,10 10),(0 0,5 0,5 5))'), 3.5)) c"
+    },
+    {
+      "line": 171,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('MULTILINESTRING((0 0,5 5,10 10),(0 0,5 0,5 5))'), 3.6)) c"
+    },
+    {
+      "line": 173,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('MULTILINESTRING((0 0,5 0,5 5),(0 0,5 0,5 5,0 5,0 0))'), 3.5)) c"
+    },
+    {
+      "line": 175,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('MULTILINESTRING((0 0,5 0,5 5),(0 0,5 0,5 5,0 5,0 0))'), 3.6)) c"
+    },
+    {
+      "line": 177,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('MULTILINESTRING((0 0,5 5,0 10),(0 0,-5 5,0 10))'), 4.9)) c"
+    },
+    {
+      "line": 179,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('MULTILINESTRING((0 0,5 5,0 10),(0 0,-5 5,0 10))'), 5)) c"
+    },
+    {
+      "line": 181,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('MULTILINESTRING((0 0,1 1,3 -3,5 5,7 -7,9 9,10 10,0 0))'), 1)) c"
+    },
+    {
+      "line": 189,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('MULTILINESTRING((0 0,0 1,1 1,1 2,2 2,2 3,3 3,3 4,4 4,4 5,5 5),'\n                                                             '(0 0,1 0,1 1,2 1,2 2,3 2,3 3,4 3,4 4,5 4,4 4))'), 0.7)) c"
+    },
+    {
+      "line": 192,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('MULTILINESTRING((0 0,1 1,2 0,3 1,4 0,5 1,6 0),(6 0,5 -1,4 0,3 -1,2 0,1 -1,0 0))'), 0.6)) c"
+    },
+    {
+      "line": 197,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('MULTILINESTRING((0 0,1 1,2 0,3 1,4 0,5 1,6 0),(6 0,5 -1,4 0,3 -1,2 0,1 -1,0 0))'), 0.8)) c"
+    },
+    {
+      "line": 204,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('POLYGON((0 0,4 4,6 -6,10 0,0 0,0 0,0 0))'), 5)) c"
+    },
+    {
+      "line": 206,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('POLYGON((0 0,0 5,5 5,5 0,0 0))'), 3.5)) c"
+    },
+    {
+      "line": 208,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('POLYGON((0 0,0 5,5 5,5 0,0 0))'), 3.6)) c"
+    },
+    {
+      "line": 210,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('POLYGON((0 0,10 10,-10 10,0 0))'), 14)) c"
+    },
+    {
+      "line": 212,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('POLYGON((0 0,10 10,-10 10,0 0))'), 15)) c"
+    },
+    {
+      "line": 214,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('POLYGON((0 0,5 5,0 10,-5 5,0 0))'), 4.9)) c"
+    },
+    {
+      "line": 216,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('POLYGON((0 0,5 5,0 10,-5 5,0 0))'), 5)) c"
+    },
+    {
+      "line": 218,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('POLYGON((0 0,1 1,3 -3,5 5,7 -7,9 9,10 10,0 0))'), 1)) c"
+    },
+    {
+      "line": 220,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('POLYGON((5 0,10 10,-10 10,-5 0,-10 -10,10 -10,5 0))'), 4.9)) c"
+    },
+    {
+      "line": 222,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('POLYGON((5 0,10 10,-10 10,-5 0,-10 -10,10 -10,5 0))'), 5)) c"
+    },
+    {
+      "line": 224,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('POLYGON((5 0,10 10,-10 10,-5 0,-10 -10,10 -10,5 0))'), 12)) c"
+    },
+    {
+      "line": 226,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('POLYGON((5 0,10 10,-10 10,-5 0,-10 -10,10 -10,5 0))'), 17)) c"
+    },
+    {
+      "line": 228,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('POLYGON((0 0,0 10,10 10,10 0,0 0,0 0,0 0,0 0),(4 4,4 6,6 6,6 4,4 4))'), 1.4)) c"
+    },
+    {
+      "line": 230,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('POLYGON((0 0,0 10,10 10,10 0,0 0,0 0,0 0,0 0),(4 4,4 6,6 6,6 4,4 4))'), 1.5)) c"
+    },
+    {
+      "line": 232,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('POLYGON((0 0,0 10,10 10,10 0,0 0,0 0,0 0,0 0),(4 4,4 6,6 6,6 4,4 4))'), 7)) c"
+    },
+    {
+      "line": 234,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('POLYGON((0 0,0 10,10 10,10 0,0 0,0 0,0 0,0 0),(4 4,4 6,6 6,6 4,4 4))'), 7.1)) c"
+    },
+    {
+      "line": 236,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('POLYGON((10 2,5 2,5 10,-5 10,-5 2,-10 2,-10 -2,-5 -2,-5 -10,5 -10,5 -2,10 -2,10 2))'), 3)) c"
+    },
+    {
+      "line": 238,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('POLYGON((10 2,5 2,5 10,-5 10,-5 2,-10 2,-10 -2,-5 -2,-5 -10,5 -10,5 -2,10 -2,10 2))'), 4)) c"
+    },
+    {
+      "line": 240,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('POLYGON((10 2,5 2,5 10,-5 10,-5 2,-10 2,-10 -2,-5 -2,-5 -10,5 -10,5 -2,10 -2,10 2))'), 5)) c"
+    },
+    {
+      "line": 242,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('POLYGON((10 2,5 2,5 10,-5 10,-5 2,-10 2,-10 -2,-5 -2,-5 -10,5 -10,5 -2,10 -2,10 2))'), 11)) c"
+    },
+    {
+      "line": 248,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('MULTIPOLYGON(((0 0,0 5,5 5,5 0,0 0)))'), 3.5)) c"
+    },
+    {
+      "line": 250,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('MULTIPOLYGON(((0 0,0 5,5 5,5 0,0 0)))'), 3.6)) c"
+    },
+    {
+      "line": 253,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('MULTIPOLYGON(((0 0,1 1,3 -3,5 5,7 -7,9 9,10 10,0 0)))'), 1)) c"
+    },
+    {
+      "line": 255,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('MULTIPOLYGON(((0 0,0 10,10 10,10 0,0 0,0 0,0 0,0 0),(4 4,4 6,6 6,6 4,4 4)))'), 1.4)) c"
+    },
+    {
+      "line": 257,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('MULTIPOLYGON(((0 0,0 10,10 10,10 0,0 0,0 0,0 0,0 0),(4 4,4 6,6 6,6 4,4 4)))'), 1.5)) c"
+    },
+    {
+      "line": 259,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('MULTIPOLYGON(((0 0,0 10,10 10,10 0,0 0,0 0,0 0,0 0),(4 4,4 6,6 6,6 4,4 4)))'), 7)) c"
+    },
+    {
+      "line": 261,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('MULTIPOLYGON(((0 0,0 10,10 10,10 0,0 0,0 0,0 0,0 0),(4 4,4 6,6 6,6 4,4 4)))'), 7.1)) c"
+    },
+    {
+      "line": 263,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('MULTIPOLYGON(((0 0,0 10,10 10,10 0,0 0,0 0,0 0,0 0)),((4 4,4 6,6 6,6 4,4 4,4 4,4 4,4 4)))'), 1.4)) c"
+    },
+    {
+      "line": 265,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('MULTIPOLYGON(((0 0,0 10,10 10,10 0,0 0,0 0,0 0,0 0)),((4 4,4 6,6 6,6 4,4 4,4 4,4 4,4 4)))'), 1.5)) c"
+    },
+    {
+      "line": 267,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('MULTIPOLYGON(((0 0,0 10,10 10,10 0,0 0,0 0,0 0,0 0)),((4 4,4 6,6 6,6 4,4 4,4 4,4 4,4 4)))'), 7)) c"
+    },
+    {
+      "line": 269,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('MULTIPOLYGON(((0 0,0 10,10 10,10 0,0 0,0 0,0 0,0 0)),((4 4,4 6,6 6,6 4,4 4,4 4,4 4,4 4)))'), 7.1)) c"
+    },
+    {
+      "line": 271,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('MULTIPOLYGON(((0 0,0 5,5 5,5 0,0 0)),((0 0,0 -5,-5 -5,-5 0,0 0)))'), 3.5)) c"
+    },
+    {
+      "line": 273,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('MULTIPOLYGON(((0 0,0 5,5 5,5 0,0 0)),((0 0,0 -5,-5 -5,-5 0,0 0)))'), 3.6)) c"
+    },
+    {
+      "line": 275,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('MULTIPOLYGON(((0 0,10 10,-10 10,0 0)),((0 0,-10 -10,10 -10,0 0)))'), 14)) c"
+    },
+    {
+      "line": 277,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('MULTIPOLYGON(((0 0,10 10,-10 10,0 0)),((0 0,-10 -10,10 -10,0 0)))'), 15)) c"
+    },
+    {
+      "line": 279,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('MULTIPOLYGON(((0 0,5 5,0 10,-5 5,0 0)),((0 0,-5 -5,0 -10,5 -5,0 0)))'), 4.9)) c"
+    },
+    {
+      "line": 281,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('MULTIPOLYGON(((0 0,5 5,0 10,-5 5,0 0)),((0 0,-5 -5,0 -10,5 -5,0 0)))'), 5)) c"
+    },
+    {
+      "line": 283,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('MULTIPOLYGON(((0 0,4 6,0 10,-4 6,0 0)),((0 0,-6 4,-10 0,-6 -4,0 0)),'\n                                                          '((0 0,-4 -6,0 -10,4 -6,0 0)),((0 0,6 -4,10 0,6 4,0 0)))'), 3)) c"
+    },
+    {
+      "line": 286,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('MULTIPOLYGON(((0 0,4 6,0 10,-4 6,0 0)),((0 0,-6 4,-10 0,-6 -4,0 0)),'\n                                                          '((0 0,-4 -6,0 -10,4 -6,0 0)),((0 0,6 -4,10 0,6 4,0 0)))'), 4)) c"
+    },
+    {
+      "line": 293,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION(POINT(0 0))'), 1)) c"
+    },
+    {
+      "line": 295,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION(MULTIPOINT(0 0,1 0,1 1,2 0,2 2))'), 1)) c"
+    },
+    {
+      "line": 297,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION(LINESTRING(0 0,5 0,5 5,0 5,0 0))'), 3.5)) c"
+    },
+    {
+      "line": 299,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION(LINESTRING(0 0,5 0,5 5,0 5,0 0))'), 3.6)) c"
+    },
+    {
+      "line": 301,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION(LINESTRING(0 0,4 4,6 -6,10 0))'), 5)) c"
+    },
+    {
+      "line": 303,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION(MULTILINESTRING((0 0,0 4,4 4),(0 0,5 0,5 5,0 5,0 0)))'), 3.5)) c"
+    },
+    {
+      "line": 305,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION(MULTILINESTRING((0 0,0 5,5 5),(0 0,5 0,5 5,0 5,0 0)))'), 3.6)) c"
+    },
+    {
+      "line": 307,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION(MULTILINESTRING((0 0,1 1,3 -3,5 5,7 -7,9 9,10 10,0 0)))'), 1)) c"
+    },
+    {
+      "line": 309,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION(POLYGON((0 0,0 10,10 10,10 0,0 0,0 0,0 0,0 0)))'), 7)) c"
+    },
+    {
+      "line": 311,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION(POLYGON((0 0,0 10,10 10,10 0,0 0,0 0,0 0,0 0)))'), 8)) c"
+    },
+    {
+      "line": 313,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION(MULTIPOLYGON(((0 0,0 10,10 10,10 0,0 0,0 0,0 0,0 0)),((0 0,0 -8,-8 -8,-8 0,0 0))))'), 7)) c"
+    },
+    {
+      "line": 315,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION(MULTIPOLYGON(((0 0,0 10,10 10,10 0,0 0,0 0,0 0,0 0)),((0 0,0 -8,-8 -8,-8 0,0 0))))'), 8)) c"
+    },
+    {
+      "line": 317,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION()'), 1)) c"
+    },
+    {
+      "line": 319,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION(GEOMETRYCOLLECTION())'), 1)) c"
+    },
+    {
+      "line": 321,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION(GEOMETRYCOLLECTION(), LINESTRING(0 0,5 0,5 5))'), 3.5)) c"
+    },
+    {
+      "line": 323,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION(GEOMETRYCOLLECTION(), LINESTRING(0 0,5 0,5 5))'), 3.6)) c"
+    },
+    {
+      "line": 325,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION(GEOMETRYCOLLECTION(), POLYGON((0 0,0 10,10 10,10 0,0 0,0 0,0 0,0 0)))'), 7)) c"
+    },
+    {
+      "line": 327,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION(GEOMETRYCOLLECTION(), POLYGON((0 0,0 10,10 10,10 0,0 0,0 0,0 0,0 0)))'), 8)) c"
+    },
+    {
+      "line": 329,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION('\n                                                   'POINT(0 0),'\n                                                   'LINESTRING(0 0,0 5,5 5,5 0,0 0),'\n                                                   'POLYGON((0 0,0 -5,-5 -5,-5 0,0 0)))'), 3.5)) c"
+    },
+    {
+      "line": 334,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION('\n                                                   'POINT(0 0),'\n                                                   'LINESTRING(0 0,0 5,5 5,5 0,0 0),'\n                                                   'POLYGON((0 0,0 -5,-5 -5,-5 0,0 0)))'), 3.6)) c"
+    },
+    {
+      "line": 339,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION('\n                                                   'LINESTRING(0 0,5 5,0 10,-5 5,0 0),'\n                                                   'POLYGON((0 0,-5 -5,0 -10,5 -5,0 0)))'), 4.9)) c"
+    },
+    {
+      "line": 343,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION('\n                                                   'LINESTRING(0 0,5 5,0 10,-5 5,0 0),'\n                                                   'POLYGON((0 0,-5 -5,0 -10,5 -5,0 0)))'), 5)) c"
+    },
+    {
+      "line": 347,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION('\n                                                   'MULTILINESTRING((0 0,5 5,0 10,-5 5,0 0),(0 0,-5 -5,0 -10,5 -5,0 0)),'\n                                                   'MULTIPOLYGON(((0 0,5 -5,10 0,5 5,0 0)),((0 0,-5 5,-10 0,-5 -5,0 0))))'), 4.9)) c"
+    },
+    {
+      "line": 351,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION('\n                                                   'MULTILINESTRING((0 0,5 5,0 10,-5 5,0 0),(0 0,-5 -5,0 -10,5 -5,0 0)),'\n                                                   'MULTIPOLYGON(((0 0,5 -5,10 0,5 5,0 0)),((0 0,-5 5,-10 0,-5 -5,0 0))))'), 5)) c"
+    },
+    {
+      "line": 355,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION('\n                                                   'POINT(10 10),'\n                                                   'MULTIPOINT(0 0,1 1,2 2,3 3,4 4,5 5),'\n                                                   'LINESTRING(0 0,5 0,0 -1,5 -1,0 -2,5 -2,0 -3,5 -3,0 -4,5 -4,0 0))'), 1)) c"
+    },
+    {
+      "line": 360,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION('\n                                                   'POINT(10 10),'\n                                                   'MULTIPOINT(0 0,1 1,2 2,3 3,4 4,5 5),'\n                                                   'LINESTRING(0 0,5 0,0 -1,5 -1,0 -2,5 -2,0 -3,5 -3,0 -4,5 -4,0 0))'), 2)) c"
+    },
+    {
+      "line": 365,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION('\n                                                   'POINT(10 10),'\n                                                   'MULTIPOINT(0 0,1 1,2 2,3 3,4 4,5 5),'\n                                                   'LINESTRING(0 0,5 0,0 -1,5 -1,0 -2,5 -2,0 -3,5 -3,0 -4,5 -4,0 0))'), 3)) c"
+    },
+    {
+      "line": 370,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION('\n                                                   'POINT(10 10),'\n                                                   'MULTIPOINT(0 0,1 1,2 2,3 3,4 4,5 5),'\n                                                   'LINESTRING(0 0,5 0,0 -1,5 -1,0 -2,5 -2,0 -3,5 -3,0 -4,5 -4,0 0))'), 4)) c"
+    },
+    {
+      "line": 375,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION('\n                                                   'POINT(10 10),'\n                                                   'MULTIPOINT(0 0,1 1,2 2,3 3,4 4,5 5),'\n                                                   'LINESTRING(0 0,5 0,0 -1,5 -1,0 -2,5 -2,0 -3,5 -3,0 -4,5 -4,0 0))'), 7)) c"
+    },
+    {
+      "line": 381,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION('\n                                                   'POINT(0 0),'\n                                                   'LINESTRING(0 0,2.5 2.5,0 5,-2.5 7.5,0 10),'\n                                                   'POLYGON((0 0,5 0,0 -1,5 -1,0 -2,5 -2,0 -3,5 -3,0 -4,5 -4,0 0)),'\n                                                   'MULTIPOINT(0 0,1 1,2 2,3 3,4 4,5 5),'\n                                                   'MULTILINESTRING((0 0,1 1,-1 1,0 0),(0 0,2 2,-2 2,0 0),(0 0,3 3,-3 3,0 0),(0 0,4 4,-4 4,0 0)),'\n                                                   'MULTIPOLYGON(((0 0,2.5 2.5,-2.5 2.5,0 0)),((0 0,-2.5 -2.5,2.5 -2.5,0 0))))'), 1)) c"
+    },
+    {
+      "line": 390,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION('\n                                                   'POINT(0 0),'\n                                                   'LINESTRING(0 0,2.5 2.5,0 5,-2.5 7.5,0 10),'\n                                                   'POLYGON((0 0,5 0,0 -1,5 -1,0 -2,5 -2,0 -3,5 -3,0 -4,5 -4,0 0)),'\n                                                   'MULTIPOINT(0 0,1 1,2 2,3 3,4 4,5 5),'\n                                                   'MULTILINESTRING((0 0,1 1,-1 1,0 0),(0 0,2 2,-2 2,0 0),(0 0,3 3,-3 3,0 0),(0 0,4 4,-4 4,0 0)),'\n                                                   'MULTIPOLYGON(((0 0,2.5 2.5,-2.5 2.5,0 0)),((0 0,-2.5 -2.5,2.5 -2.5,0 0))))'), 2)) c"
+    },
+    {
+      "line": 399,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION('\n                                                   'POINT(0 0),'\n                                                   'LINESTRING(0 0,2.5 2.5,0 5,-2.5 7.5,0 10),'\n                                                   'POLYGON((0 0,5 0,0 -1,5 -1,0 -2,5 -2,0 -3,5 -3,0 -4,5 -4,0 0)),'\n                                                   'MULTIPOINT(0 0,1 1,2 2,3 3,4 4,5 5),'\n                                                   'MULTILINESTRING((0 0,1 1,-1 1,0 0),(0 0,2 2,-2 2,0 0),(0 0,3 3,-3 3,0 0),(0 0,4 4,-4 4,0 0)),'\n                                                   'MULTIPOLYGON(((0 0,2.5 2.5,-2.5 2.5,0 0)),((0 0,-2.5 -2.5,2.5 -2.5,0 0))))'), 3)) c"
+    },
+    {
+      "line": 408,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION('\n                                                   'POINT(0 0),'\n                                                   'LINESTRING(0 0,2.5 2.5,0 5,-2.5 7.5,0 10),'\n                                                   'POLYGON((0 0,5 0,0 -1,5 -1,0 -2,5 -2,0 -3,5 -3,0 -4,5 -4,0 0)),'\n                                                   'MULTIPOINT(0 0,1 1,2 2,3 3,4 4,5 5),'\n                                                   'MULTILINESTRING((0 0,1 1,-1 1,0 0),(0 0,2 2,-2 2,0 0),(0 0,3 3,-3 3,0 0),(0 0,4 4,-4 4,0 0)),'\n                                                   'MULTIPOLYGON(((0 0,2.5 2.5,-2.5 2.5,0 0)),((0 0,-2.5 -2.5,2.5 -2.5,0 0))))'), 4)) c"
+    },
+    {
+      "line": 421,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT(@star_center,-1024), 1))"
+    },
+    {
+      "line": 424,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT(@star_all_points,-1), 1))"
+    },
+    {
+      "line": 426,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT(@star_top_to_center,0), 1))"
+    },
+    {
+      "line": 429,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT(@star_lines_near_vertical,4326), 1))"
+    },
+    {
+      "line": 432,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT(@star_collection_elems,4294967295000), 1))"
+    },
+    {
+      "line": 439,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY())"
+    },
+    {
+      "line": 442,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(NULL))"
+    },
+    {
+      "line": 444,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(NULL,1))"
+    },
+    {
+      "line": 446,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('POINT()'), 1))"
+    },
+    {
+      "line": 448,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('LINESTRING()'), 1))"
+    },
+    {
+      "line": 450,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('POLYGON(())'), 1))"
+    },
+    {
+      "line": 452,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('MULTIPOINT()'), 1))"
+    },
+    {
+      "line": 454,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('MULTILINESTRING(())'), 1)) c"
+    },
+    {
+      "line": 456,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('MULTIPOLYGON((()))'), 1))"
+    },
+    {
+      "line": 458,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('POINT(a 0)'), 1))"
+    },
+    {
+      "line": 460,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('POINT(! 0)'), 1))"
+    },
+    {
+      "line": 463,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('POINT('!' 0)'), 1))"
+    },
+    {
+      "line": 465,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('POINT(12,34 0)'), 1))"
+    },
+    {
+      "line": 467,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('LINESTRING(a 0,10 10)'), 1)) c"
+    },
+    {
+      "line": 469,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('LINESTRING(0 0,! 10)'), 1)) c"
+    },
+    {
+      "line": 472,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('LINESTRING('!' 0,10 10)'), 1))"
+    },
+    {
+      "line": 474,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('LINESTRING(12,34 0,10 10)'), 1)) c"
+    },
+    {
+      "line": 476,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('POLYGON((a 0,10 10,10 0,0 0))'), 1)) c"
+    },
+    {
+      "line": 478,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('POLYGON((0 0,! 10,10 0,0 0))'), 1)) c"
+    },
+    {
+      "line": 481,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('POLYGON(('!' 0,10 10,10 0,0 0))'), 1))"
+    },
+    {
+      "line": 483,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('POLYGON((12,34 0,10 10,10 0,0 0))'), 1)) c"
+    },
+    {
+      "line": 486,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('POLYGON((0 0,0 10,10 10,10 0,0 0,0 0,0 0,0 0))'), 0))"
+    },
+    {
+      "line": 489,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('POLYGON((0 0,0 10,10 10,10 0,0 0,0 0,0 0,0 0))'), -1))"
+    },
+    {
+      "line": 492,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('POLYGON((0 0,0 10,10 10,10 0,0 0,0 0,0 0,0 0))'), -1024))"
+    },
+    {
+      "line": 495,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('POLYGON((0 0,0 10,10 10,10 0,0 0,0 0,0 0,0 0))'), 'a'))"
+    },
+    {
+      "line": 498,
+      "sql": "SELECT ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('POLYGON((0 0,0 10,10 10,10 0,0 0,0 0,0 0,0 0))'), a))"
+    },
+    {
+      "line": 509,
+      "sql": "SELECT CONCAT_WS(ST_SIMPLIFY(ST_GEOMFROMTEXT('MULTILINESTRING((0 0,5 5,0 10),(0 0,-5 5,0 10))'), 5), 7, 5) IS NOT NULL AS ok"
+    },
+    {
+      "line": 510,
+      "sql": "SELECT CONCAT_WS(ST_SIMPLIFY(ST_GEOMFROMTEXT('POLYGON((0 0,10 0,15 5,10 10,0 10,-5 5,0 0))'), 0.0001), 7, 5) IS NOT NULL AS ok"
+    },
+    {
+      "line": 511,
+      "sql": "SELECT CONCAT_WS(ST_SIMPLIFY(ST_GEOMFROMTEXT('MULTIPOLYGON(((0 0,10 0,15 5,10 10,0 10,-5 5,0 0)))'), 0.0001), 7, 5) IS NOT NULL AS ok"
+    },
+    {
+      "line": 512,
+      "sql": "SELECT COLUMN_GET(COLUMN_CREATE('a', 1), ST_SIMPLIFY(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION(MULTILINESTRING((0 0,5 5,0 10),(0 0,-5 5,0 10)))'), 5) AS CHAR) IS NULL AS ok"
+    },
+    {
+      "line": 515,
+      "sql": "DROP TABLE gis_geometrycollection"
+    },
+    {
+      "line": 528,
+      "sql": "SELECT 'x' IN ('accounts','cond_instances','setup_consumers','setup_objects',\nST_SIMPLIFY(ST_GEOMFROMTEXT('POLYGON((10 2,5 2,5 10,-5 10,-5 2,-10 2,-10 -2,-5 -2,-5 -10,5 -10,5 -2,10 -2,10 2))'), 3),\n'global_status') AS r"
+    },
+    {
+      "line": 535,
+      "sql": "SELECT 'x' IN ('a',\nST_SIMPLIFY(ST_GEOMFROMTEXT('MULTIPOLYGON(((10 2,5 2,5 10,-5 10,-5 2,-10 2,-10 -2,-5 -2,-5 -10,5 -10,5 -2,10 -2,10 2)))'), 3),\n'b') AS r"
+    },
+    {
+      "line": 539,
+      "sql": "SELECT 'x' IN ('a',\nST_SIMPLIFY(ST_GEOMFROMTEXT('GEOMETRYCOLLECTION(POLYGON((10 2,5 2,5 10,-5 10,-5 2,-10 2,-10 -2,-5 -2,-5 -10,5 -10,5 -2,10 -2,10 2)))'), 3),\n'b') AS r"
+    },
+    {
+      "line": 546,
+      "sql": "SELECT TABLE_SCHEMA, CONCAT(ROW_NUMBER() OVER (), 1) x, ORDINAL_POSITION\nFROM INFORMATION_SCHEMA.COLUMNS\nWHERE TABLE_SCHEMA = 'performance_schema' AND\n'MULTIPOINT(1 189.7654,41,-1032.34324 9,6.4 1,4 9)' IN\n('accounts', 'cond_instances', 'setup_consumers', 'setup_objects',\nST_SIMPLIFY(ST_GEOMFROMTEXT('POLYGON((10 2,5 2,5 10,-5 10,-5 2,-10 2,-10 -2,-5 -2,-5 -10,5 -10,5 -2,10 -2,10 2))'), 3),\n'global_status')\nORDER BY TABLE_SCHEMA + 2 DESC, TABLE_NAME, ORDINAL_POSITION,\n(SELECT COLUMN_NAME ORDER BY 1)"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "count(ST_ASTEXT(g) != 'NULL')",
+      "17"
+    ],
+    [
+      "ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('POINT(17 14)'), 1))",
+      "POINT(17 14)"
+    ],
+    [
+      "ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('POINT(-8 2)'), 2))",
+      "POINT(-8 2)"
+    ],
+    [
+      "ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('POINT(9 0)'), 3))",
+      "POINT(9 0)"
+    ],
+    [
+      "ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('POINT(10 -8)'), 4))",
+      "POINT(10 -8)"
+    ],
+    [
+      "ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('POINT(20 -2)'), 5))",
+      "POINT(20 -2)"
+    ],
+    [
+      "ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('POINT(7 13)'), 10))",
+      "POINT(7 13)"
+    ],
+    [
+      "ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('POINT(-16 11)'), 1000))",
+      "POINT(-16 11)"
+    ],
+    [
+      "ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('POINT(-5 -2)'), 2000000))",
+      "POINT(-5 -2)"
+    ],
+    [
+      "c",
+      "POINT(-10 6)"
+    ],
+    [
+      "c",
+      "POINT(-16 -8)"
+    ],
+    [
+      "c",
+      "MULTIPOINT(19 -4,-2 -6,-8 2)"
+    ],
+    [
+      "c",
+      "MULTIPOINT(-3 14,19 8,10 -8)"
+    ],
+    [
+      "c",
+      "MULTIPOINT(1 -8,-1 12,-11 16)"
+    ],
+    [
+      "c",
+      "MULTIPOINT(-16 11,-2 -7,-11 11)"
+    ],
+    [
+      "c",
+      "MULTIPOINT(19 12,0 9,5 10,20 -16,7 -17,9 -18,19 -7)"
+    ],
+    [
+      "c",
+      "MULTIPOINT(-1 11,-17 -11,-15 16,6 -6,11 -13,-4 -12,-13 -5)"
+    ],
+    [
+      "c",
+      "MULTIPOINT(17 -11,-19 -6,5 17,-14 13,20 13,20 2,0 -12)"
+    ],
+    [
+      "c",
+      "MULTIPOINT(-15 12,17 -12,-7 14,1 6,19 -10,11 -9,0 -17)"
+    ],
+    [
+      "c",
+      "MULTIPOINT(3 -13,18 -2,-5 -13,-12 1,20 0,-6 14,5 -4)"
+    ],
+    [
+      "c",
+      "LINESTRING(0 0,10 10)"
+    ],
+    [
+      "c",
+      "LINESTRING(0 0,5 0,5 5)"
+    ],
+    [
+      "c",
+      "LINESTRING(0 0,5 5)"
+    ],
+    [
+      "c",
+      "LINESTRING(0 0,4 4,6 -6,10 0)"
+    ],
+    [
+      "c",
+      "LINESTRING(0 0,5 0,5 5,0 5,0 0)"
+    ],
+    [
+      "c",
+      "LINESTRING(0 0,5 5,0 0)"
+    ],
+    [
+      "c",
+      "LINESTRING(0 0,5 5,0 10,-5 5,0 0)"
+    ],
+    [
+      "c",
+      "LINESTRING(0 0,0 10,0 0)"
+    ],
+    [
+      "c",
+      "LINESTRING(0 0,1 1,3 -3,5 5,7 -7,10 10)"
+    ],
+    [
+      "c",
+      "LINESTRING(0 0,5 5)"
+    ],
+    [
+      "c",
+      "LINESTRING(0 0,1 1,3 -1,5 1,7 -1,9 1,10 0)"
+    ],
+    [
+      "c",
+      "LINESTRING(0 0,10 0)"
+    ],
+    [
+      "c",
+      "LINESTRING(0 0,1 1,2 0,3 1,4 0,5 1,6 0,5 -1,4 0,3 -1,2 0,1 -1,0 0)"
+    ],
+    [
+      "c",
+      "LINESTRING(0 0,1 1,6 0,5 -1,0 0)"
+    ],
+    [
+      "c",
+      "MULTILINESTRING((0 0,10 10))"
+    ],
+    [
+      "c",
+      "MULTILINESTRING((0 0,10 10),(0 0,5 0,5 5))"
+    ],
+    [
+      "c",
+      "MULTILINESTRING((0 0,10 10),(0 0,5 5))"
+    ],
+    [
+      "c",
+      "MULTILINESTRING((0 0,5 0,5 5),(0 0,5 0,5 5,0 5,0 0))"
+    ],
+    [
+      "c",
+      "MULTILINESTRING((0 0,5 5),(0 0,5 5,0 0))"
+    ],
+    [
+      "c",
+      "MULTILINESTRING((0 0,5 5,0 10),(0 0,-5 5,0 10))"
+    ],
+    [
+      "c",
+      "MULTILINESTRING((0 0,0 10),(0 0,0 10))"
+    ],
+    [
+      "c",
+      "MULTILINESTRING((0 0,1 1,3 -3,5 5,7 -7,10 10,0 0))"
+    ],
+    [
+      "c",
+      "MULTILINESTRING((0 0,0 1,5 5),(0 0,1 0,1 1,5 4,4 4))"
+    ],
+    [
+      "c",
+      "MULTILINESTRING((0 0,1 1,2 0,3 1,4 0,5 1,6 0),(6 0,5 -1,4 0,3 -1,2 0,1 -1,0 0))"
+    ],
+    [
+      "c",
+      "MULTILINESTRING((0 0,1 1,6 0),(6 0,5 -1,0 0))"
+    ],
+    [
+      "c",
+      "POLYGON((0 0,4 4,6 -6,10 0,0 0))"
+    ],
+    [
+      "c",
+      "POLYGON((0 0,0 5,5 5,5 0,0 0))"
+    ],
+    [
+      "c",
+      "NULL"
+    ],
+    [
+      "c",
+      "POLYGON((0 0,10 10,-10 10,0 0))"
+    ],
+    [
+      "c",
+      "NULL"
+    ],
+    [
+      "c",
+      "POLYGON((0 0,5 5,0 10,-5 5,0 0))"
+    ],
+    [
+      "c",
+      "NULL"
+    ],
+    [
+      "c",
+      "POLYGON((0 0,1 1,3 -3,5 5,7 -7,10 10,0 0))"
+    ],
+    [
+      "c",
+      "POLYGON((5 0,10 10,-10 10,-5 0,-10 -10,10 -10,5 0))"
+    ],
+    [
+      "c",
+      "POLYGON((5 0,10 10,-10 10,-10 -10,10 -10,5 0))"
+    ],
+    [
+      "c",
+      "POLYGON((5 0,-10 10,-10 -10,5 0))"
+    ],
+    [
+      "c",
+      "NULL"
+    ],
+    [
+      "c",
+      "POLYGON((0 0,0 10,10 10,10 0,0 0),(4 4,4 6,6 6,6 4,4 4))"
+    ],
+    [
+      "c",
+      "POLYGON((0 0,0 10,10 10,10 0,0 0))"
+    ],
+    [
+      "c",
+      "POLYGON((0 0,0 10,10 10,10 0,0 0))"
+    ],
+    [
+      "c",
+      "NULL"
+    ],
+    [
+      "c",
+      "POLYGON((10 2,5 2,5 10,-5 10,-5 2,-10 2,-10 -2,-5 -2,-5 -10,5 -10,5 -2,10 -2,10 2))"
+    ],
+    [
+      "c",
+      "POLYGON((10 2,5 2,5 10,-5 10,-10 -2,-5 -2,-5 -10,5 -10,10 2))"
+    ],
+    [
+      "c",
+      "POLYGON((10 2,-5 10,-10 -2,5 -10,10 2))"
+    ],
+    [
+      "c",
+      "NULL"
+    ],
+    [
+      "c",
+      "MULTIPOLYGON(((0 0,0 5,5 5,5 0,0 0)))"
+    ],
+    [
+      "c",
+      "NULL"
+    ],
+    [
+      "c",
+      "MULTIPOLYGON(((0 0,1 1,3 -3,5 5,7 -7,10 10,0 0)))"
+    ],
+    [
+      "c",
+      "MULTIPOLYGON(((0 0,0 10,10 10,10 0,0 0),(4 4,4 6,6 6,6 4,4 4)))"
+    ],
+    [
+      "c",
+      "MULTIPOLYGON(((0 0,0 10,10 10,10 0,0 0)))"
+    ],
+    [
+      "c",
+      "MULTIPOLYGON(((0 0,0 10,10 10,10 0,0 0)))"
+    ],
+    [
+      "c",
+      "NULL"
+    ],
+    [
+      "c",
+      "MULTIPOLYGON(((0 0,0 10,10 10,10 0,0 0)),((4 4,4 6,6 6,6 4,4 4)))"
+    ],
+    [
+      "c",
+      "MULTIPOLYGON(((0 0,0 10,10 10,10 0,0 0)))"
+    ],
+    [
+      "c",
+      "MULTIPOLYGON(((0 0,0 10,10 10,10 0,0 0)))"
+    ],
+    [
+      "c",
+      "NULL"
+    ],
+    [
+      "c",
+      "MULTIPOLYGON(((0 0,0 5,5 5,5 0,0 0)),((0 0,0 -5,-5 -5,-5 0,0 0)))"
+    ],
+    [
+      "c",
+      "NULL"
+    ],
+    [
+      "c",
+      "MULTIPOLYGON(((0 0,10 10,-10 10,0 0)),((0 0,-10 -10,10 -10,0 0)))"
+    ],
+    [
+      "c",
+      "NULL"
+    ],
+    [
+      "c",
+      "MULTIPOLYGON(((0 0,5 5,0 10,-5 5,0 0)),((0 0,-5 -5,0 -10,5 -5,0 0)))"
+    ],
+    [
+      "c",
+      "NULL"
+    ],
+    [
+      "c",
+      "MULTIPOLYGON(((0 0,4 6,0 10,-4 6,0 0)),((0 0,-6 4,-10 0,-6 -4,0 0)),((0 0,-4 -6,0 -10,4 -6,0 0)),((0 0,6 -4,10 0,6 4,0 0)))"
+    ],
+    [
+      "c",
+      "NULL"
+    ],
+    [
+      "c",
+      "GEOMETRYCOLLECTION(POINT(0 0))"
+    ],
+    [
+      "c",
+      "GEOMETRYCOLLECTION(MULTIPOINT(0 0,1 0,1 1,2 0,2 2))"
+    ],
+    [
+      "c",
+      "GEOMETRYCOLLECTION(LINESTRING(0 0,5 0,5 5,0 5,0 0))"
+    ],
+    [
+      "c",
+      "GEOMETRYCOLLECTION(LINESTRING(0 0,5 5,0 0))"
+    ],
+    [
+      "c",
+      "GEOMETRYCOLLECTION(LINESTRING(0 0,4 4,6 -6,10 0))"
+    ],
+    [
+      "c",
+      "GEOMETRYCOLLECTION(MULTILINESTRING((0 0,4 4),(0 0,5 0,5 5,0 5,0 0)))"
+    ],
+    [
+      "c",
+      "GEOMETRYCOLLECTION(MULTILINESTRING((0 0,5 5),(0 0,5 5,0 0)))"
+    ],
+    [
+      "c",
+      "GEOMETRYCOLLECTION(MULTILINESTRING((0 0,1 1,3 -3,5 5,7 -7,10 10,0 0)))"
+    ],
+    [
+      "c",
+      "GEOMETRYCOLLECTION(POLYGON((0 0,0 10,10 10,10 0,0 0)))"
+    ],
+    [
+      "c",
+      "NULL"
+    ],
+    [
+      "c",
+      "GEOMETRYCOLLECTION(MULTIPOLYGON(((0 0,0 10,10 10,10 0,0 0))))"
+    ],
+    [
+      "c",
+      "NULL"
+    ],
+    [
+      "c",
+      "NULL"
+    ],
+    [
+      "c",
+      "NULL"
+    ],
+    [
+      "c",
+      "NULL"
+    ],
+    [
+      "c",
+      "NULL"
+    ],
+    [
+      "c",
+      "NULL"
+    ],
+    [
+      "c",
+      "NULL"
+    ],
+    [
+      "c",
+      "GEOMETRYCOLLECTION(POINT(0 0),LINESTRING(0 0,0 5,5 5,5 0,0 0),POLYGON((0 0,0 -5,-5 -5,-5 0,0 0)))"
+    ],
+    [
+      "c",
+      "GEOMETRYCOLLECTION(POINT(0 0),LINESTRING(0 0,5 5,0 0))"
+    ],
+    [
+      "c",
+      "GEOMETRYCOLLECTION(LINESTRING(0 0,5 5,0 10,-5 5,0 0),POLYGON((0 0,-5 -5,0 -10,5 -5,0 0)))"
+    ],
+    [
+      "c",
+      "GEOMETRYCOLLECTION(LINESTRING(0 0,0 10,0 0))"
+    ],
+    [
+      "c",
+      "GEOMETRYCOLLECTION(MULTILINESTRING((0 0,5 5,0 10,-5 5,0 0),(0 0,-5 -5,0 -10,5 -5,0 0)),MULTIPOLYGON(((0 0,5 -5,10 0,5 5,0 0)),((0 0,-5 5,-10 0,-5 -5,0 0))))"
+    ],
+    [
+      "c",
+      "GEOMETRYCOLLECTION(MULTILINESTRING((0 0,0 10,0 0),(0 0,0 -10,0 0)))"
+    ],
+    [
+      "c",
+      "GEOMETRYCOLLECTION(POINT(10 10),MULTIPOINT(0 0,1 1,2 2,3 3,4 4,5 5),LINESTRING(0 0,5 0,0 -1,5 -1,0 -3,5 -3,0 -4,5 -4,0 0))"
+    ],
+    [
+      "c",
+      "GEOMETRYCOLLECTION(POINT(10 10),MULTIPOINT(0 0,1 1,2 2,3 3,4 4,5 5),LINESTRING(0 0,5 0,0 -1,5 -3,0 -4,5 -4,0 0))"
+    ],
+    [
+      "c",
+      "GEOMETRYCOLLECTION(POINT(10 10),MULTIPOINT(0 0,1 1,2 2,3 3,4 4,5 5),LINESTRING(0 0,5 0,0 -4,5 -4,0 0))"
+    ],
+    [
+      "c",
+      "GEOMETRYCOLLECTION(POINT(10 10),MULTIPOINT(0 0,1 1,2 2,3 3,4 4,5 5),LINESTRING(0 0,5 -4,0 0))"
+    ],
+    [
+      "c",
+      "GEOMETRYCOLLECTION(POINT(10 10),MULTIPOINT(0 0,1 1,2 2,3 3,4 4,5 5),LINESTRING(0 0,0 0))"
+    ],
+    [
+      "c",
+      "GEOMETRYCOLLECTION(POINT(0 0),LINESTRING(0 0,2.5 2.5,-2.5 7.5,0 10),POLYGON((0 0,5 0,0 -1,5 -1,0 -3,5 -3,0 -4,5 -4,0 0)),MULTIPOINT(0 0,1 1,2 2,3 3,4 4,5 5),MULTILINESTRING((0 0,1 1,-1 1,0 0),(0 0,2 2,-2 2,0 0),(0 0,3 3,-3 3,0 0),(0 0,4 4,-4 4,0 0)),MULTIPOLYGON(((0 0,2.5 2.5,-2.5 2.5,0 0)),((0 0,-2.5 -2.5,2.5 -2.5,0 0))))"
+    ],
+    [
+      "c",
+      "GEOMETRYCOLLECTION(POINT(0 0),LINESTRING(0 0,2.5 2.5,-2.5 7.5,0 10),POLYGON((0 0,5 0,0 -1,5 -3,0 -4,5 -4,0 0)),MULTIPOINT(0 0,1 1,2 2,3 3,4 4,5 5),MULTILINESTRING((0 0,0 0),(0 0,2 2,-2 2,0 0),(0 0,3 3,-3 3,0 0),(0 0,4 4,-4 4,0 0)),MULTIPOLYGON(((0 0,2.5 2.5,-2.5 2.5,0 0)),((0 0,-2.5 -2.5,2.5 -2.5,0 0))))"
+    ],
+    [
+      "c",
+      "GEOMETRYCOLLECTION(POINT(0 0),LINESTRING(0 0,0 10),POLYGON((0 0,5 0,0 -4,5 -4,0 0)),MULTIPOINT(0 0,1 1,2 2,3 3,4 4,5 5),MULTILINESTRING((0 0,0 0),(0 0,0 0),(0 0,3 3,-3 3,0 0),(0 0,4 4,-4 4,0 0)),MULTIPOLYGON(((0 0,2.5 2.5,-2.5 2.5,0 0)),((0 0,-2.5 -2.5,2.5 -2.5,0 0))))"
+    ],
+    [
+      "c",
+      "GEOMETRYCOLLECTION(POINT(0 0),LINESTRING(0 0,0 10),MULTIPOINT(0 0,1 1,2 2,3 3,4 4,5 5),MULTILINESTRING((0 0,0 0),(0 0,0 0),(0 0,3 3,-3 3,0 0),(0 0,4 4,-4 4,0 0)))"
+    ],
+    [
+      "ERROR HY000: st_simplify has not been implemented for geographic spatial reference systems."
+    ],
+    [
+      "ERROR HY000: st_simplify has not been implemented for geographic spatial reference systems."
+    ],
+    [
+      "ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT(@star_top_to_center,0), 1))",
+      "LINESTRING(15 25,15 10)"
+    ],
+    [
+      "ERROR HY000: st_simplify has not been implemented for geographic spatial reference systems."
+    ],
+    [
+      "ERROR HY000: st_simplify has not been implemented for geographic spatial reference systems."
+    ],
+    [
+      "ERROR 42000: Incorrect parameter count in the call to native function 'ST_SIMPLIFY'"
+    ],
+    [
+      "ERROR 42000: Incorrect parameter count in the call to native function 'ST_SIMPLIFY'"
+    ],
+    [
+      "ST_ASTEXT(ST_SIMPLIFY(NULL,1))",
+      "NULL"
+    ],
+    [
+      "ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('POINT()'), 1))",
+      "NULL"
+    ],
+    [
+      "ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('LINESTRING()'), 1))",
+      "NULL"
+    ],
+    [
+      "ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('POLYGON(())'), 1))",
+      "NULL"
+    ],
+    [
+      "ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('MULTIPOINT()'), 1))",
+      "NULL"
+    ],
+    [
+      "c",
+      "NULL"
+    ],
+    [
+      "ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('MULTIPOLYGON((()))'), 1))",
+      "NULL"
+    ],
+    [
+      "ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('POINT(a 0)'), 1))",
+      "NULL"
+    ],
+    [
+      "ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('POINT(! 0)'), 1))",
+      "NULL"
+    ],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '!' 0)'), 1))' at line 1"
+    ],
+    [
+      "ST_ASTEXT(ST_SIMPLIFY(ST_GEOMFROMTEXT('POINT(12,34 0)'), 1))",
+      "NULL"
+    ],
+    [
+      "c",
+      "NULL"
+    ],
+    [
+      "c",
+      "NULL"
+    ],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '!' 0,10 10)'), 1))' at line 1"
+    ],
+    [
+      "c",
+      "NULL"
+    ],
+    [
+      "c",
+      "NULL"
+    ],
+    [
+      "c",
+      "NULL"
+    ],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '!' 0,10 10,10 0,0 0))'), 1))' at line 1"
+    ],
+    [
+      "c",
+      "NULL"
+    ],
+    [
+      "ERROR HY000: Incorrect arguments to st_simplify"
+    ],
+    [
+      "ERROR HY000: Incorrect arguments to st_simplify"
+    ],
+    [
+      "ERROR HY000: Incorrect arguments to st_simplify"
+    ],
+    [
+      "ERROR HY000: Incorrect arguments to st_simplify"
+    ],
+    [
+      "ERROR 42S22: Unknown column 'a' in 'SELECT'"
+    ],
+    [
+      "ok",
+      "1"
+    ],
+    [
+      "ok",
+      "1"
+    ],
+    [
+      "ok",
+      "1"
+    ],
+    [
+      "ok",
+      "1"
+    ],
+    [],
+    [
+      "r",
+      "0"
+    ],
+    [
+      "r",
+      "0"
+    ],
+    [
+      "r",
+      "0"
+    ],
+    [
+      "TABLE_SCHEMA\tx\tORDINAL_POSITION"
+    ]
+  ]
+}

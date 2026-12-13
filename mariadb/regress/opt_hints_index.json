@@ -1,0 +1,490 @@
+{
+  "name": "opt_hints_index",
+  "category": "other",
+  "source": "mysql-test/main/opt_hints_index.test",
+  "statement_li": [
+    {
+      "line": 3,
+      "sql": "CREATE TABLE t1 (a INT, b INT, c INT, d INT,\n                 KEY i_a(a), KEY i_b(b),\n                 KEY i_ab(a,b), KEY i_c(c), KEY i_d(d))"
+    },
+    {
+      "line": 6,
+      "sql": "INSERT INTO t1 VALUES\n(1,1,1,1),(2,2,2,1),(3,3,3,1),(4,4,4,1),\n(5,5,5,1),(6,6,6,1),(7,7,7,1),(8,8,8,1)"
+    },
+    {
+      "line": 9,
+      "sql": "INSERT INTO t1 SELECT a,b, c + 10, d FROM t1"
+    },
+    {
+      "line": 10,
+      "sql": "INSERT INTO t1 SELECT a,b, c + 20, d FROM t1"
+    },
+    {
+      "line": 11,
+      "sql": "INSERT INTO t1 SELECT a,b, c + 40, d FROM t1"
+    },
+    {
+      "line": 12,
+      "sql": "INSERT INTO t1 SELECT a,b, c + 80, d FROM t1"
+    },
+    {
+      "line": 13,
+      "sql": "INSERT INTO t1 SELECT a,b, c + 160, d FROM t1"
+    },
+    {
+      "line": 14,
+      "sql": "ANALYZE TABLE t1"
+    },
+    {
+      "line": 21,
+      "sql": "EXPLAIN EXTENDED SELECT /*+ INDEX(t1) JOIN_INDEX(t1) */ a FROM t1"
+    },
+    {
+      "line": 23,
+      "sql": "EXPLAIN EXTENDED SELECT /*+ INDEX(t1 i_a, i_b, i_c) NO_INDEX(t1 i_d) */ a FROM t1"
+    },
+    {
+      "line": 25,
+      "sql": "EXPLAIN EXTENDED SELECT /*+ INDEX(t1 i_a) JOIN_INDEX(t1 i_a, i_b) JOIN_INDEX(t1 i_b) */ a FROM t1"
+    },
+    {
+      "line": 27,
+      "sql": "EXPLAIN EXTENDED SELECT /*+ INDEX(t1 i_a) GROUP_INDEX(t1 i_a, i_b) GROUP_INDEX(t1 i_b) */ a FROM t1"
+    },
+    {
+      "line": 29,
+      "sql": "EXPLAIN EXTENDED SELECT /*+ INDEX(t1 i_a) GROUP_INDEX(t1) */ a FROM t1"
+    },
+    {
+      "line": 31,
+      "sql": "EXPLAIN EXTENDED SELECT /*+ INDEX(t1 i_a) ORDER_INDEX(t1 i_a, i_b) ORDER_INDEX(t1 i_b) */ a FROM t1"
+    },
+    {
+      "line": 33,
+      "sql": "EXPLAIN EXTENDED SELECT /*+ ORDER_INDEX(t1 i_a) INDEX(t1 i_b,i_a)*/ a FROM t1"
+    },
+    {
+      "line": 35,
+      "sql": "EXPLAIN EXTENDED SELECT /*+ INDEX(t1 i_a) ORDER_INDEX(t1) */ a FROM t1"
+    },
+    {
+      "line": 37,
+      "sql": "EXPLAIN EXTENDED SELECT /*+  ORDER_INDEX(t1 i_a, i_b) NO_ORDER_INDEX(t1 i_b) INDEX(t1 i_c)*/ a FROM t1"
+    },
+    {
+      "line": 39,
+      "sql": "EXPLAIN EXTENDED SELECT /*+  ORDER_INDEX(t1 i_a, i_b) GROUP_INDEX(t1 i_b) INDEX(t1)*/ a FROM t1"
+    },
+    {
+      "line": 41,
+      "sql": "EXPLAIN EXTENDED SELECT /*+  ORDER_INDEX(t1) GROUP_INDEX(t1) INDEX(t1)*/ a FROM t1"
+    },
+    {
+      "line": 44,
+      "sql": "EXPLAIN EXTENDED SELECT /*+ INDEX(t1 i_a, i_b) */ a FROM t1 WHERE a = 1 AND b = 2 AND c = 3"
+    },
+    {
+      "line": 46,
+      "sql": "EXPLAIN EXTENDED SELECT /*+ INDEX(t1 i_a, i_ab) */ a FROM t1 WHERE a = 1 AND b = 2 AND c = 3"
+    },
+    {
+      "line": 48,
+      "sql": "EXPLAIN EXTENDED SELECT /*+ INDEX(t1 i_a, i_b) JOIN_INDEX(t1 i_c) */ * FROM t1 WHERE a = 1 AND b = 2 AND c = 3"
+    },
+    {
+      "line": 51,
+      "sql": "EXPLAIN EXTENDED SELECT a FROM t1 WHERE a > 1 AND a < 3"
+    },
+    {
+      "line": 53,
+      "sql": "EXPLAIN EXTENDED SELECT /*+ NO_INDEX(t1)*/a FROM t1 WHERE a > 1 AND a < 3"
+    },
+    {
+      "line": 54,
+      "sql": "EXPLAIN EXTENDED SELECT /*+ NO_JOIN_INDEX(t1)*/a FROM t1 WHERE a > 1 AND a < 3"
+    },
+    {
+      "line": 56,
+      "sql": "EXPLAIN EXTENDED SELECT /*+ NO_GROUP_INDEX(t1) NO_ORDER_INDEX(t1)*/a FROM t1 WHERE a > 1 AND a < 3"
+    },
+    {
+      "line": 58,
+      "sql": "EXPLAIN EXTENDED SELECT /*+ NO_INDEX(t1 i_a)*/a FROM t1 WHERE a > 1 AND a < 3"
+    },
+    {
+      "line": 61,
+      "sql": "EXPLAIN EXTENDED SELECT /*+ NO_INDEX(t1 i_a, i_ab)*/a FROM t1 WHERE a > 1 AND a < 3"
+    },
+    {
+      "line": 63,
+      "sql": "EXPLAIN EXTENDED SELECT /*+ INDEX(t1 i_ab)*/a FROM t1 WHERE a > 1 AND a < 3"
+    },
+    {
+      "line": 66,
+      "sql": "EXPLAIN EXTENDED SELECT * FROM t1 WHERE a < 8"
+    },
+    {
+      "line": 68,
+      "sql": "EXPLAIN EXTENDED SELECT /*+ index(t1)*/* FROM t1 WHERE a < 8"
+    },
+    {
+      "line": 70,
+      "sql": "EXPLAIN EXTENDED SELECT /*+ index(t1 i_a)*/* FROM t1 WHERE a < 8"
+    },
+    {
+      "line": 73,
+      "sql": "EXPLAIN EXTENDED SELECT /*+ NO_INDEX(t1 i_ab) */ a, max(b) FROM t1 WHERE b = 2 GROUP BY a"
+    },
+    {
+      "line": 75,
+      "sql": "EXPLAIN EXTENDED SELECT /*+ NO_JOIN_INDEX(t1 i_ab) */ a, max(b) FROM t1 WHERE b = 2 GROUP BY a"
+    },
+    {
+      "line": 77,
+      "sql": "EXPLAIN EXTENDED SELECT /*+ GROUP_INDEX(t1 i_ab) */ a, max(b) FROM t1 GROUP BY a"
+    },
+    {
+      "line": 79,
+      "sql": "EXPLAIN EXTENDED SELECT /*+ JOIN_INDEX(t1 i_ab) */ a, max(b) FROM t1 GROUP BY a"
+    },
+    {
+      "line": 81,
+      "sql": "EXPLAIN EXTENDED SELECT /*+ NO_ORDER_INDEX(t1 i_ab) */ a FROM t1 ORDER BY a"
+    },
+    {
+      "line": 83,
+      "sql": "EXPLAIN EXTENDED SELECT /*+ NO_ORDER_INDEX(t1 i_a) */ a FROM t1 ORDER BY a"
+    },
+    {
+      "line": 85,
+      "sql": "EXPLAIN EXTENDED SELECT /*+ ORDER_INDEX(t1 i_ab) */ a FROM t1 ORDER BY a"
+    },
+    {
+      "line": 87,
+      "sql": "EXPLAIN EXTENDED SELECT /*+ ORDER_INDEX(t1 i_a) */ a FROM t1 ORDER BY a"
+    },
+    {
+      "line": 89,
+      "sql": "EXPLAIN EXTENDED SELECT /*+ NO_INDEX(t1) */ * FROM t1 WHERE a = 1 AND b = 2 AND c = 3"
+    },
+    {
+      "line": 91,
+      "sql": "EXPLAIN EXTENDED SELECT /*+ NO_MRR(t1) */ * FROM t1 IGNORE INDEX (i_a)\nWHERE a = 1 AND b = 2 AND c = 3"
+    },
+    {
+      "line": 95,
+      "sql": "EXPLAIN EXTENDED SELECT /*+ INDEX(t1 i_a) */ * FROM t1 IGNORE INDEX(i_a)\nWHERE a = 1 AND b = 2 AND c = 3"
+    },
+    {
+      "line": 99,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ MRR(t1 i_a, i_b, i_ab) NO_ICP(t1 i_a, i_b, i_ab) JOIN_INDEX(t1 i_a, i_b) ORDER_INDEX(t1 i_a, i_ab) */\n  a FROM t1"
+    },
+    {
+      "line": 105,
+      "sql": "EXPLAIN EXTENDED UPDATE t1 SET d = 1 WHERE a = 1 AND b = 2 AND c = 3"
+    },
+    {
+      "line": 107,
+      "sql": "EXPLAIN EXTENDED UPDATE /*+ INDEX(t1 i_a) */ t1 SET d = 1 WHERE a = 1 AND b = 2 AND c = 3"
+    },
+    {
+      "line": 109,
+      "sql": "EXPLAIN EXTENDED DELETE FROM t1 WHERE a = 1 AND b = 2 AND c = 3"
+    },
+    {
+      "line": 111,
+      "sql": "EXPLAIN EXTENDED DELETE /*+ NO_INDEX(t1 i_ab) */ FROM t1 WHERE a = 1 AND b = 2 AND c = 3"
+    },
+    {
+      "line": 113,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 119,
+      "sql": "CREATE TABLE t1 (\n  a INT,\n  b INT,\n  PRIMARY KEY(a),\n  KEY ab(a, b)\n)"
+    },
+    {
+      "line": 125,
+      "sql": "INSERT INTO t1 VALUES (1,1),(2,2),(3,3),(4,4)"
+    },
+    {
+      "line": 127,
+      "sql": "ANALYZE TABLE t1"
+    },
+    {
+      "line": 134,
+      "sql": "EXPLAIN EXTENDED SELECT a FROM t1 GROUP BY a"
+    },
+    {
+      "line": 136,
+      "sql": "EXPLAIN EXTENDED SELECT /*+ NO_GROUP_INDEX(t1 bbb)*/ a FROM t1 GROUP BY a"
+    },
+    {
+      "line": 137,
+      "sql": "EXPLAIN EXTENDED SELECT /*+ NO_GROUP_INDEX(t1 bbb, abcd)*/ a FROM t1 GROUP BY a"
+    },
+    {
+      "line": 138,
+      "sql": "EXPLAIN EXTENDED SELECT /*+ NO_GROUP_INDEX(t1 bbb, abcd, PRIMARY)*/ a FROM t1 GROUP BY a"
+    },
+    {
+      "line": 142,
+      "sql": "EXPLAIN EXTENDED SELECT /*+ NO_GROUP_INDEX(t1 bbb, dcba, PRIMARY, ab)*/ a FROM t1 GROUP BY a"
+    },
+    {
+      "line": 144,
+      "sql": "EXPLAIN EXTENDED SELECT /*+ NO_GROUP_INDEX(t1)*/ a FROM t1 GROUP BY a"
+    },
+    {
+      "line": 147,
+      "sql": "EXPLAIN EXTENDED SELECT/*+ NO_INDEX(t1 bbb)*/ a FROM t1 GROUP BY a"
+    },
+    {
+      "line": 148,
+      "sql": "EXPLAIN EXTENDED SELECT/*+ NO_INDEX(t1 bbb, abcd)*/ a FROM t1 GROUP BY a"
+    },
+    {
+      "line": 149,
+      "sql": "EXPLAIN EXTENDED SELECT/*+ NO_INDEX(t1 bbb, abcd, PRIMARY)*/ a FROM t1 GROUP BY a"
+    },
+    {
+      "line": 150,
+      "sql": "EXPLAIN EXTENDED SELECT/*+ NO_INDEX(t1 bbb, abcd, PRIMARY, ab)*/ a FROM t1 GROUP BY a"
+    },
+    {
+      "line": 151,
+      "sql": "EXPLAIN EXTENDED SELECT/*+ NO_INDEX(t1)*/ a FROM t1 GROUP BY a"
+    },
+    {
+      "line": 154,
+      "sql": "DROP TABLE t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t1\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.t1\tanalyze\tstatus\tOK"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\ti_a\t5\tNULL\t256\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\ti_a\t5\tNULL\t256\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\ti_a\t5\tNULL\t256\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\ti_a\t5\tNULL\t256\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\ti_a\t5\tNULL\t256\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\ti_a\t5\tNULL\t256\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\ti_a\t5\tNULL\t256\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\ti_a\t5\tNULL\t256\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\ti_a\t5\tNULL\t256\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\ti_a\t5\tNULL\t256\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\ti_a\t5\tNULL\t256\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tindex_merge\ti_a,i_b\ti_a,i_b\t5,5\tNULL\t2\t0.39\tUsing intersect(i_a,i_b); Using where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tref\ti_a,i_ab\ti_ab\t10\tconst,const\t1\t0.39\tUsing where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tref\ti_a,i_b,i_c\ti_c\t5\tconst\t1\t1.03\tUsing where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\trange\ti_a,i_ab\ti_a\t5\tNULL\t26\t100.00\tUsing where; Using index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t256\t12.50\tUsing where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\ti_a\t5\tNULL\t256\t12.50\tUsing where; Using index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\trange\ti_a,i_ab\ti_a\t5\tNULL\t26\t100.00\tUsing where; Using index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\trange\ti_ab\ti_ab\t5\tNULL\t36\t100.00\tUsing where; Using index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t256\t12.50\tUsing where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\trange\ti_ab\ti_ab\t5\tNULL\t36\t100.00\tUsing where; Using index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tALL\ti_a,i_ab\tNULL\tNULL\tNULL\t256\t67.19\tUsing where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\trange\ti_a,i_ab\ti_a\t5\tNULL\t172\t100.00\tUsing index condition"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\trange\ti_a\ti_a\t5\tNULL\t172\t100.00\tUsing index condition"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tref\ti_b\ti_b\t5\tconst\t26\t100.00\tUsing where; Using temporary; Using filesort"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tref\ti_b\ti_b\t5\tconst\t26\t100.00\tUsing where; Using temporary; Using filesort"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\trange\tNULL\ti_ab\t5\tNULL\t9\t100.00\tUsing index for group-by"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\trange\tNULL\ti_ab\t5\tNULL\t9\t100.00\tUsing index for group-by"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\ti_a\t5\tNULL\t256\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\ti_ab\t10\tNULL\t256\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\ti_ab\t10\tNULL\t256\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\ti_a\t5\tNULL\t256\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t256\t0.01\tUsing where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tref|filter\ti_b,i_ab,i_c\ti_ab|i_c\t10|5\tconst,const\t1 (0%)\t0.39\tUsing where; Using rowid filter"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tref\ti_a\ti_a\t5\tconst\t26\t0.05\tUsing where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\ti_a\t5\tNULL\t256\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\trange\ti_a,i_b,i_ab,i_c\ti_ab\t10\tNULL\t1\t100.00\tUsing where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\trange\ti_a\ti_a\t5\tNULL\t26\t100.00\tUsing where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\trange\ti_a,i_b,i_ab,i_c\ti_ab\t10\tNULL\t1\t100.00\tUsing where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\trange\ti_a,i_b,i_c\ti_c\t5\tNULL\t1\t100.00\tUsing where"
+    ],
+    [],
+    [],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t1\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.t1\tanalyze\tstatus\tOK"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\trange\tNULL\tab\t4\tNULL\t4\t100.00\tUsing index for group-by"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\trange\tNULL\tab\t4\tNULL\t4\t100.00\tUsing index for group-by"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\trange\tNULL\tab\t4\tNULL\t4\t100.00\tUsing index for group-by"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\trange\tNULL\tab\t4\tNULL\t4\t100.00\tUsing index for group-by"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\tPRIMARY\t4\tNULL\t4\t100.00\tUsing index; Using filesort"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\tPRIMARY\t4\tNULL\t4\t100.00\tUsing index; Using filesort"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\trange\tNULL\tab\t4\tNULL\t4\t100.00\tUsing index for group-by"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\trange\tNULL\tab\t4\tNULL\t4\t100.00\tUsing index for group-by"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\trange\tNULL\tab\t4\tNULL\t4\t100.00\tUsing index for group-by"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t4\t100.00\tUsing filesort"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t4\t100.00\tUsing filesort"
+    ],
+    []
+  ]
+}

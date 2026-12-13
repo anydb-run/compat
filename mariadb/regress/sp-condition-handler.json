@@ -1,0 +1,21 @@
+{
+  "name": "sp-condition-handler",
+  "category": "other",
+  "source": "mysql-test/main/sp-condition-handler.test",
+  "statement_li": [
+    {
+      "line": 11,
+      "sql": "CREATE PROCEDURE p1()\nBEGIN\n  DECLARE mem_used_old BIGINT UNSIGNED DEFAULT\n    (SELECT VARIABLE_VALUE FROM INFORMATION_SCHEMA.SESSION_STATUS\n     WHERE VARIABLE_NAME='MEMORY_USED');\n  DECLARE i INT DEFAULT 1;\n  WHILE i <= 1000\n  DO\n    BEGIN\n      DECLARE msg TEXT;\n      DECLARE mem_used_cur BIGINT UNSIGNED DEFAULT\n        (SELECT VARIABLE_VALUE FROM INFORMATION_SCHEMA.SESSION_STATUS\n         WHERE VARIABLE_NAME='MEMORY_USED');\n      DECLARE CONTINUE HANDLER FOR SQLSTATE '23000' SET @x=1;\n      DECLARE CONTINUE HANDLER FOR SQLSTATE '23001' SET @x=1;\n      DECLARE CONTINUE HANDLER FOR SQLSTATE '23002' SET @x=1;\n      DECLARE CONTINUE HANDLER FOR SQLSTATE '23003' SET @x=1;\n      DECLARE CONTINUE HANDLER FOR SQLSTATE '23004' SET @x=1;\n      DECLARE CONTINUE HANDLER FOR SQLSTATE '23005' SET @x=1;\n      DECLARE CONTINUE HANDLER FOR SQLSTATE '23006' SET @x=1;\n      DECLARE CONTINUE HANDLER FOR SQLSTATE '23007' SET @x=1;\n      DECLARE CONTINUE HANDLER FOR SQLSTATE '23008' SET @x=1;\n      IF (mem_used_cur >= mem_used_old * 1.1) THEN\n        SHOW STATUS LIKE 'Memory_used';\n        SET msg=CONCAT('Memory leak detected: i=', i, ' mem_used_old=',mem_used_old,' mem_used_cur=', mem_used_cur);\n        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT=msg;\n      END IF;\n    END;\n    SET i=i+1;\n  END WHILE;\nEND;"
+    },
+    {
+      "line": 44,
+      "sql": "CALL p1;\nDROP PROCEDURE p1;"
+    }
+  ],
+  "expected_li": [
+    [
+      "$$"
+    ],
+    []
+  ]
+}

@@ -1,0 +1,127 @@
+{
+  "name": "create_drop_trigger",
+  "category": "ddl",
+  "source": "mysql-test/main/create_drop_trigger.test",
+  "statement_li": [
+    {
+      "line": 1,
+      "sql": "CREATE DATABASE db1"
+    },
+    {
+      "line": 2,
+      "sql": "USE db1"
+    },
+    {
+      "line": 3,
+      "sql": "CREATE TABLE t1 (val INT)"
+    },
+    {
+      "line": 4,
+      "sql": "CREATE TRIGGER IF NOT EXISTS val_sum BEFORE INSERT ON t1 FOR EACH ROW SET @sum = @sum + NEW.val"
+    },
+    {
+      "line": 5,
+      "sql": "SET @sum=0"
+    },
+    {
+      "line": 6,
+      "sql": "INSERT INTO t1 VALUES (10), (20), (30)"
+    },
+    {
+      "line": 7,
+      "sql": "SELECT @sum"
+    },
+    {
+      "line": 9,
+      "sql": "CREATE TRIGGER IF NOT EXISTS val_sum_new BEFORE INSERT ON t1 FOR EACH ROW SET @sum = @sum + NEW.val"
+    },
+    {
+      "line": 11,
+      "sql": "CREATE TRIGGER IF NOT EXISTS val_sum AFTER INSERT ON t1 FOR EACH ROW SET @sum = @sum + 1 + NEW.val"
+    },
+    {
+      "line": 14,
+      "sql": "CREATE OR REPLACE TRIGGER IF NOT EXISTS val_sum BEFORE INSERT ON t1 FOR EACH ROW SET @sum = @sum + 2 + NEW.val"
+    },
+    {
+      "line": 15,
+      "sql": "SELECT ACTION_STATEMENT FROM INFORMATION_SCHEMA.TRIGGERS WHERE TRIGGER_NAME='val_sum'"
+    },
+    {
+      "line": 17,
+      "sql": "CREATE OR REPLACE TRIGGER val_sum BEFORE INSERT ON t1 FOR EACH ROW SET @sum = @sum + 3 + NEW.val"
+    },
+    {
+      "line": 18,
+      "sql": "SELECT ACTION_STATEMENT FROM INFORMATION_SCHEMA.TRIGGERS WHERE TRIGGER_NAME='val_sum'"
+    },
+    {
+      "line": 21,
+      "sql": "CREATE TRIGGER val_sum BEFORE INSERT ON t1 FOR EACH ROW SET @sum = @sum + 4 + NEW.val"
+    },
+    {
+      "line": 22,
+      "sql": "SELECT ACTION_STATEMENT FROM INFORMATION_SCHEMA.TRIGGERS WHERE TRIGGER_NAME='val_sum'"
+    },
+    {
+      "line": 25,
+      "sql": "DROP TRIGGER IF EXISTS val_sum"
+    },
+    {
+      "line": 26,
+      "sql": "SELECT ACTION_STATEMENT FROM INFORMATION_SCHEMA.TRIGGERS WHERE TRIGGER_NAME='val_sum'"
+    },
+    {
+      "line": 27,
+      "sql": "DROP TRIGGER IF EXISTS val_sum"
+    },
+    {
+      "line": 29,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 30,
+      "sql": "DROP DATABASE db1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "@sum",
+      "60"
+    ],
+    [],
+    [],
+    [
+      "ERROR HY000: Incorrect usage of OR REPLACE and IF NOT EXISTS"
+    ],
+    [
+      "ACTION_STATEMENT",
+      "SET @sum = @sum + NEW.val"
+    ],
+    [],
+    [
+      "ACTION_STATEMENT",
+      "SET @sum = @sum + 3 + NEW.val"
+    ],
+    [
+      "ERROR HY000: Trigger 'db1.val_sum' already exists"
+    ],
+    [
+      "ACTION_STATEMENT",
+      "SET @sum = @sum + 3 + NEW.val"
+    ],
+    [],
+    [
+      "ACTION_STATEMENT"
+    ],
+    [],
+    [],
+    []
+  ]
+}

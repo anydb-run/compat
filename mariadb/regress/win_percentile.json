@@ -1,0 +1,956 @@
+{
+  "name": "win_percentile",
+  "category": "other",
+  "source": "mysql-test/main/win_percentile.test",
+  "statement_li": [
+    {
+      "line": 1,
+      "sql": "CREATE TABLE t1 (name CHAR(10), test double, score DECIMAL(19,4))"
+    },
+    {
+      "line": 2,
+      "sql": "INSERT INTO t1 VALUES\n('Chun', 0, 3), ('Chun', 0, 7),\n('Kaolin', 0.5, 3), ('Kaolin', 0.6, 7),\n('Kaolin', 0.5, 4),\n('Tatiana', 0.8, 4), ('Tata', 0.8, 4)"
+    },
+    {
+      "line": 14,
+      "sql": "select percentile_disc(0.5) within group(order by score,test) over (partition by name) from t1"
+    },
+    {
+      "line": 16,
+      "sql": "select percentile_cont(0.5) within group(order by score,test) over (partition by name) from t1"
+    },
+    {
+      "line": 20,
+      "sql": "select percentile_disc(0.5) within group() over (partition by name) from t1"
+    },
+    {
+      "line": 22,
+      "sql": "select percentile_cont(0.5) within group() over (partition by name) from t1"
+    },
+    {
+      "line": 26,
+      "sql": "select percentile_disc() within group() over (partition by name) from t1"
+    },
+    {
+      "line": 28,
+      "sql": "select percentile_cont() within group() over (partition by name) from t1"
+    },
+    {
+      "line": 37,
+      "sql": "select name, percentile_cont(0.5)  within group(order by score) over (partition by name) as c from t1",
+      "sorted": true
+    },
+    {
+      "line": 39,
+      "sql": "select name, percentile_disc(0.5)  within group(order by score) over (partition by name) as c from t1",
+      "sorted": true
+    },
+    {
+      "line": 43,
+      "sql": "select name, percentile_disc(0.5) within group(order by score)  over ()  from t1",
+      "sorted": true
+    },
+    {
+      "line": 45,
+      "sql": "select name, percentile_cont(0.5) within group(order by score)  over ()  from t1",
+      "sorted": true
+    },
+    {
+      "line": 49,
+      "sql": "select name, percentile_cont(null)  within group(order by score) over (partition by name) from t1"
+    },
+    {
+      "line": 51,
+      "sql": "select name, percentile_disc(null)  within group(order by score) over (partition by name) from t1"
+    },
+    {
+      "line": 56,
+      "sql": "select * from ( select name , percentile_cont(0.5) within group ( order by score) over (partition by name ) from t1 ) as t",
+      "sorted": true
+    },
+    {
+      "line": 58,
+      "sql": "select * from ( select name , percentile_disc(0.5) within group ( order by score) over (partition by name ) from t1 ) as t",
+      "sorted": true
+    },
+    {
+      "line": 61,
+      "sql": "select name from t1 a where (select  percentile_disc(0.5) within group (order by score) over (partition by name) from t1 b limit 1) >= 0.5",
+      "sorted": true
+    },
+    {
+      "line": 65,
+      "sql": "select score,  percentile_cont(0.5)  within group(order by name) over (partition by score) as result from t1"
+    },
+    {
+      "line": 67,
+      "sql": "select score,  percentile_disc(0.5)  within group(order by name) over (partition by score) as result from t1"
+    },
+    {
+      "line": 71,
+      "sql": "select percentile_disc(1.5) within group(order by score) over (partition by name) from t1"
+    },
+    {
+      "line": 73,
+      "sql": "select percentile_cont(1.5) within group(order by score) over (partition by name) from t1"
+    },
+    {
+      "line": 77,
+      "sql": "select name,percentile_cont(test) within group(order by score) over (partition by name) from t1"
+    },
+    {
+      "line": 79,
+      "sql": "select name, percentile_disc(test) within group(order by score) over (partition by name) from t1"
+    },
+    {
+      "line": 83,
+      "sql": "select name, percentile_cont(name) within group(order by score) over (partition by name) from t1"
+    },
+    {
+      "line": 85,
+      "sql": "select name, percentile_disc(name) within group(order by score) over (partition by name) from t1"
+    },
+    {
+      "line": 88,
+      "sql": "select name,cume_dist() over (partition by name order by score), percentile_disc(0.5)  within group(order by score) over (partition by name) as c from t1"
+    },
+    {
+      "line": 89,
+      "sql": "select name, percentile_cont(0.5)  within group(order by score) over (partition by name) as c from t1"
+    },
+    {
+      "line": 91,
+      "sql": "select name,cume_dist() over (partition by name order by score) as b, percentile_disc(0.1)  within group(order by score) over (partition by name) as c from t1"
+    },
+    {
+      "line": 92,
+      "sql": "select name,cume_dist() over (partition by name order by score) as b, percentile_disc(0.2)  within group(order by score) over (partition by name) as c from t1"
+    },
+    {
+      "line": 93,
+      "sql": "select name,cume_dist() over (partition by name order by score) as b, percentile_disc(0.3)  within group(order by score) over (partition by name) as c from t1"
+    },
+    {
+      "line": 94,
+      "sql": "select name,cume_dist() over (partition by name order by score) as b, percentile_disc(0.4)  within group(order by score) over (partition by name) as c from t1"
+    },
+    {
+      "line": 95,
+      "sql": "select name,cume_dist() over (partition by name order by score) as b, percentile_disc(0.5)  within group(order by score) over (partition by name) as c from t1"
+    },
+    {
+      "line": 96,
+      "sql": "select name,cume_dist() over (partition by name order by score) as b, percentile_disc(0.6)  within group(order by score) over (partition by name) as c from t1"
+    },
+    {
+      "line": 97,
+      "sql": "select name,cume_dist() over (partition by name order by score) as b, percentile_disc(0.7)  within group(order by score) over (partition by name) as c from t1"
+    },
+    {
+      "line": 98,
+      "sql": "select name,cume_dist() over (partition by name order by score) as b, percentile_disc(0.8)  within group(order by score) over (partition by name) as c from t1"
+    },
+    {
+      "line": 99,
+      "sql": "select name,cume_dist() over (partition by name order by score) as b, percentile_disc(0.9)  within group(order by score) over (partition by name) as c from t1"
+    },
+    {
+      "line": 100,
+      "sql": "select name,cume_dist() over (partition by name order by score) as b, percentile_disc(1)  within group(order by score) over (partition by name) as c from t1"
+    },
+    {
+      "line": 102,
+      "sql": "select median(score) over (partition by name), percentile_cont(0)  within group(order by score) over (partition by name) as c from t1"
+    },
+    {
+      "line": 103,
+      "sql": "select median(score) over (partition by name), percentile_cont(0.1)  within group(order by score) over (partition by name) as c from t1"
+    },
+    {
+      "line": 104,
+      "sql": "select median(score) over (partition by name), percentile_cont(0.2)  within group(order by score) over (partition by name) as c from t1"
+    },
+    {
+      "line": 105,
+      "sql": "select median(score) over (partition by name), percentile_cont(0.3)  within group(order by score) over (partition by name) as c from t1"
+    },
+    {
+      "line": 106,
+      "sql": "select median(score) over (partition by name), percentile_cont(0.4)  within group(order by score) over (partition by name) as c from t1"
+    },
+    {
+      "line": 107,
+      "sql": "select median(score) over (partition by name), percentile_cont(0.5)  within group(order by score) over (partition by name) as c from t1"
+    },
+    {
+      "line": 108,
+      "sql": "select median(score) over (partition by name), percentile_cont(0.6)  within group(order by score) over (partition by name) as c from t1"
+    },
+    {
+      "line": 109,
+      "sql": "select median(score) over (partition by name), percentile_cont(0.7)  within group(order by score) over (partition by name) as c from t1"
+    },
+    {
+      "line": 110,
+      "sql": "select median(score) over (partition by name), percentile_cont(0.8)  within group(order by score) over (partition by name) as c from t1"
+    },
+    {
+      "line": 111,
+      "sql": "select median(score) over (partition by name), percentile_cont(0.9)  within group(order by score) over (partition by name) as c from t1"
+    },
+    {
+      "line": 112,
+      "sql": "select median(score) over (partition by name), percentile_cont(1)  within group(order by score) over (partition by name) as c from t1"
+    },
+    {
+      "line": 113,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 120,
+      "sql": "CREATE TABLE t1 (f1 int ,f2 int ,f3 int, f4 int, v1 int AS (-f4) virtual)"
+    },
+    {
+      "line": 121,
+      "sql": "INSERT INTO t1(f1,f2,f3,f4) VALUES\n  (1,10,100,10), (7,11,112,15), (3,14,121,12)"
+    },
+    {
+      "line": 124,
+      "sql": "WITH CTE AS (SELECT MIN(f3) OVER () FROM t1)\nSELECT  MEDIAN(f3) OVER () FROM t1\nORDER BY f1, f2, f3, f4, v1"
+    },
+    {
+      "line": 127,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 133,
+      "sql": "CREATE TABLE t1 ( pk int PRIMARY KEY, a1 int, a2 int)"
+    },
+    {
+      "line": 135,
+      "sql": "SELECT MEDIAN(`a1`) OVER (),\n       MEDIAN(`a2`) OVER (PARTITION BY `pk`)\nFROM t1"
+    },
+    {
+      "line": 138,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 144,
+      "sql": "CREATE TABLE t1(val int)"
+    },
+    {
+      "line": 145,
+      "sql": "INSERT INTO t1 VALUES (1), (2), (3)"
+    },
+    {
+      "line": 146,
+      "sql": "CREATE VIEW v1 AS SELECT MEDIAN(val) OVER() FROM t1"
+    },
+    {
+      "line": 147,
+      "sql": "select * from v1"
+    },
+    {
+      "line": 148,
+      "sql": "select median(val) OVER () FROM t1"
+    },
+    {
+      "line": 149,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 150,
+      "sql": "drop view v1"
+    },
+    {
+      "line": 159,
+      "sql": "CREATE TABLE t1 (name CHAR(30), star_rating INT)"
+    },
+    {
+      "line": 160,
+      "sql": "INSERT INTO t1 VALUES ('Lord of the Ladybirds', 5)"
+    },
+    {
+      "line": 161,
+      "sql": "INSERT INTO t1 VALUES ('Lord of the Ladybirds', 3)"
+    },
+    {
+      "line": 162,
+      "sql": "INSERT INTO t1 VALUES ('Lady of the Flies', 1)"
+    },
+    {
+      "line": 163,
+      "sql": "INSERT INTO t1 VALUES ('Lady of the Flies', 2)"
+    },
+    {
+      "line": 164,
+      "sql": "INSERT INTO t1 VALUES ('Lady of the Flies', 5)"
+    },
+    {
+      "line": 165,
+      "sql": "CREATE OR REPLACE TABLE t2 AS SELECT name, PERCENTILE_DISC(0.5)\n  WITHIN GROUP (ORDER BY star_rating)\n  OVER (PARTITION BY name) AS pc FROM t1"
+    },
+    {
+      "line": 168,
+      "sql": "SHOW CREATE TABLE t2"
+    },
+    {
+      "line": 169,
+      "sql": "DROP TABLE t2, t1"
+    },
+    {
+      "line": 173,
+      "sql": "CREATE OR REPLACE TABLE t1 (name CHAR(30), star_rating BIGINT UNSIGNED)"
+    },
+    {
+      "line": 174,
+      "sql": "INSERT INTO t1 VALUES ('Lord of the Ladybirds', 0x8000000000000005)"
+    },
+    {
+      "line": 175,
+      "sql": "INSERT INTO t1 VALUES ('Lord of the Ladybirds', 0x8000000000000003)"
+    },
+    {
+      "line": 176,
+      "sql": "INSERT INTO t1 VALUES ('Lady of the Flies', 0x8000000000000001)"
+    },
+    {
+      "line": 177,
+      "sql": "INSERT INTO t1 VALUES ('Lady of the Flies', 0x8000000000000002)"
+    },
+    {
+      "line": 178,
+      "sql": "INSERT INTO t1 VALUES ('Lady of the Flies', 0x8000000000000003)"
+    },
+    {
+      "line": 179,
+      "sql": "CREATE OR REPLACE TABLE t2 AS SELECT name, PERCENTILE_DISC(0.5)\n  WITHIN GROUP (ORDER BY star_rating)\n  OVER (PARTITION BY name) AS pc FROM t1"
+    },
+    {
+      "line": 182,
+      "sql": "SHOW CREATE TABLE t2"
+    },
+    {
+      "line": 183,
+      "sql": "SELECT name, pc, HEX(pc) FROM t2 ORDER BY name, pc"
+    },
+    {
+      "line": 184,
+      "sql": "DROP TABLE t2, t1"
+    },
+    {
+      "line": 188,
+      "sql": "CREATE TABLE t1 (name CHAR(30), star_rating FLOAT)"
+    },
+    {
+      "line": 189,
+      "sql": "INSERT INTO t1 VALUES ('Lord of the Ladybirds', 5)"
+    },
+    {
+      "line": 190,
+      "sql": "INSERT INTO t1 VALUES ('Lord of the Ladybirds', 3)"
+    },
+    {
+      "line": 191,
+      "sql": "INSERT INTO t1 VALUES ('Lady of the Flies', 1)"
+    },
+    {
+      "line": 192,
+      "sql": "INSERT INTO t1 VALUES ('Lady of the Flies', 2)"
+    },
+    {
+      "line": 193,
+      "sql": "INSERT INTO t1 VALUES ('Lady of the Flies', 5)"
+    },
+    {
+      "line": 194,
+      "sql": "CREATE TABLE t2 AS SELECT name, PERCENTILE_DISC(0.5)\n  WITHIN GROUP (ORDER BY star_rating)\n  OVER (PARTITION BY name) AS pc FROM t1"
+    },
+    {
+      "line": 197,
+      "sql": "SHOW CREATE TABLE t2"
+    },
+    {
+      "line": 198,
+      "sql": "DROP TABLE t2, t1"
+    },
+    {
+      "line": 202,
+      "sql": "CREATE OR REPLACE TABLE t1 (name CHAR(30), star_rating DECIMAL(30,2))"
+    },
+    {
+      "line": 203,
+      "sql": "INSERT INTO t1 VALUES ('Lord of the Ladybirds', 50000000000)"
+    },
+    {
+      "line": 204,
+      "sql": "INSERT INTO t1 VALUES ('Lord of the Ladybirds', 30000000000)"
+    },
+    {
+      "line": 205,
+      "sql": "INSERT INTO t1 VALUES ('Lady of the Flies', 10000000000)"
+    },
+    {
+      "line": 206,
+      "sql": "INSERT INTO t1 VALUES ('Lady of the Flies', 20000000000)"
+    },
+    {
+      "line": 207,
+      "sql": "INSERT INTO t1 VALUES ('Lady of the Flies', 50000000000)"
+    },
+    {
+      "line": 208,
+      "sql": "CREATE OR REPLACE TABLE t2 AS SELECT name, PERCENTILE_DISC(0.5)\n  WITHIN GROUP (ORDER BY star_rating)\n  OVER (PARTITION BY name) AS pc FROM t1"
+    },
+    {
+      "line": 211,
+      "sql": "SHOW CREATE TABLE t2"
+    },
+    {
+      "line": 212,
+      "sql": "SELECT * FROM t2 ORDER BY name, pc"
+    },
+    {
+      "line": 213,
+      "sql": "DROP TABLE t2, t1"
+    },
+    {
+      "line": 220,
+      "sql": "CREATE OR REPLACE TABLE t1 (name CHAR(30), star_rating TIME)"
+    },
+    {
+      "line": 221,
+      "sql": "INSERT INTO t1 VALUES ('Lord of the Ladybirds', 5)"
+    },
+    {
+      "line": 222,
+      "sql": "INSERT INTO t1 VALUES ('Lord of the Ladybirds', 3)"
+    },
+    {
+      "line": 223,
+      "sql": "INSERT INTO t1 VALUES ('Lady of the Flies', 1)"
+    },
+    {
+      "line": 224,
+      "sql": "INSERT INTO t1 VALUES ('Lady of the Flies', 2)"
+    },
+    {
+      "line": 225,
+      "sql": "INSERT INTO t1 VALUES ('Lady of the Flies', 5)"
+    },
+    {
+      "line": 226,
+      "sql": "SELECT name, PERCENTILE_DISC(0.5)\n  WITHIN GROUP (ORDER BY star_rating)\n  OVER (PARTITION BY name) AS pc FROM t1"
+    },
+    {
+      "line": 229,
+      "sql": "SELECT name, PERCENTILE_DISC(0)\n  WITHIN GROUP (ORDER BY star_rating)\n  OVER (PARTITION BY name) AS pc FROM t1"
+    },
+    {
+      "line": 232,
+      "sql": "SELECT name, PERCENTILE_DISC(1)\n  WITHIN GROUP (ORDER BY star_rating)\n  OVER (PARTITION BY name) AS pc FROM t1"
+    },
+    {
+      "line": 235,
+      "sql": "DROP TABLE t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'test) over (partition by name) from t1' at line 1"
+    ],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'test) over (partition by name) from t1' at line 1"
+    ],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near ') over (partition by name) from t1' at line 1"
+    ],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near ') over (partition by name) from t1' at line 1"
+    ],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near ') within group() over (partition by name) from t1' at line 1"
+    ],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near ') within group() over (partition by name) from t1' at line 1"
+    ],
+    [
+      "name\tc",
+      "Chun\t5.0000000000",
+      "Chun\t5.0000000000",
+      "Kaolin\t4.0000000000",
+      "Kaolin\t4.0000000000",
+      "Kaolin\t4.0000000000",
+      "Tata\t4.0000000000",
+      "Tatiana\t4.0000000000"
+    ],
+    [
+      "name\tc",
+      "Chun\t3.0000",
+      "Chun\t3.0000",
+      "Kaolin\t4.0000",
+      "Kaolin\t4.0000",
+      "Kaolin\t4.0000",
+      "Tata\t4.0000",
+      "Tatiana\t4.0000"
+    ],
+    [
+      "name\tpercentile_disc(0.5) within group(order by score)  over ()",
+      "Chun\t4.0000",
+      "Chun\t4.0000",
+      "Kaolin\t4.0000",
+      "Kaolin\t4.0000",
+      "Kaolin\t4.0000",
+      "Tata\t4.0000",
+      "Tatiana\t4.0000"
+    ],
+    [
+      "name\tpercentile_cont(0.5) within group(order by score)  over ()",
+      "Chun\t4.0000000000",
+      "Chun\t4.0000000000",
+      "Kaolin\t4.0000000000",
+      "Kaolin\t4.0000000000",
+      "Kaolin\t4.0000000000",
+      "Tata\t4.0000000000",
+      "Tatiana\t4.0000000000"
+    ],
+    [
+      "ERROR HY000: percentile_cont function only accepts arguments that can be converted to numerical types"
+    ],
+    [
+      "ERROR HY000: percentile_disc function only accepts arguments that can be converted to numerical types"
+    ],
+    [
+      "name\tpercentile_cont(0.5) within group ( order by score) over (partition by name )",
+      "Chun\t5.0000000000",
+      "Chun\t5.0000000000",
+      "Kaolin\t4.0000000000",
+      "Kaolin\t4.0000000000",
+      "Kaolin\t4.0000000000",
+      "Tata\t4.0000000000",
+      "Tatiana\t4.0000000000"
+    ],
+    [
+      "name\tpercentile_disc(0.5) within group ( order by score) over (partition by name )",
+      "Chun\t3.0000",
+      "Chun\t3.0000",
+      "Kaolin\t4.0000",
+      "Kaolin\t4.0000",
+      "Kaolin\t4.0000",
+      "Tata\t4.0000",
+      "Tatiana\t4.0000"
+    ],
+    [
+      "name",
+      "Chun",
+      "Chun",
+      "Kaolin",
+      "Kaolin",
+      "Kaolin",
+      "Tata",
+      "Tatiana"
+    ],
+    [
+      "ERROR HY000: Numeric datatype is required for percentile_cont function"
+    ],
+    [
+      "score\tresult",
+      "3.0000\tChun",
+      "3.0000\tChun",
+      "4.0000\tTata",
+      "4.0000\tTata",
+      "4.0000\tTata",
+      "7.0000\tChun",
+      "7.0000\tChun"
+    ],
+    [
+      "ERROR HY000: Argument to the percentile_disc function does not belong to the range [0,1]"
+    ],
+    [
+      "ERROR HY000: Argument to the percentile_cont function does not belong to the range [0,1]"
+    ],
+    [
+      "ERROR HY000: Argument to the percentile_cont function is not a constant for a partition"
+    ],
+    [
+      "ERROR HY000: Argument to the percentile_disc function is not a constant for a partition"
+    ],
+    [
+      "ERROR HY000: percentile_cont function only accepts arguments that can be converted to numerical types"
+    ],
+    [
+      "ERROR HY000: percentile_disc function only accepts arguments that can be converted to numerical types"
+    ],
+    [
+      "name\tcume_dist() over (partition by name order by score)\tc",
+      "Chun\t0.5000000000\t3.0000",
+      "Chun\t1.0000000000\t3.0000",
+      "Kaolin\t0.3333333333\t4.0000",
+      "Kaolin\t0.6666666667\t4.0000",
+      "Kaolin\t1.0000000000\t4.0000",
+      "Tata\t1.0000000000\t4.0000",
+      "Tatiana\t1.0000000000\t4.0000"
+    ],
+    [
+      "name\tc",
+      "Chun\t5.0000000000",
+      "Chun\t5.0000000000",
+      "Kaolin\t4.0000000000",
+      "Kaolin\t4.0000000000",
+      "Kaolin\t4.0000000000",
+      "Tata\t4.0000000000",
+      "Tatiana\t4.0000000000"
+    ],
+    [
+      "name\tb\tc",
+      "Chun\t0.5000000000\t3.0000",
+      "Chun\t1.0000000000\t3.0000",
+      "Kaolin\t0.3333333333\t3.0000",
+      "Kaolin\t0.6666666667\t3.0000",
+      "Kaolin\t1.0000000000\t3.0000",
+      "Tata\t1.0000000000\t4.0000",
+      "Tatiana\t1.0000000000\t4.0000"
+    ],
+    [
+      "name\tb\tc",
+      "Chun\t0.5000000000\t3.0000",
+      "Chun\t1.0000000000\t3.0000",
+      "Kaolin\t0.3333333333\t3.0000",
+      "Kaolin\t0.6666666667\t3.0000",
+      "Kaolin\t1.0000000000\t3.0000",
+      "Tata\t1.0000000000\t4.0000",
+      "Tatiana\t1.0000000000\t4.0000"
+    ],
+    [
+      "name\tb\tc",
+      "Chun\t0.5000000000\t3.0000",
+      "Chun\t1.0000000000\t3.0000",
+      "Kaolin\t0.3333333333\t3.0000",
+      "Kaolin\t0.6666666667\t3.0000",
+      "Kaolin\t1.0000000000\t3.0000",
+      "Tata\t1.0000000000\t4.0000",
+      "Tatiana\t1.0000000000\t4.0000"
+    ],
+    [
+      "name\tb\tc",
+      "Chun\t0.5000000000\t3.0000",
+      "Chun\t1.0000000000\t3.0000",
+      "Kaolin\t0.3333333333\t4.0000",
+      "Kaolin\t0.6666666667\t4.0000",
+      "Kaolin\t1.0000000000\t4.0000",
+      "Tata\t1.0000000000\t4.0000",
+      "Tatiana\t1.0000000000\t4.0000"
+    ],
+    [
+      "name\tb\tc",
+      "Chun\t0.5000000000\t3.0000",
+      "Chun\t1.0000000000\t3.0000",
+      "Kaolin\t0.3333333333\t4.0000",
+      "Kaolin\t0.6666666667\t4.0000",
+      "Kaolin\t1.0000000000\t4.0000",
+      "Tata\t1.0000000000\t4.0000",
+      "Tatiana\t1.0000000000\t4.0000"
+    ],
+    [
+      "name\tb\tc",
+      "Chun\t0.5000000000\t7.0000",
+      "Chun\t1.0000000000\t7.0000",
+      "Kaolin\t0.3333333333\t4.0000",
+      "Kaolin\t0.6666666667\t4.0000",
+      "Kaolin\t1.0000000000\t4.0000",
+      "Tata\t1.0000000000\t4.0000",
+      "Tatiana\t1.0000000000\t4.0000"
+    ],
+    [
+      "name\tb\tc",
+      "Chun\t0.5000000000\t7.0000",
+      "Chun\t1.0000000000\t7.0000",
+      "Kaolin\t0.3333333333\t7.0000",
+      "Kaolin\t0.6666666667\t7.0000",
+      "Kaolin\t1.0000000000\t7.0000",
+      "Tata\t1.0000000000\t4.0000",
+      "Tatiana\t1.0000000000\t4.0000"
+    ],
+    [
+      "name\tb\tc",
+      "Chun\t0.5000000000\t7.0000",
+      "Chun\t1.0000000000\t7.0000",
+      "Kaolin\t0.3333333333\t7.0000",
+      "Kaolin\t0.6666666667\t7.0000",
+      "Kaolin\t1.0000000000\t7.0000",
+      "Tata\t1.0000000000\t4.0000",
+      "Tatiana\t1.0000000000\t4.0000"
+    ],
+    [
+      "name\tb\tc",
+      "Chun\t0.5000000000\t7.0000",
+      "Chun\t1.0000000000\t7.0000",
+      "Kaolin\t0.3333333333\t7.0000",
+      "Kaolin\t0.6666666667\t7.0000",
+      "Kaolin\t1.0000000000\t7.0000",
+      "Tata\t1.0000000000\t4.0000",
+      "Tatiana\t1.0000000000\t4.0000"
+    ],
+    [
+      "name\tb\tc",
+      "Chun\t0.5000000000\t7.0000",
+      "Chun\t1.0000000000\t7.0000",
+      "Kaolin\t0.3333333333\t7.0000",
+      "Kaolin\t0.6666666667\t7.0000",
+      "Kaolin\t1.0000000000\t7.0000",
+      "Tata\t1.0000000000\t4.0000",
+      "Tatiana\t1.0000000000\t4.0000"
+    ],
+    [
+      "median(score) over (partition by name)\tc",
+      "5.0000000000\t3.0000000000",
+      "5.0000000000\t3.0000000000",
+      "4.0000000000\t3.0000000000",
+      "4.0000000000\t3.0000000000",
+      "4.0000000000\t3.0000000000",
+      "4.0000000000\t4.0000000000",
+      "4.0000000000\t4.0000000000"
+    ],
+    [
+      "median(score) over (partition by name)\tc",
+      "5.0000000000\t3.4000000000",
+      "5.0000000000\t3.4000000000",
+      "4.0000000000\t3.2000000000",
+      "4.0000000000\t3.2000000000",
+      "4.0000000000\t3.2000000000",
+      "4.0000000000\t4.0000000000",
+      "4.0000000000\t4.0000000000"
+    ],
+    [
+      "median(score) over (partition by name)\tc",
+      "5.0000000000\t3.8000000000",
+      "5.0000000000\t3.8000000000",
+      "4.0000000000\t3.4000000000",
+      "4.0000000000\t3.4000000000",
+      "4.0000000000\t3.4000000000",
+      "4.0000000000\t4.0000000000",
+      "4.0000000000\t4.0000000000"
+    ],
+    [
+      "median(score) over (partition by name)\tc",
+      "5.0000000000\t4.2000000000",
+      "5.0000000000\t4.2000000000",
+      "4.0000000000\t3.6000000000",
+      "4.0000000000\t3.6000000000",
+      "4.0000000000\t3.6000000000",
+      "4.0000000000\t4.0000000000",
+      "4.0000000000\t4.0000000000"
+    ],
+    [
+      "median(score) over (partition by name)\tc",
+      "5.0000000000\t4.6000000000",
+      "5.0000000000\t4.6000000000",
+      "4.0000000000\t3.8000000000",
+      "4.0000000000\t3.8000000000",
+      "4.0000000000\t3.8000000000",
+      "4.0000000000\t4.0000000000",
+      "4.0000000000\t4.0000000000"
+    ],
+    [
+      "median(score) over (partition by name)\tc",
+      "5.0000000000\t5.0000000000",
+      "5.0000000000\t5.0000000000",
+      "4.0000000000\t4.0000000000",
+      "4.0000000000\t4.0000000000",
+      "4.0000000000\t4.0000000000",
+      "4.0000000000\t4.0000000000",
+      "4.0000000000\t4.0000000000"
+    ],
+    [
+      "median(score) over (partition by name)\tc",
+      "5.0000000000\t5.4000000000",
+      "5.0000000000\t5.4000000000",
+      "4.0000000000\t4.6000000000",
+      "4.0000000000\t4.6000000000",
+      "4.0000000000\t4.6000000000",
+      "4.0000000000\t4.0000000000",
+      "4.0000000000\t4.0000000000"
+    ],
+    [
+      "median(score) over (partition by name)\tc",
+      "5.0000000000\t5.8000000000",
+      "5.0000000000\t5.8000000000",
+      "4.0000000000\t5.2000000000",
+      "4.0000000000\t5.2000000000",
+      "4.0000000000\t5.2000000000",
+      "4.0000000000\t4.0000000000",
+      "4.0000000000\t4.0000000000"
+    ],
+    [
+      "median(score) over (partition by name)\tc",
+      "5.0000000000\t6.2000000000",
+      "5.0000000000\t6.2000000000",
+      "4.0000000000\t5.8000000000",
+      "4.0000000000\t5.8000000000",
+      "4.0000000000\t5.8000000000",
+      "4.0000000000\t4.0000000000",
+      "4.0000000000\t4.0000000000"
+    ],
+    [
+      "median(score) over (partition by name)\tc",
+      "5.0000000000\t6.6000000000",
+      "5.0000000000\t6.6000000000",
+      "4.0000000000\t6.4000000000",
+      "4.0000000000\t6.4000000000",
+      "4.0000000000\t6.4000000000",
+      "4.0000000000\t4.0000000000",
+      "4.0000000000\t4.0000000000"
+    ],
+    [
+      "median(score) over (partition by name)\tc",
+      "5.0000000000\t7.0000000000",
+      "5.0000000000\t7.0000000000",
+      "4.0000000000\t7.0000000000",
+      "4.0000000000\t7.0000000000",
+      "4.0000000000\t7.0000000000",
+      "4.0000000000\t4.0000000000",
+      "4.0000000000\t4.0000000000"
+    ],
+    [],
+    [],
+    [],
+    [
+      "MEDIAN(f3) OVER ()",
+      "112.0000000000",
+      "112.0000000000",
+      "112.0000000000"
+    ],
+    [],
+    [],
+    [
+      "MEDIAN(`a1`) OVER ()\tMEDIAN(`a2`) OVER (PARTITION BY `pk`)"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "MEDIAN(val) OVER()",
+      "2.0000000000",
+      "2.0000000000",
+      "2.0000000000"
+    ],
+    [
+      "median(val) OVER ()",
+      "2.0000000000",
+      "2.0000000000",
+      "2.0000000000"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t2\tCREATE TABLE `t2` (",
+      "  `name` char(30) DEFAULT NULL,",
+      "  `pc` int(11) DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t2\tCREATE TABLE `t2` (",
+      "  `name` char(30) DEFAULT NULL,",
+      "  `pc` bigint(20) unsigned DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [
+      "name\tpc\tHEX(pc)",
+      "Lady of the Flies\t9223372036854775810\t8000000000000002",
+      "Lady of the Flies\t9223372036854775810\t8000000000000002",
+      "Lady of the Flies\t9223372036854775810\t8000000000000002",
+      "Lord of the Ladybirds\t9223372036854775811\t8000000000000003",
+      "Lord of the Ladybirds\t9223372036854775811\t8000000000000003"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t2\tCREATE TABLE `t2` (",
+      "  `name` char(30) DEFAULT NULL,",
+      "  `pc` float DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t2\tCREATE TABLE `t2` (",
+      "  `name` char(30) DEFAULT NULL,",
+      "  `pc` decimal(30,2) DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [
+      "name\tpc",
+      "Lady of the Flies\t20000000000.00",
+      "Lady of the Flies\t20000000000.00",
+      "Lady of the Flies\t20000000000.00",
+      "Lord of the Ladybirds\t30000000000.00",
+      "Lord of the Ladybirds\t30000000000.00"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "name\tpc",
+      "Lady of the Flies\t00:00:02",
+      "Lady of the Flies\t00:00:02",
+      "Lady of the Flies\t00:00:02",
+      "Lord of the Ladybirds\t00:00:03",
+      "Lord of the Ladybirds\t00:00:03"
+    ],
+    [
+      "name\tpc",
+      "Lady of the Flies\t00:00:01",
+      "Lady of the Flies\t00:00:01",
+      "Lady of the Flies\t00:00:01",
+      "Lord of the Ladybirds\t00:00:03",
+      "Lord of the Ladybirds\t00:00:03"
+    ],
+    [
+      "name\tpc",
+      "Lady of the Flies\t00:00:05",
+      "Lady of the Flies\t00:00:05",
+      "Lady of the Flies\t00:00:05",
+      "Lord of the Ladybirds\t00:00:05",
+      "Lord of the Ladybirds\t00:00:05"
+    ],
+    []
+  ]
+}

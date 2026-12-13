@@ -1,0 +1,75 @@
+{
+  "name": "sp-no-valgrind",
+  "category": "other",
+  "source": "mysql-test/main/sp-no-valgrind.test",
+  "statement_li": [
+    {
+      "line": 9,
+      "sql": "SELECT VARIABLE_VALUE into @global_mem_used FROM INFORMATION_SCHEMA.GLOBAL_STATUS WHERE VARIABLE_NAME='MEMORY_USED'"
+    },
+    {
+      "line": 10,
+      "sql": "SELECT VARIABLE_VALUE into @local_mem_used FROM INFORMATION_SCHEMA.SESSION_STATUS WHERE VARIABLE_NAME='MEMORY_USED'"
+    },
+    {
+      "line": 12,
+      "sql": "CREATE PROCEDURE sp0() SELECT 1"
+    },
+    {
+      "line": 13,
+      "sql": "SHOW CREATE PROCEDURE sp0"
+    },
+    {
+      "line": 14,
+      "sql": "DROP PROCEDURE sp0"
+    },
+    {
+      "line": 18,
+      "sql": "SELECT VARIABLE_VALUE into @global_mem_used FROM INFORMATION_SCHEMA.GLOBAL_STATUS WHERE VARIABLE_NAME='MEMORY_USED'"
+    },
+    {
+      "line": 19,
+      "sql": "SELECT VARIABLE_VALUE into @local_mem_used FROM INFORMATION_SCHEMA.SESSION_STATUS WHERE VARIABLE_NAME='MEMORY_USED'"
+    },
+    {
+      "line": 21,
+      "sql": "CREATE PROCEDURE sp1() SELECT 1"
+    },
+    {
+      "line": 22,
+      "sql": "SHOW CREATE PROCEDURE sp1"
+    },
+    {
+      "line": 24,
+      "sql": "SELECT VARIABLE_VALUE-@local_mem_used FROM INFORMATION_SCHEMA.SESSION_STATUS WHERE VARIABLE_NAME='MEMORY_USED'"
+    },
+    {
+      "line": 28,
+      "sql": "DROP PROCEDURE sp1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [
+      "Procedure\tsql_mode\tCreate Procedure\tcharacter_set_client\tcollation_connection\tDatabase Collation",
+      "sp0\tSTRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION\tCREATE DEFINER=`root`@`localhost` PROCEDURE `sp0`()",
+      "SELECT 1\tlatin1\tlatin1_swedish_ci\tutf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "Procedure\tsql_mode\tCreate Procedure\tcharacter_set_client\tcollation_connection\tDatabase Collation",
+      "sp1\tSTRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION\tCREATE DEFINER=`root`@`localhost` PROCEDURE `sp1`()",
+      "SELECT 1\tlatin1\tlatin1_swedish_ci\tutf8mb4_uca1400_ai_ci"
+    ],
+    [
+      "VARIABLE_VALUE-@local_mem_used",
+      "0"
+    ],
+    []
+  ]
+}

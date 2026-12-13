@@ -1,0 +1,154 @@
+{
+  "name": "type_num_innodb",
+  "category": "type",
+  "source": "mysql-test/main/type_num_innodb.test",
+  "statement_li": [
+    {
+      "line": 11,
+      "sql": "CREATE TABLE t1 (\n  a DOUBLE, b VARCHAR(1), c INT,\n  KEY(a), KEY(b)\n) ENGINE=InnoDB"
+    },
+    {
+      "line": 15,
+      "sql": "INSERT INTO t1 VALUES\n(1,'v',9),(2,'v',8),(3,'c',7),(4,'m',6),(5,'x',5),\n(6,'i',4),(7,'e',3),(8,'p',2),(9,'s',1),(10,'j',9),\n(11,'z',8),(12,'c',7),(13,'a',6),(14,'q',5),(15,'y',4),\n(16,'n',3),(17,'r',2),(18,'v',1),(19,'p',0)"
+    },
+    {
+      "line": 20,
+      "sql": "CREATE TABLE t2 (\n  pk INT, d VARCHAR(1), e INT,\n  PRIMARY KEY(pk), KEY(d,e)\n) ENGINE=InnoDB"
+    },
+    {
+      "line": 24,
+      "sql": "INSERT INTO t2 VALUES\n(1,'x',1),(2,'d',2),(3,'r',3),(4,'f',4),(5,'y',5),\n(6,'u',6),(7,'m',7),(8,'k',8),(9,'o',9),(10,'w',1),\n(11,'m',2),(12,'q',3),(13,'m',4),(14,'d',5),\n(15,'g',6),(16,'x',7),(17,'f',8)"
+    },
+    {
+      "line": 29,
+      "sql": "SELECT * FROM t1,t2 WHERE a=d"
+    },
+    {
+      "line": 31,
+      "sql": "ALTER TABLE t1 MODIFY a DECIMAL(10,0)"
+    },
+    {
+      "line": 32,
+      "sql": "SELECT * FROM t1,t2 WHERE a=d"
+    },
+    {
+      "line": 34,
+      "sql": "ALTER TABLE t1 MODIFY a DOUBLE"
+    },
+    {
+      "line": 35,
+      "sql": "SELECT * FROM t1,t2 WHERE a=d"
+    },
+    {
+      "line": 37,
+      "sql": "DROP TABLE t1,t2"
+    },
+    {
+      "line": 52,
+      "sql": "CREATE TABLE t1 (c BLOB) ENGINE=InnoDB"
+    },
+    {
+      "line": 53,
+      "sql": "INSERT INTO t1 VALUES ('0.0e'),('0.0e+0')"
+    },
+    {
+      "line": 54,
+      "sql": "SELECT * FROM t1 WHERE COALESCE(c)=0.0"
+    },
+    {
+      "line": 55,
+      "sql": "SELECT * FROM t1 WHERE COALESCE(c)=0.0e0"
+    },
+    {
+      "line": 56,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 58,
+      "sql": "CREATE TABLE t1 (c BLOB) ENGINE=InnoDB"
+    },
+    {
+      "line": 59,
+      "sql": "INSERT INTO t1 VALUES ('0.0e'),('0.0e+0')"
+    },
+    {
+      "line": 60,
+      "sql": "SELECT * FROM t1 WHERE c=0.0"
+    },
+    {
+      "line": 61,
+      "sql": "SELECT * FROM t1 WHERE c=0.0e0"
+    },
+    {
+      "line": 62,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 64,
+      "sql": "CREATE TABLE t1 (c1 MEDIUMBLOB NOT NULL)"
+    },
+    {
+      "line": 65,
+      "sql": "INSERT INTO t1 VALUES ('1e+')"
+    },
+    {
+      "line": 66,
+      "sql": "SELECT AVG(c1) AS VALUE FROM t1 WHERE c1 <> 0"
+    },
+    {
+      "line": 67,
+      "sql": "DROP TABLE t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [
+      "a\tb\tc\tpk\td\te"
+    ],
+    [],
+    [
+      "a\tb\tc\tpk\td\te"
+    ],
+    [],
+    [
+      "a\tb\tc\tpk\td\te"
+    ],
+    [],
+    [],
+    [],
+    [
+      "c",
+      "0.0e",
+      "0.0e+0"
+    ],
+    [
+      "c",
+      "0.0e",
+      "0.0e+0"
+    ],
+    [],
+    [],
+    [],
+    [
+      "c",
+      "0.0e",
+      "0.0e+0"
+    ],
+    [
+      "c",
+      "0.0e",
+      "0.0e+0"
+    ],
+    [],
+    [],
+    [],
+    [
+      "VALUE",
+      "1"
+    ],
+    []
+  ]
+}

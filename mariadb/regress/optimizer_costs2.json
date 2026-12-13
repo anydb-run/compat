@@ -1,0 +1,27 @@
+{
+  "name": "optimizer_costs2",
+  "category": "other",
+  "source": "mysql-test/main/optimizer_costs2.test",
+  "statement_li": [
+    {
+      "line": 5,
+      "sql": "select engine,optimizer_disk_read_ratio from information_schema.optimizer_costs where engine in (\"memory\",\"aria\",\"default\")"
+    },
+    {
+      "line": 6,
+      "sql": "select @@memory.optimizer_row_lookup_cost"
+    }
+  ],
+  "expected_li": [
+    [
+      "engine\toptimizer_disk_read_ratio",
+      "default\t0.900000",
+      "MEMORY\t0.300000",
+      "Aria\t0.900000"
+    ],
+    [
+      "@@memory.optimizer_row_lookup_cost",
+      "0.800000"
+    ]
+  ]
+}

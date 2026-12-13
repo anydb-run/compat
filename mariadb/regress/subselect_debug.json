@@ -1,0 +1,84 @@
+{
+  "name": "subselect_debug",
+  "category": "other",
+  "source": "mysql-test/main/subselect_debug.test",
+  "statement_li": [
+    {
+      "line": 8,
+      "sql": "CREATE TABLE t1(id INT)"
+    },
+    {
+      "line": 9,
+      "sql": "INSERT INTO t1 VALUES (1),(2),(3),(4)"
+    },
+    {
+      "line": 10,
+      "sql": "INSERT INTO t1 SELECT a.id FROM t1 a,t1 b,t1 c,t1 d"
+    },
+    {
+      "line": 12,
+      "sql": "SET @orig_debug=@@debug_dbug"
+    },
+    {
+      "line": 13,
+      "sql": "SET GLOBAL debug_dbug=\"d,subselect_exec_fail\""
+    },
+    {
+      "line": 14,
+      "sql": "SELECT SUM(EXISTS(SELECT RAND() FROM t1)) FROM t1"
+    },
+    {
+      "line": 15,
+      "sql": "SELECT REVERSE(EXISTS(SELECT RAND() FROM t1))"
+    },
+    {
+      "line": 16,
+      "sql": "SET GLOBAL debug_dbug=@orig_debug"
+    },
+    {
+      "line": 17,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 23,
+      "sql": "create table t1 (i int)"
+    },
+    {
+      "line": 24,
+      "sql": "insert into t1 values (1),(2)"
+    },
+    {
+      "line": 25,
+      "sql": "select * from t1 where (i < 200 or i = 300) and i in (select i from t1)"
+    },
+    {
+      "line": 26,
+      "sql": "drop table t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "SUM(EXISTS(SELECT RAND() FROM t1))",
+      "0"
+    ],
+    [
+      "REVERSE(EXISTS(SELECT RAND() FROM t1))",
+      "0"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "i",
+      "1",
+      "2"
+    ],
+    []
+  ]
+}

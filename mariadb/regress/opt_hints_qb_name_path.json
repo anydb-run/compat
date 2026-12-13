@@ -1,0 +1,1248 @@
+{
+  "name": "opt_hints_qb_name_path",
+  "category": "other",
+  "source": "mysql-test/main/opt_hints_qb_name_path.test",
+  "statement_li": [
+    {
+      "line": 3,
+      "sql": "set optimizer_switch= 'derived_merge=on'"
+    },
+    {
+      "line": 4,
+      "sql": "create table t1 (a int, b int, c char(20), key idx_a(a), key idx_ab(a, b))"
+    },
+    {
+      "line": 6,
+      "sql": "insert into t1 select seq, seq, 'filler' from seq_1_to_100"
+    },
+    {
+      "line": 8,
+      "sql": "create table t2 as select * from t1"
+    },
+    {
+      "line": 10,
+      "sql": "analyze table t1,t2 persistent for all"
+    },
+    {
+      "line": 12,
+      "sql": "create view v1 as select * from t1 where a < 10"
+    },
+    {
+      "line": 14,
+      "sql": "create view v2 as\n  select * from t1 join /* Name of this query block is @SEL_1 */\n  (\n    select count(*) from t1 join v1 /* Name of this query block is @SEL_2 */\n  ) tt"
+    },
+    {
+      "line": 20,
+      "sql": "create view v3 as\n  select * from t1 where a < 10 union select * from t1 where a > 90"
+    },
+    {
+      "line": 32,
+      "sql": "explain extended\n  select /*+ qb_name(qb_v1, v1) no_index(t1@qb_v1)*/* from v1"
+    },
+    {
+      "line": 38,
+      "sql": "explain extended\n  select /*+ qb_name(qb_v1, v1@sel_1) no_index(t1@qb_v1 idx_a)*/* from v1"
+    },
+    {
+      "line": 44,
+      "sql": "explain extended\n  select /*+ qb_name(qb_v1, v1@sel_1 .@sel_1) no_index(t1@qb_v1 idx_ab)*/* from v1"
+    },
+    {
+      "line": 58,
+      "sql": "explain extended\n  select * from v1 join (select * from v1) vvv1"
+    },
+    {
+      "line": 62,
+      "sql": "explain extended\n  select /*+ qb_name(v1_2, v1@SEL_2 .@SEL_1) no_index(t1@v1_2)*/ *\n    from v1 join (select * from v1) vvv1"
+    },
+    {
+      "line": 67,
+      "sql": "explain extended\n  select /*+ qb_name(v1_1, v1@SEL_1) qb_name(v1_2, v1@SEL_2 .@SEL_1)\n      no_index(t1@v1_1) no_index(t1@v1_2)*/ *\n    from v1 join (select * from v1) vvv1"
+    },
+    {
+      "line": 84,
+      "sql": "explain extended select * from v2"
+    },
+    {
+      "line": 87,
+      "sql": "explain extended\n  select /*+ qb_name(v2_2, v2@SEL_1 .@SEL_2) no_index(t1@v2_2)*/* from v2"
+    },
+    {
+      "line": 92,
+      "sql": "explain extended\n  select /*+ qb_name(v2_v1, v2@SEL_1 .v1@SEL_2) no_index(t1@v2_v1)*/* from v2"
+    },
+    {
+      "line": 96,
+      "sql": "explain extended\n  select /*+ qb_name(v2_v1_sel1, v2@SEL_1 .v1@SEL_2 .@SEL_1)\n             no_index(t1@v2_v1_sel1)*/ * from v2"
+    },
+    {
+      "line": 101,
+      "sql": "explain extended\n  select /*+ qb_name(v2_v1, v2@SEL_1 .v1@SEL_2) no_index(t1@v2_v1)\n             qb_name(v2_2, v2@SEL_1 .@SEL_2) no_index(t1@v2_2) */ * from v2"
+    },
+    {
+      "line": 109,
+      "sql": "explain extended select * from v3"
+    },
+    {
+      "line": 112,
+      "sql": "explain extended select /*+ qb_name(qb_v3, v3) no_index(t1@qb_v3)*/* from v3"
+    },
+    {
+      "line": 115,
+      "sql": "explain extended\n  select /*+ qb_name(qb_v3_sel1, v3.@sel_1) no_index(t1@qb_v3_sel1)*/* from v3"
+    },
+    {
+      "line": 119,
+      "sql": "explain extended\n  select /*+ qb_name(qb_v3_sel2, v3.@sel_2) no_index(t1@qb_v3_sel2)*/* from v3"
+    },
+    {
+      "line": 129,
+      "sql": "explain extended select /*+ qb_name(qb_dt, dt) no_index(t1@qb_dt)*/* from\n  (select * from t1 where a < 10) dt"
+    },
+    {
+      "line": 134,
+      "sql": "explain extended select /*+ qb_name(qb_dt, dt@sel_1) no_index(t1@qb_dt)*/* from\n  (select * from t1 where a < 10) dt"
+    },
+    {
+      "line": 139,
+      "sql": "explain extended select /*+ qb_name(qb_dt, dt@sel_1 .@sel_1) no_index(t1@qb_dt)*/* from\n  (select * from t1 where a < 10) dt"
+    },
+    {
+      "line": 145,
+      "sql": "explain extended\nselect /*+ QB_NAME(qb4, dw .dv .du)  NO_MERGE(@qb4) */ a from (\nselect a from (\n   select a from (\n     select a from (\n        select a from t1) dt\n       )  du\n    ) dv\n) dw"
+    },
+    {
+      "line": 158,
+      "sql": "explain extended\nselect /*+ QB_NAME(qb4, dw .dv .du)  MERGE(@qb4) */ a from (\nselect a from (\n   select a from (\n     select a from (\n        select a from t1) dt\n       )  du\n    ) dv\n) dw"
+    },
+    {
+      "line": 172,
+      "sql": "explain extended\nselect * from (select * from t1 where a < 10 union select * from t1 where a > 90) dt"
+    },
+    {
+      "line": 176,
+      "sql": "explain extended\nselect /*+ qb_name(qb_dt, dt) no_index(t1@qb_dt)*/* from\n  (select * from t1 where a < 10 union select * from t1 where a > 90) dt"
+    },
+    {
+      "line": 181,
+      "sql": "explain extended\nselect /*+ qb_name(qb_dt_sel1, dt.@sel_1) no_index(t1@qb_dt_sel1)*/* from\n  (select * from t1 where a < 10 union select * from t1 where a > 90) dt"
+    },
+    {
+      "line": 186,
+      "sql": "explain extended\nselect /*+ qb_name(qb_dt_sel2, dt.@sel_2) no_index(t1@qb_dt_sel2)*/* from\n  (select * from t1 where a < 10 union select * from t1 where a > 90) dt"
+    },
+    {
+      "line": 193,
+      "sql": "explain extended\nselect /*+ qb_name(dt1_v1_1, dt1 .v1 .@SEL_1) no_index(t1@dt1_v1_1)*/ *\n  from v1 join (select * from v1) dt1"
+    },
+    {
+      "line": 198,
+      "sql": "explain extended\nselect v1.* from v1 join (select v1.* from v1 join (select * from v2) dt2) dt1"
+    },
+    {
+      "line": 201,
+      "sql": "explain extended\nselect /*+ qb_name(dt1_v1_1, dt1 .v1 .@SEL_1) no_index(t1@dt1_v1_1)*/ v1.*\n  from v1 join (select v1.* from v1 join (select * from v2) dt2) dt1"
+    },
+    {
+      "line": 205,
+      "sql": "explain extended\nselect /*+ qb_name(dt2_dt1_v1_1, dt1 .dt2 .v2 .@SEL_2)\n           no_index(t1@dt2_dt1_v1_1)*/ v1.*\n  from v1 join (select v1.* from v1 join (select * from v2) dt2) dt1"
+    },
+    {
+      "line": 214,
+      "sql": "explain extended\nwith cte as (select count(*) from t1, (select * from t1 where a < 5) dt1)\nselect * from cte"
+    },
+    {
+      "line": 219,
+      "sql": "explain extended\nwith cte as (select count(*) from t1, (select * from t1 where a < 5) dt1)\nselect /*+ qb_name(qb_cte, cte) no_index(t1@qb_cte)*/ * from cte"
+    },
+    {
+      "line": 224,
+      "sql": "explain extended\nwith cte as (select count(*) from t1, (select * from t1 where a < 5) dt1)\nselect /*+ qb_name(qb_cte_dt1, cte .dt1) no_index(t1@qb_cte_dt1)*/ * from cte"
+    },
+    {
+      "line": 229,
+      "sql": "explain extended\nwith cte as (select count(*) from t1, (select * from t1 where a < 5) dt1)\nselect /*+ qb_name(qb_cte, cte) no_index(t1@qb_cte)\n           qb_name(qb_cte_dt1, cte .dt1) no_index(t1@qb_cte_dt1)*/ * from cte"
+    },
+    {
+      "line": 236,
+      "sql": "explain extended\nwith cte as (select count(*) from t1, (select * from t1 where a < 5) dt1)\nselect * from cte join cte cte1"
+    },
+    {
+      "line": 241,
+      "sql": "explain extended\nwith cte as (select count(*) from t1, (select * from t1 where a < 5) dt1)\nselect /*+ qb_name(qb_cte, cte) no_index(t1@qb_cte)*/ * from cte join cte as cte1"
+    },
+    {
+      "line": 246,
+      "sql": "explain extended\nwith cte as (select count(*) from t1, (select * from t1 where a < 5) dt1)\nselect /*+ qb_name(qb_cte1, cte1) no_index(t1@qb_cte1)*/ * from cte join cte as cte1"
+    },
+    {
+      "line": 252,
+      "sql": "explain extended\nselect /*+ qb_name(inner, @sel_3) no_index(t1@inner) */\n    (select (select max(a) from t1 where a < 10) + b)\n  from t1"
+    },
+    {
+      "line": 265,
+      "sql": "explain extended\n  select /*+ qb_name(`qb_v1`, `v2`)*/* from v1"
+    },
+    {
+      "line": 270,
+      "sql": "explain extended\n  select /*+ qb_name(qb_v1, `v2`@`sel_2`)*/* from v1"
+    },
+    {
+      "line": 273,
+      "sql": "explain extended\n  select /*+ qb_name(qb_v1, v2@sel_1 .@sel_2)*/* from v1"
+    },
+    {
+      "line": 277,
+      "sql": "explain extended\n  select /*+ qb_name(qb_v1, dt .t1)*/* from (select t1.* from t1 join v1) dt"
+    },
+    {
+      "line": 281,
+      "sql": "explain extended\n  select /*+ qb_name(qb_v1, dt .v2)*/* from (select t1.* from t1 join v1) dt"
+    },
+    {
+      "line": 285,
+      "sql": "explain extended\nselect /*+ qb_name(qb_v1, dt .v1@sel_5)*/* from (select t1.* from t1 join v1) dt"
+    },
+    {
+      "line": 288,
+      "sql": "explain extended\nselect /*+ qb_name(qb_v1, dt .v1@sel_1 .@sel_2)*/* from\n  (select t1.* from t1 join v1) dt"
+    },
+    {
+      "line": 293,
+      "sql": "explain extended\n  select /*+ qb_name(qb_v1, `v1`@`lex_2`)*/* from v1"
+    },
+    {
+      "line": 296,
+      "sql": "explain extended\n  select /*+ qb_name(qb_v1, v1 .lex_2)*/* from v1"
+    },
+    {
+      "line": 300,
+      "sql": "explain extended\n  select /*+ qb_name(qb_v1, `v1`@`SEL_9999999999`)*/* from v1"
+    },
+    {
+      "line": 304,
+      "sql": "explain extended\n  select /*+ qb_name(qb_v1, `v1`@`SEL_1e2`)*/* from v1"
+    },
+    {
+      "line": 310,
+      "sql": "explain extended\n  select /*+ qb_name(qb_wrong, v1 .@SEL_2) */ * from v1 join v3"
+    },
+    {
+      "line": 315,
+      "sql": "drop table t1, t2"
+    },
+    {
+      "line": 316,
+      "sql": "drop view v1, v2, v3"
+    },
+    {
+      "line": 321,
+      "sql": "create table t1 (a int, b int, index(a), index(b))"
+    },
+    {
+      "line": 322,
+      "sql": "insert into t1 values (1,2), (3,4)"
+    },
+    {
+      "line": 324,
+      "sql": "create view v1 as select /*+ QB_NAME(dt1,dt2) */ * from\n  (select a from t1) dt1, (select b from t1) dt2"
+    },
+    {
+      "line": 327,
+      "sql": "create view v2 as select * from (select a from t1) dt1, (select b from t1) dt2"
+    },
+    {
+      "line": 328,
+      "sql": "alter view v2 as select /*+ QB_NAME(dt1,dt2) */ * from\n  (select a from t1) dt1, (select b from t1) dt2"
+    },
+    {
+      "line": 332,
+      "sql": "explain extended select /*+ no_index(t1@dt1) qb_name(dt1, @sel_3) */ * from\n  (select a from t1) dt1, (select b from t1) dt2"
+    },
+    {
+      "line": 336,
+      "sql": "explain extended select /*+ no_index(t1@dt1) */ * from v1, (select b from t1) dt2"
+    },
+    {
+      "line": 339,
+      "sql": "explain extended select /*+ no_index(t1@dt1) */ * from v1, (select b from t1) dt1"
+    },
+    {
+      "line": 341,
+      "sql": "drop view v1, v2"
+    },
+    {
+      "line": 342,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 8,
+      "sql": "set optimizer_switch= 'derived_merge=off'"
+    },
+    {
+      "line": 4,
+      "sql": "create table t1 (a int, b int, c char(20), key idx_a(a), key idx_ab(a, b))"
+    },
+    {
+      "line": 6,
+      "sql": "insert into t1 select seq, seq, 'filler' from seq_1_to_100"
+    },
+    {
+      "line": 8,
+      "sql": "create table t2 as select * from t1"
+    },
+    {
+      "line": 10,
+      "sql": "analyze table t1,t2 persistent for all"
+    },
+    {
+      "line": 12,
+      "sql": "create view v1 as select * from t1 where a < 10"
+    },
+    {
+      "line": 14,
+      "sql": "create view v2 as\n  select * from t1 join /* Name of this query block is @SEL_1 */\n  (\n    select count(*) from t1 join v1 /* Name of this query block is @SEL_2 */\n  ) tt"
+    },
+    {
+      "line": 20,
+      "sql": "create view v3 as\n  select * from t1 where a < 10 union select * from t1 where a > 90"
+    },
+    {
+      "line": 32,
+      "sql": "explain extended\n  select /*+ qb_name(qb_v1, v1) no_index(t1@qb_v1)*/* from v1"
+    },
+    {
+      "line": 38,
+      "sql": "explain extended\n  select /*+ qb_name(qb_v1, v1@sel_1) no_index(t1@qb_v1 idx_a)*/* from v1"
+    },
+    {
+      "line": 44,
+      "sql": "explain extended\n  select /*+ qb_name(qb_v1, v1@sel_1 .@sel_1) no_index(t1@qb_v1 idx_ab)*/* from v1"
+    },
+    {
+      "line": 58,
+      "sql": "explain extended\n  select * from v1 join (select * from v1) vvv1"
+    },
+    {
+      "line": 62,
+      "sql": "explain extended\n  select /*+ qb_name(v1_2, v1@SEL_2 .@SEL_1) no_index(t1@v1_2)*/ *\n    from v1 join (select * from v1) vvv1"
+    },
+    {
+      "line": 67,
+      "sql": "explain extended\n  select /*+ qb_name(v1_1, v1@SEL_1) qb_name(v1_2, v1@SEL_2 .@SEL_1)\n      no_index(t1@v1_1) no_index(t1@v1_2)*/ *\n    from v1 join (select * from v1) vvv1"
+    },
+    {
+      "line": 84,
+      "sql": "explain extended select * from v2"
+    },
+    {
+      "line": 87,
+      "sql": "explain extended\n  select /*+ qb_name(v2_2, v2@SEL_1 .@SEL_2) no_index(t1@v2_2)*/* from v2"
+    },
+    {
+      "line": 92,
+      "sql": "explain extended\n  select /*+ qb_name(v2_v1, v2@SEL_1 .v1@SEL_2) no_index(t1@v2_v1)*/* from v2"
+    },
+    {
+      "line": 96,
+      "sql": "explain extended\n  select /*+ qb_name(v2_v1_sel1, v2@SEL_1 .v1@SEL_2 .@SEL_1)\n             no_index(t1@v2_v1_sel1)*/ * from v2"
+    },
+    {
+      "line": 101,
+      "sql": "explain extended\n  select /*+ qb_name(v2_v1, v2@SEL_1 .v1@SEL_2) no_index(t1@v2_v1)\n             qb_name(v2_2, v2@SEL_1 .@SEL_2) no_index(t1@v2_2) */ * from v2"
+    },
+    {
+      "line": 109,
+      "sql": "explain extended select * from v3"
+    },
+    {
+      "line": 112,
+      "sql": "explain extended select /*+ qb_name(qb_v3, v3) no_index(t1@qb_v3)*/* from v3"
+    },
+    {
+      "line": 115,
+      "sql": "explain extended\n  select /*+ qb_name(qb_v3_sel1, v3.@sel_1) no_index(t1@qb_v3_sel1)*/* from v3"
+    },
+    {
+      "line": 119,
+      "sql": "explain extended\n  select /*+ qb_name(qb_v3_sel2, v3.@sel_2) no_index(t1@qb_v3_sel2)*/* from v3"
+    },
+    {
+      "line": 129,
+      "sql": "explain extended select /*+ qb_name(qb_dt, dt) no_index(t1@qb_dt)*/* from\n  (select * from t1 where a < 10) dt"
+    },
+    {
+      "line": 134,
+      "sql": "explain extended select /*+ qb_name(qb_dt, dt@sel_1) no_index(t1@qb_dt)*/* from\n  (select * from t1 where a < 10) dt"
+    },
+    {
+      "line": 139,
+      "sql": "explain extended select /*+ qb_name(qb_dt, dt@sel_1 .@sel_1) no_index(t1@qb_dt)*/* from\n  (select * from t1 where a < 10) dt"
+    },
+    {
+      "line": 145,
+      "sql": "explain extended\nselect /*+ QB_NAME(qb4, dw .dv .du)  NO_MERGE(@qb4) */ a from (\nselect a from (\n   select a from (\n     select a from (\n        select a from t1) dt\n       )  du\n    ) dv\n) dw"
+    },
+    {
+      "line": 158,
+      "sql": "explain extended\nselect /*+ QB_NAME(qb4, dw .dv .du)  MERGE(@qb4) */ a from (\nselect a from (\n   select a from (\n     select a from (\n        select a from t1) dt\n       )  du\n    ) dv\n) dw"
+    },
+    {
+      "line": 172,
+      "sql": "explain extended\nselect * from (select * from t1 where a < 10 union select * from t1 where a > 90) dt"
+    },
+    {
+      "line": 176,
+      "sql": "explain extended\nselect /*+ qb_name(qb_dt, dt) no_index(t1@qb_dt)*/* from\n  (select * from t1 where a < 10 union select * from t1 where a > 90) dt"
+    },
+    {
+      "line": 181,
+      "sql": "explain extended\nselect /*+ qb_name(qb_dt_sel1, dt.@sel_1) no_index(t1@qb_dt_sel1)*/* from\n  (select * from t1 where a < 10 union select * from t1 where a > 90) dt"
+    },
+    {
+      "line": 186,
+      "sql": "explain extended\nselect /*+ qb_name(qb_dt_sel2, dt.@sel_2) no_index(t1@qb_dt_sel2)*/* from\n  (select * from t1 where a < 10 union select * from t1 where a > 90) dt"
+    },
+    {
+      "line": 193,
+      "sql": "explain extended\nselect /*+ qb_name(dt1_v1_1, dt1 .v1 .@SEL_1) no_index(t1@dt1_v1_1)*/ *\n  from v1 join (select * from v1) dt1"
+    },
+    {
+      "line": 198,
+      "sql": "explain extended\nselect v1.* from v1 join (select v1.* from v1 join (select * from v2) dt2) dt1"
+    },
+    {
+      "line": 201,
+      "sql": "explain extended\nselect /*+ qb_name(dt1_v1_1, dt1 .v1 .@SEL_1) no_index(t1@dt1_v1_1)*/ v1.*\n  from v1 join (select v1.* from v1 join (select * from v2) dt2) dt1"
+    },
+    {
+      "line": 205,
+      "sql": "explain extended\nselect /*+ qb_name(dt2_dt1_v1_1, dt1 .dt2 .v2 .@SEL_2)\n           no_index(t1@dt2_dt1_v1_1)*/ v1.*\n  from v1 join (select v1.* from v1 join (select * from v2) dt2) dt1"
+    },
+    {
+      "line": 214,
+      "sql": "explain extended\nwith cte as (select count(*) from t1, (select * from t1 where a < 5) dt1)\nselect * from cte"
+    },
+    {
+      "line": 219,
+      "sql": "explain extended\nwith cte as (select count(*) from t1, (select * from t1 where a < 5) dt1)\nselect /*+ qb_name(qb_cte, cte) no_index(t1@qb_cte)*/ * from cte"
+    },
+    {
+      "line": 224,
+      "sql": "explain extended\nwith cte as (select count(*) from t1, (select * from t1 where a < 5) dt1)\nselect /*+ qb_name(qb_cte_dt1, cte .dt1) no_index(t1@qb_cte_dt1)*/ * from cte"
+    },
+    {
+      "line": 229,
+      "sql": "explain extended\nwith cte as (select count(*) from t1, (select * from t1 where a < 5) dt1)\nselect /*+ qb_name(qb_cte, cte) no_index(t1@qb_cte)\n           qb_name(qb_cte_dt1, cte .dt1) no_index(t1@qb_cte_dt1)*/ * from cte"
+    },
+    {
+      "line": 236,
+      "sql": "explain extended\nwith cte as (select count(*) from t1, (select * from t1 where a < 5) dt1)\nselect * from cte join cte cte1"
+    },
+    {
+      "line": 241,
+      "sql": "explain extended\nwith cte as (select count(*) from t1, (select * from t1 where a < 5) dt1)\nselect /*+ qb_name(qb_cte, cte) no_index(t1@qb_cte)*/ * from cte join cte as cte1"
+    },
+    {
+      "line": 246,
+      "sql": "explain extended\nwith cte as (select count(*) from t1, (select * from t1 where a < 5) dt1)\nselect /*+ qb_name(qb_cte1, cte1) no_index(t1@qb_cte1)*/ * from cte join cte as cte1"
+    },
+    {
+      "line": 252,
+      "sql": "explain extended\nselect /*+ qb_name(inner, @sel_3) no_index(t1@inner) */\n    (select (select max(a) from t1 where a < 10) + b)\n  from t1"
+    },
+    {
+      "line": 265,
+      "sql": "explain extended\n  select /*+ qb_name(`qb_v1`, `v2`)*/* from v1"
+    },
+    {
+      "line": 270,
+      "sql": "explain extended\n  select /*+ qb_name(qb_v1, `v2`@`sel_2`)*/* from v1"
+    },
+    {
+      "line": 273,
+      "sql": "explain extended\n  select /*+ qb_name(qb_v1, v2@sel_1 .@sel_2)*/* from v1"
+    },
+    {
+      "line": 277,
+      "sql": "explain extended\n  select /*+ qb_name(qb_v1, dt .t1)*/* from (select t1.* from t1 join v1) dt"
+    },
+    {
+      "line": 281,
+      "sql": "explain extended\n  select /*+ qb_name(qb_v1, dt .v2)*/* from (select t1.* from t1 join v1) dt"
+    },
+    {
+      "line": 285,
+      "sql": "explain extended\nselect /*+ qb_name(qb_v1, dt .v1@sel_5)*/* from (select t1.* from t1 join v1) dt"
+    },
+    {
+      "line": 288,
+      "sql": "explain extended\nselect /*+ qb_name(qb_v1, dt .v1@sel_1 .@sel_2)*/* from\n  (select t1.* from t1 join v1) dt"
+    },
+    {
+      "line": 293,
+      "sql": "explain extended\n  select /*+ qb_name(qb_v1, `v1`@`lex_2`)*/* from v1"
+    },
+    {
+      "line": 296,
+      "sql": "explain extended\n  select /*+ qb_name(qb_v1, v1 .lex_2)*/* from v1"
+    },
+    {
+      "line": 300,
+      "sql": "explain extended\n  select /*+ qb_name(qb_v1, `v1`@`SEL_9999999999`)*/* from v1"
+    },
+    {
+      "line": 304,
+      "sql": "explain extended\n  select /*+ qb_name(qb_v1, `v1`@`SEL_1e2`)*/* from v1"
+    },
+    {
+      "line": 310,
+      "sql": "explain extended\n  select /*+ qb_name(qb_wrong, v1 .@SEL_2) */ * from v1 join v3"
+    },
+    {
+      "line": 315,
+      "sql": "drop table t1, t2"
+    },
+    {
+      "line": 316,
+      "sql": "drop view v1, v2, v3"
+    },
+    {
+      "line": 321,
+      "sql": "create table t1 (a int, b int, index(a), index(b))"
+    },
+    {
+      "line": 322,
+      "sql": "insert into t1 values (1,2), (3,4)"
+    },
+    {
+      "line": 324,
+      "sql": "create view v1 as select /*+ QB_NAME(dt1,dt2) */ * from\n  (select a from t1) dt1, (select b from t1) dt2"
+    },
+    {
+      "line": 327,
+      "sql": "create view v2 as select * from (select a from t1) dt1, (select b from t1) dt2"
+    },
+    {
+      "line": 328,
+      "sql": "alter view v2 as select /*+ QB_NAME(dt1,dt2) */ * from\n  (select a from t1) dt1, (select b from t1) dt2"
+    },
+    {
+      "line": 332,
+      "sql": "explain extended select /*+ no_index(t1@dt1) qb_name(dt1, @sel_3) */ * from\n  (select a from t1) dt1, (select b from t1) dt2"
+    },
+    {
+      "line": 336,
+      "sql": "explain extended select /*+ no_index(t1@dt1) */ * from v1, (select b from t1) dt2"
+    },
+    {
+      "line": 339,
+      "sql": "explain extended select /*+ no_index(t1@dt1) */ * from v1, (select b from t1) dt1"
+    },
+    {
+      "line": 341,
+      "sql": "drop view v1, v2"
+    },
+    {
+      "line": 342,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 11,
+      "sql": "set optimizer_switch= default"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t1\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.t1\tanalyze\tstatus\tTable is already up to date",
+      "test.t2\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.t2\tanalyze\tstatus\tOK"
+    ],
+    [],
+    [],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t9.00\tUsing where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\trange\tidx_ab\tidx_ab\t5\tNULL\t7\t100.00\tUsing index condition"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\trange\tidx_a\tidx_a\t5\tNULL\t5\t100.00\tUsing index condition"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing index condition",
+      "1\tSIMPLE\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing index condition; Using where; Using join buffer (flat, BNL join)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing index condition",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t9.00\tUsing where; Using join buffer (flat, BNL join)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t9.00\tUsing where",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t9.00\tUsing where; Using join buffer (flat, BNL join)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t100.00",
+      "1\tPRIMARY\t<derived3>\tALL\tNULL\tNULL\tNULL\tNULL\t500\t100.00\tUsing join buffer (flat, BNL join)",
+      "3\tDERIVED\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing where; Using index",
+      "3\tDERIVED\tt1\tindex\tNULL\tidx_a\t5\tNULL\t100\t100.00\tUsing index; Using join buffer (flat, BNL join)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t100.00",
+      "1\tPRIMARY\t<derived3>\tALL\tNULL\tNULL\tNULL\tNULL\t500\t100.00\tUsing join buffer (flat, BNL join)",
+      "3\tDERIVED\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing where; Using index",
+      "3\tDERIVED\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t100.00\tUsing join buffer (flat, BNL join)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t100.00",
+      "1\tPRIMARY\t<derived3>\tALL\tNULL\tNULL\tNULL\tNULL\t900\t100.00\tUsing join buffer (flat, BNL join)",
+      "3\tDERIVED\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t9.00\tUsing where",
+      "3\tDERIVED\tt1\tindex\tNULL\tidx_a\t5\tNULL\t100\t100.00\tUsing index; Using join buffer (flat, BNL join)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t100.00",
+      "1\tPRIMARY\t<derived3>\tALL\tNULL\tNULL\tNULL\tNULL\t900\t100.00\tUsing join buffer (flat, BNL join)",
+      "3\tDERIVED\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t9.00\tUsing where",
+      "3\tDERIVED\tt1\tindex\tNULL\tidx_a\t5\tNULL\t100\t100.00\tUsing index; Using join buffer (flat, BNL join)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t100.00",
+      "1\tPRIMARY\t<derived3>\tALL\tNULL\tNULL\tNULL\tNULL\t900\t100.00\tUsing join buffer (flat, BNL join)",
+      "3\tDERIVED\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t9.00\tUsing where",
+      "3\tDERIVED\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t100.00\tUsing join buffer (flat, BNL join)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t19\t100.00",
+      "2\tDERIVED\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing index condition",
+      "3\tUNION\tt1\trange\tidx_a,idx_ab\tidx_ab\t5\tNULL\t14\t100.00\tUsing index condition",
+      "NULL\tUNION RESULT\t<union2,3>\tALL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t23\t100.00",
+      "2\tDERIVED\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t9.00\tUsing where",
+      "3\tUNION\tt1\trange\tidx_a,idx_ab\tidx_ab\t5\tNULL\t14\t100.00\tUsing index condition",
+      "NULL\tUNION RESULT\t<union2,3>\tALL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t23\t100.00",
+      "2\tDERIVED\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t9.00\tUsing where",
+      "3\tUNION\tt1\trange\tidx_a,idx_ab\tidx_ab\t5\tNULL\t14\t100.00\tUsing index condition",
+      "NULL\tUNION RESULT\t<union2,3>\tALL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t14\t100.00",
+      "2\tDERIVED\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing index condition",
+      "3\tUNION\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t10.00\tUsing where",
+      "NULL\tUNION RESULT\t<union2,3>\tALL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t9.00\tUsing where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t9.00\tUsing where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t9.00\tUsing where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived5>\tALL\tNULL\tNULL\tNULL\tNULL\t100\t100.00",
+      "5\tDERIVED\tt1\tindex\tNULL\tidx_a\t5\tNULL\t100\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\tidx_a\t5\tNULL\t100\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t19\t100.00",
+      "2\tDERIVED\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing index condition",
+      "3\tUNION\tt1\trange\tidx_a,idx_ab\tidx_ab\t5\tNULL\t14\t100.00\tUsing index condition",
+      "NULL\tUNION RESULT\t<union2,3>\tALL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t23\t100.00",
+      "2\tDERIVED\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t9.00\tUsing where",
+      "3\tUNION\tt1\trange\tidx_a,idx_ab\tidx_ab\t5\tNULL\t14\t100.00\tUsing index condition",
+      "NULL\tUNION RESULT\t<union2,3>\tALL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t23\t100.00",
+      "2\tDERIVED\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t9.00\tUsing where",
+      "3\tUNION\tt1\trange\tidx_a,idx_ab\tidx_ab\t5\tNULL\t14\t100.00\tUsing index condition",
+      "NULL\tUNION RESULT\t<union2,3>\tALL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t14\t100.00",
+      "2\tDERIVED\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing index condition",
+      "3\tUNION\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t10.00\tUsing where",
+      "NULL\tUNION RESULT\t<union2,3>\tALL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing index condition",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t9.00\tUsing where; Using join buffer (flat, BNL join)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing index condition",
+      "1\tPRIMARY\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing where; Using index; Using join buffer (flat, BNL join)",
+      "1\tPRIMARY\tt1\tindex\tNULL\tidx_a\t5\tNULL\t100\t100.00\tUsing index; Using join buffer (incremental, BNL join)",
+      "1\tPRIMARY\t<derived7>\tALL\tNULL\tNULL\tNULL\tNULL\t500\t100.00\tUsing join buffer (incremental, BNL join)",
+      "7\tDERIVED\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing where; Using index",
+      "7\tDERIVED\tt1\tindex\tNULL\tidx_a\t5\tNULL\t100\t100.00\tUsing index; Using join buffer (flat, BNL join)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing index condition",
+      "1\tPRIMARY\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t9.00\tUsing where; Using join buffer (flat, BNL join)",
+      "1\tPRIMARY\tt1\tindex\tNULL\tidx_a\t5\tNULL\t100\t100.00\tUsing index; Using join buffer (incremental, BNL join)",
+      "1\tPRIMARY\t<derived7>\tALL\tNULL\tNULL\tNULL\tNULL\t500\t100.00\tUsing join buffer (incremental, BNL join)",
+      "7\tDERIVED\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing where; Using index",
+      "7\tDERIVED\tt1\tindex\tNULL\tidx_a\t5\tNULL\t100\t100.00\tUsing index; Using join buffer (flat, BNL join)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing index condition",
+      "1\tPRIMARY\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing where; Using index; Using join buffer (flat, BNL join)",
+      "1\tPRIMARY\tt1\tindex\tNULL\tidx_a\t5\tNULL\t100\t100.00\tUsing index; Using join buffer (incremental, BNL join)",
+      "1\tPRIMARY\t<derived7>\tALL\tNULL\tNULL\tNULL\tNULL\t500\t100.00\tUsing join buffer (incremental, BNL join)",
+      "7\tDERIVED\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing where; Using index",
+      "7\tDERIVED\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t100.00\tUsing join buffer (flat, BNL join)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t200\t100.00",
+      "2\tDERIVED\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t2\t100.00\tUsing where; Using index",
+      "2\tDERIVED\tt1\tindex\tNULL\tidx_a\t5\tNULL\t100\t100.00\tUsing index; Using join buffer (flat, BNL join)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t200\t100.00",
+      "2\tDERIVED\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t2\t100.00\tUsing where; Using index",
+      "2\tDERIVED\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t100.00\tUsing join buffer (flat, BNL join)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t400\t100.00",
+      "2\tDERIVED\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t4.00\tUsing where",
+      "2\tDERIVED\tt1\tindex\tNULL\tidx_a\t5\tNULL\t100\t100.00\tUsing index; Using join buffer (flat, BNL join)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t400\t100.00",
+      "2\tDERIVED\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t4.00\tUsing where",
+      "2\tDERIVED\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t100.00\tUsing join buffer (flat, BNL join)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t200\t100.00",
+      "1\tPRIMARY\t<derived4>\tALL\tNULL\tNULL\tNULL\tNULL\t200\t100.00\tUsing join buffer (flat, BNL join)",
+      "4\tDERIVED\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t2\t100.00\tUsing where; Using index",
+      "4\tDERIVED\tt1\tindex\tNULL\tidx_a\t5\tNULL\t100\t100.00\tUsing index; Using join buffer (flat, BNL join)",
+      "2\tDERIVED\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t2\t100.00\tUsing where; Using index",
+      "2\tDERIVED\tt1\tindex\tNULL\tidx_a\t5\tNULL\t100\t100.00\tUsing index; Using join buffer (flat, BNL join)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t200\t100.00",
+      "1\tPRIMARY\t<derived4>\tALL\tNULL\tNULL\tNULL\tNULL\t200\t100.00\tUsing join buffer (flat, BNL join)",
+      "4\tDERIVED\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t2\t100.00\tUsing where; Using index",
+      "4\tDERIVED\tt1\tindex\tNULL\tidx_a\t5\tNULL\t100\t100.00\tUsing index; Using join buffer (flat, BNL join)",
+      "2\tDERIVED\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t2\t100.00\tUsing where; Using index",
+      "2\tDERIVED\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t100.00\tUsing join buffer (flat, BNL join)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t200\t100.00",
+      "1\tPRIMARY\t<derived4>\tALL\tNULL\tNULL\tNULL\tNULL\t200\t100.00\tUsing join buffer (flat, BNL join)",
+      "4\tDERIVED\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t2\t100.00\tUsing where; Using index",
+      "4\tDERIVED\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t100.00\tUsing join buffer (flat, BNL join)",
+      "2\tDERIVED\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t2\t100.00\tUsing where; Using index",
+      "2\tDERIVED\tt1\tindex\tNULL\tidx_a\t5\tNULL\t100\t100.00\tUsing index; Using join buffer (flat, BNL join)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\tindex\tNULL\tidx_ab\t10\tNULL\t100\t100.00\tUsing index",
+      "3\tSUBQUERY\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t9.00\tUsing where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing index condition"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing index condition"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing index condition"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing where; Using index",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t100.00\tUsing join buffer (flat, BNL join)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing where; Using index",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t100.00\tUsing join buffer (flat, BNL join)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing where; Using index",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t100.00\tUsing join buffer (flat, BNL join)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing where; Using index",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t100.00\tUsing join buffer (flat, BNL join)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing index condition"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing index condition"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing index condition"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing index condition"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing index condition",
+      "1\tPRIMARY\t<derived3>\tALL\tNULL\tNULL\tNULL\tNULL\t19\t100.00\tUsing join buffer (flat, BNL join)",
+      "3\tDERIVED\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing index condition",
+      "4\tUNION\tt1\trange\tidx_a,idx_ab\tidx_ab\t5\tNULL\t14\t100.00\tUsing index condition",
+      "NULL\tUNION RESULT\t<union3,4>\tALL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\ta\t5\tNULL\t2\t100.00\tUsing index",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00\tUsing join buffer (flat, BNL join)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00",
+      "1\tSIMPLE\tt1\tindex\tNULL\tb\t5\tNULL\t2\t100.00\tUsing index; Using join buffer (flat, BNL join)",
+      "1\tSIMPLE\tt1\tindex\tNULL\tb\t5\tNULL\t2\t100.00\tUsing index; Using join buffer (incremental, BNL join)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\ta\t5\tNULL\t2\t100.00\tUsing index",
+      "1\tSIMPLE\tt1\tindex\tNULL\tb\t5\tNULL\t2\t100.00\tUsing index; Using join buffer (flat, BNL join)",
+      "1\tSIMPLE\tt1\tindex\tNULL\tb\t5\tNULL\t2\t100.00\tUsing index; Using join buffer (incremental, BNL join)"
+    ],
+    [],
+    [
+      "",
+      "================================================================"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t1\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.t1\tanalyze\tstatus\tTable is already up to date",
+      "test.t2\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.t2\tanalyze\tstatus\tOK"
+    ],
+    [],
+    [],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t9.00\tUsing where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\trange\tidx_ab\tidx_ab\t5\tNULL\t7\t100.00\tUsing index condition"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\trange\tidx_a\tidx_a\t5\tNULL\t5\t100.00\tUsing index condition"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing index condition",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t5\t100.00\tUsing join buffer (flat, BNL join)",
+      "2\tDERIVED\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing index condition"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing index condition",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t9\t100.00\tUsing join buffer (flat, BNL join)",
+      "2\tDERIVED\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t9.00\tUsing where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t9.00\tUsing where",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t9\t100.00\tUsing join buffer (flat, BNL join)",
+      "2\tDERIVED\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t9.00\tUsing where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t100.00",
+      "1\tPRIMARY\t<derived3>\tALL\tNULL\tNULL\tNULL\tNULL\t500\t100.00\tUsing join buffer (flat, BNL join)",
+      "3\tDERIVED\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing where; Using index",
+      "3\tDERIVED\tt1\tindex\tNULL\tidx_a\t5\tNULL\t100\t100.00\tUsing index; Using join buffer (flat, BNL join)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t100.00",
+      "1\tPRIMARY\t<derived3>\tALL\tNULL\tNULL\tNULL\tNULL\t500\t100.00\tUsing join buffer (flat, BNL join)",
+      "3\tDERIVED\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing where; Using index",
+      "3\tDERIVED\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t100.00\tUsing join buffer (flat, BNL join)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t100.00",
+      "1\tPRIMARY\t<derived3>\tALL\tNULL\tNULL\tNULL\tNULL\t900\t100.00\tUsing join buffer (flat, BNL join)",
+      "3\tDERIVED\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t9.00\tUsing where",
+      "3\tDERIVED\tt1\tindex\tNULL\tidx_a\t5\tNULL\t100\t100.00\tUsing index; Using join buffer (flat, BNL join)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t100.00",
+      "1\tPRIMARY\t<derived3>\tALL\tNULL\tNULL\tNULL\tNULL\t900\t100.00\tUsing join buffer (flat, BNL join)",
+      "3\tDERIVED\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t9.00\tUsing where",
+      "3\tDERIVED\tt1\tindex\tNULL\tidx_a\t5\tNULL\t100\t100.00\tUsing index; Using join buffer (flat, BNL join)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t100.00",
+      "1\tPRIMARY\t<derived3>\tALL\tNULL\tNULL\tNULL\tNULL\t900\t100.00\tUsing join buffer (flat, BNL join)",
+      "3\tDERIVED\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t9.00\tUsing where",
+      "3\tDERIVED\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t100.00\tUsing join buffer (flat, BNL join)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t19\t100.00",
+      "2\tDERIVED\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing index condition",
+      "3\tUNION\tt1\trange\tidx_a,idx_ab\tidx_ab\t5\tNULL\t14\t100.00\tUsing index condition",
+      "NULL\tUNION RESULT\t<union2,3>\tALL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t23\t100.00",
+      "2\tDERIVED\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t9.00\tUsing where",
+      "3\tUNION\tt1\trange\tidx_a,idx_ab\tidx_ab\t5\tNULL\t14\t100.00\tUsing index condition",
+      "NULL\tUNION RESULT\t<union2,3>\tALL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t23\t100.00",
+      "2\tDERIVED\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t9.00\tUsing where",
+      "3\tUNION\tt1\trange\tidx_a,idx_ab\tidx_ab\t5\tNULL\t14\t100.00\tUsing index condition",
+      "NULL\tUNION RESULT\t<union2,3>\tALL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t14\t100.00",
+      "2\tDERIVED\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing index condition",
+      "3\tUNION\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t10.00\tUsing where",
+      "NULL\tUNION RESULT\t<union2,3>\tALL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t9\t100.00",
+      "2\tDERIVED\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t9.00\tUsing where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t9\t100.00",
+      "2\tDERIVED\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t9.00\tUsing where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t9\t100.00",
+      "2\tDERIVED\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t9.00\tUsing where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t100\t100.00",
+      "2\tDERIVED\t<derived3>\tALL\tNULL\tNULL\tNULL\tNULL\t100\t100.00",
+      "3\tDERIVED\t<derived4>\tALL\tNULL\tNULL\tNULL\tNULL\t100\t100.00",
+      "4\tDERIVED\t<derived5>\tALL\tNULL\tNULL\tNULL\tNULL\t100\t100.00",
+      "5\tDERIVED\tt1\tindex\tNULL\tidx_a\t5\tNULL\t100\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t100\t100.00",
+      "2\tDERIVED\t<derived3>\tALL\tNULL\tNULL\tNULL\tNULL\t100\t100.00",
+      "3\tDERIVED\t<derived4>\tALL\tNULL\tNULL\tNULL\tNULL\t100\t100.00",
+      "4\tDERIVED\tt1\tindex\tNULL\tidx_a\t5\tNULL\t100\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t19\t100.00",
+      "2\tDERIVED\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing index condition",
+      "3\tUNION\tt1\trange\tidx_a,idx_ab\tidx_ab\t5\tNULL\t14\t100.00\tUsing index condition",
+      "NULL\tUNION RESULT\t<union2,3>\tALL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t23\t100.00",
+      "2\tDERIVED\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t9.00\tUsing where",
+      "3\tUNION\tt1\trange\tidx_a,idx_ab\tidx_ab\t5\tNULL\t14\t100.00\tUsing index condition",
+      "NULL\tUNION RESULT\t<union2,3>\tALL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t23\t100.00",
+      "2\tDERIVED\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t9.00\tUsing where",
+      "3\tUNION\tt1\trange\tidx_a,idx_ab\tidx_ab\t5\tNULL\t14\t100.00\tUsing index condition",
+      "NULL\tUNION RESULT\t<union2,3>\tALL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t14\t100.00",
+      "2\tDERIVED\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing index condition",
+      "3\tUNION\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t10.00\tUsing where",
+      "NULL\tUNION RESULT\t<union2,3>\tALL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing index condition",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t9\t100.00\tUsing join buffer (flat, BNL join)",
+      "2\tDERIVED\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t9.00\tUsing where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing index condition",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t250000\t100.00\tUsing join buffer (flat, BNL join)",
+      "2\tDERIVED\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing index condition",
+      "2\tDERIVED\t<derived3>\tALL\tNULL\tNULL\tNULL\tNULL\t50000\t100.00\tUsing join buffer (flat, BNL join)",
+      "3\tDERIVED\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t100.00",
+      "3\tDERIVED\t<derived7>\tALL\tNULL\tNULL\tNULL\tNULL\t500\t100.00\tUsing join buffer (flat, BNL join)",
+      "7\tDERIVED\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing where; Using index",
+      "7\tDERIVED\tt1\tindex\tNULL\tidx_a\t5\tNULL\t100\t100.00\tUsing index; Using join buffer (flat, BNL join)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing index condition",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t450000\t100.00\tUsing join buffer (flat, BNL join)",
+      "2\tDERIVED\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t9.00\tUsing where",
+      "2\tDERIVED\t<derived3>\tALL\tNULL\tNULL\tNULL\tNULL\t50000\t100.00\tUsing join buffer (flat, BNL join)",
+      "3\tDERIVED\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t100.00",
+      "3\tDERIVED\t<derived7>\tALL\tNULL\tNULL\tNULL\tNULL\t500\t100.00\tUsing join buffer (flat, BNL join)",
+      "7\tDERIVED\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing where; Using index",
+      "7\tDERIVED\tt1\tindex\tNULL\tidx_a\t5\tNULL\t100\t100.00\tUsing index; Using join buffer (flat, BNL join)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing index condition",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t250000\t100.00\tUsing join buffer (flat, BNL join)",
+      "2\tDERIVED\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing index condition",
+      "2\tDERIVED\t<derived3>\tALL\tNULL\tNULL\tNULL\tNULL\t50000\t100.00\tUsing join buffer (flat, BNL join)",
+      "3\tDERIVED\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t100.00",
+      "3\tDERIVED\t<derived7>\tALL\tNULL\tNULL\tNULL\tNULL\t500\t100.00\tUsing join buffer (flat, BNL join)",
+      "7\tDERIVED\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing where; Using index",
+      "7\tDERIVED\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t100.00\tUsing join buffer (flat, BNL join)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t200\t100.00",
+      "2\tDERIVED\t<derived3>\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00",
+      "2\tDERIVED\tt1\tindex\tNULL\tidx_a\t5\tNULL\t100\t100.00\tUsing index; Using join buffer (flat, BNL join)",
+      "3\tDERIVED\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t2\t100.00\tUsing index condition"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t200\t100.00",
+      "2\tDERIVED\t<derived3>\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00",
+      "2\tDERIVED\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t100.00\tUsing join buffer (flat, BNL join)",
+      "3\tDERIVED\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t2\t100.00\tUsing index condition"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t400\t100.00",
+      "2\tDERIVED\t<derived3>\tALL\tNULL\tNULL\tNULL\tNULL\t4\t100.00",
+      "2\tDERIVED\tt1\tindex\tNULL\tidx_a\t5\tNULL\t100\t100.00\tUsing index; Using join buffer (flat, BNL join)",
+      "3\tDERIVED\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t4.00\tUsing where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t400\t100.00",
+      "2\tDERIVED\t<derived3>\tALL\tNULL\tNULL\tNULL\tNULL\t4\t100.00",
+      "2\tDERIVED\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t100.00\tUsing join buffer (flat, BNL join)",
+      "3\tDERIVED\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t4.00\tUsing where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t200\t100.00",
+      "1\tPRIMARY\t<derived4>\tALL\tNULL\tNULL\tNULL\tNULL\t200\t100.00\tUsing join buffer (flat, BNL join)",
+      "4\tDERIVED\t<derived5>\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00",
+      "4\tDERIVED\tt1\tindex\tNULL\tidx_a\t5\tNULL\t100\t100.00\tUsing index; Using join buffer (flat, BNL join)",
+      "5\tDERIVED\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t2\t100.00\tUsing index condition",
+      "2\tDERIVED\t<derived3>\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00",
+      "2\tDERIVED\tt1\tindex\tNULL\tidx_a\t5\tNULL\t100\t100.00\tUsing index; Using join buffer (flat, BNL join)",
+      "3\tDERIVED\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t2\t100.00\tUsing index condition"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t200\t100.00",
+      "1\tPRIMARY\t<derived4>\tALL\tNULL\tNULL\tNULL\tNULL\t200\t100.00\tUsing join buffer (flat, BNL join)",
+      "4\tDERIVED\t<derived5>\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00",
+      "4\tDERIVED\tt1\tindex\tNULL\tidx_a\t5\tNULL\t100\t100.00\tUsing index; Using join buffer (flat, BNL join)",
+      "5\tDERIVED\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t2\t100.00\tUsing index condition",
+      "2\tDERIVED\t<derived3>\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00",
+      "2\tDERIVED\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t100.00\tUsing join buffer (flat, BNL join)",
+      "3\tDERIVED\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t2\t100.00\tUsing index condition"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t200\t100.00",
+      "1\tPRIMARY\t<derived4>\tALL\tNULL\tNULL\tNULL\tNULL\t200\t100.00\tUsing join buffer (flat, BNL join)",
+      "4\tDERIVED\t<derived5>\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00",
+      "4\tDERIVED\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t100.00\tUsing join buffer (flat, BNL join)",
+      "5\tDERIVED\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t2\t100.00\tUsing index condition",
+      "2\tDERIVED\t<derived3>\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00",
+      "2\tDERIVED\tt1\tindex\tNULL\tidx_a\t5\tNULL\t100\t100.00\tUsing index; Using join buffer (flat, BNL join)",
+      "3\tDERIVED\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t2\t100.00\tUsing index condition"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\tindex\tNULL\tidx_ab\t10\tNULL\t100\t100.00\tUsing index",
+      "3\tSUBQUERY\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t9.00\tUsing where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing index condition"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing index condition"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing index condition"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t500\t100.00",
+      "2\tDERIVED\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing where; Using index",
+      "2\tDERIVED\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t100.00\tUsing join buffer (flat, BNL join)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t500\t100.00",
+      "2\tDERIVED\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing where; Using index",
+      "2\tDERIVED\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t100.00\tUsing join buffer (flat, BNL join)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t500\t100.00",
+      "2\tDERIVED\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing where; Using index",
+      "2\tDERIVED\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t100.00\tUsing join buffer (flat, BNL join)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t500\t100.00",
+      "2\tDERIVED\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing where; Using index",
+      "2\tDERIVED\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t100\t100.00\tUsing join buffer (flat, BNL join)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing index condition"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing index condition"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing index condition"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing index condition"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing index condition",
+      "1\tPRIMARY\t<derived3>\tALL\tNULL\tNULL\tNULL\tNULL\t19\t100.00\tUsing join buffer (flat, BNL join)",
+      "3\tDERIVED\tt1\trange\tidx_a,idx_ab\tidx_a\t5\tNULL\t5\t100.00\tUsing index condition",
+      "4\tUNION\tt1\trange\tidx_a,idx_ab\tidx_ab\t5\tNULL\t14\t100.00\tUsing index condition",
+      "NULL\tUNION RESULT\t<union3,4>\tALL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00",
+      "1\tPRIMARY\t<derived3>\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00\tUsing join buffer (flat, BNL join)",
+      "3\tDERIVED\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00",
+      "2\tDERIVED\tt1\tindex\tNULL\ta\t5\tNULL\t2\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived4>\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00",
+      "1\tPRIMARY\t<derived5>\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00\tUsing join buffer (flat, BNL join)",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00\tUsing join buffer (incremental, BNL join)",
+      "5\tDERIVED\tt1\tindex\tNULL\tb\t5\tNULL\t2\t100.00\tUsing index",
+      "4\tDERIVED\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00",
+      "2\tDERIVED\tt1\tindex\tNULL\tb\t5\tNULL\t2\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived4>\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00",
+      "1\tPRIMARY\t<derived5>\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00\tUsing join buffer (flat, BNL join)",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00\tUsing join buffer (incremental, BNL join)",
+      "5\tDERIVED\tt1\tindex\tNULL\tb\t5\tNULL\t2\t100.00\tUsing index",
+      "4\tDERIVED\tt1\tindex\tNULL\ta\t5\tNULL\t2\t100.00\tUsing index",
+      "2\tDERIVED\tt1\tindex\tNULL\tb\t5\tNULL\t2\t100.00\tUsing index"
+    ],
+    [],
+    [],
+    []
+  ]
+}

@@ -1,0 +1,2041 @@
+{
+  "name": "fetch_first",
+  "category": "other",
+  "source": "mysql-test/main/fetch_first.test",
+  "statement_li": [
+    {
+      "line": 9,
+      "sql": "create table t1 (a int)"
+    },
+    {
+      "line": 10,
+      "sql": "create table t_keyword (`offset` int)"
+    },
+    {
+      "line": 12,
+      "sql": "insert into t1 values (1), (1), (2), (3), (2)"
+    },
+    {
+      "line": 13,
+      "sql": "insert into t_keyword values (1), (1), (2), (3), (2)"
+    },
+    {
+      "line": 21,
+      "sql": "select * from t1\norder by a\noffset 2 rows"
+    },
+    {
+      "line": 27,
+      "sql": "select * from t1\noffset 2 rows",
+      "sorted": true
+    },
+    {
+      "line": 36,
+      "sql": "select * from t_keyword\norder by offset"
+    },
+    {
+      "line": 39,
+      "sql": "select * from t_keyword\norder by `offset`"
+    },
+    {
+      "line": 48,
+      "sql": "select * from t1\nfetch first row only"
+    },
+    {
+      "line": 51,
+      "sql": "select * from t1\nfetch first rows only"
+    },
+    {
+      "line": 54,
+      "sql": "select * from t1\nfetch next row only"
+    },
+    {
+      "line": 57,
+      "sql": "select * from t1\nfetch next rows only"
+    },
+    {
+      "line": 64,
+      "sql": "select * from t1\norder by a\noffset 2\nfetch first row only"
+    },
+    {
+      "line": 70,
+      "sql": "select * from t1\norder by a\noffset 2"
+    },
+    {
+      "line": 74,
+      "sql": "select * from t1\norder by a\noffset 2 row\nfetch first row only"
+    },
+    {
+      "line": 79,
+      "sql": "select * from t1\norder by a\noffset 2 rows\nfetch first row only"
+    },
+    {
+      "line": 87,
+      "sql": "select * from t1\norder by a\noffset 2 rows\nfetch first row only"
+    },
+    {
+      "line": 92,
+      "sql": "select * from t1\norder by a\noffset 2 rows\nfetch first rows only"
+    },
+    {
+      "line": 97,
+      "sql": "select * from t1\noffset 2 rows\nfetch next row only"
+    },
+    {
+      "line": 101,
+      "sql": "select * from t1\noffset 2 rows\nfetch next rows only"
+    },
+    {
+      "line": 112,
+      "sql": "select * from t1\nfetch first row with ties"
+    },
+    {
+      "line": 116,
+      "sql": "select * from t1\nfetch first rows with ties"
+    },
+    {
+      "line": 120,
+      "sql": "select * from t1\nfetch next row with ties"
+    },
+    {
+      "line": 124,
+      "sql": "select * from t1\nfetch next rows with ties"
+    },
+    {
+      "line": 127,
+      "sql": "select * from t1\norder by a\nfetch first row with ties"
+    },
+    {
+      "line": 131,
+      "sql": "select * from t1\norder by a\nfetch first rows with ties"
+    },
+    {
+      "line": 135,
+      "sql": "select * from t1\norder by a\nfetch next row with ties"
+    },
+    {
+      "line": 139,
+      "sql": "select * from t1\norder by a\nfetch next rows with ties"
+    },
+    {
+      "line": 147,
+      "sql": "select * from t1\norder by a\noffset 2 rows\nfetch first row with ties"
+    },
+    {
+      "line": 152,
+      "sql": "select * from t1\norder by a\noffset 2 rows\nfetch first rows with ties"
+    },
+    {
+      "line": 157,
+      "sql": "select * from t1\norder by a\noffset 2 rows\nfetch next row with ties"
+    },
+    {
+      "line": 162,
+      "sql": "select * from t1\norder by a\noffset 2 rows\nfetch next rows with ties"
+    },
+    {
+      "line": 171,
+      "sql": "select * from t1\nfetch first 3 row only"
+    },
+    {
+      "line": 174,
+      "sql": "select * from t1\nfetch first 3 rows only"
+    },
+    {
+      "line": 177,
+      "sql": "select * from t1\nfetch next 3 row only"
+    },
+    {
+      "line": 180,
+      "sql": "select * from t1\nfetch next 3 rows only"
+    },
+    {
+      "line": 186,
+      "sql": "select * from t1\norder by a\noffset 2 rows\nfetch first 3 row only"
+    },
+    {
+      "line": 191,
+      "sql": "select * from t1\norder by a\noffset 2 rows\nfetch first 3 rows only"
+    },
+    {
+      "line": 196,
+      "sql": "select * from t1\noffset 2 rows\nfetch next 3 row only"
+    },
+    {
+      "line": 200,
+      "sql": "select * from t1\noffset 2 rows\nfetch next 3 rows only"
+    },
+    {
+      "line": 211,
+      "sql": "select * from t1\nfetch first 3 row with ties"
+    },
+    {
+      "line": 215,
+      "sql": "select * from t1\nfetch first 3 rows with ties"
+    },
+    {
+      "line": 219,
+      "sql": "select * from t1\nfetch next 3 row with ties"
+    },
+    {
+      "line": 223,
+      "sql": "select * from t1\nfetch next 3 rows with ties"
+    },
+    {
+      "line": 226,
+      "sql": "select * from t1\norder by a\nfetch first 3 row with ties"
+    },
+    {
+      "line": 230,
+      "sql": "select * from t1\norder by a\nfetch first 3 rows with ties"
+    },
+    {
+      "line": 234,
+      "sql": "select * from t1\norder by a\nfetch next 3 row with ties"
+    },
+    {
+      "line": 238,
+      "sql": "select * from t1\norder by a\nfetch next 3 rows with ties"
+    },
+    {
+      "line": 247,
+      "sql": "select * from t1\noffset 2 rows\nfetch first row with ties"
+    },
+    {
+      "line": 251,
+      "sql": "select * from t1\norder by a\noffset 2 rows\nfetch first 3 row with ties"
+    },
+    {
+      "line": 256,
+      "sql": "select * from t1\norder by a\noffset 2 rows\nfetch first 3 rows with ties"
+    },
+    {
+      "line": 261,
+      "sql": "select * from t1\norder by a\noffset 2 rows\nfetch next 3 row with ties"
+    },
+    {
+      "line": 266,
+      "sql": "select * from t1\norder by a\noffset 2 rows\nfetch next 3 rows with ties"
+    },
+    {
+      "line": 272,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 273,
+      "sql": "drop table t_keyword"
+    },
+    {
+      "line": 279,
+      "sql": "create table t1 (id int, first_name varchar(100), last_name varchar(100), score double) charset=latin1"
+    },
+    {
+      "line": 280,
+      "sql": "insert into t1 values\n  (1, 'Alice', 'Fowler', 5),\n  (2, 'John', 'Doe', 6),\n  (3, 'John', 'Smith', 6),\n  (4, 'John', 'Smith', 6),\n  (5, 'John', 'Smith', 7),\n  (6, 'John', 'Elton', 8.1),\n  (7, 'Bob',  'Trasc', 9),\n  (8, 'Silvia', 'Ganush', 10)"
+    },
+    {
+      "line": 290,
+      "sql": "create table t2\n  (id int,\n   location varchar(100),\n   fk int,\n   constraint `fk_t1`\n     FOREIGN KEY (fk) REFERENCES t1 (id)\n     ON DELETE CASCADE\n     ON UPDATE RESTRICT)"
+    },
+    {
+      "line": 298,
+      "sql": "insert into t2 values\n  (1, 'L1', 1),\n  (2, 'L2', 2),\n  (3, 'L3', 3),\n  (4, 'L3', 4),\n  (5, 'L4', 5),\n  (6, 'L4', 6),\n  (7, 'L4', 7),\n  (7, null, 8)"
+    },
+    {
+      "line": 309,
+      "sql": "select * from t1\norder by id\nfetch first 3 rows only"
+    },
+    {
+      "line": 313,
+      "sql": "select * from t1\norder by id\nfetch first 3 rows with ties"
+    },
+    {
+      "line": 317,
+      "sql": "select * from t1\norder by first_name\nfetch first 3 rows only"
+    },
+    {
+      "line": 321,
+      "sql": "select * from t1\norder by first_name\nfetch first 3 rows with ties"
+    },
+    {
+      "line": 328,
+      "sql": "select * from t1\norder by first_name, last_name\nfetch first 3 rows with ties"
+    },
+    {
+      "line": 332,
+      "sql": "select * from t1\norder by first_name, last_name\nfetch first 4 rows with ties"
+    },
+    {
+      "line": 337,
+      "sql": "select * from t1\norder by first_name, last_name\noffset 1 rows\nfetch first 3 rows with ties"
+    },
+    {
+      "line": 342,
+      "sql": "select * from t1\norder by first_name, last_name\noffset 1 rows\nfetch first 3 rows only"
+    },
+    {
+      "line": 347,
+      "sql": "select * from t1\norder by first_name, last_name\noffset 1 rows\nfetch first 3 rows with ties"
+    },
+    {
+      "line": 353,
+      "sql": "analyze FORMAT=JSON\nselect * from t1\norder by first_name, last_name, score\noffset 2 rows\nfetch first 3 rows only"
+    },
+    {
+      "line": 359,
+      "sql": "select * from t1\norder by first_name, last_name, score\noffset 2 rows\nfetch first 3 rows only"
+    },
+    {
+      "line": 364,
+      "sql": "select * from t1\norder by first_name, last_name\noffset 2 rows\nfetch first 3 rows with ties"
+    },
+    {
+      "line": 369,
+      "sql": "select * from t1\norder by first_name, last_name, score\noffset 3 rows\nfetch first 3 rows only"
+    },
+    {
+      "line": 374,
+      "sql": "select * from t1\norder by first_name, last_name\noffset 3 rows\nfetch first 3 rows with ties"
+    },
+    {
+      "line": 379,
+      "sql": "select * from t1\norder by first_name, last_name\noffset 4 rows\nfetch first 3 rows only"
+    },
+    {
+      "line": 384,
+      "sql": "select * from t1\norder by first_name, last_name\noffset 4 rows\nfetch first 3 rows with ties"
+    },
+    {
+      "line": 392,
+      "sql": "select * from t1\norder by first_name, last_name\noffset 5 rows\nfetch first 3 rows with ties"
+    },
+    {
+      "line": 397,
+      "sql": "select * from t1\norder by first_name, last_name\noffset 5 rows\nfetch first 3 rows only"
+    },
+    {
+      "line": 408,
+      "sql": "select t1.id, t1.first_name, t1.last_name, t1.score, t2.location\nfrom t1 inner join t2 on t1.id = t2.fk\norder by t1.first_name, t1.last_name\nfetch first 3 rows only"
+    },
+    {
+      "line": 413,
+      "sql": "select t1.id, t1.first_name, t1.last_name, t1.score, t2.location\nfrom t1 inner join t2 on t1.id = t2.fk\norder by t2.location, t1.first_name, t1.last_name\nfetch first 3 rows only"
+    },
+    {
+      "line": 418,
+      "sql": "select t1.id, t1.first_name, t1.last_name, t1.score, t2.location\nfrom t1 inner join t2 on t1.id = t2.fk\norder by t1.first_name, t1.last_name\nfetch first 3 rows with ties"
+    },
+    {
+      "line": 423,
+      "sql": "select t1.id, t1.first_name, t1.last_name, t1.score, t2.location\nfrom t1 inner join t2 on t1.id = t2.fk\norder by t2.location, t1.first_name, t1.last_name\nfetch first 3 rows with ties"
+    },
+    {
+      "line": 431,
+      "sql": "select t1.id, t1.first_name, t1.last_name, t1.score, t2.location\nfrom t1 inner join t2 on t1.id = t2.fk\norder by t2.location desc, t1.first_name, t1.last_name\nfetch first 3 rows only"
+    },
+    {
+      "line": 437,
+      "sql": "select * from t2\norder by t2.location desc\nfetch first 2 rows with ties",
+      "sorted": true
+    },
+    {
+      "line": 442,
+      "sql": "select * from t2\norder by t2.location desc\noffset 1 rows\nfetch first 2 rows with ties",
+      "sorted": true
+    },
+    {
+      "line": 448,
+      "sql": "select * from t2\norder by t2.location desc\noffset 2 rows\nfetch first 2 rows with ties",
+      "sorted": true
+    },
+    {
+      "line": 456,
+      "sql": "select t1.id, t1.first_name, t1.last_name, t1.score, t2.location\nfrom t1 inner join t2 on t1.id = t2.fk\norder by t2.location desc, t1.first_name, t1.last_name\nfetch first 3 rows with ties"
+    },
+    {
+      "line": 464,
+      "sql": "select * from (\n  select * from t2\n  order by t2.location desc\n  offset 2 rows\n  fetch first 2 rows with ties\n) temp"
+    },
+    {
+      "line": 472,
+      "sql": "select * from t2\norder by t2.location desc\noffset 0 rows\nfetch first 2 rows with ties"
+    },
+    {
+      "line": 477,
+      "sql": "create view v1 as (\n  select * from t2\n  order by t2.location desc\n  offset 0 rows\n  fetch first 2 rows with ties\n)"
+    },
+    {
+      "line": 484,
+      "sql": "create view v2 as (\n  select * from t2\n  order by t2.location desc\n  offset 1 rows\n  fetch first 2 rows with ties\n)"
+    },
+    {
+      "line": 491,
+      "sql": "create view v3 as (\n  select * from t2\n  order by t2.location desc\n  offset 2 rows\n  fetch first row with ties\n)"
+    },
+    {
+      "line": 500,
+      "sql": "select * from v1"
+    },
+    {
+      "line": 501,
+      "sql": "select * from v2"
+    },
+    {
+      "line": 502,
+      "sql": "select * from v3"
+    },
+    {
+      "line": 504,
+      "sql": "show create view v1"
+    },
+    {
+      "line": 505,
+      "sql": "show create view v2"
+    },
+    {
+      "line": 506,
+      "sql": "show create view v3"
+    },
+    {
+      "line": 513,
+      "sql": "select *\nfrom t1 inner join v1 on t1.id = v1.fk\norder by v1.location desc, t1.first_name\noffset 1 rows\nfetch first 1 rows with ties",
+      "sorted": true
+    },
+    {
+      "line": 519,
+      "sql": "select first_name, last_name, sum(score)\nfrom t1\ngroup by first_name, last_name\norder by first_name"
+    },
+    {
+      "line": 529,
+      "sql": "explain\nselect first_name, last_name, sum(score)\nfrom t1\ngroup by first_name, last_name\norder by first_name\noffset 1 rows\nfetch first 2 rows with ties"
+    },
+    {
+      "line": 538,
+      "sql": "select first_name, last_name, sum(score)\nfrom t1\ngroup by first_name, last_name\norder by first_name\noffset 1 rows\nfetch first 2 rows with ties",
+      "sorted": true
+    },
+    {
+      "line": 547,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 548,
+      "sql": "drop table t2"
+    },
+    {
+      "line": 549,
+      "sql": "drop view v1"
+    },
+    {
+      "line": 550,
+      "sql": "drop view v2"
+    },
+    {
+      "line": 551,
+      "sql": "drop view v3"
+    },
+    {
+      "line": 556,
+      "sql": "create table t1 (id int, first_name varchar(100), last_name varchar(100), score double) charset=latin1"
+    },
+    {
+      "line": 558,
+      "sql": "create index t1_name on t1 (first_name, last_name)"
+    },
+    {
+      "line": 560,
+      "sql": "insert into t1 values\n  (1, 'Alice', 'Fowler', 5),\n  (2, 'John', 'Doe', 6),\n  (3, 'John', 'Smith', 6),\n  (4, 'John', 'Smith', 6),\n  (5, 'John', 'Smith', 7),\n  (6, 'John', 'Elton', 8.1),\n  (7, 'Bob',  'Trasc', 9),\n  (8, 'Silvia', 'Ganush', 10)"
+    },
+    {
+      "line": 570,
+      "sql": "explain select first_name, last_name\nfrom t1\norder by first_name\noffset 1 rows\nfetch first 2 rows with ties"
+    },
+    {
+      "line": 576,
+      "sql": "explain select first_name, last_name\nfrom t1\norder by first_name desc\nfetch first 2 rows with ties"
+    },
+    {
+      "line": 582,
+      "sql": "select first_name, last_name\nfrom t1\norder by first_name\noffset 1 rows\nfetch first 2 rows with ties"
+    },
+    {
+      "line": 588,
+      "sql": "select first_name, last_name\nfrom t1\norder by first_name desc\nfetch first 2 rows with ties"
+    },
+    {
+      "line": 594,
+      "sql": "select first_name, last_name\nfrom t1\norder by first_name desc\noffset 1 rows\nfetch first 2 rows with ties"
+    },
+    {
+      "line": 600,
+      "sql": "select first_name, last_name\nfrom t1\norder by first_name desc\noffset 4 rows\nfetch first 2 rows with ties"
+    },
+    {
+      "line": 606,
+      "sql": "select first_name, last_name\nfrom t1\norder by first_name desc\noffset 4 rows\nfetch first 3 rows with ties"
+    },
+    {
+      "line": 612,
+      "sql": "explain select first_name, last_name\nfrom t1\nwhere first_name != 'John'\norder by first_name\nfetch first 2 rows with ties"
+    },
+    {
+      "line": 618,
+      "sql": "select first_name, last_name\nfrom t1\nwhere first_name != 'John'\norder by first_name\nfetch first 2 rows with ties"
+    },
+    {
+      "line": 624,
+      "sql": "explain select first_name, last_name\nfrom t1\nwhere first_name != 'John'\ngroup by first_name, last_name\norder by first_name\nfetch first 2 rows with ties"
+    },
+    {
+      "line": 631,
+      "sql": "select first_name, last_name\nfrom t1\nwhere first_name != 'John'\ngroup by first_name, last_name\norder by first_name\nfetch first 2 rows with ties"
+    },
+    {
+      "line": 642,
+      "sql": "explain with temp_table as (\n  select first_name, last_name\n  from t1\n  where first_name != 'John'\n  group by first_name, last_name\n  order by first_name\n  fetch first 2 rows with ties\n)\nselect * from temp_table\norder by first_name, last_name"
+    },
+    {
+      "line": 653,
+      "sql": "with temp_table as (\n  select first_name, last_name\n  from t1\n  group by first_name, last_name\n  order by first_name\n  fetch first 3 rows with ties\n)\nselect * from temp_table\norder by first_name, last_name"
+    },
+    {
+      "line": 663,
+      "sql": "with temp_table as (\n  select first_name, last_name\n  from t1\n  group by first_name, last_name\n  order by first_name\n  fetch first 3 rows with ties\n)\nselect * from temp_table\norder by last_name\nfetch first 3 rows with ties"
+    },
+    {
+      "line": 675,
+      "sql": "with temp_table as (\n  select first_name, last_name\n  from t1\n  group by first_name, last_name\n  order by first_name\n  fetch first 3 rows with ties\n)\nselect * from temp_table\norder by first_name\nfetch first 3 rows with ties",
+      "sorted": true
+    },
+    {
+      "line": 687,
+      "sql": "with temp_table as (\n  select first_name, last_name\n  from t1\n  group by first_name, last_name\n  order by first_name\n  fetch first 3 rows with ties\n)\nselect * from temp_table\norder by first_name\noffset 1 rows\nfetch first 2 rows with ties",
+      "sorted": true
+    },
+    {
+      "line": 701,
+      "sql": "select first_name, row_number() over () rn\nfrom t1\norder by rn\noffset 1 rows\nfetch first 2 rows with ties"
+    },
+    {
+      "line": 707,
+      "sql": "select first_name, row_number() over () rn\nfrom t1\norder by rn desc\noffset 1 rows\nfetch first 2 rows with ties"
+    },
+    {
+      "line": 714,
+      "sql": "select first_name, score, rank() over (ORDER BY score)\nfrom t1\norder by rank() over (ORDER BY score)\nfetch first 3 rows with ties"
+    },
+    {
+      "line": 719,
+      "sql": "select first_name, score, rank() over (ORDER BY score)\nfrom t1\norder by rank() over (ORDER BY score)\noffset 1 rows\nfetch first 2 rows with ties"
+    },
+    {
+      "line": 725,
+      "sql": "select first_name, score, rank() over (ORDER BY score)\nfrom t1\norder by rank() over (ORDER BY score)\nfetch first 6 rows with ties"
+    },
+    {
+      "line": 734,
+      "sql": "create table t2 (id int, location varchar(100), time datetime, value int, fk int)"
+    },
+    {
+      "line": 736,
+      "sql": "insert into t2 values (1, 'home', '2020-01-01 10:00', 10, 1)"
+    },
+    {
+      "line": 737,
+      "sql": "insert into t2 values (2, 'home', '2020-01-01 11:00', 11, 2)"
+    },
+    {
+      "line": 738,
+      "sql": "insert into t2 values (3, 'home', '2020-01-01 12:00', 12, 3)"
+    },
+    {
+      "line": 739,
+      "sql": "insert into t2 values (4, 'home', '2020-01-01 13:00', 13, 3)"
+    },
+    {
+      "line": 740,
+      "sql": "insert into t2 values (5, 'home', '2020-01-01 14:00', 13, 3)"
+    },
+    {
+      "line": 741,
+      "sql": "insert into t2 values (6, 'home', '2020-01-01 15:00', 13, 2)"
+    },
+    {
+      "line": 742,
+      "sql": "insert into t2 values (7, 'home', '2020-01-01 16:00', 13, 6)"
+    },
+    {
+      "line": 743,
+      "sql": "insert into t2 values (8, 'outside', '2020-01-01 17:00', 17, 6)"
+    },
+    {
+      "line": 744,
+      "sql": "insert into t2 values (9, 'outside', '2020-01-01 18:00', 17, 6)"
+    },
+    {
+      "line": 745,
+      "sql": "insert into t2 values (10, 'outside', '2020-01-01 19:00', 17, 8)"
+    },
+    {
+      "line": 746,
+      "sql": "insert into t2 values (11, 'outside', '2020-01-01 20:00', 16, 7)"
+    },
+    {
+      "line": 747,
+      "sql": "insert into t2 values (12, 'outside', '2020-01-01 21:00', 16, 7)"
+    },
+    {
+      "line": 750,
+      "sql": "select *\nfrom t1 left join t2 on t1.id = t2.fk\norder by t2.location",
+      "sorted": true
+    },
+    {
+      "line": 755,
+      "sql": "select *\nfrom t1 left join t2 on t1.id = t2.fk\norder by t2.location\nfetch first 1 row with ties",
+      "sorted": true
+    },
+    {
+      "line": 761,
+      "sql": "select *\nfrom t1 left join t2 on t1.id = t2.fk\norder by t2.location\nfetch first 2 row with ties",
+      "sorted": true
+    },
+    {
+      "line": 767,
+      "sql": "select *\nfrom t1 left join t2 on t1.id = t2.fk\norder by t2.location\nfetch first 3 row with ties",
+      "sorted": true
+    },
+    {
+      "line": 773,
+      "sql": "select *\nfrom t1 left join t2 on t1.id = t2.fk\norder by t2.location\noffset 2 rows\nfetch first 1 row with ties",
+      "sorted": true
+    },
+    {
+      "line": 783,
+      "sql": "select * from t1 order by 1 fetch first 3 rows with ties"
+    },
+    {
+      "line": 785,
+      "sql": "select * from t1 order by first_name desc fetch first 3 rows with ties",
+      "replace_column_li": [
+        {
+          "at": 1,
+          "value": "# 3 # 4 #"
+        }
+      ]
+    },
+    {
+      "line": 788,
+      "sql": "(select * from t1 order by 1 fetch first 3 rows with ties)\nintersect\n(select * from t1 order by first_name desc fetch first 3 rows with ties)\norder by first_name\nfetch first 1 row with ties",
+      "sorted": true
+    },
+    {
+      "line": 795,
+      "sql": "(select * from t1 order by 1 fetch first 3 rows with ties)\nexcept\n(select * from t1 order by first_name desc fetch first 3 rows with ties)\norder by first_name\nfetch first 1 row with ties",
+      "sorted": true
+    },
+    {
+      "line": 802,
+      "sql": "(select * from t1 order by 1 fetch first 3 rows with ties)\nexcept\n(select * from t1 order by first_name desc fetch first 3 rows with ties)\norder by first_name\noffset 1 rows\nfetch first 1 row with ties",
+      "sorted": true
+    },
+    {
+      "line": 810,
+      "sql": "select sum(score)\nfrom t1\norder by 1\nfetch first 2 rows with ties",
+      "sorted": true
+    },
+    {
+      "line": 816,
+      "sql": "select sum(score)\nfrom t1\ngroup by id\norder by 1\nfetch first 2 rows with ties",
+      "sorted": true
+    },
+    {
+      "line": 822,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 823,
+      "sql": "drop table t2"
+    },
+    {
+      "line": 828,
+      "sql": "create table t1 (a int, b int, index (a,b))"
+    },
+    {
+      "line": 829,
+      "sql": "insert into t1 values (1,1), (1,2), (1,3), (2,1), (2,2), (3,1)"
+    },
+    {
+      "line": 833,
+      "sql": "select SQL_CALC_FOUND_ROWS a, b, count(*)\nfrom t1\ngroup by a, b\norder by a\nfetch first 1 rows with ties"
+    },
+    {
+      "line": 839,
+      "sql": "SELECT FOUND_ROWS()"
+    },
+    {
+      "line": 843,
+      "sql": "select SQL_CALC_FOUND_ROWS a, b\nfrom t1\norder by a\nfetch first 1 rows with ties",
+      "sorted": true
+    },
+    {
+      "line": 848,
+      "sql": "SELECT FOUND_ROWS()"
+    },
+    {
+      "line": 855,
+      "sql": "explain select a, b, count(*)\nfrom t1\ngroup by a, b\norder by a"
+    },
+    {
+      "line": 860,
+      "sql": "explain select a, b, count(*)\nfrom t1\ngroup by a, b\norder by a\nfetch first 1 rows with ties"
+    },
+    {
+      "line": 870,
+      "sql": "prepare s from \"select a, b from t1 order by a fetch first ? rows with ties\""
+    },
+    {
+      "line": 872,
+      "sql": "set @a='qwe'"
+    },
+    {
+      "line": 873,
+      "sql": "execute s using @a"
+    },
+    {
+      "line": 875,
+      "sql": "set @a=-1"
+    },
+    {
+      "line": 877,
+      "sql": "execute s using @a"
+    },
+    {
+      "line": 879,
+      "sql": "prepare s2 from \"select a, b from t1 order by a offset ? rows fetch first ? rows with ties\""
+    },
+    {
+      "line": 880,
+      "sql": "set @offset=1"
+    },
+    {
+      "line": 881,
+      "sql": "set @limit_count= 2"
+    },
+    {
+      "line": 882,
+      "sql": "execute s2 using @offset, @limit_count"
+    },
+    {
+      "line": 884,
+      "sql": "execute s2 using @offset, 3"
+    },
+    {
+      "line": 887,
+      "sql": "execute s2 using -1, 3"
+    },
+    {
+      "line": 892,
+      "sql": "select a, b\nfrom t1\norder by 'x'\nfetch first 2 rows with ties"
+    },
+    {
+      "line": 897,
+      "sql": "select b, sum(a)\nfrom t1\ngroup by b\norder by 'x', 'y', 'z'\nfetch first 2 rows with ties"
+    },
+    {
+      "line": 907,
+      "sql": "select b, sum(a)\nfrom t1\ngroup by b\norder by 'x', 'y', 'z'\nfetch first 2 rows with ties",
+      "sorted": true
+    },
+    {
+      "line": 919,
+      "sql": "select b, a, sum(a)\nfrom t1\ngroup by a\norder by b, 'x', 'y', 'z'\nfetch first 2 rows with ties",
+      "sorted": true
+    },
+    {
+      "line": 925,
+      "sql": "delete from t1"
+    },
+    {
+      "line": 926,
+      "sql": "insert into t1 values (1,1), (1,2), (1,3), (2,1), (2,2), (3,2), (3, 3)"
+    },
+    {
+      "line": 929,
+      "sql": "select b, a, sum(a)\nfrom t1\ngroup by a\norder by b, 'x', 'y', 'z'\nfetch first 1 rows with ties",
+      "sorted": true
+    },
+    {
+      "line": 936,
+      "sql": "select b, a, sum(a)\nfrom t1\ngroup by a\norder by 'x', b, 'x', 'y', 'z'\nfetch first 1 rows with ties",
+      "sorted": true
+    },
+    {
+      "line": 943,
+      "sql": "select b, a, sum(a)\nfrom t1\ngroup by a\norder by 'x', 'y', b\nfetch first 1 rows with ties",
+      "sorted": true
+    },
+    {
+      "line": 953,
+      "sql": "select a, b\nfrom t1\norder by a, 'a'\nfetch first 2 rows with ties"
+    },
+    {
+      "line": 962,
+      "sql": "select a, b, sum(a)\nfrom t1\ngroup by a, b\norder by sum(a)\nfetch first 1 rows with ties",
+      "sorted": true
+    },
+    {
+      "line": 970,
+      "sql": "select a, b, sum(a)\nfrom t1\ngroup by a, b\norder by sum(b)\nfetch first 1 rows with ties",
+      "sorted": true
+    },
+    {
+      "line": 978,
+      "sql": "select a, b, sum(a)\nfrom t1\ngroup by a, b\norder by a\nfetch first 1 rows with ties",
+      "sorted": true
+    },
+    {
+      "line": 984,
+      "sql": "select a, b, sum(a)\nfrom t1\ngroup by a, b\norder by a, 'x'\nfetch first 1 rows with ties"
+    },
+    {
+      "line": 990,
+      "sql": "select a, b, sum(a)\nfrom t1\ngroup by a, b\norder by a, b\nfetch first 1 rows with ties"
+    },
+    {
+      "line": 996,
+      "sql": "select a, b, sum(a)\nfrom t1\ngroup by a, b\norder by a, b\nfetch first 2 rows with ties"
+    },
+    {
+      "line": 1002,
+      "sql": "select a, b, sum(a)\nfrom t1\ngroup by a, b\norder by a, b, 'x'\nfetch first 1 rows with ties"
+    },
+    {
+      "line": 1008,
+      "sql": "select a, b, sum(a)\nfrom t1\ngroup by a, 'x', b\norder by a, b, 'x'\nfetch first 1 rows with ties"
+    },
+    {
+      "line": 1014,
+      "sql": "select a, b, sum(a)\nfrom t1\ngroup by 'x', a, b\norder by a, b, 'x'\nfetch first 1 rows with ties"
+    },
+    {
+      "line": 1021,
+      "sql": "select a, b, sum(a)\nfrom t1\ngroup by a, b\norder by 'x', a, 'x', b, 't', b\nfetch first 1 rows with ties"
+    },
+    {
+      "line": 1028,
+      "sql": "select a, b, sum(a)\nfrom t1\ngroup by a, b\norder by b, 't', b\nfetch first 1 rows with ties",
+      "sorted": true
+    },
+    {
+      "line": 1037,
+      "sql": "select a, b, sum(a)\nfrom t1\ngroup by a, b\norder by (select 1)\nfetch first 1 rows with ties"
+    },
+    {
+      "line": 1043,
+      "sql": "select a, b, sum(a)\nfrom t1\ngroup by a, b\norder by (select 1), a\nfetch first 1 rows with ties"
+    },
+    {
+      "line": 1049,
+      "sql": "select a, b, sum(a)\nfrom t1\ngroup by a, b\norder by (select 1), a\nfetch first 1 rows with ties"
+    },
+    {
+      "line": 1055,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 1061,
+      "sql": "CREATE TABLE t1 (a INT)"
+    },
+    {
+      "line": 1062,
+      "sql": "INSERT INTO t1 values (1), (2), (3), (4), (5), (6), (7), (8), (9), (10)"
+    },
+    {
+      "line": 1064,
+      "sql": "explain SELECT SQL_BUFFER_RESULT 1 AS f FROM t1 ORDER BY f FETCH NEXT 2 ROW WITH TIES"
+    },
+    {
+      "line": 1065,
+      "sql": "SELECT SQL_BUFFER_RESULT 1 AS f FROM t1 ORDER BY f FETCH NEXT 2 ROW WITH TIES"
+    },
+    {
+      "line": 1066,
+      "sql": "SELECT 1 AS f FROM t1 ORDER BY f FETCH NEXT 2 ROW WITH TIES"
+    },
+    {
+      "line": 1068,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 1073,
+      "sql": "CREATE TABLE t (a TEXT)"
+    },
+    {
+      "line": 1074,
+      "sql": "INSERT INTO t VALUES ('foo'),('bar')"
+    },
+    {
+      "line": 1075,
+      "sql": "SELECT a FROM t ORDER BY a FETCH FIRST 2 ROWS WITH TIES"
+    },
+    {
+      "line": 1078,
+      "sql": "DROP TABLE t"
+    },
+    {
+      "line": 1083,
+      "sql": "CREATE TABLE t1 (a int, b char(3), KEY (a))"
+    },
+    {
+      "line": 1084,
+      "sql": "INSERT INTO t1 VALUES (2,'foo'),(3,'bar'),(3,'bar'),(3,'zzz')"
+    },
+    {
+      "line": 1086,
+      "sql": "EXPLAIN SELECT DISTINCT a, b FROM t1 ORDER BY a FETCH FIRST 1 ROWS WITH TIES"
+    },
+    {
+      "line": 1088,
+      "sql": "SELECT DISTINCT a, b FROM t1 ORDER BY a FETCH FIRST 1 ROWS WITH TIES",
+      "sorted": true
+    },
+    {
+      "line": 1089,
+      "sql": "EXPLAIN SELECT DISTINCT a, b FROM t1 ORDER BY a FETCH FIRST 2 ROWS WITH TIES"
+    },
+    {
+      "line": 1091,
+      "sql": "SELECT DISTINCT a, b FROM t1 ORDER BY a FETCH FIRST 2 ROWS WITH TIES",
+      "sorted": true
+    },
+    {
+      "line": 1092,
+      "sql": "EXPLAIN SELECT DISTINCT a, b FROM t1 ORDER BY a FETCH FIRST 3 ROWS WITH TIES"
+    },
+    {
+      "line": 1094,
+      "sql": "SELECT DISTINCT a, b FROM t1 ORDER BY a FETCH FIRST 3 ROWS WITH TIES",
+      "sorted": true
+    },
+    {
+      "line": 1097,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 1106,
+      "sql": "create table t1 (\n  country varchar(100),\n  city varchar(100),\n  user_score int,\n  index (country, city, user_score)\n)"
+    },
+    {
+      "line": 1113,
+      "sql": "insert into t1\nselect 'China', 'Shenzhen', seq from seq_10_to_100"
+    },
+    {
+      "line": 1115,
+      "sql": "insert into t1\nselect 'India', 'New Delhi', seq from seq_10_to_100"
+    },
+    {
+      "line": 1117,
+      "sql": "insert into t1\nselect 'Sri Lanka', 'Colombo', seq from seq_10_to_100"
+    },
+    {
+      "line": 1119,
+      "sql": "analyze table t1 persistent for all"
+    },
+    {
+      "line": 1121,
+      "sql": "insert into t1\nselect 'Finland', 'Espoo', seq from seq_10_to_200"
+    },
+    {
+      "line": 1123,
+      "sql": "insert into t1\nselect 'Greece', 'Chania', seq from seq_10_to_20"
+    },
+    {
+      "line": 1125,
+      "sql": "insert into t1\nselect 'Estonia', 'Narva', seq from seq_10_to_20"
+    },
+    {
+      "line": 1127,
+      "sql": "insert into t1\nselect 'Russia', 'St Petersburg', seq from seq_10_to_20"
+    },
+    {
+      "line": 1131,
+      "sql": "explain\nselect country, city, min(user_score)\nfrom t1\nwhere user_score between 9 and 199\ngroup by country, city\norder by country\nfetch first 5 rows with ties"
+    },
+    {
+      "line": 1140,
+      "sql": "explain\nselect country, city, sum(user_score)\nfrom t1\nwhere user_score between 9 and 199\ngroup by country, concat(city,'AA')\norder by country\nfetch first 5 rows with ties"
+    },
+    {
+      "line": 1148,
+      "sql": "select country, city, sum(user_score)\nfrom t1\nwhere user_score between 9 and 199\ngroup by country, concat(city,'AA')\norder by country\nfetch first 5 rows with ties"
+    },
+    {
+      "line": 1157,
+      "sql": "select country, city, min(user_score)\nfrom t1\nwhere user_score between 9 and 199\ngroup by country, city\norder by country\nfetch first 5 rows with ties"
+    },
+    {
+      "line": 1164,
+      "sql": "select country, city, min(user_score)\nfrom t1 use index()\nwhere user_score between 9 and 199\ngroup by country, city\norder by country\nfetch first 5 rows with ties"
+    },
+    {
+      "line": 1171,
+      "sql": "drop table t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "2",
+      "2",
+      "3"
+    ],
+    [
+      "a",
+      "2",
+      "2",
+      "3"
+    ],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'offset' at line 2"
+    ],
+    [
+      "offset",
+      "1",
+      "1",
+      "2",
+      "2",
+      "3"
+    ],
+    [
+      "a",
+      "1"
+    ],
+    [
+      "a",
+      "1"
+    ],
+    [
+      "a",
+      "1"
+    ],
+    [
+      "a",
+      "1"
+    ],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'fetch first row only' at line 4"
+    ],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '' at line 3"
+    ],
+    [
+      "a",
+      "2"
+    ],
+    [
+      "a",
+      "2"
+    ],
+    [
+      "a",
+      "2"
+    ],
+    [
+      "a",
+      "2"
+    ],
+    [
+      "a",
+      "2"
+    ],
+    [
+      "a",
+      "2"
+    ],
+    [
+      "ERROR HY000: FETCH ... WITH TIES requires ORDER BY clause to be present"
+    ],
+    [
+      "ERROR HY000: FETCH ... WITH TIES requires ORDER BY clause to be present"
+    ],
+    [
+      "ERROR HY000: FETCH ... WITH TIES requires ORDER BY clause to be present"
+    ],
+    [
+      "ERROR HY000: FETCH ... WITH TIES requires ORDER BY clause to be present"
+    ],
+    [
+      "a",
+      "1",
+      "1"
+    ],
+    [
+      "a",
+      "1",
+      "1"
+    ],
+    [
+      "a",
+      "1",
+      "1"
+    ],
+    [
+      "a",
+      "1",
+      "1"
+    ],
+    [
+      "a",
+      "2",
+      "2"
+    ],
+    [
+      "a",
+      "2",
+      "2"
+    ],
+    [
+      "a",
+      "2",
+      "2"
+    ],
+    [
+      "a",
+      "2",
+      "2"
+    ],
+    [
+      "a",
+      "1",
+      "1",
+      "2"
+    ],
+    [
+      "a",
+      "1",
+      "1",
+      "2"
+    ],
+    [
+      "a",
+      "1",
+      "1",
+      "2"
+    ],
+    [
+      "a",
+      "1",
+      "1",
+      "2"
+    ],
+    [
+      "a",
+      "2",
+      "2",
+      "3"
+    ],
+    [
+      "a",
+      "2",
+      "2",
+      "3"
+    ],
+    [
+      "a",
+      "2",
+      "3",
+      "2"
+    ],
+    [
+      "a",
+      "2",
+      "3",
+      "2"
+    ],
+    [
+      "ERROR HY000: FETCH ... WITH TIES requires ORDER BY clause to be present"
+    ],
+    [
+      "ERROR HY000: FETCH ... WITH TIES requires ORDER BY clause to be present"
+    ],
+    [
+      "ERROR HY000: FETCH ... WITH TIES requires ORDER BY clause to be present"
+    ],
+    [
+      "ERROR HY000: FETCH ... WITH TIES requires ORDER BY clause to be present"
+    ],
+    [
+      "a",
+      "1",
+      "1",
+      "2",
+      "2"
+    ],
+    [
+      "a",
+      "1",
+      "1",
+      "2",
+      "2"
+    ],
+    [
+      "a",
+      "1",
+      "1",
+      "2",
+      "2"
+    ],
+    [
+      "a",
+      "1",
+      "1",
+      "2",
+      "2"
+    ],
+    [
+      "ERROR HY000: FETCH ... WITH TIES requires ORDER BY clause to be present"
+    ],
+    [
+      "a",
+      "2",
+      "2",
+      "3"
+    ],
+    [
+      "a",
+      "2",
+      "2",
+      "3"
+    ],
+    [
+      "a",
+      "2",
+      "2",
+      "3"
+    ],
+    [
+      "a",
+      "2",
+      "2",
+      "3"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "id\tfirst_name\tlast_name\tscore",
+      "1\tAlice\tFowler\t5",
+      "2\tJohn\tDoe\t6",
+      "3\tJohn\tSmith\t6"
+    ],
+    [
+      "id\tfirst_name\tlast_name\tscore",
+      "1\tAlice\tFowler\t5",
+      "2\tJohn\tDoe\t6",
+      "3\tJohn\tSmith\t6"
+    ],
+    [
+      "id\tfirst_name\tlast_name\tscore",
+      "1\tAlice\tFowler\t5",
+      "7\tBob\tTrasc\t9",
+      "3\tJohn\tSmith\t6"
+    ],
+    [
+      "id\tfirst_name\tlast_name\tscore",
+      "1\tAlice\tFowler\t5",
+      "7\tBob\tTrasc\t9",
+      "2\tJohn\tDoe\t6",
+      "3\tJohn\tSmith\t6",
+      "4\tJohn\tSmith\t6",
+      "5\tJohn\tSmith\t7",
+      "6\tJohn\tElton\t8.1"
+    ],
+    [
+      "id\tfirst_name\tlast_name\tscore",
+      "1\tAlice\tFowler\t5",
+      "7\tBob\tTrasc\t9",
+      "2\tJohn\tDoe\t6"
+    ],
+    [
+      "id\tfirst_name\tlast_name\tscore",
+      "1\tAlice\tFowler\t5",
+      "7\tBob\tTrasc\t9",
+      "2\tJohn\tDoe\t6",
+      "6\tJohn\tElton\t8.1"
+    ],
+    [
+      "id\tfirst_name\tlast_name\tscore",
+      "7\tBob\tTrasc\t9",
+      "2\tJohn\tDoe\t6",
+      "6\tJohn\tElton\t8.1"
+    ],
+    [
+      "id\tfirst_name\tlast_name\tscore",
+      "7\tBob\tTrasc\t9",
+      "2\tJohn\tDoe\t6",
+      "6\tJohn\tElton\t8.1"
+    ],
+    [
+      "id\tfirst_name\tlast_name\tscore",
+      "7\tBob\tTrasc\t9",
+      "2\tJohn\tDoe\t6",
+      "6\tJohn\tElton\t8.1"
+    ],
+    [
+      "ANALYZE",
+      "{",
+      "  \"query_optimization\": {",
+      "    \"r_total_time_ms\": \"REPLACED\"",
+      "  },",
+      "  \"query_block\": {",
+      "    \"select_id\": 1,",
+      "    \"cost\": \"REPLACED\",",
+      "    \"r_loops\": 1,",
+      "    \"r_total_time_ms\": \"REPLACED\",",
+      "    \"nested_loop\": [",
+      "      {",
+      "        \"read_sorted_file\": {",
+      "          \"r_rows\": 5,",
+      "          \"filesort\": {",
+      "            \"sort_key\": \"t1.first_name, t1.last_name, t1.score\",",
+      "            \"r_loops\": 1,",
+      "            \"r_total_time_ms\": \"REPLACED\",",
+      "            \"r_limit\": 5,",
+      "            \"r_used_priority_queue\": true,",
+      "            \"r_output_rows\": 6,",
+      "            \"r_sort_mode\": \"sort_key,addon_fields\",",
+      "            \"table\": {",
+      "              \"table_name\": \"t1\",",
+      "              \"access_type\": \"ALL\",",
+      "              \"loops\": 1,",
+      "              \"r_loops\": 1,",
+      "              \"rows\": 8,",
+      "              \"r_rows\": 8,",
+      "              \"cost\": \"REPLACED\",",
+      "              \"r_table_time_ms\": \"REPLACED\",",
+      "              \"r_other_time_ms\": \"REPLACED\",",
+      "              \"r_engine_stats\": REPLACED,",
+      "              \"filtered\": 100,",
+      "              \"r_total_filtered\": 100,",
+      "              \"r_filtered\": 100",
+      "            }",
+      "          }",
+      "        }",
+      "      }",
+      "    ]",
+      "  }",
+      "}"
+    ],
+    [
+      "id\tfirst_name\tlast_name\tscore",
+      "2\tJohn\tDoe\t6",
+      "6\tJohn\tElton\t8.1",
+      "4\tJohn\tSmith\t6"
+    ],
+    [
+      "id\tfirst_name\tlast_name\tscore",
+      "2\tJohn\tDoe\t6",
+      "6\tJohn\tElton\t8.1",
+      "3\tJohn\tSmith\t6",
+      "4\tJohn\tSmith\t6",
+      "5\tJohn\tSmith\t7"
+    ],
+    [
+      "id\tfirst_name\tlast_name\tscore",
+      "6\tJohn\tElton\t8.1",
+      "3\tJohn\tSmith\t6",
+      "4\tJohn\tSmith\t6"
+    ],
+    [
+      "id\tfirst_name\tlast_name\tscore",
+      "6\tJohn\tElton\t8.1",
+      "3\tJohn\tSmith\t6",
+      "4\tJohn\tSmith\t6",
+      "5\tJohn\tSmith\t7"
+    ],
+    [
+      "id\tfirst_name\tlast_name\tscore",
+      "3\tJohn\tSmith\t6",
+      "4\tJohn\tSmith\t6",
+      "5\tJohn\tSmith\t7"
+    ],
+    [
+      "id\tfirst_name\tlast_name\tscore",
+      "3\tJohn\tSmith\t6",
+      "4\tJohn\tSmith\t6",
+      "5\tJohn\tSmith\t7"
+    ],
+    [
+      "id\tfirst_name\tlast_name\tscore",
+      "4\tJohn\tSmith\t6",
+      "5\tJohn\tSmith\t7",
+      "8\tSilvia\tGanush\t10"
+    ],
+    [
+      "id\tfirst_name\tlast_name\tscore",
+      "4\tJohn\tSmith\t6",
+      "5\tJohn\tSmith\t7",
+      "8\tSilvia\tGanush\t10"
+    ],
+    [
+      "id\tfirst_name\tlast_name\tscore\tlocation",
+      "1\tAlice\tFowler\t5\tL1",
+      "7\tBob\tTrasc\t9\tL4",
+      "2\tJohn\tDoe\t6\tL2"
+    ],
+    [
+      "id\tfirst_name\tlast_name\tscore\tlocation",
+      "8\tSilvia\tGanush\t10\tNULL",
+      "1\tAlice\tFowler\t5\tL1",
+      "2\tJohn\tDoe\t6\tL2"
+    ],
+    [
+      "id\tfirst_name\tlast_name\tscore\tlocation",
+      "1\tAlice\tFowler\t5\tL1",
+      "7\tBob\tTrasc\t9\tL4",
+      "2\tJohn\tDoe\t6\tL2"
+    ],
+    [
+      "id\tfirst_name\tlast_name\tscore\tlocation",
+      "8\tSilvia\tGanush\t10\tNULL",
+      "1\tAlice\tFowler\t5\tL1",
+      "2\tJohn\tDoe\t6\tL2"
+    ],
+    [
+      "id\tfirst_name\tlast_name\tscore\tlocation",
+      "7\tBob\tTrasc\t9\tL4",
+      "6\tJohn\tElton\t8.1\tL4",
+      "5\tJohn\tSmith\t7\tL4"
+    ],
+    [
+      "id\tlocation\tfk",
+      "5\tL4\t5",
+      "6\tL4\t6",
+      "7\tL4\t7"
+    ],
+    [
+      "id\tlocation\tfk",
+      "6\tL4\t6",
+      "7\tL4\t7"
+    ],
+    [
+      "id\tlocation\tfk",
+      "3\tL3\t3",
+      "4\tL3\t4",
+      "7\tL4\t7"
+    ],
+    [
+      "id\tfirst_name\tlast_name\tscore\tlocation",
+      "7\tBob\tTrasc\t9\tL4",
+      "6\tJohn\tElton\t8.1\tL4",
+      "5\tJohn\tSmith\t7\tL4"
+    ],
+    [
+      "id\tlocation\tfk",
+      "7\tL4\t7",
+      "3\tL3\t3",
+      "4\tL3\t4"
+    ],
+    [
+      "id\tlocation\tfk",
+      "5\tL4\t5",
+      "6\tL4\t6",
+      "7\tL4\t7"
+    ],
+    [],
+    [],
+    [],
+    [
+      "id\tlocation\tfk",
+      "5\tL4\t5",
+      "6\tL4\t6",
+      "7\tL4\t7"
+    ],
+    [
+      "id\tlocation\tfk",
+      "6\tL4\t6",
+      "7\tL4\t7"
+    ],
+    [
+      "id\tlocation\tfk",
+      "7\tL4\t7"
+    ],
+    [
+      "View\tCreate View\tcharacter_set_client\tcollation_connection",
+      "v1\tCREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `v1` AS (select `t2`.`id` AS `id`,`t2`.`location` AS `location`,`t2`.`fk` AS `fk` from `t2` order by `t2`.`location` desc offset 0 rows  fetch first 2 rows with ties)\tlatin1\tlatin1_swedish_ci"
+    ],
+    [
+      "View\tCreate View\tcharacter_set_client\tcollation_connection",
+      "v2\tCREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `v2` AS (select `t2`.`id` AS `id`,`t2`.`location` AS `location`,`t2`.`fk` AS `fk` from `t2` order by `t2`.`location` desc offset 1 rows  fetch first 2 rows with ties)\tlatin1\tlatin1_swedish_ci"
+    ],
+    [
+      "View\tCreate View\tcharacter_set_client\tcollation_connection",
+      "v3\tCREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `v3` AS (select `t2`.`id` AS `id`,`t2`.`location` AS `location`,`t2`.`fk` AS `fk` from `t2` order by `t2`.`location` desc offset 2 rows  fetch first 1 rows with ties)\tlatin1\tlatin1_swedish_ci"
+    ],
+    [
+      "id\tfirst_name\tlast_name\tscore\tid\tlocation\tfk",
+      "5\tJohn\tSmith\t7\t5\tL4\t5",
+      "6\tJohn\tElton\t8.1\t6\tL4\t6"
+    ],
+    [
+      "first_name\tlast_name\tsum(score)",
+      "Alice\tFowler\t5",
+      "Bob\tTrasc\t9",
+      "John\tDoe\t6",
+      "John\tElton\t8.1",
+      "John\tSmith\t19",
+      "Silvia\tGanush\t10"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t8\tUsing temporary; Using filesort"
+    ],
+    [
+      "first_name\tlast_name\tsum(score)",
+      "Bob\tTrasc\t9",
+      "John\tDoe\t6",
+      "John\tElton\t8.1",
+      "John\tSmith\t19"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\tt1_name\t206\tNULL\t3\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\tt1_name\t206\tNULL\t2\tUsing index"
+    ],
+    [
+      "first_name\tlast_name",
+      "Bob\tTrasc",
+      "John\tDoe",
+      "John\tElton",
+      "John\tSmith",
+      "John\tSmith",
+      "John\tSmith"
+    ],
+    [
+      "first_name\tlast_name",
+      "Silvia\tGanush",
+      "John\tSmith",
+      "John\tSmith",
+      "John\tSmith",
+      "John\tElton",
+      "John\tDoe"
+    ],
+    [
+      "first_name\tlast_name",
+      "John\tSmith",
+      "John\tSmith",
+      "John\tSmith",
+      "John\tElton",
+      "John\tDoe"
+    ],
+    [
+      "first_name\tlast_name",
+      "John\tElton",
+      "John\tDoe"
+    ],
+    [
+      "first_name\tlast_name",
+      "John\tElton",
+      "John\tDoe",
+      "Bob\tTrasc"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\trange\tt1_name\tt1_name\t103\tNULL\t3\tUsing where; Using index"
+    ],
+    [
+      "first_name\tlast_name",
+      "Alice\tFowler",
+      "Bob\tTrasc"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\trange\tt1_name\tt1_name\t206\tNULL\t3\tUsing where; Using index for group-by; Using temporary; Using filesort"
+    ],
+    [
+      "first_name\tlast_name",
+      "Alice\tFowler",
+      "Bob\tTrasc"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t2\tUsing filesort",
+      "2\tDERIVED\tt1\trange\tt1_name\tt1_name\t206\tNULL\t3\tUsing where; Using index for group-by; Using temporary; Using filesort"
+    ],
+    [
+      "first_name\tlast_name",
+      "Alice\tFowler",
+      "Bob\tTrasc",
+      "John\tDoe",
+      "John\tElton",
+      "John\tSmith"
+    ],
+    [
+      "first_name\tlast_name",
+      "John\tDoe",
+      "John\tElton",
+      "Alice\tFowler"
+    ],
+    [
+      "first_name\tlast_name",
+      "Alice\tFowler",
+      "Bob\tTrasc",
+      "John\tDoe",
+      "John\tElton",
+      "John\tSmith"
+    ],
+    [
+      "first_name\tlast_name",
+      "Bob\tTrasc",
+      "John\tDoe",
+      "John\tElton",
+      "John\tSmith"
+    ],
+    [
+      "first_name\trn",
+      "Bob\t2",
+      "John\t3"
+    ],
+    [
+      "first_name\trn",
+      "John\t7",
+      "John\t6"
+    ],
+    [
+      "first_name\tscore\trank() over (ORDER BY score)",
+      "Alice\t5\t1",
+      "John\t6\t2",
+      "John\t6\t2",
+      "John\t6\t2"
+    ],
+    [
+      "first_name\tscore\trank() over (ORDER BY score)",
+      "John\t6\t2",
+      "John\t6\t2",
+      "John\t6\t2"
+    ],
+    [
+      "first_name\tscore\trank() over (ORDER BY score)",
+      "Alice\t5\t1",
+      "John\t6\t2",
+      "John\t6\t2",
+      "John\t6\t2",
+      "John\t7\t5",
+      "John\t8.1\t6"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "id\tfirst_name\tlast_name\tscore\tid\tlocation\ttime\tvalue\tfk",
+      "1\tAlice\tFowler\t5\t1\thome\t2020-01-01 10:00:00\t10\t1",
+      "2\tJohn\tDoe\t6\t2\thome\t2020-01-01 11:00:00\t11\t2",
+      "2\tJohn\tDoe\t6\t6\thome\t2020-01-01 15:00:00\t13\t2",
+      "3\tJohn\tSmith\t6\t3\thome\t2020-01-01 12:00:00\t12\t3",
+      "3\tJohn\tSmith\t6\t4\thome\t2020-01-01 13:00:00\t13\t3",
+      "3\tJohn\tSmith\t6\t5\thome\t2020-01-01 14:00:00\t13\t3",
+      "4\tJohn\tSmith\t6\tNULL\tNULL\tNULL\tNULL\tNULL",
+      "5\tJohn\tSmith\t7\tNULL\tNULL\tNULL\tNULL\tNULL",
+      "6\tJohn\tElton\t8.1\t7\thome\t2020-01-01 16:00:00\t13\t6",
+      "6\tJohn\tElton\t8.1\t8\toutside\t2020-01-01 17:00:00\t17\t6",
+      "6\tJohn\tElton\t8.1\t9\toutside\t2020-01-01 18:00:00\t17\t6",
+      "7\tBob\tTrasc\t9\t11\toutside\t2020-01-01 20:00:00\t16\t7",
+      "7\tBob\tTrasc\t9\t12\toutside\t2020-01-01 21:00:00\t16\t7",
+      "8\tSilvia\tGanush\t10\t10\toutside\t2020-01-01 19:00:00\t17\t8"
+    ],
+    [
+      "id\tfirst_name\tlast_name\tscore\tid\tlocation\ttime\tvalue\tfk",
+      "4\tJohn\tSmith\t6\tNULL\tNULL\tNULL\tNULL\tNULL",
+      "5\tJohn\tSmith\t7\tNULL\tNULL\tNULL\tNULL\tNULL"
+    ],
+    [
+      "id\tfirst_name\tlast_name\tscore\tid\tlocation\ttime\tvalue\tfk",
+      "4\tJohn\tSmith\t6\tNULL\tNULL\tNULL\tNULL\tNULL",
+      "5\tJohn\tSmith\t7\tNULL\tNULL\tNULL\tNULL\tNULL"
+    ],
+    [
+      "id\tfirst_name\tlast_name\tscore\tid\tlocation\ttime\tvalue\tfk",
+      "1\tAlice\tFowler\t5\t1\thome\t2020-01-01 10:00:00\t10\t1",
+      "2\tJohn\tDoe\t6\t2\thome\t2020-01-01 11:00:00\t11\t2",
+      "2\tJohn\tDoe\t6\t6\thome\t2020-01-01 15:00:00\t13\t2",
+      "3\tJohn\tSmith\t6\t3\thome\t2020-01-01 12:00:00\t12\t3",
+      "3\tJohn\tSmith\t6\t4\thome\t2020-01-01 13:00:00\t13\t3",
+      "3\tJohn\tSmith\t6\t5\thome\t2020-01-01 14:00:00\t13\t3",
+      "4\tJohn\tSmith\t6\tNULL\tNULL\tNULL\tNULL\tNULL",
+      "5\tJohn\tSmith\t7\tNULL\tNULL\tNULL\tNULL\tNULL",
+      "6\tJohn\tElton\t8.1\t7\thome\t2020-01-01 16:00:00\t13\t6"
+    ],
+    [
+      "id\tfirst_name\tlast_name\tscore\tid\tlocation\ttime\tvalue\tfk",
+      "1\tAlice\tFowler\t5\t1\thome\t2020-01-01 10:00:00\t10\t1",
+      "2\tJohn\tDoe\t6\t2\thome\t2020-01-01 11:00:00\t11\t2",
+      "2\tJohn\tDoe\t6\t6\thome\t2020-01-01 15:00:00\t13\t2",
+      "3\tJohn\tSmith\t6\t3\thome\t2020-01-01 12:00:00\t12\t3",
+      "3\tJohn\tSmith\t6\t4\thome\t2020-01-01 13:00:00\t13\t3",
+      "3\tJohn\tSmith\t6\t5\thome\t2020-01-01 14:00:00\t13\t3",
+      "6\tJohn\tElton\t8.1\t7\thome\t2020-01-01 16:00:00\t13\t6"
+    ],
+    [
+      "id\tfirst_name\tlast_name\tscore",
+      "1\tAlice\tFowler\t5",
+      "2\tJohn\tDoe\t6",
+      "3\tJohn\tSmith\t6"
+    ],
+    [
+      "id\tfirst_name\tlast_name\tscore"
+    ],
+    [
+      "id\tfirst_name\tlast_name\tscore",
+      "2\tJohn\tDoe\t6",
+      "3\tJohn\tSmith\t6"
+    ],
+    [
+      "id\tfirst_name\tlast_name\tscore",
+      "1\tAlice\tFowler\t5"
+    ],
+    [
+      "id\tfirst_name\tlast_name\tscore"
+    ],
+    [
+      "sum(score)",
+      "57.1"
+    ],
+    [
+      "sum(score)",
+      "5",
+      "6",
+      "6",
+      "6"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a\tb\tcount(*)",
+      "1\t1\t1",
+      "1\t2\t1",
+      "1\t3\t1"
+    ],
+    [
+      "FOUND_ROWS()",
+      "6"
+    ],
+    [
+      "a\tb",
+      "1\t1",
+      "1\t2",
+      "1\t3"
+    ],
+    [
+      "FOUND_ROWS()",
+      "6"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\ta\t10\tNULL\t6\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\ta\t10\tNULL\t1\tUsing index"
+    ],
+    [],
+    [],
+    [
+      "a\tb"
+    ],
+    [],
+    [
+      "ERROR HY000: Incorrect arguments to EXECUTE"
+    ],
+    [],
+    [],
+    [],
+    [
+      "a\tb",
+      "1\t2",
+      "1\t3"
+    ],
+    [
+      "a\tb",
+      "1\t2",
+      "1\t3",
+      "2\t1",
+      "2\t2"
+    ],
+    [
+      "ERROR HY000: Incorrect arguments to EXECUTE"
+    ],
+    [
+      "a\tb",
+      "1\t1",
+      "1\t2",
+      "1\t3",
+      "2\t1",
+      "2\t2",
+      "3\t1"
+    ],
+    [
+      "b\tsum(a)",
+      "1\t6",
+      "2\t3",
+      "3\t1"
+    ],
+    [
+      "b\tsum(a)",
+      "1\t6",
+      "2\t3",
+      "3\t1"
+    ],
+    [
+      "b\ta\tsum(a)",
+      "1\t1\t3",
+      "1\t2\t4",
+      "1\t3\t3"
+    ],
+    [],
+    [],
+    [
+      "b\ta\tsum(a)",
+      "1\t1\t3",
+      "1\t2\t4"
+    ],
+    [
+      "b\ta\tsum(a)",
+      "1\t1\t3",
+      "1\t2\t4"
+    ],
+    [
+      "b\ta\tsum(a)",
+      "1\t1\t3",
+      "1\t2\t4"
+    ],
+    [
+      "a\tb",
+      "1\t1",
+      "1\t2",
+      "1\t3"
+    ],
+    [
+      "a\tb\tsum(a)",
+      "1\t1\t1",
+      "1\t2\t1",
+      "1\t3\t1"
+    ],
+    [
+      "a\tb\tsum(a)",
+      "1\t1\t1",
+      "2\t1\t2"
+    ],
+    [
+      "a\tb\tsum(a)",
+      "1\t1\t1",
+      "1\t2\t1",
+      "1\t3\t1"
+    ],
+    [
+      "a\tb\tsum(a)",
+      "1\t1\t1",
+      "1\t2\t1",
+      "1\t3\t1"
+    ],
+    [
+      "a\tb\tsum(a)",
+      "1\t1\t1"
+    ],
+    [
+      "a\tb\tsum(a)",
+      "1\t1\t1",
+      "1\t2\t1"
+    ],
+    [
+      "a\tb\tsum(a)",
+      "1\t1\t1"
+    ],
+    [
+      "a\tb\tsum(a)",
+      "1\t1\t1"
+    ],
+    [
+      "a\tb\tsum(a)",
+      "1\t1\t1"
+    ],
+    [
+      "a\tb\tsum(a)",
+      "1\t1\t1"
+    ],
+    [
+      "a\tb\tsum(a)",
+      "1\t1\t1",
+      "2\t1\t2"
+    ],
+    [
+      "a\tb\tsum(a)",
+      "1\t1\t1",
+      "1\t2\t1",
+      "1\t3\t1",
+      "2\t1\t2",
+      "2\t2\t2",
+      "3\t2\t3",
+      "3\t3\t3"
+    ],
+    [
+      "a\tb\tsum(a)",
+      "1\t1\t1",
+      "1\t2\t1",
+      "1\t3\t1"
+    ],
+    [
+      "a\tb\tsum(a)",
+      "1\t1\t1",
+      "1\t2\t1",
+      "1\t3\t1"
+    ],
+    [],
+    [],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t10\tUsing temporary"
+    ],
+    [
+      "f",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1"
+    ],
+    [
+      "f",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1"
+    ],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "bar",
+      "foo"
+    ],
+    [],
+    [],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\ta\t5\tNULL\t1\tUsing temporary"
+    ],
+    [
+      "a\tb",
+      "2\tfoo"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\ta\t5\tNULL\t2\tUsing temporary"
+    ],
+    [
+      "a\tb",
+      "2\tfoo",
+      "3\tbar",
+      "3\tzzz"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\ta\t5\tNULL\t3\tUsing temporary"
+    ],
+    [
+      "a\tb",
+      "2\tfoo",
+      "3\tbar",
+      "3\tzzz"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t1\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.t1\tanalyze\tstatus\tOK"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\trange\tNULL\tcountry\t811\tNULL\t4\tUsing where; Using index for group-by; Using temporary; Using filesort"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\tcountry\t811\tNULL\t273\tUsing where; Using index; Using temporary; Using filesort"
+    ],
+    [
+      "country\tcity\tsum(user_score)",
+      "China\tShenzhen\t5005",
+      "Estonia\tNarva\t165",
+      "Finland\tEspoo\t19855",
+      "Greece\tChania\t165",
+      "India\tNew Delhi\t5005"
+    ],
+    [
+      "country\tcity\tmin(user_score)",
+      "China\tShenzhen\t10",
+      "Estonia\tNarva\t10",
+      "Finland\tEspoo\t10",
+      "Greece\tChania\t10",
+      "India\tNew Delhi\t10"
+    ],
+    [
+      "country\tcity\tmin(user_score)",
+      "China\tShenzhen\t10",
+      "Estonia\tNarva\t10",
+      "Finland\tEspoo\t10",
+      "Greece\tChania\t10",
+      "India\tNew Delhi\t10"
+    ],
+    []
+  ]
+}

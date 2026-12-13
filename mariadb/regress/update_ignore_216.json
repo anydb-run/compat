@@ -1,0 +1,39 @@
+{
+  "name": "update_ignore_216",
+  "category": "dml",
+  "source": "mysql-test/main/update_ignore_216.test",
+  "statement_li": [
+    {
+      "line": 5,
+      "sql": "CREATE TABLE t1 ( a INT, b CHAR(3) )"
+    },
+    {
+      "line": 6,
+      "sql": "INSERT INTO t1 VALUES ( 1, 'foo' )"
+    },
+    {
+      "line": 7,
+      "sql": "CREATE TABLE t2 ( c CHAR(3), d INT )"
+    },
+    {
+      "line": 8,
+      "sql": "INSERT INTO t2 VALUES ( 'foo', 1 )"
+    },
+    {
+      "line": 10,
+      "sql": "UPDATE IGNORE t1, t2 SET b = 'bar', c = 'bar'\n  WHERE a != ( SELECT 1 UNION SELECT 2 )"
+    },
+    {
+      "line": 13,
+      "sql": "DROP TABLE t1, t2"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+  ]
+}

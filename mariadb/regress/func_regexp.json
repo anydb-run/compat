@@ -1,0 +1,580 @@
+{
+  "name": "func_regexp",
+  "category": "func",
+  "source": "mysql-test/main/func_regexp.test",
+  "statement_li": [
+    {
+      "line": 6,
+      "sql": "drop table if exists t1"
+    },
+    {
+      "line": 9,
+      "sql": "set names latin1"
+    },
+    {
+      "line": 17,
+      "sql": "create table t1 as\nselect repeat(' ', 64) as s1, repeat(' ',64) as s2\nunion\nselect null, null"
+    },
+    {
+      "line": 21,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 22,
+      "sql": "delete from t1"
+    },
+    {
+      "line": 24,
+      "sql": "insert into t1 values('aaa','aaa')"
+    },
+    {
+      "line": 25,
+      "sql": "insert into t1 values('aaa|qqq','qqq')"
+    },
+    {
+      "line": 26,
+      "sql": "insert into t1 values('gheis','^[^a-dXYZ]+$')"
+    },
+    {
+      "line": 27,
+      "sql": "insert into t1 values('aab','^aa?b')"
+    },
+    {
+      "line": 28,
+      "sql": "insert into t1 values('Baaan','^Ba*n')"
+    },
+    {
+      "line": 29,
+      "sql": "insert into t1 values('aaa','qqq|aaa')"
+    },
+    {
+      "line": 30,
+      "sql": "insert into t1 values('qqq','qqq|aaa')"
+    },
+    {
+      "line": 32,
+      "sql": "insert into t1 values('bbb','qqq|aaa')"
+    },
+    {
+      "line": 33,
+      "sql": "insert into t1 values('bbb','qqq')"
+    },
+    {
+      "line": 34,
+      "sql": "insert into t1 values('aaa','aba')"
+    },
+    {
+      "line": 36,
+      "sql": "insert into t1 values(null,'abc')"
+    },
+    {
+      "line": 37,
+      "sql": "insert into t1 values('def',null)"
+    },
+    {
+      "line": 38,
+      "sql": "insert into t1 values(null,null)"
+    },
+    {
+      "line": 39,
+      "sql": "insert into t1 values('ghi','ghi[')"
+    },
+    {
+      "line": 42,
+      "sql": "select HIGH_PRIORITY s1 regexp s2 from t1",
+      "sorted": true
+    },
+    {
+      "line": 44,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 17,
+      "sql": "create table t1 (xxx char(128))"
+    },
+    {
+      "line": 18,
+      "sql": "insert into t1 (xxx) values('this is a test of some long text to see what happens')"
+    },
+    {
+      "line": 19,
+      "sql": "select * from t1 where xxx regexp('is a test of some long text to')"
+    },
+    {
+      "line": 20,
+      "sql": "explain extended select * from t1 where xxx regexp('is a test of some long text to')"
+    },
+    {
+      "line": 21,
+      "sql": "select * from t1 where xxx regexp('is a test of some long text to ')"
+    },
+    {
+      "line": 22,
+      "sql": "select * from t1 where xxx regexp('is a test of some long text to s')"
+    },
+    {
+      "line": 23,
+      "sql": "select * from t1 where xxx regexp('is a test of some long text to se')"
+    },
+    {
+      "line": 24,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 26,
+      "sql": "create table t1 (xxx char(128))"
+    },
+    {
+      "line": 27,
+      "sql": "insert into t1 (xxx) values('this is some text: to test - out.reg exp (22/45)')"
+    },
+    {
+      "line": 28,
+      "sql": "select * from t1 where xxx REGEXP '^this is some text: to test - out\\\\.reg exp [[(][0-9]+[/\\\\][0-9]+[])][ ]*$'"
+    },
+    {
+      "line": 29,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 34,
+      "sql": "select _latin1 0xFF regexp _latin1 '[[:lower:]]' COLLATE latin1_bin"
+    },
+    {
+      "line": 35,
+      "sql": "select _koi8r  0xFF regexp _koi8r  '[[:lower:]]' COLLATE koi8r_bin"
+    },
+    {
+      "line": 36,
+      "sql": "select _latin1 0xFF regexp _latin1 '[[:upper:]]' COLLATE latin1_bin"
+    },
+    {
+      "line": 37,
+      "sql": "select _koi8r  0xFF regexp _koi8r  '[[:upper:]]' COLLATE koi8r_bin"
+    },
+    {
+      "line": 39,
+      "sql": "select _latin1 0xF7 regexp _latin1 '[[:alpha:]]'"
+    },
+    {
+      "line": 40,
+      "sql": "select _koi8r  0xF7 regexp _koi8r  '[[:alpha:]]'"
+    },
+    {
+      "line": 42,
+      "sql": "select _latin1'a' regexp _latin1'A' collate latin1_general_ci"
+    },
+    {
+      "line": 43,
+      "sql": "select _latin1'a' regexp _latin1'A' collate latin1_bin"
+    },
+    {
+      "line": 48,
+      "sql": "create table t1 (a varchar(40))"
+    },
+    {
+      "line": 49,
+      "sql": "insert into t1 values ('C1'),('C2'),('R1'),('C3'),('R2'),('R3')"
+    },
+    {
+      "line": 50,
+      "sql": "prepare stmt1 from 'select a from t1 where a rlike ? order by a'"
+    },
+    {
+      "line": 51,
+      "sql": "set @a=\"^C.*\""
+    },
+    {
+      "line": 52,
+      "sql": "execute stmt1 using @a"
+    },
+    {
+      "line": 53,
+      "sql": "set @a=\"^R.*\""
+    },
+    {
+      "line": 54,
+      "sql": "execute stmt1 using @a"
+    },
+    {
+      "line": 55,
+      "sql": "deallocate prepare stmt1"
+    },
+    {
+      "line": 56,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 65,
+      "sql": "SELECT 1 REGEXP NULL"
+    },
+    {
+      "line": 72,
+      "sql": "SELECT '' REGEXP BINARY NULL"
+    },
+    {
+      "line": 73,
+      "sql": "SELECT NULL REGEXP BINARY NULL"
+    },
+    {
+      "line": 74,
+      "sql": "SELECT 'A' REGEXP BINARY NULL"
+    },
+    {
+      "line": 75,
+      "sql": "SELECT \"ABC\" REGEXP BINARY NULL"
+    },
+    {
+      "line": 83,
+      "sql": "CREATE TABLE t1(a INT, b CHAR(4))"
+    },
+    {
+      "line": 84,
+      "sql": "INSERT INTO t1 VALUES (1, '6.1'), (1, '7.0'), (1, '8.0')"
+    },
+    {
+      "line": 85,
+      "sql": "PREPARE stmt1 FROM \"SELECT a FROM t1 WHERE a=1 AND '7.0' REGEXP b LIMIT 1\""
+    },
+    {
+      "line": 86,
+      "sql": "EXECUTE stmt1"
+    },
+    {
+      "line": 87,
+      "sql": "EXECUTE stmt1"
+    },
+    {
+      "line": 88,
+      "sql": "EXECUTE stmt1"
+    },
+    {
+      "line": 89,
+      "sql": "EXECUTE stmt1"
+    },
+    {
+      "line": 90,
+      "sql": "DEALLOCATE PREPARE stmt1"
+    },
+    {
+      "line": 91,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 102,
+      "sql": "SELECT ' '  REGEXP '[[:blank:]]'"
+    },
+    {
+      "line": 103,
+      "sql": "SELECT '\\t' REGEXP '[[:blank:]]'"
+    },
+    {
+      "line": 105,
+      "sql": "SELECT ' '  REGEXP '[[:space:]]'"
+    },
+    {
+      "line": 106,
+      "sql": "SELECT '\\t' REGEXP '[[:space:]]'"
+    },
+    {
+      "line": 111,
+      "sql": "SELECT REGEXP_INSTR('111222333',2)"
+    },
+    {
+      "line": 118,
+      "sql": "create table t1 (x char(5))"
+    },
+    {
+      "line": 119,
+      "sql": "insert t1 values (''), ('x')"
+    },
+    {
+      "line": 120,
+      "sql": "select 'foo' regexp x from t1 order by x asc"
+    },
+    {
+      "line": 121,
+      "sql": "select 'foo' regexp x from t1 order by x desc"
+    },
+    {
+      "line": 122,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 128,
+      "sql": "CREATE TABLE t0(c0 INT NOT NULL, c1 CHAR UNIQUE)"
+    },
+    {
+      "line": 129,
+      "sql": "INSERT INTO t0 VALUES (0, 1)"
+    },
+    {
+      "line": 130,
+      "sql": "INSERT INTO t0 VALUES (0, '')"
+    },
+    {
+      "line": 131,
+      "sql": "SELECT (c1 RLIKE c1), (c0 IS NULL) FROM t0"
+    },
+    {
+      "line": 132,
+      "sql": "SELECT SUM(a.t) FROM (SELECT (c1 RLIKE c1) = (c0 IS NULL) as t FROM t0) as a"
+    },
+    {
+      "line": 133,
+      "sql": "DROP TABLE t0"
+    },
+    {
+      "line": 139,
+      "sql": "CREATE TABLE t1 (c0 INT)"
+    },
+    {
+      "line": 140,
+      "sql": "INSERT INTO t1 VALUES (1),(2),(3)"
+    },
+    {
+      "line": 143,
+      "sql": "SELECT ('' RLIKE '[') AS c1 FROM t1"
+    },
+    {
+      "line": 146,
+      "sql": "SELECT REGEXP_INSTR('','[') AS c1 FROM t1"
+    },
+    {
+      "line": 148,
+      "sql": "SELECT c0, '' RLIKE NULL AS c1, REGEXP_INSTR('', NULL) AS c2\nFROM t1 ORDER BY c0"
+    },
+    {
+      "line": 151,
+      "sql": "DROP TABLE t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `s1` varchar(64) CHARACTER SET latin1 COLLATE latin1_swedish_ci DEFAULT NULL,",
+      "  `s2` varchar(64) CHARACTER SET latin1 COLLATE latin1_swedish_ci DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "s1 regexp s2",
+      "0",
+      "0",
+      "0",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "NULL",
+      "NULL",
+      "NULL",
+      "NULL"
+    ],
+    [],
+    [],
+    [],
+    [
+      "xxx",
+      "this is a test of some long text to see what happens"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tsystem\tNULL\tNULL\tNULL\tNULL\t1\t100.00"
+    ],
+    [
+      "xxx",
+      "this is a test of some long text to see what happens"
+    ],
+    [
+      "xxx",
+      "this is a test of some long text to see what happens"
+    ],
+    [
+      "xxx",
+      "this is a test of some long text to see what happens"
+    ],
+    [],
+    [],
+    [],
+    [
+      "xxx",
+      "this is some text: to test - out.reg exp (22/45)"
+    ],
+    [],
+    [
+      "_latin1 0xFF regexp _latin1 '[[:lower:]]' COLLATE latin1_bin",
+      "1"
+    ],
+    [
+      "_koi8r  0xFF regexp _koi8r  '[[:lower:]]' COLLATE koi8r_bin",
+      "0"
+    ],
+    [
+      "_latin1 0xFF regexp _latin1 '[[:upper:]]' COLLATE latin1_bin",
+      "0"
+    ],
+    [
+      "_koi8r  0xFF regexp _koi8r  '[[:upper:]]' COLLATE koi8r_bin",
+      "1"
+    ],
+    [
+      "_latin1 0xF7 regexp _latin1 '[[:alpha:]]'",
+      "0"
+    ],
+    [
+      "_koi8r  0xF7 regexp _koi8r  '[[:alpha:]]'",
+      "1"
+    ],
+    [
+      "_latin1'a' regexp _latin1'A' collate latin1_general_ci",
+      "1"
+    ],
+    [
+      "_latin1'a' regexp _latin1'A' collate latin1_bin",
+      "0"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "C1",
+      "C2",
+      "C3"
+    ],
+    [],
+    [
+      "a",
+      "R1",
+      "R2",
+      "R3"
+    ],
+    [],
+    [],
+    [
+      "1 REGEXP NULL",
+      "NULL"
+    ],
+    [
+      "'' REGEXP BINARY NULL",
+      "NULL"
+    ],
+    [
+      "NULL REGEXP BINARY NULL",
+      "NULL"
+    ],
+    [
+      "'A' REGEXP BINARY NULL",
+      "NULL"
+    ],
+    [
+      "\"ABC\" REGEXP BINARY NULL",
+      "NULL"
+    ],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "1"
+    ],
+    [
+      "a",
+      "1"
+    ],
+    [
+      "a",
+      "1"
+    ],
+    [
+      "a",
+      "1"
+    ],
+    [],
+    [],
+    [
+      "' '  REGEXP '[[:blank:]]'",
+      "1"
+    ],
+    [
+      "'\\t' REGEXP '[[:blank:]]'",
+      "1"
+    ],
+    [
+      "' '  REGEXP '[[:space:]]'",
+      "1"
+    ],
+    [
+      "'\\t' REGEXP '[[:space:]]'",
+      "1"
+    ],
+    [
+      "REGEXP_INSTR('111222333',2)",
+      "4"
+    ],
+    [],
+    [],
+    [
+      "'foo' regexp x",
+      "1",
+      "0"
+    ],
+    [
+      "'foo' regexp x",
+      "0",
+      "1"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "(c1 RLIKE c1)\t(c0 IS NULL)",
+      "1\t0",
+      "1\t0"
+    ],
+    [
+      "SUM(a.t)",
+      "0"
+    ],
+    [],
+    [],
+    [],
+    [
+      "ERROR 42000: Regex error 'missing terminating ] for character class at offset 1'"
+    ],
+    [
+      "ERROR 42000: Regex error 'missing terminating ] for character class at offset 1'"
+    ],
+    [
+      "c0\tc1\tc2",
+      "1\tNULL\tNULL",
+      "2\tNULL\tNULL",
+      "3\tNULL\tNULL"
+    ],
+    []
+  ]
+}

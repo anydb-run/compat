@@ -1,0 +1,142 @@
+{
+  "name": "mdev_40698",
+  "category": "other",
+  "source": "mysql-test/main/mdev_40698.test",
+  "statement_li": [
+    {
+      "line": 7,
+      "sql": "CREATE TABLE t0(a INT, b INT, c INT)"
+    },
+    {
+      "line": 8,
+      "sql": "SELECT *, COUNT(0) FROM t0 GROUP BY a, b, c WITH ROLLUP"
+    },
+    {
+      "line": 9,
+      "sql": "SELECT *, COUNT(0) FROM t0 WHERE 1=0 GROUP BY a, b, c WITH ROLLUP"
+    },
+    {
+      "line": 10,
+      "sql": "SELECT *, COUNT(0), ROW_NUMBER() OVER () FROM t0 GROUP BY a, b, c WITH ROLLUP"
+    },
+    {
+      "line": 11,
+      "sql": "SELECT 1 IN (SELECT a FROM t0 WHERE a>0 GROUP BY a WITH ROLLUP)"
+    },
+    {
+      "line": 12,
+      "sql": "INSERT INTO t0 VALUES (0, 0, 0),(0, 0, 0)"
+    },
+    {
+      "line": 13,
+      "sql": "SELECT *, COUNT(0) FROM t0 WHERE a > 0 GROUP BY a, b, c WITH ROLLUP"
+    },
+    {
+      "line": 14,
+      "sql": "SELECT EXISTS (SELECT t0.a FROM t0 x WHERE 1=0 GROUP BY x.a WITH ROLLUP) AS e\n  FROM t0"
+    },
+    {
+      "line": 16,
+      "sql": "SELECT DISTINCT a FROM t0 GROUP BY a, b WITH ROLLUP"
+    },
+    {
+      "line": 18,
+      "sql": "CREATE TABLE t1 (a INT, b INT, c INT) ENGINE=InnoDB"
+    },
+    {
+      "line": 19,
+      "sql": "SELECT *, COUNT(0) FROM t1 GROUP BY a, b, c WITH ROLLUP"
+    },
+    {
+      "line": 20,
+      "sql": "SELECT *, COUNT(0) FROM t1 WHERE 1=0 GROUP BY a, b, c WITH ROLLUP"
+    },
+    {
+      "line": 21,
+      "sql": "SELECT *, COUNT(0), ROW_NUMBER() OVER () FROM t1 GROUP BY a, b, c WITH ROLLUP"
+    },
+    {
+      "line": 22,
+      "sql": "INSERT INTO t1 VALUES (0, 0, 0),(0, 0, 0)"
+    },
+    {
+      "line": 23,
+      "sql": "SELECT *, COUNT(0) FROM t1 WHERE a > 0 GROUP BY a, b, c WITH ROLLUP"
+    },
+    {
+      "line": 24,
+      "sql": "SELECT EXISTS (SELECT t1.a FROM t1 x WHERE 1=0 GROUP BY x.a WITH ROLLUP) AS e\n  FROM t1"
+    },
+    {
+      "line": 26,
+      "sql": "SELECT DISTINCT a FROM t1 GROUP BY a, b WITH ROLLUP"
+    },
+    {
+      "line": 28,
+      "sql": "DROP TABLE t0, t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [
+      "a\tb\tc\tCOUNT(0)",
+      "NULL\tNULL\tNULL\t0"
+    ],
+    [
+      "a\tb\tc\tCOUNT(0)",
+      "NULL\tNULL\tNULL\t0"
+    ],
+    [
+      "a\tb\tc\tCOUNT(0)\tROW_NUMBER() OVER ()",
+      "NULL\tNULL\tNULL\t0\t1"
+    ],
+    [
+      "1 IN (SELECT a FROM t0 WHERE a>0 GROUP BY a WITH ROLLUP)",
+      "NULL"
+    ],
+    [],
+    [
+      "a\tb\tc\tCOUNT(0)",
+      "NULL\tNULL\tNULL\t0"
+    ],
+    [
+      "e",
+      "1",
+      "1"
+    ],
+    [
+      "a",
+      "0",
+      "NULL"
+    ],
+    [],
+    [
+      "a\tb\tc\tCOUNT(0)",
+      "NULL\tNULL\tNULL\t0"
+    ],
+    [
+      "a\tb\tc\tCOUNT(0)",
+      "NULL\tNULL\tNULL\t0"
+    ],
+    [
+      "a\tb\tc\tCOUNT(0)\tROW_NUMBER() OVER ()",
+      "NULL\tNULL\tNULL\t0\t1"
+    ],
+    [],
+    [
+      "a\tb\tc\tCOUNT(0)",
+      "NULL\tNULL\tNULL\t0"
+    ],
+    [
+      "e",
+      "1",
+      "1"
+    ],
+    [
+      "a",
+      "0",
+      "NULL"
+    ],
+    []
+  ]
+}

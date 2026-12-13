@@ -1,0 +1,95 @@
+{
+  "name": "alter_table_locknone_notembedded",
+  "category": "ddl",
+  "source": "mysql-test/main/alter_table_locknone_notembedded.test",
+  "statement_li": [
+    {
+      "line": 7,
+      "sql": "create table t1 (a int not null primary key, b int, c varchar(80), e enum('a','b')) engine=aria"
+    },
+    {
+      "line": 8,
+      "sql": "insert into t1 (a) values (1),(2),(3)"
+    },
+    {
+      "line": 9,
+      "sql": "alter online table t1 page_checksum=1"
+    },
+    {
+      "line": 10,
+      "sql": "alter online table t1 page_checksum=0"
+    },
+    {
+      "line": 11,
+      "sql": "alter online table t1 drop column b, add b int"
+    },
+    {
+      "line": 12,
+      "sql": "alter online table t1 modify b bigint"
+    },
+    {
+      "line": 13,
+      "sql": "alter online table t1 modify e enum('c','a','b')"
+    },
+    {
+      "line": 14,
+      "sql": "alter online table t1 modify c varchar(50)"
+    },
+    {
+      "line": 15,
+      "sql": "alter online table t1 modify c varchar(100)"
+    },
+    {
+      "line": 16,
+      "sql": "alter online table t1 add f int"
+    },
+    {
+      "line": 17,
+      "sql": "alter online table t1 engine=memory"
+    },
+    {
+      "line": 18,
+      "sql": "alter online table t1 checksum=1"
+    },
+    {
+      "line": 19,
+      "sql": "alter online table t1 add constraint check (b > 0)"
+    },
+    {
+      "line": 21,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 22,
+      "sql": "drop table t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` int(11) NOT NULL,",
+      "  `c` varchar(100) DEFAULT NULL,",
+      "  `e` enum('c','a','b') DEFAULT NULL,",
+      "  `b` bigint(20) DEFAULT NULL,",
+      "  `f` int(11) DEFAULT NULL,",
+      "  PRIMARY KEY (`a`),",
+      "  CONSTRAINT `CONSTRAINT_1` CHECK (`b` > 0)",
+      ") ENGINE=MEMORY DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci CHECKSUM=1"
+    ],
+    []
+  ]
+}

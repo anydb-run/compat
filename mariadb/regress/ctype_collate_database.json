@@ -1,0 +1,435 @@
+{
+  "name": "ctype_collate_database",
+  "category": "type",
+  "source": "mysql-test/main/ctype_collate_database.test",
+  "statement_li": [
+    {
+      "line": 7,
+      "sql": "CREATE DATABASE db1 COLLATE latin1_bin CHARACTER SET latin1"
+    },
+    {
+      "line": 8,
+      "sql": "SHOW CREATE DATABASE db1"
+    },
+    {
+      "line": 9,
+      "sql": "DROP DATABASE db1"
+    },
+    {
+      "line": 12,
+      "sql": "CREATE VIEW cscl AS\nSELECT\n  DEFAULT_CHARACTER_SET_NAME,\n  DEFAULT_COLLATION_NAME\nFROM\n  INFORMATION_SCHEMA.SCHEMATA\nWHERE\n  SCHEMA_NAME='db1'"
+    },
+    {
+      "line": 21,
+      "sql": "SET collation_server=utf8mb4_unicode_ci"
+    },
+    {
+      "line": 22,
+      "sql": "CREATE DATABASE db1 COMMENT 'test'"
+    },
+    {
+      "line": 23,
+      "sql": "SELECT * FROM cscl"
+    },
+    {
+      "line": 24,
+      "sql": "DROP DATABASE db1"
+    },
+    {
+      "line": 26,
+      "sql": "CREATE DATABASE db1 COLLATE DEFAULT"
+    },
+    {
+      "line": 27,
+      "sql": "SELECT * FROM cscl"
+    },
+    {
+      "line": 28,
+      "sql": "DROP DATABASE db1"
+    },
+    {
+      "line": 30,
+      "sql": "CREATE DATABASE db1 COLLATE latin1_bin"
+    },
+    {
+      "line": 31,
+      "sql": "SELECT * FROM cscl"
+    },
+    {
+      "line": 32,
+      "sql": "DROP DATABASE db1"
+    },
+    {
+      "line": 34,
+      "sql": "CREATE DATABASE db1 CHARACTER SET latin1"
+    },
+    {
+      "line": 35,
+      "sql": "SELECT * FROM cscl"
+    },
+    {
+      "line": 36,
+      "sql": "DROP DATABASE db1"
+    },
+    {
+      "line": 38,
+      "sql": "CREATE DATABASE db1 CHARACTER SET latin1 COLLATE DEFAULT"
+    },
+    {
+      "line": 39,
+      "sql": "SELECT * FROM cscl"
+    },
+    {
+      "line": 40,
+      "sql": "DROP DATABASE db1"
+    },
+    {
+      "line": 42,
+      "sql": "CREATE DATABASE db1 CHARACTER SET latin1 COLLATE latin1_bin"
+    },
+    {
+      "line": 43,
+      "sql": "SELECT * FROM cscl"
+    },
+    {
+      "line": 44,
+      "sql": "DROP DATABASE db1"
+    },
+    {
+      "line": 46,
+      "sql": "CREATE DATABASE db1 COLLATE DEFAULT CHARACTER SET latin1"
+    },
+    {
+      "line": 47,
+      "sql": "SELECT * FROM cscl"
+    },
+    {
+      "line": 48,
+      "sql": "DROP DATABASE db1"
+    },
+    {
+      "line": 50,
+      "sql": "CREATE DATABASE db1 COLLATE latin1_bin CHARACTER SET latin1"
+    },
+    {
+      "line": 51,
+      "sql": "SELECT * FROM cscl"
+    },
+    {
+      "line": 52,
+      "sql": "DROP DATABASE db1"
+    },
+    {
+      "line": 54,
+      "sql": "CREATE DATABASE db1 CHARACTER SET DEFAULT"
+    },
+    {
+      "line": 55,
+      "sql": "SELECT * FROM cscl"
+    },
+    {
+      "line": 56,
+      "sql": "DROP DATABASE db1"
+    },
+    {
+      "line": 58,
+      "sql": "CREATE DATABASE db1 CHARACTER SET DEFAULT CHARACTER SET DEFAULT"
+    },
+    {
+      "line": 59,
+      "sql": "SELECT * FROM cscl"
+    },
+    {
+      "line": 60,
+      "sql": "DROP DATABASE db1"
+    },
+    {
+      "line": 62,
+      "sql": "CREATE DATABASE db1 CHARACTER SET DEFAULT COLLATE DEFAULT"
+    },
+    {
+      "line": 63,
+      "sql": "SELECT * FROM cscl"
+    },
+    {
+      "line": 64,
+      "sql": "DROP DATABASE db1"
+    },
+    {
+      "line": 66,
+      "sql": "CREATE DATABASE db1 COLLATE DEFAULT CHARACTER SET DEFAULT"
+    },
+    {
+      "line": 67,
+      "sql": "SELECT * FROM cscl"
+    },
+    {
+      "line": 68,
+      "sql": "DROP DATABASE db1"
+    },
+    {
+      "line": 70,
+      "sql": "CREATE DATABASE db1 CHARACTER SET DEFAULT CHARACTER SET utf8mb4"
+    },
+    {
+      "line": 71,
+      "sql": "SELECT * FROM cscl"
+    },
+    {
+      "line": 72,
+      "sql": "DROP DATABASE db1"
+    },
+    {
+      "line": 74,
+      "sql": "CREATE DATABASE db1 CHARACTER SET utf8mb4 CHARACTER SET DEFAULT"
+    },
+    {
+      "line": 75,
+      "sql": "SELECT * FROM cscl"
+    },
+    {
+      "line": 76,
+      "sql": "DROP DATABASE db1"
+    },
+    {
+      "line": 79,
+      "sql": "CREATE DATABASE db1 CHARACTER SET DEFAULT CHARACTER SET latin1"
+    },
+    {
+      "line": 81,
+      "sql": "CREATE DATABASE db1 CHARACTER SET latin1 CHARACTER SET DEFAULT"
+    },
+    {
+      "line": 84,
+      "sql": "CREATE DATABASE db1 CHARACTER SET DEFAULT COLLATE latin1_bin"
+    },
+    {
+      "line": 86,
+      "sql": "CREATE DATABASE db1 COLLATE latin1_bin CHARACTER SET DEFAULT"
+    },
+    {
+      "line": 88,
+      "sql": "CREATE DATABASE db1 CHARACTER SET DEFAULT COLLATE utf8mb4_bin"
+    },
+    {
+      "line": 89,
+      "sql": "SELECT * FROM cscl"
+    },
+    {
+      "line": 90,
+      "sql": "DROP DATABASE db1"
+    },
+    {
+      "line": 92,
+      "sql": "CREATE DATABASE db1 COLLATE utf8mb4_bin CHARACTER SET DEFAULT"
+    },
+    {
+      "line": 93,
+      "sql": "SELECT * FROM cscl"
+    },
+    {
+      "line": 94,
+      "sql": "DROP DATABASE db1"
+    },
+    {
+      "line": 96,
+      "sql": "DROP VIEW cscl"
+    },
+    {
+      "line": 104,
+      "sql": "CREATE DATABASE db1 COLLATE latin1_swedish_ci COLLATE latin1_bin"
+    },
+    {
+      "line": 111,
+      "sql": "SET collation_server=utf8mb4_unicode_ci"
+    },
+    {
+      "line": 113,
+      "sql": "CREATE DATABASE db1 COLLATE latin1_bin CHARACTER SET DEFAULT"
+    },
+    {
+      "line": 115,
+      "sql": "CREATE DATABASE db1 CHARACTER SET DEFAULT COLLATE latin1_bin"
+    },
+    {
+      "line": 116,
+      "sql": "SET collation_server=DEFAULT"
+    },
+    {
+      "line": 118,
+      "sql": "SET collation_server=latin1_swedish_ci"
+    },
+    {
+      "line": 119,
+      "sql": "CREATE DATABASE db1 COLLATE latin1_bin CHARACTER SET DEFAULT"
+    },
+    {
+      "line": 120,
+      "sql": "SHOW CREATE DATABASE db1"
+    },
+    {
+      "line": 121,
+      "sql": "DROP DATABASE db1"
+    },
+    {
+      "line": 123,
+      "sql": "CREATE DATABASE db1 CHARACTER SET DEFAULT COLLATE latin1_bin"
+    },
+    {
+      "line": 124,
+      "sql": "SHOW CREATE DATABASE db1"
+    },
+    {
+      "line": 125,
+      "sql": "DROP DATABASE db1"
+    },
+    {
+      "line": 126,
+      "sql": "SET collation_server=DEFAULT"
+    }
+  ],
+  "expected_li": [
+    [],
+    [
+      "Database\tCreate Database",
+      "db1\tCREATE DATABASE `db1` DEFAULT CHARACTER SET latin1 COLLATE latin1_bin"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "DEFAULT_CHARACTER_SET_NAME\tDEFAULT_COLLATION_NAME",
+      "utf8mb4\tutf8mb4_unicode_ci"
+    ],
+    [],
+    [],
+    [
+      "DEFAULT_CHARACTER_SET_NAME\tDEFAULT_COLLATION_NAME",
+      "utf8mb4\tutf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [],
+    [
+      "DEFAULT_CHARACTER_SET_NAME\tDEFAULT_COLLATION_NAME",
+      "latin1\tlatin1_bin"
+    ],
+    [],
+    [],
+    [
+      "DEFAULT_CHARACTER_SET_NAME\tDEFAULT_COLLATION_NAME",
+      "latin1\tlatin1_swedish_ci"
+    ],
+    [],
+    [],
+    [
+      "DEFAULT_CHARACTER_SET_NAME\tDEFAULT_COLLATION_NAME",
+      "latin1\tlatin1_swedish_ci"
+    ],
+    [],
+    [],
+    [
+      "DEFAULT_CHARACTER_SET_NAME\tDEFAULT_COLLATION_NAME",
+      "latin1\tlatin1_bin"
+    ],
+    [],
+    [],
+    [
+      "DEFAULT_CHARACTER_SET_NAME\tDEFAULT_COLLATION_NAME",
+      "latin1\tlatin1_swedish_ci"
+    ],
+    [],
+    [],
+    [
+      "DEFAULT_CHARACTER_SET_NAME\tDEFAULT_COLLATION_NAME",
+      "latin1\tlatin1_bin"
+    ],
+    [],
+    [],
+    [
+      "DEFAULT_CHARACTER_SET_NAME\tDEFAULT_COLLATION_NAME",
+      "utf8mb4\tutf8mb4_general_ci"
+    ],
+    [],
+    [],
+    [
+      "DEFAULT_CHARACTER_SET_NAME\tDEFAULT_COLLATION_NAME",
+      "utf8mb4\tutf8mb4_general_ci"
+    ],
+    [],
+    [],
+    [
+      "DEFAULT_CHARACTER_SET_NAME\tDEFAULT_COLLATION_NAME",
+      "utf8mb4\tutf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [],
+    [
+      "DEFAULT_CHARACTER_SET_NAME\tDEFAULT_COLLATION_NAME",
+      "utf8mb4\tutf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [],
+    [
+      "DEFAULT_CHARACTER_SET_NAME\tDEFAULT_COLLATION_NAME",
+      "utf8mb4\tutf8mb4_general_ci"
+    ],
+    [],
+    [],
+    [
+      "DEFAULT_CHARACTER_SET_NAME\tDEFAULT_COLLATION_NAME",
+      "utf8mb4\tutf8mb4_general_ci"
+    ],
+    [],
+    [
+      "ERROR HY000: Conflicting declarations: 'CHARACTER SET DEFAULT (utf8mb4)' and 'CHARACTER SET latin1'"
+    ],
+    [
+      "ERROR HY000: Conflicting declarations: 'CHARACTER SET latin1' and 'CHARACTER SET DEFAULT (utf8mb4)'"
+    ],
+    [
+      "ERROR 42000: COLLATION 'latin1_bin' is not valid for CHARACTER SET 'utf8mb4'"
+    ],
+    [
+      "ERROR 42000: COLLATION 'latin1_bin' is not valid for CHARACTER SET 'utf8mb4'"
+    ],
+    [],
+    [
+      "DEFAULT_CHARACTER_SET_NAME\tDEFAULT_COLLATION_NAME",
+      "utf8mb4\tutf8mb4_bin"
+    ],
+    [],
+    [],
+    [
+      "DEFAULT_CHARACTER_SET_NAME\tDEFAULT_COLLATION_NAME",
+      "utf8mb4\tutf8mb4_bin"
+    ],
+    [],
+    [],
+    [
+      "ERROR HY000: Conflicting declarations: 'COLLATE latin1_swedish_ci' and 'COLLATE latin1_bin'"
+    ],
+    [],
+    [
+      "ERROR 42000: COLLATION 'latin1_bin' is not valid for CHARACTER SET 'utf8mb4'"
+    ],
+    [
+      "ERROR 42000: COLLATION 'latin1_bin' is not valid for CHARACTER SET 'utf8mb4'"
+    ],
+    [],
+    [],
+    [],
+    [
+      "Database\tCreate Database",
+      "db1\tCREATE DATABASE `db1` DEFAULT CHARACTER SET latin1 COLLATE latin1_bin"
+    ],
+    [],
+    [],
+    [
+      "Database\tCreate Database",
+      "db1\tCREATE DATABASE `db1` DEFAULT CHARACTER SET latin1 COLLATE latin1_bin"
+    ],
+    [],
+    []
+  ]
+}

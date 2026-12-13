@@ -1,0 +1,137 @@
+{
+  "name": "create_or_replace_sys",
+  "category": "ddl",
+  "source": "mysql-test/main/create_or_replace_sys.test",
+  "statement_li": [
+    {
+      "line": 13,
+      "sql": "set @@session.drop_before_create_or_replace='ON'"
+    },
+    {
+      "line": 15,
+      "sql": "create table t2 (a int)"
+    },
+    {
+      "line": 16,
+      "sql": "insert into t2 values(1),(2)"
+    },
+    {
+      "line": 17,
+      "sql": "CREATE TABLE t1 (a INT)"
+    },
+    {
+      "line": 18,
+      "sql": "CREATE OR REPLACE TABLE t1 AS SELECT sys.format_statement('SELECT 1') AS q"
+    },
+    {
+      "line": 19,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 20,
+      "sql": "CREATE TABLE t1 (a INT)"
+    },
+    {
+      "line": 21,
+      "sql": "CREATE OR REPLACE TABLE t1 AS SELECT sys.format_statement('SELECT 1') AS q, t2.a from t2"
+    },
+    {
+      "line": 22,
+      "sql": "SELECT * from t1"
+    },
+    {
+      "line": 23,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 24,
+      "sql": "CREATE TABLE t1 (a INT)"
+    },
+    {
+      "line": 25,
+      "sql": "lock table t1 write,t2 read, sys.sys_config read"
+    },
+    {
+      "line": 26,
+      "sql": "CREATE OR REPLACE TABLE t1 AS SELECT sys.format_statement('SELECT 1') AS q, t2.a from t2"
+    },
+    {
+      "line": 27,
+      "sql": "unlock tables"
+    },
+    {
+      "line": 28,
+      "sql": "select * from t1"
+    },
+    {
+      "line": 29,
+      "sql": "drop table t1,t2"
+    },
+    {
+      "line": 31,
+      "sql": "CREATE FUNCTION f(z INT) RETURNS INT READS SQL DATA RETURN (SELECT * FROM t1)"
+    },
+    {
+      "line": 32,
+      "sql": "CREATE TABLE t1 (a INT) ENGINE=InnoDB"
+    },
+    {
+      "line": 33,
+      "sql": "CREATE TEMPORARY TABLE t1 (c INT)"
+    },
+    {
+      "line": 34,
+      "sql": "CREATE OR REPLACE TABLE t1 AS SELECT f(1)"
+    },
+    {
+      "line": 35,
+      "sql": "drop temporary table t1"
+    },
+    {
+      "line": 36,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 37,
+      "sql": "drop function f"
+    },
+    {
+      "line": 39,
+      "sql": "set @@session.drop_before_create_or_replace=default"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "q\ta",
+      "SELECT 1\t1",
+      "SELECT 1\t2"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "q\ta",
+      "SELECT 1\t1",
+      "SELECT 1\t2"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+  ]
+}

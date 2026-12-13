@@ -1,0 +1,162 @@
+{
+  "name": "bug13633383",
+  "category": "other",
+  "source": "mysql-test/main/bug13633383.test",
+  "statement_li": [
+    {
+      "line": 8,
+      "sql": "set @save_optimizer_switch=@@optimizer_switch"
+    },
+    {
+      "line": 9,
+      "sql": "set @save_join_cache_level=@@join_cache_level"
+    },
+    {
+      "line": 11,
+      "sql": "set optimizer_switch=\"index_merge=on,index_merge_union=on,index_merge_sort_union=on,index_merge_intersection=on,index_merge_sort_intersection=off,index_condition_pushdown=on,derived_merge=on,derived_with_keys=on,firstmatch=on,loosescan=on,duplicateweedout=on,materialization=on,in_to_exists=on,semijoin=on,partial_match_rowid_merge=on,partial_match_table_scan=on,subquery_cache=on,mrr=off,mrr_cost_based=off,mrr_sort_keys=off,outer_join_with_cache=on,semijoin_with_cache=on,join_cache_incremental=on,join_cache_hashed=on,join_cache_bka=on,optimize_join_buffer_size=on,table_elimination=on,extended_keys=on,exists_to_in=on,orderby_uses_equalities=on,condition_pushdown_for_derived=on,split_materialized=on,condition_pushdown_for_subquery=on,rowid_filter=on,condition_pushdown_from_having=on\""
+    },
+    {
+      "line": 13,
+      "sql": "set optimizer_use_condition_selectivity=4"
+    },
+    {
+      "line": 14,
+      "sql": "set optimizer_search_depth=62"
+    },
+    {
+      "line": 15,
+      "sql": "set join_buffer_space_limit=2097152"
+    },
+    {
+      "line": 16,
+      "sql": "set join_cache_level=2"
+    },
+    {
+      "line": 17,
+      "sql": "set join_buffer_size=262144"
+    },
+    {
+      "line": 8,
+      "sql": "CREATE TABLE t1 (\n  `a` int(11) DEFAULT NULL,\n  `col432` bit(8) DEFAULT NULL,\n  `col433` geometry DEFAULT NULL,\n  `col434` geometry DEFAULT NULL,\n  `col435` decimal(50,17) unsigned DEFAULT NULL,\n  `col436` geometry NOT NULL,\n  `col437` tinyblob NOT NULL,\n  `col438` geometry DEFAULT NULL,\n  `col439` mediumblob NOT NULL,\n  `col440` tinyblob NOT NULL,\n  `col441` double unsigned DEFAULT NULL\n)"
+    },
+    {
+      "line": 22,
+      "sql": "CREATE TABLE t2 (\n  `a` geometry DEFAULT NULL,\n  `col460` date DEFAULT NULL,\n  `col461` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,\n  `col462` date NOT NULL,\n  `col463` varbinary(89) NOT NULL,\n  `col464` year(4) DEFAULT NULL,\n  `col465` timestamp NOT NULL DEFAULT '0000-00-00 00:00:00',\n  `col466` varchar(236) CHARACTER SET utf8 NOT NULL,\n  `col467` timestamp NOT NULL DEFAULT '0000-00-00 00:00:00'\n)"
+    },
+    {
+      "line": 34,
+      "sql": "CREATE TABLE t3 (\n  `FTS_DOC_ID` bigint(20) unsigned NOT NULL,\n  `col577` datetime DEFAULT NULL,\n  `col579` bit(38) NOT NULL,\n  `col580` varchar(93) NOT NULL,\n  `col581` datetime DEFAULT NULL,\n  `col583` geometry DEFAULT NULL,\n  `col584` bit(47) NOT NULL\n)"
+    },
+    {
+      "line": 46,
+      "sql": "INSERT INTO t1 VALUES (0,0xFF,'\\0\\0\\0\\0\u0001\u0001\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0 J��',NULL,0.00000000000000000,'\\0\\0\\0\\0\u0001\u0002\\0\\0\\0\u0006\\0\\0\\0\f\\0\\0\\0\\0\\0��\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\f\\0\\0\\0\\0\\0�C\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\f\\0\\0\\0\\0\\0�C\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0',0xB623A952C5,'\\0\\0\\0\\0\u0001\u0001\\0\\0\\0\\0\\0\\0\\0�i��\\0\\0\\0\\0\u0010j��',0x22,0xD81F72A9,56403)"
+    },
+    {
+      "line": 47,
+      "sql": "INSERT INTO t1 VALUES (-32768,0x00,'\\0\\0\\0\\0\u0001\u0001\\0\\0\\0\\0\\0\\0\\0�r�@\\0\\0\\0\\0\u0010j��','\\0\\0\\0\\0\u0001\u0001\\0\\0\\0\\0\\0\\0\\0\\0���\\0\\0\\0\\0\u0010j��',NULL,'\\0\\0\\0\\0\u0001\u0001\\0\\0\\0\\0\\0\\0\\0�6�@\\0\\0\\0\\0\\0j��',0xC80876AF04,'\\0\\0\\0\\0\u0001\u0001\\0\\0\\0\\0\\0\\0\\0�[��\\0\\0\\0\\0�i��',0x016C576E34,0x1B,0)"
+    },
+    {
+      "line": 48,
+      "sql": "INSERT INTO t1 VALUES (-2147483648,0x17,'\\0\\0\\0\\0\u0001\u0001\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0]��',NULL,0.00000000000000000,'\\0\\0\\0\\0\u0001\u0001\\0\\0\\0\\0\\0\\0\\0�i����FQ��C�',0x68D352,'\\0\\0\\0\\0\u0001\u0002\\0\\0\\0\\n\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\f\\0\\0\\0\\0\\0��\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\f\\0\\0\\0\\0\\0�C\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\f\\0\\0\\0\\0\\0��\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\f\\0\\0\\0\\0\\0�C\f\\0\\0\\0\\0\\0��\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0','','',0)"
+    },
+    {
+      "line": 49,
+      "sql": "INSERT INTO t1 VALUES (1,0xFF,'\\0\\0\\0\\0\u0001\u0001\\0\\0\\0\\0\\0\\0\\0�\u0015��\\0\\0\\0\\0����','\\0\\0\\0\\0\u0001\u0001\\0\\0\\0\\0\\0\\0\\0`6�@\\0\\0\\0\\0��@',32767.00000000000000000,'\\0\\0\\0\\0\u0001\u0001\\0\\0\\0\\0\\0\\0\\0�i�@��\u0019�\u0015{��',0x1406B0C524,'\\0\\0\\0\\0\u0001\u0002\\0\\0\\0\u0002\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\f\\0\\0\\0\\0\\0��\f\\0\\0\\0\\0\\0�C\f\\0\\0\\0\\0\\0�C',0xC04B75CCFD,0xC4CD,1)"
+    },
+    {
+      "line": 50,
+      "sql": "INSERT INTO t1 VALUES (0,0xFF,NULL,'\\0\\0\\0\\0\u0001\u0001\\0\\0\\0\\0\\0\\0\\0\\0j�@\\0\\0\\0\\0\\0(��',0.06140000000000000,'\\0\\0\\0\\0\u0001\u0001\\0\\0\\0\\0\\0\\0\\0�i�@$7�H#��1',0x3F,'\\0\\0\\0\\0\u0001\u0001\\0\\0\\0\\0\\0\\0\\0\u0010j��CHK\u001c��$�',0x1E87C5DA,0xCC870E,NULL)"
+    },
+    {
+      "line": 53,
+      "sql": "INSERT INTO t2 VALUES ('\\0\\0\\0\\0\u0001\u0001\\0\\0\\0\\0\\0\\0\\0\\0k��\\0\\0\\0\\0\\0j�@','2011-02-19','2011-08-10 14:21:44','2012-09-25',0xCCC3,0000,'2012-07-28 16:25:23','idpapxbfjrigkfqnhnfmhvtewlvxfmjhfqizhhsowbetimmkhukpzeixbfyzmsalaafssdovflpvxldldmuamfoulanivuxigbjwkzbapcxmmprpyasaozdqwqjuixajzmiepkcvnvtewdvyodupziffgzbcmsfhikbuehyhzfnxlsdzulbsrqmtszzzupcmxlvcpxahuiotgadwhpcuqmyzgrbkxzxwriqkymdaqnzz','2012-01-20 09:01:25')"
+    },
+    {
+      "line": 54,
+      "sql": "INSERT INTO t2 VALUES (NULL,'2011-05-14','2012-10-17 04:33:30','2012-01-20','',0000,'2012-05-08 11:06:53','otbywkbfwwtgpfgurtqwgfcwmmntsdxkounuzueoclrpnadghfzmbrh','2012-03-24 21:01:09')"
+    },
+    {
+      "line": 55,
+      "sql": "INSERT INTO t2 VALUES ('\\0\\0\\0\\0\u0001\u0001\\0\\0\\06\u000e��PVh,;bº�$�','2012-07-21','2011-11-21 04:23:27','2011-06-18',0x21,0000,'2011-09-10 14:01:05','goybgohrexhfqwerpknkbyiqowvcdpyxvbklkbeeuvfbjtkmontmkmgcjutkjphewnvvobzilamtjqjbtvqgczozqcmvbbzvoxkycsvplfykmzpwljdcromsilspjuoyhxwduymxkymvmijehtutftqmpfpbesonppacogyogjqhyonizbsgzwubzgeoehryqswzkftgzhzssnlstuszpwauxmdhgjcawabnjcynzrrh','2012-11-19 18:30:51')"
+    },
+    {
+      "line": 56,
+      "sql": "INSERT INTO t2 VALUES ('\\0\\0\\0\\0\u0001\u0001\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0����','2012-09-01','2012-01-20 09:01:34','2011-02-12',0x1FDF59DC65,0000,'2011-07-07 19:48:34','xohwzrslzxbpxdvqfsumavjwwmsdcgczlmxrtxavsqtnpggxesvekbcelnnrxkvvlwqwbydlhwzltwaurkfltafeijstmzueiqddjdxzddymhsungndmojndbspkezvdfhqxijxxrwiolqgnsedenszkiljgropmcbxsjntjmnonnltyiysuejsznuurmonebslawybppziavystrylwunselezpbslmkzggpziffrud','2012-01-19 22:00:00')"
+    },
+    {
+      "line": 57,
+      "sql": "INSERT INTO t2 VALUES ('\\0\\0\\0\\0\u0001\u0001\\0\\0\\0\\0\\0\\0\\0\\0j�@\\0\\0\\0\\0\\0\\0\\0\\0','0000-00-00','2012-05-21 09:59:10','2011-04-17',0x02307EDF,0000,'2012-01-20 09:01:34','vjcwlxxeydntegsdqhxgriarmbvzwzwdexcalvacxhilaejpmxdpkuvblukchagzoellbdndelfednqktzobyhjqweqaugqnfikdalmaytyunjqvxcsirhaqnvqsstgrgfscnsemseebdemfditoswccsxthnddzslgjkyujxoqsvzrssymoovqmibcmbboruyxlvopengdqqgqwekrflhvjcpondxivnshvhrnqvfls','2012-09-23 23:54:02')"
+    },
+    {
+      "line": 60,
+      "sql": "INSERT INTO t3 VALUES (11787,'2012-07-24 15:22:50',0x00000000FF,'qbdydwxepydtonqnghurnuntughjwfygzttqwtmfzfbtifjcearpatksofbrfgnaccvapahywhsstdplphrxbcubhktov','2011-08-27 19:28:03',NULL,0x00000000001C)"
+    },
+    {
+      "line": 62,
+      "sql": "INSERT INTO t3 VALUES (11788,'2012-05-17 08:38:13',0x3FFFFFFFFF,'jkvkjxaikruljqalyvnbfjptxgbpsgnxlzthhcrswwdcfrhilwwgqmxynxjnehwmyfzdyywjzfyasuvjbrevkxtnyodiu','2012-05-09 11:09:52',NULL,0x0000000000B8)"
+    },
+    {
+      "line": 64,
+      "sql": "INSERT INTO t3 VALUES (1,'2011-02-17 19:55:19',0x000098FAF3,'rnzhemtrqjdrappwbmxnzkfatcgtvqklrpfpdqiwjnjbeaxpcbhqqunbzmtmitdszxyrdvkeedqwpbiefqnwvhiznwfyq','2012-11-10 18:00:25','\\0\\0\\0\\0\u0001\u0001\\0\\0\\0\\0\\0\\0\\0\\0j��\\0\\0\\0\\0�1�@',0x7FFFFFFFFFFF)"
+    },
+    {
+      "line": 66,
+      "sql": "INSERT INTO t3 VALUES (11789,'2011-12-26 01:30:56',0x0000000001,'dhryqjghgixymqywclxpovwnlgnltuzdvggmlaxtzrsbpxkahkiahpkrddpoeftqqwejbjxrdzfgvkzvhcalopgumspgg','2011-03-21 06:25:44',NULL,0x00000000293A)"
+    },
+    {
+      "line": 68,
+      "sql": "INSERT INTO t3 VALUES (4294967296,'2011-04-12 21:05:37',0x0000CE3238,'xwcplgaxcpgfsmcjftxffxgmjwabpmrcycbxmwjvqtlvtlwuipuwgbuygnxomjplqohyuqyzsoiggroigcnchzpiilyhe','2012-03-20 05:35:39',NULL,0x00000000006E)"
+    },
+    {
+      "line": 72,
+      "sql": "set session sort_buffer_size= 32768"
+    },
+    {
+      "line": 74,
+      "sql": "select  col435\nfrom t3\nnatural right outer join t1\nnatural right outer join t2 a\nleft outer join t2 b on 1\ngroup by\n    repeat('a',10000) desc,\n    repeat('a',10000)\nwith rollup"
+    },
+    {
+      "line": 84,
+      "sql": "set session sort_buffer_size= default"
+    },
+    {
+      "line": 86,
+      "sql": "DROP TABLE  t1, t2, t3"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      ";",
+      "ERROR HY000: Illegal parameter data types int and geometry for operation '='"
+    ],
+    [],
+    []
+  ]
+}

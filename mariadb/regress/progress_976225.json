@@ -1,0 +1,45 @@
+{
+  "name": "progress_976225",
+  "category": "other",
+  "source": "mysql-test/main/progress_976225.test",
+  "statement_li": [
+    {
+      "line": 3,
+      "sql": "CREATE TABLE t1 (a INT) ENGINE=InnoDB"
+    },
+    {
+      "line": 4,
+      "sql": "CREATE TABLE t2 (b INT) ENGINE=InnoDB"
+    },
+    {
+      "line": 5,
+      "sql": "INSERT INTO t1 VALUES (1),(2)"
+    },
+    {
+      "line": 6,
+      "sql": "INSERT INTO t2 VALUES (3),(4)"
+    },
+    {
+      "line": 7,
+      "sql": "OPTIMIZE TABLE t1, t2"
+    },
+    {
+      "line": 8,
+      "sql": "drop table t1, t2"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t1\toptimize\tnote\tTable does not support optimize, doing recreate + analyze instead",
+      "test.t1\toptimize\tstatus\tOK",
+      "test.t2\toptimize\tnote\tTable does not support optimize, doing recreate + analyze instead",
+      "test.t2\toptimize\tstatus\tOK"
+    ],
+    []
+  ]
+}

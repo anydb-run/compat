@@ -1,0 +1,82 @@
+{
+  "name": "table_elim_debug",
+  "category": "other",
+  "source": "mysql-test/main/table_elim_debug.test",
+  "statement_li": [
+    {
+      "line": 8,
+      "sql": "drop table if exists t1, t2"
+    },
+    {
+      "line": 13,
+      "sql": "create table t1 (a int)"
+    },
+    {
+      "line": 14,
+      "sql": "insert into t1 values (0),(1),(2),(3)"
+    },
+    {
+      "line": 16,
+      "sql": "create table t2 (a int primary key, b int)\n  as select a, a as b from t1 where a in (1,2)"
+    },
+    {
+      "line": 19,
+      "sql": "explain select t1.a from t1 left join t2 on t2.a=t1.a"
+    },
+    {
+      "line": 21,
+      "sql": "set optimizer_switch='table_elimination=off'"
+    },
+    {
+      "line": 22,
+      "sql": "explain select t1.a from t1 left join t2 on t2.a=t1.a"
+    },
+    {
+      "line": 23,
+      "sql": "set optimizer_switch='table_elimination=on'"
+    },
+    {
+      "line": 24,
+      "sql": "explain select t1.a from t1 left join t2 on t2.a=t1.a"
+    },
+    {
+      "line": 25,
+      "sql": "set optimizer_switch='table_elimination=default'"
+    },
+    {
+      "line": 26,
+      "sql": "explain select t1.a from t1 left join t2 on t2.a=t1.a"
+    },
+    {
+      "line": 28,
+      "sql": "drop table t1, t2"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t4"
+    ],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t4",
+      "1\tSIMPLE\tt2\teq_ref\tPRIMARY\tPRIMARY\t4\ttest.t1.a\t1\tUsing where; Using index"
+    ],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t4"
+    ],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t4"
+    ],
+    []
+  ]
+}

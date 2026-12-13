@@ -1,0 +1,83 @@
+{
+  "name": "union_innodb",
+  "category": "query",
+  "source": "mysql-test/main/union_innodb.test",
+  "statement_li": [
+    {
+      "line": 7,
+      "sql": "CREATE TABLE t1 (i1 int)engine=innodb"
+    },
+    {
+      "line": 8,
+      "sql": "INSERT INTO `t1` VALUES (62),(66)"
+    },
+    {
+      "line": 9,
+      "sql": "CREATE TABLE t2 (i1 int) engine=innodb"
+    },
+    {
+      "line": 11,
+      "sql": "SELECT 1 FROM t1\nWHERE t1.i1 =( SELECT t1.i1 FROM t2\n\tUNION SELECT i1 FROM (t1 AS dt1 natural JOIN t2)\n\twindow w1 as (partition by t1.i1))"
+    },
+    {
+      "line": 16,
+      "sql": "drop table t1,t2"
+    },
+    {
+      "line": 19,
+      "sql": "CREATE TABLE t1 (i3 int NOT NULL, i1 int , i2 int , i4 int , PRIMARY key(i2))"
+    },
+    {
+      "line": 20,
+      "sql": "INSERT INTO t1 VALUES (6,72,98,98),(46,1,6952,0)"
+    },
+    {
+      "line": 22,
+      "sql": "SELECT i1 FROM t1\nWHERE t1.i3 =\n  (SELECT ref_4.i2 FROM t1 AS ref_4\n   \tWHERE t1.i2 > (SELECT i3 FROM t1 ORDER BY i3 LIMIT 1 OFFSET 4)\n   UNION\n   SELECT ref_6.i2\n   FROM (t1 AS ref_5 JOIN t1 AS ref_6 ON ((ref_6.i1 > ref_6.i2) OR (ref_5.i4 < ref_5.i4)))\n   WHERE (t1.i2 >= t1.i2))"
+    },
+    {
+      "line": 31,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 37,
+      "sql": "CREATE TABLE t1 ( a int NOT NULL PRIMARY KEY) engine=innodb"
+    },
+    {
+      "line": 38,
+      "sql": "INSERT INTO t1 VALUES (0),(4),(31)"
+    },
+    {
+      "line": 40,
+      "sql": "CREATE TABLE t2 (i int) engine=innodb"
+    },
+    {
+      "line": 42,
+      "sql": "DELETE FROM t1 WHERE t1.a =\n  (SELECT t1.a FROM t2 UNION SELECT DISTINCT 52 FROM t2 r WHERE t1.a = t1.a)"
+    },
+    {
+      "line": 45,
+      "sql": "DROP TABLE t1,t2"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [
+      "1"
+    ],
+    [],
+    [],
+    [],
+    [
+      "i1"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+  ]
+}

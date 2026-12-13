@@ -1,0 +1,52 @@
+{
+  "name": "fulltext_update",
+  "category": "other",
+  "source": "mysql-test/main/fulltext_update.test",
+  "statement_li": [
+    {
+      "line": 6,
+      "sql": "drop table if exists test"
+    },
+    {
+      "line": 8,
+      "sql": "CREATE TABLE test (\n  gnr INT(10) UNSIGNED NOT NULL AUTO_INCREMENT,\n  url VARCHAR(80) DEFAULT '' NOT NULL,\n  shortdesc VARCHAR(200) DEFAULT '' NOT NULL,\n  longdesc text DEFAULT '' NOT NULL,\n  description VARCHAR(80) DEFAULT '' NOT NULL,\n  name VARCHAR(80) DEFAULT '' NOT NULL,\n  FULLTEXT(url,description,shortdesc,longdesc),\n  PRIMARY KEY(gnr)\n)"
+    },
+    {
+      "line": 19,
+      "sql": "insert into test (url,shortdesc,longdesc,description,name) VALUES\n(\"http:/test.at\", \"kurz\", \"lang\",\"desc\", \"name\")"
+    },
+    {
+      "line": 21,
+      "sql": "insert into test (url,shortdesc,longdesc,description,name) VALUES\n(\"http:/test.at\", \"kurz\", \"\",\"desc\", \"name\")"
+    },
+    {
+      "line": 23,
+      "sql": "update test set url='test', description='ddd', name='nam' where gnr=2"
+    },
+    {
+      "line": 24,
+      "sql": "update test set url='test', shortdesc='ggg', longdesc='mmm',\ndescription='ddd', name='nam' where gnr=2"
+    },
+    {
+      "line": 26,
+      "sql": "check table test"
+    },
+    {
+      "line": 27,
+      "sql": "drop table test"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.test\tcheck\tstatus\tOK"
+    ],
+    []
+  ]
+}

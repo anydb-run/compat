@@ -1,0 +1,41 @@
+{
+  "name": "union_crash-714",
+  "category": "query",
+  "source": "mysql-test/main/union_crash-714.test",
+  "statement_li": [
+    {
+      "line": 5,
+      "sql": "create table t1 (i tinyint)"
+    },
+    {
+      "line": 6,
+      "sql": "SET @saved_dbug = @@SESSION.debug_dbug"
+    },
+    {
+      "line": 7,
+      "sql": "SET debug_dbug='+d,bug11747970_raise_error'"
+    },
+    {
+      "line": 9,
+      "sql": "insert into t1 (i) select i from t1 union select i from t1"
+    },
+    {
+      "line": 10,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 11,
+      "sql": "SET debug_dbug= @saved_dbug"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [
+      "ERROR 70100: Query execution was interrupted"
+    ],
+    [],
+    []
+  ]
+}

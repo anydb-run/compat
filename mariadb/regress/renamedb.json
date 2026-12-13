@@ -1,0 +1,51 @@
+{
+  "name": "renamedb",
+  "category": "ddl",
+  "source": "mysql-test/main/renamedb.test",
+  "statement_li": [
+    {
+      "line": 36,
+      "sql": "rename database testdb1 to testdb2"
+    },
+    {
+      "line": 39,
+      "sql": "ALTER DATABASE wrong UPGRADE DATA DIRECTORY NAME"
+    },
+    {
+      "line": 42,
+      "sql": "ALTER DATABASE `#mysql41#not-supported` UPGRADE DATA DIRECTORY NAME"
+    },
+    {
+      "line": 45,
+      "sql": "ALTER DATABASE `#mysql51#not-yet` UPGRADE DATA DIRECTORY NAME"
+    },
+    {
+      "line": 48,
+      "sql": "ALTER DATABASE `#mysql50#` UPGRADE DATA DIRECTORY NAME"
+    },
+    {
+      "line": 51,
+      "sql": "ALTER DATABASE `#mysql50#upgrade-me` UPGRADE DATA DIRECTORY NAME"
+    }
+  ],
+  "expected_li": [
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'database testdb1 to testdb2' at line 1"
+    ],
+    [
+      "ERROR HY000: Incorrect usage of ALTER DATABASE UPGRADE DATA DIRECTORY NAME and name"
+    ],
+    [
+      "ERROR HY000: Incorrect usage of ALTER DATABASE UPGRADE DATA DIRECTORY NAME and name"
+    ],
+    [
+      "ERROR HY000: Incorrect usage of ALTER DATABASE UPGRADE DATA DIRECTORY NAME and name"
+    ],
+    [
+      "ERROR 42000: Incorrect database name '#mysql50#'"
+    ],
+    [
+      "ERROR 42000: Unknown database '#mysql50#upgrade-me'"
+    ]
+  ]
+}

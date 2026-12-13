@@ -1,0 +1,68 @@
+{
+  "name": "explain_innodb",
+  "category": "show",
+  "source": "mysql-test/main/explain_innodb.test",
+  "statement_li": [
+    {
+      "line": 7,
+      "sql": "set @sql_tmp=@@slow_query_log"
+    },
+    {
+      "line": 8,
+      "sql": "SET GLOBAL slow_query_log = 1"
+    },
+    {
+      "line": 9,
+      "sql": "SET long_query_time = 0.000000"
+    },
+    {
+      "line": 10,
+      "sql": "SET log_slow_verbosity = 'explain'"
+    },
+    {
+      "line": 12,
+      "sql": "CREATE TABLE t1 ( id varchar(50), KEY (id)) engine=innodb"
+    },
+    {
+      "line": 13,
+      "sql": "SELECT * FROM (SELECT id FROM t1 GROUP BY id) dt WHERE 1=0"
+    },
+    {
+      "line": 14,
+      "sql": "select 1"
+    },
+    {
+      "line": 16,
+      "sql": "explain\nSELECT * FROM (SELECT id FROM t1 GROUP BY id) dt WHERE 1=0"
+    },
+    {
+      "line": 19,
+      "sql": "SET GLOBAL slow_query_log = @sql_tmp"
+    },
+    {
+      "line": 20,
+      "sql": "drop table t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "id"
+    ],
+    [
+      "1",
+      "1"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tPRIMARY\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tImpossible WHERE",
+      "2\tDERIVED\tt1\trange\tNULL\tid\t203\tNULL\t1\tUsing index for group-by"
+    ],
+    [],
+    []
+  ]
+}

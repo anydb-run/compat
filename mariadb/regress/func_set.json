@@ -1,0 +1,514 @@
+{
+  "name": "func_set",
+  "category": "func",
+  "source": "mysql-test/main/func_set.test",
+  "statement_li": [
+    {
+      "line": 5,
+      "sql": "select interval(55,10,20,30,40,50,60,70,80,90,100),interval(3,1,1+1,1+1+1+1),field(\"IBM\",\"NCA\",\"ICL\",\"SUN\",\"IBM\",\"DIGITAL\"),field(\"A\",\"B\",\"C\"),elt(2,\"ONE\",\"TWO\",\"THREE\"),interval(0,1,2,3,4),elt(1,1,2,3)|0,elt(1,1.1,1.2,1.3)+0"
+    },
+    {
+      "line": 6,
+      "sql": "explain extended select INTERVAL(55,10,20,30,40,50,60,70,80,90,100),interval(3,1,1+1,1+1+1+1),field(\"IBM\",\"NCA\",\"ICL\",\"SUN\",\"IBM\",\"DIGITAL\"),field(\"A\",\"B\",\"C\"),elt(2,\"ONE\",\"TWO\",\"THREE\"),interval(0,1,2,3,4),elt(1,1,2,3)|0,elt(1,1.1,1.2,1.3)+0"
+    },
+    {
+      "line": 8,
+      "sql": "SELECT INTERVAL(13, 7, 14, 21, 28, 35, 42, 49, 56)"
+    },
+    {
+      "line": 9,
+      "sql": "SELECT INTERVAL(13, 7, 14, 21, 28, 35, 42, 49, 56, 77)"
+    },
+    {
+      "line": 11,
+      "sql": "select find_in_set(\"b\",\"a,b,c\"),find_in_set(\"c\",\"a,b,c\"),find_in_set(\"dd\",\"a,bbb,dd\"),find_in_set(\"bbb\",\"a,bbb,dd\")"
+    },
+    {
+      "line": 12,
+      "sql": "select find_in_set(\"d\",\"a,b,c\"),find_in_set(\"dd\",\"a,bbb,d\"),find_in_set(\"bb\",\"a,bbb,dd\")"
+    },
+    {
+      "line": 13,
+      "sql": "select make_set(0,'a','b','c'),make_set(-1,'a','b','c'),make_set(1,'a','b','c'),make_set(2,'a','b','c'),make_set(1+2,concat('a','b'),'c')"
+    },
+    {
+      "line": 14,
+      "sql": "select make_set(NULL,'a','b','c'),make_set(1|4,'a',NULL,'c'),make_set(1+2,'a',NULL,'c')"
+    },
+    {
+      "line": 15,
+      "sql": "select export_set(9,\"Y\",\"N\",\"-\",5),export_set(9,\"Y\",\"N\"),export_set(9,\"Y\",\"N\",\"\")"
+    },
+    {
+      "line": 20,
+      "sql": "select elt(2,1),field(NULL,\"a\",\"b\",\"c\")"
+    },
+    {
+      "line": 21,
+      "sql": "select field(\"b\",\"a\",NULL),field(1,0,NULL)+0,field(1.0,0.0,NULL)+0.0,field(1.0e1,0.0e1,NULL)+0.0e1"
+    },
+    {
+      "line": 22,
+      "sql": "select field(NULL,\"a\",NULL),field(NULL,0,NULL)+0,field(NULL,0.0,NULL)+0.0,field(NULL,0.0e1,NULL)+0.0e1"
+    },
+    {
+      "line": 23,
+      "sql": "select find_in_set(\"\",\"a,b,c\"),find_in_set(\"\",\"a,b,c,\"),find_in_set(\"\",\",a,b,c\")"
+    },
+    {
+      "line": 24,
+      "sql": "select find_in_set(\"abc\",\"abc\"),find_in_set(\"ab\",\"abc\"),find_in_set(\"abcd\",\"abc\")"
+    },
+    {
+      "line": 25,
+      "sql": "select interval(null, 1, 10, 100)"
+    },
+    {
+      "line": 32,
+      "sql": "drop table if exists t1,t2"
+    },
+    {
+      "line": 35,
+      "sql": "create  table t1 (id int(10) not null unique)"
+    },
+    {
+      "line": 36,
+      "sql": "create  table t2 (id int(10) not null primary key, val int(10) not null)"
+    },
+    {
+      "line": 37,
+      "sql": "insert into t1 values (1),(2),(4)"
+    },
+    {
+      "line": 38,
+      "sql": "insert into t2 values (1,1),(2,1),(3,1),(4,2)"
+    },
+    {
+      "line": 40,
+      "sql": "select one.id, elt(two.val,'one','two') from t1 one, t2 two where two.id=one.id"
+    },
+    {
+      "line": 41,
+      "sql": "select one.id, elt(two.val,'one','two') from t1 one, t2 two where two.id=one.id order by one.id"
+    },
+    {
+      "line": 42,
+      "sql": "drop table t1,t2"
+    },
+    {
+      "line": 48,
+      "sql": "select find_in_set(binary 'a',binary 'A,B,C')"
+    },
+    {
+      "line": 49,
+      "sql": "select find_in_set('a',binary 'A,B,C')"
+    },
+    {
+      "line": 50,
+      "sql": "select find_in_set(binary 'a', 'A,B,C')"
+    },
+    {
+      "line": 55,
+      "sql": "select find_in_set('1','3,1,')"
+    },
+    {
+      "line": 62,
+      "sql": "SELECT INTERVAL(0.0, NULL)"
+    },
+    {
+      "line": 63,
+      "sql": "SELECT INTERVAL(0.0, CAST(NULL AS DECIMAL))"
+    },
+    {
+      "line": 64,
+      "sql": "SELECT INTERVAL(0.0, CAST(DATE(NULL) AS DECIMAL))"
+    },
+    {
+      "line": 65,
+      "sql": "SELECT INTERVAL(0.0, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL)"
+    },
+    {
+      "line": 66,
+      "sql": "SELECT INTERVAL(0.0, CAST(NULL AS DECIMAL), CAST(NULL AS DECIMAL),\n  CAST(NULL AS DECIMAL), CAST(NULL AS DECIMAL), CAST(NULL AS DECIMAL),\n  CAST(NULL AS DECIMAL), CAST(NULL AS DECIMAL), CAST(NULL AS DECIMAL)) as exp"
+    },
+    {
+      "line": 69,
+      "sql": "SELECT INTERVAL(0.0, CAST(DATE(NULL) AS DECIMAL), CAST(DATE(NULL) AS DECIMAL),\n  CAST(DATE(NULL) AS DECIMAL), CAST(DATE(NULL) AS DECIMAL),\n  CAST(DATE(NULL) AS DECIMAL), CAST(DATE(NULL) AS DECIMAL),\n  CAST(DATE(NULL) AS DECIMAL), CAST(DATE(NULL) AS DECIMAL)) as exp"
+    },
+    {
+      "line": 80,
+      "sql": "drop table if exists t1"
+    },
+    {
+      "line": 82,
+      "sql": "create table t1 (f1 set('test1','test2','test3') character set utf8 default null)\nengine=myisam default charset=latin1"
+    },
+    {
+      "line": 84,
+      "sql": "insert into t1 values (''),(null),(null),(''),(''),('')"
+    },
+    {
+      "line": 85,
+      "sql": "select find_in_set(f1,f1) as a from t1,(select find_in_set(f1,f1) as b from t1) a"
+    },
+    {
+      "line": 86,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 90,
+      "sql": "CREATE TABLE t1( a SET('a', 'b', 'c') )"
+    },
+    {
+      "line": 91,
+      "sql": "CREATE TABLE t2( a SET('a', 'b', 'c') )"
+    },
+    {
+      "line": 93,
+      "sql": "INSERT IGNORE INTO t1 VALUES ('d')"
+    },
+    {
+      "line": 94,
+      "sql": "INSERT INTO t2 VALUES ('')"
+    },
+    {
+      "line": 96,
+      "sql": "SELECT CONVERT( a USING latin1 ) FROM t1"
+    },
+    {
+      "line": 97,
+      "sql": "SELECT CONVERT( a USING latin1 ) FROM t2"
+    },
+    {
+      "line": 99,
+      "sql": "DROP TABLE t1, t2"
+    },
+    {
+      "line": 108,
+      "sql": "CREATE TABLE t1 (pk INT PRIMARY KEY)"
+    },
+    {
+      "line": 109,
+      "sql": "INSERT INTO t1 VALUES (10),(11)"
+    },
+    {
+      "line": 110,
+      "sql": "SELECT INTERVAL( 9, 1, DATE_ADD( pk, INTERVAL pk MINUTE_SECOND ), 9, 8, 3, 5, 2, 1 ) as exp FROM t1"
+    },
+    {
+      "line": 111,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 122,
+      "sql": "CREATE TABLE t1(days set('1','2','3','4','5','6','7'))"
+    },
+    {
+      "line": 123,
+      "sql": "INSERT INTO t1 VALUES('1,2,3,4,5,6,7'), (NULL), ('1,2,3,4,5,6,7')"
+    },
+    {
+      "line": 126,
+      "sql": "SELECT * FROM t1 WHERE FIND_IN_SET(DAYOFWEEK(CURRENT_DATE()), days)"
+    },
+    {
+      "line": 127,
+      "sql": "SELECT * FROM t1 WHERE FIND_IN_SET(DAYOFWEEK(CURRENT_DATE()), days) IS UNKNOWN"
+    },
+    {
+      "line": 128,
+      "sql": "SELECT * FROM t1 WHERE FIND_IN_SET(DAYOFWEEK(CURRENT_DATE()), NULL)"
+    },
+    {
+      "line": 129,
+      "sql": "SELECT * FROM t1 WHERE FIND_IN_SET(DAYOFWEEK(CURRENT_DATE()), NULL) IS UNKNOWN"
+    },
+    {
+      "line": 130,
+      "sql": "SELECT * FROM t1 WHERE FIND_IN_SET(7, days)"
+    },
+    {
+      "line": 131,
+      "sql": "SELECT * FROM t1 WHERE FIND_IN_SET(8, days)"
+    },
+    {
+      "line": 132,
+      "sql": "SELECT * FROM t1 WHERE FIND_IN_SET(NULL, days)"
+    },
+    {
+      "line": 133,
+      "sql": "SELECT * FROM t1 WHERE FIND_IN_SET(NULL, days) IS UNKNOWN"
+    },
+    {
+      "line": 134,
+      "sql": "SELECT * FROM t1 WHERE FIND_IN_SET(NULL, NULL)"
+    },
+    {
+      "line": 135,
+      "sql": "SELECT * FROM t1 WHERE FIND_IN_SET(NULL, NULL) IS UNKNOWN"
+    },
+    {
+      "line": 138,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 145,
+      "sql": "SELECT INTERVAL(ROW(1,1),ROW(1,2))"
+    },
+    {
+      "line": 147,
+      "sql": "SELECT INTERVAL(1,ROW(1,2))"
+    },
+    {
+      "line": 149,
+      "sql": "SELECT INTERVAL(ROW(1,2),1)"
+    },
+    {
+      "line": 157,
+      "sql": "SELECT INTERVAL(0, ROW(1,1), 1, 1, 1, 1, 1, 1, 1) AS f"
+    }
+  ],
+  "expected_li": [
+    [
+      "interval(55,10,20,30,40,50,60,70,80,90,100)\tinterval(3,1,1+1,1+1+1+1)\tfield(\"IBM\",\"NCA\",\"ICL\",\"SUN\",\"IBM\",\"DIGITAL\")\tfield(\"A\",\"B\",\"C\")\telt(2,\"ONE\",\"TWO\",\"THREE\")\tinterval(0,1,2,3,4)\telt(1,1,2,3)|0\telt(1,1.1,1.2,1.3)+0",
+      "5\t2\t4\t0\tTWO\t0\t1\t1.1"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tNo tables used"
+    ],
+    [
+      "INTERVAL(13, 7, 14, 21, 28, 35, 42, 49, 56)",
+      "1"
+    ],
+    [
+      "INTERVAL(13, 7, 14, 21, 28, 35, 42, 49, 56, 77)",
+      "1"
+    ],
+    [
+      "find_in_set(\"b\",\"a,b,c\")\tfind_in_set(\"c\",\"a,b,c\")\tfind_in_set(\"dd\",\"a,bbb,dd\")\tfind_in_set(\"bbb\",\"a,bbb,dd\")",
+      "2\t3\t3\t2"
+    ],
+    [
+      "find_in_set(\"d\",\"a,b,c\")\tfind_in_set(\"dd\",\"a,bbb,d\")\tfind_in_set(\"bb\",\"a,bbb,dd\")",
+      "0\t0\t0"
+    ],
+    [
+      "make_set(0,'a','b','c')\tmake_set(-1,'a','b','c')\tmake_set(1,'a','b','c')\tmake_set(2,'a','b','c')\tmake_set(1+2,concat('a','b'),'c')",
+      "\ta,b,c\ta\tb\tab,c"
+    ],
+    [
+      "make_set(NULL,'a','b','c')\tmake_set(1|4,'a',NULL,'c')\tmake_set(1+2,'a',NULL,'c')",
+      "NULL\ta,c\ta"
+    ],
+    [
+      "export_set(9,\"Y\",\"N\",\"-\",5)\texport_set(9,\"Y\",\"N\")\texport_set(9,\"Y\",\"N\",\"\")",
+      "Y-N-N-Y-N\tY,N,N,Y,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N\tYNNYNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN"
+    ],
+    [
+      "elt(2,1)\tfield(NULL,\"a\",\"b\",\"c\")",
+      "NULL\t0"
+    ],
+    [
+      "field(\"b\",\"a\",NULL)\tfield(1,0,NULL)+0\tfield(1.0,0.0,NULL)+0.0\tfield(1.0e1,0.0e1,NULL)+0.0e1",
+      "0\t0\t0.0\t0"
+    ],
+    [
+      "field(NULL,\"a\",NULL)\tfield(NULL,0,NULL)+0\tfield(NULL,0.0,NULL)+0.0\tfield(NULL,0.0e1,NULL)+0.0e1",
+      "0\t0\t0.0\t0"
+    ],
+    [
+      "find_in_set(\"\",\"a,b,c\")\tfind_in_set(\"\",\"a,b,c,\")\tfind_in_set(\"\",\",a,b,c\")",
+      "0\t4\t1"
+    ],
+    [
+      "find_in_set(\"abc\",\"abc\")\tfind_in_set(\"ab\",\"abc\")\tfind_in_set(\"abcd\",\"abc\")",
+      "1\t0\t0"
+    ],
+    [
+      "interval(null, 1, 10, 100)",
+      "-1"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "id\telt(two.val,'one','two')",
+      "1\tone",
+      "2\tone",
+      "4\ttwo"
+    ],
+    [
+      "id\telt(two.val,'one','two')",
+      "1\tone",
+      "2\tone",
+      "4\ttwo"
+    ],
+    [],
+    [
+      "find_in_set(binary 'a',binary 'A,B,C')",
+      "0"
+    ],
+    [
+      "find_in_set('a',binary 'A,B,C')",
+      "0"
+    ],
+    [
+      "find_in_set(binary 'a', 'A,B,C')",
+      "0"
+    ],
+    [
+      "find_in_set('1','3,1,')",
+      "2",
+      "End of 4.1 tests"
+    ],
+    [
+      "INTERVAL(0.0, NULL)",
+      "1"
+    ],
+    [
+      "INTERVAL(0.0, CAST(NULL AS DECIMAL))",
+      "1"
+    ],
+    [
+      "INTERVAL(0.0, CAST(DATE(NULL) AS DECIMAL))",
+      "1"
+    ],
+    [
+      "INTERVAL(0.0, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL)",
+      "8"
+    ],
+    [
+      "exp",
+      "8"
+    ],
+    [
+      "exp",
+      "8",
+      "End of 5.0 tests"
+    ],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "0",
+      "NULL",
+      "NULL",
+      "0",
+      "0",
+      "0",
+      "0",
+      "NULL",
+      "NULL",
+      "0",
+      "0",
+      "0",
+      "0",
+      "NULL",
+      "NULL",
+      "0",
+      "0",
+      "0",
+      "0",
+      "NULL",
+      "NULL",
+      "0",
+      "0",
+      "0",
+      "0",
+      "NULL",
+      "NULL",
+      "0",
+      "0",
+      "0",
+      "0",
+      "NULL",
+      "NULL",
+      "0",
+      "0",
+      "0"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "CONVERT( a USING latin1 )"
+    ],
+    [
+      "CONVERT( a USING latin1 )"
+    ],
+    [],
+    [],
+    [],
+    [
+      "exp",
+      "8",
+      "8"
+    ],
+    [],
+    [],
+    [],
+    [
+      "days",
+      "1,2,3,4,5,6,7",
+      "1,2,3,4,5,6,7"
+    ],
+    [
+      "days",
+      "NULL"
+    ],
+    [
+      "days"
+    ],
+    [
+      "days",
+      "1,2,3,4,5,6,7",
+      "NULL",
+      "1,2,3,4,5,6,7"
+    ],
+    [
+      "days",
+      "1,2,3,4,5,6,7",
+      "1,2,3,4,5,6,7"
+    ],
+    [
+      "days"
+    ],
+    [
+      "days"
+    ],
+    [
+      "days",
+      "1,2,3,4,5,6,7",
+      "NULL",
+      "1,2,3,4,5,6,7"
+    ],
+    [
+      "days"
+    ],
+    [
+      "days",
+      "1,2,3,4,5,6,7",
+      "NULL",
+      "1,2,3,4,5,6,7"
+    ],
+    [],
+    [
+      "ERROR 21000: Operand should contain 1 column(s)"
+    ],
+    [
+      "ERROR 21000: Operand should contain 1 column(s)"
+    ],
+    [
+      "ERROR 21000: Operand should contain 1 column(s)"
+    ],
+    [
+      "ERROR 21000: Operand should contain 1 column(s)"
+    ]
+  ]
+}

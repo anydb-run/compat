@@ -1,0 +1,110 @@
+{
+  "name": "blackhole",
+  "category": "other",
+  "source": "mysql-test/main/blackhole.test",
+  "statement_li": [
+    {
+      "line": 12,
+      "sql": "CREATE TABLE t1(a INT NOT NULL)"
+    },
+    {
+      "line": 13,
+      "sql": "INSERT INTO t1 VALUES (1), (2), (3)"
+    },
+    {
+      "line": 14,
+      "sql": "CREATE TABLE t2 (a INT UNSIGNED, b INT, UNIQUE KEY (a, b)) ENGINE=BLACKHOLE"
+    },
+    {
+      "line": 16,
+      "sql": "SELECT 1 FROM t1 WHERE a = ANY (SELECT a FROM t2)"
+    },
+    {
+      "line": 18,
+      "sql": "DROP TABLE t1, t2"
+    },
+    {
+      "line": 23,
+      "sql": "create temporary table t1 (a int) engine=blackhole"
+    },
+    {
+      "line": 24,
+      "sql": "lock table t1 write"
+    },
+    {
+      "line": 25,
+      "sql": "truncate table t1"
+    },
+    {
+      "line": 26,
+      "sql": "select * from t1"
+    },
+    {
+      "line": 27,
+      "sql": "unlock tables"
+    },
+    {
+      "line": 28,
+      "sql": "drop temporary table t1"
+    },
+    {
+      "line": 36,
+      "sql": "CREATE TABLE t1(a INT, b INT, c INT, KEY(c), UNIQUE(a)) ENGINE = BLACKHOLE"
+    },
+    {
+      "line": 37,
+      "sql": "SELECT 0 FROM t1 FORCE INDEX FOR GROUP BY(a) WHERE a = 0 OR b = 0 AND c = 0"
+    },
+    {
+      "line": 38,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 49,
+      "sql": "CREATE TABLE `t` (\n  `a` varchar(3000) NOT NULL default '',\n  PRIMARY KEY  (`a`)\n) ENGINE=BLACKHOLE CHARSET=latin1"
+    },
+    {
+      "line": 54,
+      "sql": "DROP TABLE `t`"
+    },
+    {
+      "line": 61,
+      "sql": "create table t (a int, v vector(1) not null, vector index (v)) engine=blackhole"
+    },
+    {
+      "line": 62,
+      "sql": "insert into t values (1,x'00000000')"
+    },
+    {
+      "line": 63,
+      "sql": "drop table t"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [
+      "1"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a"
+    ],
+    [],
+    [],
+    [],
+    [
+      "0"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+  ]
+}

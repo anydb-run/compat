@@ -1,0 +1,78 @@
+{
+  "name": "set_statement_notembedded",
+  "category": "type",
+  "source": "mysql-test/main/set_statement_notembedded.test",
+  "statement_li": [
+    {
+      "line": 6,
+      "sql": "SELECT @@MAX_STATEMENT_TIME"
+    },
+    {
+      "line": 7,
+      "sql": "SET STATEMENT MAX_STATEMENT_TIME=3 FOR SELECT SLEEP(1)"
+    },
+    {
+      "line": 8,
+      "sql": "SHOW STATUS LIKE \"max_statement_time_exceeded\""
+    },
+    {
+      "line": 10,
+      "sql": "SET STATEMENT MAX_STATEMENT_TIME=1 FOR SELECT SLEEP(10)"
+    },
+    {
+      "line": 11,
+      "sql": "SHOW STATUS LIKE \"max_statement_time_exceeded\""
+    },
+    {
+      "line": 12,
+      "sql": "SELECT @@MAX_STATEMENT_TIME"
+    },
+    {
+      "line": 18,
+      "sql": "create table t (i int)"
+    },
+    {
+      "line": 19,
+      "sql": "insert into t values(1),(2),(3)"
+    },
+    {
+      "line": 21,
+      "sql": "set statement max_statement_time=0.03 for select max(sleep(0.1)) over( ) from t"
+    },
+    {
+      "line": 22,
+      "sql": "drop table t"
+    }
+  ],
+  "expected_li": [
+    [
+      "@@MAX_STATEMENT_TIME",
+      "0.000000"
+    ],
+    [
+      "SLEEP(1)",
+      "0"
+    ],
+    [
+      "Variable_name\tValue",
+      "Max_statement_time_exceeded\t0"
+    ],
+    [
+      "ERROR 70100: Query was interrupted: execution time limit 1.0 sec exceeded"
+    ],
+    [
+      "Variable_name\tValue",
+      "Max_statement_time_exceeded\t1"
+    ],
+    [
+      "@@MAX_STATEMENT_TIME",
+      "0.000000"
+    ],
+    [],
+    [],
+    [
+      "ERROR 70100: Query was interrupted: execution time limit 0.03 sec exceeded"
+    ],
+    []
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "name": "delayed_blob",
+  "category": "other",
+  "source": "mysql-test/main/delayed_blob.test",
+  "statement_li": [
+    {
+      "line": 5,
+      "sql": "SET sql_mode='TRADITIONAL'"
+    },
+    {
+      "line": 6,
+      "sql": "CREATE TABLE t1 (c BLOB) ENGINE=MyISAM"
+    },
+    {
+      "line": 8,
+      "sql": "INSERT DELAYED INTO t1 VALUES (''||'')"
+    },
+    {
+      "line": 9,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 10,
+      "sql": "SET sql_mode=DEFAULT"
+    },
+    {
+      "line": 17,
+      "sql": "CREATE TABLE t1 (a VARCHAR(1)) ENGINE=MyISAM"
+    },
+    {
+      "line": 18,
+      "sql": "ALTER TABLE t1 ADD b BLOB DEFAULT 'x'"
+    },
+    {
+      "line": 20,
+      "sql": "INSERT DELAYED INTO t1 (a) VALUES ('foo')"
+    },
+    {
+      "line": 21,
+      "sql": "DROP TABLE t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "ERROR 22007: Truncated incorrect DOUBLE value: ''"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ERROR 22001: Data too long for column 'a' at row 1"
+    ],
+    []
+  ]
+}

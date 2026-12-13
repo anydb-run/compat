@@ -1,0 +1,163 @@
+{
+  "name": "myisam-blob",
+  "category": "other",
+  "source": "mysql-test/main/myisam-blob.test",
+  "statement_li": [
+    {
+      "line": 6,
+      "sql": "drop table if exists t1"
+    },
+    {
+      "line": 11,
+      "sql": "CREATE TABLE t1 (data LONGBLOB) ENGINE=myisam"
+    },
+    {
+      "line": 12,
+      "sql": "INSERT INTO t1 (data) VALUES (NULL)"
+    },
+    {
+      "line": 13,
+      "sql": "UPDATE t1 set data=repeat('a',18*1024*1024)"
+    },
+    {
+      "line": 14,
+      "sql": "select length(data) from t1"
+    },
+    {
+      "line": 15,
+      "sql": "delete from t1 where left(data,1)='a'"
+    },
+    {
+      "line": 16,
+      "sql": "check table t1"
+    },
+    {
+      "line": 17,
+      "sql": "truncate table t1"
+    },
+    {
+      "line": 18,
+      "sql": "INSERT INTO t1 (data) VALUES (repeat('a',1*1024*1024))"
+    },
+    {
+      "line": 19,
+      "sql": "INSERT INTO t1 (data) VALUES (repeat('b',16*1024*1024-1024))"
+    },
+    {
+      "line": 20,
+      "sql": "delete from t1 where left(data,1)='b'"
+    },
+    {
+      "line": 21,
+      "sql": "check table t1"
+    },
+    {
+      "line": 26,
+      "sql": "UPDATE t1 set data=repeat('c',17*1024*1024)"
+    },
+    {
+      "line": 27,
+      "sql": "check table t1"
+    },
+    {
+      "line": 28,
+      "sql": "delete from t1 where left(data,1)='c'"
+    },
+    {
+      "line": 29,
+      "sql": "check table t1"
+    },
+    {
+      "line": 31,
+      "sql": "INSERT INTO t1 set data=repeat('a',18*1024*1024)"
+    },
+    {
+      "line": 32,
+      "sql": "select length(data) from t1"
+    },
+    {
+      "line": 33,
+      "sql": "SET STATEMENT sql_mode = 'NO_ENGINE_SUBSTITUTION' FOR\nalter table t1 modify data blob"
+    },
+    {
+      "line": 35,
+      "sql": "select length(data) from t1"
+    },
+    {
+      "line": 36,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 38,
+      "sql": "CREATE TABLE t1 (data BLOB) ENGINE=myisam"
+    },
+    {
+      "line": 39,
+      "sql": "INSERT INTO t1 (data) VALUES (NULL)"
+    },
+    {
+      "line": 40,
+      "sql": "UPDATE IGNORE t1 set data=repeat('a',18*1024*1024)"
+    },
+    {
+      "line": 41,
+      "sql": "select length(data) from t1"
+    },
+    {
+      "line": 42,
+      "sql": "drop table t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [
+      "length(data)",
+      "18874368"
+    ],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t1\tcheck\tstatus\tOK"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t1\tcheck\tstatus\tOK"
+    ],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t1\tcheck\tstatus\tOK"
+    ],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t1\tcheck\tstatus\tOK"
+    ],
+    [],
+    [
+      "length(data)",
+      "18874368"
+    ],
+    [],
+    [
+      "length(data)",
+      "65535"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "length(data)",
+      "65535"
+    ],
+    []
+  ]
+}

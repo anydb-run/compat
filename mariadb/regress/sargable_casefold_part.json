@@ -1,0 +1,97 @@
+{
+  "name": "sargable_casefold_part",
+  "category": "other",
+  "source": "mysql-test/main/sargable_casefold_part.test",
+  "statement_li": [
+    {
+      "line": 6,
+      "sql": "set\n  @tmp_switch_sarg_casefold=@@optimizer_switch,\n  optimizer_switch='sargable_casefold=on'"
+    },
+    {
+      "line": 10,
+      "sql": "create table t1 (\n  s1 varchar(15) collate utf8mb3_bin,\n  s2 varchar(15) collate utf8mb3_general_ci\n) partition by key (s2) partitions 4"
+    },
+    {
+      "line": 14,
+      "sql": "insert into t1 values ('aa','aa'),('bb','bb')"
+    },
+    {
+      "line": 16,
+      "sql": "explain format=json select * from t1 where upper(s2)='AA'"
+    },
+    {
+      "line": 17,
+      "sql": "explain format=json delete from t1 where upper(s2)='AA'"
+    },
+    {
+      "line": 18,
+      "sql": "explain format=json update t1 set s1='aaa' where upper(s2)='AA'"
+    },
+    {
+      "line": 20,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 22,
+      "sql": "set optimizer_switch=@tmp_switch_sarg_casefold"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [
+      "EXPLAIN",
+      "{",
+      "  \"query_block\": {",
+      "    \"select_id\": 1,",
+      "    \"nested_loop\": [",
+      "      {",
+      "        \"table\": {",
+      "          \"table_name\": \"t1\",",
+      "          \"partitions\": [\"p2\"],",
+      "          \"access_type\": \"system\",",
+      "          \"rows\": 1,",
+      "          \"filtered\": 100",
+      "        }",
+      "      }",
+      "    ]",
+      "  }",
+      "}"
+    ],
+    [
+      "EXPLAIN",
+      "{",
+      "  \"query_block\": {",
+      "    \"select_id\": 1,",
+      "    \"table\": {",
+      "      \"delete\": 1,",
+      "      \"table_name\": \"t1\",",
+      "      \"partitions\": [\"p2\"],",
+      "      \"access_type\": \"ALL\",",
+      "      \"rows\": 1,",
+      "      \"attached_condition\": \"t1.s2 = 'AA'\"",
+      "    }",
+      "  }",
+      "}"
+    ],
+    [
+      "EXPLAIN",
+      "{",
+      "  \"query_block\": {",
+      "    \"select_id\": 1,",
+      "    \"table\": {",
+      "      \"update\": 1,",
+      "      \"table_name\": \"t1\",",
+      "      \"partitions\": [\"p2\"],",
+      "      \"access_type\": \"ALL\",",
+      "      \"rows\": 1,",
+      "      \"attached_condition\": \"t1.s2 = 'AA'\"",
+      "    }",
+      "  }",
+      "}"
+    ],
+    [],
+    []
+  ]
+}

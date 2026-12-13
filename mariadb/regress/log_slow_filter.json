@@ -1,0 +1,35 @@
+{
+  "name": "log_slow_filter",
+  "category": "other",
+  "source": "mysql-test/main/log_slow_filter.test",
+  "statement_li": [
+    {
+      "line": 3,
+      "sql": "call mtr.add_suppression(\"log_slow_filter=\\\"\\\" changed to log_slow_filter=ALL\")"
+    },
+    {
+      "line": 5,
+      "sql": "show variables like \"log_slow_filter\""
+    },
+    {
+      "line": 6,
+      "sql": "set @@log_slow_filter=\"all\""
+    },
+    {
+      "line": 7,
+      "sql": "show variables like \"log_slow_filter\""
+    }
+  ],
+  "expected_li": [
+    [],
+    [
+      "Variable_name\tValue",
+      "log_slow_filter\tadmin,filesort,filesort_on_disk,filesort_priority_queue,full_join,full_scan,query_cache,query_cache_miss,tmp_table,tmp_table_on_disk"
+    ],
+    [],
+    [
+      "Variable_name\tValue",
+      "log_slow_filter\tadmin,filesort,filesort_on_disk,filesort_priority_queue,full_join,full_scan,not_using_index,query_cache,query_cache_miss,tmp_table,tmp_table_on_disk"
+    ]
+  ]
+}

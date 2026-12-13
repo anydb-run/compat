@@ -1,0 +1,406 @@
+{
+  "name": "partition_icp",
+  "category": "other",
+  "source": "mysql-test/main/partition_icp.test",
+  "statement_li": [
+    {
+      "line": 10,
+      "sql": "set @old_handler_icp_attempts=(select cast(variable_value as int) from information_schema.session_status where variable_name='handler_icp_attempts')"
+    },
+    {
+      "line": 11,
+      "sql": "set @old_handler_icp_match=(select cast(variable_value as int) from information_schema.session_status where variable_name='handler_icp_match')"
+    },
+    {
+      "line": 14,
+      "sql": "CREATE TABLE t1 (a int PRIMARY KEY, b BLOB, c varchar(16) DEFAULT 'Filler...',\nINDEX (b(4), a)) ENGINE = MyISAM PARTITION BY HASH (a) PARTITIONS 3"
+    },
+    {
+      "line": 17,
+      "sql": "INSERT INTO t1 (a, b) VALUES (1, 0xdeadbeef), (2, \"text filler\"),\n(3, 'filler...'), (4, \" more filler \"), (5, \"test text\"), (6, \"testing...\")"
+    },
+    {
+      "line": 20,
+      "sql": "SELECT a, HEX(b) FROM t1 WHERE b >= 'te' and (a % 2)"
+    },
+    {
+      "line": 21,
+      "sql": "set @handler_icp_attempts=(select cast(variable_value as int) from information_schema.session_status where variable_name='handler_icp_attempts')"
+    },
+    {
+      "line": 22,
+      "sql": "set @handler_icp_match=(select cast(variable_value as int) from information_schema.session_status where variable_name='handler_icp_match')"
+    },
+    {
+      "line": 25,
+      "sql": "select @old_handler_icp_attempts = @handler_icp_attempts"
+    },
+    {
+      "line": 26,
+      "sql": "select @old_handler_icp_match = @handler_icp_match"
+    },
+    {
+      "line": 29,
+      "sql": "CREATE TABLE t2 (a int PRIMARY KEY, b BLOB, c varchar(16) DEFAULT 'Filler...',\nINDEX (b(4), a)) ENGINE = innodb PARTITION BY HASH (a) PARTITIONS 3"
+    },
+    {
+      "line": 32,
+      "sql": "INSERT INTO t2 (a, b) VALUES (1, 0xdeadbeef), (2, \"text filler\"),\n(3, 'filler...'), (4, \" more filler \"), (5, \"test text\"), (6, \"testing...\")"
+    },
+    {
+      "line": 36,
+      "sql": "set @@optimizer_switch='index_condition_pushdown=off'"
+    },
+    {
+      "line": 37,
+      "sql": "SELECT a, HEX(b) FROM t2 WHERE b >= 'te' and (a % 2)"
+    },
+    {
+      "line": 38,
+      "sql": "set @handler_icp_attempts=(select cast(variable_value as int) from information_schema.session_status where variable_name='handler_icp_attempts')"
+    },
+    {
+      "line": 39,
+      "sql": "set @handler_icp_match=(select cast(variable_value as int) from information_schema.session_status where variable_name='handler_icp_match')"
+    },
+    {
+      "line": 40,
+      "sql": "select @old_handler_icp_attempts = @handler_icp_attempts"
+    },
+    {
+      "line": 41,
+      "sql": "select @old_handler_icp_match = @handler_icp_match"
+    },
+    {
+      "line": 44,
+      "sql": "set @@optimizer_switch='index_condition_pushdown=on'"
+    },
+    {
+      "line": 45,
+      "sql": "SELECT a, HEX(b) FROM t2 WHERE b >= 'te' and (a % 2)"
+    },
+    {
+      "line": 46,
+      "sql": "set @handler_icp_attempts=(select cast(variable_value as int) from information_schema.session_status where variable_name='handler_icp_attempts')"
+    },
+    {
+      "line": 47,
+      "sql": "set @handler_icp_match=(select cast(variable_value as int) from information_schema.session_status where variable_name='handler_icp_match')"
+    },
+    {
+      "line": 48,
+      "sql": "select @old_handler_icp_attempts < @handler_icp_attempts"
+    },
+    {
+      "line": 49,
+      "sql": "select @old_handler_icp_match < @handler_icp_match"
+    },
+    {
+      "line": 51,
+      "sql": "CREATE TABLE t3 (\n   pk INT PRIMARY KEY,\n   a INT,\n   b INT,\n   c INT,\n   filler varchar(100),\n   key(a,b,c)\n ) engine=innodb partition by hash(pk) partitions 4"
+    },
+    {
+      "line": 60,
+      "sql": "INSERT INTO t3 SELECT seq, seq, seq, seq, 'hello' FROM seq_1_to_10000"
+    },
+    {
+      "line": 63,
+      "sql": "set @@optimizer_switch='index_condition_pushdown=off'"
+    },
+    {
+      "line": 64,
+      "sql": "set @old_handler_icp_attempts = @handler_icp_attempts"
+    },
+    {
+      "line": 65,
+      "sql": "set @old_handler_icp_match = @handler_icp_match"
+    },
+    {
+      "line": 66,
+      "sql": "SELECT * from t3 where a < 10 AND (b+1>3)"
+    },
+    {
+      "line": 67,
+      "sql": "set @handler_icp_attempts=(select cast(variable_value as int) from information_schema.session_status where variable_name='handler_icp_attempts')"
+    },
+    {
+      "line": 68,
+      "sql": "set @handler_icp_match=(select cast(variable_value as int) from information_schema.session_status where variable_name='handler_icp_match')"
+    },
+    {
+      "line": 69,
+      "sql": "select @old_handler_icp_attempts = @handler_icp_attempts"
+    },
+    {
+      "line": 70,
+      "sql": "select @old_handler_icp_match = @handler_icp_match"
+    },
+    {
+      "line": 73,
+      "sql": "set @@optimizer_switch='index_condition_pushdown=on'"
+    },
+    {
+      "line": 74,
+      "sql": "SELECT * from t3 where a < 10 AND (b+1>3)"
+    },
+    {
+      "line": 75,
+      "sql": "set @handler_icp_attempts=(select cast(variable_value as int) from information_schema.session_status where variable_name='handler_icp_attempts')"
+    },
+    {
+      "line": 76,
+      "sql": "set @handler_icp_match=(select cast(variable_value as int) from information_schema.session_status where variable_name='handler_icp_match')"
+    },
+    {
+      "line": 77,
+      "sql": "select @old_handler_icp_attempts < @handler_icp_attempts"
+    },
+    {
+      "line": 78,
+      "sql": "select @old_handler_icp_match < @handler_icp_match"
+    },
+    {
+      "line": 80,
+      "sql": "CREATE TABLE t4 (\n   pk INT PRIMARY KEY,\n   a INT,\n   b INT,\n   c INT,\n   filler varchar(100),\n   key(a,b,c)\n ) engine=myisam partition by hash(pk) partitions 4"
+    },
+    {
+      "line": 89,
+      "sql": "INSERT INTO t4 SELECT seq, seq, seq, seq, 'hello' FROM seq_1_to_10000"
+    },
+    {
+      "line": 92,
+      "sql": "set @@optimizer_switch='index_condition_pushdown=off'"
+    },
+    {
+      "line": 93,
+      "sql": "set @old_handler_icp_attempts = @handler_icp_attempts"
+    },
+    {
+      "line": 94,
+      "sql": "set @old_handler_icp_match = @handler_icp_match"
+    },
+    {
+      "line": 95,
+      "sql": "SELECT * from t4 where a < 10 AND (b+1>3)"
+    },
+    {
+      "line": 96,
+      "sql": "set @handler_icp_attempts=(select cast(variable_value as int) from information_schema.session_status where variable_name='handler_icp_attempts')"
+    },
+    {
+      "line": 97,
+      "sql": "set @handler_icp_match=(select cast(variable_value as int) from information_schema.session_status where variable_name='handler_icp_match')"
+    },
+    {
+      "line": 98,
+      "sql": "select @old_handler_icp_attempts = @handler_icp_attempts"
+    },
+    {
+      "line": 99,
+      "sql": "select @old_handler_icp_match = @handler_icp_match"
+    },
+    {
+      "line": 102,
+      "sql": "set @@optimizer_switch='index_condition_pushdown=on'"
+    },
+    {
+      "line": 103,
+      "sql": "SELECT * from t4 where a < 10 AND (b+1>3)"
+    },
+    {
+      "line": 104,
+      "sql": "set @handler_icp_attempts=(select cast(variable_value as int) from information_schema.session_status where variable_name='handler_icp_attempts')"
+    },
+    {
+      "line": 105,
+      "sql": "set @handler_icp_match=(select cast(variable_value as int) from information_schema.session_status where variable_name='handler_icp_match')"
+    },
+    {
+      "line": 106,
+      "sql": "select @old_handler_icp_attempts < @handler_icp_attempts"
+    },
+    {
+      "line": 107,
+      "sql": "select @old_handler_icp_match < @handler_icp_match"
+    },
+    {
+      "line": 109,
+      "sql": "create table t5(pk int primary key, kp1 int, kp2 int, filler int, key(kp1, kp2)) partition by hash(pk) partitions 2"
+    },
+    {
+      "line": 110,
+      "sql": "insert into t5 select seq, seq/40, seq, seq from seq_1_to_4000"
+    },
+    {
+      "line": 111,
+      "sql": "select * from t5 where t5.kp1=10 and mod(t5.kp2,2)=1 and t5.kp2+1<401"
+    },
+    {
+      "line": 113,
+      "sql": "drop table t1, t2, t3, t4, t5"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [
+      "a\tHEX(b)",
+      "5\t746573742074657874",
+      "1\tDEADBEEF"
+    ],
+    [],
+    [],
+    [
+      "@old_handler_icp_attempts = @handler_icp_attempts",
+      "1"
+    ],
+    [
+      "@old_handler_icp_match = @handler_icp_match",
+      "1"
+    ],
+    [],
+    [],
+    [],
+    [
+      "a\tHEX(b)",
+      "5\t746573742074657874",
+      "1\tDEADBEEF"
+    ],
+    [],
+    [],
+    [
+      "@old_handler_icp_attempts = @handler_icp_attempts",
+      "1"
+    ],
+    [
+      "@old_handler_icp_match = @handler_icp_match",
+      "1"
+    ],
+    [],
+    [
+      "a\tHEX(b)",
+      "5\t746573742074657874",
+      "1\tDEADBEEF"
+    ],
+    [],
+    [],
+    [
+      "@old_handler_icp_attempts < @handler_icp_attempts",
+      "1"
+    ],
+    [
+      "@old_handler_icp_match < @handler_icp_match",
+      "1"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "pk\ta\tb\tc\tfiller",
+      "3\t3\t3\t3\thello",
+      "4\t4\t4\t4\thello",
+      "5\t5\t5\t5\thello",
+      "6\t6\t6\t6\thello",
+      "7\t7\t7\t7\thello",
+      "8\t8\t8\t8\thello",
+      "9\t9\t9\t9\thello"
+    ],
+    [],
+    [],
+    [
+      "@old_handler_icp_attempts = @handler_icp_attempts",
+      "1"
+    ],
+    [
+      "@old_handler_icp_match = @handler_icp_match",
+      "1"
+    ],
+    [],
+    [
+      "pk\ta\tb\tc\tfiller",
+      "3\t3\t3\t3\thello",
+      "4\t4\t4\t4\thello",
+      "5\t5\t5\t5\thello",
+      "6\t6\t6\t6\thello",
+      "7\t7\t7\t7\thello",
+      "8\t8\t8\t8\thello",
+      "9\t9\t9\t9\thello"
+    ],
+    [],
+    [],
+    [
+      "@old_handler_icp_attempts < @handler_icp_attempts",
+      "1"
+    ],
+    [
+      "@old_handler_icp_match < @handler_icp_match",
+      "1"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "pk\ta\tb\tc\tfiller",
+      "3\t3\t3\t3\thello",
+      "4\t4\t4\t4\thello",
+      "5\t5\t5\t5\thello",
+      "6\t6\t6\t6\thello",
+      "7\t7\t7\t7\thello",
+      "8\t8\t8\t8\thello",
+      "9\t9\t9\t9\thello"
+    ],
+    [],
+    [],
+    [
+      "@old_handler_icp_attempts = @handler_icp_attempts",
+      "1"
+    ],
+    [
+      "@old_handler_icp_match = @handler_icp_match",
+      "1"
+    ],
+    [],
+    [
+      "pk\ta\tb\tc\tfiller",
+      "3\t3\t3\t3\thello",
+      "4\t4\t4\t4\thello",
+      "5\t5\t5\t5\thello",
+      "6\t6\t6\t6\thello",
+      "7\t7\t7\t7\thello",
+      "8\t8\t8\t8\thello",
+      "9\t9\t9\t9\thello"
+    ],
+    [],
+    [],
+    [
+      "@old_handler_icp_attempts < @handler_icp_attempts",
+      "1"
+    ],
+    [
+      "@old_handler_icp_match < @handler_icp_match",
+      "1"
+    ],
+    [],
+    [],
+    [
+      "pk\tkp1\tkp2\tfiller",
+      "381\t10\t381\t381",
+      "383\t10\t383\t383",
+      "385\t10\t385\t385",
+      "387\t10\t387\t387",
+      "389\t10\t389\t389",
+      "391\t10\t391\t391",
+      "393\t10\t393\t393",
+      "395\t10\t395\t395",
+      "397\t10\t397\t397",
+      "399\t10\t399\t399"
+    ],
+    []
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "name": "information_schema_prepare",
+  "category": "show",
+  "source": "mysql-test/main/information_schema_prepare.test",
+  "statement_li": [
+    {
+      "line": 4,
+      "sql": "PREPARE stmt2 FROM \"CREATE VIEW v AS SELECT * FROM INFORMATION_SCHEMA.TABLES\""
+    },
+    {
+      "line": 5,
+      "sql": "FLUSH PRIVILEGES"
+    },
+    {
+      "line": 6,
+      "sql": "EXECUTE stmt2"
+    },
+    {
+      "line": 7,
+      "sql": "DROP VIEW v"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    []
+  ]
+}

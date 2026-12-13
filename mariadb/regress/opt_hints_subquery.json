@@ -1,0 +1,1973 @@
+{
+  "name": "opt_hints_subquery",
+  "category": "other",
+  "source": "mysql-test/main/opt_hints_subquery.test",
+  "statement_li": [
+    {
+      "line": 2,
+      "sql": "CREATE TABLE t1 (a INTEGER NOT NULL, b INT, PRIMARY KEY (a))"
+    },
+    {
+      "line": 3,
+      "sql": "CREATE TABLE t2 (a INTEGER NOT NULL, KEY (a))"
+    },
+    {
+      "line": 4,
+      "sql": "CREATE TABLE t3 (a INTEGER NOT NULL, b INT, KEY (a))"
+    },
+    {
+      "line": 5,
+      "sql": "INSERT INTO t1 VALUES (1,10), (2,20), (3,30),  (4,40)"
+    },
+    {
+      "line": 6,
+      "sql": "INSERT INTO t2 VALUES (2), (3), (4), (5)"
+    },
+    {
+      "line": 7,
+      "sql": "INSERT INTO t3 VALUES (10,3), (20,4), (30,5)"
+    },
+    {
+      "line": 9,
+      "sql": "ANALYZE TABLE t1, t2, t3"
+    },
+    {
+      "line": 13,
+      "sql": "EXPLAIN EXTENDED\n  SELECT /*+ SEMIJOIN() */ a FROM t1"
+    },
+    {
+      "line": 15,
+      "sql": "EXPLAIN EXTENDED\n  SELECT /*+ QB_NAME(qb1) SEMIJOIN(@qb1) */ a FROM t1"
+    },
+    {
+      "line": 17,
+      "sql": "EXPLAIN EXTENDED\n  SELECT /*+ QB_NAME(qb1) NO_SEMIJOIN(@qb1 firstmatch) */ a FROM t1"
+    },
+    {
+      "line": 19,
+      "sql": "EXPLAIN EXTENDED\n  SELECT /*+ QB_NAME(qb1) SEMIJOIN(  @qb1 firstmatch,  dupsweedout ) */ a FROM t1"
+    },
+    {
+      "line": 21,
+      "sql": "EXPLAIN EXTENDED\n  SELECT /*+ NO_SEMIJOIN(  FIRSTMATCH, LOOSESCAN,materialization, DUPSWEEDOUT  ) */ a FROM t1"
+    },
+    {
+      "line": 23,
+      "sql": "EXPLAIN EXTENDED\n  SELECT /*+ QB_NAME(qb2) NO_SEMIJOIN(@qb2 FIRSTMATCH,LOOSESCAN, materialization, DUPSWEEDOUT) */ a FROM t1"
+    },
+    {
+      "line": 26,
+      "sql": "set optimizer_switch='derived_merge=off'"
+    },
+    {
+      "line": 28,
+      "sql": "EXPLAIN EXTENDED\n  SELECT /*+ SEMIJOIN(@qb1) SEMIJOIN(loosescan)*/ a\n  FROM (SELECT /*+ QB_NAME(qb1)*/ * FROM t2) AS tt"
+    },
+    {
+      "line": 31,
+      "sql": "EXPLAIN EXTENDED\n  SELECT /*+ SEMIJOIN()*/ a\n  FROM (SELECT /*+ SEMIJOIN(loosescan)*/ * FROM t2) AS tt"
+    },
+    {
+      "line": 35,
+      "sql": "EXPLAIN EXTENDED\n  SELECT /*+ SUBQUERY(materialization) */ a FROM t1"
+    },
+    {
+      "line": 37,
+      "sql": "EXPLAIN EXTENDED\n  SELECT /*+ SUBQUERY( INTOEXISTS ) */ a FROM t1"
+    },
+    {
+      "line": 39,
+      "sql": "EXPLAIN EXTENDED\n  SELECT /*+ QB_NAME (qb1) SUBQUERY(@qb1   materialization) */ a FROM t1"
+    },
+    {
+      "line": 43,
+      "sql": "SELECT /*+ SEMIJOIN(loosescan @qb1) */ a FROM t1"
+    },
+    {
+      "line": 44,
+      "sql": "SELECT /*+ SEMIJOIN(@qb1 @qb2) */ a FROM t1"
+    },
+    {
+      "line": 45,
+      "sql": "SELECT /*+ SEMIJOIN(@qb1 LOOSESCAN,materialization, unknown_strategy) */ a FROM t1"
+    },
+    {
+      "line": 46,
+      "sql": "SELECT /*+ NO_SEMIJOIN(@qb1, @qb2) */ a FROM t1"
+    },
+    {
+      "line": 47,
+      "sql": "SELECT /*+ NO_SEMIJOIN(FIRSTMATCH, ,LOOSESCAN, materialization) */ a FROM t1"
+    },
+    {
+      "line": 48,
+      "sql": "SELECT /*+ NO_SEMIJOIN(FIRSTMATCH, @qb2,LOOSESCAN) */ a FROM t1"
+    },
+    {
+      "line": 49,
+      "sql": "SELECT /*+ SUBQUERY(wrong_strat) */ a FROM t1"
+    },
+    {
+      "line": 50,
+      "sql": "SELECT /*+ SUBQUERY(materialization, intoexists) */ a FROM t1"
+    },
+    {
+      "line": 51,
+      "sql": "SELECT /*+ SUBQUERY(@qb1   materialization) */ a FROM t1"
+    },
+    {
+      "line": 52,
+      "sql": "SELECT /*+ SUBQUERY() */ a FROM t1"
+    },
+    {
+      "line": 55,
+      "sql": "EXPLAIN EXTENDED\n  SELECT /*+ SEMIJOIN(firstmatch ) SEMIJOIN(loosescan @qb1) */ a FROM t1"
+    },
+    {
+      "line": 57,
+      "sql": "EXPLAIN EXTENDED\n  SELECT /*+ NO_SEMIJOIN(@qb1, @qb2) SEMIJOIN()*/ a FROM t1"
+    },
+    {
+      "line": 59,
+      "sql": "EXPLAIN EXTENDED\n  SELECT /*+ NO_SEMIJOIN() NO_SEMIJOIN(FIRSTMATCH, @qb2,LOOSESCAN) */ a FROM t1"
+    },
+    {
+      "line": 63,
+      "sql": "EXPLAIN EXTENDED\n  SELECT /*+ SEMIJOIN() SEMIJOIN(dupsweedout) NO_SEMIJOIN(firstmatch)*/ a FROM t1"
+    },
+    {
+      "line": 65,
+      "sql": "EXPLAIN EXTENDED\n  SELECT /*+ SEMIJOIN(loosescan,materialization) SEMIJOIN(dupsweedout)*/ a FROM t1"
+    },
+    {
+      "line": 67,
+      "sql": "EXPLAIN EXTENDED\n  SELECT /*+ NO_SEMIJOIN(firstmatch,loosescan,materialization) SEMIJOIN() NO_SEMIJOIN()*/ a\n  FROM t1"
+    },
+    {
+      "line": 70,
+      "sql": "EXPLAIN EXTENDED\n  SELECT /*+ QB_NAME(qb1) SEMIJOIN(@qb1) SEMIJOIN(loosescan) NO_SEMIJOIN(@qb1 dupsweedout)*/ a\n  FROM t1"
+    },
+    {
+      "line": 73,
+      "sql": "EXPLAIN EXTENDED SELECT /*+ SEMIJOIN(firstmatch) NO_SEMIJOIN()*/ a FROM t1"
+    },
+    {
+      "line": 74,
+      "sql": "EXPLAIN EXTENDED\n  SELECT /*+ SUBQUERY(materialization) SUBQUERY(intoexists)*/ a FROM t1"
+    },
+    {
+      "line": 76,
+      "sql": "EXPLAIN EXTENDED\n  SELECT /*+ SEMIJOIN() SUBQUERY(materialization) SUBQUERY(intoexists)*/ a FROM t1"
+    },
+    {
+      "line": 78,
+      "sql": "EXPLAIN EXTENDED\n  SELECT /*+ SUBQUERY(materialization) SUBQUERY(intoexists)*/ a FROM t1"
+    },
+    {
+      "line": 80,
+      "sql": "EXPLAIN EXTENDED\n  SELECT /*+ SUBQUERY(materialization) SUBQUERY(intoexists) SUBQUERY(materialization)*/ a\n  FROM t1"
+    },
+    {
+      "line": 83,
+      "sql": "EXPLAIN EXTENDED\n  SELECT /*+ SUBQUERY(materialization) SEMIJOIN(firstmatch) SUBQUERY(intoexists)*/ a FROM t1"
+    },
+    {
+      "line": 85,
+      "sql": "EXPLAIN EXTENDED\n  SELECT /*+ QB_NAME(qb1) SEMIJOIN(@qb1) SUBQUERY(@qb1 materialization) SUBQUERY(intoexists)*/ a FROM t1"
+    },
+    {
+      "line": 87,
+      "sql": "EXPLAIN EXTENDED\n  SELECT /*+ QB_NAME(qb1) SUBQUERY(@qb1 materialization) SEMIJOIN(@qb1 firstmatch) SUBQUERY(intoexists)*/ a FROM t1"
+    },
+    {
+      "line": 90,
+      "sql": "EXPLAIN EXTENDED\n  SELECT /*+ SEMIJOIN(@qb1) SEMIJOIN(loosescan) NO_SEMIJOIN(@qb1 dupsweedout)*/ a\n  FROM (SELECT /*+ QB_NAME(qb1)*/ * FROM t2) AS tt"
+    },
+    {
+      "line": 94,
+      "sql": "DROP TABLE t1, t2 ,t3"
+    },
+    {
+      "line": 95,
+      "sql": "set optimizer_switch=default"
+    },
+    {
+      "line": 98,
+      "sql": "CREATE TABLE t1 (a INTEGER NOT NULL, b INT, PRIMARY KEY (a))"
+    },
+    {
+      "line": 99,
+      "sql": "CREATE TABLE t2 (a INTEGER NOT NULL, KEY (a))"
+    },
+    {
+      "line": 100,
+      "sql": "CREATE TABLE t3 (a INTEGER NOT NULL, b INT, KEY (a))"
+    },
+    {
+      "line": 101,
+      "sql": "INSERT INTO t1 VALUES (1,10), (2,20), (3,30), (4,40)"
+    },
+    {
+      "line": 102,
+      "sql": "INSERT INTO t2 VALUES (2), (2), (3), (3), (4), (5)"
+    },
+    {
+      "line": 103,
+      "sql": "INSERT INTO t3 VALUES (10,3), (15,3), (20,4), (30,5)"
+    },
+    {
+      "line": 105,
+      "sql": "ANALYZE TABLE t1, t2, t3"
+    },
+    {
+      "line": 108,
+      "sql": "EXPLAIN EXTENDED\nSELECT * FROM t2 WHERE t2.a IN (SELECT a FROM t1)"
+    },
+    {
+      "line": 111,
+      "sql": "EXPLAIN EXTENDED\nSELECT * FROM t2 WHERE t2.a IN (SELECT /*+ NO_SEMIJOIN() */ a FROM t1)"
+    },
+    {
+      "line": 114,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ NO_SEMIJOIN(@subq) */ * FROM t2\nWHERE t2.a IN (SELECT /*+ QB_NAME(subq) */ a FROM t1)"
+    },
+    {
+      "line": 119,
+      "sql": "EXPLAIN EXTENDED\nSELECT * FROM t3\nWHERE t3.a IN (SELECT a FROM t1 tx)\n  AND t3.b IN (SELECT a FROM t1 ty)"
+    },
+    {
+      "line": 124,
+      "sql": "EXPLAIN EXTENDED\nSELECT * FROM t3\nWHERE t3.a IN (SELECT /*+ NO_SEMIJOIN() */ a FROM t1 tx)\n  AND t3.b IN (SELECT a FROM t1 ty)"
+    },
+    {
+      "line": 128,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ NO_SEMIJOIN(@subq1) */ * FROM t3\nWHERE t3.a IN (SELECT /*+ QB_NAME(`subq1`) */ a FROM t1 tx)\n  AND t3.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t1 ty)"
+    },
+    {
+      "line": 133,
+      "sql": "EXPLAIN EXTENDED\nSELECT * FROM t3\nWHERE t3.a IN (SELECT a FROM t1 tx)\n  AND t3.b IN (SELECT /*+ NO_SEMIJOIN() */ a FROM t1 ty)"
+    },
+    {
+      "line": 137,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ NO_SEMIJOIN(@`subq2`) */ * FROM t3\nWHERE t3.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t1 tx)\n  AND t3.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t1 ty)"
+    },
+    {
+      "line": 142,
+      "sql": "EXPLAIN EXTENDED\nSELECT * FROM t3\nWHERE t3.a IN (SELECT /*+ NO_SEMIJOIN() */ a FROM t1 tx)\n  AND t3.b IN (SELECT /*+ NO_SEMIJOIN() */ a FROM t1 ty)"
+    },
+    {
+      "line": 146,
+      "sql": "EXPLAIN\nSELECT /*+ NO_SEMIJOIN(@subq1) NO_SEMIJOIN(@subq2) */ * FROM t3\nWHERE t3.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t1 tx)\n  AND t3.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t1 ty)"
+    },
+    {
+      "line": 152,
+      "sql": "EXPLAIN EXTENDED\nSELECT * FROM t3\nWHERE t3.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t1 tx\n               WHERE tx.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t1 ty))"
+    },
+    {
+      "line": 157,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ NO_SEMIJOIN(@subq1) */ * FROM t3\nWHERE t3.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t1 tx\n               WHERE tx.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t1 ty))"
+    },
+    {
+      "line": 162,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ NO_SEMIJOIN(@subq2) */ * FROM t3\nWHERE t3.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t1 tx\n               WHERE tx.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t1 ty))"
+    },
+    {
+      "line": 167,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+  NO_SEMIJOIN(@subq1) NO_SEMIJOIN(@subq2) */ * FROM t3\nWHERE t3.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t1 tx\n               WHERE tx.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t1 ty))"
+    },
+    {
+      "line": 173,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq) */ * FROM t2\nWHERE t2.a IN (SELECT /*+ QB_NAME(subq) */ min(a) FROM t1 group by a)"
+    },
+    {
+      "line": 178,
+      "sql": "EXPLAIN EXTENDED\nSELECT * FROM t2 WHERE t2.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)"
+    },
+    {
+      "line": 181,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ NO_SEMIJOIN(@subq1 LOOSESCAN) */ * FROM t2\nWHERE t2.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)"
+    },
+    {
+      "line": 186,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ NO_SEMIJOIN(@subq1 FIRSTMATCH, LOOSESCAN) */ * FROM t2\nWHERE t2.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)"
+    },
+    {
+      "line": 190,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ NO_SEMIJOIN(@subq1 FIRSTMATCH, LOOSESCAN, DUPSWEEDOUT) */ *\nFROM t2\nWHERE t2.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)"
+    },
+    {
+      "line": 195,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ NO_SEMIJOIN(@subq1 FIRSTMATCH, LOOSESCAN, MATERIALIZATION,\n           DUPSWEEDOUT) */ *\nFROM t2\nWHERE t2.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)"
+    },
+    {
+      "line": 201,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ NO_SEMIJOIN(@subq1 FIRSTMATCH, MATERIALIZATION, DUPSWEEDOUT) */ *\nFROM t2\nWHERE t2.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)"
+    },
+    {
+      "line": 208,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq1 LOOSESCAN) */ * FROM t2\nWHERE t2.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)"
+    },
+    {
+      "line": 212,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq1 FIRSTMATCH) */ * FROM t2\nWHERE t2.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)"
+    },
+    {
+      "line": 216,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq1 MATERIALIZATION) */ * FROM t2\nWHERE t2.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)"
+    },
+    {
+      "line": 220,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq1 DUPSWEEDOUT) */ * FROM t2\nWHERE t2.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)"
+    },
+    {
+      "line": 224,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq1 LOOSESCAN, DUPSWEEDOUT) */ * FROM t2\nWHERE t2.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)"
+    },
+    {
+      "line": 227,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq1 LOOSESCAN, MATERIALIZATION, DUPSWEEDOUT) */ * FROM t2\nWHERE t2.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)"
+    },
+    {
+      "line": 230,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq1 LOOSESCAN, FIRSTMATCH, MATERIALIZATION,\n           DUPSWEEDOUT) */ * FROM t2\nWHERE t2.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)"
+    },
+    {
+      "line": 235,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq1 FIRSTMATCH, MATERIALIZATION, DUPSWEEDOUT) */ * FROM t2\nWHERE t2.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)"
+    },
+    {
+      "line": 244,
+      "sql": "EXPLAIN EXTENDED\nSELECT * FROM t1\nWHERE t1.b IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3 WHERE t3.b = t1.a)"
+    },
+    {
+      "line": 248,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ NO_SEMIJOIN(@subq1 FIRSTMATCH, DUPSWEEDOUT) */ * FROM t1\nWHERE t1.b IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3 WHERE t3.b = t1.a)"
+    },
+    {
+      "line": 252,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq1 LOOSESCAN, MATERIALIZATION) */ * FROM t1\nWHERE t1.b IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3 WHERE t3.b = t1.a)"
+    },
+    {
+      "line": 259,
+      "sql": "EXPLAIN EXTENDED\nSELECT * FROM t1\nWHERE t1.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)\n  AND t1.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t2)"
+    },
+    {
+      "line": 264,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq1 LOOSESCAN) SEMIJOIN(@subq2 FIRSTMATCH) */ * FROM t1\nWHERE t1.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)\n  AND t1.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t2)"
+    },
+    {
+      "line": 269,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq1 FIRSTMATCH) */ * FROM t1\nWHERE t1.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)\n  AND t1.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t2)"
+    },
+    {
+      "line": 274,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq1 FIRSTMATCH) SEMIJOIN(@subq2 FIRSTMATCH) */ * FROM t1\nWHERE t1.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)\n  AND t1.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t2)"
+    },
+    {
+      "line": 279,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq1 LOOSESCAN) SEMIJOIN(@subq2 LOOSESCAN) */ * FROM t1\nWHERE t1.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)\n  AND t1.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t2)"
+    },
+    {
+      "line": 284,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq1 FIRSTMATCH) SEMIJOIN(@subq2 LOOSESCAN) */ * FROM t1\nWHERE t1.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)\n  AND t1.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t2)"
+    },
+    {
+      "line": 289,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq1 FIRSTMATCH, LOOSESCAN)\n           SEMIJOIN(@subq2 MATERIALIZATION, DUPSWEEDOUT) */ * FROM t1\nWHERE t1.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)\n  AND t1.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t2)"
+    },
+    {
+      "line": 295,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq1 MATERIALIZATION, DUPSWEEDOUT)\n           SEMIJOIN(@subq2 FIRSTMATCH, LOOSESCAN) */ * FROM t1\nWHERE t1.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)\n  AND t1.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t2)"
+    },
+    {
+      "line": 301,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq1 MATERIALIZATION, FIRSTMATCH)\n           SEMIJOIN(@subq2 LOOSESCAN, DUPSWEEDOUT) */ * FROM t1\nWHERE t1.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)\n  AND t1.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t2)"
+    },
+    {
+      "line": 307,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ NO_SEMIJOIN(@subq1 LOOSESCAN)\n           NO_SEMIJOIN(@subq2 FIRSTMATCH) */ * FROM t1\nWHERE t1.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)\n  AND t1.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t2)"
+    },
+    {
+      "line": 313,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ NO_SEMIJOIN(@subq1 LOOSESCAN, FIRSTMATCH)\n           NO_SEMIJOIN(@subq2 FIRSTMATCH, LOOSESCAN) */ * FROM t1\nWHERE t1.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)\n  AND t1.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t2)"
+    },
+    {
+      "line": 319,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ NO_SEMIJOIN(@subq1 LOOSESCAN, FIRSTMATCH, DUPSWEEDOUT)\n           NO_SEMIJOIN(@subq2 FIRSTMATCH, LOOSESCAN, DUPSWEEDOUT) */ * FROM t1\nWHERE t1.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)\n  AND t1.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t2)"
+    },
+    {
+      "line": 325,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq1 MATERIALIZATION)\n           SEMIJOIN(@subq2 MATERIALIZATION) */ * FROM t1\nWHERE t1.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)\n  AND t1.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t2)"
+    },
+    {
+      "line": 331,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq1 MATERIALIZATION)\n           SEMIJOIN(@subq2 DUPSWEEDOUT) */ * FROM t1\nWHERE t1.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)\n  AND t1.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t2)"
+    },
+    {
+      "line": 337,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq1 MATERIALIZATION)\n           SEMIJOIN(@subq2 LOOSESCAN, FIRSTMATCH, DUPSWEEDOUT) */ * FROM t1\nWHERE t1.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)\n  AND t1.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t2)"
+    },
+    {
+      "line": 344,
+      "sql": "EXPLAIN EXTENDED\nSELECT * FROM t1\nWHERE t1.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3\n               WHERE t3.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t2))"
+    },
+    {
+      "line": 349,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ NO_SEMIJOIN(@subq1 FIRSTMATCH) */ * FROM t1\nWHERE t1.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3\n               WHERE t3.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t2))"
+    },
+    {
+      "line": 354,
+      "sql": "EXPLAIN\nSELECT /*+ NO_SEMIJOIN(@subq1 FIRSTMATCH, LOOSESCAN, MATERIALIZATION,\n           DUPSWEEDOUT) */ *\nFROM t1\nWHERE t1.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3\n               WHERE t3.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t2))"
+    },
+    {
+      "line": 363,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq1 FIRSTMATCH) */ * FROM t1\nWHERE t1.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3\n               WHERE t3.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t2))"
+    },
+    {
+      "line": 368,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq1 LOOSESCAN) */ * FROM t1\nWHERE t1.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3\n               WHERE t3.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t2))"
+    },
+    {
+      "line": 373,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq1 DUPSWEEDOUT) */ * FROM t1\nWHERE t1.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3\n               WHERE t3.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t2))"
+    },
+    {
+      "line": 378,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq1 FIRSTMATCH, DUPSWEEDOUT) */ * FROM t1\nWHERE t1.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3\n               WHERE t3.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t2))"
+    },
+    {
+      "line": 382,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq1 MATERIALIZATION, FIRSTMATCH, LOOSESCAN,\n           DUPSWEEDOUT) */ * FROM t1\nWHERE t1.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3\n               WHERE t3.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t2))"
+    },
+    {
+      "line": 389,
+      "sql": "PREPARE stmt1 FROM \"EXPLAIN EXTENDED\nSELECT /*+ NO_SEMIJOIN(@subq1 FIRSTMATCH, LOOSESCAN)\n           NO_SEMIJOIN(@subq2 FIRSTMATCH, LOOSESCAN) */ * FROM t1\nWHERE t1.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)\n  AND t1.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t2)\""
+    },
+    {
+      "line": 394,
+      "sql": "EXECUTE stmt1"
+    },
+    {
+      "line": 395,
+      "sql": "EXECUTE stmt1"
+    },
+    {
+      "line": 396,
+      "sql": "DEALLOCATE PREPARE stmt1"
+    },
+    {
+      "line": 398,
+      "sql": "SET optimizer_switch = default"
+    },
+    {
+      "line": 402,
+      "sql": "SET optimizer_switch = 'semijoin=off'"
+    },
+    {
+      "line": 404,
+      "sql": "EXPLAIN EXTENDED\nSELECT * FROM t2 WHERE t2.a IN (SELECT a FROM t1)"
+    },
+    {
+      "line": 407,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ NO_SEMIJOIN(@subq) */ * FROM t2\nWHERE t2.a IN (SELECT /*+ QB_NAME(subq) */ a FROM t1)"
+    },
+    {
+      "line": 411,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq) */ * FROM t2\nWHERE t2.a IN (SELECT /*+ QB_NAME(subq) */ a FROM t1)"
+    },
+    {
+      "line": 416,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq FIRSTMATCH) */ * FROM t2\nWHERE t2.a IN (SELECT /*+ QB_NAME(subq) */ a FROM t1)"
+    },
+    {
+      "line": 421,
+      "sql": "EXPLAIN EXTENDED\nSELECT * FROM t3\nWHERE t3.a IN (SELECT a FROM t1 tx)\n  AND t3.b IN (SELECT a FROM t1 ty)"
+    },
+    {
+      "line": 426,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq1) */ * FROM t3\nWHERE t3.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t1 tx)\n  AND t3.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t1 ty)"
+    },
+    {
+      "line": 431,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq2) */ * FROM t3\nWHERE t3.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t1 tx)\n  AND t3.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t1 ty)"
+    },
+    {
+      "line": 436,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq1) SEMIJOIN(@subq2) */ * FROM t3\nWHERE t3.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t1 tx)\n  AND t3.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t1 ty)"
+    },
+    {
+      "line": 442,
+      "sql": "EXPLAIN EXTENDED\nSELECT * FROM t3\nWHERE t3.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t1 tx\n               WHERE tx.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t1 ty))"
+    },
+    {
+      "line": 447,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq1) */ * FROM t3\nWHERE t3.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t1 tx\n               WHERE tx.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t1 ty))"
+    },
+    {
+      "line": 452,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq2) */ * FROM t3\nWHERE t3.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t1 tx\n               WHERE tx.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t1 ty))"
+    },
+    {
+      "line": 457,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq1) SEMIJOIN(@subq2) */ * FROM t3\nWHERE t3.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t1 tx\n               WHERE tx.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t1 ty))"
+    },
+    {
+      "line": 463,
+      "sql": "SET optimizer_switch='semijoin=on'"
+    },
+    {
+      "line": 464,
+      "sql": "SET optimizer_switch='loosescan=off'"
+    },
+    {
+      "line": 466,
+      "sql": "EXPLAIN EXTENDED\nSELECT * FROM t2 WHERE t2.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)"
+    },
+    {
+      "line": 469,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ NO_SEMIJOIN(@subq1 LOOSESCAN) */ * FROM t2\nWHERE t2.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)"
+    },
+    {
+      "line": 473,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ NO_SEMIJOIN(@subq1 FIRSTMATCH) */ * FROM t2\nWHERE t2.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)"
+    },
+    {
+      "line": 477,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ NO_SEMIJOIN(@subq1 FIRSTMATCH, DUPSWEEDOUT) */ *\nFROM t2\nWHERE t2.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)"
+    },
+    {
+      "line": 483,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq1 LOOSESCAN) */ * FROM t2\nWHERE t2.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)"
+    },
+    {
+      "line": 487,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq1 MATERIALIZATION) */ * FROM t2\nWHERE t2.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)"
+    },
+    {
+      "line": 491,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq1 LOOSESCAN, DUPSWEEDOUT) */ * FROM t2\nWHERE t2.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)"
+    },
+    {
+      "line": 494,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq1 LOOSESCAN, MATERIALIZATION, DUPSWEEDOUT) */ * FROM t2\nWHERE t2.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)"
+    },
+    {
+      "line": 497,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq1 LOOSESCAN, FIRSTMATCH, MATERIALIZATION,\n           DUPSWEEDOUT) */ * FROM t2\nWHERE t2.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)"
+    },
+    {
+      "line": 503,
+      "sql": "SET optimizer_switch='firstmatch=off'"
+    },
+    {
+      "line": 506,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq1 FIRSTMATCH, MATERIALIZATION, DUPSWEEDOUT) */ * FROM t2\nWHERE t2.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)"
+    },
+    {
+      "line": 510,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ NO_SEMIJOIN(@subq1 MATERIALIZATION, DUPSWEEDOUT) */ * FROM t2\nWHERE t2.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)"
+    },
+    {
+      "line": 520,
+      "sql": "EXPLAIN EXTENDED\nSELECT * FROM t1\nWHERE t1.b IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3 WHERE t3.b = t1.a)"
+    },
+    {
+      "line": 524,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ NO_SEMIJOIN(@subq1 FIRSTMATCH, DUPSWEEDOUT) */ * FROM t1\nWHERE t1.b IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3 WHERE t3.b = t1.a)"
+    },
+    {
+      "line": 528,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq1 LOOSESCAN, FIRSTMATCH) */ * FROM t1\nWHERE t1.b IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3 WHERE t3.b = t1.a)"
+    },
+    {
+      "line": 535,
+      "sql": "EXPLAIN EXTENDED\nSELECT * FROM t1\nWHERE t1.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)\n  AND t1.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t2)"
+    },
+    {
+      "line": 540,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq1 LOOSESCAN, FIRSTMATCH)\n       \t   SEMIJOIN(@subq2 LOOSESCAN, FIRSTMATCH) */ * FROM t1\nWHERE t1.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)\n  AND t1.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t2)"
+    },
+    {
+      "line": 546,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq1 FIRSTMATCH) */ * FROM t1\nWHERE t1.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)\n  AND t1.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t2)"
+    },
+    {
+      "line": 551,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq1 FIRSTMATCH) SEMIJOIN(@subq2 FIRSTMATCH) */ * FROM t1\nWHERE t1.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)\n  AND t1.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t2)"
+    },
+    {
+      "line": 556,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq1 FIRSTMATCH) SEMIJOIN(@subq2 LOOSESCAN) */ * FROM t1\nWHERE t1.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)\n  AND t1.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t2)"
+    },
+    {
+      "line": 561,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq1 FIRSTMATCH, LOOSESCAN)\n           SEMIJOIN(@subq2 MATERIALIZATION, DUPSWEEDOUT) */ * FROM t1\nWHERE t1.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)\n  AND t1.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t2)"
+    },
+    {
+      "line": 567,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ NO_SEMIJOIN(@subq1 DUPSWEEDOUT)\n           NO_SEMIJOIN(@subq2 DUPSWEEDOUT) */ * FROM t1\nWHERE t1.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)\n  AND t1.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t2)"
+    },
+    {
+      "line": 573,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq1 MATERIALIZATION)\n           SEMIJOIN(@subq2 MATERIALIZATION) */ * FROM t1\nWHERE t1.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)\n  AND t1.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t2)"
+    },
+    {
+      "line": 579,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ NO_SEMIJOIN(@subq1 DUPSWEEDOUT) */ * FROM t1\nWHERE t1.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)\n  AND t1.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t2)"
+    },
+    {
+      "line": 584,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ NO_SEMIJOIN(@subq2 DUPSWEEDOUT) */ * FROM t1\nWHERE t1.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)\n  AND t1.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t2)"
+    },
+    {
+      "line": 590,
+      "sql": "SET optimizer_switch='firstmatch=on,loosescan=on,materialization=on,duplicateweedout=off'"
+    },
+    {
+      "line": 593,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ NO_SEMIJOIN(@subq1 LOOSESCAN, FIRSTMATCH, MATERIALIZATION) */ *\nFROM t2\nWHERE t2.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)"
+    },
+    {
+      "line": 602,
+      "sql": "EXPLAIN EXTENDED\nSELECT * FROM t1\nWHERE t1.b IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3 WHERE t3.b = t1.a)"
+    },
+    {
+      "line": 606,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ NO_SEMIJOIN(@subq1 FIRSTMATCH) */ * FROM t1\nWHERE t1.b IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3 WHERE t3.b = t1.a)"
+    },
+    {
+      "line": 610,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq1 LOOSESCAN, MATERIALIZATION) */ * FROM t1\nWHERE t1.b IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3 WHERE t3.b = t1.a)"
+    },
+    {
+      "line": 616,
+      "sql": "SET optimizer_switch='firstmatch=off,loosescan=off,materialization=off,duplicateweedout=off'"
+    },
+    {
+      "line": 618,
+      "sql": "EXPLAIN EXTENDED\nSELECT * FROM t2 WHERE t2.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)"
+    },
+    {
+      "line": 621,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ NO_SEMIJOIN(@subq1 LOOSESCAN, DUPSWEEDOUT) */ *\nFROM t2\nWHERE t2.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)"
+    },
+    {
+      "line": 626,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq1 FIRSTMATCH, MATERIALIZATION) */ *\nFROM t2\nWHERE t2.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)"
+    },
+    {
+      "line": 636,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq1 LOOSESCAN, MATERIALIZATION) */ * FROM t1\nWHERE t1.b IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3 WHERE t3.b = t1.a)"
+    },
+    {
+      "line": 640,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq1 LOOSESCAN, FIRSTMATCH) */ * FROM t1\nWHERE t1.b IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3 WHERE t3.b = t1.a)"
+    },
+    {
+      "line": 645,
+      "sql": "SET optimizer_switch = default"
+    },
+    {
+      "line": 648,
+      "sql": "PREPARE stmt1 FROM \"EXPLAIN EXTENDED\nSELECT /*+ NO_SEMIJOIN(@subq1 FIRSTMATCH, LOOSESCAN)\n           NO_SEMIJOIN(@subq2 FIRSTMATCH, LOOSESCAN) */ * FROM t1\nWHERE t1.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)\n  AND t1.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t2)\""
+    },
+    {
+      "line": 653,
+      "sql": "EXECUTE stmt1"
+    },
+    {
+      "line": 654,
+      "sql": "SET optimizer_switch = 'duplicateweedout=off'"
+    },
+    {
+      "line": 656,
+      "sql": "EXECUTE stmt1"
+    },
+    {
+      "line": 657,
+      "sql": "SET optimizer_switch = 'duplicateweedout=on'"
+    },
+    {
+      "line": 659,
+      "sql": "EXECUTE stmt1"
+    },
+    {
+      "line": 660,
+      "sql": "DEALLOCATE PREPARE stmt1"
+    },
+    {
+      "line": 662,
+      "sql": "SET optimizer_switch = default"
+    },
+    {
+      "line": 666,
+      "sql": "EXPLAIN EXTENDED\nSELECT * FROM t2\nWHERE t2.a IN (SELECT /*+ NO_SEMIJOIN() SEMIJOIN() */ a FROM t1)"
+    },
+    {
+      "line": 670,
+      "sql": "EXPLAIN EXTENDED\nSELECT * FROM t2\nWHERE t2.a IN (SELECT /*+ SEMIJOIN() NO_SEMIJOIN() */ a FROM t1)"
+    },
+    {
+      "line": 674,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ NO_SEMIJOIN(@subq) */ * FROM t2\nWHERE t2.a IN (SELECT /*+ QB_NAME(subq) SEMIJOIN() */ a FROM t1)"
+    },
+    {
+      "line": 678,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq) */ * FROM t2\nWHERE t2.a IN (SELECT /*+ QB_NAME(subq) NO_SEMIJOIN() */ a FROM t1)"
+    },
+    {
+      "line": 682,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq) */ * FROM t2\nWHERE t2.a IN (SELECT /*+ QB_NAME(subq) SEMIJOIN() */ a FROM t1)"
+    },
+    {
+      "line": 685,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ NO_SEMIJOIN(@subq) */ * FROM t2\nWHERE t2.a IN (SELECT /*+ QB_NAME(subq) NO_SEMIJOIN() */ a FROM t1)"
+    },
+    {
+      "line": 690,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq1 LOOSESCAN) SEMIJOIN(@subq2 FIRSTMATCH) */ * FROM t1\nWHERE t1.a IN (SELECT /*+ QB_NAME(subq1) NO_SEMIJOIN() */ a FROM t3)\n  AND t1.b IN (SELECT /*+ QB_NAME(subq2) SEMIJOIN(LOOSESCAN) */ a FROM t2)"
+    },
+    {
+      "line": 694,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq1 LOOSESCAN) SEMIJOIN(@subq2 FIRSTMATCH) */ * FROM t1\nWHERE t1.a IN (SELECT /*+ QB_NAME(subq1) NO_SEMIJOIN(LOOSESCAN) */ a FROM t3)\n  AND t1.b IN (SELECT /*+ QB_NAME(subq2) SEMIJOIN(LOOSESCAN) */ a FROM t2)"
+    },
+    {
+      "line": 699,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq1 LOOSESCAN) SEMIJOIN(@subq1 FIRSTMATCH) */ * FROM t1\nWHERE t1.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)\n  AND t1.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t2)"
+    },
+    {
+      "line": 703,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq1 LOOSESCAN) NO_SEMIJOIN(@subq1 LOOSESCAN) */ *\nFROM t1\nWHERE t1.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)\n  AND t1.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t2)"
+    },
+    {
+      "line": 708,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ NO_SEMIJOIN(@subq1 LOOSESCAN) NO_SEMIJOIN(@subq1 FIRSTMATCH) */ *\nFROM t1\nWHERE t1.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)\n  AND t1.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t2)"
+    },
+    {
+      "line": 715,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq1 INTOEXISTS) NO_SEMIJOIN(@subq2 INTOEXISTS) */ *\nFROM t1\nWHERE t1.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)\n  AND t1.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t2)"
+    },
+    {
+      "line": 723,
+      "sql": "EXPLAIN EXTENDED\nSELECT * FROM t2 WHERE t2.a IN (SELECT /*+ SUBQUERY(INTOEXISTS) */ a FROM t1)"
+    },
+    {
+      "line": 725,
+      "sql": "EXPLAIN\nSELECT /*+ SUBQUERY(@subq MATERIALIZATION) */ * FROM t2\nWHERE t2.a IN (SELECT /*+ QB_NAME(subq) */ a FROM t1)"
+    },
+    {
+      "line": 729,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SUBQUERY(@subq1 INTOEXISTS) SUBQUERY(@subq2 MATERIALIZATION) */ *\nFROM t3\nWHERE t3.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t1 tx)\n  AND t3.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t1 ty)"
+    },
+    {
+      "line": 735,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SUBQUERY(@subq1 INTOEXISTS) SUBQUERY(@subq2 MATERIALIZATION) */ *\nFROM t3\nWHERE t3.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t1 tx\n               WHERE tx.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t1 ty))"
+    },
+    {
+      "line": 740,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SUBQUERY(@subq1 MATERIALIZATION) SUBQUERY(@subq2 INTOEXISTS) */ *\nFROM t3\nWHERE t3.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t1 tx\n               WHERE tx.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t1 ty))"
+    },
+    {
+      "line": 747,
+      "sql": "EXPLAIN EXTENDED\nSELECT * FROM t2\nWHERE t2.a IN (SELECT /*+ QB_NAME(subq) */ min(a) FROM t1 group by a)"
+    },
+    {
+      "line": 751,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SUBQUERY(@subq INTOEXISTS) */ * FROM t2\nWHERE t2.a IN (SELECT /*+ QB_NAME(subq) */ min(a) FROM t1 group by a)"
+    },
+    {
+      "line": 756,
+      "sql": "EXPLAIN EXTENDED\nSELECT a, a IN (SELECT a FROM t1) FROM t2"
+    },
+    {
+      "line": 759,
+      "sql": "EXPLAIN EXTENDED\nSELECT a, a IN (SELECT /*+ SUBQUERY(MATERIALIZATION) */ a FROM t1) FROM t2"
+    },
+    {
+      "line": 761,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SUBQUERY(@subq MATERIALIZATION) */ a,\n       a IN (SELECT /*+ QB_NAME(subq) */ a FROM t1) FROM t2"
+    },
+    {
+      "line": 766,
+      "sql": "EXPLAIN EXTENDED\nSELECT * FROM t2\nWHERE t2.a IN (SELECT /*+ QB_NAME(subq) */ sum(b) FROM t1 group by a)"
+    },
+    {
+      "line": 770,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SUBQUERY(@subq MATERIALIZATION) */ * FROM t2\nWHERE t2.a IN (SELECT /*+ QB_NAME(subq) */ sum(b) FROM t1 group by a)"
+    },
+    {
+      "line": 775,
+      "sql": "PREPARE stmt1 FROM \"EXPLAIN\nSELECT /*+ SUBQUERY(@subq1 MATERIALIZATION)\n           SUBQUERY(@subq2 INTOEXISTS) */ * FROM t1\nWHERE t1.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t3)\n  AND t1.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t2)\""
+    },
+    {
+      "line": 780,
+      "sql": "EXECUTE stmt1"
+    },
+    {
+      "line": 781,
+      "sql": "EXECUTE stmt1"
+    },
+    {
+      "line": 782,
+      "sql": "DEALLOCATE PREPARE stmt1"
+    },
+    {
+      "line": 785,
+      "sql": "SET optimizer_switch='materialization=off'"
+    },
+    {
+      "line": 787,
+      "sql": "EXPLAIN EXTENDED\nSELECT * FROM t2\nWHERE t2.a IN (SELECT /*+ QB_NAME(subq) */ min(a) FROM t1 group by a)"
+    },
+    {
+      "line": 791,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SUBQUERY(@subq MATERIALIZATION) */ * FROM t2\nWHERE t2.a IN (SELECT /*+ QB_NAME(subq) */ min(a) FROM t1 group by a)"
+    },
+    {
+      "line": 795,
+      "sql": "SET optimizer_switch='materialization=on'"
+    },
+    {
+      "line": 797,
+      "sql": "EXPLAIN EXTENDED\nSELECT a, a IN (SELECT a FROM t1) FROM t2"
+    },
+    {
+      "line": 800,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SUBQUERY(@subq MATERIALIZATION) */ a,\n       a IN (SELECT /*+ QB_NAME(subq) */ a FROM t1) FROM t2"
+    },
+    {
+      "line": 805,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SUBQUERY(@subq1 MATERIALIZATION, INTOEXISTS)\n       SUBQUERY(@subq2 MATERIALIZATION, INTOEXISTS) */ *\nFROM t3\nWHERE t3.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t1 tx)\n  AND t3.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t1 ty)"
+    },
+    {
+      "line": 812,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SUBQUERY(@subq1 FIRSTMATCH) SUBQUERY(@subq2 LOOSESCAN) */ *\nFROM t3\nWHERE t3.a IN (SELECT /*+ QB_NAME(subq1) */ a FROM t1 tx)\n  AND t3.b IN (SELECT /*+ QB_NAME(subq2) */ a FROM t1 ty)"
+    },
+    {
+      "line": 818,
+      "sql": "SET optimizer_switch= default"
+    },
+    {
+      "line": 822,
+      "sql": "EXPLAIN EXTENDED\nSELECT * FROM t2\nWHERE t2.a IN (SELECT /*+ SUBQUERY(MATERIALIZATION) SUBQUERY(INTOEXISTS) */ a\nFROM t1)"
+    },
+    {
+      "line": 827,
+      "sql": "EXPLAIN EXTENDED\nSELECT * FROM t2\nWHERE t2.a IN (SELECT /*+ SUBQUERY(INTOEXISTS) SUBQUERY(MATERIALIZATION) */ a\nFROM t1)"
+    },
+    {
+      "line": 832,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SUBQUERY(@subq MATERIALIZATION) */ * FROM t2\nWHERE t2.a IN (SELECT /*+ QB_NAME(subq) SUBQUERY(INTOEXISTS) */ a FROM t1)"
+    },
+    {
+      "line": 836,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SUBQUERY(@subq INTOEXISTS) */ * FROM t2\nWHERE t2.a IN (SELECT /*+ QB_NAME(subq) SUBQUERY(MATERIALIZATION) */ a FROM t1)"
+    },
+    {
+      "line": 843,
+      "sql": "EXPLAIN EXTENDED\nSELECT * FROM t2\nWHERE t2.a IN (SELECT /*+ SUBQUERY(INTOEXISTS) SEMIJOIN() */ a FROM t1)"
+    },
+    {
+      "line": 847,
+      "sql": "EXPLAIN EXTENDED\nSELECT * FROM t2\nWHERE t2.a IN (SELECT /*+ NO_SEMIJOIN() SUBQUERY(MATERIALIZATION) */ a FROM t1)"
+    },
+    {
+      "line": 851,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SUBQUERY(@subq MATERIALIZATION) */ * FROM t2\nWHERE t2.a IN (SELECT /*+ QB_NAME(subq) SEMIJOIN() */ a FROM t1)"
+    },
+    {
+      "line": 854,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SUBQUERY(@subq INTOEXISTS) */ * FROM t2\nWHERE t2.a IN (SELECT /*+ QB_NAME(subq) NO_SEMIJOIN() */ a FROM t1)"
+    },
+    {
+      "line": 857,
+      "sql": "EXPLAIN EXTENDED\nSELECT /*+ SEMIJOIN(@subq FIRSTMATCH) */ * FROM t2\nWHERE t2.a IN (SELECT /*+ QB_NAME(subq) SUBQUERY(@subq INTOEXISTS) */ a FROM t1)"
+    },
+    {
+      "line": 861,
+      "sql": "DROP TABLE t1,t2,t3"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t1\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.t1\tanalyze\tstatus\tOK",
+      "test.t2\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.t2\tanalyze\tstatus\tOK",
+      "test.t3\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.t3\tanalyze\tstatus\tOK"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\tPRIMARY\t4\tNULL\t4\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\tPRIMARY\t4\tNULL\t4\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\tPRIMARY\t4\tNULL\t4\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\tPRIMARY\t4\tNULL\t4\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\tPRIMARY\t4\tNULL\t4\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\tPRIMARY\t4\tNULL\t4\t100.00\tUsing index"
+    ],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t4\t100.00",
+      "2\tDERIVED\tt2\tindex\tNULL\ta\t4\tNULL\t4\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t4\t100.00",
+      "2\tDERIVED\tt2\tindex\tNULL\ta\t4\tNULL\t4\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\tPRIMARY\t4\tNULL\t4\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\tPRIMARY\t4\tNULL\t4\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\tPRIMARY\t4\tNULL\t4\t100.00\tUsing index"
+    ],
+    [
+      "a",
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    [
+      "a",
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    [
+      "a",
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    [
+      "a",
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    [
+      "a",
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    [
+      "a",
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    [
+      "a",
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    [
+      "a",
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    [
+      "a",
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    [
+      "a",
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\tPRIMARY\t4\tNULL\t4\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\tPRIMARY\t4\tNULL\t4\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\tPRIMARY\t4\tNULL\t4\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\tPRIMARY\t4\tNULL\t4\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\tPRIMARY\t4\tNULL\t4\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\tPRIMARY\t4\tNULL\t4\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\tPRIMARY\t4\tNULL\t4\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\tPRIMARY\t4\tNULL\t4\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\tPRIMARY\t4\tNULL\t4\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\tPRIMARY\t4\tNULL\t4\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\tPRIMARY\t4\tNULL\t4\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\tPRIMARY\t4\tNULL\t4\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\tPRIMARY\t4\tNULL\t4\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\tPRIMARY\t4\tNULL\t4\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\tPRIMARY\t4\tNULL\t4\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t4\t100.00",
+      "2\tDERIVED\tt2\tindex\tNULL\ta\t4\tNULL\t4\t100.00\tUsing index"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t1\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.t1\tanalyze\tstatus\tOK",
+      "test.t2\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.t2\tanalyze\tstatus\tOK",
+      "test.t3\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.t3\tanalyze\tstatus\tOK"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\tindex\tPRIMARY\tPRIMARY\t4\tNULL\t4\t100.00\tUsing index",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t1.a\t1\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt2\tindex\tNULL\ta\t4\tNULL\t6\t100.00\tUsing where; Using index",
+      "2\tDEPENDENT SUBQUERY\tt1\tunique_subquery\tPRIMARY\tPRIMARY\t4\tfunc\t1\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt2\tindex\tNULL\ta\t4\tNULL\t6\t100.00\tUsing where; Using index",
+      "2\tDEPENDENT SUBQUERY\tt1\tunique_subquery\tPRIMARY\tPRIMARY\t4\tfunc\t1\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tALL\ta\tNULL\tNULL\tNULL\t4\t100.00\tUsing where",
+      "1\tPRIMARY\ttx\teq_ref\tPRIMARY\tPRIMARY\t4\ttest.t3.a\t1\t100.00\tUsing index",
+      "1\tPRIMARY\tty\teq_ref\tPRIMARY\tPRIMARY\t4\ttest.t3.b\t1\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tALL\tNULL\tNULL\tNULL\tNULL\t4\t100.00\tUsing where",
+      "1\tPRIMARY\tty\teq_ref\tPRIMARY\tPRIMARY\t4\ttest.t3.b\t1\t100.00\tUsing index",
+      "2\tDEPENDENT SUBQUERY\ttx\tunique_subquery\tPRIMARY\tPRIMARY\t4\tfunc\t1\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tALL\tNULL\tNULL\tNULL\tNULL\t4\t100.00\tUsing where",
+      "1\tPRIMARY\tty\teq_ref\tPRIMARY\tPRIMARY\t4\ttest.t3.b\t1\t100.00\tUsing index",
+      "2\tDEPENDENT SUBQUERY\ttx\tunique_subquery\tPRIMARY\tPRIMARY\t4\tfunc\t1\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tALL\ta\tNULL\tNULL\tNULL\t4\t100.00\tUsing where",
+      "1\tPRIMARY\ttx\teq_ref\tPRIMARY\tPRIMARY\t4\ttest.t3.a\t1\t100.00\tUsing index",
+      "3\tDEPENDENT SUBQUERY\tty\tunique_subquery\tPRIMARY\tPRIMARY\t4\tfunc\t1\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tALL\ta\tNULL\tNULL\tNULL\t4\t100.00\tUsing where",
+      "1\tPRIMARY\ttx\teq_ref\tPRIMARY\tPRIMARY\t4\ttest.t3.a\t1\t100.00\tUsing index",
+      "3\tDEPENDENT SUBQUERY\tty\tunique_subquery\tPRIMARY\tPRIMARY\t4\tfunc\t1\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tALL\tNULL\tNULL\tNULL\tNULL\t4\t100.00\tUsing where",
+      "3\tDEPENDENT SUBQUERY\tty\tunique_subquery\tPRIMARY\tPRIMARY\t4\tfunc\t1\t100.00\tUsing index",
+      "2\tDEPENDENT SUBQUERY\ttx\tunique_subquery\tPRIMARY\tPRIMARY\t4\tfunc\t1\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tPRIMARY\tt3\tALL\tNULL\tNULL\tNULL\tNULL\t4\tUsing where",
+      "3\tDEPENDENT SUBQUERY\tty\tunique_subquery\tPRIMARY\tPRIMARY\t4\tfunc\t1\tUsing index",
+      "2\tDEPENDENT SUBQUERY\ttx\tunique_subquery\tPRIMARY\tPRIMARY\t4\tfunc\t1\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tALL\ta\tNULL\tNULL\tNULL\t4\t100.00",
+      "1\tPRIMARY\ttx\teq_ref\tPRIMARY\tPRIMARY\t4\ttest.t3.a\t1\t100.00\tUsing where",
+      "1\tPRIMARY\tty\teq_ref\tPRIMARY\tPRIMARY\t4\ttest.tx.b\t1\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tALL\tNULL\tNULL\tNULL\tNULL\t4\t100.00\tUsing where",
+      "2\tDEPENDENT SUBQUERY\ttx\teq_ref\tPRIMARY\tPRIMARY\t4\tfunc\t1\t100.00\tUsing where",
+      "2\tDEPENDENT SUBQUERY\tty\teq_ref\tPRIMARY\tPRIMARY\t4\ttest.tx.b\t1\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tALL\ta\tNULL\tNULL\tNULL\t4\t100.00",
+      "1\tPRIMARY\ttx\teq_ref\tPRIMARY\tPRIMARY\t4\ttest.t3.a\t1\t100.00\tUsing where",
+      "3\tDEPENDENT SUBQUERY\tty\tunique_subquery\tPRIMARY\tPRIMARY\t4\tfunc\t1\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tALL\tNULL\tNULL\tNULL\tNULL\t4\t100.00\tUsing where",
+      "2\tDEPENDENT SUBQUERY\ttx\tunique_subquery\tPRIMARY\tPRIMARY\t4\tfunc\t1\t100.00\tUsing where",
+      "3\tDEPENDENT SUBQUERY\tty\tunique_subquery\tPRIMARY\tPRIMARY\t4\tfunc\t1\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<subquery2>\tALL\tdistinct_key\tNULL\tNULL\tNULL\t4\t100.00",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\t<subquery2>.min(a)\t1\t100.00\tUsing index",
+      "2\tMATERIALIZED\tt1\tindex\tNULL\tPRIMARY\t4\tNULL\t4\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tindex\ta\ta\t4\tNULL\t4\t100.00\tUsing index; LooseScan",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t3.a\t1\t25.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt2\tindex\ta\ta\t4\tNULL\t6\t100.00\tUsing index",
+      "1\tPRIMARY\tt3\tref\ta\ta\t4\ttest.t2.a\t1\t100.00\tUsing index; FirstMatch(t2)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tindex\ta\ta\t4\tNULL\t4\t100.00\tUsing index; Start temporary",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t3.a\t1\t25.00\tUsing index; End temporary"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt2\tindex\ta\ta\t4\tNULL\t6\t100.00\tUsing index",
+      "1\tPRIMARY\t<subquery2>\teq_ref\tdistinct_key\tdistinct_key\t4\tfunc\t1\t100.00",
+      "2\tMATERIALIZED\tt3\tindex\ta\ta\t4\tNULL\t4\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tindex\ta\ta\t4\tNULL\t4\t100.00\tUsing index; Start temporary",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t3.a\t1\t25.00\tUsing index; End temporary"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tindex\ta\ta\t4\tNULL\t4\t100.00\tUsing index; LooseScan",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t3.a\t1\t25.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tindex\ta\ta\t4\tNULL\t4\t100.00\tUsing index; LooseScan",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t3.a\t1\t25.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt2\tindex\ta\ta\t4\tNULL\t6\t100.00\tUsing index",
+      "1\tPRIMARY\tt3\tref\ta\ta\t4\ttest.t2.a\t1\t100.00\tUsing index; FirstMatch(t2)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt2\tindex\ta\ta\t4\tNULL\t6\t100.00\tUsing index",
+      "1\tPRIMARY\t<subquery2>\teq_ref\tdistinct_key\tdistinct_key\t4\tfunc\t1\t100.00",
+      "2\tMATERIALIZED\tt3\tindex\ta\ta\t4\tNULL\t4\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tindex\ta\ta\t4\tNULL\t4\t100.00\tUsing index; Start temporary",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t3.a\t1\t25.00\tUsing index; End temporary"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tindex\ta\ta\t4\tNULL\t4\t100.00\tUsing index; LooseScan",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t3.a\t1\t25.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tindex\ta\ta\t4\tNULL\t4\t100.00\tUsing index; LooseScan",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t3.a\t1\t25.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tindex\ta\ta\t4\tNULL\t4\t100.00\tUsing index; LooseScan",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t3.a\t1\t25.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt2\tindex\ta\ta\t4\tNULL\t6\t100.00\tUsing index",
+      "1\tPRIMARY\tt3\tref\ta\ta\t4\ttest.t2.a\t1\t100.00\tUsing index; FirstMatch(t2)",
+      "For this query LooseScan and Materialization is not applicable"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\tALL\tPRIMARY\tNULL\tNULL\tNULL\t4\t100.00\tUsing where",
+      "1\tPRIMARY\tt3\tref\ta\ta\t4\ttest.t1.b\t1\t100.00\tUsing where; FirstMatch(t1)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tALL\ta\tNULL\tNULL\tNULL\t4\t100.00\tUsing where; Start temporary",
+      "1\tPRIMARY\tt1\teq_ref\tPRIMARY\tPRIMARY\t4\ttest.t3.b\t1\t25.00\tUsing where; End temporary"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tALL\ta\tNULL\tNULL\tNULL\t4\t100.00\tUsing where; Start temporary",
+      "1\tPRIMARY\tt1\teq_ref\tPRIMARY\tPRIMARY\t4\ttest.t3.b\t1\t25.00\tUsing where; End temporary"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tindex\ta\ta\t4\tNULL\t4\t100.00\tUsing index; LooseScan",
+      "1\tPRIMARY\tt1\teq_ref\tPRIMARY\tPRIMARY\t4\ttest.t3.a\t1\t25.00\tUsing where",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t1.b\t1\t66.67\tUsing index; FirstMatch(t1)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tindex\ta\ta\t4\tNULL\t4\t100.00\tUsing index; LooseScan",
+      "1\tPRIMARY\tt1\teq_ref\tPRIMARY\tPRIMARY\t4\ttest.t3.a\t1\t25.00\tUsing where",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t1.b\t1\t66.67\tUsing index; FirstMatch(t1)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\tALL\tPRIMARY\tNULL\tNULL\tNULL\t4\t100.00\tUsing where",
+      "1\tPRIMARY\tt3\tref\ta\ta\t4\ttest.t1.a\t1\t100.00\tUsing index; FirstMatch(t1)",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t1.b\t1\t66.67\tUsing index; FirstMatch(t3)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\tALL\tPRIMARY\tNULL\tNULL\tNULL\t4\t100.00\tUsing where",
+      "1\tPRIMARY\tt3\tref\ta\ta\t4\ttest.t1.a\t1\t100.00\tUsing index; FirstMatch(t1)",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t1.b\t1\t66.67\tUsing index; FirstMatch(t3)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tindex\ta\ta\t4\tNULL\t4\t100.00\tUsing index; LooseScan",
+      "1\tPRIMARY\tt1\teq_ref\tPRIMARY\tPRIMARY\t4\ttest.t3.a\t1\t25.00\tUsing where",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t1.b\t1\t66.67\tUsing index; Start temporary; End temporary"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\tALL\tPRIMARY\tNULL\tNULL\tNULL\t4\t100.00\tUsing where",
+      "1\tPRIMARY\tt3\tref\ta\ta\t4\ttest.t1.a\t1\t100.00\tUsing index; FirstMatch(t1)",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t1.b\t1\t66.67\tUsing index; Start temporary; End temporary"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tindex\ta\ta\t4\tNULL\t4\t100.00\tUsing index; LooseScan",
+      "1\tPRIMARY\tt1\teq_ref\tPRIMARY\tPRIMARY\t4\ttest.t3.a\t1\t25.00\tUsing where",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t1.b\t1\t66.67\tUsing index; Start temporary; End temporary"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tindex\ta\ta\t4\tNULL\t4\t100.00\tUsing index; Start temporary",
+      "1\tPRIMARY\tt1\teq_ref\tPRIMARY\tPRIMARY\t4\ttest.t3.a\t1\t25.00\tUsing where; End temporary",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t1.b\t1\t66.67\tUsing index; FirstMatch(t1)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\tALL\tPRIMARY\tNULL\tNULL\tNULL\t4\t100.00\tUsing where",
+      "1\tPRIMARY\tt3\tref\ta\ta\t4\ttest.t1.a\t1\t100.00\tUsing index; FirstMatch(t1)",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t1.b\t1\t66.67\tUsing index; Start temporary; End temporary"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\tALL\tPRIMARY\tNULL\tNULL\tNULL\t4\t100.00\tUsing where",
+      "1\tPRIMARY\tt3\tref\ta\ta\t4\ttest.t1.a\t1\t100.00\tUsing index; FirstMatch(t1)",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t1.b\t1\t66.67\tUsing index; Start temporary; End temporary"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tindex\ta\ta\t4\tNULL\t4\t100.00\tUsing index; Start temporary",
+      "1\tPRIMARY\tt1\teq_ref\tPRIMARY\tPRIMARY\t4\ttest.t3.a\t1\t25.00\tUsing where; End temporary",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t1.b\t1\t66.67\tUsing index; Start temporary; End temporary"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\tALL\tPRIMARY\tNULL\tNULL\tNULL\t4\t100.00",
+      "1\tPRIMARY\t<subquery2>\teq_ref\tdistinct_key\tdistinct_key\t4\tfunc\t1\t100.00",
+      "1\tPRIMARY\t<subquery3>\teq_ref\tdistinct_key\tdistinct_key\t4\tfunc\t1\t100.00",
+      "2\tMATERIALIZED\tt3\tindex\ta\ta\t4\tNULL\t4\t100.00\tUsing index",
+      "3\tMATERIALIZED\tt2\tindex\ta\ta\t4\tNULL\t6\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\tALL\tPRIMARY\tNULL\tNULL\tNULL\t4\t100.00",
+      "1\tPRIMARY\t<subquery2>\teq_ref\tdistinct_key\tdistinct_key\t4\tfunc\t1\t100.00",
+      "1\tPRIMARY\t<subquery3>\teq_ref\tdistinct_key\tdistinct_key\t4\tfunc\t1\t100.00",
+      "2\tMATERIALIZED\tt3\tindex\ta\ta\t4\tNULL\t4\t100.00\tUsing index",
+      "3\tMATERIALIZED\tt2\tindex\ta\ta\t4\tNULL\t6\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\tALL\tPRIMARY\tNULL\tNULL\tNULL\t4\t100.00\tUsing where",
+      "1\tPRIMARY\t<subquery2>\teq_ref\tdistinct_key\tdistinct_key\t4\tfunc\t1\t100.00",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t1.b\t1\t66.67\tUsing index; Start temporary; End temporary",
+      "2\tMATERIALIZED\tt3\tindex\ta\ta\t4\tNULL\t4\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\tALL\tPRIMARY\tNULL\tNULL\tNULL\t4\t100.00\tUsing where",
+      "1\tPRIMARY\t<subquery2>\teq_ref\tdistinct_key\tdistinct_key\t4\tfunc\t1\t100.00",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t1.b\t1\t66.67\tUsing index; FirstMatch((sj-nest))",
+      "2\tMATERIALIZED\tt3\tindex\ta\ta\t4\tNULL\t4\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\tALL\tPRIMARY\tNULL\tNULL\tNULL\t4\t100.00",
+      "1\tPRIMARY\tt3\tref\ta\ta\t4\ttest.t1.a\t1\t100.00\tUsing where",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t3.b\t1\t66.67\tUsing index; FirstMatch(t1)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tALL\ta\tNULL\tNULL\tNULL\t4\t100.00\tUsing where; Start temporary",
+      "1\tPRIMARY\tt1\teq_ref\tPRIMARY\tPRIMARY\t4\ttest.t3.a\t1\t100.00",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t3.b\t1\t16.67\tUsing index; End temporary"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tPRIMARY\tt3\tALL\ta\tNULL\tNULL\tNULL\t4\tUsing where; Start temporary",
+      "1\tPRIMARY\tt1\teq_ref\tPRIMARY\tPRIMARY\t4\ttest.t3.a\t1",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t3.b\t1\tUsing index; End temporary"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\tALL\tPRIMARY\tNULL\tNULL\tNULL\t4\t100.00",
+      "1\tPRIMARY\tt3\tref\ta\ta\t4\ttest.t1.a\t1\t100.00\tUsing where",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t3.b\t1\t66.67\tUsing index; FirstMatch(t1)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tALL\ta\tNULL\tNULL\tNULL\t4\t100.00\tUsing where; Start temporary",
+      "1\tPRIMARY\tt1\teq_ref\tPRIMARY\tPRIMARY\t4\ttest.t3.a\t1\t100.00",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t3.b\t1\t16.67\tUsing index; End temporary"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tALL\ta\tNULL\tNULL\tNULL\t4\t100.00\tUsing where; Start temporary",
+      "1\tPRIMARY\tt1\teq_ref\tPRIMARY\tPRIMARY\t4\ttest.t3.a\t1\t100.00",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t3.b\t1\t16.67\tUsing index; End temporary"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\tALL\tPRIMARY\tNULL\tNULL\tNULL\t4\t100.00",
+      "1\tPRIMARY\tt3\tref\ta\ta\t4\ttest.t1.a\t1\t100.00\tUsing where",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t3.b\t1\t66.67\tUsing index; FirstMatch(t1)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\tALL\tPRIMARY\tNULL\tNULL\tNULL\t4\t100.00",
+      "1\tPRIMARY\tt3\tref\ta\ta\t4\ttest.t1.a\t1\t100.00\tUsing where",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t3.b\t1\t66.67\tUsing index; FirstMatch(t1)"
+    ],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tindex\ta\ta\t4\tNULL\t4\t100.00\tUsing index; Start temporary",
+      "1\tPRIMARY\tt1\teq_ref\tPRIMARY\tPRIMARY\t4\ttest.t3.a\t1\t25.00\tUsing where; End temporary",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t1.b\t1\t66.67\tUsing index; Start temporary; End temporary"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tindex\ta\ta\t4\tNULL\t4\t100.00\tUsing index; Start temporary",
+      "1\tPRIMARY\tt1\teq_ref\tPRIMARY\tPRIMARY\t4\ttest.t3.a\t1\t25.00\tUsing where; End temporary",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t1.b\t1\t66.67\tUsing index; Start temporary; End temporary"
+    ],
+    [],
+    [],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt2\tindex\tNULL\ta\t4\tNULL\t6\t100.00\tUsing where; Using index",
+      "2\tDEPENDENT SUBQUERY\tt1\tunique_subquery\tPRIMARY\tPRIMARY\t4\tfunc\t1\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt2\tindex\tNULL\ta\t4\tNULL\t6\t100.00\tUsing where; Using index",
+      "2\tDEPENDENT SUBQUERY\tt1\tunique_subquery\tPRIMARY\tPRIMARY\t4\tfunc\t1\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\tindex\tPRIMARY\tPRIMARY\t4\tNULL\t4\t100.00\tUsing index",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t1.a\t1\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\tindex\tPRIMARY\tPRIMARY\t4\tNULL\t4\t100.00\tUsing index",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t1.a\t1\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tALL\tNULL\tNULL\tNULL\tNULL\t4\t100.00\tUsing where",
+      "3\tDEPENDENT SUBQUERY\tty\tunique_subquery\tPRIMARY\tPRIMARY\t4\tfunc\t1\t100.00\tUsing index",
+      "2\tDEPENDENT SUBQUERY\ttx\tunique_subquery\tPRIMARY\tPRIMARY\t4\tfunc\t1\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tALL\ta\tNULL\tNULL\tNULL\t4\t100.00\tUsing where",
+      "1\tPRIMARY\ttx\teq_ref\tPRIMARY\tPRIMARY\t4\ttest.t3.a\t1\t100.00\tUsing index",
+      "3\tDEPENDENT SUBQUERY\tty\tunique_subquery\tPRIMARY\tPRIMARY\t4\tfunc\t1\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tALL\tNULL\tNULL\tNULL\tNULL\t4\t100.00\tUsing where",
+      "1\tPRIMARY\tty\teq_ref\tPRIMARY\tPRIMARY\t4\ttest.t3.b\t1\t100.00\tUsing index",
+      "2\tDEPENDENT SUBQUERY\ttx\tunique_subquery\tPRIMARY\tPRIMARY\t4\tfunc\t1\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tALL\ta\tNULL\tNULL\tNULL\t4\t100.00\tUsing where",
+      "1\tPRIMARY\ttx\teq_ref\tPRIMARY\tPRIMARY\t4\ttest.t3.a\t1\t100.00\tUsing index",
+      "1\tPRIMARY\tty\teq_ref\tPRIMARY\tPRIMARY\t4\ttest.t3.b\t1\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tALL\tNULL\tNULL\tNULL\tNULL\t4\t100.00\tUsing where",
+      "2\tDEPENDENT SUBQUERY\ttx\tunique_subquery\tPRIMARY\tPRIMARY\t4\tfunc\t1\t100.00\tUsing where",
+      "3\tDEPENDENT SUBQUERY\tty\tunique_subquery\tPRIMARY\tPRIMARY\t4\tfunc\t1\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tALL\ta\tNULL\tNULL\tNULL\t4\t100.00",
+      "1\tPRIMARY\ttx\teq_ref\tPRIMARY\tPRIMARY\t4\ttest.t3.a\t1\t100.00\tUsing where",
+      "3\tDEPENDENT SUBQUERY\tty\tunique_subquery\tPRIMARY\tPRIMARY\t4\tfunc\t1\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tALL\tNULL\tNULL\tNULL\tNULL\t4\t100.00\tUsing where",
+      "2\tDEPENDENT SUBQUERY\ttx\teq_ref\tPRIMARY\tPRIMARY\t4\tfunc\t1\t100.00\tUsing where",
+      "2\tDEPENDENT SUBQUERY\tty\teq_ref\tPRIMARY\tPRIMARY\t4\ttest.tx.b\t1\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tALL\ta\tNULL\tNULL\tNULL\t4\t100.00",
+      "1\tPRIMARY\ttx\teq_ref\tPRIMARY\tPRIMARY\t4\ttest.t3.a\t1\t100.00\tUsing where",
+      "1\tPRIMARY\tty\teq_ref\tPRIMARY\tPRIMARY\t4\ttest.tx.b\t1\t100.00\tUsing index",
+      "Test strategies when some are disabled by optimizer_switch"
+    ],
+    [],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt2\tindex\ta\ta\t4\tNULL\t6\t100.00\tUsing index",
+      "1\tPRIMARY\tt3\tref\ta\ta\t4\ttest.t2.a\t1\t100.00\tUsing index; FirstMatch(t2)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt2\tindex\ta\ta\t4\tNULL\t6\t100.00\tUsing index",
+      "1\tPRIMARY\tt3\tref\ta\ta\t4\ttest.t2.a\t1\t100.00\tUsing index; FirstMatch(t2)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tindex\ta\ta\t4\tNULL\t4\t100.00\tUsing index; Start temporary",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t3.a\t1\t25.00\tUsing index; End temporary"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt2\tindex\ta\ta\t4\tNULL\t6\t100.00\tUsing index",
+      "1\tPRIMARY\t<subquery2>\teq_ref\tdistinct_key\tdistinct_key\t4\tfunc\t1\t100.00",
+      "2\tMATERIALIZED\tt3\tindex\ta\ta\t4\tNULL\t4\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tindex\ta\ta\t4\tNULL\t4\t100.00\tUsing index; LooseScan",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t3.a\t1\t25.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt2\tindex\ta\ta\t4\tNULL\t6\t100.00\tUsing index",
+      "1\tPRIMARY\t<subquery2>\teq_ref\tdistinct_key\tdistinct_key\t4\tfunc\t1\t100.00",
+      "2\tMATERIALIZED\tt3\tindex\ta\ta\t4\tNULL\t4\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tindex\ta\ta\t4\tNULL\t4\t100.00\tUsing index; LooseScan",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t3.a\t1\t25.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tindex\ta\ta\t4\tNULL\t4\t100.00\tUsing index; LooseScan",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t3.a\t1\t25.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tindex\ta\ta\t4\tNULL\t4\t100.00\tUsing index; LooseScan",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t3.a\t1\t25.00\tUsing index",
+      "Disable another strategy"
+    ],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt2\tindex\ta\ta\t4\tNULL\t6\t100.00\tUsing index",
+      "1\tPRIMARY\tt3\tref\ta\ta\t4\ttest.t2.a\t1\t100.00\tUsing index; FirstMatch(t2)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tindex\ta\ta\t4\tNULL\t4\t100.00\tUsing index; Start temporary",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t3.a\t1\t25.00\tUsing index; End temporary"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tALL\ta\tNULL\tNULL\tNULL\t4\t100.00\tUsing where; Start temporary",
+      "1\tPRIMARY\tt1\teq_ref\tPRIMARY\tPRIMARY\t4\ttest.t3.b\t1\t25.00\tUsing where; End temporary",
+      "Turn off all applicable strategies. DuplicateWeedout should still be used"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tALL\ta\tNULL\tNULL\tNULL\t4\t100.00\tUsing where; Start temporary",
+      "1\tPRIMARY\tt1\teq_ref\tPRIMARY\tPRIMARY\t4\ttest.t3.b\t1\t25.00\tUsing where; End temporary",
+      "Reverse which strategies are allowed with hint"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\tALL\tPRIMARY\tNULL\tNULL\tNULL\t4\t100.00\tUsing where",
+      "1\tPRIMARY\tt3\tref\ta\ta\t4\ttest.t1.b\t1\t100.00\tUsing where; FirstMatch(t1)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tindex\ta\ta\t4\tNULL\t4\t100.00\tUsing index; Start temporary",
+      "1\tPRIMARY\tt1\teq_ref\tPRIMARY\tPRIMARY\t4\ttest.t3.a\t1\t25.00\tUsing where; End temporary",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t1.b\t1\t66.67\tUsing index; Start temporary; End temporary"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tindex\ta\ta\t4\tNULL\t4\t100.00\tUsing index; LooseScan",
+      "1\tPRIMARY\tt1\teq_ref\tPRIMARY\tPRIMARY\t4\ttest.t3.a\t1\t25.00\tUsing where",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t1.b\t1\t66.67\tUsing index; FirstMatch(t1)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\tALL\tPRIMARY\tNULL\tNULL\tNULL\t4\t100.00\tUsing where",
+      "1\tPRIMARY\tt3\tref\ta\ta\t4\ttest.t1.a\t1\t100.00\tUsing index; FirstMatch(t1)",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t1.b\t1\t66.67\tUsing index; Start temporary; End temporary"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\tALL\tPRIMARY\tNULL\tNULL\tNULL\t4\t100.00\tUsing where",
+      "1\tPRIMARY\tt3\tref\ta\ta\t4\ttest.t1.a\t1\t100.00\tUsing index; FirstMatch(t1)",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t1.b\t1\t66.67\tUsing index; FirstMatch(t3)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\tALL\tPRIMARY\tNULL\tNULL\tNULL\t4\t100.00\tUsing where",
+      "1\tPRIMARY\tt3\tref\ta\ta\t4\ttest.t1.a\t1\t100.00\tUsing index; FirstMatch(t1)",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t1.b\t1\t66.67\tUsing index; Start temporary; End temporary"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tindex\ta\ta\t4\tNULL\t4\t100.00\tUsing index; LooseScan",
+      "1\tPRIMARY\tt1\teq_ref\tPRIMARY\tPRIMARY\t4\ttest.t3.a\t1\t25.00\tUsing where",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t1.b\t1\t66.67\tUsing index; Start temporary; End temporary"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\tALL\tPRIMARY\tNULL\tNULL\tNULL\t4\t100.00",
+      "1\tPRIMARY\t<subquery2>\teq_ref\tdistinct_key\tdistinct_key\t4\tfunc\t1\t100.00",
+      "1\tPRIMARY\t<subquery3>\teq_ref\tdistinct_key\tdistinct_key\t4\tfunc\t1\t100.00",
+      "2\tMATERIALIZED\tt3\tindex\ta\ta\t4\tNULL\t4\t100.00\tUsing index",
+      "3\tMATERIALIZED\tt2\tindex\ta\ta\t4\tNULL\t6\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\tALL\tPRIMARY\tNULL\tNULL\tNULL\t4\t100.00",
+      "1\tPRIMARY\t<subquery2>\teq_ref\tdistinct_key\tdistinct_key\t4\tfunc\t1\t100.00",
+      "1\tPRIMARY\t<subquery3>\teq_ref\tdistinct_key\tdistinct_key\t4\tfunc\t1\t100.00",
+      "2\tMATERIALIZED\tt3\tindex\ta\ta\t4\tNULL\t4\t100.00\tUsing index",
+      "3\tMATERIALIZED\tt2\tindex\ta\ta\t4\tNULL\t6\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\tALL\tPRIMARY\tNULL\tNULL\tNULL\t4\t100.00\tUsing where",
+      "1\tPRIMARY\t<subquery2>\teq_ref\tdistinct_key\tdistinct_key\t4\tfunc\t1\t100.00",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t1.b\t1\t66.67\tUsing index; Start temporary; End temporary",
+      "2\tMATERIALIZED\tt3\tindex\ta\ta\t4\tNULL\t4\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tindex\ta\ta\t4\tNULL\t4\t100.00\tUsing index; Start temporary",
+      "1\tPRIMARY\tt1\teq_ref\tPRIMARY\tPRIMARY\t4\ttest.t3.a\t1\t25.00\tEnd temporary",
+      "1\tPRIMARY\t<subquery3>\teq_ref\tdistinct_key\tdistinct_key\t4\tfunc\t1\t100.00",
+      "3\tMATERIALIZED\tt2\tindex\ta\ta\t4\tNULL\t6\t100.00\tUsing index",
+      "Enable all strategies except DuplicateWeedout"
+    ],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tindex\ta\ta\t4\tNULL\t4\t100.00\tUsing index; Start temporary",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t3.a\t1\t25.00\tUsing index; End temporary"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\tALL\tPRIMARY\tNULL\tNULL\tNULL\t4\t100.00\tUsing where",
+      "1\tPRIMARY\tt3\tref\ta\ta\t4\ttest.t1.b\t1\t100.00\tUsing where; FirstMatch(t1)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tALL\ta\tNULL\tNULL\tNULL\t4\t100.00\tUsing where; Start temporary",
+      "1\tPRIMARY\tt1\teq_ref\tPRIMARY\tPRIMARY\t4\ttest.t3.b\t1\t25.00\tUsing where; End temporary"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tALL\ta\tNULL\tNULL\tNULL\t4\t100.00\tUsing where; Start temporary",
+      "1\tPRIMARY\tt1\teq_ref\tPRIMARY\tPRIMARY\t4\ttest.t3.b\t1\t25.00\tUsing where; End temporary"
+    ],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tindex\ta\ta\t4\tNULL\t4\t100.00\tUsing index; Start temporary",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t3.a\t1\t25.00\tUsing index; End temporary"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tindex\ta\ta\t4\tNULL\t4\t100.00\tUsing index; Start temporary",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t3.a\t1\t25.00\tUsing index; End temporary"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt2\tindex\ta\ta\t4\tNULL\t6\t100.00\tUsing index",
+      "1\tPRIMARY\tt3\tref\ta\ta\t4\ttest.t2.a\t1\t100.00\tUsing index; FirstMatch(t2)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tALL\ta\tNULL\tNULL\tNULL\t4\t100.00\tUsing where; Start temporary",
+      "1\tPRIMARY\tt1\teq_ref\tPRIMARY\tPRIMARY\t4\ttest.t3.b\t1\t25.00\tUsing where; End temporary"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\tALL\tPRIMARY\tNULL\tNULL\tNULL\t4\t100.00\tUsing where",
+      "1\tPRIMARY\tt3\tref\ta\ta\t4\ttest.t1.b\t1\t100.00\tUsing where; FirstMatch(t1)"
+    ],
+    [
+      "Test that setting optimizer_switch after prepare will change strategy"
+    ],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tindex\ta\ta\t4\tNULL\t4\t100.00\tUsing index; Start temporary",
+      "1\tPRIMARY\tt1\teq_ref\tPRIMARY\tPRIMARY\t4\ttest.t3.a\t1\t25.00\tUsing where; End temporary",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t1.b\t1\t66.67\tUsing index; Start temporary; End temporary"
+    ],
+    [
+      "Will now use materialization"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\tALL\tPRIMARY\tNULL\tNULL\tNULL\t4\t100.00",
+      "1\tPRIMARY\t<subquery2>\teq_ref\tdistinct_key\tdistinct_key\t4\tfunc\t1\t100.00",
+      "1\tPRIMARY\t<subquery3>\teq_ref\tdistinct_key\tdistinct_key\t4\tfunc\t1\t100.00",
+      "2\tMATERIALIZED\tt3\tindex\ta\ta\t4\tNULL\t4\t100.00\tUsing index",
+      "3\tMATERIALIZED\tt2\tindex\ta\ta\t4\tNULL\t6\t100.00\tUsing index"
+    ],
+    [
+      "Turn DuplicateWeedout back on"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tindex\ta\ta\t4\tNULL\t4\t100.00\tUsing index; Start temporary",
+      "1\tPRIMARY\tt1\teq_ref\tPRIMARY\tPRIMARY\t4\ttest.t3.a\t1\t25.00\tUsing where; End temporary",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t1.b\t1\t66.67\tUsing index; Start temporary; End temporary"
+    ],
+    [],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt2\tindex\tNULL\ta\t4\tNULL\t6\t100.00\tUsing where; Using index",
+      "2\tDEPENDENT SUBQUERY\tt1\tunique_subquery\tPRIMARY\tPRIMARY\t4\tfunc\t1\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\tindex\tPRIMARY\tPRIMARY\t4\tNULL\t4\t100.00\tUsing index",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t1.a\t1\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\tindex\tPRIMARY\tPRIMARY\t4\tNULL\t4\t100.00\tUsing index",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t1.a\t1\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt2\tindex\tNULL\ta\t4\tNULL\t6\t100.00\tUsing where; Using index",
+      "2\tDEPENDENT SUBQUERY\tt1\tunique_subquery\tPRIMARY\tPRIMARY\t4\tfunc\t1\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\tindex\tPRIMARY\tPRIMARY\t4\tNULL\t4\t100.00\tUsing index",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t1.a\t1\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt2\tindex\tNULL\ta\t4\tNULL\t6\t100.00\tUsing where; Using index",
+      "2\tDEPENDENT SUBQUERY\tt1\tunique_subquery\tPRIMARY\tPRIMARY\t4\tfunc\t1\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t4\t100.00\tUsing where",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t1.b\t1\t66.67\tUsing index; Start temporary; End temporary",
+      "2\tDEPENDENT SUBQUERY\tt3\tindex_subquery\ta\ta\t4\tfunc\t1\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\tALL\tPRIMARY\tNULL\tNULL\tNULL\t4\t100.00\tUsing where",
+      "1\tPRIMARY\tt3\tref\ta\ta\t4\ttest.t1.a\t1\t100.00\tUsing index; FirstMatch(t1)",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t1.b\t1\t66.67\tUsing index; Start temporary; End temporary"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tindex\ta\ta\t4\tNULL\t4\t100.00\tUsing index; LooseScan",
+      "1\tPRIMARY\tt1\teq_ref\tPRIMARY\tPRIMARY\t4\ttest.t3.a\t1\t25.00\tUsing where",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t1.b\t1\t66.67\tUsing index; FirstMatch(t1)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tindex\ta\ta\t4\tNULL\t4\t100.00\tUsing index; LooseScan",
+      "1\tPRIMARY\tt1\teq_ref\tPRIMARY\tPRIMARY\t4\ttest.t3.a\t1\t25.00\tUsing where",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t1.b\t1\t66.67\tUsing index; FirstMatch(t1)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\tALL\tPRIMARY\tNULL\tNULL\tNULL\t4\t100.00\tUsing where",
+      "1\tPRIMARY\tt3\tref\ta\ta\t4\ttest.t1.a\t1\t100.00\tUsing index; FirstMatch(t1)",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t1.b\t1\t66.67\tUsing index; FirstMatch(t3)"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tindex\ta\ta\t4\tNULL\t4\t100.00\tUsing index; LooseScan",
+      "1\tPRIMARY\tt1\teq_ref\tPRIMARY\tPRIMARY\t4\ttest.t3.a\t1\t25.00\tUsing where",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t1.b\t1\t66.67\tUsing index; FirstMatch(t1)",
+      "FROM t1",
+      "WHERE t1.a IN (SELECT...' at line 2",
+      "Note\t1003\tselect `test`.`t1`.`a` AS `a`,`test`.`t1`.`b` AS `b` from `test`.`t1` semi join (`test`.`t3`) semi join (`test`.`t2`) where `test`.`t1`.`a` = `test`.`t3`.`a` and `test`.`t2`.`a` = `test`.`t1`.`b`"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt2\tindex\tNULL\ta\t4\tNULL\t6\t100.00\tUsing where; Using index",
+      "2\tDEPENDENT SUBQUERY\tt1\tunique_subquery\tPRIMARY\tPRIMARY\t4\tfunc\t1\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tPRIMARY\tt2\tindex\tNULL\ta\t4\tNULL\t6\tUsing where; Using index",
+      "2\tMATERIALIZED\tt1\tindex\tNULL\tPRIMARY\t4\tNULL\t4\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tALL\tNULL\tNULL\tNULL\tNULL\t4\t100.00\tUsing where",
+      "3\tMATERIALIZED\tty\tindex\tNULL\tPRIMARY\t4\tNULL\t4\t100.00\tUsing index",
+      "2\tDEPENDENT SUBQUERY\ttx\tunique_subquery\tPRIMARY\tPRIMARY\t4\tfunc\t1\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tALL\tNULL\tNULL\tNULL\tNULL\t4\t100.00\tUsing where",
+      "2\tDEPENDENT SUBQUERY\ttx\tunique_subquery\tPRIMARY\tPRIMARY\t4\tfunc\t1\t100.00\tUsing where",
+      "3\tMATERIALIZED\tty\tindex\tNULL\tPRIMARY\t4\tNULL\t4\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tALL\tNULL\tNULL\tNULL\tNULL\t4\t100.00\tUsing where",
+      "2\tMATERIALIZED\ttx\tALL\tNULL\tNULL\tNULL\tNULL\t4\t100.00\tUsing where",
+      "3\tDEPENDENT SUBQUERY\tty\tunique_subquery\tPRIMARY\tPRIMARY\t4\tfunc\t1\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<subquery2>\tALL\tdistinct_key\tNULL\tNULL\tNULL\t4\t100.00",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\t<subquery2>.min(a)\t1\t100.00\tUsing index",
+      "2\tMATERIALIZED\tt1\tindex\tNULL\tPRIMARY\t4\tNULL\t4\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt2\tindex\tNULL\ta\t4\tNULL\t6\t100.00\tUsing where; Using index",
+      "2\tDEPENDENT SUBQUERY\tt1\tindex\tNULL\tPRIMARY\t4\tNULL\t1\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt2\tindex\tNULL\ta\t4\tNULL\t6\t100.00\tUsing index",
+      "2\tDEPENDENT SUBQUERY\tt1\tunique_subquery\tPRIMARY\tPRIMARY\t4\tfunc\t1\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt2\tindex\tNULL\ta\t4\tNULL\t6\t100.00\tUsing index",
+      "2\tMATERIALIZED\tt1\tindex\tNULL\tPRIMARY\t4\tNULL\t4\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt2\tindex\tNULL\ta\t4\tNULL\t6\t100.00\tUsing index",
+      "2\tMATERIALIZED\tt1\tindex\tNULL\tPRIMARY\t4\tNULL\t4\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt2\tindex\tNULL\ta\t4\tNULL\t6\t100.00\tUsing where; Using index",
+      "2\tDEPENDENT SUBQUERY\tt1\tindex\tNULL\tPRIMARY\t4\tNULL\t1\t100.00"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt2\tindex\tNULL\ta\t4\tNULL\t6\t100.00\tUsing where; Using index",
+      "2\tDEPENDENT SUBQUERY\tt1\tindex\tNULL\tPRIMARY\t4\tNULL\t1\t100.00"
+    ],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tPRIMARY\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t4\tUsing where",
+      "3\tDEPENDENT SUBQUERY\tt2\tindex_subquery\ta\ta\t4\tfunc\t1\tUsing index",
+      "2\tMATERIALIZED\tt3\tindex\tNULL\ta\t4\tNULL\t4\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tPRIMARY\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t4\tUsing where",
+      "3\tDEPENDENT SUBQUERY\tt2\tindex_subquery\ta\ta\t4\tfunc\t1\tUsing index",
+      "2\tMATERIALIZED\tt3\tindex\tNULL\ta\t4\tNULL\t4\tUsing index"
+    ],
+    [],
+    [
+      "This query will now use In-to-exist"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt2\tindex\tNULL\ta\t4\tNULL\t6\t100.00\tUsing where; Using index",
+      "2\tDEPENDENT SUBQUERY\tt1\tindex\tNULL\tPRIMARY\t4\tNULL\t1\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt2\tindex\tNULL\ta\t4\tNULL\t6\t100.00\tUsing where; Using index",
+      "2\tMATERIALIZED\tt1\tindex\tNULL\tPRIMARY\t4\tNULL\t4\t100.00\tUsing index"
+    ],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt2\tindex\tNULL\ta\t4\tNULL\t6\t100.00\tUsing index",
+      "2\tDEPENDENT SUBQUERY\tt1\tunique_subquery\tPRIMARY\tPRIMARY\t4\tfunc\t1\t100.00\tUsing index",
+      "Force Materialization"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt2\tindex\tNULL\ta\t4\tNULL\t6\t100.00\tUsing index",
+      "2\tMATERIALIZED\tt1\tindex\tNULL\tPRIMARY\t4\tNULL\t4\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tALL\ta\tNULL\tNULL\tNULL\t4\t100.00\tUsing where",
+      "1\tPRIMARY\ttx\teq_ref\tPRIMARY\tPRIMARY\t4\ttest.t3.a\t1\t100.00\tUsing index",
+      "1\tPRIMARY\tty\teq_ref\tPRIMARY\tPRIMARY\t4\ttest.t3.b\t1\t100.00\tUsing index",
+      "SUBQUERY(@subq2 MATERIALIZATION, INTOEXISTS) */ *",
+      "FROM t3",
+      "WHERE...' at line 2",
+      "Note\t1003\tselect `test`.`t3`.`a` AS `a`,`test`.`t3`.`b` AS `b` from `test`.`t1` `ty` join `test`.`t1` `tx` join `test`.`t3` where `test`.`tx`.`a` = `test`.`t3`.`a` and `test`.`ty`.`a` = `test`.`t3`.`b`"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tALL\ta\tNULL\tNULL\tNULL\t4\t100.00\tUsing where",
+      "1\tPRIMARY\ttx\teq_ref\tPRIMARY\tPRIMARY\t4\ttest.t3.a\t1\t100.00\tUsing index",
+      "1\tPRIMARY\tty\teq_ref\tPRIMARY\tPRIMARY\t4\ttest.t3.b\t1\t100.00\tUsing index",
+      "FROM t3",
+      "WHERE t3.a IN (SELECT /*+...' at line 2",
+      "Note\t1003\tselect `test`.`t3`.`a` AS `a`,`test`.`t3`.`b` AS `b` from `test`.`t1` `ty` join `test`.`t1` `tx` join `test`.`t3` where `test`.`tx`.`a` = `test`.`t3`.`a` and `test`.`ty`.`a` = `test`.`t3`.`b`"
+    ],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt2\tindex\tNULL\ta\t4\tNULL\t6\t100.00\tUsing where; Using index",
+      "2\tMATERIALIZED\tt1\tindex\tNULL\tPRIMARY\t4\tNULL\t4\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt2\tindex\tNULL\ta\t4\tNULL\t6\t100.00\tUsing where; Using index",
+      "2\tDEPENDENT SUBQUERY\tt1\tunique_subquery\tPRIMARY\tPRIMARY\t4\tfunc\t1\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt2\tindex\tNULL\ta\t4\tNULL\t6\t100.00\tUsing where; Using index",
+      "2\tDEPENDENT SUBQUERY\tt1\tunique_subquery\tPRIMARY\tPRIMARY\t4\tfunc\t1\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt2\tindex\tNULL\ta\t4\tNULL\t6\t100.00\tUsing where; Using index",
+      "2\tMATERIALIZED\tt1\tindex\tNULL\tPRIMARY\t4\tNULL\t4\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt2\tindex\tNULL\ta\t4\tNULL\t6\t100.00\tUsing where; Using index",
+      "2\tDEPENDENT SUBQUERY\tt1\tunique_subquery\tPRIMARY\tPRIMARY\t4\tfunc\t1\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt2\tindex\tNULL\ta\t4\tNULL\t6\t100.00\tUsing where; Using index",
+      "2\tDEPENDENT SUBQUERY\tt1\tunique_subquery\tPRIMARY\tPRIMARY\t4\tfunc\t1\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\tindex\tPRIMARY\tPRIMARY\t4\tNULL\t4\t100.00\tUsing index",
+      "1\tPRIMARY\tt2\tref\ta\ta\t4\ttest.t1.a\t1\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt2\tindex\tNULL\ta\t4\tNULL\t6\t100.00\tUsing where; Using index",
+      "2\tDEPENDENT SUBQUERY\tt1\tunique_subquery\tPRIMARY\tPRIMARY\t4\tfunc\t1\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt2\tindex\tNULL\ta\t4\tNULL\t6\t100.00\tUsing where; Using index",
+      "2\tDEPENDENT SUBQUERY\tt1\tunique_subquery\tPRIMARY\tPRIMARY\t4\tfunc\t1\t100.00\tUsing index"
+    ],
+    []
+  ]
+}

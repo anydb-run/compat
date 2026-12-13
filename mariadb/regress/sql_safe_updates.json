@@ -1,0 +1,90 @@
+{
+  "name": "sql_safe_updates",
+  "category": "other",
+  "source": "mysql-test/main/sql_safe_updates.test",
+  "statement_li": [
+    {
+      "line": 4,
+      "sql": "select @@sql_safe_updates"
+    },
+    {
+      "line": 9,
+      "sql": "create table t1 (a int, b int, primary key (a), key (b))"
+    },
+    {
+      "line": 10,
+      "sql": "update t1 set b=2 where a=1 or b=2"
+    },
+    {
+      "line": 11,
+      "sql": "explain update t1 set b=2 where a=1 or b=2"
+    },
+    {
+      "line": 12,
+      "sql": "delete from t1 where a=1 or b=2"
+    },
+    {
+      "line": 13,
+      "sql": "explain delete from t1 where a=1 or b=2"
+    },
+    {
+      "line": 14,
+      "sql": "insert into t1 values (1,1),(2,2),(3,3),(4,4),(5,5),(6,6),(7,7),(8,8)"
+    },
+    {
+      "line": 15,
+      "sql": "explain update t1 set b=2 where a=1 or b=2"
+    },
+    {
+      "line": 16,
+      "sql": "update t1 set b=2 where a=1 or b=2"
+    },
+    {
+      "line": 17,
+      "sql": "set @@optimizer_switch=\"index_merge=off\""
+    },
+    {
+      "line": 19,
+      "sql": "update t1 set b=2 where a=1 or b=2"
+    },
+    {
+      "line": 21,
+      "sql": "delete from t1 where a=1 or b=2"
+    },
+    {
+      "line": 22,
+      "sql": "drop table t1"
+    }
+  ],
+  "expected_li": [
+    [
+      "@@sql_safe_updates",
+      "1"
+    ],
+    [],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tImpossible WHERE"
+    ],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tImpossible WHERE"
+    ],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex_merge\tPRIMARY,b\tPRIMARY,b\t4,5\tNULL\t2\tUsing union(PRIMARY,b); Using where; Using buffer"
+    ],
+    [],
+    [],
+    [
+      "ERROR HY000: You are using safe update mode and you tried to update a table without a WHERE that uses a KEY column"
+    ],
+    [
+      "ERROR HY000: You are using safe update mode and you tried to update a table without a WHERE that uses a KEY column"
+    ],
+    []
+  ]
+}

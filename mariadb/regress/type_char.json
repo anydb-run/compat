@@ -1,0 +1,60 @@
+{
+  "name": "type_char",
+  "category": "type",
+  "source": "mysql-test/main/type_char.test",
+  "statement_li": [
+    {
+      "line": 9,
+      "sql": "CREATE TABLE t1 (a CHAR(5) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci)"
+    },
+    {
+      "line": 10,
+      "sql": "INSERT INTO t1 VALUES ('1x'), ('x')"
+    },
+    {
+      "line": 11,
+      "sql": "SELECT a, CAST(a AS DOUBLE) FROM t1 ORDER BY a"
+    },
+    {
+      "line": 12,
+      "sql": "SELECT a, CAST(a AS DECIMAL(20,2)) FROM t1 ORDER BY a"
+    },
+    {
+      "line": 13,
+      "sql": "SELECT a, CAST(a AS SIGNED) FROM t1 ORDER BY a"
+    },
+    {
+      "line": 14,
+      "sql": "SELECT a, CAST(a AS UNSIGNED) FROM t1 ORDER BY a"
+    },
+    {
+      "line": 15,
+      "sql": "DROP TABLE t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "a\tCAST(a AS DOUBLE)",
+      "1x\t1",
+      "x\t0"
+    ],
+    [
+      "a\tCAST(a AS DECIMAL(20,2))",
+      "1x\t1.00",
+      "x\t0.00"
+    ],
+    [
+      "a\tCAST(a AS SIGNED)",
+      "1x\t1",
+      "x\t0"
+    ],
+    [
+      "a\tCAST(a AS UNSIGNED)",
+      "1x\t1",
+      "x\t0"
+    ],
+    []
+  ]
+}

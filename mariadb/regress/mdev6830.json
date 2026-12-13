@@ -1,0 +1,90 @@
+{
+  "name": "mdev6830",
+  "category": "other",
+  "source": "mysql-test/main/mdev6830.test",
+  "statement_li": [
+    {
+      "line": 5,
+      "sql": "SET @saved_dbug = @@SESSION.debug_dbug"
+    },
+    {
+      "line": 6,
+      "sql": "set @@debug_dbug= 'd,opt'"
+    },
+    {
+      "line": 8,
+      "sql": "CREATE TABLE t1 (pk INT PRIMARY KEY) ENGINE=MyISAM"
+    },
+    {
+      "line": 10,
+      "sql": "CREATE TABLE t2 (\n  f1 DATE,\n  f2 VARCHAR(1024),\n  f3 VARCHAR(10),\n  f4 DATE,\n  f5 VARCHAR(10),\n  f6 VARCHAR(10),\n  f7 VARCHAR(10),\n  f8 DATETIME,\n  f9 INT,\n  f10 VARCHAR(1024),\n  f11 VARCHAR(1024),\n  f12 INT,\n  f13 VARCHAR(1024)\n) ENGINE=MyISAM"
+    },
+    {
+      "line": 26,
+      "sql": "CREATE OR REPLACE VIEW v2 AS SELECT * FROM t2"
+    },
+    {
+      "line": 28,
+      "sql": "CREATE TABLE t3 (\n  f1 VARCHAR(1024),\n  f2 VARCHAR(1024),\n  f3 DATETIME,\n  f4 VARCHAR(10),\n  f5 INT,\n  f6 VARCHAR(10),\n  f7 VARCHAR(1024),\n  f8 VARCHAR(10),\n  f9 INT,\n  f10 DATE,\n  f11 INT,\n  f12 VARCHAR(1024),\n  f13 VARCHAR(10),\n  f14 DATE,\n  f15 DATETIME\n) ENGINE=MyISAM"
+    },
+    {
+      "line": 46,
+      "sql": "CREATE OR REPLACE ALGORITHM=TEMPTABLE VIEW v3 AS SELECT * FROM t3"
+    },
+    {
+      "line": 48,
+      "sql": "INSERT INTO t3 VALUES\n  ('FOO','foo','2000-08-04 00:00:00','one',1,'1','FOO','foo',1,'2004-05-09',1,'one','one','2001-12-07','2001-10-17 08:25:04'),\n  ('BAR','bar','2001-01-01 04:52:37','two',2,'2','BAR','bar',2,'2008-01-01',2,'two','two','2006-06-19','2002-01-01 08:22:49')"
+    },
+    {
+      "line": 52,
+      "sql": "CREATE TABLE t4 (f1 VARCHAR(10), f2 INT) ENGINE=MyISAM"
+    },
+    {
+      "line": 54,
+      "sql": "SELECT * FROM t1"
+    },
+    {
+      "line": 57,
+      "sql": "SELECT non_existing FROM v2"
+    },
+    {
+      "line": 59,
+      "sql": "SELECT * FROM t1, v3, t4 WHERE v3.f1 = t4.f1 AND t4.f2 = 6 AND t1.pk = v3.f5"
+    },
+    {
+      "line": 61,
+      "sql": "drop table t1,t2,t3,t4"
+    },
+    {
+      "line": 62,
+      "sql": "drop view v2,v3"
+    },
+    {
+      "line": 63,
+      "sql": "SET debug_dbug= @saved_dbug"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "pk"
+    ],
+    [
+      "ERROR 42S22: Unknown column 'non_existing' in 'SELECT'"
+    ],
+    [
+      "pk\tf1\tf2\tf3\tf4\tf5\tf6\tf7\tf8\tf9\tf10\tf11\tf12\tf13\tf14\tf15\tf1\tf2"
+    ],
+    [],
+    [],
+    []
+  ]
+}

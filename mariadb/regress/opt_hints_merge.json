@@ -1,0 +1,829 @@
+{
+  "name": "opt_hints_merge",
+  "category": "other",
+  "source": "mysql-test/main/opt_hints_merge.test",
+  "statement_li": [
+    {
+      "line": 2,
+      "sql": "create table t1 select seq as i, 10*seq as j from seq_1_to_10"
+    },
+    {
+      "line": 3,
+      "sql": "create view v1 as select * from t1 where i % 2 = 0"
+    },
+    {
+      "line": 5,
+      "sql": "set @save_optimizer_switch=@@optimizer_switch"
+    },
+    {
+      "line": 7,
+      "sql": "set session optimizer_switch='derived_merge=on'"
+    },
+    {
+      "line": 10,
+      "sql": "explain format=json SELECT a, b FROM (SELECT i as a, j as b FROM t1) AS dt WHERE a < 3 AND b > 8"
+    },
+    {
+      "line": 11,
+      "sql": "SELECT a, b FROM (SELECT i as a, j as b FROM t1) AS dt WHERE a < 3 AND b > 8"
+    },
+    {
+      "line": 14,
+      "sql": "explain format=json SELECT /*+ NO_MERGE(dt) */ a, b FROM (SELECT i as a, j as b FROM t1) AS dt WHERE a < 3 AND b > 8"
+    },
+    {
+      "line": 15,
+      "sql": "SELECT /*+ NO_MERGE(dt) */ a, b FROM (SELECT i as a, j as b FROM t1) AS dt WHERE a < 3 AND b > 8"
+    },
+    {
+      "line": 18,
+      "sql": "explain format=json select * from (select i, j from v1) dt where dt.j % 5 = 0"
+    },
+    {
+      "line": 19,
+      "sql": "select * from (select i, j from v1) dt where dt.j % 5 = 0"
+    },
+    {
+      "line": 22,
+      "sql": "explain format=json select /*+ NO_MERGE(dt) */ * from (select /*+ NO_MERGE(v1) */ i, j from v1) dt where dt.j % 5 = 0"
+    },
+    {
+      "line": 23,
+      "sql": "select /*+ NO_MERGE(dt) */ * from (select /*+ NO_MERGE(v1) */ i, j from v1) dt where dt.j % 5 = 0"
+    },
+    {
+      "line": 26,
+      "sql": "explain format=json select /*+ NO_MERGE(dt) */ * from (select i, j from v1) dt where dt.j % 5 = 0"
+    },
+    {
+      "line": 27,
+      "sql": "select /*+ NO_MERGE(dt) */ * from (select i, j from v1) dt where dt.j % 5 = 0"
+    },
+    {
+      "line": 30,
+      "sql": "explain extended SELECT /*+ NO_MERGE(dt2) NO_MERGE(dt)*/ * FROM\n(SELECT i as a, j as b FROM t1) AS dt, (SELECT i as a, j as b FROM t1) AS dt2\nWHERE dt.a = dt2.a and dt.b = dt2.b AND dt.a < 3 AND dt.b > 8"
+    },
+    {
+      "line": 34,
+      "sql": "set session optimizer_switch='derived_merge=off'"
+    },
+    {
+      "line": 37,
+      "sql": "explain format=json SELECT a, b FROM (SELECT i as a, j as b FROM t1) AS dt WHERE a < 3 AND b > 8"
+    },
+    {
+      "line": 38,
+      "sql": "SELECT a, b FROM (SELECT i as a, j as b FROM t1) AS dt WHERE a < 3 AND b > 8"
+    },
+    {
+      "line": 41,
+      "sql": "explain format=json select /*+ MERGE(dt) */ * from (select i, j from v1) dt where dt.j % 5 = 0"
+    },
+    {
+      "line": 42,
+      "sql": "select /*+ MERGE(dt) */ * from (select i, j from v1) dt where dt.j % 5 = 0"
+    },
+    {
+      "line": 45,
+      "sql": "explain format=json select * from (select i, j from v1) dt where dt.j % 5 = 0"
+    },
+    {
+      "line": 46,
+      "sql": "select * from (select i, j from v1) dt where dt.j % 5 = 0"
+    },
+    {
+      "line": 49,
+      "sql": "explain format=json select /*+ MERGE(dt) */ * from (select /*+ MERGE(v1) */ i, j from v1) dt where dt.j % 5 = 0"
+    },
+    {
+      "line": 50,
+      "sql": "select /*+ MERGE(dt) */ * from (select /*+ MERGE(v1) */ i, j from v1) dt where dt.j % 5 = 0"
+    },
+    {
+      "line": 53,
+      "sql": "explain format=json select /*+ MERGE(dt) */ * from (select i, j from v1) dt where dt.j % 5 = 0"
+    },
+    {
+      "line": 54,
+      "sql": "select /*+ MERGE(dt) */ * from (select i, j from v1) dt where dt.j % 5 = 0"
+    },
+    {
+      "line": 57,
+      "sql": "explain extended SELECT /*+ MERGE(dt2) MERGE(dt)*/ * FROM\n(SELECT i as a, j as b FROM t1) AS dt, (SELECT i as a, j as b FROM t1) AS dt2\nWHERE dt.a = dt2.a and dt.b = dt2.b AND dt.a < 3 AND dt.b > 8"
+    },
+    {
+      "line": 61,
+      "sql": "set optimizer_switch=@save_optimizer_switch"
+    },
+    {
+      "line": 68,
+      "sql": "explain extended select /*+ NO_MERGE(t) */ * from (select * from t1) t"
+    },
+    {
+      "line": 69,
+      "sql": "explain extended select /*+ MERGE(t) */ * from (select * from t1) t"
+    },
+    {
+      "line": 70,
+      "sql": "create table t2 select seq as i, 10*seq as j from seq_1_to_10"
+    },
+    {
+      "line": 71,
+      "sql": "create view v2 as select * from t2"
+    },
+    {
+      "line": 72,
+      "sql": "set session optimizer_switch='derived_merge=off'"
+    },
+    {
+      "line": 73,
+      "sql": "explain extended\n  SELECT /*+ merge(wrong_name) */a, b FROM\n     (SELECT /*+ merge(wrong_name) */ i as a, j as b FROM\n        (select i*10 as i, j*5 as j from v2) dt_in) AS dt_out\n  WHERE a < 3 AND b > 8"
+    },
+    {
+      "line": 79,
+      "sql": "SELECT /*+ MERGE(dt) MERGE(foo) */ a, b FROM (SELECT i as a, j as b FROM t1) AS dt WHERE a < 3 AND b > 8"
+    },
+    {
+      "line": 82,
+      "sql": "SELECT /*+ MERGE(dt) MERGE(dt) */ a, b FROM (SELECT i as a, j as b FROM t1) AS dt WHERE a < 3 AND b > 8"
+    },
+    {
+      "line": 85,
+      "sql": "SELECT /*+ MERGE(bar) MERGE(dt) */ a, b FROM (SELECT i as a, j as b FROM t1) AS dt WHERE a < 3 AND b > 8"
+    },
+    {
+      "line": 86,
+      "sql": "SELECT /*+ MERGE(bar) MERGE(foo) */ a, b FROM (SELECT i as a, j as b FROM t1) AS dt WHERE a < 3 AND b > 8"
+    },
+    {
+      "line": 87,
+      "sql": "SELECT /*+ NO_MERGE(dt) NO_MERGE(foo) */ a, b FROM (SELECT i as a, j as b FROM t1) AS dt WHERE a < 3 AND b > 8"
+    },
+    {
+      "line": 90,
+      "sql": "SELECT /*+ NO_MERGE(dt) NO_MERGE(dt) */ a, b FROM (SELECT i as a, j as b FROM t1) AS dt WHERE a < 3 AND b > 8"
+    },
+    {
+      "line": 93,
+      "sql": "SELECT /*+ NO_MERGE(bar) NO_MERGE(dt) */ a, b FROM (SELECT i as a, j as b FROM t1) AS dt WHERE a < 3 AND b > 8"
+    },
+    {
+      "line": 94,
+      "sql": "SELECT /*+ NO_MERGE(bar) NO_MERGE(foo) */ a, b FROM (SELECT i as a, j as b FROM t1) AS dt WHERE a < 3 AND b > 8"
+    },
+    {
+      "line": 96,
+      "sql": "drop table t1, t2"
+    },
+    {
+      "line": 97,
+      "sql": "drop view v1, v2"
+    },
+    {
+      "line": 98,
+      "sql": "set session optimizer_switch='derived_merge=on'"
+    },
+    {
+      "line": 104,
+      "sql": "CREATE TABLE employees (\n    emp_id INT PRIMARY KEY,\n    emp_name VARCHAR(100),\n    department VARCHAR(50)\n)"
+    },
+    {
+      "line": 110,
+      "sql": "CREATE TABLE salaries (\n    emp_id INT,\n    salary DECIMAL(10, 2),\n    FOREIGN KEY (emp_id) REFERENCES employees(emp_id)\n)"
+    },
+    {
+      "line": 116,
+      "sql": "INSERT INTO employees (emp_id, emp_name, department) VALUES\n (101, 'Alice', 'Engineering'),\n (102, 'Bob', 'Engineering')"
+    },
+    {
+      "line": 119,
+      "sql": "INSERT INTO salaries (emp_id, salary) VALUES\n (101, 120000.00),\n (102, 95000.00)"
+    },
+    {
+      "line": 123,
+      "sql": "EXPLAIN EXTENDED SELECT /*+ NO_MERGE() */ e.emp_name, s.salary FROM (\n  select * from employees) e JOIN (select * from salaries) s ON e.emp_id = s.emp_id"
+    },
+    {
+      "line": 126,
+      "sql": "EXPLAIN EXTENDED SELECT /*+ QB_NAME(foo) NO_MERGE(@`foo`) */ e.emp_name, s.salary FROM (\n  select * from employees) e JOIN  (select * from salaries) s ON e.emp_id = s.emp_id"
+    },
+    {
+      "line": 129,
+      "sql": "EXPLAIN EXTENDED\n  select /*+ NO_MERGE() */ emp_id from (\n    select /*+ NO_MERGE() */ emp_id from (\n      select /*+ NO_MERGE() */ emp_id from (\n        select /*+ NO_MERGE() */ emp_id from (\n\t  select emp_id from employees) dt) du) dv) dw"
+    },
+    {
+      "line": 136,
+      "sql": "EXPLAIN EXTENDED\n  select /*+ NO_MERGE(@qb4) */ emp_id from (\n    select /*+ QB_NAME(qb2) */ emp_id from (\n      select /*+ QB_NAME(qb3) */ emp_id from (\n        select /*+ QB_NAME(qb4) */ emp_id from (\n\t  select emp_id from employees) dt) du) dv) dw"
+    },
+    {
+      "line": 143,
+      "sql": "EXPLAIN EXTENDED\n  select /*+ NO_MERGE(@qb3) */ emp_id from (\n    select /*+ QB_NAME(qb2) */ emp_id from (\n      select /*+ QB_NAME(qb3) */ emp_id from (\n        select /*+ QB_NAME(qb4) */ emp_id from (\n\t  select emp_id from employees) dt) du) dv) dw"
+    },
+    {
+      "line": 150,
+      "sql": "EXPLAIN EXTENDED\n  select /*+ NO_MERGE(@qb2) */ emp_id from (\n    select /*+ QB_NAME(qb2) */ emp_id from (\n      select /*+ QB_NAME(qb3) */ emp_id from (\n        select /*+ QB_NAME(qb4) */ emp_id from (\n\t  select emp_id from employees) dt) du) dv) dw"
+    },
+    {
+      "line": 157,
+      "sql": "EXPLAIN EXTENDED\n  select /*+ NO_MERGE(@qb2) NO_MERGE(@qb4) */ emp_id from (\n    select /*+ QB_NAME(qb2) */ emp_id from (\n      select /*+ QB_NAME(qb3) */ emp_id from (\n        select /*+ QB_NAME(qb4) */ emp_id from (\n\t  select emp_id from employees) dt) du) dv) dw"
+    },
+    {
+      "line": 165,
+      "sql": "set session optimizer_switch='derived_merge=off'"
+    },
+    {
+      "line": 167,
+      "sql": "EXPLAIN EXTENDED SELECT /*+ MERGE() */ e.emp_name, s.salary FROM (\n  select * from employees) e JOIN  (select * from salaries) s ON e.emp_id = s.emp_id"
+    },
+    {
+      "line": 170,
+      "sql": "EXPLAIN EXTENDED SELECT /*+ QB_NAME(foo) MERGE(@`foo`) */ e.emp_name, s.salary FROM (\n  select * from employees) e JOIN  (select * from salaries) s ON e.emp_id = s.emp_id"
+    },
+    {
+      "line": 173,
+      "sql": "EXPLAIN EXTENDED\n  select /*+ MERGE() */ emp_id from (\n    select /*+ MERGE() */ emp_id from (\n      select /*+ MERGE() */ emp_id from (\n        select /*+ MERGE() */ emp_id from (\n\t  select emp_id from employees) dt) du) dv) dw"
+    },
+    {
+      "line": 180,
+      "sql": "EXPLAIN EXTENDED\n  select /*+ MERGE(@qb4) */ emp_id from (\n    select /*+ QB_NAME(qb2) */ emp_id from (\n      select /*+ QB_NAME(qb3) */ emp_id from (\n        select /*+ QB_NAME(qb4) */ emp_id from (\n\t  select emp_id from employees) dt) du) dv) dw"
+    },
+    {
+      "line": 187,
+      "sql": "EXPLAIN EXTENDED\n  select /*+ MERGE(@qb3) */ emp_id from (\n    select /*+ QB_NAME(qb2) */ emp_id from (\n      select /*+ QB_NAME(qb3) */ emp_id from (\n        select /*+ QB_NAME(qb4) */ emp_id from (\n\t  select emp_id from employees) dt) du) dv) dw"
+    },
+    {
+      "line": 194,
+      "sql": "EXPLAIN EXTENDED\n  select /*+ MERGE(@qb2) */ emp_id from (\n    select /*+ QB_NAME(qb2) */ emp_id from (\n      select /*+ QB_NAME(qb3) */ emp_id from (\n        select /*+ QB_NAME(qb4) */ emp_id from (\n\t  select emp_id from employees) dt) du) dv) dw"
+    },
+    {
+      "line": 201,
+      "sql": "EXPLAIN EXTENDED\n  select /*+ MERGE(@qb2) MERGE(@qb4) */ emp_id from (\n    select /*+ QB_NAME(qb2) */ emp_id from (\n      select /*+ QB_NAME(qb3) */ emp_id from (\n        select /*+ QB_NAME(qb4) */ emp_id from (\n\t  select emp_id from employees) dt) du) dv) dw"
+    },
+    {
+      "line": 208,
+      "sql": "set session optimizer_switch='derived_merge=on'"
+    },
+    {
+      "line": 209,
+      "sql": "DROP TABLE employees, salaries"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [
+      "EXPLAIN",
+      "{",
+      "  \"query_block\": {",
+      "    \"select_id\": 1,",
+      "    \"cost\": \"COST_REPLACED\",",
+      "    \"nested_loop\": [",
+      "      {",
+      "        \"table\": {",
+      "          \"table_name\": \"t1\",",
+      "          \"access_type\": \"ALL\",",
+      "          \"loops\": 1,",
+      "          \"rows\": 10,",
+      "          \"cost\": \"COST_REPLACED\",",
+      "          \"filtered\": 100,",
+      "          \"attached_condition\": \"t1.i < 3 and t1.j > 8\"",
+      "        }",
+      "      }",
+      "    ]",
+      "  }",
+      "}"
+    ],
+    [
+      "a\tb",
+      "1\t10",
+      "2\t20"
+    ],
+    [
+      "EXPLAIN",
+      "{",
+      "  \"query_block\": {",
+      "    \"select_id\": 1,",
+      "    \"cost\": \"COST_REPLACED\",",
+      "    \"nested_loop\": [",
+      "      {",
+      "        \"table\": {",
+      "          \"table_name\": \"<derived2>\",",
+      "          \"access_type\": \"ALL\",",
+      "          \"loops\": 1,",
+      "          \"rows\": 10,",
+      "          \"cost\": \"COST_REPLACED\",",
+      "          \"filtered\": 100,",
+      "          \"attached_condition\": \"dt.a < 3 and dt.b > 8\",",
+      "          \"materialized\": {",
+      "            \"query_block\": {",
+      "              \"select_id\": 2,",
+      "              \"cost\": \"COST_REPLACED\",",
+      "              \"nested_loop\": [",
+      "                {",
+      "                  \"table\": {",
+      "                    \"table_name\": \"t1\",",
+      "                    \"access_type\": \"ALL\",",
+      "                    \"loops\": 1,",
+      "                    \"rows\": 10,",
+      "                    \"cost\": \"COST_REPLACED\",",
+      "                    \"filtered\": 100,",
+      "                    \"attached_condition\": \"t1.i < 3 and t1.j > 8\"",
+      "                  }",
+      "                }",
+      "              ]",
+      "            }",
+      "          }",
+      "        }",
+      "      }",
+      "    ]",
+      "  }",
+      "}"
+    ],
+    [
+      "a\tb",
+      "1\t10",
+      "2\t20"
+    ],
+    [
+      "EXPLAIN",
+      "{",
+      "  \"query_block\": {",
+      "    \"select_id\": 1,",
+      "    \"cost\": \"COST_REPLACED\",",
+      "    \"nested_loop\": [",
+      "      {",
+      "        \"table\": {",
+      "          \"table_name\": \"t1\",",
+      "          \"access_type\": \"ALL\",",
+      "          \"loops\": 1,",
+      "          \"rows\": 10,",
+      "          \"cost\": \"COST_REPLACED\",",
+      "          \"filtered\": 100,",
+      "          \"attached_condition\": \"t1.j MOD 5 = 0 and t1.i MOD 2 = 0\"",
+      "        }",
+      "      }",
+      "    ]",
+      "  }",
+      "}"
+    ],
+    [
+      "i\tj",
+      "2\t20",
+      "4\t40",
+      "6\t60",
+      "8\t80",
+      "10\t100"
+    ],
+    [
+      "EXPLAIN",
+      "{",
+      "  \"query_block\": {",
+      "    \"select_id\": 1,",
+      "    \"cost\": \"COST_REPLACED\",",
+      "    \"nested_loop\": [",
+      "      {",
+      "        \"table\": {",
+      "          \"table_name\": \"<derived2>\",",
+      "          \"access_type\": \"ALL\",",
+      "          \"loops\": 1,",
+      "          \"rows\": 10,",
+      "          \"cost\": \"COST_REPLACED\",",
+      "          \"filtered\": 100,",
+      "          \"attached_condition\": \"dt.j MOD 5 = 0\",",
+      "          \"materialized\": {",
+      "            \"query_block\": {",
+      "              \"select_id\": 2,",
+      "              \"cost\": \"COST_REPLACED\",",
+      "              \"nested_loop\": [",
+      "                {",
+      "                  \"table\": {",
+      "                    \"table_name\": \"t1\",",
+      "                    \"access_type\": \"ALL\",",
+      "                    \"loops\": 1,",
+      "                    \"rows\": 10,",
+      "                    \"cost\": \"COST_REPLACED\",",
+      "                    \"filtered\": 100,",
+      "                    \"attached_condition\": \"t1.i MOD 2 = 0 and t1.j MOD 5 = 0\"",
+      "                  }",
+      "                }",
+      "              ]",
+      "            }",
+      "          }",
+      "        }",
+      "      }",
+      "    ]",
+      "  }",
+      "}"
+    ],
+    [
+      "i\tj",
+      "2\t20",
+      "4\t40",
+      "6\t60",
+      "8\t80",
+      "10\t100"
+    ],
+    [
+      "EXPLAIN",
+      "{",
+      "  \"query_block\": {",
+      "    \"select_id\": 1,",
+      "    \"cost\": \"COST_REPLACED\",",
+      "    \"nested_loop\": [",
+      "      {",
+      "        \"table\": {",
+      "          \"table_name\": \"<derived2>\",",
+      "          \"access_type\": \"ALL\",",
+      "          \"loops\": 1,",
+      "          \"rows\": 10,",
+      "          \"cost\": \"COST_REPLACED\",",
+      "          \"filtered\": 100,",
+      "          \"attached_condition\": \"dt.j MOD 5 = 0\",",
+      "          \"materialized\": {",
+      "            \"query_block\": {",
+      "              \"select_id\": 2,",
+      "              \"cost\": \"COST_REPLACED\",",
+      "              \"nested_loop\": [",
+      "                {",
+      "                  \"table\": {",
+      "                    \"table_name\": \"t1\",",
+      "                    \"access_type\": \"ALL\",",
+      "                    \"loops\": 1,",
+      "                    \"rows\": 10,",
+      "                    \"cost\": \"COST_REPLACED\",",
+      "                    \"filtered\": 100,",
+      "                    \"attached_condition\": \"t1.i MOD 2 = 0 and t1.j MOD 5 = 0\"",
+      "                  }",
+      "                }",
+      "              ]",
+      "            }",
+      "          }",
+      "        }",
+      "      }",
+      "    ]",
+      "  }",
+      "}"
+    ],
+    [
+      "i\tj",
+      "2\t20",
+      "4\t40",
+      "6\t60",
+      "8\t80",
+      "10\t100"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t10\t100.00\tUsing where",
+      "1\tPRIMARY\t<derived3>\tref\tkey0\tkey0\t16\tdt.a,dt.b\t1\t100.00",
+      "3\tDERIVED\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t10\t100.00\tUsing where",
+      "2\tDERIVED\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t10\t100.00\tUsing where"
+    ],
+    [],
+    [
+      "EXPLAIN",
+      "{",
+      "  \"query_block\": {",
+      "    \"select_id\": 1,",
+      "    \"cost\": \"COST_REPLACED\",",
+      "    \"nested_loop\": [",
+      "      {",
+      "        \"table\": {",
+      "          \"table_name\": \"<derived2>\",",
+      "          \"access_type\": \"ALL\",",
+      "          \"loops\": 1,",
+      "          \"rows\": 10,",
+      "          \"cost\": \"COST_REPLACED\",",
+      "          \"filtered\": 100,",
+      "          \"attached_condition\": \"dt.a < 3 and dt.b > 8\",",
+      "          \"materialized\": {",
+      "            \"query_block\": {",
+      "              \"select_id\": 2,",
+      "              \"cost\": \"COST_REPLACED\",",
+      "              \"nested_loop\": [",
+      "                {",
+      "                  \"table\": {",
+      "                    \"table_name\": \"t1\",",
+      "                    \"access_type\": \"ALL\",",
+      "                    \"loops\": 1,",
+      "                    \"rows\": 10,",
+      "                    \"cost\": \"COST_REPLACED\",",
+      "                    \"filtered\": 100,",
+      "                    \"attached_condition\": \"t1.i < 3 and t1.j > 8\"",
+      "                  }",
+      "                }",
+      "              ]",
+      "            }",
+      "          }",
+      "        }",
+      "      }",
+      "    ]",
+      "  }",
+      "}"
+    ],
+    [
+      "a\tb",
+      "1\t10",
+      "2\t20"
+    ],
+    [
+      "EXPLAIN",
+      "{",
+      "  \"query_block\": {",
+      "    \"select_id\": 1,",
+      "    \"cost\": \"COST_REPLACED\",",
+      "    \"nested_loop\": [",
+      "      {",
+      "        \"table\": {",
+      "          \"table_name\": \"t1\",",
+      "          \"access_type\": \"ALL\",",
+      "          \"loops\": 1,",
+      "          \"rows\": 10,",
+      "          \"cost\": \"COST_REPLACED\",",
+      "          \"filtered\": 100,",
+      "          \"attached_condition\": \"t1.j MOD 5 = 0 and t1.i MOD 2 = 0\"",
+      "        }",
+      "      }",
+      "    ]",
+      "  }",
+      "}"
+    ],
+    [
+      "i\tj",
+      "2\t20",
+      "4\t40",
+      "6\t60",
+      "8\t80",
+      "10\t100"
+    ],
+    [
+      "EXPLAIN",
+      "{",
+      "  \"query_block\": {",
+      "    \"select_id\": 1,",
+      "    \"cost\": \"COST_REPLACED\",",
+      "    \"nested_loop\": [",
+      "      {",
+      "        \"table\": {",
+      "          \"table_name\": \"<derived2>\",",
+      "          \"access_type\": \"ALL\",",
+      "          \"loops\": 1,",
+      "          \"rows\": 10,",
+      "          \"cost\": \"COST_REPLACED\",",
+      "          \"filtered\": 100,",
+      "          \"attached_condition\": \"dt.j MOD 5 = 0\",",
+      "          \"materialized\": {",
+      "            \"query_block\": {",
+      "              \"select_id\": 2,",
+      "              \"cost\": \"COST_REPLACED\",",
+      "              \"nested_loop\": [",
+      "                {",
+      "                  \"table\": {",
+      "                    \"table_name\": \"t1\",",
+      "                    \"access_type\": \"ALL\",",
+      "                    \"loops\": 1,",
+      "                    \"rows\": 10,",
+      "                    \"cost\": \"COST_REPLACED\",",
+      "                    \"filtered\": 100,",
+      "                    \"attached_condition\": \"t1.i MOD 2 = 0 and t1.j MOD 5 = 0\"",
+      "                  }",
+      "                }",
+      "              ]",
+      "            }",
+      "          }",
+      "        }",
+      "      }",
+      "    ]",
+      "  }",
+      "}"
+    ],
+    [
+      "i\tj",
+      "2\t20",
+      "4\t40",
+      "6\t60",
+      "8\t80",
+      "10\t100"
+    ],
+    [
+      "EXPLAIN",
+      "{",
+      "  \"query_block\": {",
+      "    \"select_id\": 1,",
+      "    \"cost\": \"COST_REPLACED\",",
+      "    \"nested_loop\": [",
+      "      {",
+      "        \"table\": {",
+      "          \"table_name\": \"t1\",",
+      "          \"access_type\": \"ALL\",",
+      "          \"loops\": 1,",
+      "          \"rows\": 10,",
+      "          \"cost\": \"COST_REPLACED\",",
+      "          \"filtered\": 100,",
+      "          \"attached_condition\": \"t1.j MOD 5 = 0 and t1.i MOD 2 = 0\"",
+      "        }",
+      "      }",
+      "    ]",
+      "  }",
+      "}"
+    ],
+    [
+      "i\tj",
+      "2\t20",
+      "4\t40",
+      "6\t60",
+      "8\t80",
+      "10\t100"
+    ],
+    [
+      "EXPLAIN",
+      "{",
+      "  \"query_block\": {",
+      "    \"select_id\": 1,",
+      "    \"cost\": \"COST_REPLACED\",",
+      "    \"nested_loop\": [",
+      "      {",
+      "        \"table\": {",
+      "          \"table_name\": \"t1\",",
+      "          \"access_type\": \"ALL\",",
+      "          \"loops\": 1,",
+      "          \"rows\": 10,",
+      "          \"cost\": \"COST_REPLACED\",",
+      "          \"filtered\": 100,",
+      "          \"attached_condition\": \"t1.j MOD 5 = 0 and t1.i MOD 2 = 0\"",
+      "        }",
+      "      }",
+      "    ]",
+      "  }",
+      "}"
+    ],
+    [
+      "i\tj",
+      "2\t20",
+      "4\t40",
+      "6\t60",
+      "8\t80",
+      "10\t100"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t10\t100.00\tUsing where",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t10\t100.00\tUsing where; Using join buffer (flat, BNL join)"
+    ],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t10\t100.00",
+      "2\tDERIVED\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t10\t100.00"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t10\t100.00"
+    ],
+    [],
+    [],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t10\t100.00\tUsing where",
+      "2\tDERIVED\t<derived3>\tALL\tNULL\tNULL\tNULL\tNULL\t10\t100.00\tUsing where",
+      "3\tDERIVED\tt2\tALL\tNULL\tNULL\tNULL\tNULL\t10\t100.00\tUsing where"
+    ],
+    [
+      "a\tb",
+      "1\t10",
+      "2\t20"
+    ],
+    [
+      "a\tb",
+      "1\t10",
+      "2\t20"
+    ],
+    [
+      "a\tb",
+      "1\t10",
+      "2\t20"
+    ],
+    [
+      "a\tb",
+      "1\t10",
+      "2\t20"
+    ],
+    [
+      "a\tb",
+      "1\t10",
+      "2\t20"
+    ],
+    [
+      "a\tb",
+      "1\t10",
+      "2\t20"
+    ],
+    [
+      "a\tb",
+      "1\t10",
+      "2\t20"
+    ],
+    [
+      "a\tb",
+      "1\t10",
+      "2\t20"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00",
+      "1\tPRIMARY\t<derived3>\tref\tkey0\tkey0\t5\te.emp_id\t1\t100.00",
+      "3\tDERIVED\tsalaries\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00",
+      "2\tDERIVED\temployees\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00",
+      "1\tPRIMARY\t<derived3>\tref\tkey0\tkey0\t5\te.emp_id\t1\t100.00",
+      "3\tDERIVED\tsalaries\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00",
+      "2\tDERIVED\temployees\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00",
+      "2\tDERIVED\t<derived3>\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00",
+      "3\tDERIVED\t<derived4>\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00",
+      "4\tDERIVED\t<derived5>\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00",
+      "5\tDERIVED\temployees\tindex\tNULL\tPRIMARY\t4\tNULL\t2\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived5>\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00",
+      "5\tDERIVED\temployees\tindex\tNULL\tPRIMARY\t4\tNULL\t2\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived4>\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00",
+      "4\tDERIVED\temployees\tindex\tNULL\tPRIMARY\t4\tNULL\t2\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived3>\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00",
+      "3\tDERIVED\temployees\tindex\tNULL\tPRIMARY\t4\tNULL\t2\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived3>\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00",
+      "3\tDERIVED\t<derived5>\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00",
+      "5\tDERIVED\temployees\tindex\tNULL\tPRIMARY\t4\tNULL\t2\t100.00\tUsing index"
+    ],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tsalaries\tALL\temp_id\tNULL\tNULL\tNULL\t2\t100.00\tUsing where",
+      "1\tSIMPLE\temployees\teq_ref\tPRIMARY\tPRIMARY\t4\ttest.salaries.emp_id\t1\t100.00"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tsalaries\tALL\temp_id\tNULL\tNULL\tNULL\t2\t100.00\tUsing where",
+      "1\tSIMPLE\temployees\teq_ref\tPRIMARY\tPRIMARY\t4\ttest.salaries.emp_id\t1\t100.00"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\temployees\tindex\tNULL\tPRIMARY\t4\tNULL\t2\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00",
+      "2\tDERIVED\t<derived3>\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00",
+      "3\tDERIVED\t<derived4>\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00",
+      "4\tDERIVED\temployees\tindex\tNULL\tPRIMARY\t4\tNULL\t2\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00",
+      "2\tDERIVED\t<derived3>\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00",
+      "3\tDERIVED\t<derived5>\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00",
+      "5\tDERIVED\temployees\tindex\tNULL\tPRIMARY\t4\tNULL\t2\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00",
+      "2\tDERIVED\t<derived4>\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00",
+      "4\tDERIVED\t<derived5>\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00",
+      "5\tDERIVED\temployees\tindex\tNULL\tPRIMARY\t4\tNULL\t2\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00",
+      "2\tDERIVED\t<derived4>\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00",
+      "4\tDERIVED\temployees\tindex\tNULL\tPRIMARY\t4\tNULL\t2\t100.00\tUsing index"
+    ],
+    [],
+    []
+  ]
+}

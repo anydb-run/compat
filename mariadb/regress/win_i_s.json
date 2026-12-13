@@ -1,0 +1,93 @@
+{
+  "name": "win_i_s",
+  "category": "other",
+  "source": "mysql-test/main/win_i_s.test",
+  "statement_li": [
+    {
+      "line": 2,
+      "sql": "show status like '%window%'"
+    },
+    {
+      "line": 4,
+      "sql": "create table t1 (a int, b int)"
+    },
+    {
+      "line": 5,
+      "sql": "insert into t1 values (1, 10), (2, 20), (3, 30)"
+    },
+    {
+      "line": 7,
+      "sql": "select a, b, rank() over (order by a) from t1"
+    },
+    {
+      "line": 8,
+      "sql": "show status like '%window%'"
+    },
+    {
+      "line": 10,
+      "sql": "select a, b, rank() over (order by a), sum(a) over (order by a) from t1"
+    },
+    {
+      "line": 11,
+      "sql": "show status like '%window%'"
+    },
+    {
+      "line": 14,
+      "sql": "select t_a.r1, t_b.r2\nfrom (select a, b, rank() over (order by a) as r1 from t1) t_a,\n     (select a, b, row_number() over (order by a) as r2 from t1) t_b",
+      "sorted": true
+    },
+    {
+      "line": 17,
+      "sql": "show status like '%window%'"
+    },
+    {
+      "line": 19,
+      "sql": "drop table t1"
+    }
+  ],
+  "expected_li": [
+    [
+      "Variable_name\tValue",
+      "Feature_window_functions\t0"
+    ],
+    [],
+    [],
+    [
+      "a\tb\trank() over (order by a)",
+      "1\t10\t1",
+      "2\t20\t2",
+      "3\t30\t3"
+    ],
+    [
+      "Variable_name\tValue",
+      "Feature_window_functions\t1"
+    ],
+    [
+      "a\tb\trank() over (order by a)\tsum(a) over (order by a)",
+      "1\t10\t1\t1",
+      "2\t20\t2\t3",
+      "3\t30\t3\t6"
+    ],
+    [
+      "Variable_name\tValue",
+      "Feature_window_functions\t2"
+    ],
+    [
+      "r1\tr2",
+      "1\t1",
+      "1\t2",
+      "1\t3",
+      "2\t1",
+      "2\t2",
+      "2\t3",
+      "3\t1",
+      "3\t2",
+      "3\t3"
+    ],
+    [
+      "Variable_name\tValue",
+      "Feature_window_functions\t4"
+    ],
+    []
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "name": "fulltext_derived_4316",
+  "category": "other",
+  "source": "mysql-test/main/fulltext_derived_4316.test",
+  "statement_li": [
+    {
+      "line": 9,
+      "sql": "create table t1 (ft text) engine=myisam"
+    },
+    {
+      "line": 10,
+      "sql": "insert into t1 values ('test1'),('test2')"
+    },
+    {
+      "line": 11,
+      "sql": "select distinct match(ft) against(\"test1\" in boolean mode) from\n        (select distinct ft from t1) as t"
+    },
+    {
+      "line": 13,
+      "sql": "drop table t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "match(ft) against(\"test1\" in boolean mode)",
+      "1",
+      "0"
+    ],
+    []
+  ]
+}

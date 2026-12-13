@@ -1,0 +1,31 @@
+{
+  "name": "in_datetime_241",
+  "category": "other",
+  "source": "mysql-test/main/in_datetime_241.test",
+  "statement_li": [
+    {
+      "line": 5,
+      "sql": "DROP TABLE IF EXISTS t1"
+    },
+    {
+      "line": 7,
+      "sql": "CREATE TABLE t1 ( a DATE )"
+    },
+    {
+      "line": 8,
+      "sql": "SELECT * FROM t1 WHERE ( SELECT a FROM t1 ) IN ('2012-04-25','2012-04-26')"
+    },
+    {
+      "line": 9,
+      "sql": "DROP TABLE t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "a"
+    ],
+    []
+  ]
+}

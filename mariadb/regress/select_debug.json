@@ -1,0 +1,76 @@
+{
+  "name": "select_debug",
+  "category": "query",
+  "source": "mysql-test/main/select_debug.test",
+  "statement_li": [
+    {
+      "line": 7,
+      "sql": "create table t1 (a int, b int)"
+    },
+    {
+      "line": 8,
+      "sql": "insert into t1 values (2,2), (1,1)"
+    },
+    {
+      "line": 9,
+      "sql": "create table t2 (a int)"
+    },
+    {
+      "line": 10,
+      "sql": "insert into t2 values (2), (3)"
+    },
+    {
+      "line": 12,
+      "sql": "set session join_cache_level=3"
+    },
+    {
+      "line": 13,
+      "sql": "SET @saved_dbug = @@SESSION.debug_dbug"
+    },
+    {
+      "line": 14,
+      "sql": "set @@debug_dbug= 'd,opt'"
+    },
+    {
+      "line": 16,
+      "sql": "explain select t1.b from t1,t2 where t1.b=t2.a"
+    },
+    {
+      "line": 17,
+      "sql": "select t1.b from t1,t2 where t1.b=t2.a"
+    },
+    {
+      "line": 19,
+      "sql": "set session join_cache_level=default"
+    },
+    {
+      "line": 20,
+      "sql": "drop table t1,t2"
+    },
+    {
+      "line": 21,
+      "sql": "SET debug_dbug= @saved_dbug"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t2\tUsing where",
+      "1\tSIMPLE\tt2\thash_ALL\tNULL\t#hash#$hj\t5\ttest.t1.b\t2\tUsing where; Using join buffer (flat, BNLH join)"
+    ],
+    [
+      "b",
+      "2"
+    ],
+    [],
+    [],
+    []
+  ]
+}

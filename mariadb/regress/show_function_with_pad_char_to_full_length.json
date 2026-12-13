@@ -1,0 +1,99 @@
+{
+  "name": "show_function_with_pad_char_to_full_length",
+  "category": "show",
+  "source": "mysql-test/main/show_function_with_pad_char_to_full_length.test",
+  "statement_li": [
+    {
+      "line": 7,
+      "sql": "create function f() returns int return 1"
+    },
+    {
+      "line": 9,
+      "sql": "show function status where db='test'",
+      "replace_column_li": [
+        {
+          "at": 1,
+          "value": "T 3 T 4 T 5 T 6 T 7 T 8 T 9 T 10 T 11 T"
+        }
+      ]
+    },
+    {
+      "line": 10,
+      "sql": "set sql_mode = 'PAD_CHAR_TO_FULL_LENGTH'"
+    },
+    {
+      "line": 12,
+      "sql": "show function status where db='test'",
+      "replace_column_li": [
+        {
+          "at": 1,
+          "value": "T 3 T 4 T 5 T 6 T 7 T 8 T 9 T 10 T 11 T"
+        }
+      ]
+    },
+    {
+      "line": 13,
+      "sql": "drop function f"
+    },
+    {
+      "line": 14,
+      "sql": "select @@sql_mode"
+    },
+    {
+      "line": 18,
+      "sql": "create function f() returns int return 1"
+    },
+    {
+      "line": 19,
+      "sql": "select ROUTINE_NAME from information_schema.ROUTINES where ROUTINE_NAME='f'"
+    },
+    {
+      "line": 20,
+      "sql": "set sql_mode = 'PAD_CHAR_TO_FULL_LENGTH'"
+    },
+    {
+      "line": 21,
+      "sql": "select ROUTINE_NAME from information_schema.ROUTINES where ROUTINE_NAME='f'"
+    },
+    {
+      "line": 22,
+      "sql": "drop function f"
+    },
+    {
+      "line": 23,
+      "sql": "select @@sql_mode"
+    }
+  ],
+  "expected_li": [
+    [],
+    [
+      "Db\tName\tType\tDefiner\tModified\tCreated\tSecurity_type\tComment\tcharacter_set_client\tcollation_connection\tDatabase Collation",
+      "T\tf\tT\tT\tT\tT\tT\tT\tT\tT\tT"
+    ],
+    [],
+    [
+      "Db\tName\tType\tDefiner\tModified\tCreated\tSecurity_type\tComment\tcharacter_set_client\tcollation_connection\tDatabase Collation",
+      "T\tf\tT\tT\tT\tT\tT\tT\tT\tT\tT"
+    ],
+    [],
+    [
+      "@@sql_mode",
+      "PAD_CHAR_TO_FULL_LENGTH"
+    ],
+    [],
+    [
+      "ROUTINE_NAME",
+      "f"
+    ],
+    [],
+    [
+      "ROUTINE_NAME",
+      "f"
+    ],
+    [],
+    [
+      "@@sql_mode",
+      "PAD_CHAR_TO_FULL_LENGTH"
+    ]
+  ]
+}

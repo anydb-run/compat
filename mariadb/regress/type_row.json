@@ -1,0 +1,260 @@
+{
+  "name": "type_row",
+  "category": "type",
+  "source": "mysql-test/main/type_row.test",
+  "statement_li": [
+    {
+      "line": 10,
+      "sql": "SELECT LEAST(ROW(1,1), ROW(1,1))"
+    },
+    {
+      "line": 12,
+      "sql": "SELECT GREATEST(ROW(1,1), ROW(1,1))"
+    },
+    {
+      "line": 15,
+      "sql": "SELECT LEAST(ROW(1,1), 1)"
+    },
+    {
+      "line": 17,
+      "sql": "SELECT GREATEST(ROW(1,1), 1)"
+    },
+    {
+      "line": 20,
+      "sql": "SELECT LEAST(1, ROW(1,1))"
+    },
+    {
+      "line": 22,
+      "sql": "SELECT GREATEST(1, ROW(1,1))"
+    },
+    {
+      "line": 26,
+      "sql": "SELECT ROW(1,1) + ROW(1,1)"
+    },
+    {
+      "line": 28,
+      "sql": "SELECT 1 + ROW(1,1)"
+    },
+    {
+      "line": 30,
+      "sql": "SELECT ROW(1,1) + 1"
+    },
+    {
+      "line": 33,
+      "sql": "SELECT ROW(1,1) - ROW(1,1)"
+    },
+    {
+      "line": 35,
+      "sql": "SELECT 1 - ROW(1,1)"
+    },
+    {
+      "line": 37,
+      "sql": "SELECT ROW(1,1) - 1"
+    },
+    {
+      "line": 40,
+      "sql": "SELECT ROW(1,1) * ROW(1,1)"
+    },
+    {
+      "line": 42,
+      "sql": "SELECT 1 * ROW(1,1)"
+    },
+    {
+      "line": 44,
+      "sql": "SELECT ROW(1,1) * 1"
+    },
+    {
+      "line": 47,
+      "sql": "SELECT ROW(1,1) / ROW(1,1)"
+    },
+    {
+      "line": 49,
+      "sql": "SELECT 1 / ROW(1,1)"
+    },
+    {
+      "line": 51,
+      "sql": "SELECT ROW(1,1) / 1"
+    },
+    {
+      "line": 54,
+      "sql": "SELECT ROW(1,1) % ROW(1,1)"
+    },
+    {
+      "line": 56,
+      "sql": "SELECT 1 % ROW(1,1)"
+    },
+    {
+      "line": 58,
+      "sql": "SELECT ROW(1,1) % 1"
+    },
+    {
+      "line": 72,
+      "sql": "SET sql_mode=''"
+    },
+    {
+      "line": 73,
+      "sql": "CREATE TABLE t1 (c1 INT,c2 INT)"
+    },
+    {
+      "line": 74,
+      "sql": "CREATE TRIGGER t BEFORE INSERT ON t1 FOR EACH ROW SET NEW.c1=(SELECT * FROM t1)"
+    },
+    {
+      "line": 76,
+      "sql": "INSERT INTO t1 VALUES (0,0)"
+    },
+    {
+      "line": 77,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 78,
+      "sql": "SET sql_mode=DEFAULT"
+    },
+    {
+      "line": 80,
+      "sql": "SET sql_mode=''"
+    },
+    {
+      "line": 81,
+      "sql": "CREATE TABLE t1 (c1 INT,c2 INT) ENGINE=MyISAM"
+    },
+    {
+      "line": 82,
+      "sql": "CREATE TRIGGER t BEFORE INSERT ON t1 FOR EACH ROW SET NEW.c1=ROW(1,1)"
+    },
+    {
+      "line": 84,
+      "sql": "INSERT INTO t1 VALUES (0,0)"
+    },
+    {
+      "line": 85,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 86,
+      "sql": "SET sql_mode=DEFAULT"
+    },
+    {
+      "line": 100,
+      "sql": "CREATE TABLE t1 (a TEXT UNIQUE)"
+    },
+    {
+      "line": 101,
+      "sql": "INSERT INTO t1 VALUES('1')"
+    },
+    {
+      "line": 102,
+      "sql": "SELECT 1 FROM t1 WHERE ROW(a, (a,a)) IN ((1, (1,1)),(2, (2,1)))"
+    },
+    {
+      "line": 103,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 105,
+      "sql": "CREATE TABLE t1 (a INT KEY,b INT,vb DATE AS (b) VIRTUAL,KEY(vb))"
+    },
+    {
+      "line": 106,
+      "sql": "SELECT * FROM t1 WHERE b<7 AND (a,b) NOT IN ((1,2),(8,9),(5,1))"
+    },
+    {
+      "line": 107,
+      "sql": "DROP TABLE t1"
+    }
+  ],
+  "expected_li": [
+    [
+      "ERROR HY000: Illegal parameter data types row and row for operation 'least'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data types row and row for operation 'greatest'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data types row and int for operation 'least'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data types row and int for operation 'greatest'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data types int and row for operation 'least'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data types int and row for operation 'greatest'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data types row and row for operation '+'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data types int and row for operation '+'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data types row and int for operation '+'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data types row and row for operation '-'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data types int and row for operation '-'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data types row and int for operation '-'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data types row and row for operation '*'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data types int and row for operation '*'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data types row and int for operation '*'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data types row and row for operation '/'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data types int and row for operation '/'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data types row and int for operation '/'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data types row and row for operation 'MOD'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data types int and row for operation 'MOD'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data types row and int for operation 'MOD'"
+    ],
+    [],
+    [],
+    [],
+    [
+      "ERROR HY000: Cannot cast 'row' as 'int' in assignment of `test`.`t1`.`c1`"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ERROR HY000: Cannot cast 'row' as 'int' in assignment of `test`.`t1`.`c1`"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "1",
+      "1"
+    ],
+    [],
+    [],
+    [
+      "a\tb\tvb"
+    ],
+    []
+  ]
+}

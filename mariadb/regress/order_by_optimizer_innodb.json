@@ -1,0 +1,146 @@
+{
+  "name": "order_by_optimizer_innodb",
+  "category": "query",
+  "source": "mysql-test/main/order_by_optimizer_innodb.test",
+  "statement_li": [
+    {
+      "line": 4,
+      "sql": "SET @save_stats_persistent=@@GLOBAL.innodb_stats_persistent"
+    },
+    {
+      "line": 5,
+      "sql": "SET GLOBAL innodb_stats_persistent=OFF"
+    },
+    {
+      "line": 11,
+      "sql": "CREATE TABLE t2 (\n   pk1 int(11) NOT NULL,\n   pk2 int(11) NOT NULL,\n   fd5 bigint(20) DEFAULT NULL,\n   filler1 char(200),\n   filler2 char(200),\n   PRIMARY KEY (pk1,pk2),\n   UNIQUE KEY ux_pk1_fd5 (pk1,fd5)\n ) ENGINE=InnoDB"
+    },
+    {
+      "line": 21,
+      "sql": "insert into t2\nselect\n  round(log(2,seq+1)),\n  seq,\n  seq,\n  REPEAT('filler-data-', 10),\n  REPEAT('filler-data-', 10)\nfrom\n  seq_0_to_1999"
+    },
+    {
+      "line": 31,
+      "sql": "analyze table t2 persistent for all"
+    },
+    {
+      "line": 32,
+      "sql": "select pk1, count(*) from t2 group by pk1"
+    },
+    {
+      "line": 35,
+      "sql": "EXPLAIN SELECT * FROM t2 USE INDEX(ux_pk1_fd5) WHERE pk1=9 AND fd5 < 500 ORDER BY fd5 DESC LIMIT 10"
+    },
+    {
+      "line": 39,
+      "sql": "EXPLAIN SELECT * FROM t2                       WHERE pk1=9 AND fd5 < 500 ORDER BY fd5 DESC LIMIT 10"
+    },
+    {
+      "line": 41,
+      "sql": "drop table t2"
+    },
+    {
+      "line": 46,
+      "sql": "CREATE TABLE t1 (f1 INT, f2 INT, f3 INT, KEY(f2),KEY(f2,f1)) ENGINE=MyISAM"
+    },
+    {
+      "line": 47,
+      "sql": "INSERT INTO t1 VALUES (1,5,0),(2,6,0)"
+    },
+    {
+      "line": 48,
+      "sql": "SELECT * FROM t1 WHERE f1 < 3 AND f2 IS NULL ORDER BY f1"
+    },
+    {
+      "line": 49,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 55,
+      "sql": "CREATE TABLE t1 (\n  pk1 int(11) NOT NULL,\n  pk2 varchar(64) NOT NULL,\n  col1 varchar(16) DEFAULT NULL,\n  PRIMARY KEY (pk1,pk2),\n  KEY key1 (pk1,col1)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8"
+    },
+    {
+      "line": 63,
+      "sql": "CREATE TABLE t2 (\n  pk1 int(11) NOT NULL,\n  pk2 varchar(64) NOT NULL,\n  col1 varchar(16) DEFAULT NULL,\n  PRIMARY KEY (pk1,pk2),\n  KEY key1 (pk1,col1,pk2)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8"
+    },
+    {
+      "line": 71,
+      "sql": "INSERT INTO `t1` VALUES\n(12321321,'a8f5f167f44f4964e6c998dee827110c','video'),\n(12321321,'d77a17a3659ffa60c54e0ea17b6c6d16','video'),\n(12321321,'wwafdsafdsafads','video'),\n(12321321,'696aa249f0738e8181957dd57c2d7d0b','video-2014-09-23'),\n(12321321,'802f9f29584b486f356693e3aa4ef0af','video=sdsd'),\n(12321321,'2f94543ff74aab82e9a058b4e8316d75','video=sdsdsds'),\n(12321321,'c1316b9df0d203fd1b9035308de52a0a','video=sdsdsdsdsd')"
+    },
+    {
+      "line": 80,
+      "sql": "insert into t2 select * from t1"
+    },
+    {
+      "line": 83,
+      "sql": "explain SELECT pk2\nFROM t1 USE INDEX(key1)\nWHERE pk1 = 123\nAND col1 = 'video'\nORDER BY pk2 DESC LIMIT 21"
+    },
+    {
+      "line": 90,
+      "sql": "explain SELECT pk2\nFROM t2 USE INDEX(key1)\nWHERE pk1 = 123 AND col1 = 'video'\nORDER BY pk2 DESC LIMIT 21"
+    },
+    {
+      "line": 95,
+      "sql": "drop table t1, t2"
+    },
+    {
+      "line": 97,
+      "sql": "SET GLOBAL innodb_stats_persistent=@save_stats_persistent"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t2\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.t2\tanalyze\tstatus\tOK"
+    ],
+    [
+      "pk1\tcount(*)",
+      "0\t1",
+      "1\t1",
+      "2\t3",
+      "3\t6",
+      "4\t11",
+      "5\t23",
+      "6\t45",
+      "7\t91",
+      "8\t181",
+      "9\t362",
+      "10\t724",
+      "11\t552"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt2\trange\tux_pk1_fd5\tux_pk1_fd5\t13\tNULL\t138\tUsing index condition"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt2\trange\tPRIMARY,ux_pk1_fd5\tux_pk1_fd5\t13\tNULL\t138\tUsing where"
+    ],
+    [],
+    [],
+    [],
+    [
+      "f1\tf2\tf3"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tref\tkey1\tkey1\t71\tconst,const\t1\tUsing where; Using index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt2\tref\tkey1\tkey1\t71\tconst,const\t1\tUsing where; Using index"
+    ],
+    [],
+    []
+  ]
+}

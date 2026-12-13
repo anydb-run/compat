@@ -1,0 +1,533 @@
+{
+  "name": "any_value",
+  "category": "other",
+  "source": "mysql-test/main/any_value.test",
+  "statement_li": [
+    {
+      "line": 5,
+      "sql": "CREATE TABLE t0 (a INT, b INT)"
+    },
+    {
+      "line": 6,
+      "sql": "CREATE TABLE t1 (a INT, b INT)"
+    },
+    {
+      "line": 7,
+      "sql": "CREATE TABLE t2 (a INT, b INT)"
+    },
+    {
+      "line": 8,
+      "sql": "CREATE TABLE t3 (c INT, d INT)"
+    },
+    {
+      "line": 9,
+      "sql": "CREATE TABLE t4 (x INT, y INT, z CHAR(1))"
+    },
+    {
+      "line": 10,
+      "sql": "CREATE TABLE t5 (x INT, y INT, INDEX idx (y, x))"
+    },
+    {
+      "line": 11,
+      "sql": "CREATE TABLE t6 (x INT, y CHAR(1), z INT)"
+    },
+    {
+      "line": 12,
+      "sql": "INSERT INTO t0 VALUES (NULL,10),(NULL,10),(NULL,20),(NULL,20),(NULL,30)"
+    },
+    {
+      "line": 13,
+      "sql": "INSERT INTO t1 VALUES (NULL,NULL),(NULL,NULL),(NULL,NULL)"
+    },
+    {
+      "line": 14,
+      "sql": "INSERT INTO t2 VALUES (1,10),(2,10),(NULL,20),(3,20),(NULL,30),(4,40)"
+    },
+    {
+      "line": 15,
+      "sql": "INSERT INTO t3 VALUES (1,100),(2,200),(3,300)"
+    },
+    {
+      "line": 16,
+      "sql": "INSERT INTO t4 VALUES (1,10,'a'),(2,10,'a'),(3,20,'b'),(4,20,'b'),(5,30,'c')"
+    },
+    {
+      "line": 17,
+      "sql": "INSERT INTO t5 VALUES (1,10),(2,10),(3,20),(4,20),(5,30)"
+    },
+    {
+      "line": 18,
+      "sql": "INSERT INTO t6 VALUES (1,'a',1),(1,'a',2),(1,'b',3),(1,'b',4),(2,'a',5),(2,'a',6),(2,'b',7)"
+    },
+    {
+      "line": 20,
+      "sql": "SET @save_sql_mode=@@sql_mode"
+    },
+    {
+      "line": 21,
+      "sql": "SET SQL_MODE=''"
+    },
+    {
+      "line": 23,
+      "sql": "SELECT ANY_VALUE(b) FROM t2"
+    },
+    {
+      "line": 25,
+      "sql": "SELECT b, a FROM t2 GROUP BY b"
+    },
+    {
+      "line": 26,
+      "sql": "SELECT b, ANY_VALUE(a) FROM t2 GROUP BY b"
+    },
+    {
+      "line": 28,
+      "sql": "SET SQL_MODE=ONLY_FULL_GROUP_BY"
+    },
+    {
+      "line": 34,
+      "sql": "SELECT ANY_VALUE(b) FROM t0"
+    },
+    {
+      "line": 35,
+      "sql": "SELECT ANY_VALUE(b) FROM t2"
+    },
+    {
+      "line": 38,
+      "sql": "SELECT COUNT(*), ANY_VALUE(b) FROM t2"
+    },
+    {
+      "line": 42,
+      "sql": "SELECT c FROM t3 WHERE ANY_VALUE(d) = 200"
+    },
+    {
+      "line": 48,
+      "sql": "SELECT ANY_VALUE(b) FROM t0 GROUP BY b"
+    },
+    {
+      "line": 51,
+      "sql": "SELECT ANY_VALUE(a), b FROM t2 GROUP BY b"
+    },
+    {
+      "line": 52,
+      "sql": "SELECT ANY_VALUE(b) FROM t2 GROUP BY b"
+    },
+    {
+      "line": 55,
+      "sql": "SELECT b, ANY_VALUE(a + 100) FROM t2 GROUP BY b"
+    },
+    {
+      "line": 56,
+      "sql": "SELECT b, ANY_VALUE(a * 2 + b) FROM t2 GROUP BY b"
+    },
+    {
+      "line": 62,
+      "sql": "SELECT ANY_VALUE(a) FROM t0"
+    },
+    {
+      "line": 63,
+      "sql": "SELECT b, ANY_VALUE(a) FROM t0 GROUP BY b"
+    },
+    {
+      "line": 65,
+      "sql": "SELECT COUNT(*), ANY_VALUE(a) FROM t0"
+    },
+    {
+      "line": 66,
+      "sql": "SELECT b, COUNT(*), ANY_VALUE(a) FROM t0 GROUP BY b"
+    },
+    {
+      "line": 68,
+      "sql": "SELECT ANY_VALUE(a), ANY_VALUE(b) FROM t1"
+    },
+    {
+      "line": 69,
+      "sql": "SELECT COUNT(*), ANY_VALUE(a) FROM t1"
+    },
+    {
+      "line": 71,
+      "sql": "SELECT a, ANY_VALUE(b) FROM t1 GROUP BY a"
+    },
+    {
+      "line": 74,
+      "sql": "SELECT y, ANY_VALUE(x) FROM t5 GROUP BY y"
+    },
+    {
+      "line": 75,
+      "sql": "EXPLAIN SELECT y, ANY_VALUE(x) FROM t5 GROUP BY y"
+    },
+    {
+      "line": 78,
+      "sql": "SELECT b, (SELECT SUM(t3.d) + SUM(t2.a) FROM t3) AS sub FROM t2 GROUP BY b"
+    },
+    {
+      "line": 80,
+      "sql": "SELECT b, (SELECT SUM(t3.d) + ANY_VALUE(t2.a) FROM t3) AS sub FROM t2 GROUP BY b"
+    },
+    {
+      "line": 83,
+      "sql": "SELECT y, ANY_VALUE(z) FROM t4 GROUP BY y HAVING ANY_VALUE(z) = 'b'"
+    },
+    {
+      "line": 86,
+      "sql": "SELECT x, y, ANY_VALUE(z) FROM t6 GROUP BY x, y WITH ROLLUP"
+    },
+    {
+      "line": 99,
+      "sql": "SELECT x, y, ANY_VALUE(z) OVER (PARTITION BY y) AS w FROM t4 ORDER BY x"
+    },
+    {
+      "line": 100,
+      "sql": "SELECT x, y, ANY_VALUE(z) OVER () AS w FROM t4 ORDER BY x"
+    },
+    {
+      "line": 101,
+      "sql": "SELECT x, y, ANY_VALUE(z) OVER (PARTITION BY y ORDER BY x) AS w FROM t4 ORDER BY x"
+    },
+    {
+      "line": 103,
+      "sql": "DROP TABLE t0,t1,t2,t3,t4,t5,t6"
+    },
+    {
+      "line": 109,
+      "sql": "CREATE TABLE t (a CHAR CHARACTER SET latin2)"
+    },
+    {
+      "line": 110,
+      "sql": "INSERT INTO t VALUES ('a'),('b')"
+    },
+    {
+      "line": 114,
+      "sql": "SELECT charset(ANY_VALUE(a)), collation(ANY_VALUE(a)) FROM t"
+    },
+    {
+      "line": 115,
+      "sql": "SELECT coercibility(ANY_VALUE(a)), coercibility(ANY_VALUE('x')) FROM t"
+    },
+    {
+      "line": 117,
+      "sql": "DROP TABLE t"
+    },
+    {
+      "line": 120,
+      "sql": "CREATE TABLE t1 (any_value INT)"
+    },
+    {
+      "line": 121,
+      "sql": "SELECT 1 AS any_value"
+    },
+    {
+      "line": 122,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 124,
+      "sql": "SET sql_mode=@save_sql_mode"
+    },
+    {
+      "line": 130,
+      "sql": "CREATE TABLE t (a INT, b INT, KEY(b))"
+    },
+    {
+      "line": 131,
+      "sql": "INSERT INTO t VALUES (10,1),(20,1),(15,2),(30,2),(NULL,2),(40,2)"
+    },
+    {
+      "line": 133,
+      "sql": "SELECT ANY_VALUE(a) FILTER (WHERE a=20) FROM t"
+    },
+    {
+      "line": 134,
+      "sql": "SELECT b, ANY_VALUE(a) FILTER (WHERE a>15) FROM t GROUP BY b"
+    },
+    {
+      "line": 136,
+      "sql": "DROP TABLE t"
+    },
+    {
+      "line": 142,
+      "sql": "CREATE TABLE t (a INT, KEY(a))"
+    },
+    {
+      "line": 143,
+      "sql": "INSERT INTO t VALUES (NULL),(1),(2)"
+    },
+    {
+      "line": 146,
+      "sql": "EXPLAIN FORMAT=JSON SELECT ANY_VALUE(a) FROM t"
+    },
+    {
+      "line": 147,
+      "sql": "SELECT ANY_VALUE(a) FROM t"
+    },
+    {
+      "line": 150,
+      "sql": "EXPLAIN FORMAT=JSON SELECT ANY_VALUE(a) FILTER (WHERE a=2) FROM t"
+    },
+    {
+      "line": 151,
+      "sql": "SELECT ANY_VALUE(a) FILTER (WHERE a=2) FROM t"
+    },
+    {
+      "line": 153,
+      "sql": "DROP TABLE t"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ANY_VALUE(b)",
+      "10"
+    ],
+    [
+      "b\ta",
+      "10\t1",
+      "20\tNULL",
+      "30\tNULL",
+      "40\t4"
+    ],
+    [
+      "b\tANY_VALUE(a)",
+      "10\t1",
+      "20\tNULL",
+      "30\tNULL",
+      "40\t4"
+    ],
+    [],
+    [
+      "ANY_VALUE(b)",
+      "10"
+    ],
+    [
+      "ANY_VALUE(b)",
+      "10"
+    ],
+    [
+      "COUNT(*)\tANY_VALUE(b)",
+      "6\t10"
+    ],
+    [
+      "ERROR HY000: Invalid use of group function"
+    ],
+    [
+      "ANY_VALUE(b)",
+      "10",
+      "20",
+      "30"
+    ],
+    [
+      "ANY_VALUE(a)\tb",
+      "1\t10",
+      "NULL\t20",
+      "NULL\t30",
+      "4\t40"
+    ],
+    [
+      "ANY_VALUE(b)",
+      "10",
+      "20",
+      "30",
+      "40"
+    ],
+    [
+      "b\tANY_VALUE(a + 100)",
+      "10\t101",
+      "20\tNULL",
+      "30\tNULL",
+      "40\t104"
+    ],
+    [
+      "b\tANY_VALUE(a * 2 + b)",
+      "10\t12",
+      "20\tNULL",
+      "30\tNULL",
+      "40\t48"
+    ],
+    [
+      "ANY_VALUE(a)",
+      "NULL"
+    ],
+    [
+      "b\tANY_VALUE(a)",
+      "10\tNULL",
+      "20\tNULL",
+      "30\tNULL"
+    ],
+    [
+      "COUNT(*)\tANY_VALUE(a)",
+      "5\tNULL"
+    ],
+    [
+      "b\tCOUNT(*)\tANY_VALUE(a)",
+      "10\t2\tNULL",
+      "20\t2\tNULL",
+      "30\t1\tNULL"
+    ],
+    [
+      "ANY_VALUE(a)\tANY_VALUE(b)",
+      "NULL\tNULL"
+    ],
+    [
+      "COUNT(*)\tANY_VALUE(a)",
+      "3\tNULL"
+    ],
+    [
+      "a\tANY_VALUE(b)",
+      "NULL\tNULL"
+    ],
+    [
+      "y\tANY_VALUE(x)",
+      "10\t1",
+      "20\t3",
+      "30\t5"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt5\tindex\tNULL\tidx\t10\tNULL\t5\tUsing index"
+    ],
+    [
+      "b\tsub",
+      "10\t603",
+      "20\t603",
+      "30\tNULL",
+      "40\t604"
+    ],
+    [
+      "b\tsub",
+      "10\t601",
+      "20\tNULL",
+      "30\tNULL",
+      "40\t604"
+    ],
+    [
+      "y\tANY_VALUE(z)",
+      "20\tb"
+    ],
+    [
+      "x\ty\tANY_VALUE(z)",
+      "1\ta\t1",
+      "1\tb\t3",
+      "1\tNULL\t1",
+      "2\ta\t5",
+      "2\tb\t7",
+      "2\tNULL\t5",
+      "NULL\tNULL\t1"
+    ],
+    [
+      "x\ty\tw",
+      "1\t10\ta",
+      "2\t10\ta",
+      "3\t20\tb",
+      "4\t20\tb",
+      "5\t30\tc"
+    ],
+    [
+      "x\ty\tw",
+      "1\t10\ta",
+      "2\t10\ta",
+      "3\t20\ta",
+      "4\t20\ta",
+      "5\t30\ta"
+    ],
+    [
+      "x\ty\tw",
+      "1\t10\ta",
+      "2\t10\ta",
+      "3\t20\tb",
+      "4\t20\tb",
+      "5\t30\tc"
+    ],
+    [],
+    [],
+    [],
+    [
+      "charset(ANY_VALUE(a))\tcollation(ANY_VALUE(a))",
+      "latin2\tlatin2_general_ci"
+    ],
+    [
+      "coercibility(ANY_VALUE(a))\tcoercibility(ANY_VALUE('x'))",
+      "2\t6"
+    ],
+    [],
+    [],
+    [
+      "any_value",
+      "1"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ANY_VALUE(a) FILTER (WHERE a=20)",
+      "20"
+    ],
+    [
+      "b\tANY_VALUE(a) FILTER (WHERE a>15)",
+      "1\t20",
+      "2\t30"
+    ],
+    [],
+    [],
+    [],
+    [
+      "EXPLAIN",
+      "{",
+      "  \"query_block\": {",
+      "    \"select_id\": 1,",
+      "    \"table\": {",
+      "      \"message\": \"Select tables optimized away\"",
+      "    }",
+      "  }",
+      "}"
+    ],
+    [
+      "ANY_VALUE(a)",
+      "1"
+    ],
+    [
+      "EXPLAIN",
+      "{",
+      "  \"query_block\": {",
+      "    \"select_id\": 1,",
+      "    \"cost\": \"REPLACED\",",
+      "    \"nested_loop\": [",
+      "      {",
+      "        \"table\": {",
+      "          \"table_name\": \"t\",",
+      "          \"access_type\": \"index\",",
+      "          \"key\": \"a\",",
+      "          \"key_length\": \"5\",",
+      "          \"used_key_parts\": [\"a\"],",
+      "          \"loops\": 1,",
+      "          \"rows\": 3,",
+      "          \"cost\": \"REPLACED\",",
+      "          \"filtered\": 100,",
+      "          \"using_index\": true",
+      "        }",
+      "      }",
+      "    ]",
+      "  }",
+      "}"
+    ],
+    [
+      "ANY_VALUE(a) FILTER (WHERE a=2)",
+      "2"
+    ],
+    []
+  ]
+}

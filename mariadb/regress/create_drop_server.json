@@ -1,0 +1,146 @@
+{
+  "name": "create_drop_server",
+  "category": "ddl",
+  "source": "mysql-test/main/create_drop_server.test",
+  "statement_li": [
+    {
+      "line": 5,
+      "sql": "CREATE SERVER IF NOT EXISTS server1 FOREIGN DATA WRAPPER mysql OPTIONS (USER 'user1', HOST 'localhost', DATABASE 'test0')"
+    },
+    {
+      "line": 6,
+      "sql": "SELECT server_name, username, db FROM mysql.servers"
+    },
+    {
+      "line": 7,
+      "sql": "CREATE SERVER IF NOT EXISTS server1 FOREIGN DATA WRAPPER mysql OPTIONS (USER 'user2', HOST 'localhost', DATABASE 'test1')"
+    },
+    {
+      "line": 8,
+      "sql": "SELECT server_name, username, db FROM mysql.servers"
+    },
+    {
+      "line": 9,
+      "sql": "CREATE OR REPLACE SERVER server1 FOREIGN DATA WRAPPER mysql OPTIONS (USER 'user3', HOST 'localhost', DATABASE 'test2')"
+    },
+    {
+      "line": 10,
+      "sql": "SELECT server_name, username, db FROM mysql.servers"
+    },
+    {
+      "line": 11,
+      "sql": "DROP SERVER IF EXISTS server1"
+    },
+    {
+      "line": 12,
+      "sql": "SELECT server_name, username, db FROM mysql.servers"
+    },
+    {
+      "line": 13,
+      "sql": "DROP SERVER IF EXISTS server1"
+    },
+    {
+      "line": 16,
+      "sql": "CREATE SERVER server_1 FOREIGN DATA WRAPPER mysql OPTIONS (USER 'mysqltest_1', HOST 'localhost', DATABASE 'test0')"
+    },
+    {
+      "line": 18,
+      "sql": "CREATE SERVER server_1 FOREIGN DATA WRAPPER mysql OPTIONS (USER 'mysqltest_1', HOST 'localhost', DATABASE 'test1')"
+    },
+    {
+      "line": 19,
+      "sql": "CREATE SERVER IF NOT EXISTS server_1 FOREIGN DATA WRAPPER mysql OPTIONS (USER 'mysqltest_1', HOST 'localhost', DATABASE 'test2')"
+    },
+    {
+      "line": 20,
+      "sql": "SELECT server_name, username, db FROM mysql.servers"
+    },
+    {
+      "line": 22,
+      "sql": "CREATE OR REPLACE SERVER IF NOT EXISTS server_1 FOREIGN DATA WRAPPER mysql OPTIONS (USER 'mysqltest_1', HOST 'localhost', DATABASE 'test3')"
+    },
+    {
+      "line": 23,
+      "sql": "CREATE OR REPLACE SERVER server_1 FOREIGN DATA WRAPPER mysql OPTIONS (USER 'mysqltest_1', HOST 'localhost', DATABASE 'test4')"
+    },
+    {
+      "line": 24,
+      "sql": "SELECT server_name, username, db FROM mysql.servers"
+    },
+    {
+      "line": 25,
+      "sql": "DROP SERVER server_1"
+    },
+    {
+      "line": 30,
+      "sql": "CREATE SERVER server_1 FOREIGN DATA WRAPPER mysql OPTIONS (USER 'Remote', HOST 'Server.Example.Com', DATABASE 'test')"
+    },
+    {
+      "line": 31,
+      "sql": "SELECT Host FROM mysql.servers WHERE Server_Name = 'server_1'"
+    },
+    {
+      "line": 32,
+      "sql": "ALTER SERVER server_1 OPTIONS(HOST 'Server.Example.Org')"
+    },
+    {
+      "line": 33,
+      "sql": "SELECT Host FROM mysql.servers WHERE Server_Name = 'server_1'"
+    },
+    {
+      "line": 34,
+      "sql": "DROP SERVER server_1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [
+      "server_name\tusername\tdb",
+      "server1\tuser1\ttest0"
+    ],
+    [],
+    [
+      "server_name\tusername\tdb",
+      "server1\tuser1\ttest0"
+    ],
+    [],
+    [
+      "server_name\tusername\tdb",
+      "server1\tuser3\ttest2"
+    ],
+    [],
+    [
+      "server_name\tusername\tdb"
+    ],
+    [],
+    [],
+    [
+      "ERROR HY000: Cannot create foreign server 'server_1' as it already exists"
+    ],
+    [],
+    [
+      "server_name\tusername\tdb",
+      "server_1\tmysqltest_1\ttest0"
+    ],
+    [
+      "ERROR HY000: Incorrect usage of OR REPLACE and IF NOT EXISTS"
+    ],
+    [],
+    [
+      "server_name\tusername\tdb",
+      "server_1\tmysqltest_1\ttest4"
+    ],
+    [],
+    [],
+    [
+      "Host",
+      "Server.Example.Com"
+    ],
+    [],
+    [
+      "Host",
+      "Server.Example.Org"
+    ],
+    []
+  ]
+}

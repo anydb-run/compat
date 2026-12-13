@@ -1,0 +1,44 @@
+{
+  "name": "lowercase_mixed_tmpdir_innodb",
+  "category": "other",
+  "source": "mysql-test/main/lowercase_mixed_tmpdir_innodb.test",
+  "statement_li": [
+    {
+      "line": 3,
+      "sql": "show variables like 'lower_case_table_names'"
+    },
+    {
+      "line": 5,
+      "sql": "drop table if exists t1"
+    },
+    {
+      "line": 8,
+      "sql": "create table t1 (id int) engine=InnoDB"
+    },
+    {
+      "line": 9,
+      "sql": "insert into t1 values (1)"
+    },
+    {
+      "line": 10,
+      "sql": "create temporary table t2 engine=InnoDB select * from t1"
+    },
+    {
+      "line": 11,
+      "sql": "drop temporary table t2"
+    },
+    {
+      "line": 12,
+      "sql": "drop table t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+  ]
+}

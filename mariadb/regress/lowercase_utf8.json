@@ -1,0 +1,45 @@
+{
+  "name": "lowercase_utf8",
+  "category": "other",
+  "source": "mysql-test/main/lowercase_utf8.test",
+  "statement_li": [
+    {
+      "line": 3,
+      "sql": "show variables like 'lower_case_table_names'"
+    },
+    {
+      "line": 5,
+      "sql": "set names utf8"
+    },
+    {
+      "line": 6,
+      "sql": "create table `Ö` (id int)"
+    },
+    {
+      "line": 7,
+      "sql": "show tables from test like 'Ö'"
+    },
+    {
+      "line": 8,
+      "sql": "show tables from test like 'ö'"
+    },
+    {
+      "line": 9,
+      "sql": "drop table `Ö`"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [
+      "Tables_in_test (Ö)",
+      "ö"
+    ],
+    [
+      "Tables_in_test (ö)",
+      "ö"
+    ],
+    []
+  ]
+}

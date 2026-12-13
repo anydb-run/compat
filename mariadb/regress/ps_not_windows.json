@@ -1,0 +1,64 @@
+{
+  "name": "ps_not_windows",
+  "category": "other",
+  "source": "mysql-test/main/ps_not_windows.test",
+  "statement_li": [
+    {
+      "line": 15,
+      "sql": "create procedure proc_1() install plugin my_plug soname '/root/some_plugin.so'"
+    },
+    {
+      "line": 17,
+      "sql": "call proc_1()"
+    },
+    {
+      "line": 19,
+      "sql": "call proc_1()"
+    },
+    {
+      "line": 21,
+      "sql": "call proc_1()"
+    },
+    {
+      "line": 22,
+      "sql": "drop procedure proc_1"
+    },
+    {
+      "line": 24,
+      "sql": "prepare abc from \"install plugin my_plug soname '/root/some_plugin.so'\""
+    },
+    {
+      "line": 26,
+      "sql": "execute abc"
+    },
+    {
+      "line": 28,
+      "sql": "execute abc"
+    },
+    {
+      "line": 29,
+      "sql": "deallocate prepare abc"
+    }
+  ],
+  "expected_li": [
+    [],
+    [
+      "ERROR HY000: No paths allowed for shared library"
+    ],
+    [
+      "ERROR HY000: No paths allowed for shared library"
+    ],
+    [
+      "ERROR HY000: No paths allowed for shared library"
+    ],
+    [],
+    [],
+    [
+      "ERROR HY000: No paths allowed for shared library"
+    ],
+    [
+      "ERROR HY000: No paths allowed for shared library"
+    ],
+    []
+  ]
+}

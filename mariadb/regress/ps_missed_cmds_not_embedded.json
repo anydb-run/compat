@@ -1,0 +1,112 @@
+{
+  "name": "ps_missed_cmds_not_embedded",
+  "category": "other",
+  "source": "mysql-test/main/ps_missed_cmds_not_embedded.test",
+  "statement_li": [
+    {
+      "line": 9,
+      "sql": "SET @save_storage_engine= @@default_storage_engine"
+    },
+    {
+      "line": 10,
+      "sql": "SET default_storage_engine= InnoDB"
+    },
+    {
+      "line": 26,
+      "sql": "PREPARE stmt_1 FROM \"CREATE EVENT e1 ON SCHEDULE AT CURRENT_TIMESTAMP - INTERVAL 1 DAY ON COMPLETION PRESERVE DO SET @a=1\""
+    },
+    {
+      "line": 28,
+      "sql": "PREPARE stmt_2 FROM \"ALTER EVENT e1 COMMENT 'New comment'\""
+    },
+    {
+      "line": 30,
+      "sql": "PREPARE stmt_3 FROM \"DROP EVENT e1\""
+    },
+    {
+      "line": 39,
+      "sql": "EXECUTE stmt_1"
+    },
+    {
+      "line": 47,
+      "sql": "EXECUTE stmt_1"
+    },
+    {
+      "line": 52,
+      "sql": "EXECUTE stmt_2"
+    },
+    {
+      "line": 56,
+      "sql": "EXECUTE stmt_2"
+    },
+    {
+      "line": 59,
+      "sql": "EXECUTE stmt_3"
+    },
+    {
+      "line": 66,
+      "sql": "EXECUTE stmt_3"
+    },
+    {
+      "line": 68,
+      "sql": "DEALLOCATE PREPARE stmt_1"
+    },
+    {
+      "line": 69,
+      "sql": "DEALLOCATE PREPARE stmt_2"
+    },
+    {
+      "line": 70,
+      "sql": "DEALLOCATE PREPARE stmt_3"
+    },
+    {
+      "line": 74,
+      "sql": "PREPARE stmt_1 FROM 'SHOW RELAYLOG EVENTS'"
+    },
+    {
+      "line": 75,
+      "sql": "EXECUTE stmt_1"
+    },
+    {
+      "line": 79,
+      "sql": "EXECUTE stmt_1"
+    },
+    {
+      "line": 81,
+      "sql": "DEALLOCATE PREPARE stmt_1"
+    },
+    {
+      "line": 85,
+      "sql": "SET default_storage_engine= @save_storage_engine"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ERROR HY000: Event 'e1' already exists"
+    ],
+    [],
+    [],
+    [],
+    [
+      "ERROR HY000: Unknown event 'e1'"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "Log_name\tPos\tEvent_type\tServer_id\tEnd_log_pos\tInfo"
+    ],
+    [
+      "Log_name\tPos\tEvent_type\tServer_id\tEnd_log_pos\tInfo"
+    ],
+    [],
+    []
+  ]
+}

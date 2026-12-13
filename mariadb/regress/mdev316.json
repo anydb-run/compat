@@ -1,0 +1,62 @@
+{
+  "name": "mdev316",
+  "category": "other",
+  "source": "mysql-test/main/mdev316.test",
+  "statement_li": [
+    {
+      "line": 4,
+      "sql": "set names swe7"
+    },
+    {
+      "line": 5,
+      "sql": "select '' in ('',convert(0,time))"
+    },
+    {
+      "line": 6,
+      "sql": "select case '' when '' then 1 when convert(0,time) then 2 end"
+    },
+    {
+      "line": 11,
+      "sql": "select convert(0x0030 using ucs2) div 1, concat(convert(0x0030 using ucs2)) div 1"
+    },
+    {
+      "line": 12,
+      "sql": "select cast(convert(0x0030 using ucs2) as double), cast(concat(convert(0x0030 using ucs2)) as double)"
+    },
+    {
+      "line": 13,
+      "sql": "select cast(convert(0x0030 using ucs2) as decimal(5.2)), cast(concat(convert(0x0030 using ucs2)) as decimal(5.2))"
+    },
+    {
+      "line": 14,
+      "sql": "select cast(convert(_ucs2 0x0030 using latin1) as date), cast(concat(convert(_ucs2 0x0030 using latin1)) as date)"
+    }
+  ],
+  "expected_li": [
+    [],
+    [
+      "'' in ('',convert(0,time))",
+      "1"
+    ],
+    [
+      "case '' when '' then 1 when convert(0,time) then 2 end",
+      "1"
+    ],
+    [
+      "convert(0x0030 using ucs2) div 1\tconcat(convert(0x0030 using ucs2)) div 1",
+      "0\t0"
+    ],
+    [
+      "cast(convert(0x0030 using ucs2) as double)\tcast(concat(convert(0x0030 using ucs2)) as double)",
+      "0\t0"
+    ],
+    [
+      "cast(convert(0x0030 using ucs2) as decimal(5.2))\tcast(concat(convert(0x0030 using ucs2)) as decimal(5.2))",
+      "0\t0"
+    ],
+    [
+      "cast(convert(_ucs2 0x0030 using latin1) as date)\tcast(concat(convert(_ucs2 0x0030 using latin1)) as date)",
+      "NULL\tNULL"
+    ]
+  ]
+}

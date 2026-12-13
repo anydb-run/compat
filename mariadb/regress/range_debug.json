@@ -1,0 +1,100 @@
+{
+  "name": "range_debug",
+  "category": "other",
+  "source": "mysql-test/main/range_debug.test",
+  "statement_li": [
+    {
+      "line": 5,
+      "sql": "create table t1 (a int)"
+    },
+    {
+      "line": 6,
+      "sql": "insert into t1 values (0),(1),(2),(3),(4),(5),(6),(7),(8),(9)"
+    },
+    {
+      "line": 7,
+      "sql": "create table t2 (a int, key(a))"
+    },
+    {
+      "line": 8,
+      "sql": "insert into t2 select 2*(A.a + 10*(B.a + 10*C.a)) from t1 A, t1 B, t1 C"
+    },
+    {
+      "line": 10,
+      "sql": "set in_predicate_conversion_threshold= 2000"
+    },
+    {
+      "line": 12,
+      "sql": "set @a=\"select * from t2 force index (a) where a NOT IN(0\""
+    },
+    {
+      "line": 14,
+      "sql": "select count(*) from (select @a:=concat(@a, ',', a) from t2 ) Z"
+    },
+    {
+      "line": 16,
+      "sql": "set @a=concat(@a, ')')"
+    },
+    {
+      "line": 18,
+      "sql": "insert into t2 values (11),(13),(15)"
+    },
+    {
+      "line": 20,
+      "sql": "set @b= concat(\"explain \", @a)"
+    },
+    {
+      "line": 22,
+      "sql": "prepare stmt1 from @b"
+    },
+    {
+      "line": 23,
+      "sql": "execute stmt1"
+    },
+    {
+      "line": 25,
+      "sql": "prepare stmt1 from @a"
+    },
+    {
+      "line": 26,
+      "sql": "execute stmt1"
+    },
+    {
+      "line": 28,
+      "sql": "set in_predicate_conversion_threshold= default"
+    },
+    {
+      "line": 30,
+      "sql": "drop table t1, t2"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "count(*)",
+      "1000"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt2\tindex\ta\ta\t5\tNULL\t1003\tUsing where; Using index"
+    ],
+    [],
+    [
+      "a",
+      "11",
+      "13",
+      "15"
+    ],
+    [],
+    []
+  ]
+}

@@ -1,0 +1,187 @@
+{
+  "name": "gconcat_distinct_rewalk",
+  "category": "other",
+  "source": "mysql-test/main/gconcat_distinct_rewalk.test",
+  "statement_li": [
+    {
+      "line": 16,
+      "sql": "CREATE TABLE t1 (g INT, a VARCHAR(10))"
+    },
+    {
+      "line": 17,
+      "sql": "INSERT INTO t1 VALUES (1,'a'),(1,'b'),(1,'c'),(1,'d'),(2,'e'),(2,'f')"
+    },
+    {
+      "line": 19,
+      "sql": "SELECT GROUP_CONCAT(a ORDER BY a LIMIT 2 OFFSET 4) AS v FROM t1 WHERE g = 1"
+    },
+    {
+      "line": 20,
+      "sql": "SELECT GROUP_CONCAT(a ORDER BY a LIMIT 2 OFFSET 4) AS v FROM t1 WHERE g = 1\n  HAVING v LIKE '%'"
+    },
+    {
+      "line": 26,
+      "sql": "SELECT GROUP_CONCAT(a ORDER BY a LIMIT 2 OFFSET 4) AS v FROM t1 WHERE g = 1\n  HAVING v LIKE '%' AND v NOT LIKE 'zz%'"
+    },
+    {
+      "line": 32,
+      "sql": "SELECT GROUP_CONCAT(DISTINCT a LIMIT 2 OFFSET 4) AS v FROM t1 WHERE g = 1\n  HAVING v LIKE '%'"
+    },
+    {
+      "line": 39,
+      "sql": "SELECT g, GROUP_CONCAT(a ORDER BY a LIMIT 2 OFFSET 4) AS v FROM t1\n  GROUP BY g HAVING v LIKE '%' ORDER BY g"
+    },
+    {
+      "line": 46,
+      "sql": "SELECT GROUP_CONCAT(a ORDER BY a LIMIT 2 OFFSET 1) AS v FROM t1 WHERE g = 1\n  HAVING v LIKE '%'"
+    },
+    {
+      "line": 48,
+      "sql": "SELECT GROUP_CONCAT(a ORDER BY a) AS v FROM t1 WHERE g = 1\n  HAVING v LIKE '%'"
+    },
+    {
+      "line": 50,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 56,
+      "sql": "CREATE TABLE t2 (g INT, a VARCHAR(100))"
+    },
+    {
+      "line": 57,
+      "sql": "INSERT INTO t2 SELECT seq MOD 4, LPAD(seq, 6, '0') FROM seq_1_to_2000"
+    },
+    {
+      "line": 58,
+      "sql": "SELECT COUNT(*) AS rows_in_table, COUNT(DISTINCT a) AS distinct_values FROM t2"
+    },
+    {
+      "line": 59,
+      "sql": "SELECT g, COUNT(*) AS rows_in_group FROM t2 GROUP BY g ORDER BY g"
+    },
+    {
+      "line": 61,
+      "sql": "SET @@tmp_memory_table_size=0"
+    },
+    {
+      "line": 68,
+      "sql": "SELECT g, GROUP_CONCAT(DISTINCT a ORDER BY a LIMIT 3) AS gc\n  FROM t2 GROUP BY g ORDER BY g"
+    },
+    {
+      "line": 70,
+      "sql": "SELECT g, GROUP_CONCAT(DISTINCT a ORDER BY a LIMIT 3 OFFSET 2) AS gc\n  FROM t2 GROUP BY g ORDER BY g"
+    },
+    {
+      "line": 78,
+      "sql": "SELECT g, GROUP_CONCAT(DISTINCT a LIMIT 5 OFFSET 1000) AS gc\n  FROM t2 GROUP BY g HAVING gc <> 'x'"
+    },
+    {
+      "line": 80,
+      "sql": "SELECT g, GROUP_CONCAT(DISTINCT a ORDER BY a LIMIT 5 OFFSET 1000) AS gc\n  FROM t2 GROUP BY g HAVING gc <> 'x'"
+    },
+    {
+      "line": 87,
+      "sql": "SELECT g, GROUP_CONCAT(DISTINCT a ORDER BY a LIMIT 2 OFFSET 3) AS gc\n  FROM t2 GROUP BY g HAVING gc <> 'x' ORDER BY g"
+    },
+    {
+      "line": 89,
+      "sql": "SET @@tmp_memory_table_size=DEFAULT"
+    },
+    {
+      "line": 90,
+      "sql": "SELECT g, GROUP_CONCAT(DISTINCT a ORDER BY a LIMIT 2 OFFSET 3) AS gc\n  FROM t2 GROUP BY g HAVING gc <> 'x' ORDER BY g"
+    },
+    {
+      "line": 92,
+      "sql": "DROP TABLE t2"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "v"
+    ],
+    [
+      "v"
+    ],
+    [
+      "v"
+    ],
+    [
+      "v"
+    ],
+    [
+      "g\tv",
+      "1",
+      "2"
+    ],
+    [
+      "v",
+      "b,c"
+    ],
+    [
+      "v",
+      "a,b,c,d"
+    ],
+    [],
+    [],
+    [],
+    [
+      "rows_in_table\tdistinct_values",
+      "2000\t2000"
+    ],
+    [
+      "g\trows_in_group",
+      "0\t500",
+      "1\t500",
+      "2\t500",
+      "3\t500"
+    ],
+    [],
+    [
+      "g\tgc",
+      "0\t000004,000008,000012",
+      "1\t000001,000005,000009",
+      "2\t000002,000006,000010",
+      "3\t000003,000007,000011"
+    ],
+    [
+      "g\tgc",
+      "0\t000012,000016,000020",
+      "1\t000009,000013,000017",
+      "2\t000010,000014,000018",
+      "3\t000011,000015,000019"
+    ],
+    [
+      "g\tgc",
+      "0",
+      "1",
+      "2",
+      "3"
+    ],
+    [
+      "g\tgc",
+      "0",
+      "1",
+      "2",
+      "3"
+    ],
+    [
+      "g\tgc",
+      "0\t000016,000020",
+      "1\t000013,000017",
+      "2\t000014,000018",
+      "3\t000015,000019"
+    ],
+    [],
+    [
+      "g\tgc",
+      "0\t000016,000020",
+      "1\t000013,000017",
+      "2\t000014,000018",
+      "3\t000015,000019"
+    ],
+    []
+  ]
+}

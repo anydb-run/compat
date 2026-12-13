@@ -1,0 +1,202 @@
+{
+  "name": "replace_returning_err",
+  "category": "dml",
+  "source": "mysql-test/main/replace_returning_err.test",
+  "statement_li": [
+    {
+      "line": 12,
+      "sql": "CREATE TABLE t1(id1 INT PRIMARY KEY, val1 VARCHAR(1))"
+    },
+    {
+      "line": 13,
+      "sql": "CREATE TABLE t2(id2 INT PRIMARY KEY, val2 VARCHAR(1))"
+    },
+    {
+      "line": 15,
+      "sql": "INSERT INTO t1 VALUES(1, 'a'), (2, 'b'), (3, 'c')"
+    },
+    {
+      "line": 21,
+      "sql": "REPLACE INTO t2(id2, val2) VALUES(1, 'a') RETURNING id1"
+    },
+    {
+      "line": 23,
+      "sql": "REPLACE INTO t2(id2, val2) values(2, 'b') RETURNING SUM(id2)"
+    },
+    {
+      "line": 25,
+      "sql": "REPLACE INTO t2(id2, val2) VALUES(3, 'c') RETURNING(SELECT id1 FROM t1)"
+    },
+    {
+      "line": 27,
+      "sql": "REPLACE INTO t2(id2, val2) VALUES(4, 'd') RETURNING(SELECT* FROM t1)"
+    },
+    {
+      "line": 29,
+      "sql": "REPLACE INTO t2(id2, val2) VALUES(4, 'd') RETURNING(SELECT* FROM t2)"
+    },
+    {
+      "line": 31,
+      "sql": "REPLACE INTO t2(id2, val2) VALUES(5, 'f') RETURNING(SELECT id2 FROM t2)"
+    },
+    {
+      "line": 37,
+      "sql": "REPLACE INTO t2 VALUES(1, 'a'), (2, 'b') RETURNING id1"
+    },
+    {
+      "line": 39,
+      "sql": "REPLACE INTO t2 VALUES(3, 'c'), (4, 'd') RETURNING MAX(id2)"
+    },
+    {
+      "line": 41,
+      "sql": "REPLACE INTO t2 VALUES(5, 'c'), (6, 'f') RETURNING(SELECT id1 FROM t1)"
+    },
+    {
+      "line": 43,
+      "sql": "REPLACE INTO t2 VALUES(7, 'g'), (8, 'h') RETURNING(SELECT* FROM t1)"
+    },
+    {
+      "line": 45,
+      "sql": "REPLACE INTO t2 VALUES(9, 'g'), (10, 'h') RETURNING(SELECT* FROM t2)"
+    },
+    {
+      "line": 47,
+      "sql": "REPLACE INTO t2 VALUES(13, 'f'), (14, 'g') RETURNING(SELECT id2 FROM t2)"
+    },
+    {
+      "line": 53,
+      "sql": "REPLACE INTO t2 SET id2 = 1, val2 = 'a' RETURNING id1"
+    },
+    {
+      "line": 55,
+      "sql": "REPLACE INTO t2 SET id2 = 2, val2 = 'b' RETURNING COUNT(id2)"
+    },
+    {
+      "line": 57,
+      "sql": "REPLACE INTO t2 SET id2 = 3, val2 = 'c' RETURNING(SELECT id1 FROM t1)"
+    },
+    {
+      "line": 59,
+      "sql": "REPLACE INTO t2 SET id2 = 4, val2 = 'd' RETURNING(SELECT * FROM t1)"
+    },
+    {
+      "line": 61,
+      "sql": "REPLACE INTO t2 SET id2 = 4, val2 = 'd' RETURNING(SELECT * FROM t2)"
+    },
+    {
+      "line": 63,
+      "sql": "REPLACE INTO t2 SET id2 = 5, val2 = 'f' RETURNING(SELECT id2 FROM t2)"
+    },
+    {
+      "line": 69,
+      "sql": "REPLACE INTO t2(id2, val2) SELECT* FROM t1 WHERE id1 = 1 RETURNING id1"
+    },
+    {
+      "line": 71,
+      "sql": "REPLACE INTO t2(id2, val2) SELECT* FROM t1 WHERE id1 = 2 RETURNING MAX(id2)"
+    },
+    {
+      "line": 73,
+      "sql": "REPLACE INTO t2(id2, val2) SELECT* FROM t1 WHERE id1 = 2 RETURNING(SELECT id1\nFROM t1)"
+    },
+    {
+      "line": 76,
+      "sql": "REPLACE INTO t2(id2, val2) SELECT* FROM t1 WHERE id1 = 2 RETURNING(SELECT *\nFROM t1)"
+    },
+    {
+      "line": 79,
+      "sql": "REPLACE INTO t2(id2, val2) SELECT* FROM t1 WHERE id1 = 2 RETURNING(SELECT *\nFROM t2)"
+    },
+    {
+      "line": 82,
+      "sql": "REPLACE INTO t2(id2, val2) SELECT* FROM t1 WHERE id1 = 2 RETURNING(SELECT id2\nFROM t2)"
+    },
+    {
+      "line": 85,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 86,
+      "sql": "DROP TABLE t2"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [
+      "ERROR 42S22: Unknown column 'id1' in 'RETURNING'"
+    ],
+    [
+      "ERROR HY000: Invalid use of group function"
+    ],
+    [
+      "ERROR 21000: Subquery returns more than 1 row"
+    ],
+    [
+      "ERROR 21000: Operand should contain 1 column(s)"
+    ],
+    [
+      "ERROR 21000: Operand should contain 1 column(s)"
+    ],
+    [
+      "ERROR HY000: Table 't2' is specified twice, both as a target for 'INSERT' and as a separate source for data"
+    ],
+    [
+      "ERROR 42S22: Unknown column 'id1' in 'RETURNING'"
+    ],
+    [
+      "ERROR HY000: Invalid use of group function"
+    ],
+    [
+      "ERROR 21000: Subquery returns more than 1 row"
+    ],
+    [
+      "ERROR 21000: Operand should contain 1 column(s)"
+    ],
+    [
+      "ERROR 21000: Operand should contain 1 column(s)"
+    ],
+    [
+      "ERROR HY000: Table 't2' is specified twice, both as a target for 'INSERT' and as a separate source for data"
+    ],
+    [
+      "ERROR 42S22: Unknown column 'id1' in 'RETURNING'"
+    ],
+    [
+      "ERROR HY000: Invalid use of group function"
+    ],
+    [
+      "ERROR 21000: Subquery returns more than 1 row"
+    ],
+    [
+      "ERROR 21000: Operand should contain 1 column(s)"
+    ],
+    [
+      "ERROR 21000: Operand should contain 1 column(s)"
+    ],
+    [
+      "ERROR HY000: Table 't2' is specified twice, both as a target for 'INSERT' and as a separate source for data"
+    ],
+    [
+      "ERROR 42S22: Unknown column 'id1' in 'RETURNING'"
+    ],
+    [
+      "ERROR HY000: Invalid use of group function"
+    ],
+    [
+      "ERROR 21000: Subquery returns more than 1 row"
+    ],
+    [
+      "ERROR 21000: Operand should contain 1 column(s)"
+    ],
+    [
+      "ERROR 21000: Operand should contain 1 column(s)"
+    ],
+    [
+      "ERROR 21000: Subquery returns more than 1 row"
+    ],
+    [],
+    []
+  ]
+}

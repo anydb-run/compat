@@ -1,0 +1,54 @@
+{
+  "name": "warnings_debug",
+  "category": "other",
+  "source": "mysql-test/main/warnings_debug.test",
+  "statement_li": [
+    {
+      "line": 5,
+      "sql": "drop table if exists t1"
+    },
+    {
+      "line": 8,
+      "sql": "create table t1 (a int primary key) engine=innodb"
+    },
+    {
+      "line": 12,
+      "sql": "SET @saved_dbug = @@SESSION.debug_dbug"
+    },
+    {
+      "line": 13,
+      "sql": "SET SESSION debug_dbug=\"+d,warn_during_ha_commit_trans\""
+    },
+    {
+      "line": 14,
+      "sql": "INSERT INTO t1 VALUES (1)"
+    },
+    {
+      "line": 18,
+      "sql": "SHOW WARNINGS"
+    },
+    {
+      "line": 20,
+      "sql": "SET debug_dbug= @saved_dbug"
+    },
+    {
+      "line": 21,
+      "sql": "drop table t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "Level\tCode\tMessage",
+      "Warning\t1196\tSome non-transactional changed tables couldn't be rolled back",
+      "Warning\t1196\tSome non-transactional changed tables couldn't be rolled back",
+      "Warning\t1196\tSome non-transactional changed tables couldn't be rolled back"
+    ],
+    [],
+    []
+  ]
+}

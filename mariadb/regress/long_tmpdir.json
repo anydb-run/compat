@@ -1,0 +1,21 @@
+{
+  "name": "long_tmpdir",
+  "category": "other",
+  "source": "mysql-test/main/long_tmpdir.test",
+  "statement_li": [
+    {
+      "line": 6,
+      "sql": "create view v1 as select table_name from information_schema.tables"
+    },
+    {
+      "line": 7,
+      "sql": "drop view v1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [
+      "End of 5.0 tests"
+    ]
+  ]
+}

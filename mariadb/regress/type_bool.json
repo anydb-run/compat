@@ -1,0 +1,31 @@
+{
+  "name": "type_bool",
+  "category": "type",
+  "source": "mysql-test/main/type_bool.test",
+  "statement_li": [
+    {
+      "line": 6,
+      "sql": "CREATE TABLE t (a INT) ENGINE=MyISAM"
+    },
+    {
+      "line": 7,
+      "sql": "INSERT INTO t VALUES (1)"
+    },
+    {
+      "line": 8,
+      "sql": "SELECT VARIANCE(a) AS f1, VARIANCE(a) AS f2 FROM t WHERE ROWNUM() = 2 HAVING f1 > 1"
+    },
+    {
+      "line": 11,
+      "sql": "DROP TABLE t"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "f1\tf2"
+    ],
+    []
+  ]
+}

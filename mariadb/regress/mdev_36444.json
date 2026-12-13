@@ -1,0 +1,36 @@
+{
+  "name": "mdev_36444",
+  "category": "other",
+  "source": "mysql-test/main/mdev_36444.test",
+  "statement_li": [
+    {
+      "line": 10,
+      "sql": "CREATE TABLE t1 (\n  c1 TEXT GROONGA_TYPE=\"ShortText\",\n  c2 TEXT,\n  FULLTEXT INDEX (c2) TOKENIZER=\"TokenBigram\"\n) ENGINE=Mroonga"
+    },
+    {
+      "line": 17,
+      "sql": "SELECT TABLE_NAME, COLUMN_NAME, CREATE_OPTIONS\nFROM information_schema.COLUMNS\nWHERE table_name = 't1' AND table_schema = 'test'\nORDER BY COLUMN_NAME"
+    },
+    {
+      "line": 23,
+      "sql": "SELECT TABLE_NAME, INDEX_NAME, CREATE_OPTIONS\nFROM information_schema.STATISTICS\nWHERE table_name = 't1' AND table_schema = 'test'\nORDER BY INDEX_NAME"
+    },
+    {
+      "line": 28,
+      "sql": "DROP TABLE t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [
+      "TABLE_NAME\tCOLUMN_NAME\tCREATE_OPTIONS",
+      "t1\tc1\t`GROONGA_TYPE`='ShortText'",
+      "t1\tc2"
+    ],
+    [
+      "TABLE_NAME\tINDEX_NAME\tCREATE_OPTIONS",
+      "t1\tc2\t`TOKENIZER`='TokenBigram'"
+    ],
+    []
+  ]
+}

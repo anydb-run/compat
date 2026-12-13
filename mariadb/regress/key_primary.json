@@ -1,0 +1,78 @@
+{
+  "name": "key_primary",
+  "category": "other",
+  "source": "mysql-test/main/key_primary.test",
+  "statement_li": [
+    {
+      "line": 6,
+      "sql": "drop table if exists t1"
+    },
+    {
+      "line": 9,
+      "sql": "create table t1 (t1 char(3) primary key)"
+    },
+    {
+      "line": 10,
+      "sql": "insert into t1 values(\"ABC\")"
+    },
+    {
+      "line": 11,
+      "sql": "insert into t1 values(\"ABA\")"
+    },
+    {
+      "line": 12,
+      "sql": "insert into t1 values(\"AB%\")"
+    },
+    {
+      "line": 13,
+      "sql": "select * from t1 where t1=\"ABC\""
+    },
+    {
+      "line": 14,
+      "sql": "select * from t1 where t1=\"ABCD\""
+    },
+    {
+      "line": 15,
+      "sql": "select * from t1 where t1 like \"a_\\%\""
+    },
+    {
+      "line": 16,
+      "sql": "describe select * from t1 where t1=\"ABC\""
+    },
+    {
+      "line": 17,
+      "sql": "describe select * from t1 where t1=\"ABCD\""
+    },
+    {
+      "line": 18,
+      "sql": "drop table t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "t1",
+      "ABC"
+    ],
+    [
+      "t1"
+    ],
+    [
+      "t1",
+      "AB%"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tconst\tPRIMARY\tPRIMARY\t12\tconst\t1\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tImpossible WHERE noticed after reading const tables"
+    ],
+    []
+  ]
+}

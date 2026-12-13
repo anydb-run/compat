@@ -1,0 +1,291 @@
+{
+  "name": "ctype_uca_partitions",
+  "category": "type",
+  "source": "mysql-test/main/ctype_uca_partitions.test",
+  "statement_li": [
+    {
+      "line": 3,
+      "sql": "SET NAMES utf8"
+    },
+    {
+      "line": 5,
+      "sql": "CREATE TABLE t1 (c1 VARCHAR(10) CHARACTER SET utf8 COLLATE utf8_thai_520_w2)\nPARTITION BY KEY(c1) PARTITIONS 3"
+    },
+    {
+      "line": 7,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 8,
+      "sql": "INSERT INTO t1 VALUES ('A'),('À'),('Á'),('Â'),('Ã'),('Ä'),('Å')"
+    },
+    {
+      "line": 9,
+      "sql": "INSERT INTO t1 VALUES ('B')"
+    },
+    {
+      "line": 10,
+      "sql": "INSERT INTO t1 VALUES ('C')"
+    },
+    {
+      "line": 11,
+      "sql": "INSERT INTO t1 VALUES ('D')"
+    },
+    {
+      "line": 12,
+      "sql": "INSERT INTO t1 VALUES ('E')"
+    },
+    {
+      "line": 13,
+      "sql": "INSERT INTO t1 VALUES ('F')"
+    },
+    {
+      "line": 14,
+      "sql": "INSERT INTO t1 VALUES ('G')"
+    },
+    {
+      "line": 15,
+      "sql": "INSERT INTO t1 VALUES ('H')"
+    },
+    {
+      "line": 16,
+      "sql": "INSERT INTO t1 VALUES ('I')"
+    },
+    {
+      "line": 17,
+      "sql": "INSERT INTO t1 VALUES ('J')"
+    },
+    {
+      "line": 18,
+      "sql": "INSERT INTO t1 VALUES ('K')"
+    },
+    {
+      "line": 19,
+      "sql": "INSERT INTO t1 VALUES ('L'),('Ĺ'),('Ļ'),('Ľ'),('Ŀ'),('Ł')"
+    },
+    {
+      "line": 20,
+      "sql": "INSERT INTO t1 VALUES ('M')"
+    },
+    {
+      "line": 21,
+      "sql": "INSERT INTO t1 VALUES ('N')"
+    },
+    {
+      "line": 22,
+      "sql": "INSERT INTO t1 VALUES ('O'),('Ò'),('Ó'),('Ô'),('Õ'),('Ö'),('Ø')"
+    },
+    {
+      "line": 23,
+      "sql": "INSERT INTO t1 VALUES ('P')"
+    },
+    {
+      "line": 24,
+      "sql": "INSERT INTO t1 VALUES ('Q')"
+    },
+    {
+      "line": 25,
+      "sql": "INSERT INTO t1 VALUES ('R')"
+    },
+    {
+      "line": 26,
+      "sql": "INSERT INTO t1 VALUES ('S')"
+    },
+    {
+      "line": 27,
+      "sql": "INSERT INTO t1 VALUES ('T')"
+    },
+    {
+      "line": 28,
+      "sql": "INSERT INTO t1 VALUES ('U')"
+    },
+    {
+      "line": 29,
+      "sql": "INSERT INTO t1 VALUES ('V')"
+    },
+    {
+      "line": 30,
+      "sql": "INSERT INTO t1 VALUES ('W')"
+    },
+    {
+      "line": 31,
+      "sql": "INSERT INTO t1 VALUES ('X')"
+    },
+    {
+      "line": 32,
+      "sql": "INSERT INTO t1 VALUES ('Y')"
+    },
+    {
+      "line": 33,
+      "sql": "INSERT INTO t1 VALUES ('Z')"
+    },
+    {
+      "line": 35,
+      "sql": "SELECT * FROM t1 PARTITION (p0) ORDER BY c1"
+    },
+    {
+      "line": 36,
+      "sql": "SELECT * FROM t1 PARTITION (p1) ORDER BY c1"
+    },
+    {
+      "line": 37,
+      "sql": "SELECT * FROM t1 PARTITION (p2) ORDER BY c1"
+    },
+    {
+      "line": 38,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 48,
+      "sql": "SET NAMES utf8mb4"
+    },
+    {
+      "line": 49,
+      "sql": "CREATE TABLE t1\n(\n  id INT,\n  data VARCHAR(20),\n  KEY data_id (data,id)\n) COLLATE utf8mb3_unicode_nopad_ci ENGINE=MyISAM\nPARTITION BY RANGE COLUMNS (id)\n(\n  PARTITION p10 VALUES LESS THAN (20),\n  PARTITION p20 VALUES LESS THAN MAXVALUE\n)"
+    },
+    {
+      "line": 60,
+      "sql": "INSERT INTO t1 VALUES (30, 'ss '), (10, 'ß ')"
+    },
+    {
+      "line": 61,
+      "sql": "SELECT id FROM t1 WHERE data='ss ' ORDER BY id"
+    },
+    {
+      "line": 62,
+      "sql": "SELECT id FROM t1 WHERE data='ss ' ORDER BY id DESC"
+    },
+    {
+      "line": 63,
+      "sql": "ALTER TABLE t1 DROP KEY data_id, ADD KEY data_id2(data(10),id)"
+    },
+    {
+      "line": 64,
+      "sql": "SELECT id FROM t1 WHERE data='ss ' ORDER BY id"
+    },
+    {
+      "line": 65,
+      "sql": "SELECT id FROM t1 WHERE data='ss ' ORDER BY id DESC"
+    },
+    {
+      "line": 66,
+      "sql": "DROP TABLE t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `c1` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_thai_520_w2 DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci",
+      " PARTITION BY KEY (`c1`)",
+      "PARTITIONS 3"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "c1",
+      "J",
+      "K",
+      "L",
+      "Ĺ",
+      "Ľ",
+      "Ļ",
+      "Ł",
+      "Ŀ",
+      "M",
+      "Q",
+      "R",
+      "T",
+      "V",
+      "X"
+    ],
+    [
+      "c1",
+      "A",
+      "Á",
+      "À",
+      "Â",
+      "Å",
+      "Ä",
+      "Ã",
+      "D",
+      "E",
+      "F",
+      "G",
+      "I",
+      "N",
+      "S",
+      "U",
+      "W",
+      "Z"
+    ],
+    [
+      "c1",
+      "B",
+      "C",
+      "H",
+      "O",
+      "Ó",
+      "Ò",
+      "Ô",
+      "Ö",
+      "Õ",
+      "Ø",
+      "P",
+      "Y"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "id",
+      "10",
+      "30"
+    ],
+    [
+      "id",
+      "30",
+      "10"
+    ],
+    [],
+    [
+      "id",
+      "10",
+      "30"
+    ],
+    [
+      "id",
+      "30",
+      "10"
+    ],
+    []
+  ]
+}

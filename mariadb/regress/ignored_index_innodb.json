@@ -1,0 +1,58 @@
+{
+  "name": "ignored_index_innodb",
+  "category": "other",
+  "source": "mysql-test/main/ignored_index_innodb.test",
+  "statement_li": [
+    {
+      "line": 6,
+      "sql": "create table t1 (a int, b int, key a1(a)) engine=innodb"
+    },
+    {
+      "line": 7,
+      "sql": "insert into t1 values (1,1),(2,2),(3,3)"
+    },
+    {
+      "line": 9,
+      "sql": "alter table t1 alter index a1 ignored, algorithm=instant"
+    },
+    {
+      "line": 10,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 11,
+      "sql": "alter table t1 alter index a1 not ignored, algorithm=instant"
+    },
+    {
+      "line": 12,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 14,
+      "sql": "drop table t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` int(11) DEFAULT NULL,",
+      "  `b` int(11) DEFAULT NULL,",
+      "  KEY `a1` (`a`) IGNORED",
+      ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` int(11) DEFAULT NULL,",
+      "  `b` int(11) DEFAULT NULL,",
+      "  KEY `a1` (`a`)",
+      ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    []
+  ]
+}

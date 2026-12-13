@@ -1,0 +1,97 @@
+{
+  "name": "range_interrupted-13751",
+  "category": "other",
+  "source": "mysql-test/main/range_interrupted-13751.test",
+  "statement_li": [
+    {
+      "line": 8,
+      "sql": "set @save_optimizer_switch=@@optimizer_switch"
+    },
+    {
+      "line": 9,
+      "sql": "set @save_join_cache_level=@@join_cache_level"
+    },
+    {
+      "line": 11,
+      "sql": "set optimizer_switch=\"index_merge=on,index_merge_union=on,index_merge_sort_union=on,index_merge_intersection=on,index_merge_sort_intersection=off,index_condition_pushdown=on,derived_merge=on,derived_with_keys=on,firstmatch=on,loosescan=on,duplicateweedout=on,materialization=on,in_to_exists=on,semijoin=on,partial_match_rowid_merge=on,partial_match_table_scan=on,subquery_cache=on,mrr=off,mrr_cost_based=off,mrr_sort_keys=off,outer_join_with_cache=on,semijoin_with_cache=on,join_cache_incremental=on,join_cache_hashed=on,join_cache_bka=on,optimize_join_buffer_size=on,table_elimination=on,extended_keys=on,exists_to_in=on,orderby_uses_equalities=on,condition_pushdown_for_derived=on,split_materialized=on,condition_pushdown_for_subquery=on,rowid_filter=on,condition_pushdown_from_having=on\""
+    },
+    {
+      "line": 13,
+      "sql": "set optimizer_use_condition_selectivity=4"
+    },
+    {
+      "line": 14,
+      "sql": "set optimizer_search_depth=62"
+    },
+    {
+      "line": 15,
+      "sql": "set join_buffer_space_limit=2097152"
+    },
+    {
+      "line": 16,
+      "sql": "set join_cache_level=2"
+    },
+    {
+      "line": 17,
+      "sql": "set join_buffer_size=262144"
+    },
+    {
+      "line": 8,
+      "sql": "CREATE TABLE t1 (i INT AUTO_INCREMENT, c VARCHAR(1), KEY(i), KEY(c,i)) ENGINE=MyISAM CHARSET=latin1"
+    },
+    {
+      "line": 9,
+      "sql": "INSERT INTO t1 (c) select mid(\"abcdefgh\", mod(seq,8)+1, 1) from seq_1_to_256"
+    },
+    {
+      "line": 11,
+      "sql": "explain SELECT 1 FROM t1 AS alias1, t1 AS alias2, t1 AS alias3\nWHERE alias1.c = alias2.c OR alias1.i <= 1"
+    },
+    {
+      "line": 14,
+      "sql": "set @old_dbug=@@session.debug_dbug"
+    },
+    {
+      "line": 15,
+      "sql": "SET debug_dbug=\"+d,kill_join_init_read_record\""
+    },
+    {
+      "line": 18,
+      "sql": "SELECT 1 FROM t1 AS alias1, t1 AS alias2, t1 AS alias3\nWHERE alias1.c = alias2.c OR alias1.i <= 1"
+    },
+    {
+      "line": 22,
+      "sql": "SET debug_dbug=@old_dbug"
+    },
+    {
+      "line": 24,
+      "sql": "DROP TABLE t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\talias2\tindex\tc\tc\t8\tNULL\t256\tUsing index",
+      "1\tSIMPLE\talias3\tindex\tNULL\ti\t4\tNULL\t256\tUsing index; Using join buffer (flat, BNL join)",
+      "1\tSIMPLE\talias1\tALL\ti,c\tNULL\tNULL\tNULL\t256\tRange checked for each record (index map: 0x3)"
+    ],
+    [],
+    [],
+    [
+      ";",
+      "ERROR 70100: Query execution was interrupted"
+    ],
+    [],
+    []
+  ]
+}

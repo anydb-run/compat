@@ -1,0 +1,59 @@
+{
+  "name": "ctype_collate_implicit_utf32",
+  "category": "type",
+  "source": "mysql-test/main/ctype_collate_implicit_utf32.test",
+  "statement_li": [
+    {
+      "line": 8,
+      "sql": "SET @@character_set_collations= CONVERT('latin1=latin1_bin,utf8mb3=utf8mb3_bin' USING utf32)"
+    },
+    {
+      "line": 9,
+      "sql": "SELECT @@character_set_collations"
+    },
+    {
+      "line": 10,
+      "sql": "SET @@character_set_collations=_utf32''"
+    },
+    {
+      "line": 11,
+      "sql": "SELECT @@character_set_collations"
+    },
+    {
+      "line": 13,
+      "sql": "SET @@character_set_collations= CONVERT('utf32=utf32_bin' USING utf32)"
+    },
+    {
+      "line": 14,
+      "sql": "SELECT @@character_set_collations"
+    },
+    {
+      "line": 15,
+      "sql": "SET @@character_set_collations=''"
+    },
+    {
+      "line": 16,
+      "sql": "SELECT @@character_set_collations"
+    }
+  ],
+  "expected_li": [
+    [],
+    [
+      "@@character_set_collations",
+      "latin1=latin1_bin,utf8mb3=utf8mb3_bin"
+    ],
+    [],
+    [
+      "@@character_set_collations"
+    ],
+    [],
+    [
+      "@@character_set_collations",
+      "utf32=utf32_bin"
+    ],
+    [],
+    [
+      "@@character_set_collations"
+    ]
+  ]
+}

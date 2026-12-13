@@ -1,0 +1,83 @@
+{
+  "name": "innodb_bug878769",
+  "category": "other",
+  "source": "mysql-test/main/innodb_bug878769.test",
+  "statement_li": [
+    {
+      "line": 4,
+      "sql": "drop table if exists t1,t2"
+    },
+    {
+      "line": 12,
+      "sql": "CREATE TABLE t1 (\n  col_int_key int(11), col_time_key time, col_varchar_key varchar(1),\n  KEY (col_int_key), KEY (col_varchar_key,col_int_key)\n)  ENGINE=InnoDB"
+    },
+    {
+      "line": 16,
+      "sql": "INSERT IGNORE INTO t1 VALUES\n (7,'10:19:31','d'),(1,'14:40:36','r'),(7,'04:37:47','f'),(9,'19:34:06','y'),\n (2,'00:00:00','m'),(4,'00:13:25','q'),(0,'03:47:16',NULL),(4,'01:41:48','d'),\n (8,'00:00:00','g'),(NULL,'22:32:04','x'),(NULL,'16:44:14','f'),\n (0,'17:38:37','p'),(NULL,'08:46:48','j'),(8,'14:11:27','c')"
+    },
+    {
+      "line": 22,
+      "sql": "CREATE TABLE t2 (\n  col_int_nokey int(11), col_int_key int(11),\n  col_datetime_key datetime, col_datetime_nokey datetime,\n  col_varchar_key varchar(1), col_varchar_nokey varchar(1),\n  KEY (col_int_key), KEY (col_varchar_key,col_int_key)\n)"
+    },
+    {
+      "line": 28,
+      "sql": "INSERT IGNORE INTO t2 VALUES\n  (150,62,'2008-01-03 10:33:32','2008-01-03 10:33:32','v','v'),\n  (2,1,'2007-10-09 19:53:04','2007-10-09 19:53:04',NULL,NULL),\n  (5,0,'2001-11-08 21:02:12','2001-11-08 21:02:12','x','x'),\n  (3,7,'2003-04-01 00:00','2003-04-01 00:00','i','i'),\n  (1,7,'1900-01-01 00:00','1900-01-01 00:00:00','e','e'),\n  (NULL,7,'2005-04-04 01:21','2005-04-04 01:21','s','s'),\n  (2,1,'1900-01-01 00:00','1900-01-01 00:00','j','j'),\n  (8,0,'2004-04-28 21:44','2004-04-28 21:44','a','a'),\n  (6,8,'2001-04-18 00:00','2001-04-18 00:00:00','y','y'),\n  (8,1,'2008-12-18 19:39:55','2008-12-18 19:39:55',NULL,NULL),\n  (3,1,'2000-08-01 12:19:39','2000-08-01 12:19:39','r','r'),\n  (3,9,'2004-09-25 21:29:06','2004-09-25 21:29:06','v','v')"
+    },
+    {
+      "line": 42,
+      "sql": "set session optimizer_switch='mrr=on,mrr_sort_keys=on'"
+    },
+    {
+      "line": 43,
+      "sql": "set session join_cache_level=6"
+    },
+    {
+      "line": 45,
+      "sql": "EXPLAIN\nSELECT t1.col_time_key, t1.col_varchar_key\n  FROM t2 STRAIGHT_JOIN t1 ON t1.col_int_key = t2.col_int_key\nGROUP BY 1,2"
+    },
+    {
+      "line": 49,
+      "sql": "SELECT t1.col_time_key, t1.col_varchar_key\n  FROM t2 STRAIGHT_JOIN t1 ON t1.col_int_key = t2.col_int_key\nGROUP BY 1,2"
+    },
+    {
+      "line": 53,
+      "sql": "set session optimizer_switch=default"
+    },
+    {
+      "line": 54,
+      "sql": "set session join_cache_level=default"
+    },
+    {
+      "line": 56,
+      "sql": "DROP TABLE t1,t2"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt2\tindex\tcol_int_key\tcol_int_key\t5\tNULL\t12\tUsing where; Using index; Using temporary; Using filesort",
+      "1\tSIMPLE\tt1\tref\tcol_int_key\tcol_int_key\t5\ttest.t2.col_int_key\t1\tUsing join buffer (flat, BKA join); Key-ordered Rowid-ordered scan"
+    ],
+    [
+      "col_time_key\tcol_varchar_key",
+      "00:00:00\tg",
+      "03:47:16\tNULL",
+      "04:37:47\tf",
+      "10:19:31\td",
+      "14:11:27\tc",
+      "14:40:36\tr",
+      "17:38:37\tp",
+      "19:34:06\ty"
+    ],
+    [],
+    [],
+    []
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "my_getopt_case_insensitive",
+  "category": "other",
+  "source": "mysql-test/main/my_getopt_case_insensitive.test",
+  "statement_li": [
+    {
+      "line": 6,
+      "sql": "SELECT @@GLOBAL.slow_query_log"
+    }
+  ],
+  "expected_li": [
+    [
+      "@@GLOBAL.slow_query_log",
+      "0"
+    ]
+  ]
+}

@@ -1,0 +1,341 @@
+{
+  "name": "compare",
+  "category": "func",
+  "source": "mysql-test/main/compare.test",
+  "statement_li": [
+    {
+      "line": 6,
+      "sql": "drop table if exists t1"
+    },
+    {
+      "line": 9,
+      "sql": "CREATE TABLE t1 (id CHAR(12) not null, PRIMARY KEY (id)) CHARSET=latin1"
+    },
+    {
+      "line": 10,
+      "sql": "insert into t1 values ('000000000001'),('000000000002')"
+    },
+    {
+      "line": 11,
+      "sql": "explain select * from t1 where id=000000000001"
+    },
+    {
+      "line": 12,
+      "sql": "select * from t1 where id=000000000001"
+    },
+    {
+      "line": 13,
+      "sql": "delete from t1 where id=000000000002"
+    },
+    {
+      "line": 14,
+      "sql": "select * from t1"
+    },
+    {
+      "line": 15,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 23,
+      "sql": "SELECT 'a' = 'a '"
+    },
+    {
+      "line": 24,
+      "sql": "SELECT 'a\\0' < 'a'"
+    },
+    {
+      "line": 25,
+      "sql": "SELECT 'a\\0' < 'a '"
+    },
+    {
+      "line": 26,
+      "sql": "SELECT 'a\\t' < 'a'"
+    },
+    {
+      "line": 27,
+      "sql": "SELECT 'a\\t' < 'a '"
+    },
+    {
+      "line": 29,
+      "sql": "CREATE TABLE t1 (a char(10) not null) CHARSET=latin1"
+    },
+    {
+      "line": 30,
+      "sql": "INSERT INTO t1 VALUES ('a'),('a\\0'),('a\\t'),('a ')"
+    },
+    {
+      "line": 31,
+      "sql": "SELECT hex(a),STRCMP(a,'a'), STRCMP(a,'a ') FROM t1"
+    },
+    {
+      "line": 32,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 35,
+      "sql": "SELECT CHAR(31) = '', '' = CHAR(31)"
+    },
+    {
+      "line": 37,
+      "sql": "SELECT CHAR(30) = '', '' = CHAR(30)"
+    },
+    {
+      "line": 44,
+      "sql": "create table t1 (a tinyint(1),b binary(1))"
+    },
+    {
+      "line": 45,
+      "sql": "insert into t1 values (0x01,0x01)"
+    },
+    {
+      "line": 46,
+      "sql": "select * from t1 where a=b"
+    },
+    {
+      "line": 47,
+      "sql": "select * from t1 where a=b and b=0x01"
+    },
+    {
+      "line": 48,
+      "sql": "drop table if exists t1"
+    },
+    {
+      "line": 55,
+      "sql": "CREATE TABLE  t1 (b int(2) zerofill, c int(2) zerofill)"
+    },
+    {
+      "line": 56,
+      "sql": "INSERT INTO t1 (b,c) VALUES (1,2), (1,1), (2,2)"
+    },
+    {
+      "line": 58,
+      "sql": "SELECT CONCAT(b,c), CONCAT(b,c) = '0101' FROM t1"
+    },
+    {
+      "line": 60,
+      "sql": "EXPLAIN EXTENDED SELECT b,c FROM t1 WHERE b = 1 AND CONCAT(b,c) = '0101'"
+    },
+    {
+      "line": 61,
+      "sql": "SELECT b,c FROM t1 WHERE b = 1 AND CONCAT(b,c) = '0101'"
+    },
+    {
+      "line": 63,
+      "sql": "CREATE TABLE t2 (a int)"
+    },
+    {
+      "line": 64,
+      "sql": "INSERT INTO t2 VALUES (1),(2)"
+    },
+    {
+      "line": 66,
+      "sql": "SELECT a,\n  (SELECT COUNT(*) FROM t1\n   WHERE b = t2.a AND CONCAT(b,c) = CONCAT('0',t2.a,'01')) x\nFROM t2 ORDER BY a"
+    },
+    {
+      "line": 71,
+      "sql": "EXPLAIN EXTENDED\nSELECT a,\n  (SELECT COUNT(*) FROM t1\n   WHERE b = t2.a AND CONCAT(b,c) = CONCAT('0',t2.a,'01')) x\nFROM t2 ORDER BY a"
+    },
+    {
+      "line": 77,
+      "sql": "DROP TABLE t1,t2"
+    },
+    {
+      "line": 83,
+      "sql": "CREATE TABLE t1 (a TIMESTAMP)"
+    },
+    {
+      "line": 84,
+      "sql": "INSERT INTO t1 VALUES (NOW()),(NOW()),(NOW())"
+    },
+    {
+      "line": 85,
+      "sql": "SELECT * FROM t1 WHERE a > '2008-01-01' AND a = '0000-00-00'"
+    },
+    {
+      "line": 86,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 94,
+      "sql": "CREATE TABLE t1(a INT ZEROFILL)"
+    },
+    {
+      "line": 95,
+      "sql": "SELECT 1 FROM t1 WHERE t1.a IN (1, t1.a) AND t1.a=2"
+    },
+    {
+      "line": 96,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 102,
+      "sql": "CREATE TABLE t1 (a char(2), index (a)) charset=latin1"
+    },
+    {
+      "line": 103,
+      "sql": "insert into t1 values (\"aa\"),(\"bb\")"
+    },
+    {
+      "line": 104,
+      "sql": "select * from t1 where a=\"aa\""
+    },
+    {
+      "line": 105,
+      "sql": "select * from t1 where a=\"aaa\""
+    },
+    {
+      "line": 106,
+      "sql": "select * from t1 where a=\"aa \""
+    },
+    {
+      "line": 107,
+      "sql": "select * from t1 where a>=\"aaa\""
+    },
+    {
+      "line": 108,
+      "sql": "explain select * from t1 where a=\"aaa\""
+    },
+    {
+      "line": 109,
+      "sql": "explain select * from t1 where a=\"aa \""
+    },
+    {
+      "line": 110,
+      "sql": "drop table t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex\tPRIMARY\tPRIMARY\t12\tNULL\t2\tUsing where; Using index"
+    ],
+    [
+      "id",
+      "000000000001"
+    ],
+    [],
+    [
+      "id",
+      "000000000001"
+    ],
+    [],
+    [
+      "'a' = 'a '",
+      "1"
+    ],
+    [
+      "'a\\0' < 'a'",
+      "1"
+    ],
+    [
+      "'a\\0' < 'a '",
+      "1"
+    ],
+    [
+      "'a\\t' < 'a'",
+      "1"
+    ],
+    [
+      "'a\\t' < 'a '",
+      "1"
+    ],
+    [],
+    [],
+    [
+      "hex(a)\tSTRCMP(a,'a')\tSTRCMP(a,'a ')",
+      "61\t0\t0",
+      "6100\t-1\t-1",
+      "6109\t-1\t-1",
+      "61\t0\t0"
+    ],
+    [],
+    [
+      "CHAR(31) = ''\t'' = CHAR(31)",
+      "0\t0"
+    ],
+    [
+      "CHAR(30) = ''\t'' = CHAR(30)",
+      "0\t0"
+    ],
+    [],
+    [],
+    [
+      "a\tb"
+    ],
+    [
+      "a\tb"
+    ],
+    [],
+    [],
+    [],
+    [
+      "CONCAT(b,c)\tCONCAT(b,c) = '0101'",
+      "0102\t0",
+      "0101\t1",
+      "0202\t0"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t3\t100.00\tUsing where"
+    ],
+    [
+      "b\tc",
+      "01\t01"
+    ],
+    [],
+    [],
+    [
+      "a\tx",
+      "1\t1",
+      "2\t0"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt2\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00\tUsing filesort",
+      "2\tDEPENDENT SUBQUERY\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t3\t100.00\tUsing where"
+    ],
+    [],
+    [],
+    [],
+    [
+      "a"
+    ],
+    [
+      "End of 5.0 tests"
+    ],
+    [],
+    [
+      "1"
+    ],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "aa"
+    ],
+    [
+      "a"
+    ],
+    [
+      "a",
+      "aa"
+    ],
+    [
+      "a",
+      "bb"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tref\ta\ta\t3\tconst\t1\tUsing where; Using index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tref\ta\ta\t3\tconst\t1\tUsing where; Using index"
+    ],
+    []
+  ]
+}

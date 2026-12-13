@@ -1,0 +1,49 @@
+{
+  "name": "ctype_filesystem",
+  "category": "type",
+  "source": "mysql-test/main/ctype_filesystem.test",
+  "statement_li": [
+    {
+      "line": 3,
+      "sql": "SET CHARACTER SET utf8"
+    },
+    {
+      "line": 5,
+      "sql": "SHOW VARIABLES like 'character_sets_dir'",
+      "replace_pair_li": [
+        [
+          "$MYSQL_TEST_DIR",
+          "MYSQL_TEST_DIR"
+        ]
+      ]
+    },
+    {
+      "line": 6,
+      "sql": "SHOW VARIABLES like 'character_set_filesystem'"
+    },
+    {
+      "line": 7,
+      "sql": "SHOW VARIABLES like 'character_set_client'"
+    },
+    {
+      "line": 8,
+      "sql": "SET CHARACTER SET default"
+    }
+  ],
+  "expected_li": [
+    [],
+    [
+      "Variable_name\tValue",
+      "character_sets_dir\tMYSQL_TEST_DIR/ß/"
+    ],
+    [
+      "Variable_name\tValue",
+      "character_set_filesystem\tlatin1"
+    ],
+    [
+      "Variable_name\tValue",
+      "character_set_client\tutf8mb4"
+    ],
+    []
+  ]
+}

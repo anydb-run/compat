@@ -1,0 +1,108 @@
+{
+  "name": "ctype_utf8mb4_uca_allkeys400",
+  "category": "type",
+  "source": "mysql-test/main/ctype_utf8mb4_uca_allkeys400.test",
+  "statement_li": [
+    {
+      "line": 9,
+      "sql": "SET NAMES utf8mb4 COLLATE utf8mb4_bin"
+    },
+    {
+      "line": 6,
+      "sql": "CREATE TABLE allchars AS SELECT 1 AS code, ' ' AS str LIMIT 0"
+    },
+    {
+      "line": 7,
+      "sql": "SHOW CREATE TABLE allchars"
+    },
+    {
+      "line": 9,
+      "sql": "CREATE TABLE t1tmp (a INT NOT NULL)"
+    },
+    {
+      "line": 11,
+      "sql": "FOR i IN 0..0xFFF\nDO\n  INSERT INTO t1tmp VALUES (i);\nEND FOR;"
+    },
+    {
+      "line": 17,
+      "sql": "INSERT INTO allchars SELECT\n  t1.a*0x1000+t2.a,\n  CHAR(t1.a*0x1000+t2.a USING utf32)\nFROM t1tmp t1, t1tmp t2\nWHERE t1.a BETWEEN 0 AND 0x10F;\nDROP TABLE t1tmp;\nSELECT COUNT(*) FROM allchars;"
+    },
+    {
+      "line": 20,
+      "sql": "CREATE TABLE allkeys_txt (a TEXT, b TEXT, c TEXT) ENGINE=MyISAM"
+    },
+    {
+      "line": 21,
+      "sql": "LOAD DATA INFILE '../../std_data/unicode/allkeys400.txt'\nINTO TABLE allkeys_txt FIELDS TERMINATED BY ';' (@a,@b,@qq)\nSET a=TRIM(@a), b=TRIM(REGEXP_SUBSTR(@b,'^[^#]*')), c=TRIM(REGEXP_SUBSTR(@b, '#.*$'))"
+    },
+    {
+      "line": 24,
+      "sql": "CREATE TABLE allkeys AS\nSELECT\n  a,\n  CONVERT(CAST(UNHEX(regexp_replace(regexp_replace(regexp_replace(a,'(\\\\b[0-9A-Z]{4}\\\\b)','-0000\\\\1-'),'(\\\\b[0-9A-Z]{5}\\\\b)','-000\\\\1-'),'[ -]','')) AS CHAR CHARACTER SET utf32) USING utf8mb4) COLLATE utf8mb4_bin AS str,\n  HEX(WEIGHT_STRING(CONVERT(CAST(UNHEX(regexp_replace(regexp_replace(regexp_replace(a,'(\\\\b[0-9A-Z]{4}\\\\b)','-0000\\\\1-'),'(\\\\b[0-9A-Z]{5}\\\\b)','-000\\\\1-'),'[ -]','')) AS CHAR CHARACTER SET utf32) USING utf8mb4) COLLATE utf8mb4_unicode_ci)) as ws,\n  REPLACE(REPLACE(REGEXP_REPLACE(b,'[[][.*](....)[.]....[.]....[.].{4,5}]','-\\\\1-'),'-0000-',''),'-','') AS wd,\n  c\nFROM allkeys_txt\nWHERE a RLIKE '^[0-9A-Z]'"
+    },
+    {
+      "line": 33,
+      "sql": "ALTER TABLE allkeys ADD KEY(str(3))"
+    },
+    {
+      "line": 42,
+      "sql": "SELECT COUNT(*), SUM(ws<>wd) FROM allkeys WHERE OCTET_LENGTH(str)<=3"
+    },
+    {
+      "line": 43,
+      "sql": "SELECT a, ws, wd FROM allkeys WHERE ws<>wd AND OCTET_LENGTH(str)<=3"
+    },
+    {
+      "line": 50,
+      "sql": "SELECT\n  HEX(code),\n  HEX(WEIGHT_STRING(str COLLATE utf8mb4_unicode_ci)) AS ws,\n  CASE\n    WHEN code >= 0x10000 THEN 'FFFD'\n    WHEN code >= 0x3400 AND code <= 0x4DB5 THEN\n       CONCAT(LPAD(HEX(0xFB80 + (code >> 15)),4,'0'),\n              LPAD(HEX(0x8000 | (code & 0x7FFF)),4,'0'))\n    WHEN code >= 0x4E00 AND code <= 0x9FA5 THEN\n       CONCAT(LPAD(HEX(0xFB40 + (code >> 15)),4,'0'),\n              LPAD(HEX(0x8000 | (code & 0x7FFF)),4,'0'))\n    ELSE\n       CONCAT(LPAD(HEX(0xFBC0 + (code >> 15)),4,'0'),\n              LPAD(HEX(0x8000 | (code & 0x7FFF)),4,'0'))\n  END AS wd\nFROM allchars\nLEFT OUTER JOIN allkeys USING (str)\nWHERE allkeys.str IS NULL\nHAVING ws<>wd\nORDER BY HEX(str)"
+    },
+    {
+      "line": 71,
+      "sql": "DROP TABLE allkeys_txt"
+    },
+    {
+      "line": 72,
+      "sql": "DROP TABLE allkeys"
+    },
+    {
+      "line": 73,
+      "sql": "DROP TABLE allchars"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "allchars\tCREATE TABLE `allchars` (",
+      "  `code` int(1) NOT NULL,",
+      "  `str` varchar(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [
+      "$$"
+    ],
+    [
+      "COUNT(*)",
+      "1114112"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "COUNT(*)\tSUM(ws<>wd)",
+      "12073\t1"
+    ],
+    [
+      "a\tws\twd",
+      "FDFA\tFBC1FDFA\t138713AB13C70209135013AB13AB13B70209138F13AB13C813B7020913BD138113AB13B0"
+    ],
+    [
+      "HEX(code)\tws\twd"
+    ],
+    [],
+    [],
+    []
+  ]
+}

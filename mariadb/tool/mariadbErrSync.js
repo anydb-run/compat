@@ -22,6 +22,7 @@ import { join, relative } from 'node:path'
 
 const TOOL_DIR = import.meta.dirname,
   REPO_ROOT = join(TOOL_DIR, '..', '..', '..'),
+  ANYDB_ROOT = process.env.ANYDB_ROOT ?? join(REPO_ROOT, 'anydb'),
   MARIADB_CANDIDATE_LI = [
     process.env.MARIADB_SOURCE,
     join(REPO_ROOT, 'ref', 'protocol', 'mariadb')
@@ -33,8 +34,7 @@ const TOOL_DIR = import.meta.dirname,
   VERSION_REL = 'VERSION',
   OUTPUT_PATH = join(TOOL_DIR, 'mariadb_errcodes.json'),
   ERR_GEN_DIR = join(
-    REPO_ROOT,
-    'anydb',
+    ANYDB_ROOT,
     'db',
     'mariadb',
     'err',

@@ -1,0 +1,523 @@
+{
+  "name": "ctype_create",
+  "category": "type",
+  "source": "mysql-test/main/ctype_create.test",
+  "statement_li": [
+    {
+      "line": 15,
+      "sql": "SET @@character_set_server=latin5"
+    },
+    {
+      "line": 16,
+      "sql": "CREATE DATABASE mysqltest1 DEFAULT CHARACTER SET cp1251"
+    },
+    {
+      "line": 17,
+      "sql": "USE mysqltest1"
+    },
+    {
+      "line": 18,
+      "sql": "CREATE DATABASE mysqltest2"
+    },
+    {
+      "line": 23,
+      "sql": "SHOW CREATE DATABASE mysqltest1"
+    },
+    {
+      "line": 31,
+      "sql": "SHOW CREATE DATABASE mysqltest2"
+    },
+    {
+      "line": 32,
+      "sql": "CREATE TABLE mysqltest2.t1 (a char(10))"
+    },
+    {
+      "line": 33,
+      "sql": "SHOW CREATE TABLE mysqltest2.t1"
+    },
+    {
+      "line": 34,
+      "sql": "DROP TABLE mysqltest2.t1"
+    },
+    {
+      "line": 40,
+      "sql": "ALTER DATABASE mysqltest2 DEFAULT CHARACTER SET latin7"
+    },
+    {
+      "line": 41,
+      "sql": "CREATE TABLE mysqltest2.t1 (a char(10))"
+    },
+    {
+      "line": 42,
+      "sql": "SHOW CREATE TABLE mysqltest2.t1"
+    },
+    {
+      "line": 43,
+      "sql": "DROP DATABASE mysqltest2"
+    },
+    {
+      "line": 49,
+      "sql": "CREATE DATABASE mysqltest2 CHARACTER SET latin2"
+    },
+    {
+      "line": 50,
+      "sql": "CREATE TABLE mysqltest2.t1 (a char(10))"
+    },
+    {
+      "line": 51,
+      "sql": "SHOW CREATE TABLE mysqltest2.t1"
+    },
+    {
+      "line": 52,
+      "sql": "DROP DATABASE mysqltest2"
+    },
+    {
+      "line": 57,
+      "sql": "USE mysqltest1"
+    },
+    {
+      "line": 58,
+      "sql": "CREATE TABLE t1 (a char(10))"
+    },
+    {
+      "line": 59,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 60,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 65,
+      "sql": "CREATE TABLE t1 (a char(10)) DEFAULT CHARACTER SET latin1"
+    },
+    {
+      "line": 66,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 67,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 68,
+      "sql": "CREATE TABLE t1 (a char(10))\nDEFAULT CHARACTER SET latin1 COLLATE latin1_german1_ci"
+    },
+    {
+      "line": 70,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 71,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 78,
+      "sql": "create table t1 (a char) character set latin1 character set latin2"
+    },
+    {
+      "line": 80,
+      "sql": "create table t1 (a char) character set latin1 collate latin2_bin"
+    },
+    {
+      "line": 82,
+      "sql": "create database d1 default character set latin1 character set latin2"
+    },
+    {
+      "line": 84,
+      "sql": "create database d1 default character set latin1 collate latin2_bin"
+    },
+    {
+      "line": 88,
+      "sql": "DROP DATABASE mysqltest1"
+    },
+    {
+      "line": 94,
+      "sql": "CREATE DATABASE mysqltest2 DEFAULT CHARACTER SET latin7"
+    },
+    {
+      "line": 95,
+      "sql": "use mysqltest2"
+    },
+    {
+      "line": 96,
+      "sql": "ALTER DATABASE DEFAULT CHARACTER SET latin2"
+    },
+    {
+      "line": 97,
+      "sql": "show create database mysqltest2"
+    },
+    {
+      "line": 98,
+      "sql": "drop database mysqltest2"
+    },
+    {
+      "line": 100,
+      "sql": "ALTER DATABASE DEFAULT CHARACTER SET latin2"
+    },
+    {
+      "line": 105,
+      "sql": "ALTER DATABASE aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa DEFAULT CHARACTER SET latin2"
+    },
+    {
+      "line": 107,
+      "sql": "ALTER DATABASE `` DEFAULT CHARACTER SET latin2"
+    },
+    {
+      "line": 108,
+      "sql": "USE test"
+    },
+    {
+      "line": 122,
+      "sql": "CREATE DATABASE tmp DEFAULT CHARACTER SET latin5"
+    },
+    {
+      "line": 123,
+      "sql": "USE tmp"
+    },
+    {
+      "line": 125,
+      "sql": "CREATE TABLE t1 (a VARCHAR(10)) CHARACTER SET DEFAULT, CHARACTER SET utf8"
+    },
+    {
+      "line": 127,
+      "sql": "CREATE TABLE t1 (a VARCHAR(10)) CHARACTER SET utf8, CHARACTER SET DEFAULT"
+    },
+    {
+      "line": 128,
+      "sql": "CREATE TABLE t1 (a VARCHAR(10)) CHARACTER SET utf8, CHARACTER SET utf8"
+    },
+    {
+      "line": 129,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 130,
+      "sql": "CREATE TABLE t1 (a VARCHAR(10)) CHARACTER SET DEFAULT, CHARACTER SET DEFAULT"
+    },
+    {
+      "line": 131,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 134,
+      "sql": "CREATE TABLE t1 (a VARCHAR(10) CHARACTER SET latin1, b VARCHAR(10) CHARACTER SET utf8)"
+    },
+    {
+      "line": 135,
+      "sql": "ALTER TABLE t1 CONVERT TO CHARACTER SET utf8, CHARACTER SET latin1"
+    },
+    {
+      "line": 136,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 138,
+      "sql": "ALTER TABLE t1 CONVERT TO CHARACTER SET utf8, CHARACTER SET DEFAULT"
+    },
+    {
+      "line": 139,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 141,
+      "sql": "ALTER TABLE t1 CONVERT TO CHARACTER SET latin1, CHARACTER SET utf8"
+    },
+    {
+      "line": 142,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 144,
+      "sql": "ALTER TABLE t1 CONVERT TO CHARACTER SET latin1, CHARACTER SET DEFAULT"
+    },
+    {
+      "line": 145,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 147,
+      "sql": "ALTER TABLE t1 CONVERT TO CHARACTER SET DEFAULT, CHARACTER SET utf8"
+    },
+    {
+      "line": 148,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 150,
+      "sql": "ALTER TABLE t1 CONVERT TO CHARACTER SET DEFAULT, CHARACTER SET latin1"
+    },
+    {
+      "line": 151,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 153,
+      "sql": "ALTER TABLE t1 CHARACTER SET latin1, CONVERT TO CHARACTER SET utf8"
+    },
+    {
+      "line": 154,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 156,
+      "sql": "ALTER TABLE t1 CHARACTER SET DEFAULT, CONVERT TO CHARACTER SET utf8"
+    },
+    {
+      "line": 157,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 159,
+      "sql": "ALTER TABLE t1 CHARACTER SET utf8, CONVERT TO CHARACTER SET latin1"
+    },
+    {
+      "line": 160,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 162,
+      "sql": "ALTER TABLE t1 CHARACTER SET DEFAULT, CONVERT TO CHARACTER SET latin1"
+    },
+    {
+      "line": 163,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 165,
+      "sql": "ALTER TABLE t1 CHARACTER SET utf8, CONVERT TO CHARACTER SET DEFAULT"
+    },
+    {
+      "line": 166,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 168,
+      "sql": "ALTER TABLE t1 CHARACTER SET latin1, CONVERT TO CHARACTER SET DEFAULT"
+    },
+    {
+      "line": 169,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 171,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 172,
+      "sql": "DROP DATABASE tmp"
+    },
+    {
+      "line": 173,
+      "sql": "USE test"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [
+      "Database\tCreate Database",
+      "mysqltest1\tCREATE DATABASE `mysqltest1` DEFAULT CHARACTER SET cp1251 COLLATE cp1251_general_ci"
+    ],
+    [
+      "Database\tCreate Database",
+      "mysqltest2\tCREATE DATABASE `mysqltest2` DEFAULT CHARACTER SET latin5 COLLATE latin5_turkish_ci"
+    ],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` char(10) DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=latin5 COLLATE=latin5_turkish_ci"
+    ],
+    [],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` char(10) DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=latin7 COLLATE=latin7_general_ci"
+    ],
+    [],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` char(10) DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=latin2 COLLATE=latin2_general_ci"
+    ],
+    [],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` char(10) DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=cp1251 COLLATE=cp1251_general_ci"
+    ],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` char(10) DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci"
+    ],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` char(10) DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_german1_ci"
+    ],
+    [],
+    [
+      "ERROR HY000: Conflicting declarations: 'CHARACTER SET latin1' and 'CHARACTER SET latin2'"
+    ],
+    [
+      "ERROR 42000: COLLATION 'latin2_bin' is not valid for CHARACTER SET 'latin1'"
+    ],
+    [
+      "ERROR HY000: Conflicting declarations: 'CHARACTER SET latin1' and 'CHARACTER SET latin2'"
+    ],
+    [
+      "ERROR 42000: COLLATION 'latin2_bin' is not valid for CHARACTER SET 'latin1'"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "Database\tCreate Database",
+      "mysqltest2\tCREATE DATABASE `mysqltest2` DEFAULT CHARACTER SET latin2 COLLATE latin2_general_ci"
+    ],
+    [],
+    [
+      "ERROR 3D000: No database selected"
+    ],
+    [
+      "ERROR 42000: Incorrect database name 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'"
+    ],
+    [
+      "ERROR 42000: Incorrect database name ''"
+    ],
+    [],
+    [],
+    [],
+    [
+      "ERROR HY000: Conflicting declarations: 'CHARACTER SET DEFAULT (latin5)' and 'CHARACTER SET utf8mb4'"
+    ],
+    [
+      "ERROR HY000: Conflicting declarations: 'CHARACTER SET utf8mb4' and 'CHARACTER SET DEFAULT (latin5)'"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_uca1400_ai_ci DEFAULT NULL,",
+      "  `b` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_uca1400_ai_ci DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci"
+    ],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_uca1400_ai_ci DEFAULT NULL,",
+      "  `b` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_uca1400_ai_ci DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=latin5 COLLATE=latin5_turkish_ci"
+    ],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` varchar(10) CHARACTER SET latin1 COLLATE latin1_swedish_ci DEFAULT NULL,",
+      "  `b` varchar(10) CHARACTER SET latin1 COLLATE latin1_swedish_ci DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` varchar(10) CHARACTER SET latin1 COLLATE latin1_swedish_ci DEFAULT NULL,",
+      "  `b` varchar(10) CHARACTER SET latin1 COLLATE latin1_swedish_ci DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=latin5 COLLATE=latin5_turkish_ci"
+    ],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` varchar(10) CHARACTER SET latin5 COLLATE latin5_turkish_ci DEFAULT NULL,",
+      "  `b` varchar(10) CHARACTER SET latin5 COLLATE latin5_turkish_ci DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` varchar(10) CHARACTER SET latin5 COLLATE latin5_turkish_ci DEFAULT NULL,",
+      "  `b` varchar(10) CHARACTER SET latin5 COLLATE latin5_turkish_ci DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci"
+    ],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_uca1400_ai_ci DEFAULT NULL,",
+      "  `b` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_uca1400_ai_ci DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci"
+    ],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_uca1400_ai_ci DEFAULT NULL,",
+      "  `b` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_uca1400_ai_ci DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=latin5 COLLATE=latin5_turkish_ci"
+    ],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` varchar(10) CHARACTER SET latin1 COLLATE latin1_swedish_ci DEFAULT NULL,",
+      "  `b` varchar(10) CHARACTER SET latin1 COLLATE latin1_swedish_ci DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` varchar(10) CHARACTER SET latin1 COLLATE latin1_swedish_ci DEFAULT NULL,",
+      "  `b` varchar(10) CHARACTER SET latin1 COLLATE latin1_swedish_ci DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=latin5 COLLATE=latin5_turkish_ci"
+    ],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` varchar(10) CHARACTER SET latin5 COLLATE latin5_turkish_ci DEFAULT NULL,",
+      "  `b` varchar(10) CHARACTER SET latin5 COLLATE latin5_turkish_ci DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` varchar(10) CHARACTER SET latin5 COLLATE latin5_turkish_ci DEFAULT NULL,",
+      "  `b` varchar(10) CHARACTER SET latin5 COLLATE latin5_turkish_ci DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci"
+    ],
+    [],
+    [],
+    []
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "name": "skip_log_bin",
+  "category": "other",
+  "source": "mysql-test/main/skip_log_bin.test",
+  "statement_li": [
+    {
+      "line": 7,
+      "sql": "DROP TABLE IF EXISTS t1, t2"
+    },
+    {
+      "line": 18,
+      "sql": "set @@session.binlog_format=row"
+    },
+    {
+      "line": 20,
+      "sql": "create table t1 (a int)"
+    },
+    {
+      "line": 21,
+      "sql": "insert into t1 values (1)"
+    },
+    {
+      "line": 22,
+      "sql": "create table t2 select * from t1"
+    },
+    {
+      "line": 25,
+      "sql": "drop table t1, t2"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+  ]
+}

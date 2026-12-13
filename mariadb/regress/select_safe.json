@@ -1,0 +1,346 @@
+{
+  "name": "select_safe",
+  "category": "query",
+  "source": "mysql-test/main/select_safe.test",
+  "statement_li": [
+    {
+      "line": 6,
+      "sql": "drop table if exists t1"
+    },
+    {
+      "line": 9,
+      "sql": "SET SQL_SAFE_UPDATES=1,SQL_SELECT_LIMIT=4, MAX_JOIN_SIZE=9"
+    },
+    {
+      "line": 10,
+      "sql": "create table t1 (a int auto_increment primary key, b char(20))"
+    },
+    {
+      "line": 11,
+      "sql": "insert into t1 values(1,\"test\")"
+    },
+    {
+      "line": 12,
+      "sql": "SELECT SQL_BUFFER_RESULT * from t1"
+    },
+    {
+      "line": 13,
+      "sql": "update t1 set b=\"a\" where a=1"
+    },
+    {
+      "line": 14,
+      "sql": "delete from t1 where a=1"
+    },
+    {
+      "line": 15,
+      "sql": "insert into t1 values(1,\"test\"),(2,\"test2\")"
+    },
+    {
+      "line": 16,
+      "sql": "SELECT SQL_BUFFER_RESULT * from t1"
+    },
+    {
+      "line": 17,
+      "sql": "update t1 set b=\"a\" where a=1"
+    },
+    {
+      "line": 18,
+      "sql": "select 1 from t1,t1 as t2,t1 as t3"
+    },
+    {
+      "line": 22,
+      "sql": "update t1 set b=\"a\""
+    },
+    {
+      "line": 24,
+      "sql": "update t1 set b=\"a\" where b=\"test\""
+    },
+    {
+      "line": 26,
+      "sql": "delete from t1"
+    },
+    {
+      "line": 28,
+      "sql": "delete from t1 where b=\"test\""
+    },
+    {
+      "line": 30,
+      "sql": "delete from t1 where a+0=1"
+    },
+    {
+      "line": 32,
+      "sql": "select 1 from t1,t1 as t2,t1 as t3,t1 as t4,t1 as t5"
+    },
+    {
+      "line": 35,
+      "sql": "update t1 set b=\"a\" limit 1"
+    },
+    {
+      "line": 36,
+      "sql": "update t1 set b=\"a\" where b=\"b\" limit 2"
+    },
+    {
+      "line": 37,
+      "sql": "delete from t1 where b=\"test\" limit 1"
+    },
+    {
+      "line": 38,
+      "sql": "delete from t1 where a+0=1 limit 2"
+    },
+    {
+      "line": 42,
+      "sql": "alter table t1 add key b (b)"
+    },
+    {
+      "line": 43,
+      "sql": "SET MAX_JOIN_SIZE=2"
+    },
+    {
+      "line": 44,
+      "sql": "SELECT @@MAX_JOIN_SIZE, @@SQL_BIG_SELECTS"
+    },
+    {
+      "line": 45,
+      "sql": "insert into t1 values (null,\"a\"),(null,\"a\"),(null,\"a\"),(null,\"a\"),(null,\"a\"),(null,\"a\"),(null,\"a\"),(null,\"a\"),(null,\"a\"),(null,\"a\")"
+    },
+    {
+      "line": 47,
+      "sql": "SELECT * from t1 order by a"
+    },
+    {
+      "line": 48,
+      "sql": "SET SQL_BIG_SELECTS=1"
+    },
+    {
+      "line": 49,
+      "sql": "SELECT * from t1 order by a"
+    },
+    {
+      "line": 50,
+      "sql": "SET MAX_JOIN_SIZE=2"
+    },
+    {
+      "line": 52,
+      "sql": "SELECT * from t1"
+    },
+    {
+      "line": 53,
+      "sql": "SET MAX_JOIN_SIZE=DEFAULT"
+    },
+    {
+      "line": 54,
+      "sql": "SELECT * from t1"
+    },
+    {
+      "line": 59,
+      "sql": "analyze table t1"
+    },
+    {
+      "line": 60,
+      "sql": "insert into t1 values (null,\"a\"),(null,\"a\"),(null,\"a\"),(null,\"a\"),(null,\"a\"),(null,\"a\"),(null,\"a\"),(null,\"a\"),(null,\"a\"),(null,\"a\")"
+    },
+    {
+      "line": 61,
+      "sql": "insert into t1 values (null,\"b\"),(null,\"b\"),(null,\"c\"),(null,\"c\"),(null,\"d\"),(null,\"d\"),(null,\"e\"),(null,\"e\"),(null,\"a\"),(null,\"e\")"
+    },
+    {
+      "line": 62,
+      "sql": "insert into t1 values (null,\"x\"),(null,\"x\"),(null,\"y\"),(null,\"y\"),(null,\"z\"),(null,\"z\"),(null,\"v\"),(null,\"v\"),(null,\"a\"),(null,\"v\")"
+    },
+    {
+      "line": 63,
+      "sql": "set @@optimizer_where_cost=0.3"
+    },
+    {
+      "line": 64,
+      "sql": "explain select STRAIGHT_JOIN * from t1,t1 as t2 where t1.b=t2.b"
+    },
+    {
+      "line": 65,
+      "sql": "set MAX_SEEKS_FOR_KEY=1"
+    },
+    {
+      "line": 66,
+      "sql": "explain select STRAIGHT_JOIN * from t1,t1 as t2 where t1.b=t2.b"
+    },
+    {
+      "line": 67,
+      "sql": "SET MAX_SEEKS_FOR_KEY=DEFAULT"
+    },
+    {
+      "line": 69,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 72,
+      "sql": "create table t1 (a int)"
+    },
+    {
+      "line": 73,
+      "sql": "insert into t1 values (1),(2),(3),(4),(5)"
+    },
+    {
+      "line": 74,
+      "sql": "insert into t1 select * from t1"
+    },
+    {
+      "line": 75,
+      "sql": "insert into t1 select * from t1"
+    },
+    {
+      "line": 76,
+      "sql": "insert into t1 select * from t1"
+    },
+    {
+      "line": 78,
+      "sql": "set local  max_join_size=8"
+    },
+    {
+      "line": 80,
+      "sql": "select * from (select * from t1) x"
+    },
+    {
+      "line": 82,
+      "sql": "set local  max_join_size=1"
+    },
+    {
+      "line": 84,
+      "sql": "select * from (select a.a as aa, b.a as ba from t1 a, t1 b) x"
+    },
+    {
+      "line": 86,
+      "sql": "set local  max_join_size=1"
+    },
+    {
+      "line": 88,
+      "sql": "select * from (select 1 union select 2 union select 3) x"
+    },
+    {
+      "line": 89,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 91,
+      "sql": "SET SQL_SAFE_UPDATES=0,SQL_SELECT_LIMIT=DEFAULT, MAX_JOIN_SIZE=DEFAULT"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [
+      "a\tb",
+      "1\ttest"
+    ],
+    [],
+    [],
+    [],
+    [
+      "a\tb",
+      "1\ttest",
+      "2\ttest2"
+    ],
+    [],
+    [
+      "1",
+      "1",
+      "1",
+      "1",
+      "1"
+    ],
+    [
+      "ERROR HY000: You are using safe update mode and you tried to update a table without a WHERE that uses a KEY column"
+    ],
+    [
+      "ERROR HY000: You are using safe update mode and you tried to update a table without a WHERE that uses a KEY column"
+    ],
+    [
+      "ERROR HY000: You are using safe update mode and you tried to update a table without a WHERE that uses a KEY column"
+    ],
+    [
+      "ERROR HY000: You are using safe update mode and you tried to update a table without a WHERE that uses a KEY column"
+    ],
+    [
+      "ERROR HY000: You are using safe update mode and you tried to update a table without a WHERE that uses a KEY column"
+    ],
+    [
+      "ERROR 42000: The SELECT would examine more than MAX_JOIN_SIZE rows; check your WHERE and use SET SQL_BIG_SELECTS=1 or SET MAX_JOIN_SIZE=# if the SELECT is okay"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "@@MAX_JOIN_SIZE\t@@SQL_BIG_SELECTS",
+      "2\t0"
+    ],
+    [],
+    [
+      "ERROR 42000: The SELECT would examine more than MAX_JOIN_SIZE rows; check your WHERE and use SET SQL_BIG_SELECTS=1 or SET MAX_JOIN_SIZE=# if the SELECT is okay"
+    ],
+    [],
+    [
+      "a\tb",
+      "2\ttest2",
+      "3\ta",
+      "4\ta",
+      "5\ta"
+    ],
+    [],
+    [
+      "ERROR 42000: The SELECT would examine more than MAX_JOIN_SIZE rows; check your WHERE and use SET SQL_BIG_SELECTS=1 or SET MAX_JOIN_SIZE=# if the SELECT is okay"
+    ],
+    [],
+    [
+      "a\tb",
+      "2\ttest2",
+      "3\ta",
+      "4\ta",
+      "5\ta"
+    ],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t1\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.t1\tanalyze\tstatus\tOK"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tALL\tb\tNULL\tNULL\tNULL\t11",
+      "1\tSIMPLE\tt2\tALL\tb\tNULL\tNULL\tNULL\t11\tUsing where; Using join buffer (flat, BNL join)"
+    ],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tALL\tb\tNULL\tNULL\tNULL\t11",
+      "1\tSIMPLE\tt2\tALL\tb\tNULL\tNULL\tNULL\t11\tUsing where; Using join buffer (flat, BNL join)"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ERROR 42000: The SELECT would examine more than MAX_JOIN_SIZE rows; check your WHERE and use SET SQL_BIG_SELECTS=1 or SET MAX_JOIN_SIZE=# if the SELECT is okay"
+    ],
+    [],
+    [
+      "ERROR 42000: The SELECT would examine more than MAX_JOIN_SIZE rows; check your WHERE and use SET SQL_BIG_SELECTS=1 or SET MAX_JOIN_SIZE=# if the SELECT is okay"
+    ],
+    [],
+    [
+      "ERROR 42000: The SELECT would examine more than MAX_JOIN_SIZE rows; check your WHERE and use SET SQL_BIG_SELECTS=1 or SET MAX_JOIN_SIZE=# if the SELECT is okay"
+    ],
+    [],
+    []
+  ]
+}

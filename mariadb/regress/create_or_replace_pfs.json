@@ -1,0 +1,92 @@
+{
+  "name": "create_or_replace_pfs",
+  "category": "ddl",
+  "source": "mysql-test/main/create_or_replace_pfs.test",
+  "statement_li": [
+    {
+      "line": 12,
+      "sql": "create table t2 (a int)"
+    },
+    {
+      "line": 13,
+      "sql": "insert into t2 values(1),(2)"
+    },
+    {
+      "line": 14,
+      "sql": "CREATE TABLE t1 (a INT)"
+    },
+    {
+      "line": 15,
+      "sql": "CREATE OR REPLACE TABLE t1 AS SELECT sys.format_statement('SELECT 1') AS q"
+    },
+    {
+      "line": 16,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 17,
+      "sql": "CREATE TABLE t1 (a INT)"
+    },
+    {
+      "line": 18,
+      "sql": "CREATE OR REPLACE TABLE t1 AS SELECT sys.format_statement('SELECT 1') AS q, t2.a from t2"
+    },
+    {
+      "line": 19,
+      "sql": "SELECT * from t1"
+    },
+    {
+      "line": 20,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 21,
+      "sql": "CREATE TABLE t1 (a INT)"
+    },
+    {
+      "line": 22,
+      "sql": "lock table t1 write,t2 read, sys.sys_config read"
+    },
+    {
+      "line": 23,
+      "sql": "CREATE OR REPLACE TABLE t1 AS SELECT sys.format_statement('SELECT 1') AS q, t2.a from t2"
+    },
+    {
+      "line": 24,
+      "sql": "unlock tables"
+    },
+    {
+      "line": 25,
+      "sql": "select * from t1"
+    },
+    {
+      "line": 26,
+      "sql": "drop table t1,t2"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "q\ta",
+      "SELECT 1\t1",
+      "SELECT 1\t2"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "q\ta",
+      "SELECT 1\t1",
+      "SELECT 1\t2"
+    ],
+    []
+  ]
+}

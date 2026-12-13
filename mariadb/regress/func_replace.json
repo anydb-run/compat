@@ -1,0 +1,258 @@
+{
+  "name": "func_replace",
+  "category": "func",
+  "source": "mysql-test/main/func_replace.test",
+  "statement_li": [
+    {
+      "line": 9,
+      "sql": "CREATE TABLE t1 (\n  id INT UNSIGNED NOT NULL AUTO_INCREMENT,\n  col1 VARCHAR (2),\n  col2 VARCHAR (2),\n  PRIMARY KEY (id)\n)"
+    },
+    {
+      "line": 15,
+      "sql": "CREATE TABLE t2 (\n  id INT UNSIGNED NOT NULL AUTO_INCREMENT,\n  col1 VARCHAR (1),\n  col2 VARCHAR (2),\n  PRIMARY KEY (id)\n)"
+    },
+    {
+      "line": 21,
+      "sql": "INSERT INTO t1 (col1, col2) VALUES (\"a\", \"ba\")"
+    },
+    {
+      "line": 22,
+      "sql": "INSERT INTO t2 (col1, col2) VALUES (\"a\", \"ba\")"
+    },
+    {
+      "line": 23,
+      "sql": "SELECT 'a' UNION ALL SELECT REPLACE('a', col1, col2) FROM t1"
+    },
+    {
+      "line": 24,
+      "sql": "SELECT 'a' UNION ALL SELECT REPLACE('a', col1, col2) FROM t2"
+    },
+    {
+      "line": 25,
+      "sql": "SELECT REPLACE('z', col1, col2) FROM t1 UNION ALL SELECT REPLACE('a', col1, col2) FROM t1"
+    },
+    {
+      "line": 26,
+      "sql": "SELECT REPLACE('z', col1, col2) FROM t2 UNION ALL SELECT REPLACE('a', col1, col2) FROM t2"
+    },
+    {
+      "line": 27,
+      "sql": "DROP TABLE t1, t2"
+    },
+    {
+      "line": 31,
+      "sql": "CREATE TABLE t1 (\n  id INT UNSIGNED NOT NULL AUTO_INCREMENT,\n  col1 VARCHAR (2),\n  col2 VARCHAR (2),\n  PRIMARY KEY (id)\n)"
+    },
+    {
+      "line": 37,
+      "sql": "INSERT INTO t1 (col1, col2) VALUES ('a', 'ba')"
+    },
+    {
+      "line": 38,
+      "sql": "SELECT REPLACE('a', col1, col2) FROM t1"
+    },
+    {
+      "line": 39,
+      "sql": "CREATE TABLE t2 AS SELECT 'a' UNION ALL SELECT REPLACE('a', col1, col2) FROM t1"
+    },
+    {
+      "line": 40,
+      "sql": "SELECT * FROM t2"
+    },
+    {
+      "line": 41,
+      "sql": "SHOW CREATE TABLE t2"
+    },
+    {
+      "line": 42,
+      "sql": "DROP TABLE t1, t2"
+    },
+    {
+      "line": 44,
+      "sql": "CREATE TABLE t1 (\n  id INT UNSIGNED NOT NULL AUTO_INCREMENT,\n  col1 VARCHAR (1),\n  col2 VARCHAR (10),\n  PRIMARY KEY (id)\n)"
+    },
+    {
+      "line": 50,
+      "sql": "INSERT INTO t1 (col1, col2) VALUES ('a', '0123456789')"
+    },
+    {
+      "line": 51,
+      "sql": "SELECT REPLACE('aa', col1, col2) FROM t1"
+    },
+    {
+      "line": 52,
+      "sql": "CREATE TABLE t2 AS SELECT 'a' UNION ALL SELECT REPLACE('aa', col1, col2) FROM t1"
+    },
+    {
+      "line": 53,
+      "sql": "SELECT * FROM t2"
+    },
+    {
+      "line": 54,
+      "sql": "SHOW CREATE TABLE t2"
+    },
+    {
+      "line": 55,
+      "sql": "DROP TABLE t1, t2"
+    },
+    {
+      "line": 57,
+      "sql": "CREATE TABLE t1 (\n  id INT UNSIGNED NOT NULL AUTO_INCREMENT,\n  col1 VARCHAR (1),\n  col2 VARCHAR (20),\n  PRIMARY KEY (id)\n)"
+    },
+    {
+      "line": 63,
+      "sql": "INSERT INTO t1 (col1, col2) VALUES ('a', 'aaaaaaaaaabbbbbbbbbb')"
+    },
+    {
+      "line": 64,
+      "sql": "SELECT REPLACE('aa', col1, col2) FROM t1"
+    },
+    {
+      "line": 65,
+      "sql": "CREATE TABLE t2 AS SELECT 'a' UNION ALL SELECT REPLACE('aa', col1, col2) FROM t1"
+    },
+    {
+      "line": 66,
+      "sql": "SELECT * FROM t2"
+    },
+    {
+      "line": 67,
+      "sql": "SHOW CREATE TABLE t2"
+    },
+    {
+      "line": 68,
+      "sql": "DROP TABLE t1, t2"
+    },
+    {
+      "line": 70,
+      "sql": "CREATE TABLE t1 (\n  id INT UNSIGNED NOT NULL AUTO_INCREMENT,\n  col1 VARCHAR (1),\n  col2 VARCHAR (30),\n  PRIMARY KEY (id)\n)"
+    },
+    {
+      "line": 76,
+      "sql": "INSERT INTO t1 (col1, col2) VALUES ('a', 'aaaaaaaaaabbbbbbbbbbcccccccccc')"
+    },
+    {
+      "line": 77,
+      "sql": "SELECT REPLACE('aaa', col1, col2) FROM t1"
+    },
+    {
+      "line": 78,
+      "sql": "CREATE TABLE t2 AS SELECT 'a' UNION ALL SELECT REPLACE('aaa', col1, col2) FROM t1"
+    },
+    {
+      "line": 79,
+      "sql": "SELECT * FROM t2"
+    },
+    {
+      "line": 80,
+      "sql": "SHOW CREATE TABLE t2"
+    },
+    {
+      "line": 81,
+      "sql": "DROP TABLE t1, t2"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "a",
+      "ba"
+    ],
+    [
+      "a",
+      "a",
+      "ba"
+    ],
+    [
+      "REPLACE('z', col1, col2)",
+      "z",
+      "ba"
+    ],
+    [
+      "REPLACE('z', col1, col2)",
+      "z",
+      "ba"
+    ],
+    [],
+    [],
+    [],
+    [
+      "REPLACE('a', col1, col2)",
+      "ba"
+    ],
+    [],
+    [
+      "a",
+      "a",
+      "ba"
+    ],
+    [
+      "Table\tCreate Table",
+      "t2\tCREATE TABLE `t2` (",
+      "  `a` varchar(2) DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [],
+    [],
+    [
+      "REPLACE('aa', col1, col2)",
+      "01234567890123456789"
+    ],
+    [],
+    [
+      "a",
+      "a",
+      "01234567890123456789"
+    ],
+    [
+      "Table\tCreate Table",
+      "t2\tCREATE TABLE `t2` (",
+      "  `a` varchar(20) DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [],
+    [],
+    [
+      "REPLACE('aa', col1, col2)",
+      "aaaaaaaaaabbbbbbbbbbaaaaaaaaaabbbbbbbbbb"
+    ],
+    [],
+    [
+      "a",
+      "a",
+      "aaaaaaaaaabbbbbbbbbbaaaaaaaaaabbbbbbbbbb"
+    ],
+    [
+      "Table\tCreate Table",
+      "t2\tCREATE TABLE `t2` (",
+      "  `a` varchar(40) DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [],
+    [],
+    [
+      "REPLACE('aaa', col1, col2)",
+      "aaaaaaaaaabbbbbbbbbbccccccccccaaaaaaaaaabbbbbbbbbbccccccccccaaaaaaaaaabbbbbbbbbbcccccccccc"
+    ],
+    [],
+    [
+      "a",
+      "a",
+      "aaaaaaaaaabbbbbbbbbbccccccccccaaaaaaaaaabbbbbbbbbbccccccccccaaaaaaaaaabbbbbbbbbbcccccccccc"
+    ],
+    [
+      "Table\tCreate Table",
+      "t2\tCREATE TABLE `t2` (",
+      "  `a` varchar(90) DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    []
+  ]
+}

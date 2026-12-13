@@ -1,0 +1,97 @@
+{
+  "name": "partition_key_algorithm-debug",
+  "category": "other",
+  "source": "mysql-test/main/partition_key_algorithm-debug.test",
+  "statement_li": [
+    {
+      "line": 7,
+      "sql": "CREATE TABLE t1 (\n  c1 int(11) DEFAULT NULL,\n  c2 date DEFAULT NULL\n) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci\nPARTITION BY KEY ALGORITHM=CRC32C (c1,c2)\nPARTITIONS 8"
+    },
+    {
+      "line": 13,
+      "sql": "insert into t1 values\n(1, NULL),\n(1, '2014-04-22'),\n(1, '2014-04-23'),\n(1, '2014-04-24'),\n(1, '2014-04-25'),\n(2, '2014-04-24'),\n(2, '2014-04-25'),\n(2, '2014-04-26'),\n(2, '2014-04-27')"
+    },
+    {
+      "line": 26,
+      "sql": "SET GLOBAL debug_dbug=\"+d,emulate_unknown_partition_algorithm\""
+    },
+    {
+      "line": 27,
+      "sql": "SET SESSION debug_dbug=\"+d,emulate_unknown_partition_algorithm\""
+    },
+    {
+      "line": 29,
+      "sql": "FLUSH TABLES"
+    },
+    {
+      "line": 31,
+      "sql": "SELECT * FROM t1"
+    },
+    {
+      "line": 33,
+      "sql": "FLUSH TABLES"
+    },
+    {
+      "line": 35,
+      "sql": "ALTER TABLE t1 REMOVE PARTITIONING"
+    },
+    {
+      "line": 37,
+      "sql": "FLUSH TABLES"
+    },
+    {
+      "line": 39,
+      "sql": "TRUNCATE TABLE t1"
+    },
+    {
+      "line": 42,
+      "sql": "FLUSH TABLES"
+    },
+    {
+      "line": 44,
+      "sql": "ALTER TABLE t1 REMOVE PARTITIONING"
+    },
+    {
+      "line": 46,
+      "sql": "FLUSH TABLES"
+    },
+    {
+      "line": 47,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 49,
+      "sql": "SET GLOBAL debug_dbug=DEFAULT"
+    },
+    {
+      "line": 50,
+      "sql": "SET SESSION debug_dbug=DEFAULT"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ERROR HY000: Incorrect PARTITION BY [LINEAR] KEY ALGORI value: 'CRC32C'"
+    ],
+    [],
+    [
+      "ERROR HY000: Incorrect PARTITION BY [LINEAR] KEY ALGORI value: 'CRC32C'"
+    ],
+    [],
+    [
+      "ERROR HY000: Incorrect PARTITION BY [LINEAR] KEY ALGORI value: 'CRC32C'"
+    ],
+    [],
+    [
+      "ERROR HY000: Incorrect PARTITION BY [LINEAR] KEY ALGORI value: 'CRC32C'"
+    ],
+    [],
+    [],
+    [],
+    []
+  ]
+}

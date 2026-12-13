@@ -1,0 +1,22 @@
+{
+  "name": "thread_stack_overrun",
+  "category": "other",
+  "source": "mysql-test/main/thread_stack_overrun.test",
+  "statement_li": [
+    {
+      "line": 15,
+      "sql": "EXECUTE IMMEDIATE CONCAT('SELECT 1', REPEAT('+1', @@global.thread_stack))",
+      "replace_regex_li": [
+        {
+          "from": "[0-9]+ bytes used of a [0-9]+ byte stack, and [0-9]+ bytes needed",
+          "to": "# bytes used of a # byte stack, and # bytes needed"
+        }
+      ]
+    }
+  ],
+  "expected_li": [
+    [
+      "ERROR HY000: Thread stack overrun:  # bytes used of a # byte stack, and # bytes needed. Consider increasing the thread_stack system variable."
+    ]
+  ]
+}

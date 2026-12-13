@@ -1,0 +1,224 @@
+{
+  "name": "cte_cycle",
+  "category": "query",
+  "source": "mysql-test/main/cte_cycle.test",
+  "statement_li": [
+    {
+      "line": 7,
+      "sql": "WITH RECURSIVE cte AS (\n        SELECT 1 AS a UNION ALL\n        SELECT NULL FROM cte WHERE a IS NOT NULL)\n        CYCLE a, a RESTRICT\nSELECT * FROM cte"
+    },
+    {
+      "line": 14,
+      "sql": "WITH RECURSIVE cte AS (\n        SELECT 1 AS a UNION ALL\n        SELECT NULL FROM cte WHERE a IS NOT NULL)\n        CYCLE b RESTRICT\nSELECT * FROM cte"
+    },
+    {
+      "line": 21,
+      "sql": "WITH cte AS (\n        SELECT 1 AS a UNION ALL\n        SELECT NULL FROM cte WHERE a IS NOT NULL)\n        CYCLE b RESTRICT\nSELECT * FROM cte"
+    },
+    {
+      "line": 32,
+      "sql": "WITH RECURSIVE cte AS (\n\tSELECT 1 AS a, 2 as b)\n   CYCLE b RESTRICT\nSELECT * FROM cte"
+    },
+    {
+      "line": 42,
+      "sql": "WITH RECURSIVE cte AS (\n\tSELECT 1 AS a, 2 as b UNION ALL\n\tSELECT 2, 2 FROM cte WHERE a IS NOT NULL)\n        CYCLE b RESTRICT\nSELECT * FROM cte"
+    },
+    {
+      "line": 53,
+      "sql": "create table t1 (from_ int, to_ int)"
+    },
+    {
+      "line": 54,
+      "sql": "insert into t1 values (1,2), (1,100), (2,3), (3,4), (4,1)"
+    },
+    {
+      "line": 56,
+      "sql": "WITH RECURSIVE cte (depth, from_, to_) as (\n   SELECT 0,1,1\n   UNION\n   SELECT depth+1, t1.from_, t1.to_\n      FROM t1, cte WHERE t1.from_ = cte.to_\n) CYCLE from_, to_ RESTRICT\nselect * from cte"
+    },
+    {
+      "line": 64,
+      "sql": "create view v1 as WITH RECURSIVE cte (depth, from_, to_) as (\n   SELECT 0,1,1\n   UNION\n   SELECT depth+1, t1.from_, t1.to_\n      FROM t1, cte WHERE t1.from_ = cte.to_\n) CYCLE from_, to_ RESTRICT\nselect * from cte"
+    },
+    {
+      "line": 72,
+      "sql": "show create view v1"
+    },
+    {
+      "line": 74,
+      "sql": "select * from v1"
+    },
+    {
+      "line": 76,
+      "sql": "delete from t1"
+    },
+    {
+      "line": 78,
+      "sql": "insert into t1 values (1,2), (1,NULL), (NULL,NULL), (NULL, 1)"
+    },
+    {
+      "line": 80,
+      "sql": "select * from v1"
+    },
+    {
+      "line": 82,
+      "sql": "drop view v1"
+    },
+    {
+      "line": 84,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 91,
+      "sql": "create table t1 (a int, b text)"
+    },
+    {
+      "line": 92,
+      "sql": "insert into t1 values (1, \"a\")"
+    },
+    {
+      "line": 94,
+      "sql": "WITH RECURSIVE cte AS (\n\tSELECT a, b  from t1 UNION ALL\n\tSELECT a, b FROM cte WHERE a IS NOT NULL)\n        CYCLE b RESTRICT\nSELECT * FROM cte"
+    },
+    {
+      "line": 100,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 106,
+      "sql": "create table t1 (from_ bit(3), to_ bit(3))"
+    },
+    {
+      "line": 107,
+      "sql": "insert into t1 values (1,2), (1,7), (2,3), (3,4), (4,1)"
+    },
+    {
+      "line": 109,
+      "sql": "WITH RECURSIVE cte (depth, from_, to_) as (\n   SELECT 0,1,1\n   UNION\n   SELECT depth+1, t1.from_, t1.to_\n      FROM t1, cte WHERE t1.from_ = cte.to_\n) CYCLE from_, to_ RESTRICT\nselect * from cte"
+    },
+    {
+      "line": 116,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 122,
+      "sql": "create table t1 (from_ bit(3), to_ bit(3), load_ text)"
+    },
+    {
+      "line": 123,
+      "sql": "insert into t1 values (1,2,\"A\"), (1,7,\"A\"), (2,3,\"A\"), (3,4,\"A\"), (4,1,\"A\")"
+    },
+    {
+      "line": 125,
+      "sql": "WITH RECURSIVE cte (depth, from_, to_, load_) as (\n   SELECT 0,1,1,\"A\"\n   UNION\n   SELECT depth+1, t1.from_, t1.to_, t1.load_\n      FROM t1, cte WHERE t1.from_ = cte.to_\n) CYCLE from_, to_, load_ RESTRICT\nselect * from cte"
+    },
+    {
+      "line": 132,
+      "sql": "insert into t1 values (4,1,\"B\")"
+    },
+    {
+      "line": 133,
+      "sql": "WITH RECURSIVE cte (depth, from_, to_, load_) as (\n   SELECT 0,1,1,\"A\"\n   UNION\n   SELECT depth+1, t1.from_, t1.to_, t1.load_\n      FROM t1, cte WHERE t1.from_ = cte.to_\n) CYCLE from_, to_, load_ RESTRICT\nselect * from cte"
+    },
+    {
+      "line": 141,
+      "sql": "drop table t1"
+    }
+  ],
+  "expected_li": [
+    [
+      "ERROR 42S21: Duplicate column name 'a'"
+    ],
+    [
+      "ERROR 42S22: Unknown column 'b' in 'CYCLE clause'"
+    ],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'CYCLE b RESTRICT",
+      "SELECT * FROM cte' at line 4"
+    ],
+    [
+      "a\tb",
+      "1\t2"
+    ],
+    [
+      "a\tb",
+      "1\t2"
+    ],
+    [],
+    [],
+    [
+      "depth\tfrom_\tto_",
+      "0\t1\t1",
+      "1\t1\t2",
+      "1\t1\t100",
+      "2\t2\t3",
+      "3\t3\t4",
+      "4\t4\t1"
+    ],
+    [],
+    [
+      "View\tCreate View\tcharacter_set_client\tcollation_connection",
+      "v1\tCREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `v1` AS with recursive cte(`depth`,`from_`,`to_`) as (select 0 AS `depth`,1 AS `from_`,1 AS `to_` union select `cte`.`depth` + 1 AS `depth+1`,`t1`.`from_` AS `from_`,`t1`.`to_` AS `to_` from (`t1` join `cte`) where `t1`.`from_` = `cte`.`to_`) CYCLE `from_`,`to_` RESTRICT select `cte`.`depth` AS `depth`,`cte`.`from_` AS `from_`,`cte`.`to_` AS `to_` from `cte`\tlatin1\tlatin1_swedish_ci"
+    ],
+    [
+      "depth\tfrom_\tto_",
+      "0\t1\t1",
+      "1\t1\t2",
+      "1\t1\t100",
+      "2\t2\t3",
+      "3\t3\t4",
+      "4\t4\t1"
+    ],
+    [],
+    [],
+    [
+      "depth\tfrom_\tto_",
+      "0\t1\t1",
+      "1\t1\t2",
+      "1\t1\tNULL"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a\tb",
+      "1\ta"
+    ],
+    [],
+    [],
+    [],
+    [
+      "depth\tfrom_\tto_",
+      "0\t1\t1",
+      "1\t1\t2",
+      "1\t1\t7",
+      "2\t2\t3",
+      "3\t3\t4",
+      "4\t4\t1"
+    ],
+    [],
+    [],
+    [],
+    [
+      "depth\tfrom_\tto_\tload_",
+      "0\t1\t1\tA",
+      "1\t1\t2\tA",
+      "1\t1\t7\tA",
+      "2\t2\t3\tA",
+      "3\t3\t4\tA",
+      "4\t4\t1\tA"
+    ],
+    [],
+    [
+      "depth\tfrom_\tto_\tload_",
+      "0\t1\t1\tA",
+      "1\t1\t2\tA",
+      "1\t1\t7\tA",
+      "2\t2\t3\tA",
+      "3\t3\t4\tA",
+      "4\t4\t1\tA",
+      "4\t4\t1\tB"
+    ],
+    []
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "name": "system_time_debug",
+  "category": "other",
+  "source": "mysql-test/main/system_time_debug.test",
+  "statement_li": [
+    {
+      "line": 5,
+      "sql": "set @old_dbug=@@debug_dbug"
+    },
+    {
+      "line": 10,
+      "sql": "select timestampdiff(minute,now(),sysdate()) as 'must be 0', (unix_timestamp(sysdate()) - unix_timestamp()) div 60 as 'must be 0'"
+    },
+    {
+      "line": 11,
+      "sql": "set @@debug_dbug='+d,system_time_plus_one_hour'"
+    },
+    {
+      "line": 12,
+      "sql": "select timestampdiff(minute,now(),sysdate()) as 'must be 0', (unix_timestamp(sysdate()) - unix_timestamp()) div 60 as 'must be 0'"
+    },
+    {
+      "line": 13,
+      "sql": "set @@debug_dbug='+d,system_time_minus_one_hour:-d,system_time_plus_one_hour'"
+    },
+    {
+      "line": 14,
+      "sql": "select timestampdiff(minute,now(),sysdate()) as 'must be 0', (unix_timestamp(sysdate()) - unix_timestamp()) div 60 as 'must be 0'"
+    },
+    {
+      "line": 15,
+      "sql": "set @@debug_dbug=@old_dbug"
+    },
+    {
+      "line": 16,
+      "sql": "select timestampdiff(minute,now(),sysdate()) as 'must be 0', (unix_timestamp(sysdate()) - unix_timestamp()) div 60 as 'must be 0'"
+    }
+  ],
+  "expected_li": [
+    [],
+    [
+      "must be 0\tmust be 0",
+      "0\t0"
+    ],
+    [],
+    [
+      "must be 0\tmust be 0",
+      "0\t0"
+    ],
+    [],
+    [
+      "must be 0\tmust be 0",
+      "0\t0"
+    ],
+    [],
+    [
+      "must be 0\tmust be 0",
+      "0\t0"
+    ]
+  ]
+}

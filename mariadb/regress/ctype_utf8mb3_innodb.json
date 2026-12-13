@@ -1,0 +1,74 @@
+{
+  "name": "ctype_utf8mb3_innodb",
+  "category": "type",
+  "source": "mysql-test/main/ctype_utf8mb3_innodb.test",
+  "statement_li": [
+    {
+      "line": 9,
+      "sql": "CREATE TABLE t (\n  a INT,\n  b VARCHAR(16),\n  c CHAR(8),\n  PRIMARY KEY (b,c),\n  KEY(c)\n) ENGINE=InnoDB CHARACTER SET utf8mb3 COLLATE utf8mb3_general_nopad_ci"
+    },
+    {
+      "line": 16,
+      "sql": "INSERT INTO t VALUES (1,UNHEX('0001050001'),''),(2,UNHEX('0000'),'x')"
+    },
+    {
+      "line": 17,
+      "sql": "UPDATE t SET a = 0"
+    },
+    {
+      "line": 18,
+      "sql": "INSERT INTO t VALUES (0,'','')"
+    },
+    {
+      "line": 19,
+      "sql": "CHECK TABLE t EXTENDED"
+    },
+    {
+      "line": 20,
+      "sql": "DROP TABLE t"
+    },
+    {
+      "line": 26,
+      "sql": "CREATE TABLE t (\n  id INT,\n  b TEXT,\n  KEY(id),\n  PRIMARY KEY (b(2),id)\n) ENGINE=InnoDB COLLATE utf8mb3_general_nopad_ci"
+    },
+    {
+      "line": 32,
+      "sql": "INSERT INTO t VALUES\n (1,''),(2,'x'),(3,'x'),(4,UNHEX('0010')),(5,'x'),(6,'x'),(7,'x'),(8,'x'),\n (9,UNHEX('00')),(10,'x'),(11,''),(12,UNHEX('73')),(13,'+'),(14,'N')"
+    },
+    {
+      "line": 35,
+      "sql": "CHECK TABLE t EXTENDED"
+    },
+    {
+      "line": 36,
+      "sql": "SELECT id FROM t WHERE id IN (4,8)"
+    },
+    {
+      "line": 37,
+      "sql": "DROP TABLE t"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t\tcheck\tstatus\tOK"
+    ],
+    [],
+    [],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t\tcheck\tstatus\tOK"
+    ],
+    [
+      "id",
+      "4",
+      "8"
+    ],
+    []
+  ]
+}

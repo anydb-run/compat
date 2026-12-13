@@ -1,0 +1,42 @@
+{
+  "name": "stack-crash",
+  "category": "other",
+  "source": "mysql-test/main/stack-crash.test",
+  "statement_li": [
+    {
+      "line": 12,
+      "sql": "CREATE TABLE t1 (\n  `sspo_id` int(11) NOT NULL AUTO_INCREMENT,\n  `sspo_uid` int(11) NOT NULL DEFAULT '0',\n  `sspo_type` varchar(1) NOT NULL DEFAULT 'P',\n  `sspo_text` longtext NOT NULL,\n  `sspo_image` varchar(255) NOT NULL,\n  `sspo_source` int(11) NOT NULL DEFAULT '0',\n  `sspo_event_name` varchar(255) NOT NULL DEFAULT '',\n  `sspo_event_location` varchar(255) NOT NULL DEFAULT '',\n  `sspo_event_date` datetime DEFAULT NULL,\n  `sspo_remote_title` varchar(255) NOT NULL,\n  `sspo_remote_url` varchar(255) NOT NULL,\n  `sspo_remote_desc` text NOT NULL,\n  `sspo_remote_image` varchar(255) NOT NULL,\n  `sspo_obj_status` varchar(1) NOT NULL DEFAULT 'A',\n  `sspo_cr_date` datetime NOT NULL DEFAULT '1970-01-01 00:00:00',\n  `sspo_cr_uid` int(11) NOT NULL DEFAULT '0',\n  `sspo_lu_date` datetime NOT NULL DEFAULT '1970-01-01 00:00:00',\n  `sspo_lu_uid` int(11) NOT NULL DEFAULT '0',\n  PRIMARY KEY (`sspo_id`),\n  KEY `post_uid` (`sspo_uid`,`sspo_cr_date`)\n) AUTO_INCREMENT=30 DEFAULT CHARSET=utf8mb3"
+    },
+    {
+      "line": 34,
+      "sql": "INSERT INTO t1 VALUES (1,2,'P','test1','',0,'','',NULL,'','','','','A','2013-09-30 00:19:32',2,'2013-09-30 00:19:32',2),(2,2,'P','bbb','',0,'','',NULL,'','','','','A','2013-10-02 15:06:35',2,'2013-10-02 15:06:35',2)"
+    },
+    {
+      "line": 36,
+      "sql": "CREATE TABLE `t2` (\n  `spoo_id` int(11) NOT NULL AUTO_INCREMENT,\n  `spoo_user_type_id` int(11) NOT NULL DEFAULT '0',\n  `spoo_uid` int(11) NOT NULL DEFAULT '0',\n  `spoo_option_id` int(11) NOT NULL DEFAULT '0',\n  `spoo_value` varchar(10000) NOT NULL,\n  `spoo_obj_status` varchar(1) NOT NULL DEFAULT 'A',\n  `spoo_cr_date` datetime NOT NULL DEFAULT '1970-01-01 00:00:00',\n  `spoo_cr_uid` int(11) NOT NULL DEFAULT '0',\n  `spoo_lu_date` datetime NOT NULL DEFAULT '1970-01-01 00:00:00',\n  `spoo_lu_uid` int(11) NOT NULL DEFAULT '0',\n  PRIMARY KEY (`spoo_id`),\n  KEY `object_option_main_idx` (`spoo_user_type_id`,`spoo_uid`,`spoo_option_id`,`spoo_value`(255))\n) AUTO_INCREMENT=107 DEFAULT CHARSET=utf8mb3"
+    },
+    {
+      "line": 50,
+      "sql": "INSERT INTO `t2` VALUES (19,1,2,6,'Dortmund','A','2013-09-26 01:36:51',2,'2013-09-26 01:36:51',2),(20,1,2,8,'49','A','2013-09-26 01:36:51',2,'2013-09-26 01:36:51',2)"
+    },
+    {
+      "line": 52,
+      "sql": "SELECT Count(*)\nFROM   t1 AS tbl\n       LEFT JOIN t2 a\n              ON a.spoo_uid = sspo_uid\n                 AND a.spoo_option_id = 1\n       LEFT JOIN t2 b\n              ON b.spoo_uid = sspo_uid\n                 AND b.spoo_option_id = 2\n       LEFT JOIN t2 c\n              ON c.spoo_uid = sspo_uid\n                 AND c.spoo_option_id = 3\n       LEFT JOIN t2 d\n              ON d.spoo_uid = sspo_uid\n                 AND d.spoo_option_id = 5\n       LEFT JOIN t2 e\n              ON e.spoo_uid = sspo_uid\n                 AND e.spoo_option_id = 4\n       LEFT JOIN t2 f\n              ON f.spoo_uid = sspo_uid\n                 AND f.spoo_option_id = 11\n       LEFT JOIN t2 g\n              ON g.spoo_uid = sspo_uid\n                 AND g.spoo_option_id = 7\n       LEFT JOIN t2 h\n              ON h.spoo_uid = sspo_uid\n                 AND h.spoo_option_id = 10\n       LEFT JOIN t2 i\n              ON i.spoo_uid = sspo_uid\n                 AND i.spoo_option_id = 18\n       LEFT JOIN t2 j\n              ON j.spoo_uid = sspo_uid\n                 AND j.spoo_option_id = 6\nGROUP  BY a.spoo_value,\n          b.spoo_value,\n          c.spoo_value,\n          d.spoo_value,\n          e.spoo_value,\n          f.spoo_value,\n          g.spoo_value,\n          h.spoo_value,\n          i.spoo_value,\n          j.spoo_value"
+    },
+    {
+      "line": 94,
+      "sql": "drop table t1,t2"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [
+      "Count(*)",
+      "2"
+    ],
+    []
+  ]
+}

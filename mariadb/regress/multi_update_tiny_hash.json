@@ -1,0 +1,130 @@
+{
+  "name": "multi_update_tiny_hash",
+  "category": "dml",
+  "source": "mysql-test/main/multi_update_tiny_hash.test",
+  "statement_li": [
+    {
+      "line": 7,
+      "sql": "drop table if exists t1, t2"
+    },
+    {
+      "line": 22,
+      "sql": "CREATE TABLE t1 (ID INT)"
+    },
+    {
+      "line": 23,
+      "sql": "CREATE TABLE t2 (ID INT,\n  s1 TEXT, s2 TEXT, s3 VARCHAR(10), s4 TEXT, s5 VARCHAR(10))"
+    },
+    {
+      "line": 26,
+      "sql": "INSERT INTO t1 VALUES (1),(2)"
+    },
+    {
+      "line": 27,
+      "sql": "INSERT INTO t2 VALUES (1,'test', 'test', 'test', 'test', 'test'),\n                      (2,'test', 'test', 'test', 'test', 'test')"
+    },
+    {
+      "line": 30,
+      "sql": "SELECT * FROM t1 LEFT JOIN t2 USING(ID)"
+    },
+    {
+      "line": 31,
+      "sql": "UPDATE t1 LEFT JOIN t2 USING(ID) SET s1 = 'changed'"
+    },
+    {
+      "line": 32,
+      "sql": "UPDATE t1 JOIN t2 USING(ID) SET s2 = 'changed'"
+    },
+    {
+      "line": 33,
+      "sql": "UPDATE t1 LEFT JOIN t2 USING(ID) SET s3 = 'changed'"
+    },
+    {
+      "line": 34,
+      "sql": "UPDATE t1 LEFT JOIN t2 USING(ID) SET s4 = 'changed', s5 = 'changed'"
+    },
+    {
+      "line": 35,
+      "sql": "SELECT * FROM t1 LEFT JOIN t2 USING(ID)"
+    },
+    {
+      "line": 37,
+      "sql": "DROP TABLE t1, t2"
+    },
+    {
+      "line": 43,
+      "sql": "CREATE TABLE t1 (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY)"
+    },
+    {
+      "line": 44,
+      "sql": "CREATE TABLE t2 (id INT, s1 CHAR(255))"
+    },
+    {
+      "line": 47,
+      "sql": "INSERT INTO t1 VALUES (0), (0), (0), (0), (0), (0), (0), (0)"
+    },
+    {
+      "line": 48,
+      "sql": "INSERT INTO t1 (SELECT 0 FROM t1)"
+    },
+    {
+      "line": 49,
+      "sql": "INSERT INTO t1 (SELECT 0 FROM t1)"
+    },
+    {
+      "line": 50,
+      "sql": "INSERT INTO t1 (SELECT 0 FROM t1)"
+    },
+    {
+      "line": 52,
+      "sql": "INSERT INTO t2 (SELECT ID, 'a' FROM t1)"
+    },
+    {
+      "line": 54,
+      "sql": "UPDATE t1 LEFT JOIN t2 USING(id) SET s1 = 'b'"
+    },
+    {
+      "line": 56,
+      "sql": "SELECT DISTINCT s1 FROM t1 LEFT JOIN t2 USING(id)"
+    },
+    {
+      "line": 58,
+      "sql": "DROP TABLE t1, t2"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ID\ts1\ts2\ts3\ts4\ts5",
+      "1\ttest\ttest\ttest\ttest\ttest",
+      "2\ttest\ttest\ttest\ttest\ttest"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ID\ts1\ts2\ts3\ts4\ts5",
+      "1\tchanged\tchanged\tchanged\tchanged\tchanged",
+      "2\tchanged\tchanged\tchanged\tchanged\tchanged"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "s1",
+      "b"
+    ],
+    []
+  ]
+}

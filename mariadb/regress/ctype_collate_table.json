@@ -1,0 +1,170 @@
+{
+  "name": "ctype_collate_table",
+  "category": "type",
+  "source": "mysql-test/main/ctype_collate_table.test",
+  "statement_li": [
+    {
+      "line": 7,
+      "sql": "CREATE TABLE t1 (a CHAR) COLLATE latin1_bin CHARACTER SET latin1"
+    },
+    {
+      "line": 8,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 9,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 16,
+      "sql": "CREATE TABLE t1 (a CHAR(10)) CHARACTER SET latin1 COLLATE DEFAULT"
+    },
+    {
+      "line": 17,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 18,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 20,
+      "sql": "CREATE TABLE t1 (a CHAR(10)) CHARACTER SET utf8mb4 COLLATE DEFAULT"
+    },
+    {
+      "line": 21,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 22,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 29,
+      "sql": "CREATE TABLE t1 (a CHAR(10)) COLLATE latin1_swedish_ci COLLATE latin1_bin"
+    },
+    {
+      "line": 38,
+      "sql": "CREATE DATABASE db1 CHARACTER SET utf8mb4"
+    },
+    {
+      "line": 39,
+      "sql": "USE db1"
+    },
+    {
+      "line": 41,
+      "sql": "CREATE TABLE t1 (a CHAR) COLLATE latin1_bin CHARACTER SET DEFAULT"
+    },
+    {
+      "line": 43,
+      "sql": "CREATE TABLE t1 (a CHAR) CHARACTER SET DEFAULT COLLATE latin1_bin"
+    },
+    {
+      "line": 44,
+      "sql": "DROP DATABASE db1"
+    },
+    {
+      "line": 45,
+      "sql": "USE test"
+    },
+    {
+      "line": 49,
+      "sql": "CREATE DATABASE db1 CHARACTER SET latin1"
+    },
+    {
+      "line": 50,
+      "sql": "USE db1"
+    },
+    {
+      "line": 52,
+      "sql": "CREATE TABLE t1 (a CHAR) COLLATE latin1_bin CHARACTER SET DEFAULT"
+    },
+    {
+      "line": 53,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 54,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 56,
+      "sql": "CREATE TABLE t1 (a CHAR) CHARACTER SET DEFAULT COLLATE latin1_bin"
+    },
+    {
+      "line": 57,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 58,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 60,
+      "sql": "DROP DATABASE db1"
+    },
+    {
+      "line": 61,
+      "sql": "USE test"
+    }
+  ],
+  "expected_li": [
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` char(1) DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_bin"
+    ],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` char(10) DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci"
+    ],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` char(10) DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [
+      "ERROR HY000: Conflicting declarations: 'COLLATE latin1_swedish_ci' and 'COLLATE latin1_bin'"
+    ],
+    [],
+    [],
+    [
+      "ERROR 42000: COLLATION 'latin1_bin' is not valid for CHARACTER SET 'utf8mb4'"
+    ],
+    [
+      "ERROR 42000: COLLATION 'latin1_bin' is not valid for CHARACTER SET 'utf8mb4'"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` char(1) DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_bin"
+    ],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` char(1) DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_bin"
+    ],
+    [],
+    [],
+    []
+  ]
+}

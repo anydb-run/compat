@@ -1,0 +1,71 @@
+{
+  "name": "type_interval",
+  "category": "type",
+  "source": "mysql-test/main/type_interval.test",
+  "statement_li": [
+    {
+      "line": 9,
+      "sql": "CREATE TABLE t1 (a VARCHAR(128))"
+    },
+    {
+      "line": 10,
+      "sql": "INSERT INTO t1 VALUES\n('00:00:00'),\n('+00:00:01'),\n('-00:00:01'),\n('838:59:59'),\n('839:00:00'),\n('2018:01:02'),\n('87649415:59:59'),\n('3652058 23:59:59'),\n('87649416:00:00'),\n('3652059 00:00:00')"
+    },
+    {
+      "line": 24,
+      "sql": "SELECT\n  EXTRACT(DAY FROM a) AS d,\n  EXTRACT(HOUR FROM a) AS h,\n  a,\n  CAST(a AS INTERVAL DAY_SECOND(6)) AS cast_itds\nFROM t1"
+    },
+    {
+      "line": 32,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 35,
+      "sql": "CREATE TABLE t1 (a DECIMAL(32,9))"
+    },
+    {
+      "line": 36,
+      "sql": "INSERT INTO t1 VALUES\n(0),\n(1),\n(-1),\n(8385959),\n(8390000),\n(20180102),\n(876494155959),\n(876494160000)"
+    },
+    {
+      "line": 48,
+      "sql": "SELECT\n  EXTRACT(DAY FROM a) AS d,\n  EXTRACT(HOUR FROM a) AS h,\n  a,\n  CAST(a AS INTERVAL DAY_SECOND(6)) AS cast_itds\nFROM t1"
+    },
+    {
+      "line": 56,
+      "sql": "DROP TABLE t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "d\th\ta\tcast_itds",
+      "0\t0\t00:00:00\t00:00:00.000000",
+      "0\t0\t+00:00:01\t00:00:01.000000",
+      "0\t0\t-00:00:01\t-00:00:01.000000",
+      "34\t22\t838:59:59\t34 22:59:59.000000",
+      "34\t23\t839:00:00\t34 23:00:00.000000",
+      "84\t2\t2018:01:02\t84 02:01:02.000000",
+      "3652058\t23\t87649415:59:59\t3652058 23:59:59.000000",
+      "3652058\t23\t3652058 23:59:59\t3652058 23:59:59.000000",
+      "NULL\tNULL\t87649416:00:00\tNULL",
+      "NULL\tNULL\t3652059 00:00:00\tNULL"
+    ],
+    [],
+    [],
+    [],
+    [
+      "d\th\ta\tcast_itds",
+      "0\t0\t0.000000000\t00:00:00.000000",
+      "0\t0\t1.000000000\t00:00:01.000000",
+      "0\t0\t-1.000000000\t-00:00:01.000000",
+      "34\t22\t8385959.000000000\t34 22:59:59.000000",
+      "34\t23\t8390000.000000000\t34 23:00:00.000000",
+      "84\t2\t20180102.000000000\t84 02:01:02.000000",
+      "3652058\t23\t876494155959.000000000\t3652058 23:59:59.000000",
+      "NULL\tNULL\t876494160000.000000000\tNULL"
+    ],
+    []
+  ]
+}

@@ -1,0 +1,634 @@
+{
+  "name": "constraints",
+  "category": "ddl",
+  "source": "mysql-test/main/constraints.test",
+  "statement_li": [
+    {
+      "line": 4,
+      "sql": "create table t1 (a int check (a>0))"
+    },
+    {
+      "line": 5,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 6,
+      "sql": "insert into t1 values (1)"
+    },
+    {
+      "line": 8,
+      "sql": "insert into t1 values (0)"
+    },
+    {
+      "line": 9,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 10,
+      "sql": "create table t1 (a int, b int, check (a>b))"
+    },
+    {
+      "line": 11,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 12,
+      "sql": "insert into t1 values (1,0)"
+    },
+    {
+      "line": 14,
+      "sql": "insert into t1 values (0,1)"
+    },
+    {
+      "line": 15,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 16,
+      "sql": "create table t1 (a int ,b int, constraint abc check (a>b))"
+    },
+    {
+      "line": 17,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 18,
+      "sql": "insert into t1 values (1,0)"
+    },
+    {
+      "line": 20,
+      "sql": "insert into t1 values (0,1)"
+    },
+    {
+      "line": 21,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 22,
+      "sql": "create table t1 (a int null)"
+    },
+    {
+      "line": 23,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 24,
+      "sql": "insert into t1 values (1),(NULL)"
+    },
+    {
+      "line": 25,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 26,
+      "sql": "create table t1 (a int null)"
+    },
+    {
+      "line": 27,
+      "sql": "alter table t1 add constraint constraint_1 unique (a)"
+    },
+    {
+      "line": 28,
+      "sql": "alter table t1 add constraint unique key_1(a)"
+    },
+    {
+      "line": 29,
+      "sql": "alter table t1 add constraint constraint_2 unique key_2(a)"
+    },
+    {
+      "line": 30,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 31,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 40,
+      "sql": "drop table if exists t_illegal"
+    },
+    {
+      "line": 44,
+      "sql": "create table t_illegal (a int, b int, check a>b)"
+    },
+    {
+      "line": 47,
+      "sql": "create table t_illegal (a int, b int, constraint abc check a>b)"
+    },
+    {
+      "line": 50,
+      "sql": "create table t_illegal (a int, b int, constraint abc)"
+    },
+    {
+      "line": 57,
+      "sql": "drop table if exists t_11714"
+    },
+    {
+      "line": 60,
+      "sql": "create table t_11714(a int, b int)"
+    },
+    {
+      "line": 63,
+      "sql": "alter table t_11714 add constraint cons1"
+    },
+    {
+      "line": 65,
+      "sql": "drop table t_11714"
+    },
+    {
+      "line": 71,
+      "sql": "CREATE TABLE t_illegal (col_1 INT CHECK something (whatever))"
+    },
+    {
+      "line": 74,
+      "sql": "CREATE TABLE t_illegal (col_1 INT CHECK something)"
+    },
+    {
+      "line": 80,
+      "sql": "CREATE TABLE long_enough_name (\npk int(11) NOT NULL,\nf1 int(11) DEFAULT NULL,\nf2 int(11) NOT NULL,\nf3 int(11) DEFAULT NULL,\nf4 timestamp NOT NULL DEFAULT current_timestamp(),\nf5 varchar(32) COLLATE utf8_bin NOT NULL DEFAULT 'foo',\nf6 smallint(6) NOT NULL DEFAULT 1,\nf7 int(11) DEFAULT NULL,\nPRIMARY KEY (pk),\nKEY idx1 (f7),\nKEY idx2 (f1),\nKEY idx3 (f2),\nKEY idx4 (f3),\nCONSTRAINT constr CHECK (f6 >= 0)\n)"
+    },
+    {
+      "line": 97,
+      "sql": "SELECT * FROM long_enough_name AS tbl"
+    },
+    {
+      "line": 98,
+      "sql": "SHOW CREATE TABLE long_enough_name"
+    },
+    {
+      "line": 100,
+      "sql": "DROP TABLE long_enough_name"
+    },
+    {
+      "line": 107,
+      "sql": "CREATE TABLE test.t(t int COMMENT 't_comment' CHECK(t>0))"
+    },
+    {
+      "line": 108,
+      "sql": "SHOW CREATE TABLE test.t"
+    },
+    {
+      "line": 109,
+      "sql": "DROP table test.t"
+    },
+    {
+      "line": 111,
+      "sql": "SET @OLD_SQL_MODE=@@SQL_MODE"
+    },
+    {
+      "line": 112,
+      "sql": "SET SQL_MODE='IGNORE_BAD_TABLE_OPTIONS'"
+    },
+    {
+      "line": 114,
+      "sql": "CREATE TABLE test.t (f int foo=bar check(f>0))"
+    },
+    {
+      "line": 115,
+      "sql": "SHOW CREATE TABLE t"
+    },
+    {
+      "line": 116,
+      "sql": "DROP table test.t"
+    },
+    {
+      "line": 117,
+      "sql": "SET @@SQL_MODE=@OLD_SQL_MODE"
+    },
+    {
+      "line": 125,
+      "sql": "CREATE TABLE t1 (a INT)"
+    },
+    {
+      "line": 126,
+      "sql": "CREATE PROCEDURE sp() ALTER TABLE t1 ADD CONSTRAINT CHECK (b > 0)"
+    },
+    {
+      "line": 128,
+      "sql": "CALL sp"
+    },
+    {
+      "line": 130,
+      "sql": "CALL sp"
+    },
+    {
+      "line": 132,
+      "sql": "CALL sp"
+    },
+    {
+      "line": 133,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 134,
+      "sql": "alter table t1 add column b int"
+    },
+    {
+      "line": 135,
+      "sql": "CALL sp"
+    },
+    {
+      "line": 136,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 137,
+      "sql": "CALL sp"
+    },
+    {
+      "line": 138,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 140,
+      "sql": "DROP PROCEDURE sp"
+    },
+    {
+      "line": 141,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 143,
+      "sql": "CREATE TABLE t1 (a INT)"
+    },
+    {
+      "line": 144,
+      "sql": "CREATE PROCEDURE sp() ALTER TABLE t1 ADD CONSTRAINT CHECK (b > 0)"
+    },
+    {
+      "line": 146,
+      "sql": "CALL sp"
+    },
+    {
+      "line": 147,
+      "sql": "alter table t1 add column b int, add constraint check (b < 10)"
+    },
+    {
+      "line": 148,
+      "sql": "CALL sp"
+    },
+    {
+      "line": 149,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 151,
+      "sql": "DROP PROCEDURE sp"
+    },
+    {
+      "line": 152,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 162,
+      "sql": "create table t1 (a int check (a>10)) select 100 as 'a'"
+    },
+    {
+      "line": 163,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 164,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 170,
+      "sql": "create table t1 (a text default(length(now())) check (length(a) > 1))"
+    },
+    {
+      "line": 171,
+      "sql": "insert into t1 values ()"
+    },
+    {
+      "line": 172,
+      "sql": "insert into t1 values (\"ccc\")"
+    },
+    {
+      "line": 174,
+      "sql": "insert into t1 values (\"\")"
+    },
+    {
+      "line": 175,
+      "sql": "select * from t1"
+    },
+    {
+      "line": 176,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 182,
+      "sql": "create table t1 (a int, b int)"
+    },
+    {
+      "line": 183,
+      "sql": "create procedure sp() alter table t1 add constraint if not exists foo check (b > 0)"
+    },
+    {
+      "line": 184,
+      "sql": "call sp"
+    },
+    {
+      "line": 185,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 186,
+      "sql": "call sp"
+    },
+    {
+      "line": 187,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 188,
+      "sql": "call sp"
+    },
+    {
+      "line": 189,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 190,
+      "sql": "drop procedure sp"
+    },
+    {
+      "line": 191,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 197,
+      "sql": "PREPARE stmt FROM 'CREATE TABLE t1 (a INT)'"
+    },
+    {
+      "line": 198,
+      "sql": "EXECUTE stmt"
+    },
+    {
+      "line": 199,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 200,
+      "sql": "EXECUTE stmt"
+    },
+    {
+      "line": 202,
+      "sql": "EXECUTE stmt"
+    },
+    {
+      "line": 205,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 206,
+      "sql": "DEALLOCATE PREPARE stmt"
+    }
+  ],
+  "expected_li": [
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` int(11) DEFAULT NULL CHECK (`a` > 0)",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [
+      "ERROR 23000: CONSTRAINT `t1.a` failed for `test`.`t1`"
+    ],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` int(11) DEFAULT NULL,",
+      "  `b` int(11) DEFAULT NULL,",
+      "  CONSTRAINT `CONSTRAINT_1` CHECK (`a` > `b`)",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [
+      "ERROR 23000: CONSTRAINT `CONSTRAINT_1` failed for `test`.`t1`"
+    ],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` int(11) DEFAULT NULL,",
+      "  `b` int(11) DEFAULT NULL,",
+      "  CONSTRAINT `abc` CHECK (`a` > `b`)",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [
+      "ERROR 23000: CONSTRAINT `abc` failed for `test`.`t1`"
+    ],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` int(11) DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` int(11) DEFAULT NULL,",
+      "  UNIQUE KEY `constraint_1` (`a`),",
+      "  UNIQUE KEY `key_1` (`a`),",
+      "  UNIQUE KEY `key_2` (`a`)",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'a>b)' at line 1"
+    ],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'a>b)' at line 1"
+    ],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near ')' at line 1"
+    ],
+    [],
+    [],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '' at line 1"
+    ],
+    [],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'something (whatever))' at line 1"
+    ],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'something)' at line 1"
+    ],
+    [],
+    [
+      "pk\tf1\tf2\tf3\tf4\tf5\tf6\tf7"
+    ],
+    [
+      "Table\tCreate Table",
+      "long_enough_name\tCREATE TABLE `long_enough_name` (",
+      "  `pk` int(11) NOT NULL,",
+      "  `f1` int(11) DEFAULT NULL,",
+      "  `f2` int(11) NOT NULL,",
+      "  `f3` int(11) DEFAULT NULL,",
+      "  `f4` timestamp NOT NULL DEFAULT current_timestamp(),",
+      "  `f5` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL DEFAULT 'foo',",
+      "  `f6` smallint(6) NOT NULL DEFAULT 1,",
+      "  `f7` int(11) DEFAULT NULL,",
+      "  PRIMARY KEY (`pk`),",
+      "  KEY `idx1` (`f7`),",
+      "  KEY `idx2` (`f1`),",
+      "  KEY `idx3` (`f2`),",
+      "  KEY `idx4` (`f3`),",
+      "  CONSTRAINT `constr` CHECK (`f6` >= 0)",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t\tCREATE TABLE `t` (",
+      "  `t` int(11) DEFAULT NULL COMMENT 't_comment' CHECK (`t` > 0)",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t\tCREATE TABLE `t` (",
+      "  `f` int(11) DEFAULT NULL `foo`='bar' CHECK (`f` > 0)",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ERROR 42S22: Unknown column 'b' in 'CHECK'"
+    ],
+    [
+      "ERROR 42S22: Unknown column 'b' in 'CHECK'"
+    ],
+    [
+      "ERROR 42S22: Unknown column 'b' in 'CHECK'"
+    ],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` int(11) DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` int(11) DEFAULT NULL,",
+      "  `b` int(11) DEFAULT NULL,",
+      "  CONSTRAINT `CONSTRAINT_1` CHECK (`b` > 0)",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` int(11) DEFAULT NULL,",
+      "  `b` int(11) DEFAULT NULL,",
+      "  CONSTRAINT `CONSTRAINT_1` CHECK (`b` > 0),",
+      "  CONSTRAINT `CONSTRAINT_2` CHECK (`b` > 0)",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ERROR 42S22: Unknown column 'b' in 'CHECK'"
+    ],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` int(11) DEFAULT NULL,",
+      "  `b` int(11) DEFAULT NULL,",
+      "  CONSTRAINT `CONSTRAINT_1` CHECK (`b` < 10),",
+      "  CONSTRAINT `CONSTRAINT_2` CHECK (`b` > 0)",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` int(11) DEFAULT NULL CHECK (`a` > 10)",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ERROR 23000: CONSTRAINT `t1.a` failed for `test`.`t1`"
+    ],
+    [
+      "a",
+      "19",
+      "ccc"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` int(11) DEFAULT NULL,",
+      "  `b` int(11) DEFAULT NULL,",
+      "  CONSTRAINT `foo` CHECK (`b` > 0)",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` int(11) DEFAULT NULL,",
+      "  `b` int(11) DEFAULT NULL,",
+      "  CONSTRAINT `foo` CHECK (`b` > 0)",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` int(11) DEFAULT NULL,",
+      "  `b` int(11) DEFAULT NULL,",
+      "  CONSTRAINT `foo` CHECK (`b` > 0)",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ERROR 42S01: Table 't1' already exists"
+    ],
+    [],
+    []
+  ]
+}
