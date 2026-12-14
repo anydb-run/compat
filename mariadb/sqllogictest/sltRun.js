@@ -81,12 +81,22 @@ export const sltFileList = (suite_dir, filter = '') => {
 }
 
 // Loads one `.slt` file, expanding includes relative to its directory.
+// sqllogictest-rs accepts a glob in an include target, so the loader expands
+// one pattern to its sorted matches and keeps a missing match an error rather
+// than a silent skip.
 export const fileRecordLoad = (path, seen_li = []) => {
   if (seen_li.includes(path)) throw new Error(`include cycle at ${path}`)
   const text = readFileSync(path, 'utf8')
   return sltParse(text, path, (target) => {
-    const next = join(dirname(path), target)
-    return fileRecordLoad(next, [...seen_li, path])
+    const pattern = join(dirname(path), target),
+      match_li = target.includes('*')
+        ? [...new Bun.Glob(pattern).scanSync({ cwd: '/' })].sort()
+        : [pattern]
+    if (match_li.length === 0)
+      throw new Error(`${path}: include matched nothing: ${target}`)
+    return match_li.flatMap((next) =>
+      fileRecordLoad(next, [...seen_li, path])
+    )
   })
 }
 

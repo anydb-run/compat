@@ -1,62 +1,91 @@
 import { describe, expect, test } from 'bun:test'
-import { existsSync, readFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
-import { sltParse } from '../../pg/sqllogictest/slt.js'
+import { existsSync } from 'node:fs'
+import { join } from 'node:path'
+import { fileRecordLoad } from './sltRun.js'
 
-const REPO_ROOT = join(import.meta.dirname, '..', '..', '..')
-const UPSTREAM = join(REPO_ROOT, 'ref', 'suite', 'sqllogictest_rs')
-const UPSTREAM_PRESENT = existsSync(UPSTREAM)
+const REPO_ROOT = join(import.meta.dirname, '..', '..', '..'),
+  UPSTREAM =
+    process.env.MARIADB_SLT_UPSTREAM ??
+    join(REPO_ROOT, 'ref', 'suite', 'sqllogictest_rs'),
+  UPSTREAM_PRESENT = existsSync(join(UPSTREAM, 'tests'))
 
-// Files the upstream harness runs as SQL records; this build only verifies
-// that the shared parser accepts their grammar.
+// The upstream `harness!` macro only owns `slt/**/*.slt`; every other
+// directory has its own Rust entry point. This manifest classifies all 21
+// `tests/**/*.slt` files so a new upstream file cannot slip through unhandled.
+//
+// Files expressible in the shared record grammar are parsed for real. Files
+// that need a harness-only directive (`system`, `echo`, `let`, `copy`,
+// substitution) must fail the parser instead of being silently skipped.
 const PARSE_FILE_LI = [
-  'sqllogictest-engines/src/postgres/postgres_simple_test.slt',
-  'sqllogictest-engines/src/postgres/postgres_extended_test.slt',
-  'tests/slt/condition.slt',
-  'tests/slt/file_level_sort_mode.slt'
-]
-
-// Files that depend on directives the shared parser does not model. They are
-// classified as harness-only rather than silently skipped.
-const HARNESS_ONLY_FILE_LI = [
-  'tests/slt/basic.slt',
-  'tests/slt/error_sqlstate.slt',
-  'tests/slt/error_sqlstate_parsing.slt',
-  'tests/slt/rowsort.slt',
-  'tests/slt/valuesort.slt',
-  'tests/slt/retry.slt',
-  'tests/slt/connection/counter.slt',
-  'tests/substitution/basic.slt',
   'tests/custom_type/custom_type.slt',
-  'tests/validator/validator.slt',
-  'tests/let/basic.slt',
-  'tests/no_run/query_retry.slt',
-  'tests/no_run/statement_retry.slt',
-  'tests/no_run/system_retry.slt',
-  'tests/system_command/system_command.slt',
-  'tests/system_command/system_command_fail.slt',
-  'tests/system_command/system_command_fail_2.slt',
-  'tests/test_dir_escape/test_dir_escape.slt'
+  'tests/slt/condition.slt',
+  'tests/slt/connection/counter.slt',
+  'tests/slt/file_level_sort_mode.slt',
+  'tests/slt/include/include_1.slt',
+  'tests/validator/validator.slt'
 ]
 
-const recordLoad = (path, seen_li = []) => {
-  const text = readFileSync(path, 'utf8')
-  return sltParse(text, path, (target) => {
-    const next = join(dirname(path), target)
-    if (seen_li.includes(next)) throw new Error(`include cycle at ${next}`)
-    return recordLoad(next, [...seen_li, path])
-  })
+const HARNESS_ONLY = {
+  'tests/let/basic.slt': 'let',
+  'tests/no_run/query_retry.slt': 'query error result block',
+  'tests/no_run/statement_retry.slt': 'retry/backoff modifiers',
+  'tests/no_run/system_retry.slt': 'system/echo',
+  'tests/slt/basic.slt': 'multiline error with blank lines',
+  'tests/slt/error_sqlstate.slt': 'multiline error with blank lines',
+  'tests/slt/error_sqlstate_parsing.slt': 'multiline error with blank lines',
+  'tests/slt/retry.slt': 'system/echo',
+  'tests/slt/rowsort.slt': 'control resultmode',
+  'tests/slt/valuesort.slt': 'control resultmode',
+  'tests/substitution/basic.slt': 'system/echo/substitution',
+  'tests/system_command/system_command.slt': 'system',
+  'tests/system_command/system_command_fail.slt': 'system',
+  'tests/system_command/system_command_fail_2.slt': 'system',
+  'tests/test_dir_escape/test_dir_escape.slt': 'copy/control substitution'
 }
 
-describe('upstream sqllogictest parser regression', () => {
-  test.skipIf(!UPSTREAM_PRESENT)('SQL-executable upstream files parse into records', () => {
-    for (const file of PARSE_FILE_LI) {
-      const record_li = recordLoad(join(UPSTREAM, file))
-      expect(record_li.length).toBeGreaterThan(0)
-    }
-  })
+// Engine-level samples live outside `tests/`; they exercise the same grammar
+// but are not part of the 21-file corpus.
+const ENGINE_FILE_LI = [
+  'sqllogictest-engines/src/postgres/postgres_simple_test.slt',
+  'sqllogictest-engines/src/postgres/postgres_extended_test.slt'
+]
 
-  test('harness-only files are classified explicitly', () => {
-    expect(new Set(HARNESS_ONLY_FILE_LI).size).toBe(HARNESS_ONLY_FILE_LI.length)
+const upstreamFileLi = () =>
+  [...new Bun.Glob('tests/**/*.slt').scanSync({ cwd: UPSTREAM })].sort()
+
+describe('upstream sqllogictest parser regression', () => {
+  test.skipIf(!UPSTREAM_PRESENT)(
+    'every upstream corpus file is classified exactly once',
+    () => {
+      const seen_li = [...PARSE_FILE_LI, ...Object.keys(HARNESS_ONLY)]
+      expect(new Set(seen_li).size).toBe(seen_li.length)
+      expect(seen_li.sort()).toEqual(upstreamFileLi())
+    }
+  )
+
+  test.skipIf(!UPSTREAM_PRESENT)(
+    'grammar-compatible upstream files parse into records',
+    () => {
+      for (const file of PARSE_FILE_LI) {
+        const record_li = fileRecordLoad(join(UPSTREAM, file))
+        expect(record_li.length).toBeGreaterThan(0)
+      }
+    }
+  )
+
+  test.skipIf(!UPSTREAM_PRESENT)(
+    'harness-only files are rejected by the shared grammar',
+    () => {
+      for (const file of Object.keys(HARNESS_ONLY))
+        expect(() => fileRecordLoad(join(UPSTREAM, file))).toThrow()
+    }
+  )
+
+  test.skipIf(!UPSTREAM_PRESENT)('engine samples parse into records', () => {
+    for (const file of ENGINE_FILE_LI) {
+      const path = join(UPSTREAM, file)
+      if (!existsSync(path)) continue
+      expect(fileRecordLoad(path).length).toBeGreaterThan(0)
+    }
   })
 })

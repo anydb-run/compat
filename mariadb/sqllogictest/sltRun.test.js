@@ -50,6 +50,7 @@ describe('MariaDB sqllogictest suite', () => {
       'aggregate.slt',
       'join_subquery.slt',
       'null_logic.slt',
+      'string_collation.slt',
       'temporal_json.slt',
       'types.slt'
     ])

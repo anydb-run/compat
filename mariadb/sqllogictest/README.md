@@ -15,11 +15,14 @@ bun mariadb/sqllogictest/sltRun.js --dsn 'mysql://anydb:secret@127.0.0.1:3306/sq
 
 ## 语料
 
-`suite/` 覆盖隐式类型转换、`UNSIGNED` 算术、`NULL` 排序、三值逻辑、字符串比较、
-聚合与 `HAVING`、`JOIN`、子查询、日期、JSON 与 `LIMIT/OFFSET`。
+`suite/` 覆盖隐式类型转换、`UNSIGNED` 算术、`NULL` 排序、三值逻辑、字符串比较与
+显式校对（`COLLATE utf8mb4_bin`）、聚合与 `HAVING`、`JOIN`、子查询、日期、JSON
+与 `LIMIT/OFFSET`。
 
 ## 上游语料
 
-`upstreamParse.test.js` 只验证 `ref/suite/sqllogictest_rs` 中可按 SQL 记录解析的文件；
-依赖 `control resultmode`、`system`、`include` 子目录等上游 harness 语义的文件在测试中
-显式列为 harness-only，不伪装成语义通过。
+`upstreamParse.test.js` 以清单覆盖 `ref/suite/sqllogictest_rs/tests/**/*.slt` 的全部
+21 个文件：共享语法能表达的逐文件解析，依赖 `system`、`echo`、`let`、`copy`、
+`control resultmode`、`retry/backoff` 或含空行多行错误块的上游 harness 语义文件显式
+列为 harness-only 并要求解析器拒绝，不伪装成语义通过。新增或改名文件会让清单校验失败。
+检出目录不在默认位置时，用 `MARIADB_SLT_UPSTREAM` 指向 `sqllogictest_rs` 根目录。
