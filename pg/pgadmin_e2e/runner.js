@@ -109,10 +109,11 @@ export const configResolve = async (argv) => {
   if (argv.host !== undefined) env.ANYDBD_HOST = argv.host
   if (argv.port !== undefined) env.ANYDBD_PORT = argv.port
   if (argv.log !== undefined) env.ANYDBD_LOG_FILE = argv.log
-  // --password beats ANYDB_PASSWORD, which beats ANYDBD_PASSWORD and the
-  // shared default; the daemon and every client DSN below share this value.
+  // --password beats ANYDB_POSTGRESQL_PASSWORD / ANYDB_PASSWORD, which beats
+  // ANYDBD_PASSWORD and the shared default; the daemon and every client DSN below share this value.
   const password =
       argv.password ??
+      env.ANYDB_POSTGRESQL_PASSWORD ??
       env.ANYDB_PASSWORD ??
       env.ANYDBD_PASSWORD ??
       DEFAULT_PASSWORD,
@@ -139,11 +140,12 @@ export const configResolve = async (argv) => {
     cfg.tikvd.port = freePort(cfg.tikvd.host || DEFAULT_HOST)
     daemon_cfg.port = String(cfg.tikvd.port)
   }
-  // An external DSN owns its password unless --password or ANYDB_PASSWORD
+  // An external DSN owns its password unless --password or engine password env
   // overrides it explicitly.
   if (
     !external ||
     argv.password !== undefined ||
+    env.ANYDB_POSTGRESQL_PASSWORD !== undefined ||
     env.ANYDB_PASSWORD !== undefined
   )
     cfg.tikvd.password = password

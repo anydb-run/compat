@@ -22,7 +22,10 @@ import { pgadminRun } from './pgadmin_spec.js'
 export const liveRun = async ({
   host = DEFAULT_HOST,
   port = freePort(host),
-  password = process.env.ANYDB_PASSWORD ?? DEFAULT_PASSWORD,
+  password =
+    process.env.ANYDB_POSTGRESQL_PASSWORD ??
+    process.env.ANYDB_PASSWORD ??
+    DEFAULT_PASSWORD,
   build = !existsSync(DEFAULT_BIN)
 } = {}) => {
   const log_path = join(
