@@ -1,0 +1,414 @@
+{
+  "name": "partition_handler",
+  "category": "other",
+  "source": "mysql-test/main/partition_handler.test",
+  "statement_li": [
+    {
+      "line": 8,
+      "sql": "CREATE TABLE t1 (a INT, KEY(a)) PARTITION BY HASH(a)"
+    },
+    {
+      "line": 9,
+      "sql": "HANDLER t1 OPEN h"
+    },
+    {
+      "line": 10,
+      "sql": "HANDLER h READ a NEXT"
+    },
+    {
+      "line": 11,
+      "sql": "HANDLER h READ a NEXT"
+    },
+    {
+      "line": 14,
+      "sql": "HANDLER h CLOSE"
+    },
+    {
+      "line": 15,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 26,
+      "sql": "CREATE TABLE t1 (a INT)"
+    },
+    {
+      "line": 27,
+      "sql": "INSERT INTO t1 VALUES (1),(2)"
+    },
+    {
+      "line": 29,
+      "sql": "CREATE TABLE t2 (b INT, c INT, KEY(c)) PARTITION BY LIST (b) (PARTITION p0 VALUES IN (1,2), PARTITION p1 VALUES IN (3,4))"
+    },
+    {
+      "line": 31,
+      "sql": "INSERT INTO t2 VALUES (1,1),(2,2)"
+    },
+    {
+      "line": 32,
+      "sql": "explain SELECT * FROM t1 STRAIGHT_JOIN t2 WHERE t2.b = 5 AND t2.c = 10"
+    },
+    {
+      "line": 33,
+      "sql": "SELECT * FROM t1 STRAIGHT_JOIN t2 WHERE t2.b = 5 AND t2.c = 10"
+    },
+    {
+      "line": 34,
+      "sql": "DROP TABLE t1, t2"
+    },
+    {
+      "line": 41,
+      "sql": "CREATE TABLE t1 (a INT)"
+    },
+    {
+      "line": 42,
+      "sql": "CREATE TABLE t2 (b INT)"
+    },
+    {
+      "line": 43,
+      "sql": "CREATE TABLE t3 (c INT, d INT, KEY(d)) PARTITION BY KEY (c) PARTITIONS 2"
+    },
+    {
+      "line": 44,
+      "sql": "CREATE TABLE t4 (e INT)"
+    },
+    {
+      "line": 46,
+      "sql": "INSERT INTO t1 VALUES (1),(2)"
+    },
+    {
+      "line": 47,
+      "sql": "INSERT INTO t2 VALUES (1),(2)"
+    },
+    {
+      "line": 48,
+      "sql": "INSERT INTO t3 VALUES (1,1),(2,2)"
+    },
+    {
+      "line": 49,
+      "sql": "INSERT INTO t4 VALUES (1),(2)"
+    },
+    {
+      "line": 51,
+      "sql": "explain SELECT * FROM t1 LEFT JOIN (t2 JOIN t3 ON (0 IN (SELECT e FROM t4) AND t3.d = t2.b)) ON (t3.c < t2.b)"
+    },
+    {
+      "line": 52,
+      "sql": "SELECT * FROM t1 LEFT JOIN (t2 JOIN t3 ON (0 IN (SELECT e FROM t4) AND t3.d = t2.b)) ON (t3.c < t2.b)"
+    },
+    {
+      "line": 54,
+      "sql": "drop table t1,t2,t3,t4"
+    },
+    {
+      "line": 65,
+      "sql": "CREATE TABLE t (pk YEAR PRIMARY KEY) ENGINE=InnoDB\n  PARTITION BY key (pk) PARTITIONS 2"
+    },
+    {
+      "line": 67,
+      "sql": "INSERT INTO t VALUES (2001)"
+    },
+    {
+      "line": 69,
+      "sql": "SELECT * FROM t WHERE pk = 3000"
+    },
+    {
+      "line": 70,
+      "sql": "HANDLER t OPEN"
+    },
+    {
+      "line": 71,
+      "sql": "HANDLER t READ NEXT"
+    },
+    {
+      "line": 72,
+      "sql": "HANDLER t READ `PRIMARY` PREV"
+    },
+    {
+      "line": 73,
+      "sql": "HANDLER t READ `PRIMARY` PREV"
+    },
+    {
+      "line": 75,
+      "sql": "DROP TABLE t"
+    },
+    {
+      "line": 79,
+      "sql": "CREATE TABLE t (pk YEAR PRIMARY KEY) ENGINE=InnoDB\n  PARTITION BY key (pk) PARTITIONS 2"
+    },
+    {
+      "line": 81,
+      "sql": "INSERT INTO t VALUES (2001)"
+    },
+    {
+      "line": 83,
+      "sql": "SELECT * FROM t WHERE pk = 3000"
+    },
+    {
+      "line": 84,
+      "sql": "HANDLER t OPEN"
+    },
+    {
+      "line": 85,
+      "sql": "HANDLER t READ `PRIMARY` PREV"
+    },
+    {
+      "line": 86,
+      "sql": "HANDLER t READ `PRIMARY` PREV"
+    },
+    {
+      "line": 88,
+      "sql": "DROP TABLE t"
+    },
+    {
+      "line": 92,
+      "sql": "CREATE TABLE t1 (a INT, KEY(a asc)) PARTITION BY HASH(a)"
+    },
+    {
+      "line": 93,
+      "sql": "HANDLER t1 OPEN h"
+    },
+    {
+      "line": 94,
+      "sql": "HANDLER h READ a PREV"
+    },
+    {
+      "line": 95,
+      "sql": "HANDLER h READ a PREV"
+    },
+    {
+      "line": 96,
+      "sql": "HANDLER h CLOSE"
+    },
+    {
+      "line": 97,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 101,
+      "sql": "CREATE TABLE t1 (a INT, KEY(a desc)) PARTITION BY HASH(a)"
+    },
+    {
+      "line": 102,
+      "sql": "HANDLER t1 OPEN h"
+    },
+    {
+      "line": 103,
+      "sql": "HANDLER h READ a PREV"
+    },
+    {
+      "line": 104,
+      "sql": "HANDLER h READ a PREV"
+    },
+    {
+      "line": 105,
+      "sql": "HANDLER h CLOSE"
+    },
+    {
+      "line": 106,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 114,
+      "sql": "CREATE TABLE t1 (c1 INT KEY) PARTITION BY LIST(c1) (PARTITION p1 VALUES IN (1,2,3))"
+    },
+    {
+      "line": 115,
+      "sql": "HANDLER t1 OPEN"
+    },
+    {
+      "line": 116,
+      "sql": "HANDLER t1 READ `PRIMARY`=(1)"
+    },
+    {
+      "line": 117,
+      "sql": "HANDLER t1 READ `PRIMARY` PREV"
+    },
+    {
+      "line": 118,
+      "sql": "HANDLER t1 READ `PRIMARY` PREV"
+    },
+    {
+      "line": 121,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 124,
+      "sql": "CREATE TABLE t1 (c1 INT,c2 INT,PRIMARY KEY(c1)) engine=innodb PARTITION BY KEY ALGORITHM=2 (c1) PARTITIONS 20"
+    },
+    {
+      "line": 125,
+      "sql": "HANDLER t1 OPEN AS h1"
+    },
+    {
+      "line": 126,
+      "sql": "HANDLER h1 READ `PRIMARY`=(1)"
+    },
+    {
+      "line": 127,
+      "sql": "HANDLER h1 READ `PRIMARY` PREV"
+    },
+    {
+      "line": 128,
+      "sql": "HANDLER h1 READ `PRIMARY` PREV"
+    },
+    {
+      "line": 129,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 132,
+      "sql": "CREATE TABLE t1 (c1 INT,c2 INT,PRIMARY KEY(c1)) engine=innodb PARTITION BY KEY ALGORITHM=2 (c1) PARTITIONS 20"
+    },
+    {
+      "line": 133,
+      "sql": "HANDLER t1 OPEN AS h1"
+    },
+    {
+      "line": 134,
+      "sql": "HANDLER h1 READ `PRIMARY`=(1)"
+    },
+    {
+      "line": 135,
+      "sql": "HANDLER h1 READ `PRIMARY` NEXT"
+    },
+    {
+      "line": 136,
+      "sql": "HANDLER h1 READ `PRIMARY` NEXT"
+    },
+    {
+      "line": 137,
+      "sql": "drop table t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "a"
+    ],
+    [
+      "a"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tImpossible WHERE noticed after reading const tables"
+    ],
+    [
+      "a\tb\tc"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tPRIMARY\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t2",
+      "1\tPRIMARY\tt2\tALL\tNULL\tNULL\tNULL\tNULL\t2\tUsing where",
+      "1\tPRIMARY\tt3\tref\td\td\t5\ttest.t2.b\t1\tUsing where",
+      "2\tSUBQUERY\tt4\tALL\tNULL\tNULL\tNULL\tNULL\t2\tUsing where"
+    ],
+    [
+      "a\tb\tc\td",
+      "1\tNULL\tNULL\tNULL",
+      "2\tNULL\tNULL\tNULL"
+    ],
+    [],
+    [],
+    [],
+    [
+      "pk"
+    ],
+    [],
+    [
+      "pk",
+      "2001"
+    ],
+    [
+      "pk"
+    ],
+    [
+      "pk"
+    ],
+    [],
+    [],
+    [],
+    [
+      "pk"
+    ],
+    [],
+    [
+      "pk"
+    ],
+    [
+      "pk"
+    ],
+    [],
+    [],
+    [],
+    [
+      "a"
+    ],
+    [
+      "a"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a"
+    ],
+    [
+      "a"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "c1"
+    ],
+    [
+      "c1"
+    ],
+    [
+      "c1"
+    ],
+    [],
+    [],
+    [],
+    [
+      "c1\tc2"
+    ],
+    [
+      "c1\tc2"
+    ],
+    [
+      "c1\tc2"
+    ],
+    [],
+    [],
+    [],
+    [
+      "c1\tc2"
+    ],
+    [
+      "c1\tc2"
+    ],
+    [
+      "c1\tc2"
+    ],
+    []
+  ]
+}

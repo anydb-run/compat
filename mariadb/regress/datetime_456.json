@@ -1,0 +1,33 @@
+{
+  "name": "datetime_456",
+  "category": "type",
+  "source": "mysql-test/main/datetime_456.test",
+  "statement_li": [
+    {
+      "line": 4,
+      "sql": "create table t1 (d datetime)"
+    },
+    {
+      "line": 5,
+      "sql": "insert t1 values (addtime('9999-12-31 23:59:59', '00:00:01')),\n                 (from_days(3652499))"
+    },
+    {
+      "line": 7,
+      "sql": "select * from t1"
+    },
+    {
+      "line": 8,
+      "sql": "drop table t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "d",
+      "NULL",
+      "0000-00-00 00:00:00"
+    ],
+    []
+  ]
+}

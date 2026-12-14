@@ -1,0 +1,16 @@
+{
+  "name": "mdev_39118-win",
+  "category": "other",
+  "source": "mysql-test/main/mdev_39118-win.test",
+  "statement_li": [
+    {
+      "line": 7,
+      "sql": "create table t (c int) engine=MyISAM data directory=\"~\\\\foo\\\\bar\""
+    }
+  ],
+  "expected_li": [
+    [
+      "ERROR 42000: Incorrect table name '~\\foo\\bar'"
+    ]
+  ]
+}

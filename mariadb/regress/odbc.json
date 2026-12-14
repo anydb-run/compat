@@ -1,0 +1,113 @@
+{
+  "name": "odbc",
+  "category": "other",
+  "source": "mysql-test/main/odbc.test",
+  "statement_li": [
+    {
+      "line": 3,
+      "sql": "drop table if exists t1"
+    },
+    {
+      "line": 6,
+      "sql": "set @@session.sql_auto_is_null=1"
+    },
+    {
+      "line": 12,
+      "sql": "select {fn length(\"hello\")}, { date \"1997-10-20\" }"
+    },
+    {
+      "line": 18,
+      "sql": "create table t1 (a int not null auto_increment,b int not null,primary key (a,b))"
+    },
+    {
+      "line": 19,
+      "sql": "insert into t1 SET A=NULL,B=1"
+    },
+    {
+      "line": 20,
+      "sql": "insert into t1 SET a=null,b=2"
+    },
+    {
+      "line": 23,
+      "sql": "select * from t1 where a is null and b=2"
+    },
+    {
+      "line": 24,
+      "sql": "select * from t1 where a is null"
+    },
+    {
+      "line": 26,
+      "sql": "explain select * from t1 where b is null"
+    },
+    {
+      "line": 27,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 32,
+      "sql": "CREATE TABLE t1 (a INT AUTO_INCREMENT PRIMARY KEY)"
+    },
+    {
+      "line": 33,
+      "sql": "INSERT INTO t1 VALUES (NULL)"
+    },
+    {
+      "line": 36,
+      "sql": "SELECT sql_no_cache a, last_insert_id() FROM t1 WHERE a IS NULL"
+    },
+    {
+      "line": 37,
+      "sql": "SELECT sql_no_cache a, last_insert_id() FROM t1 WHERE a IS NULL"
+    },
+    {
+      "line": 39,
+      "sql": "SELECT sql_no_cache a, last_insert_id() FROM t1"
+    },
+    {
+      "line": 40,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 44,
+      "sql": "set @@session.sql_auto_is_null=default"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "{fn length(\"hello\")}\t1997-10-20",
+      "5\t1997-10-20"
+    ],
+    [],
+    [],
+    [],
+    [
+      "a\tb"
+    ],
+    [
+      "a\tb",
+      "2\t2"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tImpossible WHERE"
+    ],
+    [],
+    [],
+    [],
+    [
+      "a\tlast_insert_id()",
+      "1\t1"
+    ],
+    [
+      "a\tlast_insert_id()"
+    ],
+    [
+      "a\tlast_insert_id()",
+      "1\t1"
+    ],
+    [],
+    []
+  ]
+}

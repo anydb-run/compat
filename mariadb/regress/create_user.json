@@ -1,0 +1,237 @@
+{
+  "name": "create_user",
+  "category": "ddl",
+  "source": "mysql-test/main/create_user.test",
+  "statement_li": [
+    {
+      "line": 3,
+      "sql": "create user foo"
+    },
+    {
+      "line": 4,
+      "sql": "select * from mysql.user where user = 'foo'"
+    },
+    {
+      "line": 5,
+      "sql": "drop user foo"
+    },
+    {
+      "line": 7,
+      "sql": "create user foo identified by 'password'"
+    },
+    {
+      "line": 8,
+      "sql": "select * from mysql.user where user = 'foo'"
+    },
+    {
+      "line": 9,
+      "sql": "drop user foo"
+    },
+    {
+      "line": 11,
+      "sql": "create user foo identified by 'password' require SSL"
+    },
+    {
+      "line": 12,
+      "sql": "select * from mysql.user where user = 'foo'"
+    },
+    {
+      "line": 13,
+      "sql": "drop user foo"
+    },
+    {
+      "line": 15,
+      "sql": "create user foo identified by 'password' require X509"
+    },
+    {
+      "line": 16,
+      "sql": "select * from mysql.user where user = 'foo'"
+    },
+    {
+      "line": 17,
+      "sql": "drop user foo"
+    },
+    {
+      "line": 19,
+      "sql": "create user foo identified by 'password' require CIPHER 'cipher'"
+    },
+    {
+      "line": 20,
+      "sql": "select * from mysql.user where user = 'foo'"
+    },
+    {
+      "line": 21,
+      "sql": "drop user foo"
+    },
+    {
+      "line": 23,
+      "sql": "create user foo identified by 'password' require ISSUER 'issuer'"
+    },
+    {
+      "line": 24,
+      "sql": "select * from mysql.user where user = 'foo'"
+    },
+    {
+      "line": 25,
+      "sql": "drop user foo"
+    },
+    {
+      "line": 27,
+      "sql": "create user foo identified by 'password' require SUBJECT 'subject'"
+    },
+    {
+      "line": 28,
+      "sql": "select * from mysql.user where user = 'foo'"
+    },
+    {
+      "line": 29,
+      "sql": "drop user foo"
+    },
+    {
+      "line": 31,
+      "sql": "create user foo identified by 'password' require CIPHER 'cipher'\n                                                   SUBJECT 'subject'"
+    },
+    {
+      "line": 33,
+      "sql": "select * from mysql.user where user = 'foo'"
+    },
+    {
+      "line": 34,
+      "sql": "drop user foo"
+    },
+    {
+      "line": 36,
+      "sql": "create user foo identified by 'password' require CIPHER 'cipher'\n                                                   AND SUBJECT 'subject'\n                                                   AND ISSUER 'issuer'"
+    },
+    {
+      "line": 39,
+      "sql": "select * from mysql.user where user = 'foo'"
+    },
+    {
+      "line": 40,
+      "sql": "drop user foo"
+    },
+    {
+      "line": 42,
+      "sql": "create user foo, foo2 identified by 'password' require CIPHER 'cipher'\n                                                   AND SUBJECT 'subject'\n                                                   AND ISSUER 'issuer'"
+    },
+    {
+      "line": 45,
+      "sql": "select * from mysql.user where user like 'foo'"
+    },
+    {
+      "line": 48,
+      "sql": "create user if not exists foo, foo2 identified by 'password2'\n    require CIPHER 'cipher2' AND SUBJECT 'subject2' AND ISSUER 'issuer2'"
+    },
+    {
+      "line": 50,
+      "sql": "select * from mysql.user where user like 'foo'"
+    },
+    {
+      "line": 51,
+      "sql": "drop user foo, foo2"
+    },
+    {
+      "line": 53,
+      "sql": "create user foo with MAX_QUERIES_PER_HOUR 10\n                     MAX_UPDATES_PER_HOUR 20\n                     MAX_CONNECTIONS_PER_HOUR 30\n                     MAX_USER_CONNECTIONS 40"
+    },
+    {
+      "line": 57,
+      "sql": "select * from mysql.user where user like 'foo'"
+    },
+    {
+      "line": 58,
+      "sql": "drop user foo"
+    },
+    {
+      "line": 65,
+      "sql": "RENAME TABLE mysql.procs_priv TO mysql.temp"
+    },
+    {
+      "line": 67,
+      "sql": "CREATE USER a IDENTIFIED WITH 'a'"
+    },
+    {
+      "line": 68,
+      "sql": "RENAME TABLE mysql.temp TO mysql.procs_priv"
+    }
+  ],
+  "expected_li": [
+    [],
+    [
+      "Host\tUser\tPassword\tSelect_priv\tInsert_priv\tUpdate_priv\tDelete_priv\tCreate_priv\tDrop_priv\tReload_priv\tShutdown_priv\tProcess_priv\tFile_priv\tGrant_priv\tReferences_priv\tIndex_priv\tAlter_priv\tShow_db_priv\tSuper_priv\tCreate_tmp_table_priv\tLock_tables_priv\tExecute_priv\tRepl_slave_priv\tRepl_client_priv\tCreate_view_priv\tShow_view_priv\tCreate_routine_priv\tAlter_routine_priv\tCreate_user_priv\tEvent_priv\tTrigger_priv\tCreate_tablespace_priv\tDelete_history_priv\tssl_type\tssl_cipher\tx509_issuer\tx509_subject\tmax_questions\tmax_updates\tmax_connections\tmax_user_connections\tplugin\tauthentication_string\tpassword_expired\tis_role\tdefault_role\tmax_statement_time",
+      "%\tfoo\t\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\t\t\t\t\t0\t0\t0\t0\tmysql_native_password\t\tN\tN\t\t0.000000"
+    ],
+    [],
+    [],
+    [
+      "Host\tUser\tPassword\tSelect_priv\tInsert_priv\tUpdate_priv\tDelete_priv\tCreate_priv\tDrop_priv\tReload_priv\tShutdown_priv\tProcess_priv\tFile_priv\tGrant_priv\tReferences_priv\tIndex_priv\tAlter_priv\tShow_db_priv\tSuper_priv\tCreate_tmp_table_priv\tLock_tables_priv\tExecute_priv\tRepl_slave_priv\tRepl_client_priv\tCreate_view_priv\tShow_view_priv\tCreate_routine_priv\tAlter_routine_priv\tCreate_user_priv\tEvent_priv\tTrigger_priv\tCreate_tablespace_priv\tDelete_history_priv\tssl_type\tssl_cipher\tx509_issuer\tx509_subject\tmax_questions\tmax_updates\tmax_connections\tmax_user_connections\tplugin\tauthentication_string\tpassword_expired\tis_role\tdefault_role\tmax_statement_time",
+      "%\tfoo\t*2470C0C06DEE42FD1618BB99005ADCA2EC9D1E19\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\t\t\t\t\t0\t0\t0\t0\tmysql_native_password\t*2470C0C06DEE42FD1618BB99005ADCA2EC9D1E19\tN\tN\t\t0.000000"
+    ],
+    [],
+    [],
+    [
+      "Host\tUser\tPassword\tSelect_priv\tInsert_priv\tUpdate_priv\tDelete_priv\tCreate_priv\tDrop_priv\tReload_priv\tShutdown_priv\tProcess_priv\tFile_priv\tGrant_priv\tReferences_priv\tIndex_priv\tAlter_priv\tShow_db_priv\tSuper_priv\tCreate_tmp_table_priv\tLock_tables_priv\tExecute_priv\tRepl_slave_priv\tRepl_client_priv\tCreate_view_priv\tShow_view_priv\tCreate_routine_priv\tAlter_routine_priv\tCreate_user_priv\tEvent_priv\tTrigger_priv\tCreate_tablespace_priv\tDelete_history_priv\tssl_type\tssl_cipher\tx509_issuer\tx509_subject\tmax_questions\tmax_updates\tmax_connections\tmax_user_connections\tplugin\tauthentication_string\tpassword_expired\tis_role\tdefault_role\tmax_statement_time",
+      "%\tfoo\t*2470C0C06DEE42FD1618BB99005ADCA2EC9D1E19\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tANY\t\t\t\t0\t0\t0\t0\tmysql_native_password\t*2470C0C06DEE42FD1618BB99005ADCA2EC9D1E19\tN\tN\t\t0.000000"
+    ],
+    [],
+    [],
+    [
+      "Host\tUser\tPassword\tSelect_priv\tInsert_priv\tUpdate_priv\tDelete_priv\tCreate_priv\tDrop_priv\tReload_priv\tShutdown_priv\tProcess_priv\tFile_priv\tGrant_priv\tReferences_priv\tIndex_priv\tAlter_priv\tShow_db_priv\tSuper_priv\tCreate_tmp_table_priv\tLock_tables_priv\tExecute_priv\tRepl_slave_priv\tRepl_client_priv\tCreate_view_priv\tShow_view_priv\tCreate_routine_priv\tAlter_routine_priv\tCreate_user_priv\tEvent_priv\tTrigger_priv\tCreate_tablespace_priv\tDelete_history_priv\tssl_type\tssl_cipher\tx509_issuer\tx509_subject\tmax_questions\tmax_updates\tmax_connections\tmax_user_connections\tplugin\tauthentication_string\tpassword_expired\tis_role\tdefault_role\tmax_statement_time",
+      "%\tfoo\t*2470C0C06DEE42FD1618BB99005ADCA2EC9D1E19\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tX509\t\t\t\t0\t0\t0\t0\tmysql_native_password\t*2470C0C06DEE42FD1618BB99005ADCA2EC9D1E19\tN\tN\t\t0.000000"
+    ],
+    [],
+    [],
+    [
+      "Host\tUser\tPassword\tSelect_priv\tInsert_priv\tUpdate_priv\tDelete_priv\tCreate_priv\tDrop_priv\tReload_priv\tShutdown_priv\tProcess_priv\tFile_priv\tGrant_priv\tReferences_priv\tIndex_priv\tAlter_priv\tShow_db_priv\tSuper_priv\tCreate_tmp_table_priv\tLock_tables_priv\tExecute_priv\tRepl_slave_priv\tRepl_client_priv\tCreate_view_priv\tShow_view_priv\tCreate_routine_priv\tAlter_routine_priv\tCreate_user_priv\tEvent_priv\tTrigger_priv\tCreate_tablespace_priv\tDelete_history_priv\tssl_type\tssl_cipher\tx509_issuer\tx509_subject\tmax_questions\tmax_updates\tmax_connections\tmax_user_connections\tplugin\tauthentication_string\tpassword_expired\tis_role\tdefault_role\tmax_statement_time",
+      "%\tfoo\t*2470C0C06DEE42FD1618BB99005ADCA2EC9D1E19\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tSPECIFIED\tcipher\t\t\t0\t0\t0\t0\tmysql_native_password\t*2470C0C06DEE42FD1618BB99005ADCA2EC9D1E19\tN\tN\t\t0.000000"
+    ],
+    [],
+    [],
+    [
+      "Host\tUser\tPassword\tSelect_priv\tInsert_priv\tUpdate_priv\tDelete_priv\tCreate_priv\tDrop_priv\tReload_priv\tShutdown_priv\tProcess_priv\tFile_priv\tGrant_priv\tReferences_priv\tIndex_priv\tAlter_priv\tShow_db_priv\tSuper_priv\tCreate_tmp_table_priv\tLock_tables_priv\tExecute_priv\tRepl_slave_priv\tRepl_client_priv\tCreate_view_priv\tShow_view_priv\tCreate_routine_priv\tAlter_routine_priv\tCreate_user_priv\tEvent_priv\tTrigger_priv\tCreate_tablespace_priv\tDelete_history_priv\tssl_type\tssl_cipher\tx509_issuer\tx509_subject\tmax_questions\tmax_updates\tmax_connections\tmax_user_connections\tplugin\tauthentication_string\tpassword_expired\tis_role\tdefault_role\tmax_statement_time",
+      "%\tfoo\t*2470C0C06DEE42FD1618BB99005ADCA2EC9D1E19\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tSPECIFIED\t\tissuer\t\t0\t0\t0\t0\tmysql_native_password\t*2470C0C06DEE42FD1618BB99005ADCA2EC9D1E19\tN\tN\t\t0.000000"
+    ],
+    [],
+    [],
+    [
+      "Host\tUser\tPassword\tSelect_priv\tInsert_priv\tUpdate_priv\tDelete_priv\tCreate_priv\tDrop_priv\tReload_priv\tShutdown_priv\tProcess_priv\tFile_priv\tGrant_priv\tReferences_priv\tIndex_priv\tAlter_priv\tShow_db_priv\tSuper_priv\tCreate_tmp_table_priv\tLock_tables_priv\tExecute_priv\tRepl_slave_priv\tRepl_client_priv\tCreate_view_priv\tShow_view_priv\tCreate_routine_priv\tAlter_routine_priv\tCreate_user_priv\tEvent_priv\tTrigger_priv\tCreate_tablespace_priv\tDelete_history_priv\tssl_type\tssl_cipher\tx509_issuer\tx509_subject\tmax_questions\tmax_updates\tmax_connections\tmax_user_connections\tplugin\tauthentication_string\tpassword_expired\tis_role\tdefault_role\tmax_statement_time",
+      "%\tfoo\t*2470C0C06DEE42FD1618BB99005ADCA2EC9D1E19\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tSPECIFIED\t\t\tsubject\t0\t0\t0\t0\tmysql_native_password\t*2470C0C06DEE42FD1618BB99005ADCA2EC9D1E19\tN\tN\t\t0.000000"
+    ],
+    [],
+    [],
+    [
+      "Host\tUser\tPassword\tSelect_priv\tInsert_priv\tUpdate_priv\tDelete_priv\tCreate_priv\tDrop_priv\tReload_priv\tShutdown_priv\tProcess_priv\tFile_priv\tGrant_priv\tReferences_priv\tIndex_priv\tAlter_priv\tShow_db_priv\tSuper_priv\tCreate_tmp_table_priv\tLock_tables_priv\tExecute_priv\tRepl_slave_priv\tRepl_client_priv\tCreate_view_priv\tShow_view_priv\tCreate_routine_priv\tAlter_routine_priv\tCreate_user_priv\tEvent_priv\tTrigger_priv\tCreate_tablespace_priv\tDelete_history_priv\tssl_type\tssl_cipher\tx509_issuer\tx509_subject\tmax_questions\tmax_updates\tmax_connections\tmax_user_connections\tplugin\tauthentication_string\tpassword_expired\tis_role\tdefault_role\tmax_statement_time",
+      "%\tfoo\t*2470C0C06DEE42FD1618BB99005ADCA2EC9D1E19\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tSPECIFIED\tcipher\t\tsubject\t0\t0\t0\t0\tmysql_native_password\t*2470C0C06DEE42FD1618BB99005ADCA2EC9D1E19\tN\tN\t\t0.000000"
+    ],
+    [],
+    [],
+    [
+      "Host\tUser\tPassword\tSelect_priv\tInsert_priv\tUpdate_priv\tDelete_priv\tCreate_priv\tDrop_priv\tReload_priv\tShutdown_priv\tProcess_priv\tFile_priv\tGrant_priv\tReferences_priv\tIndex_priv\tAlter_priv\tShow_db_priv\tSuper_priv\tCreate_tmp_table_priv\tLock_tables_priv\tExecute_priv\tRepl_slave_priv\tRepl_client_priv\tCreate_view_priv\tShow_view_priv\tCreate_routine_priv\tAlter_routine_priv\tCreate_user_priv\tEvent_priv\tTrigger_priv\tCreate_tablespace_priv\tDelete_history_priv\tssl_type\tssl_cipher\tx509_issuer\tx509_subject\tmax_questions\tmax_updates\tmax_connections\tmax_user_connections\tplugin\tauthentication_string\tpassword_expired\tis_role\tdefault_role\tmax_statement_time",
+      "%\tfoo\t*2470C0C06DEE42FD1618BB99005ADCA2EC9D1E19\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tSPECIFIED\tcipher\tissuer\tsubject\t0\t0\t0\t0\tmysql_native_password\t*2470C0C06DEE42FD1618BB99005ADCA2EC9D1E19\tN\tN\t\t0.000000"
+    ],
+    [],
+    [],
+    [
+      "Host\tUser\tPassword\tSelect_priv\tInsert_priv\tUpdate_priv\tDelete_priv\tCreate_priv\tDrop_priv\tReload_priv\tShutdown_priv\tProcess_priv\tFile_priv\tGrant_priv\tReferences_priv\tIndex_priv\tAlter_priv\tShow_db_priv\tSuper_priv\tCreate_tmp_table_priv\tLock_tables_priv\tExecute_priv\tRepl_slave_priv\tRepl_client_priv\tCreate_view_priv\tShow_view_priv\tCreate_routine_priv\tAlter_routine_priv\tCreate_user_priv\tEvent_priv\tTrigger_priv\tCreate_tablespace_priv\tDelete_history_priv\tssl_type\tssl_cipher\tx509_issuer\tx509_subject\tmax_questions\tmax_updates\tmax_connections\tmax_user_connections\tplugin\tauthentication_string\tpassword_expired\tis_role\tdefault_role\tmax_statement_time",
+      "%\tfoo\t\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tSPECIFIED\tcipher\tissuer\tsubject\t0\t0\t0\t0\tmysql_native_password\t\tN\tN\t\t0.000000"
+    ],
+    [],
+    [
+      "Host\tUser\tPassword\tSelect_priv\tInsert_priv\tUpdate_priv\tDelete_priv\tCreate_priv\tDrop_priv\tReload_priv\tShutdown_priv\tProcess_priv\tFile_priv\tGrant_priv\tReferences_priv\tIndex_priv\tAlter_priv\tShow_db_priv\tSuper_priv\tCreate_tmp_table_priv\tLock_tables_priv\tExecute_priv\tRepl_slave_priv\tRepl_client_priv\tCreate_view_priv\tShow_view_priv\tCreate_routine_priv\tAlter_routine_priv\tCreate_user_priv\tEvent_priv\tTrigger_priv\tCreate_tablespace_priv\tDelete_history_priv\tssl_type\tssl_cipher\tx509_issuer\tx509_subject\tmax_questions\tmax_updates\tmax_connections\tmax_user_connections\tplugin\tauthentication_string\tpassword_expired\tis_role\tdefault_role\tmax_statement_time",
+      "%\tfoo\t\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tSPECIFIED\tcipher\tissuer\tsubject\t0\t0\t0\t0\tmysql_native_password\t\tN\tN\t\t0.000000"
+    ],
+    [],
+    [],
+    [
+      "Host\tUser\tPassword\tSelect_priv\tInsert_priv\tUpdate_priv\tDelete_priv\tCreate_priv\tDrop_priv\tReload_priv\tShutdown_priv\tProcess_priv\tFile_priv\tGrant_priv\tReferences_priv\tIndex_priv\tAlter_priv\tShow_db_priv\tSuper_priv\tCreate_tmp_table_priv\tLock_tables_priv\tExecute_priv\tRepl_slave_priv\tRepl_client_priv\tCreate_view_priv\tShow_view_priv\tCreate_routine_priv\tAlter_routine_priv\tCreate_user_priv\tEvent_priv\tTrigger_priv\tCreate_tablespace_priv\tDelete_history_priv\tssl_type\tssl_cipher\tx509_issuer\tx509_subject\tmax_questions\tmax_updates\tmax_connections\tmax_user_connections\tplugin\tauthentication_string\tpassword_expired\tis_role\tdefault_role\tmax_statement_time",
+      "%\tfoo\t\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\tN\t\t\t\t\t10\t20\t30\t40\tmysql_native_password\t\tN\tN\t\t0.000000"
+    ],
+    [],
+    [],
+    [
+      "ERROR HY000: Plugin 'a' is not loaded"
+    ],
+    []
+  ]
+}

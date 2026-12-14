@@ -1,0 +1,345 @@
+{
+  "name": "gconcat_distinct_spill",
+  "category": "other",
+  "source": "mysql-test/main/gconcat_distinct_spill.test",
+  "statement_li": [
+    {
+      "line": 13,
+      "sql": "CREATE TABLE t1 (pk INT AUTO_INCREMENT PRIMARY KEY, a VARCHAR(100) NOT NULL)"
+    },
+    {
+      "line": 14,
+      "sql": "INSERT INTO t1 (a) SELECT LPAD(seq, 4, '0') FROM seq_1_to_50"
+    },
+    {
+      "line": 15,
+      "sql": "INSERT INTO t1 (a) SELECT a FROM t1 ORDER BY pk"
+    },
+    {
+      "line": 16,
+      "sql": "SELECT COUNT(*) AS rows_in_table, COUNT(DISTINCT a) AS distinct_values FROM t1"
+    },
+    {
+      "line": 18,
+      "sql": "SELECT GROUP_CONCAT(DISTINCT a) INTO @gc FROM t1"
+    },
+    {
+      "line": 19,
+      "sql": "SELECT GROUP_CONCAT(DISTINCT a ORDER BY a) INTO @gc_order FROM t1"
+    },
+    {
+      "line": 20,
+      "sql": "SELECT JSON_ARRAYAGG(DISTINCT a) INTO @ja FROM t1"
+    },
+    {
+      "line": 21,
+      "sql": "SELECT JSON_ARRAYAGG(DISTINCT a ORDER BY a) INTO @ja_order FROM t1"
+    },
+    {
+      "line": 23,
+      "sql": "SET @@tmp_memory_table_size=0"
+    },
+    {
+      "line": 24,
+      "sql": "SELECT GROUP_CONCAT(DISTINCT a) = @gc AS gc_unchanged FROM t1"
+    },
+    {
+      "line": 25,
+      "sql": "SELECT GROUP_CONCAT(DISTINCT a ORDER BY a) = @gc_order AS gc_order_unchanged FROM t1"
+    },
+    {
+      "line": 26,
+      "sql": "SELECT JSON_ARRAYAGG(DISTINCT a) = @ja AS ja_unchanged FROM t1"
+    },
+    {
+      "line": 27,
+      "sql": "SELECT JSON_ARRAYAGG(DISTINCT a ORDER BY a) = @ja_order AS ja_order_unchanged FROM t1"
+    },
+    {
+      "line": 28,
+      "sql": "SET @@tmp_memory_table_size=DEFAULT"
+    },
+    {
+      "line": 29,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 35,
+      "sql": "CREATE TABLE t2 (a VARCHAR(2000)) AS\n  SELECT CONCAT(seq, REPEAT('.', 1990)) AS a FROM seq_1_to_30"
+    },
+    {
+      "line": 37,
+      "sql": "SELECT COUNT(*) AS rows_in_table, COUNT(DISTINCT a) AS distinct_values FROM t2"
+    },
+    {
+      "line": 39,
+      "sql": "SELECT GROUP_CONCAT(DISTINCT a) INTO @gc FROM t2"
+    },
+    {
+      "line": 40,
+      "sql": "SELECT GROUP_CONCAT(DISTINCT a ORDER BY a) INTO @gc_order FROM t2"
+    },
+    {
+      "line": 42,
+      "sql": "SET @@tmp_memory_table_size=1000, @@max_heap_table_size=1000"
+    },
+    {
+      "line": 43,
+      "sql": "SELECT GROUP_CONCAT(DISTINCT a) = @gc AS gc_unchanged FROM t2"
+    },
+    {
+      "line": 44,
+      "sql": "SELECT GROUP_CONCAT(DISTINCT a ORDER BY a) = @gc_order AS gc_order_unchanged FROM t2"
+    },
+    {
+      "line": 45,
+      "sql": "SET @@tmp_memory_table_size=DEFAULT, @@max_heap_table_size=DEFAULT"
+    },
+    {
+      "line": 46,
+      "sql": "DROP TABLE t2"
+    },
+    {
+      "line": 54,
+      "sql": "CREATE TABLE t3 (a BIT(2), b VARCHAR(10), c BIT)"
+    },
+    {
+      "line": 55,
+      "sql": "INSERT INTO t3 VALUES (1, 'a', 0), (0, 'b', 1), (0, 'c', 0), (3, 'd', 1),\n(1, 'e', 1), (3, 'f', 1), (0, 'g', 1)"
+    },
+    {
+      "line": 57,
+      "sql": "SELECT GROUP_CONCAT(DISTINCT a, c ORDER BY a) AS at_default FROM t3"
+    },
+    {
+      "line": 58,
+      "sql": "SET @@tmp_memory_table_size=0"
+    },
+    {
+      "line": 59,
+      "sql": "SELECT GROUP_CONCAT(DISTINCT a, c ORDER BY a) AS at_zero FROM t3"
+    },
+    {
+      "line": 60,
+      "sql": "SET @@tmp_memory_table_size=DEFAULT"
+    },
+    {
+      "line": 62,
+      "sql": "DELETE FROM t3"
+    },
+    {
+      "line": 63,
+      "sql": "INSERT INTO t3 VALUES (0, 'c', 0), (0, 'b', 1), (1, 'a', 0), (3, 'd', 1),\n(1, 'e', 1), (3, 'f', 1), (0, 'g', 1)"
+    },
+    {
+      "line": 65,
+      "sql": "SELECT GROUP_CONCAT(DISTINCT a, c ORDER BY a) AS reversed_scan_order FROM t3"
+    },
+    {
+      "line": 66,
+      "sql": "DROP TABLE t3"
+    },
+    {
+      "line": 73,
+      "sql": "CREATE TABLE t4 (pk INT AUTO_INCREMENT PRIMARY KEY, a VARCHAR(20))"
+    },
+    {
+      "line": 74,
+      "sql": "INSERT INTO t4 (a) SELECT LPAD(seq, 6, '0') FROM seq_1_to_200"
+    },
+    {
+      "line": 75,
+      "sql": "INSERT INTO t4 (a) SELECT a FROM t4 ORDER BY pk"
+    },
+    {
+      "line": 77,
+      "sql": "SET @@tmp_memory_table_size=0, @@group_concat_max_len=4000"
+    },
+    {
+      "line": 81,
+      "sql": "SELECT GROUP_CONCAT(DISTINCT a ORDER BY a) INTO @gc FROM t4",
+      "replace_regex_li": [
+        {
+          "from": "Row [0-9]+ was cut",
+          "to": "Row # was cut"
+        }
+      ]
+    },
+    {
+      "line": 83,
+      "sql": "SELECT JSON_ARRAYAGG(DISTINCT a ORDER BY a) INTO @ja FROM t4",
+      "replace_regex_li": [
+        {
+          "from": "Row [0-9]+ was cut",
+          "to": "Row # was cut"
+        }
+      ]
+    },
+    {
+      "line": 84,
+      "sql": "SET @@tmp_memory_table_size=DEFAULT, @@group_concat_max_len=DEFAULT"
+    },
+    {
+      "line": 86,
+      "sql": "SELECT COUNT(*) = COUNT(DISTINCT val) AS gc_no_duplicates,\n       GROUP_CONCAT(val ORDER BY val) = @gc AS gc_ascending\nFROM (SELECT SUBSTRING_INDEX(SUBSTRING_INDEX(@gc, ',', seq), ',', -1) AS val\n      FROM seq_1_to_500\n      WHERE seq <= 1 + LENGTH(@gc) - LENGTH(REPLACE(@gc, ',', ''))) split"
+    },
+    {
+      "line": 92,
+      "sql": "SELECT JSON_VALID(@ja) AS ja_valid,\n       COUNT(*) = COUNT(DISTINCT val) AS ja_no_duplicates,\n       JSON_ARRAYAGG(val ORDER BY val) = @ja AS ja_ascending\nFROM (SELECT JSON_UNQUOTE(JSON_EXTRACT(@ja, CONCAT('$[', seq - 1, ']'))) AS val\n      FROM seq_1_to_500 WHERE seq <= JSON_LENGTH(@ja)) split"
+    },
+    {
+      "line": 97,
+      "sql": "DROP TABLE t4"
+    },
+    {
+      "line": 103,
+      "sql": "CREATE TABLE t5 (a VARCHAR(100))"
+    },
+    {
+      "line": 104,
+      "sql": "INSERT INTO t5 SELECT LPAD(seq MOD 200, 100, '0') FROM seq_1_to_600"
+    },
+    {
+      "line": 105,
+      "sql": "SELECT COUNT(DISTINCT a) AS distinct_values FROM t5"
+    },
+    {
+      "line": 107,
+      "sql": "SELECT LENGTH(GROUP_CONCAT(DISTINCT a LIMIT 5)) AS gc_len FROM t5"
+    },
+    {
+      "line": 108,
+      "sql": "SELECT LENGTH(GROUP_CONCAT(DISTINCT a ORDER BY a LIMIT 5)) AS gc_order_len FROM t5"
+    },
+    {
+      "line": 110,
+      "sql": "SET @@tmp_memory_table_size=0"
+    },
+    {
+      "line": 111,
+      "sql": "SELECT LENGTH(GROUP_CONCAT(DISTINCT a LIMIT 5)) AS gc_len_spilled FROM t5"
+    },
+    {
+      "line": 112,
+      "sql": "SELECT LENGTH(GROUP_CONCAT(DISTINCT a ORDER BY a LIMIT 5)) AS gc_order_len_spilled\nFROM t5"
+    },
+    {
+      "line": 114,
+      "sql": "SET @@tmp_memory_table_size=DEFAULT"
+    },
+    {
+      "line": 115,
+      "sql": "DROP TABLE t5"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [
+      "rows_in_table\tdistinct_values",
+      "100\t50"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gc_unchanged",
+      "1"
+    ],
+    [
+      "gc_order_unchanged",
+      "1"
+    ],
+    [
+      "ja_unchanged",
+      "1"
+    ],
+    [
+      "ja_order_unchanged",
+      "1"
+    ],
+    [],
+    [],
+    [],
+    [
+      "rows_in_table\tdistinct_values",
+      "30\t30"
+    ],
+    [],
+    [],
+    [],
+    [
+      "gc_unchanged",
+      "1"
+    ],
+    [
+      "gc_order_unchanged",
+      "1"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "at_default",
+      "01,00,11,10,31"
+    ],
+    [],
+    [
+      "at_zero",
+      "01,00,11,10,31"
+    ],
+    [],
+    [],
+    [],
+    [
+      "reversed_scan_order",
+      "01,00,11,10,31"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gc_no_duplicates\tgc_ascending",
+      "1\t1"
+    ],
+    [
+      "ja_valid\tja_no_duplicates\tja_ascending",
+      "1\t1\t1"
+    ],
+    [],
+    [],
+    [],
+    [
+      "distinct_values",
+      "200"
+    ],
+    [
+      "gc_len",
+      "504"
+    ],
+    [
+      "gc_order_len",
+      "504"
+    ],
+    [],
+    [
+      "gc_len_spilled",
+      "504"
+    ],
+    [
+      "gc_order_len_spilled",
+      "504"
+    ],
+    [],
+    []
+  ]
+}

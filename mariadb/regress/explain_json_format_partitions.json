@@ -1,0 +1,170 @@
+{
+  "name": "explain_json_format_partitions",
+  "category": "show",
+  "source": "mysql-test/main/explain_json_format_partitions.test",
+  "statement_li": [
+    {
+      "line": 3,
+      "sql": "create table t2(a int)"
+    },
+    {
+      "line": 4,
+      "sql": "insert into t2 values (0),(1),(2),(3),(4),(5),(6),(7),(8),(9)"
+    },
+    {
+      "line": 5,
+      "sql": "create table t1 (\n  a int not null\n) partition by key(a)"
+    },
+    {
+      "line": 8,
+      "sql": "insert into t1 select a from t2"
+    },
+    {
+      "line": 9,
+      "sql": "explain partitions select * from t1 where a in (2,3,4)"
+    },
+    {
+      "line": 11,
+      "sql": "explain format=json select * from t1 where a in (2,3,4)"
+    },
+    {
+      "line": 13,
+      "sql": "analyze format=json select * from t1 where a in (2,3,4)"
+    },
+    {
+      "line": 15,
+      "sql": "analyze format=json update t1 set a=a+10 where a in (2,3,4)"
+    },
+    {
+      "line": 17,
+      "sql": "analyze format=json delete from t1 where a in (20,30,40)"
+    },
+    {
+      "line": 18,
+      "sql": "drop table t1,t2"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [
+      "id\tselect_type\ttable\tpartitions\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tp0\tALL\tNULL\tNULL\tNULL\tNULL\t10\tUsing where"
+    ],
+    [
+      "EXPLAIN",
+      "{",
+      "  \"query_block\": {",
+      "    \"select_id\": 1,",
+      "    \"cost\": \"COST_REPLACED\",",
+      "    \"nested_loop\": [",
+      "      {",
+      "        \"table\": {",
+      "          \"table_name\": \"t1\",",
+      "          \"partitions\": [\"p0\"],",
+      "          \"access_type\": \"ALL\",",
+      "          \"loops\": 1,",
+      "          \"rows\": 10,",
+      "          \"cost\": \"COST_REPLACED\",",
+      "          \"filtered\": 100,",
+      "          \"attached_condition\": \"t1.a in (2,3,4)\"",
+      "        }",
+      "      }",
+      "    ]",
+      "  }",
+      "}"
+    ],
+    [
+      "ANALYZE",
+      "{",
+      "  \"query_optimization\": {",
+      "    \"r_total_time_ms\": \"REPLACED\"",
+      "  },",
+      "  \"query_block\": {",
+      "    \"select_id\": 1,",
+      "    \"cost\": \"REPLACED\",",
+      "    \"r_loops\": 1,",
+      "    \"r_total_time_ms\": \"REPLACED\",",
+      "    \"nested_loop\": [",
+      "      {",
+      "        \"table\": {",
+      "          \"table_name\": \"t1\",",
+      "          \"partitions\": [\"p0\"],",
+      "          \"access_type\": \"ALL\",",
+      "          \"loops\": 1,",
+      "          \"r_loops\": 1,",
+      "          \"rows\": 10,",
+      "          \"r_rows\": 10,",
+      "          \"cost\": \"REPLACED\",",
+      "          \"r_table_time_ms\": \"REPLACED\",",
+      "          \"r_other_time_ms\": \"REPLACED\",",
+      "          \"r_engine_stats\": REPLACED,",
+      "          \"filtered\": 100,",
+      "          \"r_total_filtered\": 30,",
+      "          \"attached_condition\": \"t1.a in (2,3,4)\",",
+      "          \"r_filtered\": 30",
+      "        }",
+      "      }",
+      "    ]",
+      "  }",
+      "}"
+    ],
+    [
+      "ANALYZE",
+      "{",
+      "  \"query_optimization\": {",
+      "    \"r_total_time_ms\": \"REPLACED\"",
+      "  },",
+      "  \"query_block\": {",
+      "    \"select_id\": 1,",
+      "    \"r_total_time_ms\": \"REPLACED\",",
+      "    \"buffer\": {",
+      "      \"table\": {",
+      "        \"update\": 1,",
+      "        \"table_name\": \"t1\",",
+      "        \"partitions\": [\"p0\"],",
+      "        \"access_type\": \"ALL\",",
+      "        \"rows\": 10,",
+      "        \"r_rows\": 10,",
+      "        \"r_total_filtered\": 30,",
+      "        \"r_table_time_ms\": \"REPLACED\",",
+      "        \"r_other_time_ms\": \"REPLACED\",",
+      "        \"r_engine_stats\": REPLACED,",
+      "        \"attached_condition\": \"t1.a in (2,3,4)\",",
+      "        \"r_filtered\": 30",
+      "      }",
+      "    }",
+      "  }",
+      "}"
+    ],
+    [
+      "ANALYZE",
+      "{",
+      "  \"query_optimization\": {",
+      "    \"r_total_time_ms\": \"REPLACED\"",
+      "  },",
+      "  \"query_block\": {",
+      "    \"select_id\": 1,",
+      "    \"r_total_time_ms\": \"REPLACED\",",
+      "    \"table\": {",
+      "      \"delete\": 1,",
+      "      \"table_name\": \"t1\",",
+      "      \"partitions\": [\"p0\"],",
+      "      \"access_type\": \"ALL\",",
+      "      \"rows\": 10,",
+      "      \"r_rows\": 10,",
+      "      \"r_total_filtered\": 0,",
+      "      \"r_table_time_ms\": \"REPLACED\",",
+      "      \"r_other_time_ms\": \"REPLACED\",",
+      "      \"r_engine_stats\": REPLACED,",
+      "      \"attached_condition\": \"t1.a in (20,30,40)\",",
+      "      \"r_filtered\": 0",
+      "    }",
+      "  }",
+      "}"
+    ],
+    []
+  ]
+}

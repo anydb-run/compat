@@ -1,0 +1,142 @@
+{
+  "name": "win_big-mdev-11697",
+  "category": "other",
+  "source": "mysql-test/main/win_big-mdev-11697.test",
+  "statement_li": [
+    {
+      "line": 3,
+      "sql": "set max_recursive_iterations=200000"
+    },
+    {
+      "line": 4,
+      "sql": "create table test_table (id int, random_data varchar(36), static_int int, static_varchar varchar(10))"
+    },
+    {
+      "line": 6,
+      "sql": "insert into test_table(id, random_data, static_int, static_varchar)\nselect id, random_data, 42, 'Hello'\n    from (\n        with recursive data_generator(id, random_data) as (\n                select 1 as id, uuid() as random_data\n                union all\n                select id + 1, uuid() from data_generator where id < 1000\n            )\n        select * from data_generator\n    ) as a"
+    },
+    {
+      "line": 17,
+      "sql": "commit"
+    },
+    {
+      "line": 19,
+      "sql": "analyze table test_table"
+    },
+    {
+      "line": 21,
+      "sql": "explain select * from (select id, lead(id) over(order by id) next_id from test_table order by id) a limit 10"
+    },
+    {
+      "line": 23,
+      "sql": "select * from (select id, lead(id) over(order by id) next_id from test_table order by id) a limit 10"
+    },
+    {
+      "line": 25,
+      "sql": "drop table if exists test_table"
+    },
+    {
+      "line": 27,
+      "sql": "create table test_table (id int, random_data varchar(36), static_int int, static_varchar varchar(10))"
+    },
+    {
+      "line": 29,
+      "sql": "insert into test_table(id, random_data, static_int, static_varchar)\nselect id, random_data, 42, 'Hello'\n    from (\n        with recursive data_generator(id, random_data) as (\n                select 1 as id, uuid() as random_data\n                union all\n                select id + 1, uuid() from data_generator where id < 100000\n            )\n        select * from data_generator\n    ) as a"
+    },
+    {
+      "line": 40,
+      "sql": "commit"
+    },
+    {
+      "line": 42,
+      "sql": "analyze table test_table"
+    },
+    {
+      "line": 44,
+      "sql": "explain select * from (select id, lead(id) over(order by id) next_id from test_table order by id) a limit 10"
+    },
+    {
+      "line": 46,
+      "sql": "flush status"
+    },
+    {
+      "line": 47,
+      "sql": "select * from (select id, lead(id) over(order by id) next_id from test_table order by id) a limit 10"
+    },
+    {
+      "line": 48,
+      "sql": "select variable_name,\n       case when variable_value > 0 then 'WITH PASSES' else 'NO PASSES' end as exp\nfrom information_schema.session_status\nwhere variable_name like 'Sort_merge_passes'"
+    },
+    {
+      "line": 53,
+      "sql": "drop table test_table"
+    },
+    {
+      "line": 54,
+      "sql": "set max_recursive_iterations=default"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.test_table\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.test_table\tanalyze\tstatus\tOK"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t1000",
+      "2\tDERIVED\ttest_table\tALL\tNULL\tNULL\tNULL\tNULL\t1000\tUsing temporary; Using filesort"
+    ],
+    [
+      "id\tnext_id",
+      "1\t2",
+      "2\t3",
+      "3\t4",
+      "4\t5",
+      "5\t6",
+      "6\t7",
+      "7\t8",
+      "8\t9",
+      "9\t10",
+      "10\t11"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.test_table\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.test_table\tanalyze\tstatus\tOK"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t100000",
+      "2\tDERIVED\ttest_table\tALL\tNULL\tNULL\tNULL\tNULL\t100000\tUsing temporary; Using filesort"
+    ],
+    [],
+    [
+      "id\tnext_id",
+      "1\t2",
+      "2\t3",
+      "3\t4",
+      "4\t5",
+      "5\t6",
+      "6\t7",
+      "7\t8",
+      "8\t9",
+      "9\t10",
+      "10\t11"
+    ],
+    [
+      "variable_name\texp",
+      "SORT_MERGE_PASSES\tWITH PASSES"
+    ],
+    [],
+    []
+  ]
+}

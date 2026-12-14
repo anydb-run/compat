@@ -1,0 +1,110 @@
+{
+  "name": "statistics_index_crash-7362",
+  "category": "other",
+  "source": "mysql-test/main/statistics_index_crash-7362.test",
+  "statement_li": [
+    {
+      "line": 8,
+      "sql": "CREATE TABLE t1 (a longtext, FULLTEXT KEY (`a`)) ENGINE=InnoDB"
+    },
+    {
+      "line": 9,
+      "sql": "INSERT INTO t1 VALUES (unhex('3E0D0A4141414142334E7A6143317963324541414141424977414141674541726D'))"
+    },
+    {
+      "line": 10,
+      "sql": "ANALYZE TABLE t1 PERSISTENT FOR ALL"
+    },
+    {
+      "line": 12,
+      "sql": "SELECT * FROM mysql.index_stats WHERE index_name='a' AND table_name='t1'",
+      "sorted": true
+    },
+    {
+      "line": 13,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 15,
+      "sql": "CREATE TABLE t1 (a longtext, FULLTEXT KEY (`a`)) ENGINE=MyISAM"
+    },
+    {
+      "line": 16,
+      "sql": "INSERT INTO t1 VALUES (unhex('3E0D0A4141414142334E7A6143317963324541414141424977414141674541726D'))"
+    },
+    {
+      "line": 17,
+      "sql": "ANALYZE TABLE t1 PERSISTENT FOR ALL"
+    },
+    {
+      "line": 19,
+      "sql": "SELECT * FROM mysql.index_stats WHERE index_name='a' AND table_name='t1'",
+      "sorted": true
+    },
+    {
+      "line": 20,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 22,
+      "sql": "CREATE TABLE geom (g GEOMETRY NOT NULL, SPATIAL INDEX(g)) ENGINE=MyISAM"
+    },
+    {
+      "line": 23,
+      "sql": "INSERT INTO geom VALUES\n    (MultiPolygonFromText('MULTIPOLYGON(((28 26,28 0,84 0,84 42,28 26),(52 18,66 23,73 9,48 6,52 18)),((59 18,67 18,67 13,59 13,59 18)))')),\n    (MPolyFromText('MULTIPOLYGON(((28 26,28 0,84 0,84 42,28 26),(52 18,66 23,73 9,48 6,52 18)),((59 18,67 18,67 13,59 13,59 18)))')),\n    (MPolyFromWKB(AsWKB(MultiPolygon(Polygon(LineString(Point(0, 3), Point(3, 3), Point(3, 0), Point(0, 3)))))))"
+    },
+    {
+      "line": 27,
+      "sql": "ANALYZE TABLE geom PERSISTENT FOR ALL"
+    },
+    {
+      "line": 29,
+      "sql": "SELECT * FROM mysql.index_stats WHERE index_name='g' AND table_name='geom'",
+      "sorted": true
+    },
+    {
+      "line": 30,
+      "sql": "DROP TABLE geom"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t1\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.t1\tanalyze\tWarning\tEngine-independent statistics are not collected for column 'a'",
+      "test.t1\tanalyze\tstatus\tOK"
+    ],
+    [
+      "db_name\ttable_name\tindex_name\tprefix_arity\tavg_frequency",
+      "test\tt1\ta\t1\tNULL"
+    ],
+    [],
+    [],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t1\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.t1\tanalyze\tWarning\tEngine-independent statistics are not collected for column 'a'",
+      "test.t1\tanalyze\tstatus\tOK"
+    ],
+    [
+      "db_name\ttable_name\tindex_name\tprefix_arity\tavg_frequency",
+      "test\tt1\ta\t1\tNULL"
+    ],
+    [],
+    [],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.geom\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.geom\tanalyze\tstatus\tOK"
+    ],
+    [
+      "db_name\ttable_name\tindex_name\tprefix_arity\tavg_frequency",
+      "test\tgeom\tg\t1\tNULL"
+    ],
+    []
+  ]
+}

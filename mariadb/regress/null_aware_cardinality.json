@@ -1,0 +1,269 @@
+{
+  "name": "null_aware_cardinality",
+  "category": "other",
+  "source": "mysql-test/main/null_aware_cardinality.test",
+  "statement_li": [
+    {
+      "line": 4,
+      "sql": "CREATE TABLE t1 (a INT, b INT)"
+    },
+    {
+      "line": 5,
+      "sql": "INSERT INTO t1 VALUES (1, 1), (2, 2000),(3,300)"
+    },
+    {
+      "line": 7,
+      "sql": "ANALYZE TABLE t1 PERSISTENT FOR ALL"
+    },
+    {
+      "line": 10,
+      "sql": "CREATE TABLE t2 (a INT, b INT, KEY key_b(b))"
+    },
+    {
+      "line": 12,
+      "sql": "INSERT INTO t2 SELECT seq/100,  NULL FROM seq_1_to_1000"
+    },
+    {
+      "line": 14,
+      "sql": "ANALYZE TABLE t2 PERSISTENT FOR ALL"
+    },
+    {
+      "line": 19,
+      "sql": "EXPLAIN EXTENDED SELECT * FROM t1 JOIN t2 ON t1.a = t2.a AND t1.b = t2.b"
+    },
+    {
+      "line": 23,
+      "sql": "EXPLAIN EXTENDED SELECT * FROM t1 JOIN t2 ON t1.a = t2.a AND t1.b <=> t2.b"
+    },
+    {
+      "line": 26,
+      "sql": "INSERT INTO t2 SELECT 1, 1 FROM seq_1_to_100"
+    },
+    {
+      "line": 28,
+      "sql": "ANALYZE TABLE t2 PERSISTENT FOR COLUMNS (b) INDEXES (key_b)"
+    },
+    {
+      "line": 30,
+      "sql": "EXPLAIN EXTENDED SELECT * FROM t1 JOIN t2 ON t1.a = t2.a AND t1.b = t2.b"
+    },
+    {
+      "line": 33,
+      "sql": "CREATE TABLE t3 (a INT, b INT, KEY key_ab(a,b))"
+    },
+    {
+      "line": 35,
+      "sql": "INSERT INTO t3 SELECT seq/100,  NULL FROM seq_1_to_1000"
+    },
+    {
+      "line": 37,
+      "sql": "ANALYZE TABLE t3 PERSISTENT FOR COLUMNS(b) INDEXES(key_ab)"
+    },
+    {
+      "line": 41,
+      "sql": "EXPLAIN EXTENDED SELECT * FROM t1 JOIN t3 ON t1.a = t3.a AND t1.b = t3.b"
+    },
+    {
+      "line": 45,
+      "sql": "EXPLAIN EXTENDED SELECT * FROM t1 JOIN t3 ON t1.a = t3.a"
+    },
+    {
+      "line": 47,
+      "sql": "EXPLAIN EXTENDED SELECT * FROM t1 JOIN t3 ON t1.a = t3.a AND t1.b <=> t3.b"
+    },
+    {
+      "line": 49,
+      "sql": "EXPLAIN EXTENDED SELECT * FROM t1 JOIN t3 ON t1.a = t3.a AND t3.b is NULL"
+    },
+    {
+      "line": 52,
+      "sql": "INSERT INTO t3 SELECT 1, 1 FROM seq_1_to_100"
+    },
+    {
+      "line": 54,
+      "sql": "ANALYZE TABLE t3 PERSISTENT FOR COLUMNS (b) INDEXES (key_ab)"
+    },
+    {
+      "line": 56,
+      "sql": "EXPLAIN EXTENDED SELECT * FROM t1 JOIN t3 ON t1.a = t3.a AND t1.b = t3.b"
+    },
+    {
+      "line": 59,
+      "sql": "CREATE TABLE t4 (a INT, b INT, c INT, KEY key_abc(a,b,c))"
+    },
+    {
+      "line": 62,
+      "sql": "INSERT INTO t4 SELECT seq/10,  NULL, seq/10 FROM seq_1_to_1000"
+    },
+    {
+      "line": 64,
+      "sql": "ANALYZE TABLE t4 PERSISTENT FOR COLUMNS(b) INDEXES(key_abc)"
+    },
+    {
+      "line": 68,
+      "sql": "EXPLAIN EXTENDED SELECT * FROM t1 JOIN t4 ON t1.a = t4.a AND t1.b = t4.b"
+    },
+    {
+      "line": 70,
+      "sql": "EXPLAIN EXTENDED SELECT * FROM t1 JOIN t4 ON t1.a = t4.a AND t1.b = t4.b and t1.b = t4.c"
+    },
+    {
+      "line": 73,
+      "sql": "EXPLAIN EXTENDED SELECT * FROM t1 JOIN t4 ON t1.a = t4.a"
+    },
+    {
+      "line": 75,
+      "sql": "EXPLAIN EXTENDED SELECT * FROM t1 JOIN t4 ON t1.a = t4.a AND t1.b <=> t4.c"
+    },
+    {
+      "line": 77,
+      "sql": "DROP TABLE t1, t2, t3, t4"
+    },
+    {
+      "line": 80,
+      "sql": "CREATE TABLE t1 (a VARCHAR(10))"
+    },
+    {
+      "line": 81,
+      "sql": "INSERT INTO t1 SELECT seq FROM seq_1_to_10"
+    },
+    {
+      "line": 83,
+      "sql": "CREATE TABLE t2 (\n  a VARCHAR(10),\n  b VARCHAR(10),\n  INDEX i1(a, b(5))\n)"
+    },
+    {
+      "line": 88,
+      "sql": "INSERT INTO t2 SELECT seq, NULL FROM seq_1_to_1000"
+    },
+    {
+      "line": 89,
+      "sql": "ANALYZE TABLE t2 PERSISTENT FOR COLUMNS (b) INDEXES (i1)"
+    },
+    {
+      "line": 91,
+      "sql": "EXPLAIN SELECT * FROM t1, t2 WHERE t2.a=t1.a AND t2.b=t1.a"
+    },
+    {
+      "line": 93,
+      "sql": "DROP TABLE t1, t2"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t1\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.t1\tanalyze\tstatus\tOK"
+    ],
+    [],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t2\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.t2\tanalyze\tstatus\tTable is already up to date"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t3\t100.00\tUsing where",
+      "1\tSIMPLE\tt2\tref\tkey_b\tkey_b\t5\ttest.t1.b\t1\t100.00\tUsing where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t3\t100.00",
+      "1\tSIMPLE\tt2\tref\tkey_b\tkey_b\t5\ttest.t1.b\t11\t100.00\tUsing index condition; Using where"
+    ],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t2\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.t2\tanalyze\tstatus\tOK"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t3\t100.00\tUsing where",
+      "1\tSIMPLE\tt2\tref\tkey_b\tkey_b\t5\ttest.t1.b\t100\t100.00\tUsing where"
+    ],
+    [],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t3\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.t3\tanalyze\tstatus\tTable is already up to date"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t3\t100.00\tUsing where",
+      "1\tSIMPLE\tt3\tref\tkey_ab\tkey_ab\t10\ttest.t1.a,test.t1.b\t1\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t3\t100.00\tUsing where",
+      "1\tSIMPLE\tt3\tref\tkey_ab\tkey_ab\t5\ttest.t1.a\t90\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t3\t100.00\tUsing where",
+      "1\tSIMPLE\tt3\tref\tkey_ab\tkey_ab\t10\ttest.t1.a,test.t1.b\t11\t100.00\tUsing where; Using index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t3\t100.00\tUsing where",
+      "1\tSIMPLE\tt3\tref\tkey_ab\tkey_ab\t10\ttest.t1.a,const\t11\t100.00\tUsing where; Using index"
+    ],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t3\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.t3\tanalyze\tstatus\tOK"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t3\t100.00\tUsing where",
+      "1\tSIMPLE\tt3\tref\tkey_ab\tkey_ab\t10\ttest.t1.a,test.t1.b\t100\t100.00\tUsing index"
+    ],
+    [],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t4\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.t4\tanalyze\tstatus\tTable is already up to date"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t3\t100.00\tUsing where",
+      "1\tSIMPLE\tt4\tref\tkey_abc\tkey_abc\t10\ttest.t1.a,test.t1.b\t1\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t3\t100.00\tUsing where",
+      "1\tSIMPLE\tt4\tref\tkey_abc\tkey_abc\t15\ttest.t1.a,test.t1.b,test.t1.b\t1\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t3\t100.00\tUsing where",
+      "1\tSIMPLE\tt4\tref\tkey_abc\tkey_abc\t5\ttest.t1.a\t9\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t3\t100.00\tUsing where",
+      "1\tSIMPLE\tt4\tref\tkey_abc\tkey_abc\t5\ttest.t1.a\t9\t100.00\tUsing where; Using index"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t2\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.t2\tanalyze\tstatus\tTable is already up to date"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t10\tUsing where",
+      "1\tSIMPLE\tt2\tref\ti1\ti1\t66\ttest.t1.a,test.t1.a\t1\tUsing where"
+    ],
+    []
+  ]
+}

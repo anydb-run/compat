@@ -1,0 +1,197 @@
+{
+  "name": "json_equals",
+  "category": "type",
+  "source": "mysql-test/main/json_equals.test",
+  "statement_li": [
+    {
+      "line": 2,
+      "sql": "select json_equals(\"{}\", \"{}\")"
+    },
+    {
+      "line": 4,
+      "sql": "select json_equals(\"{}\", \"[]\")"
+    },
+    {
+      "line": 6,
+      "sql": "select json_equals(\"{}\", NULL)"
+    },
+    {
+      "line": 8,
+      "sql": "select json_equals(\"\", \"\")"
+    },
+    {
+      "line": 10,
+      "sql": "select json_equals(\"\", 1)"
+    },
+    {
+      "line": 12,
+      "sql": "select json_equals(now(), now())"
+    },
+    {
+      "line": 14,
+      "sql": "select json_equals('{\"a\":[1, 2, 3]}', '{\"a\":[1, 2, 3, 4]}')"
+    },
+    {
+      "line": 16,
+      "sql": "select json_equals('{\"a\":[1, 2, 3]}', '{\"a\":[1, 2, 3]}')"
+    },
+    {
+      "line": 18,
+      "sql": "select json_equals('{\"țanțoș\":[1, 2, \"ț\", {\"some uâß€\":\"uâßr\"}]}',\n                   '{\"țanțoș\":[1, 2, \"ț\", {\"some uâß€\":\"uâßr\"}]}') as je"
+    },
+    {
+      "line": 21,
+      "sql": "select json_equals('{\"a\" : [0.123456789123456789], \"b\" : [1, 2, 3]}',\n                   '{\"b\" : [1, 2, 3], \"a\" : [0.123456789123456789]}') as je"
+    },
+    {
+      "line": 27,
+      "sql": "with recursive rec_json (step, obj) as (\n  select 1, cast('{\"key\":\"value\"}' as varchar(1000))\n  union\n  select r.step + 1, JSON_INSERT('{}', '$.obj', JSON_QUERY(r.obj, '$'))\n  from rec_json r\n  where r.step < 10\n)\nselect step, obj, json_equals(obj, obj) from rec_json"
+    },
+    {
+      "line": 39,
+      "sql": "select json_equals('{\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"key\": \"value\"}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}',\n'{\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"key\": \"value\"}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}') as 31_levels"
+    },
+    {
+      "line": 45,
+      "sql": "select json_equals('{\"obj\":{\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"key\": \"value\"}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}',\n'{\"obj\":{\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"key\": \"value\"}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}') as 32_levels"
+    },
+    {
+      "line": 53,
+      "sql": "create table t1 (a varchar(200) character set latin1)"
+    },
+    {
+      "line": 54,
+      "sql": "create table t2 (a varchar(200) character set utf8)"
+    },
+    {
+      "line": 55,
+      "sql": "insert into t1 values (UNHEX('22CA22'))"
+    },
+    {
+      "line": 56,
+      "sql": "set names utf8"
+    },
+    {
+      "line": 57,
+      "sql": "insert into t2 values (UNHEX('22C38A22'))"
+    },
+    {
+      "line": 59,
+      "sql": "select a from t1"
+    },
+    {
+      "line": 60,
+      "sql": "select hex(a) from t1"
+    },
+    {
+      "line": 61,
+      "sql": "select a from t2"
+    },
+    {
+      "line": 62,
+      "sql": "select hex(a) from t2"
+    },
+    {
+      "line": 64,
+      "sql": "select t1.a, t2.a, t1.a = t2.a,\n       json_valid(t1.a), json_valid(t2.a), json_equals(t1.a, t2.a)\nfrom t1, t2"
+    },
+    {
+      "line": 68,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 69,
+      "sql": "drop table t2"
+    }
+  ],
+  "expected_li": [
+    [
+      "json_equals(\"{}\", \"{}\")",
+      "1"
+    ],
+    [
+      "json_equals(\"{}\", \"[]\")",
+      "0"
+    ],
+    [
+      "json_equals(\"{}\", NULL)",
+      "NULL"
+    ],
+    [
+      "json_equals(\"\", \"\")",
+      "NULL"
+    ],
+    [
+      "json_equals(\"\", 1)",
+      "NULL"
+    ],
+    [
+      "json_equals(now(), now())",
+      "NULL"
+    ],
+    [
+      "json_equals('{\"a\":[1, 2, 3]}', '{\"a\":[1, 2, 3, 4]}')",
+      "0"
+    ],
+    [
+      "json_equals('{\"a\":[1, 2, 3]}', '{\"a\":[1, 2, 3]}')",
+      "1"
+    ],
+    [
+      "je",
+      "1"
+    ],
+    [
+      "je",
+      "1"
+    ],
+    [
+      "step\tobj\tjson_equals(obj, obj)",
+      "1\t{\"key\":\"value\"}\t1",
+      "2\t{\"obj\": {\"key\": \"value\"}}\t1",
+      "3\t{\"obj\": {\"obj\": {\"key\": \"value\"}}}\t1",
+      "4\t{\"obj\": {\"obj\": {\"obj\": {\"key\": \"value\"}}}}\t1",
+      "5\t{\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"key\": \"value\"}}}}}\t1",
+      "6\t{\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"key\": \"value\"}}}}}}\t1",
+      "7\t{\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"key\": \"value\"}}}}}}}\t1",
+      "8\t{\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"key\": \"value\"}}}}}}}}\t1",
+      "9\t{\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"key\": \"value\"}}}}}}}}}\t1",
+      "10\t{\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"obj\": {\"key\": \"value\"}}}}}}}}}}\t1"
+    ],
+    [
+      "31_levels",
+      "1"
+    ],
+    [
+      "32_levels",
+      "1"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "\"Ê\""
+    ],
+    [
+      "hex(a)",
+      "22CA22"
+    ],
+    [
+      "a",
+      "\"Ê\""
+    ],
+    [
+      "hex(a)",
+      "22C38A22"
+    ],
+    [
+      "a\ta\tt1.a = t2.a\tjson_valid(t1.a)\tjson_valid(t2.a)\tjson_equals(t1.a, t2.a)",
+      "\"Ê\"\t\"Ê\"\t1\t1\t1\t1"
+    ],
+    [],
+    []
+  ]
+}

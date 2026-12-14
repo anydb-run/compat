@@ -1,0 +1,114 @@
+{
+  "name": "win_nth_value",
+  "category": "other",
+  "source": "mysql-test/main/win_nth_value.test",
+  "statement_li": [
+    {
+      "line": 1,
+      "sql": "create table t1 (\n  pk int primary key,\n  a int,\n  b int,\n  c char(10),\n  d decimal(10, 3),\n  e real\n)"
+    },
+    {
+      "line": 10,
+      "sql": "insert into t1 values\n( 1, 0, 1,    'one',    0.1,  0.001),\n( 2, 0, 2,    'two',    0.2,  0.002),\n( 3, 0, 3,    'three',  0.3,  0.003),\n( 4, 1, 2,    'three',  0.4,  0.004),\n( 5, 1, 1,    'two',    0.5,  0.005),\n( 6, 1, 1,    'one',    0.6,  0.006),\n( 7, 2, NULL, 'n_one',  0.5,  0.007),\n( 8, 2, 1,    'n_two',  NULL, 0.008),\n( 9, 2, 2,    NULL,     0.7,  0.009),\n(10, 2, 0,    'n_four', 0.8,  0.010),\n(11, 2, 10,   NULL,     0.9,  NULL)"
+    },
+    {
+      "line": 23,
+      "sql": "select pk,\n       nth_value(pk, 1) over (order by pk),\n       nth_value(pk, 2) over (order by pk),\n       nth_value(pk, 0) over (order by pk),\n       nth_value(pk, -1) over (order by pk),\n       nth_value(pk, -2) over (order by pk)\nfrom t1\norder by pk asc"
+    },
+    {
+      "line": 32,
+      "sql": "select pk,\n       nth_value(pk, pk) over (order by pk),\n       nth_value(pk / 0.1, pk) over (order by pk)\nfrom t1\norder by pk asc"
+    },
+    {
+      "line": 38,
+      "sql": "select pk,\n       a,\n       nth_value(pk, pk) over (partition by a order by pk),\n       nth_value(pk, a + 1) over (partition by a order by pk)\nfrom t1\norder by pk asc"
+    },
+    {
+      "line": 45,
+      "sql": "select pk,\n       a,\n       nth_value(pk, 1) over (partition by a order by pk ROWS between 1 preceding and 1 following) as nth\nfrom t1"
+    },
+    {
+      "line": 50,
+      "sql": "select pk,\n       a,\n       nth_value(a, 1) over (order by a RANGE BETWEEN 1 preceding and 1 following) as nth1,\n       nth_value(a, 2) over (order by a RANGE BETWEEN 1 preceding and 1 following) as nth2,\n       nth_value(a, 3) over (order by a RANGE BETWEEN 1 preceding and 1 following) as nth3,\n       nth_value(a, 4) over (order by a RANGE BETWEEN 1 preceding and 1 following) as nth4,\n       nth_value(a, 5) over (order by a RANGE BETWEEN 1 preceding and 1 following) as nth5,\n       nth_value(a, 6) over (order by a RANGE BETWEEN 1 preceding and 1 following) as nth6,\n       nth_value(a, 7) over (order by a RANGE BETWEEN 1 preceding and 1 following) as nth7,\n       nth_value(a, 8) over (order by a RANGE BETWEEN 1 preceding and 1 following) as nth8,\n       nth_value(a, 9) over (order by a RANGE BETWEEN 1 preceding and 1 following) as nth9,\n       nth_value(a, 10) over (order by a RANGE BETWEEN 1 preceding and 1 following) as nth10,\n       nth_value(a, 11) over (order by a RANGE BETWEEN 1 preceding and 1 following) as nth11,\n       nth_value(a, 12) over (order by a RANGE BETWEEN 1 preceding and 1 following) as nth12\nfrom t1\norder by pk asc"
+    },
+    {
+      "line": 67,
+      "sql": "drop table t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "pk\tnth_value(pk, 1) over (order by pk)\tnth_value(pk, 2) over (order by pk)\tnth_value(pk, 0) over (order by pk)\tnth_value(pk, -1) over (order by pk)\tnth_value(pk, -2) over (order by pk)",
+      "1\t1\tNULL\tNULL\tNULL\tNULL",
+      "2\t1\t2\tNULL\tNULL\tNULL",
+      "3\t1\t2\tNULL\tNULL\tNULL",
+      "4\t1\t2\tNULL\tNULL\tNULL",
+      "5\t1\t2\tNULL\tNULL\tNULL",
+      "6\t1\t2\tNULL\tNULL\tNULL",
+      "7\t1\t2\tNULL\tNULL\tNULL",
+      "8\t1\t2\tNULL\tNULL\tNULL",
+      "9\t1\t2\tNULL\tNULL\tNULL",
+      "10\t1\t2\tNULL\tNULL\tNULL",
+      "11\t1\t2\tNULL\tNULL\tNULL"
+    ],
+    [
+      "pk\tnth_value(pk, pk) over (order by pk)\tnth_value(pk / 0.1, pk) over (order by pk)",
+      "1\t1\t10.0000",
+      "2\t2\t20.0000",
+      "3\t3\t30.0000",
+      "4\t4\t40.0000",
+      "5\t5\t50.0000",
+      "6\t6\t60.0000",
+      "7\t7\t70.0000",
+      "8\t8\t80.0000",
+      "9\t9\t90.0000",
+      "10\t10\t100.0000",
+      "11\t11\t110.0000"
+    ],
+    [
+      "pk\ta\tnth_value(pk, pk) over (partition by a order by pk)\tnth_value(pk, a + 1) over (partition by a order by pk)",
+      "1\t0\t1\t1",
+      "2\t0\t2\t1",
+      "3\t0\t3\t1",
+      "4\t1\tNULL\tNULL",
+      "5\t1\tNULL\t5",
+      "6\t1\tNULL\t5",
+      "7\t2\tNULL\tNULL",
+      "8\t2\tNULL\tNULL",
+      "9\t2\tNULL\t9",
+      "10\t2\tNULL\t9",
+      "11\t2\tNULL\t9"
+    ],
+    [
+      "pk\ta\tnth",
+      "1\t0\t1",
+      "2\t0\t1",
+      "3\t0\t2",
+      "4\t1\t4",
+      "5\t1\t4",
+      "6\t1\t5",
+      "7\t2\t7",
+      "8\t2\t7",
+      "9\t2\t8",
+      "10\t2\t9",
+      "11\t2\t10"
+    ],
+    [
+      "pk\ta\tnth1\tnth2\tnth3\tnth4\tnth5\tnth6\tnth7\tnth8\tnth9\tnth10\tnth11\tnth12",
+      "1\t0\t0\t0\t0\t1\t1\t1\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL",
+      "2\t0\t0\t0\t0\t1\t1\t1\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL",
+      "3\t0\t0\t0\t0\t1\t1\t1\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL",
+      "4\t1\t0\t0\t0\t1\t1\t1\t2\t2\t2\t2\t2\tNULL",
+      "5\t1\t0\t0\t0\t1\t1\t1\t2\t2\t2\t2\t2\tNULL",
+      "6\t1\t0\t0\t0\t1\t1\t1\t2\t2\t2\t2\t2\tNULL",
+      "7\t2\t1\t1\t1\t2\t2\t2\t2\t2\tNULL\tNULL\tNULL\tNULL",
+      "8\t2\t1\t1\t1\t2\t2\t2\t2\t2\tNULL\tNULL\tNULL\tNULL",
+      "9\t2\t1\t1\t1\t2\t2\t2\t2\t2\tNULL\tNULL\tNULL\tNULL",
+      "10\t2\t1\t1\t1\t2\t2\t2\t2\t2\tNULL\tNULL\tNULL\tNULL",
+      "11\t2\t1\t1\t1\t2\t2\t2\t2\t2\tNULL\tNULL\tNULL\tNULL"
+    ],
+    []
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "name": "mysqltest_tracking_info_debug",
+  "category": "other",
+  "source": "mysql-test/main/mysqltest_tracking_info_debug.test",
+  "statement_li": [
+    {
+      "line": 7,
+      "sql": "set @save_session_track_system_variables=@@session_track_system_variables"
+    },
+    {
+      "line": 18,
+      "sql": "SET @old_debug= @@session.debug_dbug"
+    },
+    {
+      "line": 19,
+      "sql": "set debug_dbug=\"+d,dbug_session_tracker_parse_error\""
+    },
+    {
+      "line": 21,
+      "sql": "SET GLOBAL session_track_system_variables='query_cache_size'"
+    },
+    {
+      "line": 22,
+      "sql": "set debug_dbug=@old_debug"
+    },
+    {
+      "line": 23,
+      "sql": "SELECT @@global.session_track_system_variables"
+    },
+    {
+      "line": 25,
+      "sql": "SET GLOBAL event_scheduler=1"
+    },
+    {
+      "line": 27,
+      "sql": "SET GLOBAL session_track_system_variables=default"
+    },
+    {
+      "line": 28,
+      "sql": "SET GLOBAL event_scheduler=default"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [
+      "ERROR HY001: Out of memory; restart server and try again (needed 1 bytes)"
+    ],
+    [],
+    [
+      "@@global.session_track_system_variables",
+      "NULL"
+    ],
+    [],
+    [],
+    []
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "name": "ps_max_subselect-5113",
+  "category": "other",
+  "source": "mysql-test/main/ps_max_subselect-5113.test",
+  "statement_li": [
+    {
+      "line": 5,
+      "sql": "CREATE TABLE t1 (b INT NOT NULL)"
+    },
+    {
+      "line": 6,
+      "sql": "INSERT INTO t1 VALUES (0),(8)"
+    },
+    {
+      "line": 8,
+      "sql": "PREPARE stmt FROM '\n SELECT 1 FROM t1 AS o\n   WHERE o.b >= ALL (\n     SELECT a2.b FROM t1 AS a1 LEFT JOIN t1 AS a2 ON ( a2.b = a1.b )\n     WHERE a1.b <= a2.b\n  )\n'"
+    },
+    {
+      "line": 16,
+      "sql": "EXECUTE stmt"
+    },
+    {
+      "line": 17,
+      "sql": "EXECUTE stmt"
+    },
+    {
+      "line": 19,
+      "sql": "DROP TABLE t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [
+      "1",
+      "1"
+    ],
+    [
+      "1",
+      "1"
+    ],
+    []
+  ]
+}

@@ -1,0 +1,714 @@
+{
+  "name": "func_sapdb",
+  "category": "func",
+  "source": "mysql-test/main/func_sapdb.test",
+  "statement_li": [
+    {
+      "line": 2,
+      "sql": "drop table if exists t1, test"
+    },
+    {
+      "line": 9,
+      "sql": "select extract(DAY_MICROSECOND FROM \"1999-01-02 10:11:12.000123\")"
+    },
+    {
+      "line": 10,
+      "sql": "select extract(HOUR_MICROSECOND FROM \"1999-01-02 10:11:12.000123\")"
+    },
+    {
+      "line": 11,
+      "sql": "select extract(MINUTE_MICROSECOND FROM \"1999-01-02 10:11:12.000123\")"
+    },
+    {
+      "line": 12,
+      "sql": "select extract(SECOND_MICROSECOND FROM \"1999-01-02 10:11:12.000123\")"
+    },
+    {
+      "line": 13,
+      "sql": "select extract(MICROSECOND FROM \"1999-01-02 10:11:12.000123\")"
+    },
+    {
+      "line": 14,
+      "sql": "select date_format(\"1997-12-31 23:59:59.000002\", \"%f\")"
+    },
+    {
+      "line": 16,
+      "sql": "select date_add(\"1997-12-31 23:59:59.000002\",INTERVAL \"10000 99:99:99.999999\" DAY_MICROSECOND) as exp"
+    },
+    {
+      "line": 17,
+      "sql": "select date_add(\"1997-12-31 23:59:59.000002\",INTERVAL \"10000:99:99.999999\" HOUR_MICROSECOND) as exp"
+    },
+    {
+      "line": 18,
+      "sql": "select date_add(\"1997-12-31 23:59:59.000002\",INTERVAL \"10000:99.999999\" MINUTE_MICROSECOND) as exp"
+    },
+    {
+      "line": 19,
+      "sql": "select date_add(\"1997-12-31 23:59:59.000002\",INTERVAL \"10000.999999\" SECOND_MICROSECOND) as exp"
+    },
+    {
+      "line": 20,
+      "sql": "select date_add(\"1997-12-31 23:59:59.000002\",INTERVAL \"999999\" MICROSECOND) as exp"
+    },
+    {
+      "line": 22,
+      "sql": "select date_sub(\"1998-01-01 00:00:00.000001\",INTERVAL \"1 1:1:1.000002\" DAY_MICROSECOND) as exp"
+    },
+    {
+      "line": 23,
+      "sql": "select date_sub(\"1998-01-01 00:00:00.000001\",INTERVAL \"1:1:1.000002\" HOUR_MICROSECOND) as exp"
+    },
+    {
+      "line": 24,
+      "sql": "select date_sub(\"1998-01-01 00:00:00.000001\",INTERVAL \"1:1.000002\" MINUTE_MICROSECOND) as exp"
+    },
+    {
+      "line": 25,
+      "sql": "select date_sub(\"1998-01-01 00:00:00.000001\",INTERVAL \"1.000002\" SECOND_MICROSECOND) as exp"
+    },
+    {
+      "line": 26,
+      "sql": "select date_sub(\"1998-01-01 00:00:00.000001\",INTERVAL \"000002\" MICROSECOND) as exp"
+    },
+    {
+      "line": 29,
+      "sql": "select adddate(\"1997-12-31 23:59:59.000001\", 10)"
+    },
+    {
+      "line": 30,
+      "sql": "select subdate(\"1997-12-31 23:59:59.000001\", 10)"
+    },
+    {
+      "line": 32,
+      "sql": "select datediff(\"1997-12-31 23:59:59.000001\",\"1997-12-30\")"
+    },
+    {
+      "line": 33,
+      "sql": "select datediff(\"1997-11-30 23:59:59.000001\",\"1997-12-31\")"
+    },
+    {
+      "line": 34,
+      "sql": "SET @@SQL_MODE=\"ALLOW_INVALID_DATES\""
+    },
+    {
+      "line": 35,
+      "sql": "select datediff(\"1997-11-31 23:59:59.000001\",\"1997-12-31\")"
+    },
+    {
+      "line": 36,
+      "sql": "SET @@SQL_MODE=\"\""
+    },
+    {
+      "line": 39,
+      "sql": "select datediff(\"1997-11-31 23:59:59.000001\",\"1997-12-31\")"
+    },
+    {
+      "line": 40,
+      "sql": "select datediff(\"1997-11-30 23:59:59.000001\",null)"
+    },
+    {
+      "line": 42,
+      "sql": "select weekofyear(\"1997-11-30 23:59:59.000001\")"
+    },
+    {
+      "line": 44,
+      "sql": "select makedate(03,1)"
+    },
+    {
+      "line": 45,
+      "sql": "select makedate('0003',1)"
+    },
+    {
+      "line": 46,
+      "sql": "select makedate(1997,1)"
+    },
+    {
+      "line": 47,
+      "sql": "select makedate(1997,0)"
+    },
+    {
+      "line": 48,
+      "sql": "select makedate(9999,365)"
+    },
+    {
+      "line": 49,
+      "sql": "select makedate(9999,366)"
+    },
+    {
+      "line": 50,
+      "sql": "select makedate(100,1)"
+    },
+    {
+      "line": 54,
+      "sql": "select addtime(\"1997-12-31 23:59:59.999999\", \"1 1:1:1.000002\") as exp"
+    },
+    {
+      "line": 55,
+      "sql": "select subtime(\"1997-12-31 23:59:59.000001\", \"1 1:1:1.000002\") as exp"
+    },
+    {
+      "line": 56,
+      "sql": "select addtime(\"1997-12-31 23:59:59.999999\", \"1998-01-01 01:01:01.999999\") as exp"
+    },
+    {
+      "line": 57,
+      "sql": "select subtime(\"1997-12-31 23:59:59.999999\", \"1998-01-01 01:01:01.999999\") as exp"
+    },
+    {
+      "line": 58,
+      "sql": "select subtime(\"01:00:00.999999\", \"02:00:00.999998\") as exp"
+    },
+    {
+      "line": 59,
+      "sql": "select subtime(\"02:01:01.999999\", \"01:01:01.999999\") as exp"
+    },
+    {
+      "line": 63,
+      "sql": "select timediff(\"1997-01-01 23:59:59.000001\",\"1995-12-31 23:59:59.000002\") as exp"
+    },
+    {
+      "line": 64,
+      "sql": "select timediff(\"1997-12-31 23:59:59.000001\",\"1997-12-30 01:01:01.000002\") as exp"
+    },
+    {
+      "line": 65,
+      "sql": "select timediff(\"1997-12-30 23:59:59.000001\",\"1997-12-31 23:59:59.000002\") as exp"
+    },
+    {
+      "line": 66,
+      "sql": "select timediff(\"1997-12-31 23:59:59.000001\",\"23:59:59.000001\") as exp"
+    },
+    {
+      "line": 67,
+      "sql": "select timediff(\"2000:01:01 00:00:00\", \"2000:01:01 00:00:00.000001\") as exp"
+    },
+    {
+      "line": 68,
+      "sql": "select timediff(\"2005-01-11 15:48:49.999999\", \"2005-01-11 15:48:50\") as exp"
+    },
+    {
+      "line": 71,
+      "sql": "select maketime(10,11,12)"
+    },
+    {
+      "line": 72,
+      "sql": "select maketime(25,11,12)"
+    },
+    {
+      "line": 73,
+      "sql": "select maketime(-25,11,12)"
+    },
+    {
+      "line": 79,
+      "sql": "select timestamp(\"2001-12-01\", \"01:01:01.999999\")"
+    },
+    {
+      "line": 80,
+      "sql": "select timestamp(\"2001-13-01\", \"01:01:01.000001\")"
+    },
+    {
+      "line": 81,
+      "sql": "select timestamp(\"2001-12-01\", \"25:01:01\")"
+    },
+    {
+      "line": 82,
+      "sql": "select timestamp(\"2001-12-01 01:01:01.000100\")"
+    },
+    {
+      "line": 83,
+      "sql": "select timestamp(\"2001-12-01\")"
+    },
+    {
+      "line": 84,
+      "sql": "select day(\"1997-12-31 23:59:59.000001\")"
+    },
+    {
+      "line": 85,
+      "sql": "select date(\"1997-12-31 23:59:59.000001\")"
+    },
+    {
+      "line": 86,
+      "sql": "select date(\"1997-13-31 23:59:59.000001\")"
+    },
+    {
+      "line": 87,
+      "sql": "select time(\"1997-12-31 23:59:59.000001\")"
+    },
+    {
+      "line": 88,
+      "sql": "select time(\"1997-12-31 25:59:59.000001\")"
+    },
+    {
+      "line": 89,
+      "sql": "select microsecond(\"1997-12-31 23:59:59.000001\")"
+    },
+    {
+      "line": 92,
+      "sql": "create table t1\nselect makedate(1997,1) as f1,\n   addtime(cast(\"1997-12-31 23:59:59.000001\" as datetime(6)), \"1 1:1:1.000002\") as f2,\n   addtime(cast(\"23:59:59.999999\" as time(6)) , \"1 1:1:1.000002\") as f3,\n   timediff(\"1997-12-31 23:59:59.000001\",\"1997-12-30 01:01:01.000002\") as f4,\n   timediff(\"1997-12-30 23:59:59.000001\",\"1997-12-31 23:59:59.000002\") as f5,\n   maketime(10,11,12) as f6,\n   timestamp(cast(\"2001-12-01\" as date), \"01:01:01\") as f7,\n   date(\"1997-12-31 23:59:59.000001\") as f8,\n   time(\"1997-12-31 23:59:59.000001\") as f9"
+    },
+    {
+      "line": 102,
+      "sql": "describe t1"
+    },
+    {
+      "line": 105,
+      "sql": "select * from t1"
+    },
+    {
+      "line": 108,
+      "sql": "create table test(t1 datetime, t2 time, t3 time, t4 datetime)"
+    },
+    {
+      "line": 109,
+      "sql": "insert into test values\n('2001-01-01 01:01:01', '01:01:01', null, '2001-02-01 01:01:01'),\n('2001-01-01 01:01:01', '-01:01:01', '-23:59:59', \"1997-12-31 23:59:59.000001\"),\n('1997-12-31 23:59:59.000001', '-23:59:59', '-01:01:01', '2001-01-01 01:01:01'),\n('2001-01-01 01:01:01', '01:01:01', '-1 01:01:01', null),\n('2001-01-01 01:01:01', '-01:01:01', '1 01:01:01', '2001-01-01 01:01:01'),\n('2001-01-01 01:01:01', null, '-1 01:01:01', null),\n(null, null, null, null),\n('2001-01-01 01:01:01', '01:01:01', '1 01:01:01', '2001-01-01 01:01:01')"
+    },
+    {
+      "line": 119,
+      "sql": "SELECT ADDTIME(t1,t2) As ttt, ADDTIME(t2, t3) As qqq from test"
+    },
+    {
+      "line": 122,
+      "sql": "SELECT TIMEDIFF(t1, t4) As ttt, TIMEDIFF(t2, t3) As qqq,\n       TIMEDIFF(t3, t2) As eee, TIMEDIFF(t2, t4) As rrr from test"
+    },
+    {
+      "line": 126,
+      "sql": "drop table t1, test"
+    },
+    {
+      "line": 128,
+      "sql": "select addtime(\"-01:01:01.01\", \"-23:59:59.1\") as a"
+    },
+    {
+      "line": 129,
+      "sql": "select microsecond(\"1997-12-31 23:59:59.01\") as a"
+    },
+    {
+      "line": 130,
+      "sql": "select microsecond(19971231235959.01) as a"
+    },
+    {
+      "line": 131,
+      "sql": "select date_add(\"1997-12-31\",INTERVAL \"10.09\" SECOND_MICROSECOND) as a"
+    },
+    {
+      "line": 134,
+      "sql": "select str_to_date(\"2003-01-02 10:11:12.0012\", \"%Y-%m-%d %H:%i:%S.%f\")"
+    },
+    {
+      "line": 146,
+      "sql": "select timediff('2008-09-29 20:10:10','2008-09-30 20:10:10'),time('00:00:00') as exp"
+    },
+    {
+      "line": 147,
+      "sql": "select timediff('2008-09-29 20:10:10','2008-09-30 20:10:10')>time('00:00:00') as exp"
+    },
+    {
+      "line": 148,
+      "sql": "select timediff('2008-09-29 20:10:10','2008-09-30 20:10:10')<time('00:00:00') as exp"
+    },
+    {
+      "line": 151,
+      "sql": "SELECT CAST(time('-73:42:12') AS DECIMAL)"
+    },
+    {
+      "line": 159,
+      "sql": "SELECT TIMEDIFF(TIME('17:00:00'),TIME('17:00:00'))=TIME('00:00:00') AS 1Eq,\n       TIMEDIFF(TIME('17:59:00'),TIME('17:00:00'))=TIME('00:00:00') AS 1NEq1,\n       TIMEDIFF(TIME('18:00:00'),TIME('17:00:00'))=TIME('00:00:00') AS 1NEq2,\n       TIMEDIFF(TIME('17:00:00'),TIME('17:00:00'))=     '00:00:00'  AS 2Eq,\n       TIMEDIFF(TIME('17:59:00'),TIME('17:00:00'))=     '00:00:00'  AS 2NEq1,\n       TIMEDIFF(TIME('18:00:00'),TIME('17:00:00'))=     '00:00:00'  AS 2NEq2,\n       TIMEDIFF(TIME('17:00:00'),TIME('17:00:00'))=TIME(0)          AS 3Eq,\n       TIMEDIFF(TIME('17:59:00'),TIME('17:00:00'))=TIME(0)          AS 3NEq1,\n       TIMEDIFF(TIME('18:00:00'),TIME('17:00:00'))=TIME(0)          AS 3NEq2,\n       TIME(0) AS Time0, TIME('00:00:00') AS Time00, '00:00:00' AS Literal0000,\n       TIMEDIFF(TIME('17:59:00'),TIME('17:00:00')),\n       TIMEDIFF(TIME('17:00:00'),TIME('17:59:00'))"
+    },
+    {
+      "line": 176,
+      "sql": "SELECT sec_to_time(3020399)=TIME('838:59:59')"
+    },
+    {
+      "line": 177,
+      "sql": "SELECT sec_to_time(-3020399)=TIME('-838:59:59')"
+    },
+    {
+      "line": 178,
+      "sql": "SELECT sec_to_time(-3020399)='-838:59:59'"
+    },
+    {
+      "line": 179,
+      "sql": "SELECT time(sec_to_time(-3020399))=TIME('-838:59:59')"
+    },
+    {
+      "line": 180,
+      "sql": "SELECT time(sec_to_time(-3020399))=TIME('-838:59:58')"
+    },
+    {
+      "line": 188,
+      "sql": "SELECT maketime(-1,0,1)='-01:00:01'"
+    },
+    {
+      "line": 189,
+      "sql": "SELECT TIME(maketime(-1,0,1))=CAST('-01:00:01' AS TIME)"
+    },
+    {
+      "line": 190,
+      "sql": "SELECT maketime(-1,0,1)=CAST('-01:00:01' AS TIME)"
+    },
+    {
+      "line": 191,
+      "sql": "SELECT maketime(1,0,1)=CAST('01:00:01' AS TIME)"
+    },
+    {
+      "line": 192,
+      "sql": "SELECT maketime(1,0,1)=CAST('01:00:02' AS TIME)"
+    }
+  ],
+  "expected_li": [
+    [],
+    [
+      "extract(DAY_MICROSECOND FROM \"1999-01-02 10:11:12.000123\")",
+      "2101112000123"
+    ],
+    [
+      "extract(HOUR_MICROSECOND FROM \"1999-01-02 10:11:12.000123\")",
+      "101112000123"
+    ],
+    [
+      "extract(MINUTE_MICROSECOND FROM \"1999-01-02 10:11:12.000123\")",
+      "1112000123"
+    ],
+    [
+      "extract(SECOND_MICROSECOND FROM \"1999-01-02 10:11:12.000123\")",
+      "12000123"
+    ],
+    [
+      "extract(MICROSECOND FROM \"1999-01-02 10:11:12.000123\")",
+      "123"
+    ],
+    [
+      "date_format(\"1997-12-31 23:59:59.000002\", \"%f\")",
+      "000002"
+    ],
+    [
+      "exp",
+      "2025-05-23 04:40:39.000001"
+    ],
+    [
+      "exp",
+      "1999-02-21 17:40:39.000001"
+    ],
+    [
+      "exp",
+      "1998-01-07 22:41:39.000001"
+    ],
+    [
+      "exp",
+      "1998-01-01 02:46:40.000001"
+    ],
+    [
+      "exp",
+      "1998-01-01 00:00:00.000001"
+    ],
+    [
+      "exp",
+      "1997-12-30 22:58:58.999999"
+    ],
+    [
+      "exp",
+      "1997-12-31 22:58:58.999999"
+    ],
+    [
+      "exp",
+      "1997-12-31 23:58:58.999999"
+    ],
+    [
+      "exp",
+      "1997-12-31 23:59:58.999999"
+    ],
+    [
+      "exp",
+      "1997-12-31 23:59:59.999999"
+    ],
+    [
+      "adddate(\"1997-12-31 23:59:59.000001\", 10)",
+      "1998-01-10 23:59:59.000001"
+    ],
+    [
+      "subdate(\"1997-12-31 23:59:59.000001\", 10)",
+      "1997-12-21 23:59:59.000001"
+    ],
+    [
+      "datediff(\"1997-12-31 23:59:59.000001\",\"1997-12-30\")",
+      "1"
+    ],
+    [
+      "datediff(\"1997-11-30 23:59:59.000001\",\"1997-12-31\")",
+      "-31"
+    ],
+    [],
+    [
+      "datediff(\"1997-11-31 23:59:59.000001\",\"1997-12-31\")",
+      "NULL"
+    ],
+    [],
+    [
+      "datediff(\"1997-11-31 23:59:59.000001\",\"1997-12-31\")",
+      "NULL"
+    ],
+    [
+      "datediff(\"1997-11-30 23:59:59.000001\",null)",
+      "NULL"
+    ],
+    [
+      "weekofyear(\"1997-11-30 23:59:59.000001\")",
+      "48"
+    ],
+    [
+      "makedate(03,1)",
+      "2003-01-01"
+    ],
+    [
+      "makedate('0003',1)",
+      "2003-01-01"
+    ],
+    [
+      "makedate(1997,1)",
+      "1997-01-01"
+    ],
+    [
+      "makedate(1997,0)",
+      "NULL"
+    ],
+    [
+      "makedate(9999,365)",
+      "9999-12-31"
+    ],
+    [
+      "makedate(9999,366)",
+      "NULL"
+    ],
+    [
+      "makedate(100,1)",
+      "0100-01-01"
+    ],
+    [
+      "exp",
+      "1998-01-02 01:01:01.000001"
+    ],
+    [
+      "exp",
+      "1997-12-30 22:58:57.999999"
+    ],
+    [
+      "exp",
+      "NULL"
+    ],
+    [
+      "exp",
+      "NULL"
+    ],
+    [
+      "exp",
+      "-00:59:59.999999"
+    ],
+    [
+      "exp",
+      "01:00:00"
+    ],
+    [
+      "exp",
+      "838:59:59.999999"
+    ],
+    [
+      "exp",
+      "46:58:57.999999"
+    ],
+    [
+      "exp",
+      "-24:00:00.000001"
+    ],
+    [
+      "exp",
+      "NULL"
+    ],
+    [
+      "exp",
+      "-00:00:00.000001"
+    ],
+    [
+      "exp",
+      "-00:00:00.000001"
+    ],
+    [
+      "maketime(10,11,12)",
+      "10:11:12"
+    ],
+    [
+      "maketime(25,11,12)",
+      "25:11:12"
+    ],
+    [
+      "maketime(-25,11,12)",
+      "-25:11:12"
+    ],
+    [
+      "timestamp(\"2001-12-01\", \"01:01:01.999999\")",
+      "2001-12-01 01:01:01.999999"
+    ],
+    [
+      "timestamp(\"2001-13-01\", \"01:01:01.000001\")",
+      "NULL"
+    ],
+    [
+      "timestamp(\"2001-12-01\", \"25:01:01\")",
+      "2001-12-02 01:01:01"
+    ],
+    [
+      "timestamp(\"2001-12-01 01:01:01.000100\")",
+      "2001-12-01 01:01:01.000100"
+    ],
+    [
+      "timestamp(\"2001-12-01\")",
+      "2001-12-01 00:00:00"
+    ],
+    [
+      "day(\"1997-12-31 23:59:59.000001\")",
+      "31"
+    ],
+    [
+      "date(\"1997-12-31 23:59:59.000001\")",
+      "1997-12-31"
+    ],
+    [
+      "date(\"1997-13-31 23:59:59.000001\")",
+      "NULL"
+    ],
+    [
+      "time(\"1997-12-31 23:59:59.000001\")",
+      "23:59:59.000001"
+    ],
+    [
+      "time(\"1997-12-31 25:59:59.000001\")",
+      "NULL"
+    ],
+    [
+      "microsecond(\"1997-12-31 23:59:59.000001\")",
+      "1"
+    ],
+    [],
+    [
+      "Field\tType\tNull\tKey\tDefault\tExtra",
+      "f1\tdate\tYES\t\tNULL",
+      "f2\tdatetime(6)\tYES\t\tNULL",
+      "f3\ttime(6)\tYES\t\tNULL",
+      "f4\ttime(6)\tYES\t\tNULL",
+      "f5\ttime(6)\tYES\t\tNULL",
+      "f6\ttime\tYES\t\tNULL",
+      "f7\tdatetime\tYES\t\tNULL",
+      "f8\tdate\tYES\t\tNULL",
+      "f9\ttime(6)\tYES\t\tNULL"
+    ],
+    [
+      "f1\tf2\tf3\tf4\tf5\tf6\tf7\tf8\tf9",
+      "1997-01-01\t1998-01-02 01:01:00.000003\t49:01:01.000001\t46:58:57.999999\t-24:00:00.000001\t10:11:12\t2001-12-01 01:01:01\t1997-12-31\t23:59:59.000001"
+    ],
+    [],
+    [],
+    [
+      "ttt\tqqq",
+      "2001-01-01 02:02:02\tNULL",
+      "2001-01-01 00:00:00\t-25:01:00",
+      "1997-12-31 00:00:00\t-25:01:00",
+      "2001-01-01 02:02:02\t-24:00:00",
+      "2001-01-01 00:00:00\t24:00:00",
+      "NULL\tNULL",
+      "NULL\tNULL",
+      "2001-01-01 02:02:02\t26:02:02"
+    ],
+    [
+      "ttt\tqqq\teee\trrr",
+      "-744:00:00\tNULL\tNULL\tNULL",
+      "838:59:59\t22:58:58\t-22:58:58\tNULL",
+      "-838:59:59\t-22:58:58\t22:58:58\tNULL",
+      "NULL\t26:02:02\t-26:02:02\tNULL",
+      "00:00:00\t-26:02:02\t26:02:02\tNULL",
+      "NULL\tNULL\tNULL\tNULL",
+      "NULL\tNULL\tNULL\tNULL",
+      "00:00:00\t-24:00:00\t24:00:00\tNULL"
+    ],
+    [],
+    [
+      "a",
+      "-25:01:00.110000"
+    ],
+    [
+      "a",
+      "10000"
+    ],
+    [
+      "a",
+      "10000"
+    ],
+    [
+      "a",
+      "1997-12-31 00:00:10.090000"
+    ],
+    [
+      "str_to_date(\"2003-01-02 10:11:12.0012\", \"%Y-%m-%d %H:%i:%S.%f\")",
+      "2003-01-02 10:11:12.001200"
+    ],
+    [
+      "timediff('2008-09-29 20:10:10','2008-09-30 20:10:10')\texp",
+      "-24:00:00\t00:00:00"
+    ],
+    [
+      "exp",
+      "0"
+    ],
+    [
+      "exp",
+      "1"
+    ],
+    [
+      "CAST(time('-73:42:12') AS DECIMAL)",
+      "-734212"
+    ],
+    [
+      "1Eq\t1NEq1\t1NEq2\t2Eq\t2NEq1\t2NEq2\t3Eq\t3NEq1\t3NEq2\tTime0\tTime00\tLiteral0000\tTIMEDIFF(TIME('17:59:00'),TIME('17:00:00'))\tTIMEDIFF(TIME('17:00:00'),TIME('17:59:00'))",
+      "1\t0\t0\t1\t0\t0\t1\t0\t0\t00:00:00\t00:00:00\t00:00:00\t00:59:00\t-00:59:00"
+    ],
+    [
+      "sec_to_time(3020399)=TIME('838:59:59')",
+      "1"
+    ],
+    [
+      "sec_to_time(-3020399)=TIME('-838:59:59')",
+      "1"
+    ],
+    [
+      "sec_to_time(-3020399)='-838:59:59'",
+      "1"
+    ],
+    [
+      "time(sec_to_time(-3020399))=TIME('-838:59:59')",
+      "1"
+    ],
+    [
+      "time(sec_to_time(-3020399))=TIME('-838:59:58')",
+      "0"
+    ],
+    [
+      "maketime(-1,0,1)='-01:00:01'",
+      "1"
+    ],
+    [
+      "TIME(maketime(-1,0,1))=CAST('-01:00:01' AS TIME)",
+      "1"
+    ],
+    [
+      "maketime(-1,0,1)=CAST('-01:00:01' AS TIME)",
+      "1"
+    ],
+    [
+      "maketime(1,0,1)=CAST('01:00:01' AS TIME)",
+      "1"
+    ],
+    [
+      "maketime(1,0,1)=CAST('01:00:02' AS TIME)",
+      "0"
+    ]
+  ]
+}

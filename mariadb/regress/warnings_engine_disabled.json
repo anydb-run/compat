@@ -1,0 +1,50 @@
+{
+  "name": "warnings_engine_disabled",
+  "category": "other",
+  "source": "mysql-test/main/warnings_engine_disabled.test",
+  "statement_li": [
+    {
+      "line": 15,
+      "sql": "set sql_mode=\"\""
+    },
+    {
+      "line": 16,
+      "sql": "create table t1 (id int) engine=InnoDB"
+    },
+    {
+      "line": 17,
+      "sql": "alter table t1 engine=InnoDB"
+    },
+    {
+      "line": 18,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 19,
+      "sql": "set sql_mode=default"
+    },
+    {
+      "line": 24,
+      "sql": "SELECT ENGINE, SUPPORT FROM INFORMATION_SCHEMA.ENGINES WHERE ENGINE='InnoDB'"
+    },
+    {
+      "line": 25,
+      "sql": "SELECT PLUGIN_NAME, PLUGIN_STATUS FROM INFORMATION_SCHEMA.PLUGINS WHERE PLUGIN_NAME='InnoDB'"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ENGINE\tSUPPORT",
+      "InnoDB\tNO"
+    ],
+    [
+      "PLUGIN_NAME\tPLUGIN_STATUS",
+      "InnoDB\tDISABLED"
+    ]
+  ]
+}

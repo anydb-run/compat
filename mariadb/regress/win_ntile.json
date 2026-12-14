@@ -1,0 +1,670 @@
+{
+  "name": "win_ntile",
+  "category": "other",
+  "source": "mysql-test/main/win_ntile.test",
+  "statement_li": [
+    {
+      "line": 1,
+      "sql": "create table t1 (\n  pk int primary key,\n  a int,\n  b int\n)"
+    },
+    {
+      "line": 8,
+      "sql": "insert into t1 values\n(11 , 0, 10),\n(12 , 0, 10),\n(13 , 1, 10),\n(14 , 1, 10),\n(18 , 2, 10),\n(15 , 2, 20),\n(16 , 2, 20),\n(17 , 2, 20),\n(19 , 4, 20),\n(20 , 4, 20)"
+    },
+    {
+      "line": 23,
+      "sql": "select pk, a, b, ntile(-1) over (order by a)\nfrom t1"
+    },
+    {
+      "line": 27,
+      "sql": "select pk, a, b,\n    ntile(0) over (order by a)\nfrom t1"
+    },
+    {
+      "line": 32,
+      "sql": "select pk, a, b,\n    ntile(1) over (order by pk)\nfrom t1",
+      "sorted": true
+    },
+    {
+      "line": 37,
+      "sql": "select pk, a, b,\n    ntile(2) over (order by pk)\nfrom t1",
+      "sorted": true
+    },
+    {
+      "line": 42,
+      "sql": "select pk, a, b,\n    ntile(3) over (order by pk)\nfrom t1",
+      "sorted": true
+    },
+    {
+      "line": 47,
+      "sql": "select pk, a, b,\n    ntile(4) over (order by pk)\nfrom t1",
+      "sorted": true
+    },
+    {
+      "line": 52,
+      "sql": "select pk, a, b,\n    ntile(5) over (order by pk)\nfrom t1",
+      "sorted": true
+    },
+    {
+      "line": 57,
+      "sql": "select pk, a, b,\n    ntile(6) over (order by pk)\nfrom t1",
+      "sorted": true
+    },
+    {
+      "line": 62,
+      "sql": "select pk, a, b,\n    ntile(7) over (order by pk)\nfrom t1",
+      "sorted": true
+    },
+    {
+      "line": 67,
+      "sql": "select pk, a, b,\n    ntile(8) over (order by pk)\nfrom t1",
+      "sorted": true
+    },
+    {
+      "line": 72,
+      "sql": "select pk, a, b,\n    ntile(9) over (order by pk)\nfrom t1",
+      "sorted": true
+    },
+    {
+      "line": 77,
+      "sql": "select pk, a, b,\n    ntile(10) over (order by pk)\nfrom t1",
+      "sorted": true
+    },
+    {
+      "line": 82,
+      "sql": "select pk, a, b,\n    ntile(11) over (order by pk)\nfrom t1",
+      "sorted": true
+    },
+    {
+      "line": 87,
+      "sql": "select pk, a, b,\n    ntile(20) over (order by pk)\nfrom t1",
+      "sorted": true
+    },
+    {
+      "line": 92,
+      "sql": "select pk, a, b,\n    ntile(1) over (partition by b order by pk)\nfrom t1"
+    },
+    {
+      "line": 96,
+      "sql": "select pk, a, b,\n    ntile(2) over (partition by b order by pk)\nfrom t1"
+    },
+    {
+      "line": 100,
+      "sql": "select pk, a, b,\n    ntile(3) over (partition by b order by pk)\nfrom t1"
+    },
+    {
+      "line": 104,
+      "sql": "select pk, a, b,\n    ntile(4) over (partition by b order by pk)\nfrom t1"
+    },
+    {
+      "line": 108,
+      "sql": "select pk, a, b,\n    ntile(5) over (partition by b order by pk)\nfrom t1"
+    },
+    {
+      "line": 112,
+      "sql": "select pk, a, b,\n    ntile(6) over (partition by b order by pk)\nfrom t1"
+    },
+    {
+      "line": 116,
+      "sql": "select pk, a, b,\n    ntile(7) over (partition by b order by pk)\nfrom t1"
+    },
+    {
+      "line": 120,
+      "sql": "select pk, a, b,\n    ntile(8) over (partition by b order by pk)\nfrom t1"
+    },
+    {
+      "line": 124,
+      "sql": "select pk, a, b,\n    ntile(9) over (partition by b order by pk)\nfrom t1"
+    },
+    {
+      "line": 128,
+      "sql": "select pk, a, b,\n    ntile(10) over (partition by b order by pk)\nfrom t1"
+    },
+    {
+      "line": 132,
+      "sql": "select pk, a, b,\n    ntile(11) over (partition by b order by pk)\nfrom t1"
+    },
+    {
+      "line": 136,
+      "sql": "select pk, a, b,\n    ntile(20) over (partition by b order by pk)\nfrom t1"
+    },
+    {
+      "line": 140,
+      "sql": "select pk, a, b,\n    ntile(1 + 3) over (partition by b order by pk)\nfrom t1"
+    },
+    {
+      "line": 144,
+      "sql": "select pk, a, b,\n    ntile((select 4)) over (partition by b order by pk)\nfrom t1"
+    },
+    {
+      "line": 148,
+      "sql": "select t1.a from t1 where pk = 11"
+    },
+    {
+      "line": 150,
+      "sql": "select pk, a, b,\n    ntile((select a from t1 where pk=11)) over (partition by b order by pk)\nfrom t1"
+    },
+    {
+      "line": 154,
+      "sql": "select t1.a from t1 where pk = 13"
+    },
+    {
+      "line": 155,
+      "sql": "select pk, a, b,\n    ntile((select a from t1 where pk=13)) over (partition by b order by pk) as ntile\nfrom t1"
+    },
+    {
+      "line": 159,
+      "sql": "explain\nselect pk, a, b,\n    ntile((select a from t1 where pk=13)) over (partition by b order by pk) as ntile\nfrom t1"
+    },
+    {
+      "line": 164,
+      "sql": "select a from t1"
+    },
+    {
+      "line": 166,
+      "sql": "select pk, a, b,\n    ntile((select a from t1)) over (partition by b order by pk)\nfrom t1"
+    },
+    {
+      "line": 171,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 177,
+      "sql": "create table t1 (\n  pk int primary key,\n  c1 nvarchar(10),\n  c2 nvarchar(10),\n  c3 int\n)"
+    },
+    {
+      "line": 184,
+      "sql": "insert into t1 values\n (1, 'Mark', 'Male', 5),\n (2, 'John', 'Male', 5),\n (3, 'Pam', 'Female', 6),\n (4, 'Sara', 'Female', 6),\n (5, 'Todd', 'Male', 5),\n (6, 'Mary', 'Female', 6),\n (7, 'Ben', 'Male', 5),\n (8, 'Jodi', 'Female', 6),\n (9, 'Tom', 'Male', 5),\n (10, 'Lucky', 'Male', 5),\n (11, 'Mark', 'Male', 5),\n (12, 'John', 'Male', 5),\n (13, 'Pam', 'Female', 6),\n (14, 'Sara', 'Female', 6),\n (15, 'Todd', 'Male', 5),\n (16, 'Mary', 'Female', 6),\n (17, 'Ben', 'Male', 5),\n (18, 'Jodi', 'Female', 6),\n (19, 'Tom', 'Male', 5),\n (20, 'Lucky', 'Male', 5)"
+    },
+    {
+      "line": 206,
+      "sql": "select c1, c2, c3, ntile(6) over (partition by c2 order by pk) from t1"
+    },
+    {
+      "line": 208,
+      "sql": "select c1, c2, c3, ntile(c3) over (partition by c2 order by pk) from t1"
+    },
+    {
+      "line": 210,
+      "sql": "update t1 set c3= 1 where pk = 1"
+    },
+    {
+      "line": 212,
+      "sql": "select c1, c2, c3, ntile(c3) over (partition by c2 order by pk) from t1"
+    },
+    {
+      "line": 214,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 220,
+      "sql": "CREATE TABLE t (c2 TEXT CHARACTER SET 'Binary' COLLATE 'Binary')"
+    },
+    {
+      "line": 221,
+      "sql": "INSERT INTO t VALUES (REPEAT('a',1026)),(REPEAT('a',1026))"
+    },
+    {
+      "line": 222,
+      "sql": "SELECT NTILE(2)OVER (PARTITION BY c2 ORDER BY c2) FROM t"
+    },
+    {
+      "line": 223,
+      "sql": "DROP TABLE t"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "ERROR HY000: Argument of NTILE must be greater than 0"
+    ],
+    [
+      "ERROR HY000: Argument of NTILE must be greater than 0"
+    ],
+    [
+      "pk\ta\tb\tntile(1) over (order by pk)",
+      "11\t0\t10\t1",
+      "12\t0\t10\t1",
+      "13\t1\t10\t1",
+      "14\t1\t10\t1",
+      "15\t2\t20\t1",
+      "16\t2\t20\t1",
+      "17\t2\t20\t1",
+      "18\t2\t10\t1",
+      "19\t4\t20\t1",
+      "20\t4\t20\t1"
+    ],
+    [
+      "pk\ta\tb\tntile(2) over (order by pk)",
+      "11\t0\t10\t1",
+      "12\t0\t10\t1",
+      "13\t1\t10\t1",
+      "14\t1\t10\t1",
+      "15\t2\t20\t1",
+      "16\t2\t20\t2",
+      "17\t2\t20\t2",
+      "18\t2\t10\t2",
+      "19\t4\t20\t2",
+      "20\t4\t20\t2"
+    ],
+    [
+      "pk\ta\tb\tntile(3) over (order by pk)",
+      "11\t0\t10\t1",
+      "12\t0\t10\t1",
+      "13\t1\t10\t1",
+      "14\t1\t10\t1",
+      "15\t2\t20\t2",
+      "16\t2\t20\t2",
+      "17\t2\t20\t2",
+      "18\t2\t10\t3",
+      "19\t4\t20\t3",
+      "20\t4\t20\t3"
+    ],
+    [
+      "pk\ta\tb\tntile(4) over (order by pk)",
+      "11\t0\t10\t1",
+      "12\t0\t10\t1",
+      "13\t1\t10\t1",
+      "14\t1\t10\t2",
+      "15\t2\t20\t2",
+      "16\t2\t20\t2",
+      "17\t2\t20\t3",
+      "18\t2\t10\t3",
+      "19\t4\t20\t4",
+      "20\t4\t20\t4"
+    ],
+    [
+      "pk\ta\tb\tntile(5) over (order by pk)",
+      "11\t0\t10\t1",
+      "12\t0\t10\t1",
+      "13\t1\t10\t2",
+      "14\t1\t10\t2",
+      "15\t2\t20\t3",
+      "16\t2\t20\t3",
+      "17\t2\t20\t4",
+      "18\t2\t10\t4",
+      "19\t4\t20\t5",
+      "20\t4\t20\t5"
+    ],
+    [
+      "pk\ta\tb\tntile(6) over (order by pk)",
+      "11\t0\t10\t1",
+      "12\t0\t10\t1",
+      "13\t1\t10\t2",
+      "14\t1\t10\t2",
+      "15\t2\t20\t3",
+      "16\t2\t20\t3",
+      "17\t2\t20\t4",
+      "18\t2\t10\t4",
+      "19\t4\t20\t5",
+      "20\t4\t20\t6"
+    ],
+    [
+      "pk\ta\tb\tntile(7) over (order by pk)",
+      "11\t0\t10\t1",
+      "12\t0\t10\t1",
+      "13\t1\t10\t2",
+      "14\t1\t10\t2",
+      "15\t2\t20\t3",
+      "16\t2\t20\t3",
+      "17\t2\t20\t4",
+      "18\t2\t10\t5",
+      "19\t4\t20\t6",
+      "20\t4\t20\t7"
+    ],
+    [
+      "pk\ta\tb\tntile(8) over (order by pk)",
+      "11\t0\t10\t1",
+      "12\t0\t10\t1",
+      "13\t1\t10\t2",
+      "14\t1\t10\t2",
+      "15\t2\t20\t3",
+      "16\t2\t20\t4",
+      "17\t2\t20\t5",
+      "18\t2\t10\t6",
+      "19\t4\t20\t7",
+      "20\t4\t20\t8"
+    ],
+    [
+      "pk\ta\tb\tntile(9) over (order by pk)",
+      "11\t0\t10\t1",
+      "12\t0\t10\t1",
+      "13\t1\t10\t2",
+      "14\t1\t10\t3",
+      "15\t2\t20\t4",
+      "16\t2\t20\t5",
+      "17\t2\t20\t6",
+      "18\t2\t10\t7",
+      "19\t4\t20\t8",
+      "20\t4\t20\t9"
+    ],
+    [
+      "pk\ta\tb\tntile(10) over (order by pk)",
+      "11\t0\t10\t1",
+      "12\t0\t10\t2",
+      "13\t1\t10\t3",
+      "14\t1\t10\t4",
+      "15\t2\t20\t5",
+      "16\t2\t20\t6",
+      "17\t2\t20\t7",
+      "18\t2\t10\t8",
+      "19\t4\t20\t9",
+      "20\t4\t20\t10"
+    ],
+    [
+      "pk\ta\tb\tntile(11) over (order by pk)",
+      "11\t0\t10\t1",
+      "12\t0\t10\t2",
+      "13\t1\t10\t3",
+      "14\t1\t10\t4",
+      "15\t2\t20\t5",
+      "16\t2\t20\t6",
+      "17\t2\t20\t7",
+      "18\t2\t10\t8",
+      "19\t4\t20\t9",
+      "20\t4\t20\t10"
+    ],
+    [
+      "pk\ta\tb\tntile(20) over (order by pk)",
+      "11\t0\t10\t1",
+      "12\t0\t10\t2",
+      "13\t1\t10\t3",
+      "14\t1\t10\t4",
+      "15\t2\t20\t5",
+      "16\t2\t20\t6",
+      "17\t2\t20\t7",
+      "18\t2\t10\t8",
+      "19\t4\t20\t9",
+      "20\t4\t20\t10"
+    ],
+    [
+      "pk\ta\tb\tntile(1) over (partition by b order by pk)",
+      "11\t0\t10\t1",
+      "12\t0\t10\t1",
+      "13\t1\t10\t1",
+      "14\t1\t10\t1",
+      "18\t2\t10\t1",
+      "15\t2\t20\t1",
+      "16\t2\t20\t1",
+      "17\t2\t20\t1",
+      "19\t4\t20\t1",
+      "20\t4\t20\t1"
+    ],
+    [
+      "pk\ta\tb\tntile(2) over (partition by b order by pk)",
+      "11\t0\t10\t1",
+      "12\t0\t10\t1",
+      "13\t1\t10\t1",
+      "14\t1\t10\t2",
+      "18\t2\t10\t2",
+      "15\t2\t20\t1",
+      "16\t2\t20\t1",
+      "17\t2\t20\t1",
+      "19\t4\t20\t2",
+      "20\t4\t20\t2"
+    ],
+    [
+      "pk\ta\tb\tntile(3) over (partition by b order by pk)",
+      "11\t0\t10\t1",
+      "12\t0\t10\t1",
+      "13\t1\t10\t2",
+      "14\t1\t10\t2",
+      "18\t2\t10\t3",
+      "15\t2\t20\t1",
+      "16\t2\t20\t1",
+      "17\t2\t20\t2",
+      "19\t4\t20\t2",
+      "20\t4\t20\t3"
+    ],
+    [
+      "pk\ta\tb\tntile(4) over (partition by b order by pk)",
+      "11\t0\t10\t1",
+      "12\t0\t10\t1",
+      "13\t1\t10\t2",
+      "14\t1\t10\t3",
+      "18\t2\t10\t4",
+      "15\t2\t20\t1",
+      "16\t2\t20\t1",
+      "17\t2\t20\t2",
+      "19\t4\t20\t3",
+      "20\t4\t20\t4"
+    ],
+    [
+      "pk\ta\tb\tntile(5) over (partition by b order by pk)",
+      "11\t0\t10\t1",
+      "12\t0\t10\t2",
+      "13\t1\t10\t3",
+      "14\t1\t10\t4",
+      "18\t2\t10\t5",
+      "15\t2\t20\t1",
+      "16\t2\t20\t2",
+      "17\t2\t20\t3",
+      "19\t4\t20\t4",
+      "20\t4\t20\t5"
+    ],
+    [
+      "pk\ta\tb\tntile(6) over (partition by b order by pk)",
+      "11\t0\t10\t1",
+      "12\t0\t10\t2",
+      "13\t1\t10\t3",
+      "14\t1\t10\t4",
+      "18\t2\t10\t5",
+      "15\t2\t20\t1",
+      "16\t2\t20\t2",
+      "17\t2\t20\t3",
+      "19\t4\t20\t4",
+      "20\t4\t20\t5"
+    ],
+    [
+      "pk\ta\tb\tntile(7) over (partition by b order by pk)",
+      "11\t0\t10\t1",
+      "12\t0\t10\t2",
+      "13\t1\t10\t3",
+      "14\t1\t10\t4",
+      "18\t2\t10\t5",
+      "15\t2\t20\t1",
+      "16\t2\t20\t2",
+      "17\t2\t20\t3",
+      "19\t4\t20\t4",
+      "20\t4\t20\t5"
+    ],
+    [
+      "pk\ta\tb\tntile(8) over (partition by b order by pk)",
+      "11\t0\t10\t1",
+      "12\t0\t10\t2",
+      "13\t1\t10\t3",
+      "14\t1\t10\t4",
+      "18\t2\t10\t5",
+      "15\t2\t20\t1",
+      "16\t2\t20\t2",
+      "17\t2\t20\t3",
+      "19\t4\t20\t4",
+      "20\t4\t20\t5"
+    ],
+    [
+      "pk\ta\tb\tntile(9) over (partition by b order by pk)",
+      "11\t0\t10\t1",
+      "12\t0\t10\t2",
+      "13\t1\t10\t3",
+      "14\t1\t10\t4",
+      "18\t2\t10\t5",
+      "15\t2\t20\t1",
+      "16\t2\t20\t2",
+      "17\t2\t20\t3",
+      "19\t4\t20\t4",
+      "20\t4\t20\t5"
+    ],
+    [
+      "pk\ta\tb\tntile(10) over (partition by b order by pk)",
+      "11\t0\t10\t1",
+      "12\t0\t10\t2",
+      "13\t1\t10\t3",
+      "14\t1\t10\t4",
+      "18\t2\t10\t5",
+      "15\t2\t20\t1",
+      "16\t2\t20\t2",
+      "17\t2\t20\t3",
+      "19\t4\t20\t4",
+      "20\t4\t20\t5"
+    ],
+    [
+      "pk\ta\tb\tntile(11) over (partition by b order by pk)",
+      "11\t0\t10\t1",
+      "12\t0\t10\t2",
+      "13\t1\t10\t3",
+      "14\t1\t10\t4",
+      "18\t2\t10\t5",
+      "15\t2\t20\t1",
+      "16\t2\t20\t2",
+      "17\t2\t20\t3",
+      "19\t4\t20\t4",
+      "20\t4\t20\t5"
+    ],
+    [
+      "pk\ta\tb\tntile(20) over (partition by b order by pk)",
+      "11\t0\t10\t1",
+      "12\t0\t10\t2",
+      "13\t1\t10\t3",
+      "14\t1\t10\t4",
+      "18\t2\t10\t5",
+      "15\t2\t20\t1",
+      "16\t2\t20\t2",
+      "17\t2\t20\t3",
+      "19\t4\t20\t4",
+      "20\t4\t20\t5"
+    ],
+    [
+      "pk\ta\tb\tntile(1 + 3) over (partition by b order by pk)",
+      "11\t0\t10\t1",
+      "12\t0\t10\t1",
+      "13\t1\t10\t2",
+      "14\t1\t10\t3",
+      "18\t2\t10\t4",
+      "15\t2\t20\t1",
+      "16\t2\t20\t1",
+      "17\t2\t20\t2",
+      "19\t4\t20\t3",
+      "20\t4\t20\t4"
+    ],
+    [
+      "pk\ta\tb\tntile((select 4)) over (partition by b order by pk)",
+      "11\t0\t10\t1",
+      "12\t0\t10\t1",
+      "13\t1\t10\t2",
+      "14\t1\t10\t3",
+      "18\t2\t10\t4",
+      "15\t2\t20\t1",
+      "16\t2\t20\t1",
+      "17\t2\t20\t2",
+      "19\t4\t20\t3",
+      "20\t4\t20\t4"
+    ],
+    [
+      "a",
+      "0"
+    ],
+    [
+      "ERROR HY000: Argument of NTILE must be greater than 0"
+    ],
+    [
+      "a",
+      "1"
+    ],
+    [
+      "pk\ta\tb\tntile",
+      "11\t0\t10\t1",
+      "12\t0\t10\t1",
+      "13\t1\t10\t1",
+      "14\t1\t10\t1",
+      "18\t2\t10\t1",
+      "15\t2\t20\t1",
+      "16\t2\t20\t1",
+      "17\t2\t20\t1",
+      "19\t4\t20\t1",
+      "20\t4\t20\t1"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tPRIMARY\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t10\tUsing temporary",
+      "2\tSUBQUERY\tt1\tconst\tPRIMARY\tPRIMARY\t4\tconst\t1"
+    ],
+    [
+      "a",
+      "0",
+      "0",
+      "1",
+      "1",
+      "2",
+      "2",
+      "2",
+      "2",
+      "4",
+      "4"
+    ],
+    [
+      "ERROR 21000: Subquery returns more than 1 row"
+    ],
+    [],
+    [],
+    [],
+    [
+      "c1\tc2\tc3\tntile(6) over (partition by c2 order by pk)",
+      "Pam\tFemale\t6\t1",
+      "Sara\tFemale\t6\t1",
+      "Mary\tFemale\t6\t2",
+      "Jodi\tFemale\t6\t2",
+      "Pam\tFemale\t6\t3",
+      "Sara\tFemale\t6\t4",
+      "Mary\tFemale\t6\t5",
+      "Jodi\tFemale\t6\t6",
+      "Mark\tMale\t5\t1",
+      "John\tMale\t5\t1",
+      "Todd\tMale\t5\t2",
+      "Ben\tMale\t5\t2",
+      "Tom\tMale\t5\t3",
+      "Lucky\tMale\t5\t3",
+      "Mark\tMale\t5\t4",
+      "John\tMale\t5\t4",
+      "Todd\tMale\t5\t5",
+      "Ben\tMale\t5\t5",
+      "Tom\tMale\t5\t6",
+      "Lucky\tMale\t5\t6"
+    ],
+    [
+      "c1\tc2\tc3\tntile(c3) over (partition by c2 order by pk)",
+      "Pam\tFemale\t6\t1",
+      "Sara\tFemale\t6\t1",
+      "Mary\tFemale\t6\t2",
+      "Jodi\tFemale\t6\t2",
+      "Pam\tFemale\t6\t3",
+      "Sara\tFemale\t6\t4",
+      "Mary\tFemale\t6\t5",
+      "Jodi\tFemale\t6\t6",
+      "Mark\tMale\t5\t1",
+      "John\tMale\t5\t1",
+      "Todd\tMale\t5\t1",
+      "Ben\tMale\t5\t2",
+      "Tom\tMale\t5\t2",
+      "Lucky\tMale\t5\t2",
+      "Mark\tMale\t5\t3",
+      "John\tMale\t5\t3",
+      "Todd\tMale\t5\t4",
+      "Ben\tMale\t5\t4",
+      "Tom\tMale\t5\t5",
+      "Lucky\tMale\t5\t5"
+    ],
+    [],
+    [
+      "ERROR HY000: Argument of NTILE must be greater than 0"
+    ],
+    [],
+    [],
+    [],
+    [
+      "NTILE(2)OVER (PARTITION BY c2 ORDER BY c2)",
+      "1",
+      "2"
+    ],
+    []
+  ]
+}

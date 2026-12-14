@@ -1,0 +1,164 @@
+{
+  "name": "win_first_last_value",
+  "category": "other",
+  "source": "mysql-test/main/win_first_last_value.test",
+  "statement_li": [
+    {
+      "line": 1,
+      "sql": "create table t1 (\n  pk int primary key,\n  a int,\n  b int,\n  c char(10),\n  d decimal(10, 3),\n  e real\n)"
+    },
+    {
+      "line": 10,
+      "sql": "insert into t1 values\n( 1, 0, 1,    'one',    0.1,  0.001),\n( 2, 0, 2,    'two',    0.2,  0.002),\n( 3, 0, 3,    'three',  0.3,  0.003),\n( 4, 1, 2,    'three',  0.4,  0.004),\n( 5, 1, 1,    'two',    0.5,  0.005),\n( 6, 1, 1,    'one',    0.6,  0.006),\n( 7, 2, NULL, 'n_one',  0.5,  0.007),\n( 8, 2, 1,    'n_two',  NULL, 0.008),\n( 9, 2, 2,    NULL,     0.7,  0.009),\n(10, 2, 0,    'n_four', 0.8,  0.010),\n(11, 2, 10,   NULL,     0.9,  NULL)"
+    },
+    {
+      "line": 23,
+      "sql": "select pk, first_value(pk) over (order by pk),\n           last_value(pk) over (order by pk),\n           first_value(pk) over (order by pk desc),\n           last_value(pk) over (order by pk desc)\nfrom t1\norder by pk desc"
+    },
+    {
+      "line": 32,
+      "sql": "select pk,\n       first_value(pk) over (order by pk\n                             RANGE BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING),\n       last_value(pk) over (order by pk\n                            RANGE BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING),\n       first_value(pk) over (order by pk desc\n                             RANGE BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING),\n       last_value(pk) over (order by pk desc\n                            RANGE BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)\nfrom t1\norder by pk"
+    },
+    {
+      "line": 45,
+      "sql": "select pk,\n       first_value(pk) over (order by pk desc),\n       last_value(pk) over (order by pk desc)\nfrom t1"
+    },
+    {
+      "line": 50,
+      "sql": "select pk, a, b, c, d, e,\n       first_value(b) over (partition by a order by pk) as fst_b,\n       last_value(b) over (partition by a order by pk) as lst_b,\n       first_value(c) over (partition by a order by pk) as fst_c,\n       last_value(c) over (partition by a order by pk) as lst_c,\n       first_value(d) over (partition by a order by pk) as fst_d,\n       last_value(d) over (partition by a order by pk) as lst_d,\n       first_value(e) over (partition by a order by pk) as fst_e,\n       last_value(e) over (partition by a order by pk) as lst_e\nfrom t1"
+    },
+    {
+      "line": 61,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 66,
+      "sql": "create table t1 (i int)"
+    },
+    {
+      "line": 67,
+      "sql": "insert into t1 values (1),(2),(3),(4),(5),(6),(7),(8),(9),(10)"
+    },
+    {
+      "line": 69,
+      "sql": "select i,\n       first_value(i) OVER (order by i rows between CURRENT ROW and 1 FOLLOWING) as fst_1f,\n       last_value(i) OVER (order by i rows between CURRENT ROW and 1 FOLLOWING) as last_1f,\n       first_value(i) OVER (order by i rows between 1 PRECEDING AND 1 FOLLOWING) as fst_1p1f,\n       last_value(i) OVER (order by i rows between 1 PRECEDING AND 1 FOLLOWING) as fst_1p1f,\n       first_value(i) OVER (order by i rows between 2 PRECEDING AND 1 PRECEDING) as fst_2p1p,\n       last_value(i) OVER (order by i rows between 2 PRECEDING AND 1 PRECEDING) as fst_2p1p,\n       first_value(i) OVER (order by i rows between 1 FOLLOWING AND 2 FOLLOWING) as fst_1f2f,\n       last_value(i) OVER (order by i rows between 1 FOLLOWING AND 2 FOLLOWING) as fst_1f2f\nfrom t1"
+    },
+    {
+      "line": 80,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 86,
+      "sql": "CREATE TABLE t1 (a INT, b INT, c FLOAT)"
+    },
+    {
+      "line": 87,
+      "sql": "INSERT INTO t1 VALUES (1,1,1),(1,2,2),(2,1,1),(2,2,2)"
+    },
+    {
+      "line": 88,
+      "sql": "CREATE TABLE t2 AS SELECT a, FIRST_VALUE(b) OVER(), FIRST_VALUE(c) OVER() FROM t1 GROUP BY a"
+    },
+    {
+      "line": 89,
+      "sql": "SHOW CREATE TABLE t2"
+    },
+    {
+      "line": 90,
+      "sql": "DROP TABLE t2,t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "pk\tfirst_value(pk) over (order by pk)\tlast_value(pk) over (order by pk)\tfirst_value(pk) over (order by pk desc)\tlast_value(pk) over (order by pk desc)",
+      "11\t1\t11\t11\t11",
+      "10\t1\t10\t11\t10",
+      "9\t1\t9\t11\t9",
+      "8\t1\t8\t11\t8",
+      "7\t1\t7\t11\t7",
+      "6\t1\t6\t11\t6",
+      "5\t1\t5\t11\t5",
+      "4\t1\t4\t11\t4",
+      "3\t1\t3\t11\t3",
+      "2\t1\t2\t11\t2",
+      "1\t1\t1\t11\t1"
+    ],
+    [
+      "pk\tfirst_value(pk) over (order by pk",
+      "RANGE BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)\tlast_value(pk) over (order by pk",
+      "RANGE BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)\tfirst_value(pk) over (order by pk desc",
+      "RANGE BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)\tlast_value(pk) over (order by pk desc",
+      "RANGE BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)",
+      "1\t1\t11\t11\t1",
+      "2\t1\t11\t11\t1",
+      "3\t1\t11\t11\t1",
+      "4\t1\t11\t11\t1",
+      "5\t1\t11\t11\t1",
+      "6\t1\t11\t11\t1",
+      "7\t1\t11\t11\t1",
+      "8\t1\t11\t11\t1",
+      "9\t1\t11\t11\t1",
+      "10\t1\t11\t11\t1",
+      "11\t1\t11\t11\t1"
+    ],
+    [
+      "pk\tfirst_value(pk) over (order by pk desc)\tlast_value(pk) over (order by pk desc)",
+      "11\t11\t11",
+      "10\t11\t10",
+      "9\t11\t9",
+      "8\t11\t8",
+      "7\t11\t7",
+      "6\t11\t6",
+      "5\t11\t5",
+      "4\t11\t4",
+      "3\t11\t3",
+      "2\t11\t2",
+      "1\t11\t1"
+    ],
+    [
+      "pk\ta\tb\tc\td\te\tfst_b\tlst_b\tfst_c\tlst_c\tfst_d\tlst_d\tfst_e\tlst_e",
+      "1\t0\t1\tone\t0.100\t0.001\t1\t1\tone\tone\t0.100\t0.100\t0.001\t0.001",
+      "2\t0\t2\ttwo\t0.200\t0.002\t1\t2\tone\ttwo\t0.100\t0.200\t0.001\t0.002",
+      "3\t0\t3\tthree\t0.300\t0.003\t1\t3\tone\tthree\t0.100\t0.300\t0.001\t0.003",
+      "4\t1\t2\tthree\t0.400\t0.004\t2\t2\tthree\tthree\t0.400\t0.400\t0.004\t0.004",
+      "5\t1\t1\ttwo\t0.500\t0.005\t2\t1\tthree\ttwo\t0.400\t0.500\t0.004\t0.005",
+      "6\t1\t1\tone\t0.600\t0.006\t2\t1\tthree\tone\t0.400\t0.600\t0.004\t0.006",
+      "7\t2\tNULL\tn_one\t0.500\t0.007\tNULL\tNULL\tn_one\tn_one\t0.500\t0.500\t0.007\t0.007",
+      "8\t2\t1\tn_two\tNULL\t0.008\tNULL\t1\tn_one\tn_two\t0.500\tNULL\t0.007\t0.008",
+      "9\t2\t2\tNULL\t0.700\t0.009\tNULL\t2\tn_one\tNULL\t0.500\t0.700\t0.007\t0.009",
+      "10\t2\t0\tn_four\t0.800\t0.01\tNULL\t0\tn_one\tn_four\t0.500\t0.800\t0.007\t0.01",
+      "11\t2\t10\tNULL\t0.900\tNULL\tNULL\t10\tn_one\tNULL\t0.500\t0.900\t0.007\tNULL"
+    ],
+    [],
+    [],
+    [],
+    [
+      "i\tfst_1f\tlast_1f\tfst_1p1f\tfst_1p1f\tfst_2p1p\tfst_2p1p\tfst_1f2f\tfst_1f2f",
+      "1\t1\t2\t1\t2\tNULL\tNULL\t2\t3",
+      "2\t2\t3\t1\t3\t1\t1\t3\t4",
+      "3\t3\t4\t2\t4\t1\t2\t4\t5",
+      "4\t4\t5\t3\t5\t2\t3\t5\t6",
+      "5\t5\t6\t4\t6\t3\t4\t6\t7",
+      "6\t6\t7\t5\t7\t4\t5\t7\t8",
+      "7\t7\t8\t6\t8\t5\t6\t8\t9",
+      "8\t8\t9\t7\t9\t6\t7\t9\t10",
+      "9\t9\t10\t8\t10\t7\t8\t10\t10",
+      "10\t10\t10\t9\t10\t8\t9\tNULL\tNULL"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t2\tCREATE TABLE `t2` (",
+      "  `a` int(11) DEFAULT NULL,",
+      "  `FIRST_VALUE(b) OVER()` int(11) DEFAULT NULL,",
+      "  `FIRST_VALUE(c) OVER()` float DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    []
+  ]
+}

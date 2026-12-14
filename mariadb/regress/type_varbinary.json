@@ -1,0 +1,60 @@
+{
+  "name": "type_varbinary",
+  "category": "type",
+  "source": "mysql-test/main/type_varbinary.test",
+  "statement_li": [
+    {
+      "line": 4,
+      "sql": "CREATE TABLE t1 (c1 VARBINARY(10), UNIQUE (c1))"
+    },
+    {
+      "line": 5,
+      "sql": "INSERT INTO t1 (c1) VALUES (-2),(-1),(1),(2)"
+    },
+    {
+      "line": 6,
+      "sql": "SELECT c1 FROM t1 WHERE 'a' BETWEEN 0 AND (c1)"
+    },
+    {
+      "line": 7,
+      "sql": "SELECT c1 FROM t1 IGNORE KEY(c1) WHERE 'a' BETWEEN 0 AND (c1)"
+    },
+    {
+      "line": 8,
+      "sql": "SELECT c1 FROM t1 WHERE '#' BETWEEN c1 AND 0"
+    },
+    {
+      "line": 9,
+      "sql": "SELECT c1 FROM t1 IGNORE KEY(c1) WHERE '#' BETWEEN c1 AND 0"
+    },
+    {
+      "line": 10,
+      "sql": "DROP TABLE t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "c1",
+      "1",
+      "2"
+    ],
+    [
+      "c1",
+      "1",
+      "2"
+    ],
+    [
+      "c1",
+      "-1",
+      "-2"
+    ],
+    [
+      "c1",
+      "-2",
+      "-1"
+    ],
+    []
+  ]
+}

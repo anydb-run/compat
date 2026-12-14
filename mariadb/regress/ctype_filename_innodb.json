@@ -1,0 +1,37 @@
+{
+  "name": "ctype_filename_innodb",
+  "category": "type",
+  "source": "mysql-test/main/ctype_filename_innodb.test",
+  "statement_li": [
+    {
+      "line": 11,
+      "sql": "SET sql_mode=''"
+    },
+    {
+      "line": 12,
+      "sql": "CREATE TABLE t (a CHAR(205)) ENGINE=INNODB CHARACTER SET filename"
+    },
+    {
+      "line": 13,
+      "sql": "INSERT INTO t VALUES (1)"
+    },
+    {
+      "line": 14,
+      "sql": "SELECT * FROM t"
+    },
+    {
+      "line": 15,
+      "sql": "DROP TABLE t"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [
+      "a",
+      "1"
+    ],
+    []
+  ]
+}

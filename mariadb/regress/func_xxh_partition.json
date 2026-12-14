@@ -1,0 +1,152 @@
+{
+  "name": "func_xxh_partition",
+  "category": "func",
+  "source": "mysql-test/main/func_xxh_partition.test",
+  "statement_li": [
+    {
+      "line": 5,
+      "sql": "CREATE OR REPLACE TABLE t1 (c1 VARCHAR(10))\nPARTITION BY KEY ALGORITHM=XXH32 (c1) PARTITIONS 7"
+    },
+    {
+      "line": 8,
+      "sql": "INSERT INTO t1\nSELECT CAST(seq AS CHAR) FROM seq_735000_to_736000"
+    },
+    {
+      "line": 11,
+      "sql": "SELECT partition_name, table_rows\nFROM information_schema.partitions\nWHERE table_schema=DATABASE() AND table_name='t1'\nORDER BY partition_name"
+    },
+    {
+      "line": 16,
+      "sql": "CREATE OR REPLACE TABLE t2 (part_id INT, part_rows INT)"
+    },
+    {
+      "line": 17,
+      "sql": "INSERT INTO t2\nSELECT MOD(XXH32(c1), 7) AS part_id, COUNT(*)\nFROM t1\nGROUP BY part_id"
+    },
+    {
+      "line": 22,
+      "sql": "SELECT CONCAT('p', part_id) AS partition_name, part_rows\nFROM t2\nORDER BY partition_name"
+    },
+    {
+      "line": 26,
+      "sql": "DROP TABLE t1, t2"
+    },
+    {
+      "line": 29,
+      "sql": "CREATE OR REPLACE TABLE t1 (c1 VARCHAR(10))\nPARTITION BY KEY ALGORITHM=XXH3 (c1) PARTITIONS 7"
+    },
+    {
+      "line": 32,
+      "sql": "INSERT INTO t1\nSELECT CAST(seq AS CHAR) FROM seq_735000_to_736000"
+    },
+    {
+      "line": 35,
+      "sql": "SELECT partition_name, table_rows\nFROM information_schema.partitions\nWHERE table_schema=DATABASE() AND table_name='t1'\nORDER BY partition_name"
+    },
+    {
+      "line": 40,
+      "sql": "CREATE OR REPLACE TABLE t2 (part_id INT, part_rows INT)"
+    },
+    {
+      "line": 41,
+      "sql": "INSERT INTO t2\nSELECT MOD(XXH3(c1), 7) AS part_id, COUNT(*)\nFROM t1\nGROUP BY part_id"
+    },
+    {
+      "line": 46,
+      "sql": "SELECT CONCAT('p', part_id) AS partition_name, part_rows\nFROM t2\nORDER BY partition_name"
+    },
+    {
+      "line": 50,
+      "sql": "DROP TABLE t1, t2"
+    },
+    {
+      "line": 53,
+      "sql": "CREATE OR REPLACE TABLE tp (c1 VARCHAR(10)) PARTITION BY KEY ALGORITHM=XXH3 (c1) PARTITIONS 4"
+    },
+    {
+      "line": 54,
+      "sql": "INSERT INTO tp SELECT CAST(seq AS CHAR) FROM seq_1_to_200"
+    },
+    {
+      "line": 56,
+      "sql": "SELECT partition_name, table_rows FROM information_schema.partitions\nWHERE table_schema=DATABASE() AND table_name='tp' ORDER BY partition_name"
+    },
+    {
+      "line": 59,
+      "sql": "SELECT MOD(XXH3(c1),4) AS pid, COUNT(*) FROM tp GROUP BY pid ORDER BY pid"
+    },
+    {
+      "line": 61,
+      "sql": "DROP TABLE tp"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "partition_name\ttable_rows",
+      "p0\t131",
+      "p1\t150",
+      "p2\t125",
+      "p3\t155",
+      "p4\t161",
+      "p5\t145",
+      "p6\t134"
+    ],
+    [],
+    [],
+    [
+      "partition_name\tpart_rows",
+      "p0\t131",
+      "p1\t150",
+      "p2\t125",
+      "p3\t155",
+      "p4\t161",
+      "p5\t145",
+      "p6\t134"
+    ],
+    [],
+    [],
+    [],
+    [
+      "partition_name\ttable_rows",
+      "p0\t146",
+      "p1\t136",
+      "p2\t155",
+      "p3\t146",
+      "p4\t148",
+      "p5\t138",
+      "p6\t132"
+    ],
+    [],
+    [],
+    [
+      "partition_name\tpart_rows",
+      "p0\t146",
+      "p1\t136",
+      "p2\t155",
+      "p3\t146",
+      "p4\t148",
+      "p5\t138",
+      "p6\t132"
+    ],
+    [],
+    [],
+    [],
+    [
+      "partition_name\ttable_rows",
+      "p0\t49",
+      "p1\t56",
+      "p2\t41",
+      "p3\t54"
+    ],
+    [
+      "pid\tCOUNT(*)",
+      "0\t49",
+      "1\t56",
+      "2\t41",
+      "3\t54"
+    ],
+    []
+  ]
+}

@@ -1,0 +1,356 @@
+{
+  "name": "func_isnull",
+  "category": "func",
+  "source": "mysql-test/main/func_isnull.test",
+  "statement_li": [
+    {
+      "line": 8,
+      "sql": "set @save_optimizer_switch=@@optimizer_switch"
+    },
+    {
+      "line": 9,
+      "sql": "set @save_join_cache_level=@@join_cache_level"
+    },
+    {
+      "line": 11,
+      "sql": "set optimizer_switch=\"index_merge=on,index_merge_union=on,index_merge_sort_union=on,index_merge_intersection=on,index_merge_sort_intersection=off,index_condition_pushdown=on,derived_merge=on,derived_with_keys=on,firstmatch=on,loosescan=on,duplicateweedout=on,materialization=on,in_to_exists=on,semijoin=on,partial_match_rowid_merge=on,partial_match_table_scan=on,subquery_cache=on,mrr=off,mrr_cost_based=off,mrr_sort_keys=off,outer_join_with_cache=on,semijoin_with_cache=on,join_cache_incremental=on,join_cache_hashed=on,join_cache_bka=on,optimize_join_buffer_size=on,table_elimination=on,extended_keys=on,exists_to_in=on,orderby_uses_equalities=on,condition_pushdown_for_derived=on,split_materialized=on,condition_pushdown_for_subquery=on,rowid_filter=on,condition_pushdown_from_having=on\""
+    },
+    {
+      "line": 13,
+      "sql": "set optimizer_use_condition_selectivity=4"
+    },
+    {
+      "line": 14,
+      "sql": "set optimizer_search_depth=62"
+    },
+    {
+      "line": 15,
+      "sql": "set join_buffer_space_limit=2097152"
+    },
+    {
+      "line": 16,
+      "sql": "set join_cache_level=2"
+    },
+    {
+      "line": 17,
+      "sql": "set join_buffer_size=262144"
+    },
+    {
+      "line": 7,
+      "sql": "drop table if exists t1"
+    },
+    {
+      "line": 10,
+      "sql": "create table t1 (id int auto_increment primary key not null, mydate date not null)"
+    },
+    {
+      "line": 11,
+      "sql": "insert into t1 values (0,\"2002-05-01\"),(0,\"2002-05-01\"),(0,\"2002-05-01\")"
+    },
+    {
+      "line": 12,
+      "sql": "flush tables"
+    },
+    {
+      "line": 13,
+      "sql": "select * from t1 where isnull(to_days(mydate))"
+    },
+    {
+      "line": 14,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 22,
+      "sql": "CREATE TABLE t1 (f1 INT)"
+    },
+    {
+      "line": 23,
+      "sql": "INSERT INTO t1 VALUES (0),(0)"
+    },
+    {
+      "line": 25,
+      "sql": "SELECT ISNULL((SELECT GET_LOCK('Bug#53933', 0) FROM t1 GROUP BY f1)) AS f2\nFROM t1 GROUP BY f1 HAVING f2 = f2"
+    },
+    {
+      "line": 27,
+      "sql": "SELECT RELEASE_LOCK('Bug#53933')"
+    },
+    {
+      "line": 29,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 37,
+      "sql": "CREATE TABLE t1 (id INTEGER UNSIGNED NOT NULL AUTO_INCREMENT, PRIMARY KEY(id))"
+    },
+    {
+      "line": 38,
+      "sql": "INSERT INTO t1( id ) VALUES ( NULL )"
+    },
+    {
+      "line": 39,
+      "sql": "SELECT t1.id  FROM t1  WHERE (id  is not null and id is null )"
+    },
+    {
+      "line": 40,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 48,
+      "sql": "CREATE TABLE t1 (d1 datetime NOT NULL)"
+    },
+    {
+      "line": 49,
+      "sql": "INSERT INTO t1 VALUES\n  ('0000-00-00 00:00:00'), ('0000-00-00 00:00:00'), ('1979-09-03 20:49:36')"
+    },
+    {
+      "line": 52,
+      "sql": "SELECT * FROM t1"
+    },
+    {
+      "line": 53,
+      "sql": "SELECT * FROM t1 WHERE d1 IS NULL"
+    },
+    {
+      "line": 54,
+      "sql": "EXPLAIN EXTENDED SELECT * FROM t1 WHERE d1 IS NULL"
+    },
+    {
+      "line": 55,
+      "sql": "SELECT count(*) FROM t1 WHERE d1 IS NULL"
+    },
+    {
+      "line": 57,
+      "sql": "CREATE VIEW v1 AS (SELECT * FROM t1)"
+    },
+    {
+      "line": 58,
+      "sql": "SELECT * FROM v1"
+    },
+    {
+      "line": 59,
+      "sql": "SELECT * FROM v1 WHERE d1 IS NULL"
+    },
+    {
+      "line": 60,
+      "sql": "EXPLAIN EXTENDED SELECT * FROM v1 WHERE d1 IS NULL"
+    },
+    {
+      "line": 61,
+      "sql": "SELECT count(*) FROM v1 WHERE d1 IS NULL"
+    },
+    {
+      "line": 63,
+      "sql": "SET @save_optimizer_switch=@@optimizer_switch"
+    },
+    {
+      "line": 65,
+      "sql": "SET SESSION optimizer_switch='derived_merge=off'"
+    },
+    {
+      "line": 66,
+      "sql": "SELECT count(*) FROM ( SELECT * FROM t1 ) AS a1 WHERE d1 IS NULL"
+    },
+    {
+      "line": 67,
+      "sql": "SET SESSION optimizer_switch='derived_merge=on'"
+    },
+    {
+      "line": 68,
+      "sql": "SELECT count(*) FROM ( SELECT * FROM t1 ) AS a1 WHERE d1 IS NULL"
+    },
+    {
+      "line": 70,
+      "sql": "SET optimizer_switch=@save_optimizer_switch"
+    },
+    {
+      "line": 72,
+      "sql": "CREATE TABLE t2 (d1 datetime NOT NULL)"
+    },
+    {
+      "line": 73,
+      "sql": "INSERT INTO t2 VALUES\n  ('1980-09-03 20:49:36'),  ('0000-00-00 00:00:00'), ('1979-09-03 20:49:36')"
+    },
+    {
+      "line": 76,
+      "sql": "SELECT * FROM t2 LEFT JOIN t1 ON t2.d1=t1.d1 WHERE t1.d1 IS NULL"
+    },
+    {
+      "line": 77,
+      "sql": "EXPLAIN EXTENDED\nSELECT * FROM t2 LEFT JOIN t1 ON t2.d1=t1.d1 WHERE t1.d1 IS NULL"
+    },
+    {
+      "line": 80,
+      "sql": "SELECT * FROM t2 LEFT JOIN v1 ON t2.d1=v1.d1 WHERE v1.d1 IS NULL"
+    },
+    {
+      "line": 81,
+      "sql": "EXPLAIN EXTENDED\nSELECT * FROM t2 LEFT JOIN v1 ON t2.d1=v1.d1 WHERE v1.d1 IS NULL"
+    },
+    {
+      "line": 84,
+      "sql": "DROP VIEW v1"
+    },
+    {
+      "line": 85,
+      "sql": "DROP TABLE t1,t2"
+    },
+    {
+      "line": 94,
+      "sql": "CREATE TABLE t1 (pk INT PRIMARY KEY) ENGINE=MyISAM"
+    },
+    {
+      "line": 95,
+      "sql": "CREATE VIEW v1 AS SELECT * FROM t1"
+    },
+    {
+      "line": 96,
+      "sql": "INSERT INTO t1 VALUES (1)"
+    },
+    {
+      "line": 97,
+      "sql": "EXPLAIN EXTENDED SELECT ISNULL(pk) FROM v1"
+    },
+    {
+      "line": 98,
+      "sql": "EXPLAIN EXTENDED SELECT IFNULL(pk,0) FROM v1"
+    },
+    {
+      "line": 100,
+      "sql": "DROP VIEW v1"
+    },
+    {
+      "line": 101,
+      "sql": "DROP TABLE t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "id\tmydate"
+    ],
+    [],
+    [],
+    [],
+    [
+      "f2",
+      "0"
+    ],
+    [
+      "RELEASE_LOCK('Bug#53933')",
+      "1"
+    ],
+    [
+      "End of 5.0 tests"
+    ],
+    [],
+    [],
+    [
+      "id"
+    ],
+    [],
+    [],
+    [],
+    [
+      "d1",
+      "0000-00-00 00:00:00",
+      "0000-00-00 00:00:00",
+      "1979-09-03 20:49:36"
+    ],
+    [
+      "d1",
+      "0000-00-00 00:00:00",
+      "0000-00-00 00:00:00"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t3\t100.00\tUsing where"
+    ],
+    [
+      "count(*)",
+      "2"
+    ],
+    [],
+    [
+      "d1",
+      "0000-00-00 00:00:00",
+      "0000-00-00 00:00:00",
+      "1979-09-03 20:49:36"
+    ],
+    [
+      "d1",
+      "0000-00-00 00:00:00",
+      "0000-00-00 00:00:00"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t3\t100.00\tUsing where"
+    ],
+    [
+      "count(*)",
+      "2"
+    ],
+    [],
+    [],
+    [
+      "count(*)",
+      "2"
+    ],
+    [],
+    [
+      "count(*)",
+      "2"
+    ],
+    [],
+    [],
+    [],
+    [
+      "d1\td1",
+      "0000-00-00 00:00:00\t0000-00-00 00:00:00",
+      "0000-00-00 00:00:00\t0000-00-00 00:00:00",
+      "1980-09-03 20:49:36\tNULL"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt2\tALL\tNULL\tNULL\tNULL\tNULL\t3\t100.00",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t3\t100.00\tUsing where; Using join buffer (flat, BNL join)"
+    ],
+    [
+      "d1\td1",
+      "0000-00-00 00:00:00\t0000-00-00 00:00:00",
+      "0000-00-00 00:00:00\t0000-00-00 00:00:00",
+      "1980-09-03 20:49:36\tNULL"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt2\tALL\tNULL\tNULL\tNULL\tNULL\t3\t100.00",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t3\t100.00\tUsing where; Using join buffer (flat, BNL join)"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tsystem\tNULL\tNULL\tNULL\tNULL\t1\t100.00"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tsystem\tNULL\tNULL\tNULL\tNULL\t1\t100.00"
+    ],
+    [],
+    []
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "opt_trace_default",
+  "category": "other",
+  "source": "mysql-test/main/opt_trace_default.test",
+  "statement_li": [
+    {
+      "line": 7,
+      "sql": "select\n  global_value_origin,\n  default_value\nfrom\n  INFORMATION_SCHEMA.SYSTEM_VARIABLES where variable_name='optimizer_trace'"
+    }
+  ],
+  "expected_li": [
+    [
+      "global_value_origin\tdefault_value",
+      "COMPILE-TIME\tenabled=off"
+    ]
+  ]
+}

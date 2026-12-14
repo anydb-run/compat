@@ -1,0 +1,47 @@
+{
+  "name": "optimizer_costs_innodb",
+  "category": "other",
+  "source": "mysql-test/main/optimizer_costs_innodb.test",
+  "statement_li": [
+    {
+      "line": 7,
+      "sql": "create table t1 (\n  pk1 int not null,\n  pk2 int not null,\n  filler1 varchar(500),\n  filler2 varchar(500),\n  filler3 varchar(500),\n  filler4 varchar(500),\n  filler5 varchar(500),\n  filler6 varchar(500),\n  filler7 varchar(500),\n  filler8 varchar(500),\n  filler9 varchar(500),\n  fillerA varchar(500),\n  fillerB varchar(500),\n  fillerC varchar(500),\n  fillerD varchar(500),\n  fillerE varchar(500),\n  fillerF varchar(500),\n  primary key(pk1, pk2)\n) collate utf8mb4_general_ci engine=innodb"
+    },
+    {
+      "line": 28,
+      "sql": "insert into t1 (pk1, pk2) select\n  mod(seq, 8), seq\nfrom\n  seq_1_to_10000"
+    },
+    {
+      "line": 32,
+      "sql": "analyze table t1"
+    },
+    {
+      "line": 36,
+      "sql": "explain select * from t1 where pk1=1",
+      "replace_column_li": [
+        {
+          "at": 8,
+          "value": "#"
+        }
+      ]
+    },
+    {
+      "line": 38,
+      "sql": "drop table t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t1\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.t1\tanalyze\tstatus\tOK"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tref\tPRIMARY\tPRIMARY\t4\t#\t1250"
+    ],
+    []
+  ]
+}

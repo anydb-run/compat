@@ -1,0 +1,25 @@
+{
+  "name": "func_regexp_pcre_debug",
+  "category": "func",
+  "source": "mysql-test/main/func_regexp_pcre_debug.test",
+  "statement_li": [
+    {
+      "line": 3,
+      "sql": "SET STATEMENT debug_dbug='+d,pcre_exec_error_123' for\nSELECT 'a' RLIKE 'a'"
+    },
+    {
+      "line": 5,
+      "sql": "SELECT 'a' RLIKE 'a'"
+    }
+  ],
+  "expected_li": [
+    [
+      "'a' RLIKE 'a'",
+      "0"
+    ],
+    [
+      "'a' RLIKE 'a'",
+      "1"
+    ]
+  ]
+}

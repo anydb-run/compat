@@ -1,0 +1,72 @@
+{
+  "name": "large_pages",
+  "category": "other",
+  "source": "mysql-test/main/large_pages.test",
+  "statement_li": [
+    {
+      "line": 5,
+      "sql": "call mtr.add_suppression(\"\\\\[Warning\\\\] mariadbd: Couldn't allocate [0-9]+ bytes \\\\((Large/HugeTLB memory|MEM_LARGE_PAGES|MEMLOCK) page size [0-9]+\\\\).*\")"
+    },
+    {
+      "line": 6,
+      "sql": "call mtr.add_suppression(\"\\\\[ERROR\\\\]*Lock Pages in memory access rights required.*\")"
+    },
+    {
+      "line": 7,
+      "sql": "create table t1 (\n  a int not null auto_increment,\n  b char(16) not null,\n  primary key (a),\n  key (b)\n)"
+    },
+    {
+      "line": 14,
+      "sql": "create table t2(\n  a int not null auto_increment,\n  b char(16) not null,\n  primary key (a),\n  key (b)\n)"
+    },
+    {
+      "line": 21,
+      "sql": "insert into t1(b) values\n  ('test0'),\n  ('test1'),\n  ('test2'),\n  ('test3'),\n  ('test4'),\n  ('test5'),\n  ('test6'),\n  ('test7')"
+    },
+    {
+      "line": 31,
+      "sql": "insert into t2(b) select b from t1"
+    },
+    {
+      "line": 32,
+      "sql": "insert into t1(b) select b from t2"
+    },
+    {
+      "line": 34,
+      "sql": "select * from t1 join t2 using (b) ORDER BY t1.a, t2.a"
+    },
+    {
+      "line": 36,
+      "sql": "drop table t1, t2"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "b\ta\ta",
+      "test0\t1\t1",
+      "test1\t2\t2",
+      "test2\t3\t3",
+      "test3\t4\t4",
+      "test4\t5\t5",
+      "test5\t6\t6",
+      "test6\t7\t7",
+      "test7\t8\t8",
+      "test0\t9\t1",
+      "test1\t10\t2",
+      "test2\t11\t3",
+      "test3\t12\t4",
+      "test4\t13\t5",
+      "test5\t14\t6",
+      "test6\t15\t7",
+      "test7\t16\t8"
+    ],
+    []
+  ]
+}

@@ -1,0 +1,33 @@
+# Grouped aggregates, DISTINCT and HAVING.
+statement ok
+CREATE TABLE slt_agg (g INT, v INT)
+
+statement ok
+INSERT INTO slt_agg VALUES (1, 10), (1, 20), (2, 30)
+
+query II rowsort
+SELECT g, COUNT(*) FROM slt_agg GROUP BY g
+----
+1 2
+2 1
+
+query I rowsort
+SELECT g FROM slt_agg GROUP BY g HAVING COUNT(*) > 1
+----
+1
+
+query I
+SELECT COUNT(DISTINCT g) FROM slt_agg
+----
+2
+
+query III
+SELECT COUNT(*), SUM(v), MAX(v) FROM slt_agg
+----
+3 60 30
+
+query II rowsort
+SELECT g, SUM(v) FROM slt_agg GROUP BY g HAVING SUM(v) > 25
+----
+1 30
+2 30

@@ -1,0 +1,125 @@
+{
+  "name": "replace",
+  "category": "dml",
+  "source": "mysql-test/main/replace.test",
+  "statement_li": [
+    {
+      "line": 6,
+      "sql": "drop table if exists t1"
+    },
+    {
+      "line": 9,
+      "sql": "CREATE TABLE t1 (\n  gesuchnr int(11) DEFAULT '0' NOT NULL,\n  benutzer_id int(11) DEFAULT '0' NOT NULL,\n  PRIMARY KEY (gesuchnr,benutzer_id)\n)"
+    },
+    {
+      "line": 15,
+      "sql": "replace into t1 (gesuchnr,benutzer_id) values (2,1)"
+    },
+    {
+      "line": 16,
+      "sql": "replace into t1 (gesuchnr,benutzer_id) values (1,1)"
+    },
+    {
+      "line": 17,
+      "sql": "replace into t1 (gesuchnr,benutzer_id) values (1,1)"
+    },
+    {
+      "line": 18,
+      "sql": "alter table t1 engine=heap"
+    },
+    {
+      "line": 19,
+      "sql": "replace into t1 (gesuchnr,benutzer_id) values (1,1)"
+    },
+    {
+      "line": 20,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 26,
+      "sql": "create table t1 (a tinyint not null auto_increment primary key, b char(20) default \"default_value\")"
+    },
+    {
+      "line": 27,
+      "sql": "insert into t1 values (126,\"first\"),(63, \"middle\"),(0,\"last\")"
+    },
+    {
+      "line": 29,
+      "sql": "insert into t1 values (0,\"error\")"
+    },
+    {
+      "line": 31,
+      "sql": "replace into t1 values (0,\"error\")"
+    },
+    {
+      "line": 32,
+      "sql": "replace into t1 values (126,\"first updated\")"
+    },
+    {
+      "line": 33,
+      "sql": "replace into t1 values (63,default)"
+    },
+    {
+      "line": 34,
+      "sql": "select * from t1"
+    },
+    {
+      "line": 35,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 42,
+      "sql": "CREATE TABLE t1 (f1 INT)"
+    },
+    {
+      "line": 43,
+      "sql": "CREATE VIEW v1 AS SELECT f1 FROM t1 WHERE f1 = 0 WITH CHECK OPTION"
+    },
+    {
+      "line": 45,
+      "sql": "REPLACE INTO v1 (f1) VALUES (1)"
+    },
+    {
+      "line": 46,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 47,
+      "sql": "DROP VIEW v1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ERROR 22003: Out of range value for column 'a' at row 1"
+    ],
+    [
+      "ERROR 22003: Out of range value for column 'a' at row 1"
+    ],
+    [],
+    [],
+    [
+      "a\tb",
+      "126\tfirst updated",
+      "63\tdefault_value",
+      "127\tlast"
+    ],
+    [],
+    [],
+    [],
+    [
+      "ERROR 44000: CHECK OPTION failed `test`.`v1`"
+    ],
+    [],
+    []
+  ]
+}

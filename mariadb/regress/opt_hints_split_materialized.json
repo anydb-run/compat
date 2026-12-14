@@ -1,0 +1,951 @@
+{
+  "name": "opt_hints_split_materialized",
+  "category": "other",
+  "source": "mysql-test/main/opt_hints_split_materialized.test",
+  "statement_li": [
+    {
+      "line": 8,
+      "sql": "set @save_optimizer_switch=@@optimizer_switch"
+    },
+    {
+      "line": 13,
+      "sql": "create table t1 (\n  n1 int(10) not null,\n  n2 int(10) not null,\n  c1 char(1) not null,\n  key c1 (c1),\n  key n1_c1_n2 (n1,c1,n2)\n) engine=innodb charset=latin1"
+    },
+    {
+      "line": 20,
+      "sql": "insert into t1 values (0, 2, 'a'), (1, 3, 'a')"
+    },
+    {
+      "line": 21,
+      "sql": "insert into t1 select seq+1,seq+2,'c' from seq_1_to_1000"
+    },
+    {
+      "line": 23,
+      "sql": "analyze table t1"
+    },
+    {
+      "line": 26,
+      "sql": "explain\nselect t1.n1 from t1, (select n1, n2 from t1 where c1 = 'a' group by n1) as t\n  where t.n1 = t1.n1 and t.n2 = t1.n2 and c1 = 'a' group by n1"
+    },
+    {
+      "line": 30,
+      "sql": "select t1.n1 from t1, (select n1, n2 from t1 where c1 = 'a' group by n1) as t\n  where t.n1 = t1.n1 and t.n2 = t1.n2 and c1 = 'a' group by n1"
+    },
+    {
+      "line": 34,
+      "sql": "explain\nselect /*+ no_split_materialized(t) */ t1.n1 from t1,\n (select n1, n2 from t1 where c1 = 'a' group by n1) as t\n  where t.n1 = t1.n1 and t.n2 = t1.n2 and c1 = 'a' group by n1"
+    },
+    {
+      "line": 39,
+      "sql": "select /*+ no_split_materialized(t) */ t1.n1 from t1,\n (select n1, n2 from t1 where c1 = 'a' group by n1) as t\n  where t.n1 = t1.n1 and t.n2 = t1.n2 and c1 = 'a' group by n1"
+    },
+    {
+      "line": 45,
+      "sql": "explain\nwith cte as (\nselect t1.n1 from t1, (select n1, n2 from t1 where c1 = 'a' group by n1) as t\n  where t.n1 = t1.n1 and t.n2 = t1.n2 and c1 = 'a' group by n1\nunion\nselect t1.n1 from t1, (select n1, n2 from t1 where c1 = 'a' group by n1) as t\n  where t.n1 = t1.n1 and t.n2 = t1.n2 and c1 = 'a' group by n1)\nselect * from cte"
+    },
+    {
+      "line": 54,
+      "sql": "with cte as (\nselect /*+ QB_NAME(qb1) */ t1.n1 from t1, (select n1, n2 from t1 where c1 = 'a' group by n1) as t\n  where t.n1 = t1.n1 and t.n2 = t1.n2 and c1 = 'a' group by n1\nunion\nselect /*+ QB_NAME(qb2) */ t1.n1 from t1, (select n1, n2 from t1 where c1 = 'a' group by n1) as t\n  where t.n1 = t1.n1 and t.n2 = t1.n2 and c1 = 'a' group by n1)\nselect * from cte"
+    },
+    {
+      "line": 63,
+      "sql": "explain\nwith cte as (\nselect /*+ QB_NAME(qb1) */ t1.n1 from t1, (select n1, n2 from t1 where c1 = 'a' group by n1) as t\n  where t.n1 = t1.n1 and t.n2 = t1.n2 and c1 = 'a' group by n1\nunion\nselect /*+ QB_NAME(qb2) */ t1.n1 from t1, (select n1, n2 from t1 where c1 = 'a' group by n1) as t\n  where t.n1 = t1.n1 and t.n2 = t1.n2 and c1 = 'a' group by n1)\nselect /*+ NO_SPLIT_MATERIALIZED(t@qb1) */ * from cte"
+    },
+    {
+      "line": 72,
+      "sql": "with cte as (\nselect /*+ QB_NAME(qb1) */ t1.n1 from t1, (select n1, n2 from t1 where c1 = 'a' group by n1) as t\n  where t.n1 = t1.n1 and t.n2 = t1.n2 and c1 = 'a' group by n1\nunion\nselect /*+ QB_NAME(qb2) */ t1.n1 from t1, (select n1, n2 from t1 where c1 = 'a' group by n1) as t\n  where t.n1 = t1.n1 and t.n2 = t1.n2 and c1 = 'a' group by n1)\nselect /*+ NO_SPLIT_MATERIALIZED(t@qb1) */ * from cte"
+    },
+    {
+      "line": 81,
+      "sql": "explain\nwith cte as (\nselect /*+ QB_NAME(qb1) */ t1.n1 from t1, (select n1, n2 from t1 where c1 = 'a' group by n1) as t\n  where t.n1 = t1.n1 and t.n2 = t1.n2 and c1 = 'a' group by n1\nunion\nselect /*+ QB_NAME(qb2) */ t1.n1 from t1, (select n1, n2 from t1 where c1 = 'a' group by n1) as t\n  where t.n1 = t1.n1 and t.n2 = t1.n2 and c1 = 'a' group by n1)\nselect /*+ NO_SPLIT_MATERIALIZED(t@qb2) */ * from cte"
+    },
+    {
+      "line": 90,
+      "sql": "with cte as (\nselect /*+ QB_NAME(qb1) */ t1.n1 from t1, (select n1, n2 from t1 where c1 = 'a' group by n1) as t\n  where t.n1 = t1.n1 and t.n2 = t1.n2 and c1 = 'a' group by n1\nunion\nselect /*+ QB_NAME(qb2) */ t1.n1 from t1, (select n1, n2 from t1 where c1 = 'a' group by n1) as t\n  where t.n1 = t1.n1 and t.n2 = t1.n2 and c1 = 'a' group by n1)\nselect /*+ NO_SPLIT_MATERIALIZED(t@qb2) */ * from cte"
+    },
+    {
+      "line": 99,
+      "sql": "explain\nwith cte as (\nselect /*+ QB_NAME(qb1) */ t1.n1 from t1, (select n1, n2 from t1 where c1 = 'a' group by n1) as t\n  where t.n1 = t1.n1 and t.n2 = t1.n2 and c1 = 'a' group by n1\nunion\nselect /*+ QB_NAME(qb2) */ t1.n1 from t1, (select n1, n2 from t1 where c1 = 'a' group by n1) as t\n  where t.n1 = t1.n1 and t.n2 = t1.n2 and c1 = 'a' group by n1)\nselect /*+ NO_SPLIT_MATERIALIZED(t@qb1) NO_SPLIT_MATERIALIZED(t@qb2) */ * from cte"
+    },
+    {
+      "line": 108,
+      "sql": "with cte as (\nselect /*+ QB_NAME(qb1) */ t1.n1 from t1, (select n1, n2 from t1 where c1 = 'a' group by n1) as t\n  where t.n1 = t1.n1 and t.n2 = t1.n2 and c1 = 'a' group by n1\nunion\nselect /*+ QB_NAME(qb2) */ t1.n1 from t1, (select n1, n2 from t1 where c1 = 'a' group by n1) as t\n  where t.n1 = t1.n1 and t.n2 = t1.n2 and c1 = 'a' group by n1)\nselect /*+ NO_SPLIT_MATERIALIZED(t@qb1) NO_SPLIT_MATERIALIZED(t@qb2) */ * from cte"
+    },
+    {
+      "line": 117,
+      "sql": "set optimizer_switch='split_materialized=off'"
+    },
+    {
+      "line": 120,
+      "sql": "explain\nselect t1.n1 from t1, (select n1, n2 from t1 where c1 = 'a' group by n1) as t\n  where t.n1 = t1.n1 and t.n2 = t1.n2 and c1 = 'a' group by n1"
+    },
+    {
+      "line": 124,
+      "sql": "select t1.n1 from t1, (select n1, n2 from t1 where c1 = 'a' group by n1) as t\n  where t.n1 = t1.n1 and t.n2 = t1.n2 and c1 = 'a' group by n1"
+    },
+    {
+      "line": 128,
+      "sql": "explain\nselect /*+ split_materialized(t) */ t1.n1 from t1,\n (select n1, n2 from t1 where c1 = 'a' group by n1) as t\n  where t.n1 = t1.n1 and t.n2 = t1.n2 and c1 = 'a' group by n1"
+    },
+    {
+      "line": 133,
+      "sql": "select /*+ split_materialized(t) */ t1.n1 from t1,\n (select n1, n2 from t1 where c1 = 'a' group by n1) as t\n  where t.n1 = t1.n1 and t.n2 = t1.n2 and c1 = 'a' group by n1"
+    },
+    {
+      "line": 139,
+      "sql": "explain\nwith cte as (\nselect t1.n1 from t1, (select n1, n2 from t1 where c1 = 'a' group by n1) as t\n  where t.n1 = t1.n1 and t.n2 = t1.n2 and c1 = 'a' group by n1\nunion\nselect t1.n1 from t1, (select n1, n2 from t1 where c1 = 'a' group by n1) as t\n  where t.n1 = t1.n1 and t.n2 = t1.n2 and c1 = 'a' group by n1)\nselect * from cte"
+    },
+    {
+      "line": 148,
+      "sql": "with cte as (\nselect t1.n1 from t1, (select n1, n2 from t1 where c1 = 'a' group by n1) as t\n  where t.n1 = t1.n1 and t.n2 = t1.n2 and c1 = 'a' group by n1\nunion\nselect t1.n1 from t1, (select n1, n2 from t1 where c1 = 'a' group by n1) as t\n  where t.n1 = t1.n1 and t.n2 = t1.n2 and c1 = 'a' group by n1)\nselect * from cte"
+    },
+    {
+      "line": 157,
+      "sql": "explain\nwith cte as (\nselect /*+ QB_NAME(qb1) */ t1.n1 from t1, (select n1, n2 from t1 where c1 = 'a' group by n1) as t\n  where t.n1 = t1.n1 and t.n2 = t1.n2 and c1 = 'a' group by n1\nunion\nselect /*+ QB_NAME(qb2) */ t1.n1 from t1, (select n1, n2 from t1 where c1 = 'a' group by n1) as t\n  where t.n1 = t1.n1 and t.n2 = t1.n2 and c1 = 'a' group by n1)\nselect /*+ SPLIT_MATERIALIZED(t@qb1) */ * from cte"
+    },
+    {
+      "line": 166,
+      "sql": "with cte as (\nselect /*+ QB_NAME(qb1) */ t1.n1 from t1, (select n1, n2 from t1 where c1 = 'a' group by n1) as t\n  where t.n1 = t1.n1 and t.n2 = t1.n2 and c1 = 'a' group by n1\nunion\nselect /*+ QB_NAME(qb2) */ t1.n1 from t1, (select n1, n2 from t1 where c1 = 'a' group by n1) as t\n  where t.n1 = t1.n1 and t.n2 = t1.n2 and c1 = 'a' group by n1)\nselect /*+ SPLIT_MATERIALIZED(t@qb1) */ * from cte"
+    },
+    {
+      "line": 175,
+      "sql": "explain\nwith cte as (\nselect /*+ QB_NAME(qb1) */ t1.n1 from t1, (select n1, n2 from t1 where c1 = 'a' group by n1) as t\n  where t.n1 = t1.n1 and t.n2 = t1.n2 and c1 = 'a' group by n1\nunion\nselect /*+ QB_NAME(qb2) */ t1.n1 from t1, (select n1, n2 from t1 where c1 = 'a' group by n1) as t\n  where t.n1 = t1.n1 and t.n2 = t1.n2 and c1 = 'a' group by n1)\nselect /*+ SPLIT_MATERIALIZED(t@qb2) */ * from cte"
+    },
+    {
+      "line": 184,
+      "sql": "with cte as (\nselect /*+ QB_NAME(qb1) */ t1.n1 from t1, (select n1, n2 from t1 where c1 = 'a' group by n1) as t\n  where t.n1 = t1.n1 and t.n2 = t1.n2 and c1 = 'a' group by n1\nunion\nselect /*+ QB_NAME(qb2) */ t1.n1 from t1, (select n1, n2 from t1 where c1 = 'a' group by n1) as t\n  where t.n1 = t1.n1 and t.n2 = t1.n2 and c1 = 'a' group by n1)\nselect /*+ SPLIT_MATERIALIZED(t@qb2) */ * from cte"
+    },
+    {
+      "line": 193,
+      "sql": "explain\nwith cte as (\nselect /*+ QB_NAME(qb1) */ t1.n1 from t1, (select n1, n2 from t1 where c1 = 'a' group by n1) as t\n  where t.n1 = t1.n1 and t.n2 = t1.n2 and c1 = 'a' group by n1\nunion\nselect /*+ QB_NAME(qb2) */ t1.n1 from t1, (select n1, n2 from t1 where c1 = 'a' group by n1) as t\n  where t.n1 = t1.n1 and t.n2 = t1.n2 and c1 = 'a' group by n1)\nselect /*+ SPLIT_MATERIALIZED(t@qb1) SPLIT_MATERIALIZED(t@qb2) */ * from cte"
+    },
+    {
+      "line": 202,
+      "sql": "with cte as (\nselect /*+ QB_NAME(qb1) */ t1.n1 from t1, (select n1, n2 from t1 where c1 = 'a' group by n1) as t\n  where t.n1 = t1.n1 and t.n2 = t1.n2 and c1 = 'a' group by n1\nunion\nselect /*+ QB_NAME(qb2) */ t1.n1 from t1, (select n1, n2 from t1 where c1 = 'a' group by n1) as t\n  where t.n1 = t1.n1 and t.n2 = t1.n2 and c1 = 'a' group by n1)\nselect /*+ SPLIT_MATERIALIZED(t@qb1) SPLIT_MATERIALIZED(t@qb2) */ * from cte"
+    },
+    {
+      "line": 210,
+      "sql": "set optimizer_switch=@save_optimizer_switch"
+    },
+    {
+      "line": 211,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 220,
+      "sql": "set @save_optimizer_switch=@@optimizer_switch"
+    },
+    {
+      "line": 222,
+      "sql": "create table t1(a int, b int)"
+    },
+    {
+      "line": 223,
+      "sql": "insert into t1 select seq,seq from seq_1_to_5"
+    },
+    {
+      "line": 226,
+      "sql": "create table t2(a int, b int, key(a))"
+    },
+    {
+      "line": 227,
+      "sql": "insert into t2\nselect a.seq,b.seq from seq_1_to_25 a, seq_1_to_2 b"
+    },
+    {
+      "line": 231,
+      "sql": "create table t3(a int, b int, key(a))"
+    },
+    {
+      "line": 232,
+      "sql": "insert into t3\nselect a.seq,b.seq from seq_1_to_5 a, seq_1_to_3 b"
+    },
+    {
+      "line": 235,
+      "sql": "analyze table t1,t2,t3 persistent for all"
+    },
+    {
+      "line": 237,
+      "sql": "create table t10 (\n  grp_id int,\n  col1 int,\n  key(grp_id)\n)"
+    },
+    {
+      "line": 244,
+      "sql": "insert into t10\nselect\n  a.seq,\n  b.seq\nfrom\n  seq_1_to_100 a,\n  seq_1_to_100 b"
+    },
+    {
+      "line": 254,
+      "sql": "create table t11 (\n  col1 int,\n  col2 int\n)"
+    },
+    {
+      "line": 258,
+      "sql": "insert into t11\nselect a.seq, a.seq from seq_1_to_10 a"
+    },
+    {
+      "line": 261,
+      "sql": "analyze table t10,t11 persistent for all"
+    },
+    {
+      "line": 263,
+      "sql": "create table t21 (pk int primary key)"
+    },
+    {
+      "line": 264,
+      "sql": "insert into t21 values (1),(2),(3)"
+    },
+    {
+      "line": 266,
+      "sql": "create table t22 (pk int primary key)"
+    },
+    {
+      "line": 267,
+      "sql": "insert into t22 values (1),(2),(3)"
+    },
+    {
+      "line": 270,
+      "sql": "explain\nselect * from\n  t21,\n  (\n    (t1 left join t2 on t2.a=t1.b)\n    left join t3 on t3.a=t1.b\n  ) left join (select grp_id, count(*)\n               from\n                 t22 join t10 left join t11 on t11.col1=t10.col1\n               where\n                 t22.pk=1\n               group by grp_id) t on t.grp_id=t1.b\nwhere\n  t21.pk=1"
+    },
+    {
+      "line": 285,
+      "sql": "select * from\n  t21,\n  (\n    (t1 left join t2 on t2.a=t1.b)\n    left join t3 on t3.a=t1.b\n  ) left join (select grp_id, count(*)\n               from\n                 t22 join t10 left join t11 on t11.col1=t10.col1\n               where\n                 t22.pk=1\n               group by grp_id) t on t.grp_id=t1.b\nwhere\n  t21.pk=1"
+    },
+    {
+      "line": 300,
+      "sql": "explain\nselect /*+ no_split_materialized(t) */ * from\n  t21,\n  (\n    (t1 left join t2 on t2.a=t1.b)\n    left join t3 on t3.a=t1.b\n  ) left join (select grp_id, count(*)\n               from\n                 t22 join t10 left join t11 on t11.col1=t10.col1\n               where\n                 t22.pk=1\n               group by grp_id) t on t.grp_id=t1.b\nwhere\n  t21.pk=1"
+    },
+    {
+      "line": 315,
+      "sql": "select /*+ no_split_materialized(t) */ * from\n  t21,\n  (\n    (t1 left join t2 on t2.a=t1.b)\n    left join t3 on t3.a=t1.b\n  ) left join (select grp_id, count(*)\n               from\n                 t22 join t10 left join t11 on t11.col1=t10.col1\n               where\n                 t22.pk=1\n               group by grp_id) t on t.grp_id=t1.b\nwhere\n  t21.pk=1"
+    },
+    {
+      "line": 330,
+      "sql": "set optimizer_switch='split_materialized=off'"
+    },
+    {
+      "line": 333,
+      "sql": "explain\nselect * from\n  t21,\n  (\n    (t1 left join t2 on t2.a=t1.b)\n    left join t3 on t3.a=t1.b\n  ) left join (select grp_id, count(*)\n               from\n                 t22 join t10 left join t11 on t11.col1=t10.col1\n               where\n                 t22.pk=1\n               group by grp_id) t on t.grp_id=t1.b\nwhere\n  t21.pk=1"
+    },
+    {
+      "line": 348,
+      "sql": "select * from\n  t21,\n  (\n    (t1 left join t2 on t2.a=t1.b)\n    left join t3 on t3.a=t1.b\n  ) left join (select grp_id, count(*)\n               from\n                 t22 join t10 left join t11 on t11.col1=t10.col1\n               where\n                 t22.pk=1\n               group by grp_id) t on t.grp_id=t1.b\nwhere\n  t21.pk=1"
+    },
+    {
+      "line": 363,
+      "sql": "explain\nselect /*+ split_materialized(t) */ * from\n  t21,\n  (\n    (t1 left join t2 on t2.a=t1.b)\n    left join t3 on t3.a=t1.b\n  ) left join (select grp_id, count(*)\n               from\n                 t22 join t10 left join t11 on t11.col1=t10.col1\n               where\n                 t22.pk=1\n               group by grp_id) t on t.grp_id=t1.b\nwhere\n  t21.pk=1"
+    },
+    {
+      "line": 378,
+      "sql": "select /*+ split_materialized(t) */ * from\n  t21,\n  (\n    (t1 left join t2 on t2.a=t1.b)\n    left join t3 on t3.a=t1.b\n  ) left join (select grp_id, count(*)\n               from\n                 t22 join t10 left join t11 on t11.col1=t10.col1\n               where\n                 t22.pk=1\n               group by grp_id) t on t.grp_id=t1.b\nwhere\n  t21.pk=1"
+    },
+    {
+      "line": 392,
+      "sql": "set optimizer_switch=@save_optimizer_switch"
+    },
+    {
+      "line": 393,
+      "sql": "drop table t1, t2, t3, t10, t11, t21, t22"
+    },
+    {
+      "line": 401,
+      "sql": "set @save_optimizer_switch=@@optimizer_switch"
+    },
+    {
+      "line": 403,
+      "sql": "create table t1 (a char(1)) engine=myisam"
+    },
+    {
+      "line": 404,
+      "sql": "insert into t1 values ('1'),('2')"
+    },
+    {
+      "line": 405,
+      "sql": "create table t2 (b int, key(b)) engine=myisam"
+    },
+    {
+      "line": 406,
+      "sql": "alter table t2 disable keys"
+    },
+    {
+      "line": 407,
+      "sql": "insert into t2 values (1),(2),(3)"
+    },
+    {
+      "line": 408,
+      "sql": "alter table t2 enable keys"
+    },
+    {
+      "line": 409,
+      "sql": "create table t3 (c int) engine=myisam"
+    },
+    {
+      "line": 410,
+      "sql": "insert into t3 (c) select seq from seq_1_to_101"
+    },
+    {
+      "line": 413,
+      "sql": "explain\nselect * from t1 where t1.a in (\n  select b from (\n    select t2.b from t2 where not exists (\n      select 1 from t3\n    ) group by b\n  ) sq\n)"
+    },
+    {
+      "line": 422,
+      "sql": "select * from t1 where t1.a in (\n  select b from (\n    select t2.b from t2 where not exists (\n      select 1 from t3\n    ) group by b\n  ) sq\n)"
+    },
+    {
+      "line": 431,
+      "sql": "explain\nselect /*+ no_split_materialized(@qb1 sq) */ * from t1 where t1.a in (\n  select /*+ qb_name(qb1) */ b from (\n    select /*+ qb_name(qb2) */ t2.b from t2 where not exists (\n      select 1 from t3\n    ) group by b\n  ) sq\n)"
+    },
+    {
+      "line": 440,
+      "sql": "select /*+ no_split_materialized(@qb1 sq) */ * from t1 where t1.a in (\n  select /*+ qb_name(qb1) */ b from (\n    select /*+ qb_name(qb2) */ t2.b from t2 where not exists (\n      select 1 from t3\n    ) group by b\n  ) sq\n)"
+    },
+    {
+      "line": 449,
+      "sql": "set optimizer_switch='split_materialized=off'"
+    },
+    {
+      "line": 452,
+      "sql": "explain\nselect * from t1 where t1.a in (\n  select b from (\n    select t2.b from t2 where not exists (\n      select 1 from t3\n    ) group by b\n  ) sq\n)"
+    },
+    {
+      "line": 461,
+      "sql": "select * from t1 where t1.a in (\n  select b from (\n    select t2.b from t2 where not exists (\n      select 1 from t3\n    ) group by b\n  ) sq\n)"
+    },
+    {
+      "line": 470,
+      "sql": "explain select /*+ split_materialized(@qb1 sq) */ * from t1 where t1.a in (\n  select /*+ qb_name(qb1) */ b from (\n    select /*+ qb_name(qb2) */ t2.b from t2 where not exists (\n      select 1 from t3\n    ) group by b\n  ) sq\n)"
+    },
+    {
+      "line": 478,
+      "sql": "select /*+ split_materialized(@qb1 sq) */ * from t1 where t1.a in (\n  select /*+ qb_name(qb1) */ b from (\n    select /*+ qb_name(qb2) */ t2.b from t2 where not exists (\n      select 1 from t3\n    ) group by b\n  ) sq\n)"
+    },
+    {
+      "line": 486,
+      "sql": "set optimizer_switch=@save_optimizer_switch"
+    },
+    {
+      "line": 487,
+      "sql": "drop table t1, t2, t3"
+    },
+    {
+      "line": 495,
+      "sql": "create table one_k(a int)"
+    },
+    {
+      "line": 496,
+      "sql": "insert into one_k select seq from seq_1_to_1000"
+    },
+    {
+      "line": 498,
+      "sql": "CREATE TABLE t1000 (\n  grp int(11) DEFAULT NULL,\n  val int(11) DEFAULT NULL,\n  KEY grp (grp)\n)"
+    },
+    {
+      "line": 504,
+      "sql": "insert into t1000 select A.seq, B.seq from seq_1_to_100 A, seq_1_to_10 B"
+    },
+    {
+      "line": 505,
+      "sql": "analyze table t1000"
+    },
+    {
+      "line": 508,
+      "sql": "explain\nselect *\nfrom\n  one_k T1, (select grp, count(*) from t1000 group by grp) TBL where TBL.grp=T1.a"
+    },
+    {
+      "line": 513,
+      "sql": "explain\nselect /*+ SPLIT_MATERIALIZED(TBL) */ *\nfrom\n  one_k T1, (select grp, count(*) from t1000 group by grp) TBL where TBL.grp=T1.a"
+    },
+    {
+      "line": 518,
+      "sql": "drop table one_k, t1000"
+    },
+    {
+      "line": 530,
+      "sql": "create table t1 (\n  groups_20 int not null,\n  groups_20_2 int not null,\n  b int,\n  primary key (groups_20, groups_20_2)\n)"
+    },
+    {
+      "line": 536,
+      "sql": "insert into t1 select 0, seq, seq from seq_1_to_10"
+    },
+    {
+      "line": 538,
+      "sql": "create table t2 (a int, b int, index(a))"
+    },
+    {
+      "line": 539,
+      "sql": "insert into t2 select seq, seq from seq_0_to_10"
+    },
+    {
+      "line": 541,
+      "sql": "analyze table t1, t2"
+    },
+    {
+      "line": 544,
+      "sql": "analyze\nselect a, sum(b)\nfrom\n  (\n    select groups_20 from t1\n    group by groups_20\n    having count(*) != 1\n  ) dt\n  join\n  t2 on a = groups_20\ngroup by a"
+    },
+    {
+      "line": 560,
+      "sql": "analyze\nselect /*+ split_materialized(dt) */ a, sum(b)\nfrom\n  (\n    select groups_20 from t1\n    group by groups_20\n    having count(*) != 1\n  ) dt\n  join\n  t2 on a = groups_20\ngroup by a"
+    },
+    {
+      "line": 572,
+      "sql": "drop table t1, t2"
+    },
+    {
+      "line": 581,
+      "sql": "create table t1 (\n  groups_20 int not null,\n  groups_20_2 int not null,\n  b int,\n  primary key (groups_20, groups_20_2)\n) engine=innodb"
+    },
+    {
+      "line": 587,
+      "sql": "insert into t1 select 0, seq, seq from seq_1_to_10"
+    },
+    {
+      "line": 589,
+      "sql": "create table t2 (a int, b int, index(a))"
+    },
+    {
+      "line": 590,
+      "sql": "insert into t2 select seq, seq from seq_0_to_10"
+    },
+    {
+      "line": 592,
+      "sql": "analyze table t1, t2"
+    },
+    {
+      "line": 595,
+      "sql": "analyze\nselect a, sum(b)\nfrom\n  (\n    select groups_20 from t1\n    group by groups_20\n    having count(*) != 1\n  ) dt\n  join\n  t2 on a = groups_20\ngroup by a"
+    },
+    {
+      "line": 611,
+      "sql": "analyze\nselect /*+ split_materialized(dt) */ a, sum(b)\nfrom\n  (\n    select groups_20 from t1\n    group by groups_20\n    having count(*) != 1\n  ) dt\n  join\n  t2 on a = groups_20\ngroup by a"
+    },
+    {
+      "line": 624,
+      "sql": "analyze\nselect /*+ split_materialized(dt) join_order(t2, dt) */ a, sum(b)\nfrom\n  (\n    select groups_20 from t1\n    group by groups_20\n    having count(*) != 1\n  ) dt\n  join\n  t2 on a = groups_20\ngroup by a"
+    },
+    {
+      "line": 636,
+      "sql": "drop table t1, t2"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t1\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.t1\tanalyze\tstatus\tOK"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tPRIMARY\tt1\tref\tc1,n1_c1_n2\tc1\t1\tconst\t2\tUsing index condition; Using where; Using temporary; Using filesort",
+      "1\tPRIMARY\t<derived2>\tref\tkey0\tkey0\t8\ttest.t1.n1,test.t1.n2\t1",
+      "2\tLATERAL DERIVED\tt1\tref\tc1,n1_c1_n2\tn1_c1_n2\t4\ttest.t1.n1\t1\tUsing where; Using index"
+    ],
+    [
+      "n1",
+      "0",
+      "1"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tPRIMARY\tt1\tref\tc1,n1_c1_n2\tc1\t1\tconst\t2\tUsing index condition; Using where; Using temporary; Using filesort",
+      "1\tPRIMARY\t<derived2>\tref\tkey0\tkey0\t8\ttest.t1.n1,test.t1.n2\t1",
+      "2\tDERIVED\tt1\tref\tc1\tc1\t1\tconst\t2\tUsing index condition; Using where; Using temporary; Using filesort"
+    ],
+    [
+      "n1",
+      "0",
+      "1"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t4",
+      "2\tDERIVED\tt1\tref\tc1,n1_c1_n2\tc1\t1\tconst\t2\tUsing index condition; Using where; Using temporary; Using filesort",
+      "2\tDERIVED\t<derived3>\tref\tkey0\tkey0\t8\ttest.t1.n1,test.t1.n2\t1",
+      "3\tLATERAL DERIVED\tt1\tref\tc1,n1_c1_n2\tn1_c1_n2\t4\ttest.t1.n1\t1\tUsing where; Using index",
+      "4\tUNION\tt1\tref\tc1,n1_c1_n2\tc1\t1\tconst\t2\tUsing index condition; Using where; Using temporary; Using filesort",
+      "4\tUNION\t<derived5>\tref\tkey0\tkey0\t8\ttest.t1.n1,test.t1.n2\t1",
+      "5\tLATERAL DERIVED\tt1\tref\tc1,n1_c1_n2\tn1_c1_n2\t4\ttest.t1.n1\t1\tUsing where; Using index",
+      "NULL\tUNION RESULT\t<union2,4>\tALL\tNULL\tNULL\tNULL\tNULL\tNULL"
+    ],
+    [
+      "n1",
+      "0",
+      "1"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t4",
+      "2\tDERIVED\tt1\tref\tc1,n1_c1_n2\tc1\t1\tconst\t2\tUsing index condition; Using where; Using temporary; Using filesort",
+      "2\tDERIVED\t<derived3>\tref\tkey0\tkey0\t8\ttest.t1.n1,test.t1.n2\t1",
+      "3\tDERIVED\tt1\tref\tc1\tc1\t1\tconst\t2\tUsing index condition; Using where; Using temporary; Using filesort",
+      "4\tUNION\tt1\tref\tc1,n1_c1_n2\tc1\t1\tconst\t2\tUsing index condition; Using where; Using temporary; Using filesort",
+      "4\tUNION\t<derived5>\tref\tkey0\tkey0\t8\ttest.t1.n1,test.t1.n2\t1",
+      "5\tLATERAL DERIVED\tt1\tref\tc1,n1_c1_n2\tn1_c1_n2\t4\ttest.t1.n1\t1\tUsing where; Using index",
+      "NULL\tUNION RESULT\t<union2,4>\tALL\tNULL\tNULL\tNULL\tNULL\tNULL"
+    ],
+    [
+      "n1",
+      "0",
+      "1"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t4",
+      "2\tDERIVED\tt1\tref\tc1,n1_c1_n2\tc1\t1\tconst\t2\tUsing index condition; Using where; Using temporary; Using filesort",
+      "2\tDERIVED\t<derived3>\tref\tkey0\tkey0\t8\ttest.t1.n1,test.t1.n2\t1",
+      "3\tLATERAL DERIVED\tt1\tref\tc1,n1_c1_n2\tn1_c1_n2\t4\ttest.t1.n1\t1\tUsing where; Using index",
+      "4\tUNION\tt1\tref\tc1,n1_c1_n2\tc1\t1\tconst\t2\tUsing index condition; Using where; Using temporary; Using filesort",
+      "4\tUNION\t<derived5>\tref\tkey0\tkey0\t8\ttest.t1.n1,test.t1.n2\t1",
+      "5\tDERIVED\tt1\tref\tc1\tc1\t1\tconst\t2\tUsing index condition; Using where; Using temporary; Using filesort",
+      "NULL\tUNION RESULT\t<union2,4>\tALL\tNULL\tNULL\tNULL\tNULL\tNULL"
+    ],
+    [
+      "n1",
+      "0",
+      "1"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t4",
+      "2\tDERIVED\tt1\tref\tc1,n1_c1_n2\tc1\t1\tconst\t2\tUsing index condition; Using where; Using temporary; Using filesort",
+      "2\tDERIVED\t<derived3>\tref\tkey0\tkey0\t8\ttest.t1.n1,test.t1.n2\t1",
+      "3\tDERIVED\tt1\tref\tc1\tc1\t1\tconst\t2\tUsing index condition; Using where; Using temporary; Using filesort",
+      "4\tUNION\tt1\tref\tc1,n1_c1_n2\tc1\t1\tconst\t2\tUsing index condition; Using where; Using temporary; Using filesort",
+      "4\tUNION\t<derived5>\tref\tkey0\tkey0\t8\ttest.t1.n1,test.t1.n2\t1",
+      "5\tDERIVED\tt1\tref\tc1\tc1\t1\tconst\t2\tUsing index condition; Using where; Using temporary; Using filesort",
+      "NULL\tUNION RESULT\t<union2,4>\tALL\tNULL\tNULL\tNULL\tNULL\tNULL"
+    ],
+    [
+      "n1",
+      "0",
+      "1"
+    ],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tPRIMARY\tt1\tref\tc1,n1_c1_n2\tc1\t1\tconst\t2\tUsing index condition; Using where; Using temporary; Using filesort",
+      "1\tPRIMARY\t<derived2>\tref\tkey0\tkey0\t8\ttest.t1.n1,test.t1.n2\t1",
+      "2\tDERIVED\tt1\tref\tc1\tc1\t1\tconst\t2\tUsing index condition; Using where; Using temporary; Using filesort"
+    ],
+    [
+      "n1",
+      "0",
+      "1"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tPRIMARY\tt1\tref\tc1,n1_c1_n2\tc1\t1\tconst\t2\tUsing index condition; Using where; Using temporary; Using filesort",
+      "1\tPRIMARY\t<derived2>\tref\tkey0\tkey0\t8\ttest.t1.n1,test.t1.n2\t1",
+      "2\tLATERAL DERIVED\tt1\tref\tc1,n1_c1_n2\tn1_c1_n2\t4\ttest.t1.n1\t1\tUsing where; Using index"
+    ],
+    [
+      "n1",
+      "0",
+      "1"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t4",
+      "2\tDERIVED\tt1\tref\tc1,n1_c1_n2\tc1\t1\tconst\t2\tUsing index condition; Using where; Using temporary; Using filesort",
+      "2\tDERIVED\t<derived3>\tref\tkey0\tkey0\t8\ttest.t1.n1,test.t1.n2\t1",
+      "3\tDERIVED\tt1\tref\tc1\tc1\t1\tconst\t2\tUsing index condition; Using where; Using temporary; Using filesort",
+      "4\tUNION\tt1\tref\tc1,n1_c1_n2\tc1\t1\tconst\t2\tUsing index condition; Using where; Using temporary; Using filesort",
+      "4\tUNION\t<derived5>\tref\tkey0\tkey0\t8\ttest.t1.n1,test.t1.n2\t1",
+      "5\tDERIVED\tt1\tref\tc1\tc1\t1\tconst\t2\tUsing index condition; Using where; Using temporary; Using filesort",
+      "NULL\tUNION RESULT\t<union2,4>\tALL\tNULL\tNULL\tNULL\tNULL\tNULL"
+    ],
+    [
+      "n1",
+      "0",
+      "1"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t4",
+      "2\tDERIVED\tt1\tref\tc1,n1_c1_n2\tc1\t1\tconst\t2\tUsing index condition; Using where; Using temporary; Using filesort",
+      "2\tDERIVED\t<derived3>\tref\tkey0\tkey0\t8\ttest.t1.n1,test.t1.n2\t1",
+      "3\tLATERAL DERIVED\tt1\tref\tc1,n1_c1_n2\tn1_c1_n2\t4\ttest.t1.n1\t1\tUsing where; Using index",
+      "4\tUNION\tt1\tref\tc1,n1_c1_n2\tc1\t1\tconst\t2\tUsing index condition; Using where; Using temporary; Using filesort",
+      "4\tUNION\t<derived5>\tref\tkey0\tkey0\t8\ttest.t1.n1,test.t1.n2\t1",
+      "5\tDERIVED\tt1\tref\tc1\tc1\t1\tconst\t2\tUsing index condition; Using where; Using temporary; Using filesort",
+      "NULL\tUNION RESULT\t<union2,4>\tALL\tNULL\tNULL\tNULL\tNULL\tNULL"
+    ],
+    [
+      "n1",
+      "0",
+      "1"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t4",
+      "2\tDERIVED\tt1\tref\tc1,n1_c1_n2\tc1\t1\tconst\t2\tUsing index condition; Using where; Using temporary; Using filesort",
+      "2\tDERIVED\t<derived3>\tref\tkey0\tkey0\t8\ttest.t1.n1,test.t1.n2\t1",
+      "3\tDERIVED\tt1\tref\tc1\tc1\t1\tconst\t2\tUsing index condition; Using where; Using temporary; Using filesort",
+      "4\tUNION\tt1\tref\tc1,n1_c1_n2\tc1\t1\tconst\t2\tUsing index condition; Using where; Using temporary; Using filesort",
+      "4\tUNION\t<derived5>\tref\tkey0\tkey0\t8\ttest.t1.n1,test.t1.n2\t1",
+      "5\tLATERAL DERIVED\tt1\tref\tc1,n1_c1_n2\tn1_c1_n2\t4\ttest.t1.n1\t1\tUsing where; Using index",
+      "NULL\tUNION RESULT\t<union2,4>\tALL\tNULL\tNULL\tNULL\tNULL\tNULL"
+    ],
+    [
+      "n1",
+      "0",
+      "1"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t4",
+      "2\tDERIVED\tt1\tref\tc1,n1_c1_n2\tc1\t1\tconst\t2\tUsing index condition; Using where; Using temporary; Using filesort",
+      "2\tDERIVED\t<derived3>\tref\tkey0\tkey0\t8\ttest.t1.n1,test.t1.n2\t1",
+      "3\tLATERAL DERIVED\tt1\tref\tc1,n1_c1_n2\tn1_c1_n2\t4\ttest.t1.n1\t1\tUsing where; Using index",
+      "4\tUNION\tt1\tref\tc1,n1_c1_n2\tc1\t1\tconst\t2\tUsing index condition; Using where; Using temporary; Using filesort",
+      "4\tUNION\t<derived5>\tref\tkey0\tkey0\t8\ttest.t1.n1,test.t1.n2\t1",
+      "5\tLATERAL DERIVED\tt1\tref\tc1,n1_c1_n2\tn1_c1_n2\t4\ttest.t1.n1\t1\tUsing where; Using index",
+      "NULL\tUNION RESULT\t<union2,4>\tALL\tNULL\tNULL\tNULL\tNULL\tNULL"
+    ],
+    [
+      "n1",
+      "0",
+      "1"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t1\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.t1\tanalyze\tstatus\tOK",
+      "test.t2\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.t2\tanalyze\tstatus\tTable is already up to date",
+      "test.t3\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.t3\tanalyze\tstatus\tTable is already up to date"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t10\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.t10\tanalyze\tstatus\tTable is already up to date",
+      "test.t11\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.t11\tanalyze\tstatus\tOK"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tPRIMARY\tt21\tconst\tPRIMARY\tPRIMARY\t4\tconst\t1\tUsing index",
+      "1\tPRIMARY\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t5",
+      "1\tPRIMARY\tt2\tref\ta\ta\t5\ttest.t1.b\t2\tUsing where",
+      "1\tPRIMARY\tt3\tref\ta\ta\t5\ttest.t1.b\t3\tUsing where",
+      "1\tPRIMARY\t<derived2>\tref\tkey0\tkey0\t5\ttest.t1.b\t1\tUsing where",
+      "2\tLATERAL DERIVED\tt22\tconst\tPRIMARY\tPRIMARY\t4\tconst\t1\tUsing index",
+      "2\tLATERAL DERIVED\tt10\tref\tgrp_id\tgrp_id\t5\ttest.t1.b\t100",
+      "2\tLATERAL DERIVED\tt11\tALL\tNULL\tNULL\tNULL\tNULL\t10\tUsing where; Using join buffer (flat, BNL join)"
+    ],
+    [
+      "pk\ta\tb\ta\tb\ta\tb\tgrp_id\tcount(*)",
+      "1\t1\t1\t1\t1\t1\t1\t1\t100",
+      "1\t1\t1\t1\t1\t1\t2\t1\t100",
+      "1\t1\t1\t1\t1\t1\t3\t1\t100",
+      "1\t1\t1\t1\t2\t1\t1\t1\t100",
+      "1\t1\t1\t1\t2\t1\t2\t1\t100",
+      "1\t1\t1\t1\t2\t1\t3\t1\t100",
+      "1\t2\t2\t2\t1\t2\t1\t2\t100",
+      "1\t2\t2\t2\t1\t2\t2\t2\t100",
+      "1\t2\t2\t2\t1\t2\t3\t2\t100",
+      "1\t2\t2\t2\t2\t2\t1\t2\t100",
+      "1\t2\t2\t2\t2\t2\t2\t2\t100",
+      "1\t2\t2\t2\t2\t2\t3\t2\t100",
+      "1\t3\t3\t3\t1\t3\t1\t3\t100",
+      "1\t3\t3\t3\t1\t3\t2\t3\t100",
+      "1\t3\t3\t3\t1\t3\t3\t3\t100",
+      "1\t3\t3\t3\t2\t3\t1\t3\t100",
+      "1\t3\t3\t3\t2\t3\t2\t3\t100",
+      "1\t3\t3\t3\t2\t3\t3\t3\t100",
+      "1\t4\t4\t4\t1\t4\t1\t4\t100",
+      "1\t4\t4\t4\t1\t4\t2\t4\t100",
+      "1\t4\t4\t4\t1\t4\t3\t4\t100",
+      "1\t4\t4\t4\t2\t4\t1\t4\t100",
+      "1\t4\t4\t4\t2\t4\t2\t4\t100",
+      "1\t4\t4\t4\t2\t4\t3\t4\t100",
+      "1\t5\t5\t5\t1\t5\t1\t5\t100",
+      "1\t5\t5\t5\t1\t5\t2\t5\t100",
+      "1\t5\t5\t5\t1\t5\t3\t5\t100",
+      "1\t5\t5\t5\t2\t5\t1\t5\t100",
+      "1\t5\t5\t5\t2\t5\t2\t5\t100",
+      "1\t5\t5\t5\t2\t5\t3\t5\t100"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tPRIMARY\tt21\tconst\tPRIMARY\tPRIMARY\t4\tconst\t1\tUsing index",
+      "1\tPRIMARY\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t5",
+      "1\tPRIMARY\tt2\tref\ta\ta\t5\ttest.t1.b\t2\tUsing where",
+      "1\tPRIMARY\tt3\tref\ta\ta\t5\ttest.t1.b\t3\tUsing where",
+      "1\tPRIMARY\t<derived2>\tref\tkey0\tkey0\t5\ttest.t1.b\t1\tUsing where",
+      "2\tDERIVED\tt22\tconst\tPRIMARY\tPRIMARY\t4\tconst\t1\tUsing index; Using temporary; Using filesort",
+      "2\tDERIVED\tt10\tALL\tNULL\tNULL\tNULL\tNULL\t10000",
+      "2\tDERIVED\tt11\tALL\tNULL\tNULL\tNULL\tNULL\t10\tUsing where; Using join buffer (flat, BNL join)"
+    ],
+    [
+      "pk\ta\tb\ta\tb\ta\tb\tgrp_id\tcount(*)",
+      "1\t1\t1\t1\t1\t1\t1\t1\t100",
+      "1\t1\t1\t1\t1\t1\t2\t1\t100",
+      "1\t1\t1\t1\t1\t1\t3\t1\t100",
+      "1\t1\t1\t1\t2\t1\t1\t1\t100",
+      "1\t1\t1\t1\t2\t1\t2\t1\t100",
+      "1\t1\t1\t1\t2\t1\t3\t1\t100",
+      "1\t2\t2\t2\t1\t2\t1\t2\t100",
+      "1\t2\t2\t2\t1\t2\t2\t2\t100",
+      "1\t2\t2\t2\t1\t2\t3\t2\t100",
+      "1\t2\t2\t2\t2\t2\t1\t2\t100",
+      "1\t2\t2\t2\t2\t2\t2\t2\t100",
+      "1\t2\t2\t2\t2\t2\t3\t2\t100",
+      "1\t3\t3\t3\t1\t3\t1\t3\t100",
+      "1\t3\t3\t3\t1\t3\t2\t3\t100",
+      "1\t3\t3\t3\t1\t3\t3\t3\t100",
+      "1\t3\t3\t3\t2\t3\t1\t3\t100",
+      "1\t3\t3\t3\t2\t3\t2\t3\t100",
+      "1\t3\t3\t3\t2\t3\t3\t3\t100",
+      "1\t4\t4\t4\t1\t4\t1\t4\t100",
+      "1\t4\t4\t4\t1\t4\t2\t4\t100",
+      "1\t4\t4\t4\t1\t4\t3\t4\t100",
+      "1\t4\t4\t4\t2\t4\t1\t4\t100",
+      "1\t4\t4\t4\t2\t4\t2\t4\t100",
+      "1\t4\t4\t4\t2\t4\t3\t4\t100",
+      "1\t5\t5\t5\t1\t5\t1\t5\t100",
+      "1\t5\t5\t5\t1\t5\t2\t5\t100",
+      "1\t5\t5\t5\t1\t5\t3\t5\t100",
+      "1\t5\t5\t5\t2\t5\t1\t5\t100",
+      "1\t5\t5\t5\t2\t5\t2\t5\t100",
+      "1\t5\t5\t5\t2\t5\t3\t5\t100"
+    ],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tPRIMARY\tt21\tconst\tPRIMARY\tPRIMARY\t4\tconst\t1\tUsing index",
+      "1\tPRIMARY\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t5",
+      "1\tPRIMARY\tt2\tref\ta\ta\t5\ttest.t1.b\t2\tUsing where",
+      "1\tPRIMARY\tt3\tref\ta\ta\t5\ttest.t1.b\t3\tUsing where",
+      "1\tPRIMARY\t<derived2>\tref\tkey0\tkey0\t5\ttest.t1.b\t1\tUsing where",
+      "2\tDERIVED\tt22\tconst\tPRIMARY\tPRIMARY\t4\tconst\t1\tUsing index; Using temporary; Using filesort",
+      "2\tDERIVED\tt10\tALL\tNULL\tNULL\tNULL\tNULL\t10000",
+      "2\tDERIVED\tt11\tALL\tNULL\tNULL\tNULL\tNULL\t10\tUsing where; Using join buffer (flat, BNL join)"
+    ],
+    [
+      "pk\ta\tb\ta\tb\ta\tb\tgrp_id\tcount(*)",
+      "1\t1\t1\t1\t1\t1\t1\t1\t100",
+      "1\t1\t1\t1\t1\t1\t2\t1\t100",
+      "1\t1\t1\t1\t1\t1\t3\t1\t100",
+      "1\t1\t1\t1\t2\t1\t1\t1\t100",
+      "1\t1\t1\t1\t2\t1\t2\t1\t100",
+      "1\t1\t1\t1\t2\t1\t3\t1\t100",
+      "1\t2\t2\t2\t1\t2\t1\t2\t100",
+      "1\t2\t2\t2\t1\t2\t2\t2\t100",
+      "1\t2\t2\t2\t1\t2\t3\t2\t100",
+      "1\t2\t2\t2\t2\t2\t1\t2\t100",
+      "1\t2\t2\t2\t2\t2\t2\t2\t100",
+      "1\t2\t2\t2\t2\t2\t3\t2\t100",
+      "1\t3\t3\t3\t1\t3\t1\t3\t100",
+      "1\t3\t3\t3\t1\t3\t2\t3\t100",
+      "1\t3\t3\t3\t1\t3\t3\t3\t100",
+      "1\t3\t3\t3\t2\t3\t1\t3\t100",
+      "1\t3\t3\t3\t2\t3\t2\t3\t100",
+      "1\t3\t3\t3\t2\t3\t3\t3\t100",
+      "1\t4\t4\t4\t1\t4\t1\t4\t100",
+      "1\t4\t4\t4\t1\t4\t2\t4\t100",
+      "1\t4\t4\t4\t1\t4\t3\t4\t100",
+      "1\t4\t4\t4\t2\t4\t1\t4\t100",
+      "1\t4\t4\t4\t2\t4\t2\t4\t100",
+      "1\t4\t4\t4\t2\t4\t3\t4\t100",
+      "1\t5\t5\t5\t1\t5\t1\t5\t100",
+      "1\t5\t5\t5\t1\t5\t2\t5\t100",
+      "1\t5\t5\t5\t1\t5\t3\t5\t100",
+      "1\t5\t5\t5\t2\t5\t1\t5\t100",
+      "1\t5\t5\t5\t2\t5\t2\t5\t100",
+      "1\t5\t5\t5\t2\t5\t3\t5\t100"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tPRIMARY\tt21\tconst\tPRIMARY\tPRIMARY\t4\tconst\t1\tUsing index",
+      "1\tPRIMARY\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t5",
+      "1\tPRIMARY\tt2\tref\ta\ta\t5\ttest.t1.b\t2\tUsing where",
+      "1\tPRIMARY\tt3\tref\ta\ta\t5\ttest.t1.b\t3\tUsing where",
+      "1\tPRIMARY\t<derived2>\tref\tkey0\tkey0\t5\ttest.t1.b\t1\tUsing where",
+      "2\tLATERAL DERIVED\tt22\tconst\tPRIMARY\tPRIMARY\t4\tconst\t1\tUsing index",
+      "2\tLATERAL DERIVED\tt10\tref\tgrp_id\tgrp_id\t5\ttest.t1.b\t100",
+      "2\tLATERAL DERIVED\tt11\tALL\tNULL\tNULL\tNULL\tNULL\t10\tUsing where; Using join buffer (flat, BNL join)"
+    ],
+    [
+      "pk\ta\tb\ta\tb\ta\tb\tgrp_id\tcount(*)",
+      "1\t1\t1\t1\t1\t1\t1\t1\t100",
+      "1\t1\t1\t1\t1\t1\t2\t1\t100",
+      "1\t1\t1\t1\t1\t1\t3\t1\t100",
+      "1\t1\t1\t1\t2\t1\t1\t1\t100",
+      "1\t1\t1\t1\t2\t1\t2\t1\t100",
+      "1\t1\t1\t1\t2\t1\t3\t1\t100",
+      "1\t2\t2\t2\t1\t2\t1\t2\t100",
+      "1\t2\t2\t2\t1\t2\t2\t2\t100",
+      "1\t2\t2\t2\t1\t2\t3\t2\t100",
+      "1\t2\t2\t2\t2\t2\t1\t2\t100",
+      "1\t2\t2\t2\t2\t2\t2\t2\t100",
+      "1\t2\t2\t2\t2\t2\t3\t2\t100",
+      "1\t3\t3\t3\t1\t3\t1\t3\t100",
+      "1\t3\t3\t3\t1\t3\t2\t3\t100",
+      "1\t3\t3\t3\t1\t3\t3\t3\t100",
+      "1\t3\t3\t3\t2\t3\t1\t3\t100",
+      "1\t3\t3\t3\t2\t3\t2\t3\t100",
+      "1\t3\t3\t3\t2\t3\t3\t3\t100",
+      "1\t4\t4\t4\t1\t4\t1\t4\t100",
+      "1\t4\t4\t4\t1\t4\t2\t4\t100",
+      "1\t4\t4\t4\t1\t4\t3\t4\t100",
+      "1\t4\t4\t4\t2\t4\t1\t4\t100",
+      "1\t4\t4\t4\t2\t4\t2\t4\t100",
+      "1\t4\t4\t4\t2\t4\t3\t4\t100",
+      "1\t5\t5\t5\t1\t5\t1\t5\t100",
+      "1\t5\t5\t5\t1\t5\t2\t5\t100",
+      "1\t5\t5\t5\t1\t5\t3\t5\t100",
+      "1\t5\t5\t5\t2\t5\t1\t5\t100",
+      "1\t5\t5\t5\t2\t5\t2\t5\t100",
+      "1\t5\t5\t5\t2\t5\t3\t5\t100"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tPRIMARY\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t2\tUsing where",
+      "1\tPRIMARY\t<derived3>\teq_ref\tdistinct_key\tdistinct_key\t5\ttest.t1.a\t1\tUsing where",
+      "3\tLATERAL DERIVED\tt2\tref\tb\tb\t5\ttest.t1.a\t1\tUsing where; Using index; Using temporary; Using filesort",
+      "4\tSUBQUERY\tt3\tALL\tNULL\tNULL\tNULL\tNULL\t101"
+    ],
+    [
+      "a"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tPRIMARY\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t2\tUsing where",
+      "1\tPRIMARY\t<derived3>\teq_ref\tdistinct_key\tdistinct_key\t5\ttest.t1.a\t1\tUsing where",
+      "3\tDERIVED\tt2\trange\tNULL\tb\t5\tNULL\t3\tUsing where; Using index for group-by",
+      "4\tSUBQUERY\tt3\tALL\tNULL\tNULL\tNULL\tNULL\t101"
+    ],
+    [
+      "a"
+    ],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tPRIMARY\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t2\tUsing where",
+      "1\tPRIMARY\t<derived3>\teq_ref\tdistinct_key\tdistinct_key\t5\ttest.t1.a\t1\tUsing where",
+      "3\tDERIVED\tt2\trange\tNULL\tb\t5\tNULL\t3\tUsing where; Using index for group-by",
+      "4\tSUBQUERY\tt3\tALL\tNULL\tNULL\tNULL\tNULL\t101"
+    ],
+    [
+      "a"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tPRIMARY\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t2\tUsing where",
+      "1\tPRIMARY\t<derived3>\teq_ref\tdistinct_key\tdistinct_key\t5\ttest.t1.a\t1\tUsing where",
+      "3\tLATERAL DERIVED\tt2\tref\tb\tb\t5\ttest.t1.a\t1\tUsing where; Using index; Using temporary; Using filesort",
+      "4\tSUBQUERY\tt3\tALL\tNULL\tNULL\tNULL\tNULL\t101"
+    ],
+    [
+      "a"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t1000\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.t1000\tanalyze\tstatus\tTable is already up to date"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tPRIMARY\tT1\tALL\tNULL\tNULL\tNULL\tNULL\t1000\tUsing where",
+      "1\tPRIMARY\t<derived2>\tref\tkey0\tkey0\t5\ttest.T1.a\t1",
+      "2\tDERIVED\tt1000\tindex\tgrp\tgrp\t5\tNULL\t1000\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t100",
+      "1\tPRIMARY\tT1\tALL\tNULL\tNULL\tNULL\tNULL\t1000\tUsing where; Using join buffer (flat, BNL join)",
+      "2\tDERIVED\tt1000\tindex\tgrp\tgrp\t5\tNULL\t1000\tUsing index"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t1\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.t1\tanalyze\tstatus\tOK",
+      "test.t2\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.t2\tanalyze\tstatus\tTable is already up to date"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tr_rows\tfiltered\tr_filtered\tExtra",
+      "1\tPRIMARY\tt2\tALL\ta\tNULL\tNULL\tNULL\t11\t11.00\t100.00\t100.00\tUsing where; Using temporary; Using filesort",
+      "1\tPRIMARY\t<derived2>\tref\tkey0\tkey0\t4\ttest.t2.a\t1\t0.09\t100.00\t100.00",
+      "2\tDERIVED\tt1\tindex\tPRIMARY\tPRIMARY\t8\tNULL\t10\t10.00\t100.00\t100.00\tUsing index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tr_rows\tfiltered\tr_filtered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t2\t1.00\t100.00\t100.00\tUsing temporary; Using filesort",
+      "1\tPRIMARY\tt2\tref\ta\ta\t5\tdt.groups_20\t1\t1.00\t100.00\t100.00",
+      "2\tDERIVED\tt1\tindex\tPRIMARY\tPRIMARY\t8\tNULL\t10\t10.00\t100.00\t100.00\tUsing index"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t1\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.t1\tanalyze\tstatus\tOK",
+      "test.t2\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.t2\tanalyze\tstatus\tTable is already up to date"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tr_rows\tfiltered\tr_filtered\tExtra",
+      "1\tPRIMARY\tt2\tALL\ta\tNULL\tNULL\tNULL\t11\t11.00\t100.00\t100.00\tUsing where; Using temporary; Using filesort",
+      "1\tPRIMARY\t<derived2>\tref\tkey0\tkey0\t4\ttest.t2.a\t1\t0.09\t100.00\t100.00",
+      "2\tDERIVED\tt1\tindex\tPRIMARY\tPRIMARY\t8\tNULL\t10\t10.00\t100.00\t100.00"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tr_rows\tfiltered\tr_filtered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t2\t1.00\t100.00\t100.00\tUsing temporary; Using filesort",
+      "1\tPRIMARY\tt2\tref\ta\ta\t5\tdt.groups_20\t1\t1.00\t100.00\t100.00",
+      "2\tDERIVED\tt1\tindex\tPRIMARY\tPRIMARY\t8\tNULL\t10\t10.00\t100.00\t100.00"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tr_rows\tfiltered\tr_filtered\tExtra",
+      "1\tPRIMARY\tt2\tALL\ta\tNULL\tNULL\tNULL\t11\t11.00\t100.00\t100.00\tUsing where; Using temporary; Using filesort",
+      "1\tPRIMARY\t<derived2>\tref\tkey0\tkey0\t4\ttest.t2.a\t1\t0.09\t100.00\t100.00",
+      "2\tLATERAL DERIVED\tt1\tref\tPRIMARY\tPRIMARY\t4\ttest.t2.a\t10\t0.91\t100.00\t100.00"
+    ],
+    []
+  ]
+}

@@ -1,0 +1,290 @@
+{
+  "name": "sql_mode_pad_char_to_full_length",
+  "category": "other",
+  "source": "mysql-test/main/sql_mode_pad_char_to_full_length.test",
+  "statement_li": [
+    {
+      "line": 9,
+      "sql": "SET default_storage_engine=MyISAM"
+    },
+    {
+      "line": 5,
+      "sql": "CREATE TABLE t1 (a INT,b CHAR(20))"
+    },
+    {
+      "line": 6,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 7,
+      "sql": "CREATE UNIQUE INDEX bi USING HASH ON t1 (b)"
+    },
+    {
+      "line": 8,
+      "sql": "INSERT INTO t1 VALUES (0,0)"
+    },
+    {
+      "line": 9,
+      "sql": "SET sql_mode='pad_char_to_full_length'"
+    },
+    {
+      "line": 10,
+      "sql": "DELETE FROM t1"
+    },
+    {
+      "line": 11,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 14,
+      "sql": "SET sql_mode=''"
+    },
+    {
+      "line": 15,
+      "sql": "CREATE TABLE t1 (a INT,b CHAR(20))"
+    },
+    {
+      "line": 16,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 17,
+      "sql": "CREATE UNIQUE INDEX bi USING HASH ON t1 (b)"
+    },
+    {
+      "line": 18,
+      "sql": "SET sql_mode='pad_char_to_full_length'"
+    },
+    {
+      "line": 19,
+      "sql": "INSERT INTO t1 VALUES (0,0)"
+    },
+    {
+      "line": 20,
+      "sql": "DELETE FROM t1"
+    },
+    {
+      "line": 21,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 24,
+      "sql": "SET sql_mode=''"
+    },
+    {
+      "line": 25,
+      "sql": "CREATE OR REPLACE TABLE t1 (a CHAR(20),b CHAR(20))"
+    },
+    {
+      "line": 26,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 27,
+      "sql": "CREATE UNIQUE INDEX bi USING HASH ON t1 (b)"
+    },
+    {
+      "line": 28,
+      "sql": "INSERT INTO t1 VALUES (0,0)"
+    },
+    {
+      "line": 29,
+      "sql": "SET sql_mode='pad_char_to_full_length'"
+    },
+    {
+      "line": 30,
+      "sql": "DELETE FROM t1"
+    },
+    {
+      "line": 31,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 12,
+      "sql": "SET default_storage_engine=MEMORY"
+    },
+    {
+      "line": 5,
+      "sql": "CREATE TABLE t1 (a INT,b CHAR(20))"
+    },
+    {
+      "line": 6,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 7,
+      "sql": "CREATE UNIQUE INDEX bi USING HASH ON t1 (b)"
+    },
+    {
+      "line": 8,
+      "sql": "INSERT INTO t1 VALUES (0,0)"
+    },
+    {
+      "line": 9,
+      "sql": "SET sql_mode='pad_char_to_full_length'"
+    },
+    {
+      "line": 10,
+      "sql": "DELETE FROM t1"
+    },
+    {
+      "line": 11,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 14,
+      "sql": "SET sql_mode=''"
+    },
+    {
+      "line": 15,
+      "sql": "CREATE TABLE t1 (a INT,b CHAR(20))"
+    },
+    {
+      "line": 16,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 17,
+      "sql": "CREATE UNIQUE INDEX bi USING HASH ON t1 (b)"
+    },
+    {
+      "line": 18,
+      "sql": "SET sql_mode='pad_char_to_full_length'"
+    },
+    {
+      "line": 19,
+      "sql": "INSERT INTO t1 VALUES (0,0)"
+    },
+    {
+      "line": 20,
+      "sql": "DELETE FROM t1"
+    },
+    {
+      "line": 21,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 24,
+      "sql": "SET sql_mode=''"
+    },
+    {
+      "line": 25,
+      "sql": "CREATE OR REPLACE TABLE t1 (a CHAR(20),b CHAR(20))"
+    },
+    {
+      "line": 26,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 27,
+      "sql": "CREATE UNIQUE INDEX bi USING HASH ON t1 (b)"
+    },
+    {
+      "line": 28,
+      "sql": "INSERT INTO t1 VALUES (0,0)"
+    },
+    {
+      "line": 29,
+      "sql": "SET sql_mode='pad_char_to_full_length'"
+    },
+    {
+      "line": 30,
+      "sql": "DELETE FROM t1"
+    },
+    {
+      "line": 31,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 15,
+      "sql": "SET default_storage_engine=DEFAULT"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` int(11) DEFAULT NULL,",
+      "  `b` char(20) DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` int(11) DEFAULT NULL,",
+      "  `b` char(20) DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` char(20) DEFAULT NULL,",
+      "  `b` char(20) DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` int(11) DEFAULT NULL,",
+      "  `b` char(20) DEFAULT NULL",
+      ") ENGINE=MEMORY DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` int(11) DEFAULT NULL,",
+      "  `b` char(20) DEFAULT NULL",
+      ") ENGINE=MEMORY DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` char(20) DEFAULT NULL,",
+      "  `b` char(20) DEFAULT NULL",
+      ") ENGINE=MEMORY DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+  ]
+}

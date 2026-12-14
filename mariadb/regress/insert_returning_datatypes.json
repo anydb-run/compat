@@ -1,0 +1,74 @@
+{
+  "name": "insert_returning_datatypes",
+  "category": "dml",
+  "source": "mysql-test/main/insert_returning_datatypes.test",
+  "statement_li": [
+    {
+      "line": 3,
+      "sql": "CREATE TABLE t1(num_int1 INT(2) PRIMARY KEY,\nnum_bit1 BIT(8),\nnum_float1 FLOAT(5,2),\nnum_double1 DOUBLE(5,2),\nchar_enum1 ENUM('A','B','C','D'),\nchar_set1 SET('a','b','c','d','e'),\nstr_varchar1 VARCHAR(2),\nd1 DATE,\ndt1 DATETIME,\nts1 TIMESTAMP,\ny1 YEAR,\nb1 BOOL)"
+    },
+    {
+      "line": 16,
+      "sql": "CREATE TABLE t2(num_int2 INT(2) PRIMARY KEY,\nnum_bit2 BIT(8),\nnum_float2 FLOAT(5,2),\nnum_double2 DOUBLE(5,2),\nchar_enum2 ENUM('A','B','C','D'),\nchar_set2 SET('a','b','c','d','e'),\nstr_varchar2 VARCHAR(2),\nd2 DATE,\ndt2 DATETIME,\nts2 TIMESTAMP,\ny2 YEAR,\nb2 BOOL)"
+    },
+    {
+      "line": 33,
+      "sql": "INSERT INTO t1(num_int1,num_bit1,num_float1,num_double1,char_enum1,char_set1,\nstr_varchar1, d1,dt1,ts1,y1,b1) VALUES(1,b'1000011', 123.45, 123.55,\n 'A','b,e', 'V','120314',\"2012-04-19 13:08:22\", '2001-07-22 12:12:12',\n2012,0) RETURNING *"
+    },
+    {
+      "line": 42,
+      "sql": "INSERT INTO t1 VALUES(2,b'1000011', 123.45, 123.55, 'A','b,e', 'V',\n'120314',\"2012-04-19 13:08:22\", '2001-07-22 12:12:12',2012,0),(3,b'1000011',\n123.45, 123.55, 'A','b,e', 'V','120314',\"2012-04-19 13:08:22\",\n'2001-07-22 12:12:12',2012,1) RETURNING *"
+    },
+    {
+      "line": 52,
+      "sql": "INSERT INTO t1 SET num_int1=4,num_bit1=b'1000011',num_float1=124.67,\nnum_double1=231.12,char_enum1='B',char_set1='a,d,e',\nstr_varchar1='AB',d1='120314',dt1=\"2012-04-19 13:08:22\",\nts1='2001-07-22 12:12:1',y1=2014,b1=1 RETURNING *"
+    },
+    {
+      "line": 62,
+      "sql": "INSERT INTO t1 VALUES (5,b'1000011', 123.45, 123.55,'C','b,e', 'V',\n'120314',\"2012-04-19 13:08:22\", '2001-07-22 12:12:12',2012,0)\nON DUPLICATE KEY UPDATE num_float1=111.111 RETURNING *"
+    },
+    {
+      "line": 70,
+      "sql": "INSERT INTO t2 SELECT * FROM t1 RETURNING *"
+    },
+    {
+      "line": 73,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 74,
+      "sql": "DROP TABLE t2"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "num_int1\tnum_bit1\tnum_float1\tnum_double1\tchar_enum1\tchar_set1\tstr_varchar1\td1\tdt1\tts1\ty1\tb1",
+      "1\tC\t123.45\t123.55\tA\tb,e\tV\t2012-03-14\t2012-04-19 13:08:22\t2001-07-22 12:12:12\t2012\t0"
+    ],
+    [
+      "num_int1\tnum_bit1\tnum_float1\tnum_double1\tchar_enum1\tchar_set1\tstr_varchar1\td1\tdt1\tts1\ty1\tb1",
+      "2\tC\t123.45\t123.55\tA\tb,e\tV\t2012-03-14\t2012-04-19 13:08:22\t2001-07-22 12:12:12\t2012\t0",
+      "3\tC\t123.45\t123.55\tA\tb,e\tV\t2012-03-14\t2012-04-19 13:08:22\t2001-07-22 12:12:12\t2012\t1"
+    ],
+    [
+      "num_int1\tnum_bit1\tnum_float1\tnum_double1\tchar_enum1\tchar_set1\tstr_varchar1\td1\tdt1\tts1\ty1\tb1",
+      "4\tC\t124.67\t231.12\tB\ta,d,e\tAB\t2012-03-14\t2012-04-19 13:08:22\t2001-07-22 12:12:01\t2014\t1"
+    ],
+    [
+      "num_int1\tnum_bit1\tnum_float1\tnum_double1\tchar_enum1\tchar_set1\tstr_varchar1\td1\tdt1\tts1\ty1\tb1",
+      "5\tC\t123.45\t123.55\tC\tb,e\tV\t2012-03-14\t2012-04-19 13:08:22\t2001-07-22 12:12:12\t2012\t0"
+    ],
+    [
+      "num_int2\tnum_bit2\tnum_float2\tnum_double2\tchar_enum2\tchar_set2\tstr_varchar2\td2\tdt2\tts2\ty2\tb2",
+      "1\tC\t123.45\t123.55\tA\tb,e\tV\t2012-03-14\t2012-04-19 13:08:22\t2001-07-22 12:12:12\t2012\t0",
+      "2\tC\t123.45\t123.55\tA\tb,e\tV\t2012-03-14\t2012-04-19 13:08:22\t2001-07-22 12:12:12\t2012\t0",
+      "3\tC\t123.45\t123.55\tA\tb,e\tV\t2012-03-14\t2012-04-19 13:08:22\t2001-07-22 12:12:12\t2012\t1",
+      "4\tC\t124.67\t231.12\tB\ta,d,e\tAB\t2012-03-14\t2012-04-19 13:08:22\t2001-07-22 12:12:01\t2014\t1",
+      "5\tC\t123.45\t123.55\tC\tb,e\tV\t2012-03-14\t2012-04-19 13:08:22\t2001-07-22 12:12:12\t2012\t0"
+    ],
+    [],
+    []
+  ]
+}

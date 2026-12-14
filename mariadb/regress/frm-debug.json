@@ -1,0 +1,71 @@
+{
+  "name": "frm-debug",
+  "category": "other",
+  "source": "mysql-test/main/frm-debug.test",
+  "statement_li": [
+    {
+      "line": 8,
+      "sql": "SET SESSION debug_dbug=\"+d,frm_data_type_info\""
+    },
+    {
+      "line": 9,
+      "sql": "CREATE TABLE t1 (c01 INT, c02 CHAR(20), c03 TEXT, c04 DOUBLE)"
+    },
+    {
+      "line": 10,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 11,
+      "sql": "SET SESSION debug_dbug=\"-d,frm_data_type_info\""
+    },
+    {
+      "line": 14,
+      "sql": "SET SESSION debug_dbug=\"+d,frm_data_type_info\""
+    },
+    {
+      "line": 15,
+      "sql": "SET SESSION debug_dbug=\"+d,frm_data_type_info_emulate\""
+    },
+    {
+      "line": 16,
+      "sql": "CREATE TABLE t1 (c01 INT, c02 CHAR(20), c03 TEXT, c04 DOUBLE)"
+    },
+    {
+      "line": 17,
+      "sql": "SET SESSION debug_dbug=\"-d,frm_data_type_info_emulate\""
+    },
+    {
+      "line": 18,
+      "sql": "SET SESSION debug_dbug=\"-d,frm_data_type_info\""
+    },
+    {
+      "line": 19,
+      "sql": "FLUSH TABLES"
+    },
+    {
+      "line": 21,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 22,
+      "sql": "DROP TABLE t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ERROR HY000: Unknown data type: 'xchar'"
+    ],
+    []
+  ]
+}

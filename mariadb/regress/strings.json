@@ -1,0 +1,179 @@
+{
+  "name": "strings",
+  "category": "func",
+  "source": "mysql-test/main/strings.test",
+  "statement_li": [
+    {
+      "line": 11,
+      "sql": "SET SESSION default_master_connection=REPEAT('a',190),lc_messages=ru_ru"
+    },
+    {
+      "line": 12,
+      "sql": "CHANGE MASTER TO master_host='dummy'"
+    },
+    {
+      "line": 13,
+      "sql": "START SLAVE sql_thread"
+    },
+    {
+      "line": 15,
+      "sql": "CHANGE MASTER TO master_user='user',master_password='pwd'"
+    },
+    {
+      "line": 16,
+      "sql": "STOP SLAVE"
+    },
+    {
+      "line": 17,
+      "sql": "RESET SLAVE ALL"
+    },
+    {
+      "line": 23,
+      "sql": "CREATE TABLE t1 (d DATE)"
+    },
+    {
+      "line": 24,
+      "sql": "INSERT INTO t1 VALUES ('1920-03-02'),('2020-12-01')"
+    },
+    {
+      "line": 25,
+      "sql": "SELECT LENGTH(CONCAT_WS(d, ' ')) FROM t1"
+    },
+    {
+      "line": 26,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 32,
+      "sql": "CREATE TABLE t1 (a VARBINARY(128)) CHARACTER SET utf32"
+    },
+    {
+      "line": 33,
+      "sql": "INSERT INTO t1 VALUES ('South Carolina, Vermont, New Jersey, New Mexico, Wisconsin, Missouri, Delaware')"
+    },
+    {
+      "line": 34,
+      "sql": "CREATE TABLE t2 (b SET('South Carolina', 'Vermont', 'Texas', 'New Mexico', 'Wisconsin', 'Missouri', 'Delaware', 'Wyoming', 'New Jersey', 'Maryland', 'Illinois', 'New York')) CHARACTER SET utf32"
+    },
+    {
+      "line": 36,
+      "sql": "INSERT INTO t2 SELECT * FROM t1"
+    },
+    {
+      "line": 37,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 38,
+      "sql": "DROP TABLE t2"
+    },
+    {
+      "line": 44,
+      "sql": "SET @old_collation_database= @@collation_database"
+    },
+    {
+      "line": 45,
+      "sql": "SET @@time_zone='+00:00'"
+    },
+    {
+      "line": 46,
+      "sql": "SET timestamp=UNIX_TIMESTAMP('2001-02-03 10:20:30')"
+    },
+    {
+      "line": 48,
+      "sql": "SET collation_database= 'latin1_swedish_ci'"
+    },
+    {
+      "line": 49,
+      "sql": "SET CHARACTER SET DEFAULT"
+    },
+    {
+      "line": 50,
+      "sql": "SELECT CAST(MD5(NOW()) AS CHAR),COUNT(*)"
+    },
+    {
+      "line": 52,
+      "sql": "SET NAMES latin1"
+    },
+    {
+      "line": 53,
+      "sql": "SELECT CAST(MD5(NOW()) AS CHAR),COUNT(*)"
+    },
+    {
+      "line": 54,
+      "sql": "SELECT CAST(MD5(NOW()) AS CHAR(5)),COUNT(*)"
+    },
+    {
+      "line": 55,
+      "sql": "SELECT RIGHT(CAST(MD5(NOW()) AS CHAR),1),COUNT(*)"
+    },
+    {
+      "line": 57,
+      "sql": "SET @@collation_database= @old_collation_database"
+    },
+    {
+      "line": 58,
+      "sql": "SET timestamp=DEFAULT"
+    },
+    {
+      "line": 59,
+      "sql": "SET time_zone=DEFAULT"
+    },
+    {
+      "line": 60,
+      "sql": "SET NAMES DEFAULT"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [
+      "ERROR HY000: \\042D\\0442\\0443 \\043E\\043F\\0435\\0440\\0430\\0446\\0438\\044E \\043D\\0435\\0432\\043E\\0437\\043C\\043E\\0436\\043D\\043E \\0432\\044B\\043F\\043E\\043B\\043D\\0438\\0442\\044C \\043F\\0440\\0438 \\0440\\0430\\0431\\043E\\0442\\0430\\044E\\0449\\0435\\043C \\043F\\043E\\0442\\043E\\043A\\0435 \\043F\\043E\\0434\\0447\\0438\\043D\\0435\\043D\\043D\\043E\\0433\\043E \\0441\\0435\\0440\\0432\\0435\\0440\\0430 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "LENGTH(CONCAT_WS(d, ' '))",
+      "1",
+      "1"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ERROR 01000: Data truncated for column 'b' at row 1"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "CAST(MD5(NOW()) AS CHAR)\tCOUNT(*)",
+      "ffe52811dba9ccadb1763d2c15eb88ae\t1"
+    ],
+    [],
+    [
+      "CAST(MD5(NOW()) AS CHAR)\tCOUNT(*)",
+      "ffe52811dba9ccadb1763d2c15eb88ae\t1"
+    ],
+    [
+      "CAST(MD5(NOW()) AS CHAR(5))\tCOUNT(*)",
+      "ffe52\t1"
+    ],
+    [
+      "RIGHT(CAST(MD5(NOW()) AS CHAR),1)\tCOUNT(*)",
+      "e\t1"
+    ],
+    [],
+    [],
+    [],
+    []
+  ]
+}

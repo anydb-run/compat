@@ -1,0 +1,60 @@
+{
+  "name": "assign_key_cache",
+  "category": "other",
+  "source": "mysql-test/main/assign_key_cache.test",
+  "statement_li": [
+    {
+      "line": 5,
+      "sql": "set global my_cache.key_buffer_size = 1024*1024"
+    },
+    {
+      "line": 6,
+      "sql": "create table t1 (i int) engine=myisam partition by hash (i) partitions 2"
+    },
+    {
+      "line": 7,
+      "sql": "xa start 'xid'"
+    },
+    {
+      "line": 8,
+      "sql": "cache index t1 partition (non_existing_partition) in my_cache"
+    },
+    {
+      "line": 9,
+      "sql": "cache index t1 partition (p1) in my_cache"
+    },
+    {
+      "line": 10,
+      "sql": "xa end 'xid'"
+    },
+    {
+      "line": 11,
+      "sql": "xa rollback 'xid'"
+    },
+    {
+      "line": 12,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 13,
+      "sql": "set global my_cache.key_buffer_size = 0"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t1\tassign_to_keycache\terror\tWrong partition name or partition list"
+    ],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t1\tassign_to_keycache\tstatus\tOK"
+    ],
+    [],
+    [],
+    [],
+    []
+  ]
+}

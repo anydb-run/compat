@@ -1,0 +1,232 @@
+{
+  "name": "optimizer_crash",
+  "category": "other",
+  "source": "mysql-test/main/optimizer_crash.test",
+  "statement_li": [
+    {
+      "line": 9,
+      "sql": "CREATE TABLE t1 (a INT) ENGINE=MyISAM"
+    },
+    {
+      "line": 10,
+      "sql": "INSERT INTO t1 VALUES (1),(2)"
+    },
+    {
+      "line": 12,
+      "sql": "CREATE TABLE t2 (b INT) ENGINE=MyISAM"
+    },
+    {
+      "line": 14,
+      "sql": "CREATE TABLE t3 (c INT) ENGINE=MyISAM"
+    },
+    {
+      "line": 15,
+      "sql": "INSERT INTO t3 VALUES (1),(2),(3)"
+    },
+    {
+      "line": 17,
+      "sql": "CREATE TABLE t4 (d CHAR(200), e INT, KEY(e)) ENGINE=Aria"
+    },
+    {
+      "line": 18,
+      "sql": "INSERT INTO t4 (e) VALUES (1),(2),(3)"
+    },
+    {
+      "line": 20,
+      "sql": "CREATE TABLE t5 (f INT) ENGINE=MyISAM"
+    },
+    {
+      "line": 21,
+      "sql": "INSERT INTO t5 VALUES (1),(2),(3),(4),(5),(6)"
+    },
+    {
+      "line": 23,
+      "sql": "create table t1000 engine=memory select seq from seq_1_to_1000"
+    },
+    {
+      "line": 24,
+      "sql": "create table t2000 engine=memory select seq from seq_1_to_2000"
+    },
+    {
+      "line": 26,
+      "sql": "CREATE ALGORITHM=TEMPTABLE VIEW v AS select t1000.seq\n  from t1000 ml1\n  join t1000 ml2\n  join t1000"
+    },
+    {
+      "line": 31,
+      "sql": "set @@max_statement_time=10"
+    },
+    {
+      "line": 33,
+      "sql": "SELECT * FROM information_schema.TABLES\n         JOIN t1000 ts\n         JOIN t1000 d1\n         JOIN t2000 d3\n         LEFT JOIN (t1 JOIN t2) ON 1\n         JOIN t1000 d5\n         JOIN t1000 PROCESSLIST\n         JOIN t1000 d2\n         JOIN t1000 event_name\n         JOIN t3\n         JOIN t4 ON ts.seq = t4.e\n         JOIN v ON ts.seq+1 = v.seq\n         JOIN t5 limit rows examined 1000",
+      "replace_regex_li": [
+        {
+          "from": "least \\d* rows",
+          "to": "least ### rows"
+        }
+      ]
+    },
+    {
+      "line": 47,
+      "sql": "DROP VIEW v"
+    },
+    {
+      "line": 48,
+      "sql": "DROP TABLE t1, t2, t3, t4, t5, t1000, t2000"
+    },
+    {
+      "line": 56,
+      "sql": "CREATE TABLE t1 (a INT, b INT, PRIMARY KEY(a), KEY(b)) ENGINE=Aria"
+    },
+    {
+      "line": 57,
+      "sql": "INSERT INTO t1 VALUES\n(1,13),(2,22),(3,8),(4,88),(5,6),(7,21),(9,64),(10,14),(11,15),(12,8),\n(6,20),(8,39),(13,0),(14,3),(15,54),(16,85),(17,1),(18,1),(19,0),(20,0)"
+    },
+    {
+      "line": 60,
+      "sql": "CREATE TABLE t2 (c INT) ENGINE=Aria"
+    },
+    {
+      "line": 61,
+      "sql": "INSERT INTO t2 VALUES (1),(2),(3)"
+    },
+    {
+      "line": 62,
+      "sql": "EXPLAIN SELECT a FROM t1 JOIN t2 WHERE a = b AND c <> 7 GROUP BY a HAVING a != 6 AND a <= 9"
+    },
+    {
+      "line": 63,
+      "sql": "SELECT a FROM t1 JOIN t2 WHERE a = b AND c <> 7 GROUP BY a HAVING a != 6 AND a <= 9"
+    },
+    {
+      "line": 64,
+      "sql": "DROP TABLE t1, t2"
+    },
+    {
+      "line": 71,
+      "sql": "CREATE TABLE t1 (a INT)"
+    },
+    {
+      "line": 72,
+      "sql": "INSERT INTO t1 VALUES (1),(2)"
+    },
+    {
+      "line": 73,
+      "sql": "CREATE TABLE t2 (id INT PRIMARY KEY)"
+    },
+    {
+      "line": 74,
+      "sql": "INSERT INTO t2 VALUES (2),(3)"
+    },
+    {
+      "line": 75,
+      "sql": "SET optimizer_switch = 'derived_with_keys=off'"
+    },
+    {
+      "line": 76,
+      "sql": "SET optimizer_use_condition_selectivity = 1"
+    },
+    {
+      "line": 77,
+      "sql": "SELECT t1.* FROM t1 JOIN (SELECT id, COUNT(*) FROM t2 GROUP BY id) sq ON sq.id = t1.a"
+    },
+    {
+      "line": 78,
+      "sql": "DROP TABLE t1, t2"
+    },
+    {
+      "line": 90,
+      "sql": "CREATE TABLE t (c INT NOT NULL UNIQUE) ENGINE=InnoDB"
+    },
+    {
+      "line": 91,
+      "sql": "INSERT INTO t VALUES (0),(1),(2),(3),(4),(5)"
+    },
+    {
+      "line": 93,
+      "sql": "SET @save_sql_select_limit= @@sql_select_limit"
+    },
+    {
+      "line": 95,
+      "sql": "SET sql_select_limit=1,optimizer_join_limit_pref_ratio=1"
+    },
+    {
+      "line": 96,
+      "sql": "EXPLAIN\nSELECT * FROM t ORDER BY c"
+    },
+    {
+      "line": 99,
+      "sql": "SET sql_select_limit= @save_sql_select_limit"
+    },
+    {
+      "line": 102,
+      "sql": "EXPLAIN\nSELECT * FROM t ORDER BY c LIMIT 1"
+    },
+    {
+      "line": 105,
+      "sql": "SET optimizer_join_limit_pref_ratio= default"
+    },
+    {
+      "line": 106,
+      "sql": "DROP table t"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "TABLE_CATALOG\tTABLE_SCHEMA\tTABLE_NAME\tTABLE_TYPE\tENGINE\tVERSION\tROW_FORMAT\tTABLE_ROWS\tAVG_ROW_LENGTH\tDATA_LENGTH\tMAX_DATA_LENGTH\tINDEX_LENGTH\tDATA_FREE\tAUTO_INCREMENT\tCREATE_TIME\tUPDATE_TIME\tCHECK_TIME\tTABLE_COLLATION\tCHECKSUM\tCREATE_OPTIONS\tTABLE_COMMENT\tMAX_INDEX_LENGTH\tTEMPORARY\tseq\tseq\tseq\ta\tb\tseq\tseq\tseq\tseq\tc\td\te\tseq\tf"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\trange\tPRIMARY,b\tPRIMARY\t4\tNULL\t9\tUsing index condition; Using where; Using temporary; Using filesort",
+      "1\tSIMPLE\tt2\tALL\tNULL\tNULL\tNULL\tNULL\t3\tUsing where; Using join buffer (flat, BNL join)"
+    ],
+    [
+      "a"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "2"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt\tindex\tNULL\tc\t4\tNULL\t1"
+    ],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt\tindex\tNULL\tc\t4\tNULL\t1"
+    ],
+    [],
+    []
+  ]
+}

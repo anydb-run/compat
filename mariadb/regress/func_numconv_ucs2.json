@@ -1,0 +1,123 @@
+{
+  "name": "func_numconv_ucs2",
+  "category": "func",
+  "source": "mysql-test/main/func_numconv_ucs2.test",
+  "statement_li": [
+    {
+      "line": 7,
+      "sql": "SET NAMES utf8mb4"
+    },
+    {
+      "line": 10,
+      "sql": "SELECT to_number('$123-', CONVERT('$999S' USING ucs2)) AS c1"
+    },
+    {
+      "line": 14,
+      "sql": "SELECT to_number('$123-', CONVERT('$999Š' USING ucs2)) AS c1"
+    },
+    {
+      "line": 17,
+      "sql": "SELECT to_number(CONVERT('$123-' USING ucs2), '$999S') AS c1"
+    },
+    {
+      "line": 20,
+      "sql": "SELECT to_number(CONVERT('$123-' USING ucs2), CONVERT('$999S' USING ucs2)) AS c1"
+    },
+    {
+      "line": 23,
+      "sql": "SELECT to_number(CONVERT('GarbageŠ' USING ucs2), CONVERT('$999S' USING ucs2)) AS c1"
+    },
+    {
+      "line": 27,
+      "sql": "CREATE TABLE t1 (fmt VARCHAR(32) CHARACTER SET ucs2)"
+    },
+    {
+      "line": 28,
+      "sql": "INSERT INTO t1 VALUES ('$999S'), ('$999MI'), ('$999Š')"
+    },
+    {
+      "line": 29,
+      "sql": "SELECT fmt, to_number('$123-', fmt) AS c1 FROM t1"
+    },
+    {
+      "line": 30,
+      "sql": "SELECT fmt, to_number('GarbageŠ', fmt) AS c1 FROM t1"
+    },
+    {
+      "line": 31,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 34,
+      "sql": "CREATE TABLE t1 (fmt VARCHAR(32) CHARACTER SET ucs2)"
+    },
+    {
+      "line": 35,
+      "sql": "INSERT INTO t1 VALUES ('$999S'), ('$999MI'), ('$999Š')"
+    },
+    {
+      "line": 36,
+      "sql": "SELECT fmt, to_number(CONVERT('$123-' USING ucs2), fmt) AS c1 FROM t1"
+    },
+    {
+      "line": 37,
+      "sql": "SELECT fmt, to_number(CONVERT('GarbageŠ' USING ucs2), fmt) AS c1 FROM t1"
+    },
+    {
+      "line": 38,
+      "sql": "DROP TABLE t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [
+      "c1",
+      "-123"
+    ],
+    [
+      "ERROR HY000: Incorrect <number format> value: 'Š' for function to_number"
+    ],
+    [
+      "c1",
+      "-123"
+    ],
+    [
+      "c1",
+      "-123"
+    ],
+    [
+      "c1",
+      "NULL"
+    ],
+    [],
+    [],
+    [
+      "fmt\tc1",
+      "$999S\t-123",
+      "$999MI\t-123",
+      "$999Š\tNULL"
+    ],
+    [
+      "fmt\tc1",
+      "$999S\tNULL",
+      "$999MI\tNULL",
+      "$999Š\tNULL"
+    ],
+    [],
+    [],
+    [],
+    [
+      "fmt\tc1",
+      "$999S\t-123",
+      "$999MI\t-123",
+      "$999Š\tNULL"
+    ],
+    [
+      "fmt\tc1",
+      "$999S\tNULL",
+      "$999MI\tNULL",
+      "$999Š\tNULL"
+    ],
+    []
+  ]
+}

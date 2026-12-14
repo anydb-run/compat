@@ -1,0 +1,75 @@
+{
+  "name": "subselect_firstmatch",
+  "category": "other",
+  "source": "mysql-test/main/subselect_firstmatch.test",
+  "statement_li": [
+    {
+      "line": 10,
+      "sql": "create table t1 (a int, b int)"
+    },
+    {
+      "line": 11,
+      "sql": "insert into t1 select seq, seq from seq_1_to_10"
+    },
+    {
+      "line": 13,
+      "sql": "create table t2 (a int, b int)"
+    },
+    {
+      "line": 14,
+      "sql": "insert into t2 select A.seq,A.seq from seq_1_to_10 A, seq_1_to_10 B"
+    },
+    {
+      "line": 16,
+      "sql": "set @save_join_cache_level=@@join_cache_level"
+    },
+    {
+      "line": 17,
+      "sql": "set join_cache_level=6"
+    },
+    {
+      "line": 19,
+      "sql": "explain select * from t1 where t1.a in (select t2.a from t2 where t1.b=t2.b)"
+    },
+    {
+      "line": 20,
+      "sql": "select * from t1 where t1.a in (select t2.a from t2 where t1.b=t2.b)"
+    },
+    {
+      "line": 22,
+      "sql": "set @@join_cache_level=@save_join_cache_level"
+    },
+    {
+      "line": 24,
+      "sql": "drop table t1,t2"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tPRIMARY\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t10\tUsing where",
+      "1\tPRIMARY\tt2\thash_ALL\tNULL\t#hash#$hj\t10\ttest.t1.a,test.t1.b\t100\tUsing where; FirstMatch(t1); Using join buffer (flat, BNLH join)"
+    ],
+    [
+      "a\tb",
+      "1\t1",
+      "2\t2",
+      "3\t3",
+      "4\t4",
+      "5\t5",
+      "6\t6",
+      "7\t7",
+      "8\t8",
+      "9\t9",
+      "10\t10"
+    ],
+    [],
+    []
+  ]
+}

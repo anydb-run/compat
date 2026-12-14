@@ -1,0 +1,257 @@
+{
+  "name": "information_schema_stats",
+  "category": "show",
+  "source": "mysql-test/main/information_schema_stats.test",
+  "statement_li": [
+    {
+      "line": 5,
+      "sql": "set @save_userstat=@@global.userstat"
+    },
+    {
+      "line": 6,
+      "sql": "set global userstat=1"
+    },
+    {
+      "line": 7,
+      "sql": "create table just_a_test(id int,first_name varchar(10),last_name varchar(10),address varchar(100),phone bigint,email varchar(30), state varchar(30))"
+    },
+    {
+      "line": 8,
+      "sql": "insert into just_a_test values(1,'fa','la','china_a',11111111,'fa_la@163.com','California'),\n(2,'fb','lb','china_b',22222222,'fb_lb@163.com','Arizona'),\n(3,'fc','lc','china_c',33333333,'fc_lc@163.com','California'),\n(4,'fd','ld','china_d',44444444,'fd_ld@163.com','Utah'),\n(5,'fe','le','china_e',55555555,'fe_le@163.com','Arizona')"
+    },
+    {
+      "line": 14,
+      "sql": "alter table just_a_test add primary key (id)"
+    },
+    {
+      "line": 15,
+      "sql": "alter table just_a_test add key IND_just_a_test_first_name_last_name(first_name,last_name)"
+    },
+    {
+      "line": 16,
+      "sql": "alter table just_a_test add key IND_just_a_test_state(state)"
+    },
+    {
+      "line": 17,
+      "sql": "select count(*) from just_a_test where first_name='fc' and last_name='lc'"
+    },
+    {
+      "line": 18,
+      "sql": "select count(*) from just_a_test where state = 'California'"
+    },
+    {
+      "line": 20,
+      "sql": "select * from information_schema.index_statistics where table_schema='test' and table_name='just_a_test'",
+      "sorted": true
+    },
+    {
+      "line": 21,
+      "sql": "select * from information_schema.table_statistics where table_schema='test' and table_name='just_a_test'"
+    },
+    {
+      "line": 22,
+      "sql": "alter table just_a_test drop key IND_just_a_test_first_name_last_name"
+    },
+    {
+      "line": 23,
+      "sql": "select * from information_schema.index_statistics where table_schema='test' and table_name='just_a_test'"
+    },
+    {
+      "line": 24,
+      "sql": "select * from information_schema.table_statistics where table_schema='test' and table_name='just_a_test'"
+    },
+    {
+      "line": 25,
+      "sql": "alter table just_a_test drop column state"
+    },
+    {
+      "line": 26,
+      "sql": "select * from information_schema.index_statistics where table_schema='test' and table_name='just_a_test'"
+    },
+    {
+      "line": 27,
+      "sql": "select * from just_a_test force index(primary) where id between 1 and 2"
+    },
+    {
+      "line": 28,
+      "sql": "select * from just_a_test force index(primary) where id=8"
+    },
+    {
+      "line": 29,
+      "sql": "update just_a_test set first_name=\"unlucky\" where id=5"
+    },
+    {
+      "line": 30,
+      "sql": "select * from information_schema.table_statistics where table_schema='test' and table_name='just_a_test'"
+    },
+    {
+      "line": 31,
+      "sql": "delete from just_a_test where id=5"
+    },
+    {
+      "line": 32,
+      "sql": "select * from information_schema.table_statistics where table_schema='test' and table_name='just_a_test'"
+    },
+    {
+      "line": 33,
+      "sql": "select * from information_schema.index_statistics where table_schema='test' and table_name='just_a_test'"
+    },
+    {
+      "line": 34,
+      "sql": "drop table just_a_test"
+    },
+    {
+      "line": 35,
+      "sql": "select * from information_schema.table_statistics where table_schema='test' and table_name='just_a_test'"
+    },
+    {
+      "line": 36,
+      "sql": "select * from information_schema.index_statistics where table_schema='test' and table_name='just_a_test'"
+    },
+    {
+      "line": 40,
+      "sql": "create table just_a_test(id int not null primary key,first_name varchar(10),last_name varchar(10),address varchar(100),phone bigint,email varchar(30), state varchar(30),key(first_name,last_name),key(state))"
+    },
+    {
+      "line": 41,
+      "sql": "insert into just_a_test values(1,'fa','la','china_a',11111111,'fa_la@163.com','California'),\n(2,'fb','lb','china_b',22222222,'fb_lb@163.com','Arizona'),\n(3,'fc','lc','china_c',33333333,'fc_lc@163.com','California'),\n(4,'fd','ld','china_d',44444444,'fd_ld@163.com','Utah'),\n(5,'fe','le','china_e',55555555,'fe_le@163.com','Arizona')"
+    },
+    {
+      "line": 46,
+      "sql": "select count(*) from just_a_test where first_name='fc' and last_name='lc'"
+    },
+    {
+      "line": 47,
+      "sql": "select count(*) from just_a_test where state = 'California'"
+    },
+    {
+      "line": 48,
+      "sql": "select count(*) from just_a_test where id between 2 and 4"
+    },
+    {
+      "line": 50,
+      "sql": "select * from information_schema.index_statistics where table_schema='test' and table_name='just_a_test'",
+      "sorted": true
+    },
+    {
+      "line": 51,
+      "sql": "select * from information_schema.table_statistics where table_schema='test' and table_name='just_a_test'"
+    },
+    {
+      "line": 52,
+      "sql": "drop table just_a_test"
+    },
+    {
+      "line": 53,
+      "sql": "select * from information_schema.index_statistics where table_schema='test' and table_name='just_a_test'"
+    },
+    {
+      "line": 54,
+      "sql": "select * from information_schema.table_statistics where table_schema='test' and table_name='just_a_test'"
+    },
+    {
+      "line": 55,
+      "sql": "set global userstat=@save_userstat"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "count(*)",
+      "1"
+    ],
+    [
+      "count(*)",
+      "2"
+    ],
+    [
+      "TABLE_SCHEMA\tTABLE_NAME\tINDEX_NAME\tROWS_READ\tQUERIES",
+      "test\tjust_a_test\tIND_just_a_test_first_name_last_name\t1\t1",
+      "test\tjust_a_test\tIND_just_a_test_state\t2\t1"
+    ],
+    [
+      "TABLE_SCHEMA\tTABLE_NAME\tROWS_READ\tROWS_CHANGED\tROWS_CHANGED_X_INDEXES\tROWS_INSERTED\tROWS_UPDATED\tROWS_DELETED\tKEY_READ_HITS\tKEY_READ_MISSES\tPAGES_ACCESSED\tPAGES_READ_FROM_DISK",
+      "test\tjust_a_test\t18\t5\t5\t5\t0\t0\t2\t0\t0\t0"
+    ],
+    [],
+    [
+      "TABLE_SCHEMA\tTABLE_NAME\tINDEX_NAME\tROWS_READ\tQUERIES",
+      "test\tjust_a_test\tIND_just_a_test_state\t2\t1"
+    ],
+    [
+      "TABLE_SCHEMA\tTABLE_NAME\tROWS_READ\tROWS_CHANGED\tROWS_CHANGED_X_INDEXES\tROWS_INSERTED\tROWS_UPDATED\tROWS_DELETED\tKEY_READ_HITS\tKEY_READ_MISSES\tPAGES_ACCESSED\tPAGES_READ_FROM_DISK",
+      "test\tjust_a_test\t23\t5\t5\t5\t0\t0\t2\t0\t0\t0"
+    ],
+    [],
+    [
+      "TABLE_SCHEMA\tTABLE_NAME\tINDEX_NAME\tROWS_READ\tQUERIES"
+    ],
+    [
+      "id\tfirst_name\tlast_name\taddress\tphone\temail",
+      "1\tfa\tla\tchina_a\t11111111\tfa_la@163.com",
+      "2\tfb\tlb\tchina_b\t22222222\tfb_lb@163.com"
+    ],
+    [
+      "id\tfirst_name\tlast_name\taddress\tphone\temail"
+    ],
+    [],
+    [
+      "TABLE_SCHEMA\tTABLE_NAME\tROWS_READ\tROWS_CHANGED\tROWS_CHANGED_X_INDEXES\tROWS_INSERTED\tROWS_UPDATED\tROWS_DELETED\tKEY_READ_HITS\tKEY_READ_MISSES\tPAGES_ACCESSED\tPAGES_READ_FROM_DISK",
+      "test\tjust_a_test\t31\t6\t6\t5\t1\t0\t4\t1\t0\t0"
+    ],
+    [],
+    [
+      "TABLE_SCHEMA\tTABLE_NAME\tROWS_READ\tROWS_CHANGED\tROWS_CHANGED_X_INDEXES\tROWS_INSERTED\tROWS_UPDATED\tROWS_DELETED\tKEY_READ_HITS\tKEY_READ_MISSES\tPAGES_ACCESSED\tPAGES_READ_FROM_DISK",
+      "test\tjust_a_test\t32\t7\t7\t5\t1\t1\t5\t1\t0\t0"
+    ],
+    [
+      "TABLE_SCHEMA\tTABLE_NAME\tINDEX_NAME\tROWS_READ\tQUERIES",
+      "test\tjust_a_test\tPRIMARY\t4\t3"
+    ],
+    [],
+    [
+      "TABLE_SCHEMA\tTABLE_NAME\tROWS_READ\tROWS_CHANGED\tROWS_CHANGED_X_INDEXES\tROWS_INSERTED\tROWS_UPDATED\tROWS_DELETED\tKEY_READ_HITS\tKEY_READ_MISSES\tPAGES_ACCESSED\tPAGES_READ_FROM_DISK"
+    ],
+    [
+      "TABLE_SCHEMA\tTABLE_NAME\tINDEX_NAME\tROWS_READ\tQUERIES"
+    ],
+    [],
+    [],
+    [
+      "count(*)",
+      "1"
+    ],
+    [
+      "count(*)",
+      "2"
+    ],
+    [
+      "count(*)",
+      "3"
+    ],
+    [
+      "TABLE_SCHEMA\tTABLE_NAME\tINDEX_NAME\tROWS_READ\tQUERIES",
+      "test\tjust_a_test\tPRIMARY\t4\t1",
+      "test\tjust_a_test\tfirst_name\t1\t1",
+      "test\tjust_a_test\tstate\t2\t1"
+    ],
+    [
+      "TABLE_SCHEMA\tTABLE_NAME\tROWS_READ\tROWS_CHANGED\tROWS_CHANGED_X_INDEXES\tROWS_INSERTED\tROWS_UPDATED\tROWS_DELETED\tKEY_READ_HITS\tKEY_READ_MISSES\tPAGES_ACCESSED\tPAGES_READ_FROM_DISK",
+      "test\tjust_a_test\t7\t5\t15\t5\t0\t0\t3\t0\t0\t0"
+    ],
+    [],
+    [
+      "TABLE_SCHEMA\tTABLE_NAME\tINDEX_NAME\tROWS_READ\tQUERIES"
+    ],
+    [
+      "TABLE_SCHEMA\tTABLE_NAME\tROWS_READ\tROWS_CHANGED\tROWS_CHANGED_X_INDEXES\tROWS_INSERTED\tROWS_UPDATED\tROWS_DELETED\tKEY_READ_HITS\tKEY_READ_MISSES\tPAGES_ACCESSED\tPAGES_READ_FROM_DISK"
+    ],
+    []
+  ]
+}

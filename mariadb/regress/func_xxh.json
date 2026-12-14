@@ -1,0 +1,653 @@
+{
+  "name": "func_xxh",
+  "category": "func",
+  "source": "mysql-test/main/func_xxh.test",
+  "statement_li": [
+    {
+      "line": 1,
+      "sql": "SELECT XXH32('abc') = 2154901205 AS xxh32_expected"
+    },
+    {
+      "line": 2,
+      "sql": "SELECT XXH32('abc') = XXH32('abc') AS xxh32_eq"
+    },
+    {
+      "line": 3,
+      "sql": "SELECT XXH32(NULL) IS NULL AS xxh32_null"
+    },
+    {
+      "line": 4,
+      "sql": "SELECT XXH32('') = 0 AS xxh32_empty"
+    },
+    {
+      "line": 6,
+      "sql": "SELECT XXH32(11223344)"
+    },
+    {
+      "line": 8,
+      "sql": "SELECT XXH32(FROM_DAYS(735000))"
+    },
+    {
+      "line": 10,
+      "sql": "SELECT XXH3('abc') = 2615927343983396622 AS xxh3_expected"
+    },
+    {
+      "line": 11,
+      "sql": "SELECT XXH3('abc') = XXH3('abc') AS xxh3_eq"
+    },
+    {
+      "line": 12,
+      "sql": "SELECT XXH3(NULL) IS NULL AS xxh3_null"
+    },
+    {
+      "line": 13,
+      "sql": "SELECT XXH3('') = 0 AS xxh3_empty"
+    },
+    {
+      "line": 15,
+      "sql": "SELECT XXH3(11223344)"
+    },
+    {
+      "line": 17,
+      "sql": "SELECT XXH3(FROM_DAYS(735000))"
+    },
+    {
+      "line": 19,
+      "sql": "CREATE TABLE t (c INT, d VARCHAR(3)) DEFAULT CHARSET=latin1"
+    },
+    {
+      "line": 20,
+      "sql": "INSERT INTO t VALUES (11223344, 'abc')"
+    },
+    {
+      "line": 22,
+      "sql": "SELECT XXH32(d) = XXH32('abc') AS xxh32_str_col_eq\nFROM t"
+    },
+    {
+      "line": 24,
+      "sql": "SELECT XXH3(d) = XXH3('abc') AS xxh3_str_col_eq\nFROM t"
+    },
+    {
+      "line": 27,
+      "sql": "SELECT XXH32(c) FROM t"
+    },
+    {
+      "line": 29,
+      "sql": "SELECT XXH3(c) FROM t"
+    },
+    {
+      "line": 31,
+      "sql": "DROP TABLE t"
+    },
+    {
+      "line": 33,
+      "sql": "SELECT XXH32(' ') = XXH32('    ') AS xxh32_space_eq"
+    },
+    {
+      "line": 34,
+      "sql": "SELECT XXH3(' ') = XXH3('    ') AS xxh3_space_eq"
+    },
+    {
+      "line": 36,
+      "sql": "SELECT XXH32(_koi8u 0x20 COLLATE koi8u_general_ci) =\nXXH32(_koi8u 0x60 COLLATE koi8u_general_ci) AS xxh32_koi8u_eq"
+    },
+    {
+      "line": 38,
+      "sql": "SELECT XXH3(_koi8u 0x20 COLLATE koi8u_general_ci) =\nXXH3(_koi8u 0x60 COLLATE koi8u_general_ci) AS xxh3_koi8u_eq"
+    },
+    {
+      "line": 45,
+      "sql": "SELECT XXH32(REGEXP_REPLACE('a','a','')) AS h"
+    },
+    {
+      "line": 52,
+      "sql": "SELECT XXH32('abc') AS x32_abc"
+    },
+    {
+      "line": 53,
+      "sql": "SELECT XXH3('abc') AS x3_abc"
+    },
+    {
+      "line": 54,
+      "sql": "SELECT XXH32('') AS x32_empty, XXH3('') AS x3_empty"
+    },
+    {
+      "line": 57,
+      "sql": "SELECT XXH32(NULL) IS NULL AS n32, XXH3(NULL) IS NULL AS n3"
+    },
+    {
+      "line": 58,
+      "sql": "SELECT XXH32(CONCAT('a',NULL)) IS NULL AS n32c, XXH3(CONCAT('a',NULL)) IS NULL AS n3c"
+    },
+    {
+      "line": 61,
+      "sql": "SELECT LENGTH(REPEAT('a',16777200)) AS len, XXH32(REPEAT('a',16777200)) AS x32, XXH3(REPEAT('a',16777200)) AS x3"
+    },
+    {
+      "line": 64,
+      "sql": "SELECT XXH32(BINARY 'abc') AS x32b, XXH32('abc') AS x32c"
+    },
+    {
+      "line": 65,
+      "sql": "SELECT XXH3(BINARY 'abc') AS x3b, XXH3('abc') AS x3c"
+    },
+    {
+      "line": 68,
+      "sql": "SELECT XXH32(_latin1 'abc' COLLATE latin1_swedish_ci) = XXH32(_latin1 'abc    ' COLLATE latin1_swedish_ci) AS pad_eq_sw"
+    },
+    {
+      "line": 69,
+      "sql": "SELECT XXH32(_latin1 'abc' COLLATE latin1_bin) = XXH32(_latin1 'abc    ' COLLATE latin1_bin) AS pad_eq_bin"
+    },
+    {
+      "line": 72,
+      "sql": "SELECT XXH32(_latin1 'ABC' COLLATE latin1_swedish_ci) = XXH32(_latin1 'abc' COLLATE latin1_swedish_ci) AS ci_eq_sw"
+    },
+    {
+      "line": 73,
+      "sql": "SELECT XXH3(_utf8mb4 'ABC' COLLATE utf8mb4_general_ci) = XXH3(_utf8mb4 'abc' COLLATE utf8mb4_general_ci) AS ci_eq_u4"
+    },
+    {
+      "line": 76,
+      "sql": "SELECT XXH32(_latin1 'ABC' COLLATE latin1_bin) <> XXH32(_latin1 'abc' COLLATE latin1_bin) AS bin_ne"
+    },
+    {
+      "line": 79,
+      "sql": "SET NAMES utf8mb4"
+    },
+    {
+      "line": 80,
+      "sql": "SELECT XXH32(_utf8mb4 'café') as utf8exp"
+    },
+    {
+      "line": 81,
+      "sql": "SELECT XXH32(CONVERT(_utf8mb4 'café' USING latin1)) as latin1exp"
+    },
+    {
+      "line": 85,
+      "sql": "SELECT XXH32(1)"
+    },
+    {
+      "line": 88,
+      "sql": "SELECT XXH3(1)"
+    },
+    {
+      "line": 91,
+      "sql": "SELECT XXH32(1.5)"
+    },
+    {
+      "line": 94,
+      "sql": "SELECT XXH3(NOW())"
+    },
+    {
+      "line": 97,
+      "sql": "SELECT XXH32(CURDATE())"
+    },
+    {
+      "line": 100,
+      "sql": "CREATE OR REPLACE TABLE t_enum (e ENUM('a','b'), s SET('a','b'))"
+    },
+    {
+      "line": 101,
+      "sql": "INSERT INTO t_enum VALUES ('a','a,b')"
+    },
+    {
+      "line": 104,
+      "sql": "SELECT XXH32(e) FROM t_enum"
+    },
+    {
+      "line": 107,
+      "sql": "SELECT XXH3(s) FROM t_enum"
+    },
+    {
+      "line": 109,
+      "sql": "DROP TABLE t_enum"
+    },
+    {
+      "line": 112,
+      "sql": "CREATE OR REPLACE TABLE t_json (j JSON)"
+    },
+    {
+      "line": 113,
+      "sql": "INSERT INTO t_json VALUES ('{\"a\":1}'),(NULL),('\"x\"')"
+    },
+    {
+      "line": 115,
+      "sql": "SELECT j, XXH32(j), XXH3(j) FROM t_json"
+    },
+    {
+      "line": 117,
+      "sql": "DROP TABLE t_json"
+    },
+    {
+      "line": 120,
+      "sql": "CREATE OR REPLACE TABLE t_gen\n  (d VARCHAR(50) CHARACTER SET utf8mb4,\n   h32v INT UNSIGNED AS (XXH32(d)) VIRTUAL,\n   h3s  BIGINT UNSIGNED AS (XXH3(d)) STORED,\n   KEY (h3s))"
+    },
+    {
+      "line": 125,
+      "sql": "INSERT INTO t_gen (d) VALUES ('alpha'),('beta'),(NULL),('')"
+    },
+    {
+      "line": 127,
+      "sql": "SELECT d, h32v, h3s FROM t_gen ORDER BY h3s"
+    },
+    {
+      "line": 129,
+      "sql": "SELECT * FROM t_gen WHERE h3s = XXH3(_utf8mb4'alpha')"
+    },
+    {
+      "line": 131,
+      "sql": "DROP TABLE t_gen"
+    },
+    {
+      "line": 134,
+      "sql": "CREATE OR REPLACE FUNCTION fxh32(s VARCHAR(255)) RETURNS INT UNSIGNED DETERMINISTIC RETURN XXH32(s)"
+    },
+    {
+      "line": 135,
+      "sql": "CREATE OR REPLACE FUNCTION fxh3(s VARCHAR(255)) RETURNS BIGINT UNSIGNED DETERMINISTIC RETURN XXH3(s)"
+    },
+    {
+      "line": 138,
+      "sql": "SELECT fxh32('abc') = XXH32('abc'), fxh3('abc') = XXH3('abc')"
+    },
+    {
+      "line": 141,
+      "sql": "DROP FUNCTION fxh32"
+    },
+    {
+      "line": 142,
+      "sql": "DROP FUNCTION fxh3"
+    },
+    {
+      "line": 145,
+      "sql": "PREPARE p32 FROM 'SELECT XXH32(?)'"
+    },
+    {
+      "line": 146,
+      "sql": "PREPARE p3  FROM 'SELECT XXH3(?)'"
+    },
+    {
+      "line": 148,
+      "sql": "SET @s='abc'"
+    },
+    {
+      "line": 149,
+      "sql": "EXECUTE p32 USING @s"
+    },
+    {
+      "line": 150,
+      "sql": "EXECUTE p3  USING @s"
+    },
+    {
+      "line": 152,
+      "sql": "SET @s='different'"
+    },
+    {
+      "line": 153,
+      "sql": "EXECUTE p32 USING @s"
+    },
+    {
+      "line": 155,
+      "sql": "DEALLOCATE PREPARE p32"
+    },
+    {
+      "line": 156,
+      "sql": "DEALLOCATE PREPARE p3"
+    },
+    {
+      "line": 159,
+      "sql": "CREATE OR REPLACE TABLE t_v (d VARCHAR(20))"
+    },
+    {
+      "line": 160,
+      "sql": "INSERT INTO t_v VALUES ('a'),('b'),('c')"
+    },
+    {
+      "line": 161,
+      "sql": "CREATE OR REPLACE VIEW v_xxh AS SELECT d, XXH32(d) AS h32, XXH3(d) AS h3 FROM t_v"
+    },
+    {
+      "line": 162,
+      "sql": "SELECT * FROM v_xxh ORDER BY d"
+    },
+    {
+      "line": 164,
+      "sql": "DROP VIEW v_xxh"
+    },
+    {
+      "line": 164,
+      "sql": "DROP TABLE t_v"
+    },
+    {
+      "line": 167,
+      "sql": "CREATE OR REPLACE TABLE t_agg (d VARCHAR(20))"
+    },
+    {
+      "line": 168,
+      "sql": "INSERT INTO t_agg VALUES ('a'),('a'),('b'),('c'),(NULL)"
+    },
+    {
+      "line": 169,
+      "sql": "SELECT COUNT(DISTINCT XXH3(d)) FROM t_agg"
+    },
+    {
+      "line": 171,
+      "sql": "SELECT SUM(XXH32(d) MOD 100) FROM t_agg"
+    },
+    {
+      "line": 173,
+      "sql": "DROP TABLE t_agg"
+    },
+    {
+      "line": 176,
+      "sql": "CREATE OR REPLACE TABLE t_chk (d VARCHAR(20), CHECK (XXH32(d) <> 0))"
+    },
+    {
+      "line": 177,
+      "sql": "INSERT INTO t_chk VALUES ('a')"
+    },
+    {
+      "line": 180,
+      "sql": "INSERT INTO t_chk VALUES ('')"
+    },
+    {
+      "line": 182,
+      "sql": "DROP TABLE t_chk"
+    },
+    {
+      "line": 185,
+      "sql": "CREATE OR REPLACE PROCEDURE p_xxh()\n  SELECT XXH32(_latin1'abc') = 2154901205 AS x32_ok, XXH3(_latin1'abc') = 2615927343983396622 AS x3_ok"
+    },
+    {
+      "line": 188,
+      "sql": "CALL p_xxh()"
+    },
+    {
+      "line": 190,
+      "sql": "DROP PROCEDURE p_xxh"
+    },
+    {
+      "line": 193,
+      "sql": "CREATE OR REPLACE TABLE t_null (d VARCHAR(10))"
+    },
+    {
+      "line": 194,
+      "sql": "INSERT INTO t_null VALUES ('aa'),(NULL),('bb'),(NULL),('cc'),(NULL)"
+    },
+    {
+      "line": 196,
+      "sql": "SELECT COUNT(*) AS xxh32_null_disagreements FROM t_null WHERE (XXH32(d) IS NULL) <> (d IS NULL)"
+    },
+    {
+      "line": 197,
+      "sql": "SELECT COUNT(*) AS xxh3_null_disagreements FROM t_null WHERE (XXH3(d) IS NULL) <> (d IS NULL)"
+    },
+    {
+      "line": 199,
+      "sql": "DROP TABLE t_null"
+    }
+  ],
+  "expected_li": [
+    [
+      "xxh32_expected",
+      "1"
+    ],
+    [
+      "xxh32_eq",
+      "1"
+    ],
+    [
+      "xxh32_null",
+      "1"
+    ],
+    [
+      "xxh32_empty",
+      "1"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type int for operation 'XXH32'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type date for operation 'XXH32'"
+    ],
+    [
+      "xxh3_expected",
+      "1"
+    ],
+    [
+      "xxh3_eq",
+      "1"
+    ],
+    [
+      "xxh3_null",
+      "1"
+    ],
+    [
+      "xxh3_empty",
+      "1"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type int for operation 'XXH3'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type date for operation 'XXH3'"
+    ],
+    [],
+    [],
+    [
+      "xxh32_str_col_eq",
+      "1"
+    ],
+    [
+      "xxh3_str_col_eq",
+      "1"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type int for operation 'XXH32'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type int for operation 'XXH3'"
+    ],
+    [],
+    [
+      "xxh32_space_eq",
+      "1"
+    ],
+    [
+      "xxh3_space_eq",
+      "1"
+    ],
+    [
+      "xxh32_koi8u_eq",
+      "1"
+    ],
+    [
+      "xxh3_koi8u_eq",
+      "1"
+    ],
+    [
+      "h",
+      "0"
+    ],
+    [
+      "x32_abc",
+      "2154901205"
+    ],
+    [
+      "x3_abc",
+      "2615927343983396622"
+    ],
+    [
+      "x32_empty\tx3_empty",
+      "0\t0"
+    ],
+    [
+      "n32\tn3",
+      "1\t1"
+    ],
+    [
+      "n32c\tn3c",
+      "1\t1"
+    ],
+    [
+      "len\tx32\tx3",
+      "16777200\t1781758052\t10064044128012439301"
+    ],
+    [
+      "x32b\tx32c",
+      "852579327\t2154901205"
+    ],
+    [
+      "x3b\tx3c",
+      "8696274497037089104\t2615927343983396622"
+    ],
+    [
+      "pad_eq_sw",
+      "1"
+    ],
+    [
+      "pad_eq_bin",
+      "1"
+    ],
+    [
+      "ci_eq_sw",
+      "1"
+    ],
+    [
+      "ci_eq_u4",
+      "1"
+    ],
+    [
+      "bin_ne",
+      "1"
+    ],
+    [],
+    [
+      "utf8exp",
+      "1341024521"
+    ],
+    [
+      "latin1exp",
+      "2242119311"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type int for operation 'XXH32'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type int for operation 'XXH3'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type decimal for operation 'XXH32'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type timestamp for operation 'XXH3'"
+    ],
+    [
+      "ERROR HY000: Illegal parameter data type date for operation 'XXH32'"
+    ],
+    [],
+    [],
+    [
+      "XXH32(e)",
+      "3279389942"
+    ],
+    [
+      "XXH3(s)",
+      "14949273689812702386"
+    ],
+    [],
+    [],
+    [],
+    [
+      "j\tXXH32(j)\tXXH3(j)",
+      "{\"a\":1}\t80256077\t14259370793657193414",
+      "NULL\tNULL\tNULL",
+      "\"x\"\t2144148536\t13530313334708950141"
+    ],
+    [],
+    [],
+    [],
+    [
+      "d\th32v\th3s",
+      "NULL\tNULL\tNULL",
+      "\t0\t0",
+      "beta\t993120499\t1451779014391855821",
+      "alpha\t1378942857\t12739993147785832021"
+    ],
+    [
+      "d\th32v\th3s",
+      "alpha\t1378942857\t12739993147785832021"
+    ],
+    [],
+    [],
+    [],
+    [
+      "fxh32('abc') = XXH32('abc')\tfxh3('abc') = XXH3('abc')",
+      "1\t1"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "XXH32(?)",
+      "560666315"
+    ],
+    [
+      "XXH3(?)",
+      "5167207402487786768"
+    ],
+    [],
+    [
+      "XXH32(?)",
+      "2892483395"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "d\th32\th3",
+      "a\t3279389942\t17540224889728948562",
+      "b\t253009694\t2033568250686396241",
+      "c\t3596042217\t353893701315104768"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "COUNT(DISTINCT XXH3(d))",
+      "3"
+    ],
+    [
+      "SUM(XXH32(d) MOD 100)",
+      "195"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "x32_ok\tx3_ok",
+      "1\t1"
+    ],
+    [],
+    [],
+    [],
+    [
+      "xxh32_null_disagreements",
+      "0"
+    ],
+    [
+      "xxh3_null_disagreements",
+      "0"
+    ],
+    []
+  ]
+}

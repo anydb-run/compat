@@ -1,0 +1,236 @@
+{
+  "name": "win_lead_lag",
+  "category": "other",
+  "source": "mysql-test/main/win_lead_lag.test",
+  "statement_li": [
+    {
+      "line": 1,
+      "sql": "create table t1 (\n  pk int primary key,\n  a int,\n  b int,\n  c char(10),\n  d decimal(10, 3),\n  e real\n)"
+    },
+    {
+      "line": 10,
+      "sql": "insert into t1 values\n( 1, 0, 1,    'one',    0.1,  0.001),\n( 2, 0, 2,    'two',    0.2,  0.002),\n( 3, 0, 3,    'three',  0.3,  0.003),\n( 4, 1, 2,    'three',  0.4,  0.004),\n( 5, 1, 1,    'two',    0.5,  0.005),\n( 6, 1, 1,    'one',    0.6,  0.006),\n( 7, 2, NULL, 'n_one',  0.5,  0.007),\n( 8, 2, 1,    'n_two',  NULL, 0.008),\n( 9, 2, 2,    NULL,     0.7,  0.009),\n(10, 2, 0,    'n_four', 0.8,  0.010),\n(11, 2, 10,   NULL,     0.9,  NULL)"
+    },
+    {
+      "line": 23,
+      "sql": "select pk,\n       lead(pk)    over (order by pk),\n       lead(pk, 1) over (order by pk),\n       lead(pk, 2) over (order by pk),\n       lead(pk, 0) over (order by pk),\n       lead(pk, -1) over (order by pk),\n       lead(pk, -2) over (order by pk)\nfrom t1\norder by pk asc"
+    },
+    {
+      "line": 33,
+      "sql": "select pk,\n       lag(pk)    over (order by pk),\n       lag(pk, 1) over (order by pk),\n       lag(pk, 2) over (order by pk),\n       lag(pk, 0) over (order by pk),\n       lag(pk, -1) over (order by pk),\n       lag(pk, -2) over (order by pk)\nfrom t1\norder by pk asc"
+    },
+    {
+      "line": 43,
+      "sql": "select pk, pk - 2,\n       lag(pk, pk - 2) over (order by pk),\n       lead(pk, pk - 2) over (order by pk)\nfrom t1\norder by pk asc"
+    },
+    {
+      "line": 49,
+      "sql": "select pk, pk - 2,\n       lag(pk, pk + 2) over (order by pk),\n       lead(pk, pk + 2) over (order by pk)\nfrom t1\norder by pk asc"
+    },
+    {
+      "line": 55,
+      "sql": "select pk, a,\n       lead(pk)    over (partition by a order by pk),\n       lead(pk, 1) over (partition by a order by pk),\n       lead(pk, 2) over (partition by a order by pk),\n       lead(pk, 0) over (partition by a order by pk),\n       lead(pk, -1) over (partition by a order by pk),\n       lead(pk, -2) over (partition by a order by pk)\nfrom t1\norder by pk asc"
+    },
+    {
+      "line": 65,
+      "sql": "select pk, a,\n       lag(pk)    over (partition by a order by pk),\n       lag(pk, 1) over (partition by a order by pk),\n       lag(pk, 2) over (partition by a order by pk),\n       lag(pk, 0) over (partition by a order by pk),\n       lag(pk, -1) over (partition by a order by pk),\n       lag(pk, -2) over (partition by a order by pk)\nfrom t1\norder by pk asc"
+    },
+    {
+      "line": 75,
+      "sql": "select pk, a, pk - 2,\n       lag(pk, pk - 2) over (partition by a order by pk),\n       lead(pk, pk - 2) over (partition by a order by pk),\n       lag(pk, a - 2) over (partition by a order by pk),\n       lead(pk, a - 2) over (partition by a order by pk)\nfrom t1\norder by pk asc"
+    },
+    {
+      "line": 83,
+      "sql": "select pk, a, pk - 2,\n       lag(pk, pk + 2) over (partition by a order by pk),\n       lead(pk, pk + 2) over (partition by a order by pk),\n       lag(pk, a + 2) over (partition by a order by pk),\n       lead(pk, a + 2) over (partition by a order by pk)\nfrom t1\norder by pk asc"
+    },
+    {
+      "line": 91,
+      "sql": "select pk, a, b, c, d, e,\n           lag(a) over (partition by a order by pk),\n           lag(b) over (partition by a order by pk),\n           lag(c) over (partition by a order by pk),\n           lag(d) over (partition by a order by pk),\n           lag(e) over (partition by a order by pk)\nfrom t1\norder by pk asc"
+    },
+    {
+      "line": 100,
+      "sql": "select pk, a, b, a+b,\n       lag(a + b) over (partition by a order by pk)\nfrom t1\norder by pk asc"
+    },
+    {
+      "line": 105,
+      "sql": "select pk, a, b, a+b,\n       lag(a + b) over (partition by a order by pk) + pk\nfrom t1\norder by pk asc"
+    },
+    {
+      "line": 114,
+      "sql": "select pk,\n       lag(pk, 1) over ()\nfrom t1"
+    },
+    {
+      "line": 119,
+      "sql": "select pk,\n       lead(pk, 1) over ()\nfrom t1"
+    },
+    {
+      "line": 123,
+      "sql": "drop table t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "pk\tlead(pk)    over (order by pk)\tlead(pk, 1) over (order by pk)\tlead(pk, 2) over (order by pk)\tlead(pk, 0) over (order by pk)\tlead(pk, -1) over (order by pk)\tlead(pk, -2) over (order by pk)",
+      "1\t2\t2\t3\t1\tNULL\tNULL",
+      "2\t3\t3\t4\t2\t1\tNULL",
+      "3\t4\t4\t5\t3\t2\t1",
+      "4\t5\t5\t6\t4\t3\t2",
+      "5\t6\t6\t7\t5\t4\t3",
+      "6\t7\t7\t8\t6\t5\t4",
+      "7\t8\t8\t9\t7\t6\t5",
+      "8\t9\t9\t10\t8\t7\t6",
+      "9\t10\t10\t11\t9\t8\t7",
+      "10\t11\t11\tNULL\t10\t9\t8",
+      "11\tNULL\tNULL\tNULL\t11\t10\t9"
+    ],
+    [
+      "pk\tlag(pk)    over (order by pk)\tlag(pk, 1) over (order by pk)\tlag(pk, 2) over (order by pk)\tlag(pk, 0) over (order by pk)\tlag(pk, -1) over (order by pk)\tlag(pk, -2) over (order by pk)",
+      "1\tNULL\tNULL\tNULL\t1\t2\t3",
+      "2\t1\t1\tNULL\t2\t3\t4",
+      "3\t2\t2\t1\t3\t4\t5",
+      "4\t3\t3\t2\t4\t5\t6",
+      "5\t4\t4\t3\t5\t6\t7",
+      "6\t5\t5\t4\t6\t7\t8",
+      "7\t6\t6\t5\t7\t8\t9",
+      "8\t7\t7\t6\t8\t9\t10",
+      "9\t8\t8\t7\t9\t10\t11",
+      "10\t9\t9\t8\t10\t11\tNULL",
+      "11\t10\t10\t9\t11\tNULL\tNULL"
+    ],
+    [
+      "pk\tpk - 2\tlag(pk, pk - 2) over (order by pk)\tlead(pk, pk - 2) over (order by pk)",
+      "1\t-1\t2\tNULL",
+      "2\t0\t2\t2",
+      "3\t1\t2\t4",
+      "4\t2\t2\t6",
+      "5\t3\t2\t8",
+      "6\t4\t2\t10",
+      "7\t5\t2\tNULL",
+      "8\t6\t2\tNULL",
+      "9\t7\t2\tNULL",
+      "10\t8\t2\tNULL",
+      "11\t9\t2\tNULL"
+    ],
+    [
+      "pk\tpk - 2\tlag(pk, pk + 2) over (order by pk)\tlead(pk, pk + 2) over (order by pk)",
+      "1\t-1\tNULL\t4",
+      "2\t0\tNULL\t6",
+      "3\t1\tNULL\t8",
+      "4\t2\tNULL\t10",
+      "5\t3\tNULL\tNULL",
+      "6\t4\tNULL\tNULL",
+      "7\t5\tNULL\tNULL",
+      "8\t6\tNULL\tNULL",
+      "9\t7\tNULL\tNULL",
+      "10\t8\tNULL\tNULL",
+      "11\t9\tNULL\tNULL"
+    ],
+    [
+      "pk\ta\tlead(pk)    over (partition by a order by pk)\tlead(pk, 1) over (partition by a order by pk)\tlead(pk, 2) over (partition by a order by pk)\tlead(pk, 0) over (partition by a order by pk)\tlead(pk, -1) over (partition by a order by pk)\tlead(pk, -2) over (partition by a order by pk)",
+      "1\t0\t2\t2\t3\t1\tNULL\tNULL",
+      "2\t0\t3\t3\tNULL\t2\t1\tNULL",
+      "3\t0\tNULL\tNULL\tNULL\t3\t2\t1",
+      "4\t1\t5\t5\t6\t4\tNULL\tNULL",
+      "5\t1\t6\t6\tNULL\t5\t4\tNULL",
+      "6\t1\tNULL\tNULL\tNULL\t6\t5\t4",
+      "7\t2\t8\t8\t9\t7\tNULL\tNULL",
+      "8\t2\t9\t9\t10\t8\t7\tNULL",
+      "9\t2\t10\t10\t11\t9\t8\t7",
+      "10\t2\t11\t11\tNULL\t10\t9\t8",
+      "11\t2\tNULL\tNULL\tNULL\t11\t10\t9"
+    ],
+    [
+      "pk\ta\tlag(pk)    over (partition by a order by pk)\tlag(pk, 1) over (partition by a order by pk)\tlag(pk, 2) over (partition by a order by pk)\tlag(pk, 0) over (partition by a order by pk)\tlag(pk, -1) over (partition by a order by pk)\tlag(pk, -2) over (partition by a order by pk)",
+      "1\t0\tNULL\tNULL\tNULL\t1\t2\t3",
+      "2\t0\t1\t1\tNULL\t2\t3\tNULL",
+      "3\t0\t2\t2\t1\t3\tNULL\tNULL",
+      "4\t1\tNULL\tNULL\tNULL\t4\t5\t6",
+      "5\t1\t4\t4\tNULL\t5\t6\tNULL",
+      "6\t1\t5\t5\t4\t6\tNULL\tNULL",
+      "7\t2\tNULL\tNULL\tNULL\t7\t8\t9",
+      "8\t2\t7\t7\tNULL\t8\t9\t10",
+      "9\t2\t8\t8\t7\t9\t10\t11",
+      "10\t2\t9\t9\t8\t10\t11\tNULL",
+      "11\t2\t10\t10\t9\t11\tNULL\tNULL"
+    ],
+    [
+      "pk\ta\tpk - 2\tlag(pk, pk - 2) over (partition by a order by pk)\tlead(pk, pk - 2) over (partition by a order by pk)\tlag(pk, a - 2) over (partition by a order by pk)\tlead(pk, a - 2) over (partition by a order by pk)",
+      "1\t0\t-1\t2\tNULL\t3\tNULL",
+      "2\t0\t0\t2\t2\tNULL\tNULL",
+      "3\t0\t1\t2\tNULL\tNULL\t1",
+      "4\t1\t2\tNULL\t6\t5\tNULL",
+      "5\t1\t3\tNULL\tNULL\t6\t4",
+      "6\t1\t4\tNULL\tNULL\tNULL\t5",
+      "7\t2\t5\tNULL\tNULL\t7\t7",
+      "8\t2\t6\tNULL\tNULL\t8\t8",
+      "9\t2\t7\tNULL\tNULL\t9\t9",
+      "10\t2\t8\tNULL\tNULL\t10\t10",
+      "11\t2\t9\tNULL\tNULL\t11\t11"
+    ],
+    [
+      "pk\ta\tpk - 2\tlag(pk, pk + 2) over (partition by a order by pk)\tlead(pk, pk + 2) over (partition by a order by pk)\tlag(pk, a + 2) over (partition by a order by pk)\tlead(pk, a + 2) over (partition by a order by pk)",
+      "1\t0\t-1\tNULL\tNULL\tNULL\t3",
+      "2\t0\t0\tNULL\tNULL\tNULL\tNULL",
+      "3\t0\t1\tNULL\tNULL\t1\tNULL",
+      "4\t1\t2\tNULL\tNULL\tNULL\tNULL",
+      "5\t1\t3\tNULL\tNULL\tNULL\tNULL",
+      "6\t1\t4\tNULL\tNULL\tNULL\tNULL",
+      "7\t2\t5\tNULL\tNULL\tNULL\t11",
+      "8\t2\t6\tNULL\tNULL\tNULL\tNULL",
+      "9\t2\t7\tNULL\tNULL\tNULL\tNULL",
+      "10\t2\t8\tNULL\tNULL\tNULL\tNULL",
+      "11\t2\t9\tNULL\tNULL\t7\tNULL"
+    ],
+    [
+      "pk\ta\tb\tc\td\te\tlag(a) over (partition by a order by pk)\tlag(b) over (partition by a order by pk)\tlag(c) over (partition by a order by pk)\tlag(d) over (partition by a order by pk)\tlag(e) over (partition by a order by pk)",
+      "1\t0\t1\tone\t0.100\t0.001\tNULL\tNULL\tNULL\tNULL\tNULL",
+      "2\t0\t2\ttwo\t0.200\t0.002\t0\t1\tone\t0.100\t0.001",
+      "3\t0\t3\tthree\t0.300\t0.003\t0\t2\ttwo\t0.200\t0.002",
+      "4\t1\t2\tthree\t0.400\t0.004\tNULL\tNULL\tNULL\tNULL\tNULL",
+      "5\t1\t1\ttwo\t0.500\t0.005\t1\t2\tthree\t0.400\t0.004",
+      "6\t1\t1\tone\t0.600\t0.006\t1\t1\ttwo\t0.500\t0.005",
+      "7\t2\tNULL\tn_one\t0.500\t0.007\tNULL\tNULL\tNULL\tNULL\tNULL",
+      "8\t2\t1\tn_two\tNULL\t0.008\t2\tNULL\tn_one\t0.500\t0.007",
+      "9\t2\t2\tNULL\t0.700\t0.009\t2\t1\tn_two\tNULL\t0.008",
+      "10\t2\t0\tn_four\t0.800\t0.01\t2\t2\tNULL\t0.700\t0.009",
+      "11\t2\t10\tNULL\t0.900\tNULL\t2\t0\tn_four\t0.800\t0.01"
+    ],
+    [
+      "pk\ta\tb\ta+b\tlag(a + b) over (partition by a order by pk)",
+      "1\t0\t1\t1\tNULL",
+      "2\t0\t2\t2\t1",
+      "3\t0\t3\t3\t2",
+      "4\t1\t2\t3\tNULL",
+      "5\t1\t1\t2\t3",
+      "6\t1\t1\t2\t2",
+      "7\t2\tNULL\tNULL\tNULL",
+      "8\t2\t1\t3\tNULL",
+      "9\t2\t2\t4\t3",
+      "10\t2\t0\t2\t4",
+      "11\t2\t10\t12\t2"
+    ],
+    [
+      "pk\ta\tb\ta+b\tlag(a + b) over (partition by a order by pk) + pk",
+      "1\t0\t1\t1\tNULL",
+      "2\t0\t2\t2\t3",
+      "3\t0\t3\t3\t5",
+      "4\t1\t2\t3\tNULL",
+      "5\t1\t1\t2\t8",
+      "6\t1\t1\t2\t8",
+      "7\t2\tNULL\tNULL\tNULL",
+      "8\t2\t1\t3\tNULL",
+      "9\t2\t2\t4\t12",
+      "10\t2\t0\t2\t14",
+      "11\t2\t10\t12\t13"
+    ],
+    [
+      "ERROR HY000: No order list in window specification for 'lag'"
+    ],
+    [
+      "ERROR HY000: No order list in window specification for 'lead'"
+    ],
+    []
+  ]
+}

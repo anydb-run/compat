@@ -1,0 +1,43 @@
+{
+  "name": "second_frac-9175",
+  "category": "other",
+  "source": "mysql-test/main/second_frac-9175.test",
+  "statement_li": [
+    {
+      "line": 5,
+      "sql": "select timestampdiff(microsecond,'2000-01-01 00:00:00','2001-01-01 00:00:00.123456') as exp"
+    },
+    {
+      "line": 6,
+      "sql": "explain extended select timestampdiff(microsecond,'2000-01-01 00:00:00','2001-01-01 00:00:00.123456') as exp"
+    },
+    {
+      "line": 7,
+      "sql": "create view v1 as select timestampdiff(microsecond,'2000-01-01 00:00:00','2001-01-01 00:00:00.123456') as exp"
+    },
+    {
+      "line": 8,
+      "sql": "select * from v1"
+    },
+    {
+      "line": 9,
+      "sql": "drop view v1"
+    }
+  ],
+  "expected_li": [
+    [
+      "exp",
+      "31622400123456"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tNo tables used"
+    ],
+    [],
+    [
+      "exp",
+      "31622400123456"
+    ],
+    []
+  ]
+}

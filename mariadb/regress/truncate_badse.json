@@ -1,0 +1,57 @@
+{
+  "name": "truncate_badse",
+  "category": "ddl",
+  "source": "mysql-test/main/truncate_badse.test",
+  "statement_li": [
+    {
+      "line": 6,
+      "sql": "install plugin example soname 'ha_example'"
+    },
+    {
+      "line": 7,
+      "sql": "create table t1 (a int) engine=example"
+    },
+    {
+      "line": 8,
+      "sql": "select 1"
+    },
+    {
+      "line": 9,
+      "sql": "uninstall plugin example"
+    },
+    {
+      "line": 10,
+      "sql": "flush tables"
+    },
+    {
+      "line": 11,
+      "sql": "select count(*) from information_schema.plugins where plugin_name='example'"
+    },
+    {
+      "line": 13,
+      "sql": "truncate table t1"
+    },
+    {
+      "line": 14,
+      "sql": "drop table t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "1",
+      "1"
+    ],
+    [],
+    [],
+    [
+      "count(*)",
+      "0"
+    ],
+    [
+      "ERROR 42000: Unknown storage engine 'EXAMPLE'"
+    ],
+    []
+  ]
+}

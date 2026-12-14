@@ -1,0 +1,834 @@
+{
+  "name": "negation_elimination",
+  "category": "other",
+  "source": "mysql-test/main/negation_elimination.test",
+  "statement_li": [
+    {
+      "line": 6,
+      "sql": "drop table if exists t1"
+    },
+    {
+      "line": 9,
+      "sql": "create table t1 (a int, key (a))"
+    },
+    {
+      "line": 10,
+      "sql": "insert into t1 values (NULL), (0), (1), (2), (3), (4), (5), (6), (7), (8), (9),\n(10), (11), (12), (13), (14), (15), (16), (17), (18), (19)"
+    },
+    {
+      "line": 13,
+      "sql": "explain select * from t1 where not(not(a))"
+    },
+    {
+      "line": 14,
+      "sql": "select * from t1 where not(not(a))"
+    },
+    {
+      "line": 15,
+      "sql": "explain select * from t1 where not(not(not(a > 10)))"
+    },
+    {
+      "line": 16,
+      "sql": "select * from t1 where not(not(not(a > 10)))"
+    },
+    {
+      "line": 17,
+      "sql": "explain select * from t1 where not(not(not(a < 5) and not(a > 10)))"
+    },
+    {
+      "line": 18,
+      "sql": "select * from t1 where not(not(not(a < 5) and not(a > 10)))"
+    },
+    {
+      "line": 19,
+      "sql": "explain select * from t1 where not(a = 10)"
+    },
+    {
+      "line": 20,
+      "sql": "select * from t1 where not(a = 10)"
+    },
+    {
+      "line": 21,
+      "sql": "explain select * from t1 where not(a != 10)"
+    },
+    {
+      "line": 22,
+      "sql": "select * from t1 where not(a != 1)"
+    },
+    {
+      "line": 23,
+      "sql": "explain select * from t1 where not(a < 10)"
+    },
+    {
+      "line": 24,
+      "sql": "select * from t1 where not(a < 10)"
+    },
+    {
+      "line": 25,
+      "sql": "explain select * from t1 where not(a >= 10)"
+    },
+    {
+      "line": 26,
+      "sql": "select * from t1 where not(a >= 10)"
+    },
+    {
+      "line": 27,
+      "sql": "explain select * from t1 where not(a > 10)"
+    },
+    {
+      "line": 28,
+      "sql": "select * from t1 where not(a > 10)"
+    },
+    {
+      "line": 29,
+      "sql": "explain select * from t1 where not(a <= 10)"
+    },
+    {
+      "line": 30,
+      "sql": "select * from t1 where not(a <= 10)"
+    },
+    {
+      "line": 31,
+      "sql": "explain select * from t1 where not(a is null)"
+    },
+    {
+      "line": 32,
+      "sql": "select * from t1 where not(a is null)"
+    },
+    {
+      "line": 33,
+      "sql": "explain select * from t1 where not(a is not null)"
+    },
+    {
+      "line": 34,
+      "sql": "select * from t1 where not(a is not null)"
+    },
+    {
+      "line": 35,
+      "sql": "explain select * from t1 where not(a < 5 or a > 15)"
+    },
+    {
+      "line": 36,
+      "sql": "select * from t1 where not(a < 5 or a > 15)"
+    },
+    {
+      "line": 37,
+      "sql": "explain select * from t1 where not(a < 15 and a > 5)"
+    },
+    {
+      "line": 38,
+      "sql": "select * from t1 where not(a < 15 and a > 5)"
+    },
+    {
+      "line": 40,
+      "sql": "explain select * from t1 where a = 2 or not(a < 10)"
+    },
+    {
+      "line": 41,
+      "sql": "select * from t1 where a = 2 or not(a < 10)"
+    },
+    {
+      "line": 42,
+      "sql": "explain select * from t1 where a > 5 and not(a > 10)"
+    },
+    {
+      "line": 43,
+      "sql": "select * from t1 where a > 5 and not(a > 10)"
+    },
+    {
+      "line": 44,
+      "sql": "explain select * from t1 where a > 5 xor a < 10"
+    },
+    {
+      "line": 45,
+      "sql": "select * from t1 where a > 5 xor a < 10"
+    },
+    {
+      "line": 47,
+      "sql": "explain select * from t1 where a = 2 or not(a < 5 or a > 15)"
+    },
+    {
+      "line": 48,
+      "sql": "select * from t1 where a = 2 or not(a < 5 or a > 15)"
+    },
+    {
+      "line": 49,
+      "sql": "explain select * from t1 where a = 7 or not(a < 15 and a > 5)"
+    },
+    {
+      "line": 50,
+      "sql": "select * from t1 where a = 7 or not(a < 15 and a > 5)"
+    },
+    {
+      "line": 52,
+      "sql": "explain select * from t1 where NULL or not(a < 15 and a > 5)"
+    },
+    {
+      "line": 53,
+      "sql": "select * from t1 where NULL or not(a < 15 and a > 5)"
+    },
+    {
+      "line": 54,
+      "sql": "explain select * from t1 where not(NULL and a > 5)"
+    },
+    {
+      "line": 55,
+      "sql": "select * from t1 where not(NULL and a > 5)"
+    },
+    {
+      "line": 56,
+      "sql": "explain select * from t1 where not(NULL or a)"
+    },
+    {
+      "line": 57,
+      "sql": "select * from t1 where not(NULL or a)"
+    },
+    {
+      "line": 58,
+      "sql": "explain select * from t1 where not(NULL and a)"
+    },
+    {
+      "line": 59,
+      "sql": "select * from t1 where not(NULL and a)"
+    },
+    {
+      "line": 61,
+      "sql": "explain select * from t1 where not((a < 5 or a < 10) and (not(a > 16) or a > 17))"
+    },
+    {
+      "line": 62,
+      "sql": "select * from t1 where not((a < 5 or a < 10) and (not(a > 16) or a > 17))"
+    },
+    {
+      "line": 63,
+      "sql": "explain select * from t1 where not((a < 5 and a < 10) and (not(a > 16) or a > 17))"
+    },
+    {
+      "line": 64,
+      "sql": "select * from t1 where not((a < 5 and a < 10) and (not(a > 16) or a > 17))"
+    },
+    {
+      "line": 65,
+      "sql": "explain select * from t1 where ((a between 5 and 15) and (not(a like 10)))"
+    },
+    {
+      "line": 66,
+      "sql": "select * from t1 where ((a between 5 and 15) and (not(a like 10)))"
+    },
+    {
+      "line": 71,
+      "sql": "SELECT * FROM t1 WHERE ((a > 5) XOR (a > 7))"
+    },
+    {
+      "line": 74,
+      "sql": "SELECT * FROM t1 WHERE ((NOT (a > 5)) XOR (a > 7))"
+    },
+    {
+      "line": 75,
+      "sql": "SELECT * FROM t1 WHERE ((a > 5) XOR (NOT (a > 7)))"
+    },
+    {
+      "line": 76,
+      "sql": "SELECT * FROM t1 WHERE NOT ((a > 5) XOR (a > 7))"
+    },
+    {
+      "line": 79,
+      "sql": "SELECT * FROM t1 WHERE NOT ((NOT (a > 5)) XOR (a > 7))"
+    },
+    {
+      "line": 80,
+      "sql": "SELECT * FROM t1 WHERE NOT ((a > 5) XOR (NOT (a > 7)))"
+    },
+    {
+      "line": 83,
+      "sql": "SELECT * FROM t1 WHERE NOT ((NOT (a > 5)) XOR (NOT (a > 7)))"
+    },
+    {
+      "line": 86,
+      "sql": "SELECT * FROM t1 WHERE (NULL XOR (a > 7))"
+    },
+    {
+      "line": 87,
+      "sql": "SELECT * FROM t1 WHERE NOT (NULL XOR (a > 7))"
+    },
+    {
+      "line": 90,
+      "sql": "EXPLAIN EXTENDED SELECT * FROM t1 WHERE NOT ((NOT a) XOR (a))"
+    },
+    {
+      "line": 93,
+      "sql": "EXPLAIN EXTENDED SELECT * FROM t1 WHERE NOT (a XOR (NOT a))"
+    },
+    {
+      "line": 97,
+      "sql": "delete from t1 where a > 3"
+    },
+    {
+      "line": 98,
+      "sql": "select a, not(not(a)) from t1"
+    },
+    {
+      "line": 99,
+      "sql": "explain extended select a, not(not(a)), not(a <= 2 and not(a)), not(a not like \"1\"), not (a not in (1,2)), not(a != 2) from t1 where not(not(a)) having not(not(a))"
+    },
+    {
+      "line": 101,
+      "sql": "drop table t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\trange\ta\ta\t5\tNULL\t20\tUsing where; Using index"
+    ],
+    [
+      "a",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\trange\ta\ta\t5\tNULL\t11\tUsing where; Using index"
+    ],
+    [
+      "a",
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\trange\ta\ta\t5\tNULL\t6\tUsing where; Using index"
+    ],
+    [
+      "a",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\trange\ta\ta\t5\tNULL\t19\tUsing where; Using index"
+    ],
+    [
+      "a",
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tref\ta\ta\t5\tconst\t1\tUsing index"
+    ],
+    [
+      "a",
+      "1"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\trange\ta\ta\t5\tNULL\t10\tUsing where; Using index"
+    ],
+    [
+      "a",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\trange\ta\ta\t5\tNULL\t10\tUsing where; Using index"
+    ],
+    [
+      "a",
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\trange\ta\ta\t5\tNULL\t11\tUsing where; Using index"
+    ],
+    [
+      "a",
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\trange\ta\ta\t5\tNULL\t9\tUsing where; Using index"
+    ],
+    [
+      "a",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\trange\ta\ta\t5\tNULL\t20\tUsing where; Using index"
+    ],
+    [
+      "a",
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tref\ta\ta\t5\tconst\t1\tUsing where; Using index"
+    ],
+    [
+      "a",
+      "NULL"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\trange\ta\ta\t5\tNULL\t11\tUsing where; Using index"
+    ],
+    [
+      "a",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\trange\ta\ta\t5\tNULL\t11\tUsing where; Using index"
+    ],
+    [
+      "a",
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\trange\ta\ta\t5\tNULL\t11\tUsing where; Using index"
+    ],
+    [
+      "a",
+      "2",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\trange\ta\ta\t5\tNULL\t5\tUsing where; Using index"
+    ],
+    [
+      "a",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\ta\t5\tNULL\t21\tUsing where; Using index"
+    ],
+    [
+      "a",
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\trange\ta\ta\t5\tNULL\t12\tUsing where; Using index"
+    ],
+    [
+      "a",
+      "2",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\trange\ta\ta\t5\tNULL\t12\tUsing where; Using index"
+    ],
+    [
+      "a",
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "7",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\trange\ta\ta\t5\tNULL\t11\tUsing where; Using index"
+    ],
+    [
+      "a",
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\trange\ta\ta\t5\tNULL\t6\tUsing where; Using index"
+    ],
+    [
+      "a",
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tImpossible WHERE"
+    ],
+    [
+      "a"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tref\ta\ta\t5\tconst\t1\tUsing index"
+    ],
+    [
+      "a",
+      "0"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\trange\ta\ta\t5\tNULL\t10\tUsing where; Using index"
+    ],
+    [
+      "a",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\trange\ta\ta\t5\tNULL\t15\tUsing where; Using index"
+    ],
+    [
+      "a",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\trange\ta\ta\t5\tNULL\t11\tUsing where; Using index"
+    ],
+    [
+      "a",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15"
+    ],
+    [
+      "a",
+      "6",
+      "7"
+    ],
+    [
+      "a",
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19"
+    ],
+    [
+      "a",
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19"
+    ],
+    [
+      "a",
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19"
+    ],
+    [
+      "a",
+      "6",
+      "7"
+    ],
+    [
+      "a",
+      "6",
+      "7"
+    ],
+    [
+      "a",
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19"
+    ],
+    [
+      "a"
+    ],
+    [
+      "a"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\ta\t5\tNULL\t21\t100.00\tUsing where; Using index"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\ta\t5\tNULL\t21\t100.00\tUsing where; Using index"
+    ],
+    [],
+    [
+      "a\tnot(not(a))",
+      "NULL\tNULL",
+      "0\t0",
+      "1\t1",
+      "2\t1",
+      "3\t1"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\trange\ta\ta\t5\tNULL\t4\t100.00\tUsing where; Using index"
+    ],
+    []
+  ]
+}

@@ -1,0 +1,667 @@
+{
+  "name": "mdev-34413-icp-reverse-order",
+  "category": "other",
+  "source": "mysql-test/main/mdev-34413-icp-reverse-order.test",
+  "statement_li": [
+    {
+      "line": 4,
+      "sql": "create table ten(a int)"
+    },
+    {
+      "line": 5,
+      "sql": "insert into ten values (0),(1),(2),(3),(4),(5),(6),(7),(8),(9)"
+    },
+    {
+      "line": 6,
+      "sql": "create table one_k(a int)"
+    },
+    {
+      "line": 7,
+      "sql": "insert into one_k select A.a + B.a* 10 + C.a * 100 from ten A, ten B, ten C"
+    },
+    {
+      "line": 8,
+      "sql": "create table t10 (a int, b int, c int, key(a,b))"
+    },
+    {
+      "line": 9,
+      "sql": "insert into t10 select a,a,a from one_k"
+    },
+    {
+      "line": 11,
+      "sql": "select * from t10 force index(a) where a between 10 and 20 and b+1 <3333 order by a desc, b desc"
+    },
+    {
+      "line": 13,
+      "sql": "explain select * from t10 force index(a) where a between 10 and 20 and b+1 <3333 order by a desc, b desc"
+    },
+    {
+      "line": 14,
+      "sql": "flush status"
+    },
+    {
+      "line": 15,
+      "sql": "select * from t10 force index(a) where a between 10 and 20 and b+1 <3333 order by a desc, b desc"
+    },
+    {
+      "line": 16,
+      "sql": "SELECT * FROM information_schema.SESSION_STATUS WHERE VARIABLE_NAME LIKE '%icp%'"
+    },
+    {
+      "line": 19,
+      "sql": "select * from t10 force index(a) where a between 10 and 20 and b+1 <3333 order by a asc, b asc"
+    },
+    {
+      "line": 21,
+      "sql": "explain select * from t10 force index(a) where a between 10 and 20 and b+1 <3333 order by a asc, b asc"
+    },
+    {
+      "line": 22,
+      "sql": "flush status"
+    },
+    {
+      "line": 23,
+      "sql": "select * from t10 force index(a) where a between 10 and 20 and b+1 <3333 order by a asc, b asc"
+    },
+    {
+      "line": 24,
+      "sql": "SELECT * FROM information_schema.SESSION_STATUS WHERE VARIABLE_NAME LIKE '%icp%'"
+    },
+    {
+      "line": 27,
+      "sql": "select * from t10 force index(a) where a=10 and b+1 <3333 order by a desc, b desc"
+    },
+    {
+      "line": 29,
+      "sql": "explain select * from t10 force index(a) where a=10 and b+1 <3333 order by a desc, b desc"
+    },
+    {
+      "line": 30,
+      "sql": "flush status"
+    },
+    {
+      "line": 31,
+      "sql": "select * from t10 force index(a) where a=10 and b+1 <3333 order by a desc, b desc"
+    },
+    {
+      "line": 32,
+      "sql": "SELECT * FROM information_schema.SESSION_STATUS WHERE VARIABLE_NAME LIKE '%icp%'"
+    },
+    {
+      "line": 35,
+      "sql": "select * from t10 force index(a) where a=10 and b+1 <3333 order by a asc, b asc"
+    },
+    {
+      "line": 37,
+      "sql": "explain select * from t10 force index(a) where a=10 and b+1 <3333 order by a asc, b asc"
+    },
+    {
+      "line": 38,
+      "sql": "flush status"
+    },
+    {
+      "line": 39,
+      "sql": "select * from t10 force index(a) where a=10 and b+1 <3333 order by a asc, b asc"
+    },
+    {
+      "line": 40,
+      "sql": "SELECT * FROM information_schema.SESSION_STATUS WHERE VARIABLE_NAME LIKE '%icp%'"
+    },
+    {
+      "line": 43,
+      "sql": "select * from t10 force index(a) where a=10 and b+1 <3333 order by a asc, b desc"
+    },
+    {
+      "line": 45,
+      "sql": "explain select * from t10 force index(a) where a=10 and b+1 <3333 order by a asc, b desc"
+    },
+    {
+      "line": 46,
+      "sql": "flush status"
+    },
+    {
+      "line": 47,
+      "sql": "select * from t10 force index(a) where a=10 and b+1 <3333 order by a asc, b desc"
+    },
+    {
+      "line": 48,
+      "sql": "SELECT * FROM information_schema.SESSION_STATUS WHERE VARIABLE_NAME LIKE '%icp%'"
+    },
+    {
+      "line": 51,
+      "sql": "select * from t10 force index(a) where a=10 and b+1 <3333 order by a desc, b asc"
+    },
+    {
+      "line": 53,
+      "sql": "explain select * from t10 force index(a) where a=10 and b+1 <3333 order by a desc, b asc"
+    },
+    {
+      "line": 54,
+      "sql": "flush status"
+    },
+    {
+      "line": 55,
+      "sql": "select * from t10 force index(a) where a=10 and b+1 <3333 order by a desc, b asc"
+    },
+    {
+      "line": 56,
+      "sql": "SELECT * FROM information_schema.SESSION_STATUS WHERE VARIABLE_NAME LIKE '%icp%'"
+    },
+    {
+      "line": 60,
+      "sql": "create table t1 (a int, b int, c int, key(a,b))"
+    },
+    {
+      "line": 61,
+      "sql": "insert into t1 (a, b, c) values (1,10,100),(2,20,200),(3,30,300),(4,40,400),(5,50,500),(6,60,600),(7,70,700),(8,80,800),(9,90,900),(10,100,1000)"
+    },
+    {
+      "line": 63,
+      "sql": "select * from t1 where a >= 3 and a <= 3 order by a desc, b desc"
+    },
+    {
+      "line": 65,
+      "sql": "explain select * from t1 where a >= 3 and a <= 3 order by a desc, b desc"
+    },
+    {
+      "line": 66,
+      "sql": "flush status"
+    },
+    {
+      "line": 67,
+      "sql": "select * from t1 where a >= 3 and a <= 3 order by a desc, b desc"
+    },
+    {
+      "line": 68,
+      "sql": "SELECT * FROM information_schema.SESSION_STATUS WHERE VARIABLE_NAME LIKE '%icp%'"
+    },
+    {
+      "line": 71,
+      "sql": "select * from t1 where a >= 3 and a <= 3 order by a asc, b asc"
+    },
+    {
+      "line": 73,
+      "sql": "explain select * from t1 where a >= 3 and a <= 3 order by a asc, b asc"
+    },
+    {
+      "line": 74,
+      "sql": "flush status"
+    },
+    {
+      "line": 75,
+      "sql": "select * from t1 where a >= 3 and a <= 3 order by a asc, b asc"
+    },
+    {
+      "line": 76,
+      "sql": "SELECT * FROM information_schema.SESSION_STATUS WHERE VARIABLE_NAME LIKE '%icp%'"
+    },
+    {
+      "line": 79,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 82,
+      "sql": "create table t1 (a int, b int, c int, key(a,b))"
+    },
+    {
+      "line": 83,
+      "sql": "insert into t1 (a, b, c) values (1,10,100),(2,20,200),(3,30,300)"
+    },
+    {
+      "line": 85,
+      "sql": "select * from t1 where a >= 2 and a <= 2 order by a desc, b desc"
+    },
+    {
+      "line": 87,
+      "sql": "explain select * from t1 where a >= 2 and a <= 2 order by a desc, b desc"
+    },
+    {
+      "line": 88,
+      "sql": "flush status"
+    },
+    {
+      "line": 89,
+      "sql": "select * from t1 where a >= 2 and a <= 2 order by a desc, b desc"
+    },
+    {
+      "line": 90,
+      "sql": "SELECT * FROM information_schema.SESSION_STATUS WHERE VARIABLE_NAME LIKE '%icp%'"
+    },
+    {
+      "line": 93,
+      "sql": "select * from t1 where a >= 2 and a <= 2 order by a asc, b asc"
+    },
+    {
+      "line": 95,
+      "sql": "explain select * from t1 where a >= 2 and a <= 2 order by a asc, b asc"
+    },
+    {
+      "line": 96,
+      "sql": "flush status"
+    },
+    {
+      "line": 97,
+      "sql": "select * from t1 where a >= 2 and a <= 2 order by a asc, b asc"
+    },
+    {
+      "line": 98,
+      "sql": "SELECT * FROM information_schema.SESSION_STATUS WHERE VARIABLE_NAME LIKE '%icp%'"
+    },
+    {
+      "line": 101,
+      "sql": "drop table ten, one_k, t10, t1"
+    },
+    {
+      "line": 104,
+      "sql": "create table t1 (\n  a int not null,\n  b int not null,\n  c int not null,\n  key (a,b)\n) partition by range ((a)) (\n  partition p0 values less than (5),\n  partition p1 values less than (10),\n  partition p2 values less than (15),\n  partition p3 values less than (20)\n)"
+    },
+    {
+      "line": 115,
+      "sql": "insert into t1 (a,b,c) values (1,1,1),(2,2,2),(3,3,3),\n  (4,4,4),(5,5,5),(6,6,6),(7,7,7),(8,8,8),(9,9,9),(10,10,10),\n  (11,11,11),(12,12,12),(13,13,13),(14,14,14),(15,15,15),\n  (16,16,16),(17,17,17),(18,18,18),(19,19,19)"
+    },
+    {
+      "line": 120,
+      "sql": "select * from t1 where a >= 3 and a <= 7 order by a desc"
+    },
+    {
+      "line": 122,
+      "sql": "explain select * from t1 where a >= 3 and a <= 7 order by a desc"
+    },
+    {
+      "line": 123,
+      "sql": "flush status"
+    },
+    {
+      "line": 124,
+      "sql": "select * from t1 where a >= 3 and a <= 7 order by a desc"
+    },
+    {
+      "line": 125,
+      "sql": "SELECT * FROM information_schema.SESSION_STATUS WHERE VARIABLE_NAME LIKE '%icp%'"
+    },
+    {
+      "line": 128,
+      "sql": "select * from t1 where a >= 3 and a <= 7 order by a desc, b desc"
+    },
+    {
+      "line": 130,
+      "sql": "explain select * from t1 where a >= 3 and a <= 7 order by a desc, b desc"
+    },
+    {
+      "line": 131,
+      "sql": "flush status"
+    },
+    {
+      "line": 132,
+      "sql": "select * from t1 where a >= 3 and a <= 7 order by a desc, b desc"
+    },
+    {
+      "line": 133,
+      "sql": "SELECT * FROM information_schema.SESSION_STATUS WHERE VARIABLE_NAME LIKE '%icp%'"
+    },
+    {
+      "line": 136,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 139,
+      "sql": "create table t1 (\n  pk int primary key,\n  kp1 int, kp2 int,\n  col1 int,\n  index (kp1,kp2)\n) partition by hash (pk) partitions 10"
+    },
+    {
+      "line": 145,
+      "sql": "insert into t1 select seq, seq, seq, seq from seq_1_to_1000"
+    },
+    {
+      "line": 147,
+      "sql": "select * from t1 where kp1 between 950 and 960 and kp2+1 >33333 order by kp1 asc, kp2 asc"
+    },
+    {
+      "line": 149,
+      "sql": "flush status"
+    },
+    {
+      "line": 150,
+      "sql": "select * from t1 where kp1 between 950 and 960 and kp2+1 >33333 order by kp1 asc, kp2 asc"
+    },
+    {
+      "line": 151,
+      "sql": "SELECT * FROM information_schema.SESSION_STATUS WHERE VARIABLE_NAME LIKE '%icp%'"
+    },
+    {
+      "line": 154,
+      "sql": "select * from t1 where kp1 between 950 and 960 and kp2+1 >33333 order by kp1 desc, kp2 desc"
+    },
+    {
+      "line": 156,
+      "sql": "flush status"
+    },
+    {
+      "line": 157,
+      "sql": "select * from t1 where kp1 between 950 and 960 and kp2+1 >33333 order by kp1 desc, kp2 desc"
+    },
+    {
+      "line": 158,
+      "sql": "SELECT * FROM information_schema.SESSION_STATUS WHERE VARIABLE_NAME LIKE '%icp%'"
+    },
+    {
+      "line": 161,
+      "sql": "drop table t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a\tb\tc",
+      "20\t20\t20",
+      "19\t19\t19",
+      "18\t18\t18",
+      "17\t17\t17",
+      "16\t16\t16",
+      "15\t15\t15",
+      "14\t14\t14",
+      "13\t13\t13",
+      "12\t12\t12",
+      "11\t11\t11",
+      "10\t10\t10"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt10\trange\ta\ta\t5\tNULL\t11\tUsing index condition"
+    ],
+    [],
+    [
+      "a\tb\tc",
+      "20\t20\t20",
+      "19\t19\t19",
+      "18\t18\t18",
+      "17\t17\t17",
+      "16\t16\t16",
+      "15\t15\t15",
+      "14\t14\t14",
+      "13\t13\t13",
+      "12\t12\t12",
+      "11\t11\t11",
+      "10\t10\t10"
+    ],
+    [
+      "VARIABLE_NAME\tVARIABLE_VALUE",
+      "HANDLER_ICP_ATTEMPTS\t11",
+      "HANDLER_ICP_MATCH\t11"
+    ],
+    [
+      "a\tb\tc",
+      "10\t10\t10",
+      "11\t11\t11",
+      "12\t12\t12",
+      "13\t13\t13",
+      "14\t14\t14",
+      "15\t15\t15",
+      "16\t16\t16",
+      "17\t17\t17",
+      "18\t18\t18",
+      "19\t19\t19",
+      "20\t20\t20"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt10\trange\ta\ta\t5\tNULL\t11\tUsing index condition"
+    ],
+    [],
+    [
+      "a\tb\tc",
+      "10\t10\t10",
+      "11\t11\t11",
+      "12\t12\t12",
+      "13\t13\t13",
+      "14\t14\t14",
+      "15\t15\t15",
+      "16\t16\t16",
+      "17\t17\t17",
+      "18\t18\t18",
+      "19\t19\t19",
+      "20\t20\t20"
+    ],
+    [
+      "VARIABLE_NAME\tVARIABLE_VALUE",
+      "HANDLER_ICP_ATTEMPTS\t11",
+      "HANDLER_ICP_MATCH\t11"
+    ],
+    [
+      "a\tb\tc",
+      "10\t10\t10"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt10\tref\ta\ta\t5\tconst\t1\tUsing index condition; Using where"
+    ],
+    [],
+    [
+      "a\tb\tc",
+      "10\t10\t10"
+    ],
+    [
+      "VARIABLE_NAME\tVARIABLE_VALUE",
+      "HANDLER_ICP_ATTEMPTS\t1",
+      "HANDLER_ICP_MATCH\t1"
+    ],
+    [
+      "a\tb\tc",
+      "10\t10\t10"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt10\tref\ta\ta\t5\tconst\t1\tUsing index condition; Using where"
+    ],
+    [],
+    [
+      "a\tb\tc",
+      "10\t10\t10"
+    ],
+    [
+      "VARIABLE_NAME\tVARIABLE_VALUE",
+      "HANDLER_ICP_ATTEMPTS\t1",
+      "HANDLER_ICP_MATCH\t1"
+    ],
+    [
+      "a\tb\tc",
+      "10\t10\t10"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt10\tref\ta\ta\t5\tconst\t1\tUsing index condition; Using where"
+    ],
+    [],
+    [
+      "a\tb\tc",
+      "10\t10\t10"
+    ],
+    [
+      "VARIABLE_NAME\tVARIABLE_VALUE",
+      "HANDLER_ICP_ATTEMPTS\t1",
+      "HANDLER_ICP_MATCH\t1"
+    ],
+    [
+      "a\tb\tc",
+      "10\t10\t10"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt10\tref\ta\ta\t5\tconst\t1\tUsing index condition; Using where"
+    ],
+    [],
+    [
+      "a\tb\tc",
+      "10\t10\t10"
+    ],
+    [
+      "VARIABLE_NAME\tVARIABLE_VALUE",
+      "HANDLER_ICP_ATTEMPTS\t1",
+      "HANDLER_ICP_MATCH\t1"
+    ],
+    [],
+    [],
+    [
+      "a\tb\tc",
+      "3\t30\t300"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\trange\ta\ta\t5\tNULL\t1\tUsing index condition"
+    ],
+    [],
+    [
+      "a\tb\tc",
+      "3\t30\t300"
+    ],
+    [
+      "VARIABLE_NAME\tVARIABLE_VALUE",
+      "HANDLER_ICP_ATTEMPTS\t1",
+      "HANDLER_ICP_MATCH\t1"
+    ],
+    [
+      "a\tb\tc",
+      "3\t30\t300"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\trange\ta\ta\t5\tNULL\t1\tUsing index condition"
+    ],
+    [],
+    [
+      "a\tb\tc",
+      "3\t30\t300"
+    ],
+    [
+      "VARIABLE_NAME\tVARIABLE_VALUE",
+      "HANDLER_ICP_ATTEMPTS\t1",
+      "HANDLER_ICP_MATCH\t1"
+    ],
+    [],
+    [],
+    [],
+    [
+      "a\tb\tc",
+      "2\t20\t200"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\trange\ta\ta\t5\tNULL\t1\tUsing index condition"
+    ],
+    [],
+    [
+      "a\tb\tc",
+      "2\t20\t200"
+    ],
+    [
+      "VARIABLE_NAME\tVARIABLE_VALUE",
+      "HANDLER_ICP_ATTEMPTS\t1",
+      "HANDLER_ICP_MATCH\t1"
+    ],
+    [
+      "a\tb\tc",
+      "2\t20\t200"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\trange\ta\ta\t5\tNULL\t1\tUsing index condition"
+    ],
+    [],
+    [
+      "a\tb\tc",
+      "2\t20\t200"
+    ],
+    [
+      "VARIABLE_NAME\tVARIABLE_VALUE",
+      "HANDLER_ICP_ATTEMPTS\t1",
+      "HANDLER_ICP_MATCH\t1"
+    ],
+    [],
+    [],
+    [],
+    [
+      "a\tb\tc",
+      "7\t7\t7",
+      "6\t6\t6",
+      "5\t5\t5",
+      "4\t4\t4",
+      "3\t3\t3"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\trange\ta\ta\t4\tNULL\t5\tUsing index condition"
+    ],
+    [],
+    [
+      "a\tb\tc",
+      "7\t7\t7",
+      "6\t6\t6",
+      "5\t5\t5",
+      "4\t4\t4",
+      "3\t3\t3"
+    ],
+    [
+      "VARIABLE_NAME\tVARIABLE_VALUE",
+      "HANDLER_ICP_ATTEMPTS\t5",
+      "HANDLER_ICP_MATCH\t5"
+    ],
+    [
+      "a\tb\tc",
+      "7\t7\t7",
+      "6\t6\t6",
+      "5\t5\t5",
+      "4\t4\t4",
+      "3\t3\t3"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\trange\ta\ta\t4\tNULL\t5\tUsing index condition"
+    ],
+    [],
+    [
+      "a\tb\tc",
+      "7\t7\t7",
+      "6\t6\t6",
+      "5\t5\t5",
+      "4\t4\t4",
+      "3\t3\t3"
+    ],
+    [
+      "VARIABLE_NAME\tVARIABLE_VALUE",
+      "HANDLER_ICP_ATTEMPTS\t5",
+      "HANDLER_ICP_MATCH\t5"
+    ],
+    [],
+    [],
+    [],
+    [
+      "pk\tkp1\tkp2\tcol1"
+    ],
+    [],
+    [
+      "pk\tkp1\tkp2\tcol1"
+    ],
+    [
+      "VARIABLE_NAME\tVARIABLE_VALUE",
+      "HANDLER_ICP_ATTEMPTS\t11",
+      "HANDLER_ICP_MATCH\t0"
+    ],
+    [
+      "pk\tkp1\tkp2\tcol1"
+    ],
+    [],
+    [
+      "pk\tkp1\tkp2\tcol1"
+    ],
+    [
+      "VARIABLE_NAME\tVARIABLE_VALUE",
+      "HANDLER_ICP_ATTEMPTS\t11",
+      "HANDLER_ICP_MATCH\t0"
+    ],
+    []
+  ]
+}

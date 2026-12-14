@@ -1,0 +1,86 @@
+{
+  "name": "deny_lowercase0",
+  "category": "other",
+  "source": "mysql-test/main/deny_lowercase0.test",
+  "statement_li": [
+    {
+      "line": 3,
+      "sql": "show variables like \"lower_case_table_names\""
+    },
+    {
+      "line": 8,
+      "sql": "CREATE USER u_deny@localhost"
+    },
+    {
+      "line": 9,
+      "sql": "CREATE DATABASE DbCase"
+    },
+    {
+      "line": 10,
+      "sql": "CREATE DATABASE dbcase"
+    },
+    {
+      "line": 11,
+      "sql": "CREATE TABLE DbCase.T (a int)"
+    },
+    {
+      "line": 12,
+      "sql": "CREATE TABLE DbCase.t (a int)"
+    },
+    {
+      "line": 13,
+      "sql": "CREATE TABLE dbcase.t (a int)"
+    },
+    {
+      "line": 15,
+      "sql": "DENY SELECT ON DbCase.T TO u_deny@localhost"
+    },
+    {
+      "line": 16,
+      "sql": "DENY SELECT ON DbCase.t TO u_deny@localhost"
+    },
+    {
+      "line": 17,
+      "sql": "DENY INSERT, UPDATE ON dbcase.t TO u_deny@localhost"
+    },
+    {
+      "line": 21,
+      "sql": "SHOW GRANTS FOR u_deny@localhost",
+      "sorted": true
+    },
+    {
+      "line": 24,
+      "sql": "DROP USER u_deny@localhost"
+    },
+    {
+      "line": 25,
+      "sql": "DROP DATABASE DbCase"
+    },
+    {
+      "line": 26,
+      "sql": "DROP DATABASE dbcase"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "Grants for u_deny@localhost",
+      "DENY INSERT, UPDATE ON `dbcase`.`t` TO `u_deny`@`localhost`",
+      "DENY SELECT ON `DbCase`.`T` TO `u_deny`@`localhost`",
+      "DENY SELECT ON `DbCase`.`t` TO `u_deny`@`localhost`",
+      "GRANT USAGE ON *.* TO `u_deny`@`localhost`"
+    ],
+    [],
+    [],
+    []
+  ]
+}

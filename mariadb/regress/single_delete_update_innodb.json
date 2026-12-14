@@ -1,0 +1,72 @@
+{
+  "name": "single_delete_update_innodb",
+  "category": "other",
+  "source": "mysql-test/main/single_delete_update_innodb.test",
+  "statement_li": [
+    {
+      "line": 11,
+      "sql": "CREATE TABLE t1 (\n  pk INT NOT NULL AUTO_INCREMENT,\n  c1_idx CHAR(1) DEFAULT 'y',\n  c2 INT,\n  PRIMARY KEY (pk),\n  INDEX c1_idx (c1_idx)\n) ENGINE=InnoDB"
+    },
+    {
+      "line": 19,
+      "sql": "INSERT INTO t1 VALUES (), (), (), ()"
+    },
+    {
+      "line": 21,
+      "sql": "SELECT * FROM t1 WHERE c1_idx = 'y' ORDER BY pk DESC LIMIT 2"
+    },
+    {
+      "line": 22,
+      "sql": "UPDATE t1 SET c2 = 0 WHERE c1_idx = 'y' ORDER BY pk DESC LIMIT 2"
+    },
+    {
+      "line": 23,
+      "sql": "SELECT * FROM t1 WHERE c1_idx = 'y' ORDER BY pk DESC LIMIT 2"
+    },
+    {
+      "line": 24,
+      "sql": "SELECT * FROM t1 WHERE c1_idx = 'y' ORDER BY pk DESC"
+    },
+    {
+      "line": 26,
+      "sql": "DELETE FROM t1 WHERE c1_idx = 'y' ORDER BY pk DESC LIMIT 2"
+    },
+    {
+      "line": 27,
+      "sql": "SELECT * FROM t1 WHERE c1_idx = 'y' ORDER BY pk DESC"
+    },
+    {
+      "line": 29,
+      "sql": "DROP TABLE t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "pk\tc1_idx\tc2",
+      "4\ty\tNULL",
+      "3\ty\tNULL"
+    ],
+    [],
+    [
+      "pk\tc1_idx\tc2",
+      "4\ty\t0",
+      "3\ty\t0"
+    ],
+    [
+      "pk\tc1_idx\tc2",
+      "4\ty\t0",
+      "3\ty\t0",
+      "2\ty\tNULL",
+      "1\ty\tNULL"
+    ],
+    [],
+    [
+      "pk\tc1_idx\tc2",
+      "2\ty\tNULL",
+      "1\ty\tNULL"
+    ],
+    []
+  ]
+}

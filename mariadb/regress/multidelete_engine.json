@@ -1,0 +1,109 @@
+{
+  "name": "multidelete_engine",
+  "category": "other",
+  "source": "mysql-test/main/multidelete_engine.test",
+  "statement_li": [
+    {
+      "line": 4,
+      "sql": "create table t2 (id int, index xid(id))"
+    },
+    {
+      "line": 5,
+      "sql": "insert into t2 values (1),(10),(2),(9),(3),(8)"
+    },
+    {
+      "line": 7,
+      "sql": "prepare stmt from\n\"DELETE t2.* FROM t2 use index(xid) ORDER BY (id) LIMIT ?\""
+    },
+    {
+      "line": 9,
+      "sql": "set @lim= 1"
+    },
+    {
+      "line": 10,
+      "sql": "execute stmt using @lim"
+    },
+    {
+      "line": 11,
+      "sql": "select * from t2 ORDER BY (id)"
+    },
+    {
+      "line": 12,
+      "sql": "set @lim= 3"
+    },
+    {
+      "line": 13,
+      "sql": "execute stmt using @lim"
+    },
+    {
+      "line": 14,
+      "sql": "select * from t2 ORDER BY (id)"
+    },
+    {
+      "line": 15,
+      "sql": "set @lim= 2"
+    },
+    {
+      "line": 16,
+      "sql": "execute stmt using @lim"
+    },
+    {
+      "line": 17,
+      "sql": "select * from t2 ORDER BY (id)"
+    },
+    {
+      "line": 18,
+      "sql": "insert into t2 values (1),(10),(2),(9),(3),(8)"
+    },
+    {
+      "line": 19,
+      "sql": "set @lim= 6"
+    },
+    {
+      "line": 20,
+      "sql": "execute stmt using @lim"
+    },
+    {
+      "line": 21,
+      "sql": "select * from t2 ORDER BY (id)"
+    },
+    {
+      "line": 23,
+      "sql": "drop table t2"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "id",
+      "2",
+      "3",
+      "8",
+      "9",
+      "10"
+    ],
+    [],
+    [],
+    [
+      "id",
+      "9",
+      "10"
+    ],
+    [],
+    [],
+    [
+      "id"
+    ],
+    [],
+    [],
+    [],
+    [
+      "id"
+    ],
+    []
+  ]
+}

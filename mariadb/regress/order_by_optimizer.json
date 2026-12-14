@@ -1,0 +1,101 @@
+{
+  "name": "order_by_optimizer",
+  "category": "query",
+  "source": "mysql-test/main/order_by_optimizer.test",
+  "statement_li": [
+    {
+      "line": 2,
+      "sql": "drop table if exists t0,t1,t2,t3"
+    },
+    {
+      "line": 8,
+      "sql": "create table t0(a int)"
+    },
+    {
+      "line": 9,
+      "sql": "insert into t0 values (0),(1),(2),(3),(4),(5),(6),(7),(8),(9)"
+    },
+    {
+      "line": 10,
+      "sql": "create table t1(a int)"
+    },
+    {
+      "line": 11,
+      "sql": "insert into t1 select A.a + B.a* 10 + C.a * 100 from t0 A, t0 B, t0 C"
+    },
+    {
+      "line": 13,
+      "sql": "create table t2 (key1 int, col1 int, key(key1))"
+    },
+    {
+      "line": 14,
+      "sql": "insert into t2 select a,a from t0"
+    },
+    {
+      "line": 15,
+      "sql": "insert into t2 select 15,15 from t1"
+    },
+    {
+      "line": 16,
+      "sql": "alter table t2 add key2 int, add key(key2)"
+    },
+    {
+      "line": 18,
+      "sql": "explain\nselect * from t2 ignore index for order by (key1) where col1<0 order by key1 limit 10"
+    },
+    {
+      "line": 21,
+      "sql": "drop table t0, t1, t2"
+    },
+    {
+      "line": 26,
+      "sql": "create table t0(a int)"
+    },
+    {
+      "line": 27,
+      "sql": "insert into t0 values (0),(1),(2),(3),(4),(5),(6),(7),(8),(9)"
+    },
+    {
+      "line": 29,
+      "sql": "create table t1 (a int, filler char(200), key(a))"
+    },
+    {
+      "line": 30,
+      "sql": "insert into t1 select A.a + B.a* 10, 'AAAAAAAAAAAAAAAAAAAA' from t0 A, t0 B where B.a in (0,1)"
+    },
+    {
+      "line": 31,
+      "sql": "explain select distinct A.a from t0 A, t1 B where A.a+B.a> 0"
+    },
+    {
+      "line": 33,
+      "sql": "drop table t0, t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt2\tALL\tNULL\tNULL\tNULL\tNULL\t1010\tUsing where; Using filesort"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tA\tALL\tNULL\tNULL\tNULL\tNULL\t10\tUsing temporary",
+      "1\tSIMPLE\tB\tindex\tNULL\ta\t5\tNULL\t20\tUsing where; Using index; Using join buffer (flat, BNL join)"
+    ],
+    []
+  ]
+}

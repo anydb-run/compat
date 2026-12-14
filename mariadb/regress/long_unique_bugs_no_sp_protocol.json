@@ -1,0 +1,230 @@
+{
+  "name": "long_unique_bugs_no_sp_protocol",
+  "category": "other",
+  "source": "mysql-test/main/long_unique_bugs_no_sp_protocol.test",
+  "statement_li": [
+    {
+      "line": 22,
+      "sql": "CREATE TABLE t1 (a INT PRIMARY KEY, b INT, c INT, UNIQUE KEY `test` (b,c) USING HASH) ENGINE=MyISAM"
+    },
+    {
+      "line": 23,
+      "sql": "INSERT INTO t1 VALUES (1,1,1),(2,2,2)"
+    },
+    {
+      "line": 24,
+      "sql": "FLUSH STATUS"
+    },
+    {
+      "line": 25,
+      "sql": "REPLACE INTO t1 VALUES (3,1,1)"
+    },
+    {
+      "line": 26,
+      "sql": "SHOW STATUS WHERE Variable_name LIKE 'handler%' AND Value>0"
+    },
+    {
+      "line": 27,
+      "sql": "SELECT * FROM t1 ORDER BY a"
+    },
+    {
+      "line": 28,
+      "sql": "FLUSH STATUS"
+    },
+    {
+      "line": 29,
+      "sql": "REPLACE INTO t1 VALUES (3,2,2)"
+    },
+    {
+      "line": 30,
+      "sql": "SHOW STATUS WHERE Variable_name LIKE 'handler%' AND Value>0"
+    },
+    {
+      "line": 31,
+      "sql": "SELECT * FROM t1"
+    },
+    {
+      "line": 32,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 38,
+      "sql": "CREATE TABLE t1 (a INT, b INT, c INT, UNIQUE KEY a (a) USING HASH,UNIQUE KEY `test` (b,c) USING HASH) ENGINE=MyISAM"
+    },
+    {
+      "line": 39,
+      "sql": "INSERT INTO t1 VALUES (1,1,1),(2,2,2)"
+    },
+    {
+      "line": 40,
+      "sql": "FLUSH STATUS"
+    },
+    {
+      "line": 41,
+      "sql": "REPLACE INTO t1 VALUES (3,1,1)"
+    },
+    {
+      "line": 42,
+      "sql": "SHOW STATUS WHERE Variable_name LIKE 'handler%' AND Value>0"
+    },
+    {
+      "line": 43,
+      "sql": "SELECT * FROM t1 ORDER BY a"
+    },
+    {
+      "line": 44,
+      "sql": "FLUSH STATUS"
+    },
+    {
+      "line": 45,
+      "sql": "REPLACE INTO t1 VALUES (3,2,2)"
+    },
+    {
+      "line": 46,
+      "sql": "SHOW STATUS WHERE Variable_name LIKE 'handler%' AND Value>0"
+    },
+    {
+      "line": 47,
+      "sql": "SELECT * FROM t1"
+    },
+    {
+      "line": 48,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 54,
+      "sql": "CREATE TABLE t1 (a INT, b INT, c INT, UNIQUE KEY `test` (b,c) USING HASH) ENGINE=MyISAM"
+    },
+    {
+      "line": 55,
+      "sql": "INSERT INTO t1 VALUES (1,1,1),(2,2,2)"
+    },
+    {
+      "line": 56,
+      "sql": "FLUSH STATUS"
+    },
+    {
+      "line": 57,
+      "sql": "REPLACE INTO t1 VALUES (3,1,1)"
+    },
+    {
+      "line": 58,
+      "sql": "SHOW STATUS WHERE Variable_name LIKE 'handler%' AND Value>0"
+    },
+    {
+      "line": 59,
+      "sql": "SELECT * FROM t1 ORDER BY a"
+    },
+    {
+      "line": 60,
+      "sql": "FLUSH STATUS"
+    },
+    {
+      "line": 61,
+      "sql": "REPLACE INTO t1 VALUES (3,2,2)"
+    },
+    {
+      "line": 62,
+      "sql": "SHOW STATUS WHERE Variable_name LIKE 'handler%' AND Value>0"
+    },
+    {
+      "line": 63,
+      "sql": "SELECT * FROM t1"
+    },
+    {
+      "line": 64,
+      "sql": "DROP TABLE t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [
+      "Variable_name\tValue",
+      "Handler_delete\t1",
+      "Handler_read_key\t2",
+      "Handler_read_rnd\t1",
+      "Handler_write\t1"
+    ],
+    [
+      "a\tb\tc",
+      "2\t2\t2",
+      "3\t1\t1"
+    ],
+    [],
+    [],
+    [
+      "Variable_name\tValue",
+      "Handler_delete\t1",
+      "Handler_read_key\t3",
+      "Handler_read_rnd\t2",
+      "Handler_update\t1",
+      "Handler_write\t1"
+    ],
+    [
+      "a\tb\tc",
+      "3\t2\t2"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "Variable_name\tValue",
+      "Handler_read_key\t3",
+      "Handler_read_rnd\t1",
+      "Handler_update\t1"
+    ],
+    [
+      "a\tb\tc",
+      "2\t2\t2",
+      "3\t1\t1"
+    ],
+    [],
+    [],
+    [
+      "Variable_name\tValue",
+      "Handler_delete\t1",
+      "Handler_read_key\t4",
+      "Handler_read_rnd\t2",
+      "Handler_update\t1"
+    ],
+    [
+      "a\tb\tc",
+      "3\t2\t2"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "Variable_name\tValue",
+      "Handler_read_key\t1",
+      "Handler_read_rnd\t1",
+      "Handler_update\t1"
+    ],
+    [
+      "a\tb\tc",
+      "2\t2\t2",
+      "3\t1\t1"
+    ],
+    [],
+    [],
+    [
+      "Variable_name\tValue",
+      "Handler_read_key\t1",
+      "Handler_read_rnd\t1",
+      "Handler_update\t1"
+    ],
+    [
+      "a\tb\tc",
+      "3\t1\t1",
+      "3\t2\t2"
+    ],
+    []
+  ]
+}

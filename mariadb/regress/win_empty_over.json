@@ -1,0 +1,235 @@
+{
+  "name": "win_empty_over",
+  "category": "other",
+  "source": "mysql-test/main/win_empty_over.test",
+  "statement_li": [
+    {
+      "line": 1,
+      "sql": "create table t1 (\n  pk int primary key,\n  a int,\n  b int,\n  c char(10),\n  d decimal(10, 3),\n  e real\n)"
+    },
+    {
+      "line": 10,
+      "sql": "insert into t1 values\n( 1, 0, 1,    'one',    0.1,  0.001),\n( 2, 0, 2,    'two',    0.2,  0.002),\n( 3, 0, 3,    'three',  0.3,  0.003),\n( 4, 1, 2,    'three',  0.4,  0.004),\n( 5, 1, 1,    'two',    0.5,  0.005),\n( 6, 1, 1,    'one',    0.6,  0.006),\n( 7, 2, NULL, 'n_one',  0.5,  0.007),\n( 8, 2, 1,    'n_two',  NULL, 0.008),\n( 9, 2, 2,    NULL,     0.7,  0.009),\n(10, 2, 0,    'n_four', 0.8,  0.010),\n(11, 2, 10,   NULL,     0.9,  NULL)"
+    },
+    {
+      "line": 23,
+      "sql": "select pk, row_number() over () from t1"
+    },
+    {
+      "line": 25,
+      "sql": "explain FORMAT=JSON select pk, row_number() over () from t1"
+    },
+    {
+      "line": 27,
+      "sql": "explain FORMAT=JSON select row_number() over (), pk from t1"
+    },
+    {
+      "line": 29,
+      "sql": "select row_number() over () from (select 4) as t"
+    },
+    {
+      "line": 32,
+      "sql": "select min(a) over (), max(a) over (), a, row_number() over ()\nfrom t1\nwhere a = 0",
+      "sorted": true
+    },
+    {
+      "line": 37,
+      "sql": "select a, min(a) over (), max(a) over (), row_number() over ()\nfrom t1\nwhere a = 0",
+      "sorted": true
+    },
+    {
+      "line": 42,
+      "sql": "select min(a) over () + 1, max(a) over (), row_number() over ()\nfrom t1\nwhere a = 0",
+      "sorted": true
+    },
+    {
+      "line": 47,
+      "sql": "select min(a) over () + a, max(a) over (), row_number() over ()\nfrom t1\nwhere a = 1",
+      "sorted": true
+    },
+    {
+      "line": 52,
+      "sql": "select a + min(a) over (), max(a) over (), row_number() over ()\nfrom t1\nwhere a = 1",
+      "sorted": true
+    },
+    {
+      "line": 56,
+      "sql": "select a + min(a) over () from t1 where a = 1"
+    },
+    {
+      "line": 58,
+      "sql": "create view win_view\nas (select a, min(a) over () from t1 where a = 1)"
+    },
+    {
+      "line": 60,
+      "sql": "select * from win_view"
+    },
+    {
+      "line": 61,
+      "sql": "drop view win_view"
+    },
+    {
+      "line": 63,
+      "sql": "create view win_view\nas (select a, max(a + 1) over () from t1 where a = 1)"
+    },
+    {
+      "line": 65,
+      "sql": "select * from win_view"
+    },
+    {
+      "line": 66,
+      "sql": "drop view win_view"
+    },
+    {
+      "line": 68,
+      "sql": "drop table t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "pk\trow_number() over ()",
+      "1\t1",
+      "2\t2",
+      "3\t3",
+      "4\t4",
+      "5\t5",
+      "6\t6",
+      "7\t7",
+      "8\t8",
+      "9\t9",
+      "10\t10",
+      "11\t11"
+    ],
+    [
+      "EXPLAIN",
+      "{",
+      "  \"query_block\": {",
+      "    \"select_id\": 1,",
+      "    \"cost\": \"COST_REPLACED\",",
+      "    \"window_functions_computation\": {",
+      "      \"sorts\": [",
+      "        {",
+      "          \"filesort\": {",
+      "            \"sort_key\": \"pk\"",
+      "          }",
+      "        }",
+      "      ],",
+      "      \"temporary_table\": {",
+      "        \"nested_loop\": [",
+      "          {",
+      "            \"table\": {",
+      "              \"table_name\": \"t1\",",
+      "              \"access_type\": \"index\",",
+      "              \"key\": \"PRIMARY\",",
+      "              \"key_length\": \"4\",",
+      "              \"used_key_parts\": [\"pk\"],",
+      "              \"loops\": 1,",
+      "              \"rows\": 11,",
+      "              \"cost\": \"COST_REPLACED\",",
+      "              \"filtered\": 100,",
+      "              \"using_index\": true",
+      "            }",
+      "          }",
+      "        ]",
+      "      }",
+      "    }",
+      "  }",
+      "}"
+    ],
+    [
+      "EXPLAIN",
+      "{",
+      "  \"query_block\": {",
+      "    \"select_id\": 1,",
+      "    \"cost\": \"COST_REPLACED\",",
+      "    \"window_functions_computation\": {",
+      "      \"sorts\": [",
+      "        {",
+      "          \"filesort\": {",
+      "            \"sort_key\": \"`row_number() over ()`\"",
+      "          }",
+      "        }",
+      "      ],",
+      "      \"temporary_table\": {",
+      "        \"nested_loop\": [",
+      "          {",
+      "            \"table\": {",
+      "              \"table_name\": \"t1\",",
+      "              \"access_type\": \"index\",",
+      "              \"key\": \"PRIMARY\",",
+      "              \"key_length\": \"4\",",
+      "              \"used_key_parts\": [\"pk\"],",
+      "              \"loops\": 1,",
+      "              \"rows\": 11,",
+      "              \"cost\": \"COST_REPLACED\",",
+      "              \"filtered\": 100,",
+      "              \"using_index\": true",
+      "            }",
+      "          }",
+      "        ]",
+      "      }",
+      "    }",
+      "  }",
+      "}"
+    ],
+    [
+      "row_number() over ()",
+      "1"
+    ],
+    [
+      "min(a) over ()\tmax(a) over ()\ta\trow_number() over ()",
+      "0\t0\t0\t1",
+      "0\t0\t0\t2",
+      "0\t0\t0\t3"
+    ],
+    [
+      "a\tmin(a) over ()\tmax(a) over ()\trow_number() over ()",
+      "0\t0\t0\t1",
+      "0\t0\t0\t2",
+      "0\t0\t0\t3"
+    ],
+    [
+      "min(a) over () + 1\tmax(a) over ()\trow_number() over ()",
+      "1\t0\t1",
+      "1\t0\t2",
+      "1\t0\t3"
+    ],
+    [
+      "min(a) over () + a\tmax(a) over ()\trow_number() over ()",
+      "2\t1\t1",
+      "2\t1\t2",
+      "2\t1\t3"
+    ],
+    [
+      "a + min(a) over ()\tmax(a) over ()\trow_number() over ()",
+      "2\t1\t1",
+      "2\t1\t2",
+      "2\t1\t3"
+    ],
+    [
+      "a + min(a) over ()",
+      "2",
+      "2",
+      "2"
+    ],
+    [],
+    [
+      "a\tmin(a) over ()",
+      "1\t1",
+      "1\t1",
+      "1\t1"
+    ],
+    [],
+    [],
+    [
+      "a\tmax(a + 1) over ()",
+      "1\t2",
+      "1\t2",
+      "1\t2"
+    ],
+    [],
+    []
+  ]
+}

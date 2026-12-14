@@ -1,0 +1,57 @@
+{
+  "name": "long_unique_delayed",
+  "category": "other",
+  "source": "mysql-test/main/long_unique_delayed.test",
+  "statement_li": [
+    {
+      "line": 7,
+      "sql": "create table t1(a blob unique) engine=myisam"
+    },
+    {
+      "line": 8,
+      "sql": "insert delayed into t1 values(1),(2),(3),(56),('sachin'),('maria'),(123456789034567891),(null),(null),(123456789034567890),('maria')"
+    },
+    {
+      "line": 9,
+      "sql": "insert delayed into t1 values(1),(9)"
+    },
+    {
+      "line": 10,
+      "sql": "flush tables t1"
+    },
+    {
+      "line": 11,
+      "sql": "select count(*) from t1"
+    },
+    {
+      "line": 12,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 20,
+      "sql": "CREATE  TABLE t1 (a BLOB, UNIQUE(a)) ENGINE=MyISAM"
+    },
+    {
+      "line": 21,
+      "sql": "INSERT DELAYED t1 () VALUES ()"
+    },
+    {
+      "line": 22,
+      "sql": "DROP TABLE t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [
+      "count(*)",
+      "11"
+    ],
+    [],
+    [],
+    [],
+    []
+  ]
+}

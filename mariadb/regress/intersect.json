@@ -1,0 +1,1659 @@
+{
+  "name": "intersect",
+  "category": "type",
+  "source": "mysql-test/main/intersect.test",
+  "statement_li": [
+    {
+      "line": 2,
+      "sql": "set @@join_buffer_size=256*1024"
+    },
+    {
+      "line": 3,
+      "sql": "set @save_optimizer_switch=@@optimizer_switch"
+    },
+    {
+      "line": 5,
+      "sql": "create table t1 (a int, b int)"
+    },
+    {
+      "line": 6,
+      "sql": "create table t2 (c int, d int)"
+    },
+    {
+      "line": 7,
+      "sql": "insert into t1 values (1,1),(2,2)"
+    },
+    {
+      "line": 8,
+      "sql": "insert into t2 values (2,2),(3,3)"
+    },
+    {
+      "line": 10,
+      "sql": "(select a,b from t1) intersect (select c,d from t2)"
+    },
+    {
+      "line": 12,
+      "sql": "drop tables t1,t2"
+    },
+    {
+      "line": 15,
+      "sql": "create table t1 (a int, b int) engine=MyISAM"
+    },
+    {
+      "line": 16,
+      "sql": "create table t2 (c int, d int) engine=MyISAM"
+    },
+    {
+      "line": 17,
+      "sql": "create table t3 (e int, f int) engine=MyISAM"
+    },
+    {
+      "line": 18,
+      "sql": "insert into t1 values (1,1),(2,2),(3,3)"
+    },
+    {
+      "line": 19,
+      "sql": "insert into t2 values (2,2),(3,3),(4,4)"
+    },
+    {
+      "line": 20,
+      "sql": "insert into t3 values (1,1),(2,2),(5,5)"
+    },
+    {
+      "line": 22,
+      "sql": "(select a,b from t1) intersect (select c,d from t2) intersect (select e,f from t3)"
+    },
+    {
+      "line": 23,
+      "sql": "EXPLAIN (select a,b from t1) intersect (select c,d from t2) intersect (select e,f from t3)"
+    },
+    {
+      "line": 24,
+      "sql": "EXPLAIN extended (select a,b from t1) intersect (select c,d from t2) intersect (select e,f from t3)"
+    },
+    {
+      "line": 25,
+      "sql": "EXPLAIN extended select * from ((select a,b from t1) intersect (select c,d from t2) intersect (select e,f from t3)) a"
+    },
+    {
+      "line": 27,
+      "sql": "EXPLAIN format=json (select a,b from t1) intersect (select c,d from t2) intersect (select e,f from t3)"
+    },
+    {
+      "line": 29,
+      "sql": "ANALYZE format=json (select a,b from t1) intersect (select c,d from t2) intersect (select e,f from t3)"
+    },
+    {
+      "line": 31,
+      "sql": "ANALYZE format=json select * from ((select a,b from t1) intersect (select c,d from t2) intersect (select e,f from t3)) a"
+    },
+    {
+      "line": 32,
+      "sql": "select * from ((select a,b from t1) intersect (select c,d from t2) intersect (select e,f from t3)) a"
+    },
+    {
+      "line": 34,
+      "sql": "prepare stmt from \"(select a,b from t1) intersect (select c,d from t2) intersect (select e,f from t3);\""
+    },
+    {
+      "line": 35,
+      "sql": "execute stmt"
+    },
+    {
+      "line": 36,
+      "sql": "execute stmt"
+    },
+    {
+      "line": 38,
+      "sql": "prepare stmt from \"select * from ((select a,b from t1) intersect (select c,d from t2) intersect (select e,f from t3)) a\""
+    },
+    {
+      "line": 39,
+      "sql": "execute stmt"
+    },
+    {
+      "line": 40,
+      "sql": "execute stmt"
+    },
+    {
+      "line": 42,
+      "sql": "(select a,b from t1) intersect (select c,e from t2,t3)"
+    },
+    {
+      "line": 43,
+      "sql": "EXPLAIN (select a,b from t1) intersect (select c,e from t2,t3)"
+    },
+    {
+      "line": 44,
+      "sql": "EXPLAIN extended (select a,b from t1) intersect (select c,e from t2,t3)"
+    },
+    {
+      "line": 45,
+      "sql": "EXPLAIN extended select * from ((select a,b from t1) intersect (select c,e from t2,t3)) a"
+    },
+    {
+      "line": 46,
+      "sql": "set @@optimizer_switch='optimize_join_buffer_size=off'"
+    },
+    {
+      "line": 48,
+      "sql": "EXPLAIN format=json (select a,b from t1) intersect (select c,e from t2,t3)"
+    },
+    {
+      "line": 50,
+      "sql": "ANALYZE format=json (select a,b from t1) intersect (select c,e from t2,t3)"
+    },
+    {
+      "line": 52,
+      "sql": "ANALYZE format=json select * from ((select a,b from t1) intersect (select c,e from t2,t3)) a"
+    },
+    {
+      "line": 53,
+      "sql": "set @@optimizer_switch=@save_optimizer_switch"
+    },
+    {
+      "line": 54,
+      "sql": "select * from ((select a,b from t1) intersect (select c,e from t2,t3)) a"
+    },
+    {
+      "line": 56,
+      "sql": "prepare stmt from \"(select a,b from t1) intersect (select c,e from t2,t3);\""
+    },
+    {
+      "line": 57,
+      "sql": "execute stmt"
+    },
+    {
+      "line": 58,
+      "sql": "execute stmt"
+    },
+    {
+      "line": 60,
+      "sql": "prepare stmt from \"select * from ((select a,b from t1) intersect (select c,e from t2,t3)) a\""
+    },
+    {
+      "line": 61,
+      "sql": "execute stmt"
+    },
+    {
+      "line": 62,
+      "sql": "execute stmt"
+    },
+    {
+      "line": 65,
+      "sql": "drop tables t1,t2,t3"
+    },
+    {
+      "line": 68,
+      "sql": "select 1 as a from dual intersect select 1 from dual"
+    },
+    {
+      "line": 69,
+      "sql": "(select 1 from dual) intersect (select 1 from dual)"
+    },
+    {
+      "line": 71,
+      "sql": "(select 1 from dual into @v) intersect (select 1 from dual)"
+    },
+    {
+      "line": 73,
+      "sql": "select 1 from dual ORDER BY 1 intersect select 1 from dual"
+    },
+    {
+      "line": 75,
+      "sql": "select 1 as a from dual union all select 1 from dual"
+    },
+    {
+      "line": 79,
+      "sql": "create table t1 (a int, b blob, a1 int, b1 blob)"
+    },
+    {
+      "line": 80,
+      "sql": "create table t2 (c int, d blob, c1 int, d1 blob)"
+    },
+    {
+      "line": 81,
+      "sql": "insert into t1 values (1,\"ddd\", 1, \"sdfrrwwww\"),(2, \"fgh\", 2, \"dffggtt\")"
+    },
+    {
+      "line": 82,
+      "sql": "insert into t2 values (2, \"fgh\", 2, \"dffggtt\"),(3, \"ffggddd\", 3, \"dfgg\")"
+    },
+    {
+      "line": 84,
+      "sql": "(select a,b,b1 from t1) intersect (select c,d,d1 from t2)"
+    },
+    {
+      "line": 86,
+      "sql": "drop tables t1,t2"
+    },
+    {
+      "line": 88,
+      "sql": "create table t1 (a int, b blob) engine=MyISAM"
+    },
+    {
+      "line": 89,
+      "sql": "create table t2 (c int, d blob) engine=MyISAM"
+    },
+    {
+      "line": 90,
+      "sql": "create table t3 (e int, f blob) engine=MyISAM"
+    },
+    {
+      "line": 91,
+      "sql": "insert into t1 values (1,1),(2,2),(3,3)"
+    },
+    {
+      "line": 92,
+      "sql": "insert into t2 values (2,2),(3,3),(4,4)"
+    },
+    {
+      "line": 93,
+      "sql": "insert into t3 values (1,1),(2,2),(5,5)"
+    },
+    {
+      "line": 95,
+      "sql": "(select a,b from t1) intersect (select c,d from t2) intersect (select e,f from t3)"
+    },
+    {
+      "line": 96,
+      "sql": "select * from ((select a,b from t1) intersect (select c,d from t2) intersect (select e,f from t3)) a"
+    },
+    {
+      "line": 98,
+      "sql": "prepare stmt from \"(select a,b from t1) intersect (select c,d from t2) intersect (select e,f from t3);\""
+    },
+    {
+      "line": 99,
+      "sql": "execute stmt"
+    },
+    {
+      "line": 100,
+      "sql": "execute stmt"
+    },
+    {
+      "line": 102,
+      "sql": "prepare stmt from \"select * from ((select a,b from t1) intersect (select c,d from t2) intersect (select e,f from t3)) a\""
+    },
+    {
+      "line": 103,
+      "sql": "execute stmt"
+    },
+    {
+      "line": 104,
+      "sql": "execute stmt"
+    },
+    {
+      "line": 107,
+      "sql": "create table t4  (select a,b from t1) intersect (select c,d from t2) intersect (select e,f from t3)"
+    },
+    {
+      "line": 108,
+      "sql": "show create table t4"
+    },
+    {
+      "line": 110,
+      "sql": "drop tables t1,t2,t3,t4"
+    },
+    {
+      "line": 112,
+      "sql": "create table t1 (a int, b blob) engine=MyISAM"
+    },
+    {
+      "line": 113,
+      "sql": "create table t2 (c int, d blob) engine=MyISAM"
+    },
+    {
+      "line": 114,
+      "sql": "create table t3 (e int, f blob) engine=MyISAM"
+    },
+    {
+      "line": 115,
+      "sql": "insert into t1 values (1,1),(2,2),(3,3)"
+    },
+    {
+      "line": 116,
+      "sql": "insert into t2 values (2,2),(3,3)"
+    },
+    {
+      "line": 117,
+      "sql": "insert into t3 values (1,1),(2,2),(3,3)"
+    },
+    {
+      "line": 121,
+      "sql": "(select a,b from t1) intersect (select c,d from t2) intersect (select e,f from t3) union (select 4,4)",
+      "sorted": true
+    },
+    {
+      "line": 123,
+      "sql": "(select a,b from t1) intersect (select c,d from t2) intersect (select e,f from t3) union (select 4,4) except (select 2,2)",
+      "sorted": true
+    },
+    {
+      "line": 125,
+      "sql": "drop tables t1,t2,t3"
+    },
+    {
+      "line": 127,
+      "sql": "create table t1 (a int, b int)"
+    },
+    {
+      "line": 128,
+      "sql": "create table t2 (c int, d int)"
+    },
+    {
+      "line": 129,
+      "sql": "create table t3 (e int, f int)"
+    },
+    {
+      "line": 130,
+      "sql": "insert into t1 values (1,1),(2,2),(3,3)"
+    },
+    {
+      "line": 131,
+      "sql": "insert into t2 values (2,2),(3,3)"
+    },
+    {
+      "line": 132,
+      "sql": "insert into t3 values (1,1),(2,2),(3,3)"
+    },
+    {
+      "line": 135,
+      "sql": "(select a,b from t1) intersect (select c,d from t2) intersect (select e,f from t3) union (select 4,4)",
+      "sorted": true
+    },
+    {
+      "line": 137,
+      "sql": "(select a,b from t1) intersect (select c,d from t2) intersect (select e,f from t3) union (select 4,4) except (select 2,2)",
+      "sorted": true
+    },
+    {
+      "line": 139,
+      "sql": "drop tables t1,t2,t3"
+    },
+    {
+      "line": 145,
+      "sql": "create table t1 (a int, b blob) engine=MyISAM"
+    },
+    {
+      "line": 146,
+      "sql": "create table t2 (c int, d blob) engine=MyISAM"
+    },
+    {
+      "line": 147,
+      "sql": "create table t3 (e int, f blob) engine=MyISAM"
+    },
+    {
+      "line": 148,
+      "sql": "insert into t1 values (5,5),(6,6)"
+    },
+    {
+      "line": 149,
+      "sql": "insert into t2 values (2,2),(3,3)"
+    },
+    {
+      "line": 150,
+      "sql": "insert into t3 values (1,1),(3,3)"
+    },
+    {
+      "line": 153,
+      "sql": "(select a,b from t1) union (select c,d from t2) intersect (select e,f from t3) union (select 4,4)",
+      "sorted": true
+    },
+    {
+      "line": 154,
+      "sql": "explain extended\n(select a,b from t1) union (select c,d from t2) intersect (select e,f from t3) union (select 4,4)"
+    },
+    {
+      "line": 160,
+      "sql": "(select e,f from t3) intersect (select c,d from t2) union (select a,b from t1) union (select 4,4)",
+      "sorted": true
+    },
+    {
+      "line": 161,
+      "sql": "explain extended\n(select e,f from t3) intersect (select c,d from t2) union (select a,b from t1) union (select 4,4)"
+    },
+    {
+      "line": 165,
+      "sql": "(/* select#1 */ select `test`.`t1`.`a` AS `a`,`test`.`t1`.`b` AS `b` from `test`.`t1`) union /* select#3 */ select `__3`.`c` AS `c`,`__3`.`d` AS `d` from ((/* select#2 */ select `test`.`t2`.`c` AS `c`,`test`.`t2`.`d` AS `d` from `test`.`t2`) intersect (/* select#4 */ select `test`.`t3`.`e` AS `e`,`test`.`t3`.`f` AS `f` from `test`.`t3`)) `__3` union (/* select#5 */ select 4 AS `4`,4 AS `4`)",
+      "sorted": true
+    },
+    {
+      "line": 168,
+      "sql": "prepare stmt from \"(select a,b from t1) union (select c,d from t2) intersect (select e,f from t3) union (select 4,4)\"",
+      "sorted": true
+    },
+    {
+      "line": 169,
+      "sql": "execute stmt"
+    },
+    {
+      "line": 170,
+      "sql": "execute stmt"
+    },
+    {
+      "line": 172,
+      "sql": "create view v1 as (select a,b from t1) union (select c,d from t2) intersect (select e,f from t3) union (select 4,4)"
+    },
+    {
+      "line": 175,
+      "sql": "select b,a,b+1 from v1",
+      "sorted": true
+    },
+    {
+      "line": 177,
+      "sql": "select b,a,b+1 from v1 where a > 3",
+      "sorted": true
+    },
+    {
+      "line": 179,
+      "sql": "create procedure p1()\n  select * from v1"
+    },
+    {
+      "line": 182,
+      "sql": "call p1()",
+      "sorted": true
+    },
+    {
+      "line": 184,
+      "sql": "call p1()",
+      "sorted": true
+    },
+    {
+      "line": 185,
+      "sql": "drop procedure p1"
+    },
+    {
+      "line": 187,
+      "sql": "create procedure p1()\n  (select a,b from t1) union (select c,d from t2) intersect (select e,f from t3) union (select 4,4)"
+    },
+    {
+      "line": 190,
+      "sql": "call p1()",
+      "sorted": true
+    },
+    {
+      "line": 192,
+      "sql": "call p1()",
+      "sorted": true
+    },
+    {
+      "line": 193,
+      "sql": "drop procedure p1"
+    },
+    {
+      "line": 195,
+      "sql": "show create view v1"
+    },
+    {
+      "line": 197,
+      "sql": "drop view v1"
+    },
+    {
+      "line": 198,
+      "sql": "drop tables t1,t2,t3"
+    },
+    {
+      "line": 203,
+      "sql": "CREATE TABLE t (i INT)"
+    },
+    {
+      "line": 204,
+      "sql": "INSERT INTO t VALUES (1),(2)"
+    },
+    {
+      "line": 205,
+      "sql": "SELECT * FROM t WHERE i != ANY ( SELECT 6 INTERSECT SELECT 3 )"
+    },
+    {
+      "line": 207,
+      "sql": "select i from t where\n   exists ((select 6 as r from dual having t.i <> 6)\n           intersect\n           (select 3 from dual having t.i <> 3))"
+    },
+    {
+      "line": 212,
+      "sql": "drop table t"
+    },
+    {
+      "line": 220,
+      "sql": "CREATE TABLE t1 (a varchar(32)) ENGINE=MyISAM"
+    },
+    {
+      "line": 221,
+      "sql": "INSERT INTO t1 VALUES\n('Jakarta'),('Lisbon'),('Honolulu'),('Lusaka'),('Barcelona'),('Taipei'),\n('Brussels'),('Orlando'),('Osaka'),('Quito'),('Lima'),('Tunis'),\n('Unalaska'),('Rotterdam'),('Zagreb'),('Ufa'),('Ryazan'),('Xiamen'),\n('London'),('Izmir'),('Samara'),('Bern'),('Zhengzhou'),('Vladivostok'),\n('Yangon'),('Victoria'),('Warsaw'),('Luanda'),('Leon'),('Bangkok'),\n('Wellington'),('Zibo'),('Qiqihar'),('Delhi'),('Hamburg'),('Ottawa'),\n('Vaduz')"
+    },
+    {
+      "line": 230,
+      "sql": "CREATE TABLE t2 (b varchar(32)) ENGINE=MyISAM"
+    },
+    {
+      "line": 231,
+      "sql": "INSERT INTO t2 VALUES\n('Gaza'),('Jeddah'),('Beirut'),('Incheon'),('Tbilisi'),('Izmir'),\n('Quito'),('Riga'),('Freetown'),('Zagreb'),('Caracas'),('Orlando'),\n('Kingston'),('Turin'),('Xinyang'),('Osaka'),('Albany'),('Geneva'),\n('Omsk'),('Kazan'),('Quezon'),('Indore'),('Odessa'),('Xiamen'),\n('Winnipeg'),('Yakutsk'),('Nairobi'),('Ufa'),('Helsinki'),('Vilnius'),\n('Aden'),('Liverpool'),('Honolulu'),('Frankfurt'),('Glasgow'),\n('Vienna'),('Jackson'),('Jakarta'),('Sydney'),('Oslo'),('Novgorod'),\n('Norilsk'),('Izhevsk'),('Istanbul'),('Nice')"
+    },
+    {
+      "line": 241,
+      "sql": "CREATE TABLE t3 (c varchar(32)) ENGINE=MyISAM"
+    },
+    {
+      "line": 242,
+      "sql": "INSERT INTO t3 VALUES\n('Nicosia'),('Istanbul'),('Richmond'),('Stockholm'),('Dublin'),\n('Wichita'),('Warsaw'),('Glasgow'),('Winnipeg'),('Irkutsk'),('Quito'),\n('Xiamen'),('Berlin'),('Rome'),('Denver'),('Dallas'),('Kabul'),\n('Prague'),('Izhevsk'),('Tirana'),('Sofia'),('Detroit'),('Sorbonne')"
+    },
+    {
+      "line": 248,
+      "sql": "select count(*) from (\n  SELECT * FROM t1 LEFT OUTER JOIN t2 LEFT OUTER JOIN t3 ON b < c ON a > b\n  INTERSECT\n  SELECT * FROM t1 LEFT OUTER JOIN t2 LEFT OUTER JOIN t3 ON b < c ON a > b\n) a"
+    },
+    {
+      "line": 254,
+      "sql": "drop table t1,t2,t3"
+    },
+    {
+      "line": 256,
+      "sql": "CREATE TABLE t1 (a varchar(32) not null) ENGINE=MyISAM"
+    },
+    {
+      "line": 257,
+      "sql": "INSERT INTO t1 VALUES\n('Jakarta'),('Lisbon'),('Honolulu'),('Lusaka'),('Barcelona'),('Taipei'),\n('Brussels'),('Orlando'),('Osaka'),('Quito'),('Lima'),('Tunis'),\n('Unalaska'),('Rotterdam'),('Zagreb'),('Ufa'),('Ryazan'),('Xiamen'),\n('London'),('Izmir'),('Samara'),('Bern'),('Zhengzhou'),('Vladivostok'),\n('Yangon'),('Victoria'),('Warsaw'),('Luanda'),('Leon'),('Bangkok'),\n('Wellington'),('Zibo'),('Qiqihar'),('Delhi'),('Hamburg'),('Ottawa'),\n('Vaduz')"
+    },
+    {
+      "line": 266,
+      "sql": "CREATE TABLE t2 (b varchar(32) not null) ENGINE=MyISAM"
+    },
+    {
+      "line": 267,
+      "sql": "INSERT INTO t2 VALUES\n('Gaza'),('Jeddah'),('Beirut'),('Incheon'),('Tbilisi'),('Izmir'),\n('Quito'),('Riga'),('Freetown'),('Zagreb'),('Caracas'),('Orlando'),\n('Kingston'),('Turin'),('Xinyang'),('Osaka'),('Albany'),('Geneva'),\n('Omsk'),('Kazan'),('Quezon'),('Indore'),('Odessa'),('Xiamen'),\n('Winnipeg'),('Yakutsk'),('Nairobi'),('Ufa'),('Helsinki'),('Vilnius'),\n('Aden'),('Liverpool'),('Honolulu'),('Frankfurt'),('Glasgow'),\n('Vienna'),('Jackson'),('Jakarta'),('Sydney'),('Oslo'),('Novgorod'),\n('Norilsk'),('Izhevsk'),('Istanbul'),('Nice')"
+    },
+    {
+      "line": 277,
+      "sql": "CREATE TABLE t3 (c varchar(32) not null) ENGINE=MyISAM"
+    },
+    {
+      "line": 278,
+      "sql": "INSERT INTO t3 VALUES\n('Nicosia'),('Istanbul'),('Richmond'),('Stockholm'),('Dublin'),\n('Wichita'),('Warsaw'),('Glasgow'),('Winnipeg'),('Irkutsk'),('Quito'),\n('Xiamen'),('Berlin'),('Rome'),('Denver'),('Dallas'),('Kabul'),\n('Prague'),('Izhevsk'),('Tirana'),('Sofia'),('Detroit'),('Sorbonne')"
+    },
+    {
+      "line": 284,
+      "sql": "select count(*) from (\n  SELECT * FROM t1 LEFT OUTER JOIN t2 LEFT OUTER JOIN t3 ON b < c ON a > b\n  INTERSECT\n  SELECT * FROM t1 LEFT OUTER JOIN t2 LEFT OUTER JOIN t3 ON b < c ON a > b\n) a"
+    },
+    {
+      "line": 290,
+      "sql": "drop table t1,t2,t3"
+    },
+    {
+      "line": 297,
+      "sql": "create table t12(c1 int)"
+    },
+    {
+      "line": 298,
+      "sql": "insert into t12 values(1)"
+    },
+    {
+      "line": 299,
+      "sql": "insert into t12 values(2)"
+    },
+    {
+      "line": 300,
+      "sql": "create table t13(c1 int)"
+    },
+    {
+      "line": 301,
+      "sql": "insert into t13 values(1)"
+    },
+    {
+      "line": 302,
+      "sql": "insert into t13 values(3)"
+    },
+    {
+      "line": 303,
+      "sql": "create table t234(c1 int)"
+    },
+    {
+      "line": 304,
+      "sql": "insert into t234 values(2)"
+    },
+    {
+      "line": 305,
+      "sql": "insert into t234 values(3)"
+    },
+    {
+      "line": 306,
+      "sql": "insert into t234 values(4)"
+    },
+    {
+      "line": 309,
+      "sql": "select * from t13 union select * from t234 intersect select * from t12",
+      "sorted": true
+    },
+    {
+      "line": 311,
+      "sql": "drop table t12,t13,t234"
+    },
+    {
+      "line": 319,
+      "sql": "create table t1 (a int)"
+    },
+    {
+      "line": 320,
+      "sql": "insert into t1 values (3), (1), (7), (3), (2), (7), (4)"
+    },
+    {
+      "line": 321,
+      "sql": "create table t2 (a int)"
+    },
+    {
+      "line": 322,
+      "sql": "insert into t2 values (4), (5), (9), (1), (8), (9)"
+    },
+    {
+      "line": 323,
+      "sql": "create table t3 (a int)"
+    },
+    {
+      "line": 324,
+      "sql": "insert into t3 values (8), (1), (8), (2), (3), (7), (2)"
+    },
+    {
+      "line": 327,
+      "sql": "select * from t1 where a > 4\nunion all\nselect * from t2 where a < 5\nintersect\nselect * from t3 where a < 5",
+      "sorted": true
+    },
+    {
+      "line": 333,
+      "sql": "explain extended\nselect * from t1 where a > 4\nunion all\nselect * from t2 where a < 5\nintersect\nselect * from t3 where a < 5"
+    },
+    {
+      "line": 340,
+      "sql": "drop table t1,t2,t3"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a\tb",
+      "2\t2"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a\tb",
+      "2\t2"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tPRIMARY\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t3",
+      "2\tINTERSECT\tt2\tALL\tNULL\tNULL\tNULL\tNULL\t3",
+      "3\tINTERSECT\tt3\tALL\tNULL\tNULL\tNULL\tNULL\t3",
+      "NULL\tINTERSECT RESULT\t<intersect1,2,3>\tALL\tNULL\tNULL\tNULL\tNULL\tNULL"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t3\t100.00",
+      "2\tINTERSECT\tt2\tALL\tNULL\tNULL\tNULL\tNULL\t3\t100.00",
+      "3\tINTERSECT\tt3\tALL\tNULL\tNULL\tNULL\tNULL\t3\t100.00",
+      "NULL\tINTERSECT RESULT\t<intersect1,2,3>\tALL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t3\t100.00",
+      "2\tDERIVED\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t3\t100.00",
+      "3\tINTERSECT\tt2\tALL\tNULL\tNULL\tNULL\tNULL\t3\t100.00",
+      "4\tINTERSECT\tt3\tALL\tNULL\tNULL\tNULL\tNULL\t3\t100.00",
+      "NULL\tINTERSECT RESULT\t<intersect2,3,4>\tALL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL"
+    ],
+    [
+      "EXPLAIN",
+      "{",
+      "  \"query_block\": {",
+      "    \"union_result\": {",
+      "      \"table_name\": \"<intersect1,2,3>\",",
+      "      \"access_type\": \"ALL\",",
+      "      \"query_specifications\": [",
+      "        {",
+      "          \"query_block\": {",
+      "            \"select_id\": 1,",
+      "            \"cost\": \"COST_REPLACED\",",
+      "            \"nested_loop\": [",
+      "              {",
+      "                \"table\": {",
+      "                  \"table_name\": \"t1\",",
+      "                  \"access_type\": \"ALL\",",
+      "                  \"loops\": 1,",
+      "                  \"rows\": 3,",
+      "                  \"cost\": \"COST_REPLACED\",",
+      "                  \"filtered\": 100",
+      "                }",
+      "              }",
+      "            ]",
+      "          }",
+      "        },",
+      "        {",
+      "          \"query_block\": {",
+      "            \"select_id\": 2,",
+      "            \"operation\": \"INTERSECT\",",
+      "            \"cost\": \"COST_REPLACED\",",
+      "            \"nested_loop\": [",
+      "              {",
+      "                \"table\": {",
+      "                  \"table_name\": \"t2\",",
+      "                  \"access_type\": \"ALL\",",
+      "                  \"loops\": 1,",
+      "                  \"rows\": 3,",
+      "                  \"cost\": \"COST_REPLACED\",",
+      "                  \"filtered\": 100",
+      "                }",
+      "              }",
+      "            ]",
+      "          }",
+      "        },",
+      "        {",
+      "          \"query_block\": {",
+      "            \"select_id\": 3,",
+      "            \"operation\": \"INTERSECT\",",
+      "            \"cost\": \"COST_REPLACED\",",
+      "            \"nested_loop\": [",
+      "              {",
+      "                \"table\": {",
+      "                  \"table_name\": \"t3\",",
+      "                  \"access_type\": \"ALL\",",
+      "                  \"loops\": 1,",
+      "                  \"rows\": 3,",
+      "                  \"cost\": \"COST_REPLACED\",",
+      "                  \"filtered\": 100",
+      "                }",
+      "              }",
+      "            ]",
+      "          }",
+      "        }",
+      "      ]",
+      "    }",
+      "  }",
+      "}"
+    ],
+    [
+      "ANALYZE",
+      "{",
+      "  \"query_optimization\": {",
+      "    \"r_total_time_ms\": \"REPLACED\"",
+      "  },",
+      "  \"query_block\": {",
+      "    \"union_result\": {",
+      "      \"table_name\": \"<intersect1,2,3>\",",
+      "      \"access_type\": \"ALL\",",
+      "      \"r_loops\": 1,",
+      "      \"r_rows\": 1,",
+      "      \"query_specifications\": [",
+      "        {",
+      "          \"query_block\": {",
+      "            \"select_id\": 1,",
+      "            \"cost\": \"REPLACED\",",
+      "            \"r_loops\": 1,",
+      "            \"r_total_time_ms\": \"REPLACED\",",
+      "            \"nested_loop\": [",
+      "              {",
+      "                \"table\": {",
+      "                  \"table_name\": \"t1\",",
+      "                  \"access_type\": \"ALL\",",
+      "                  \"loops\": 1,",
+      "                  \"r_loops\": 1,",
+      "                  \"rows\": 3,",
+      "                  \"r_rows\": 3,",
+      "                  \"cost\": \"REPLACED\",",
+      "                  \"r_table_time_ms\": \"REPLACED\",",
+      "                  \"r_other_time_ms\": \"REPLACED\",",
+      "                  \"r_engine_stats\": REPLACED,",
+      "                  \"filtered\": 100,",
+      "                  \"r_total_filtered\": 100,",
+      "                  \"r_filtered\": 100",
+      "                }",
+      "              }",
+      "            ]",
+      "          }",
+      "        },",
+      "        {",
+      "          \"query_block\": {",
+      "            \"select_id\": 2,",
+      "            \"operation\": \"INTERSECT\",",
+      "            \"cost\": \"REPLACED\",",
+      "            \"r_loops\": 1,",
+      "            \"r_total_time_ms\": \"REPLACED\",",
+      "            \"nested_loop\": [",
+      "              {",
+      "                \"table\": {",
+      "                  \"table_name\": \"t2\",",
+      "                  \"access_type\": \"ALL\",",
+      "                  \"loops\": 1,",
+      "                  \"r_loops\": 1,",
+      "                  \"rows\": 3,",
+      "                  \"r_rows\": 3,",
+      "                  \"cost\": \"REPLACED\",",
+      "                  \"r_table_time_ms\": \"REPLACED\",",
+      "                  \"r_other_time_ms\": \"REPLACED\",",
+      "                  \"r_engine_stats\": REPLACED,",
+      "                  \"filtered\": 100,",
+      "                  \"r_total_filtered\": 100,",
+      "                  \"r_filtered\": 100",
+      "                }",
+      "              }",
+      "            ]",
+      "          }",
+      "        },",
+      "        {",
+      "          \"query_block\": {",
+      "            \"select_id\": 3,",
+      "            \"operation\": \"INTERSECT\",",
+      "            \"cost\": \"REPLACED\",",
+      "            \"r_loops\": 1,",
+      "            \"r_total_time_ms\": \"REPLACED\",",
+      "            \"nested_loop\": [",
+      "              {",
+      "                \"table\": {",
+      "                  \"table_name\": \"t3\",",
+      "                  \"access_type\": \"ALL\",",
+      "                  \"loops\": 1,",
+      "                  \"r_loops\": 1,",
+      "                  \"rows\": 3,",
+      "                  \"r_rows\": 3,",
+      "                  \"cost\": \"REPLACED\",",
+      "                  \"r_table_time_ms\": \"REPLACED\",",
+      "                  \"r_other_time_ms\": \"REPLACED\",",
+      "                  \"r_engine_stats\": REPLACED,",
+      "                  \"filtered\": 100,",
+      "                  \"r_total_filtered\": 100,",
+      "                  \"r_filtered\": 100",
+      "                }",
+      "              }",
+      "            ]",
+      "          }",
+      "        }",
+      "      ]",
+      "    }",
+      "  }",
+      "}"
+    ],
+    [
+      "ANALYZE",
+      "{",
+      "  \"query_optimization\": {",
+      "    \"r_total_time_ms\": \"REPLACED\"",
+      "  },",
+      "  \"query_block\": {",
+      "    \"select_id\": 1,",
+      "    \"cost\": \"REPLACED\",",
+      "    \"r_loops\": 1,",
+      "    \"r_total_time_ms\": \"REPLACED\",",
+      "    \"nested_loop\": [",
+      "      {",
+      "        \"table\": {",
+      "          \"table_name\": \"<derived2>\",",
+      "          \"access_type\": \"ALL\",",
+      "          \"loops\": 1,",
+      "          \"r_loops\": 1,",
+      "          \"rows\": 3,",
+      "          \"r_rows\": 1,",
+      "          \"cost\": \"REPLACED\",",
+      "          \"r_table_time_ms\": \"REPLACED\",",
+      "          \"r_other_time_ms\": \"REPLACED\",",
+      "          \"filtered\": 100,",
+      "          \"r_total_filtered\": 100,",
+      "          \"r_filtered\": 100,",
+      "          \"materialized\": {",
+      "            \"query_block\": {",
+      "              \"union_result\": {",
+      "                \"table_name\": \"<intersect2,3,4>\",",
+      "                \"access_type\": \"ALL\",",
+      "                \"r_loops\": 1,",
+      "                \"r_rows\": 1,",
+      "                \"query_specifications\": [",
+      "                  {",
+      "                    \"query_block\": {",
+      "                      \"select_id\": 2,",
+      "                      \"cost\": \"REPLACED\",",
+      "                      \"r_loops\": 1,",
+      "                      \"r_total_time_ms\": \"REPLACED\",",
+      "                      \"nested_loop\": [",
+      "                        {",
+      "                          \"table\": {",
+      "                            \"table_name\": \"t1\",",
+      "                            \"access_type\": \"ALL\",",
+      "                            \"loops\": 1,",
+      "                            \"r_loops\": 1,",
+      "                            \"rows\": 3,",
+      "                            \"r_rows\": 3,",
+      "                            \"cost\": \"REPLACED\",",
+      "                            \"r_table_time_ms\": \"REPLACED\",",
+      "                            \"r_other_time_ms\": \"REPLACED\",",
+      "                            \"r_engine_stats\": REPLACED,",
+      "                            \"filtered\": 100,",
+      "                            \"r_total_filtered\": 100,",
+      "                            \"r_filtered\": 100",
+      "                          }",
+      "                        }",
+      "                      ]",
+      "                    }",
+      "                  },",
+      "                  {",
+      "                    \"query_block\": {",
+      "                      \"select_id\": 3,",
+      "                      \"operation\": \"INTERSECT\",",
+      "                      \"cost\": \"REPLACED\",",
+      "                      \"r_loops\": 1,",
+      "                      \"r_total_time_ms\": \"REPLACED\",",
+      "                      \"nested_loop\": [",
+      "                        {",
+      "                          \"table\": {",
+      "                            \"table_name\": \"t2\",",
+      "                            \"access_type\": \"ALL\",",
+      "                            \"loops\": 1,",
+      "                            \"r_loops\": 1,",
+      "                            \"rows\": 3,",
+      "                            \"r_rows\": 3,",
+      "                            \"cost\": \"REPLACED\",",
+      "                            \"r_table_time_ms\": \"REPLACED\",",
+      "                            \"r_other_time_ms\": \"REPLACED\",",
+      "                            \"r_engine_stats\": REPLACED,",
+      "                            \"filtered\": 100,",
+      "                            \"r_total_filtered\": 100,",
+      "                            \"r_filtered\": 100",
+      "                          }",
+      "                        }",
+      "                      ]",
+      "                    }",
+      "                  },",
+      "                  {",
+      "                    \"query_block\": {",
+      "                      \"select_id\": 4,",
+      "                      \"operation\": \"INTERSECT\",",
+      "                      \"cost\": \"REPLACED\",",
+      "                      \"r_loops\": 1,",
+      "                      \"r_total_time_ms\": \"REPLACED\",",
+      "                      \"nested_loop\": [",
+      "                        {",
+      "                          \"table\": {",
+      "                            \"table_name\": \"t3\",",
+      "                            \"access_type\": \"ALL\",",
+      "                            \"loops\": 1,",
+      "                            \"r_loops\": 1,",
+      "                            \"rows\": 3,",
+      "                            \"r_rows\": 3,",
+      "                            \"cost\": \"REPLACED\",",
+      "                            \"r_table_time_ms\": \"REPLACED\",",
+      "                            \"r_other_time_ms\": \"REPLACED\",",
+      "                            \"r_engine_stats\": REPLACED,",
+      "                            \"filtered\": 100,",
+      "                            \"r_total_filtered\": 100,",
+      "                            \"r_filtered\": 100",
+      "                          }",
+      "                        }",
+      "                      ]",
+      "                    }",
+      "                  }",
+      "                ]",
+      "              }",
+      "            }",
+      "          }",
+      "        }",
+      "      }",
+      "    ]",
+      "  }",
+      "}"
+    ],
+    [
+      "a\tb",
+      "2\t2"
+    ],
+    [],
+    [
+      "a\tb",
+      "2\t2"
+    ],
+    [
+      "a\tb",
+      "2\t2"
+    ],
+    [],
+    [
+      "a\tb",
+      "2\t2"
+    ],
+    [
+      "a\tb",
+      "2\t2"
+    ],
+    [
+      "a\tb",
+      "2\t2"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tPRIMARY\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t3",
+      "2\tINTERSECT\tt2\tALL\tNULL\tNULL\tNULL\tNULL\t3",
+      "2\tINTERSECT\tt3\tALL\tNULL\tNULL\tNULL\tNULL\t3\tUsing join buffer (flat, BNL join)",
+      "NULL\tINTERSECT RESULT\t<intersect1,2>\tALL\tNULL\tNULL\tNULL\tNULL\tNULL"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t3\t100.00",
+      "2\tINTERSECT\tt2\tALL\tNULL\tNULL\tNULL\tNULL\t3\t100.00",
+      "2\tINTERSECT\tt3\tALL\tNULL\tNULL\tNULL\tNULL\t3\t100.00\tUsing join buffer (flat, BNL join)",
+      "NULL\tINTERSECT RESULT\t<intersect1,2>\tALL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t3\t100.00",
+      "2\tDERIVED\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t3\t100.00",
+      "3\tINTERSECT\tt2\tALL\tNULL\tNULL\tNULL\tNULL\t3\t100.00",
+      "3\tINTERSECT\tt3\tALL\tNULL\tNULL\tNULL\tNULL\t3\t100.00\tUsing join buffer (flat, BNL join)",
+      "NULL\tINTERSECT RESULT\t<intersect2,3>\tALL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL"
+    ],
+    [],
+    [
+      "EXPLAIN",
+      "{",
+      "  \"query_block\": {",
+      "    \"union_result\": {",
+      "      \"table_name\": \"<intersect1,2>\",",
+      "      \"access_type\": \"ALL\",",
+      "      \"query_specifications\": [",
+      "        {",
+      "          \"query_block\": {",
+      "            \"select_id\": 1,",
+      "            \"cost\": \"COST_REPLACED\",",
+      "            \"nested_loop\": [",
+      "              {",
+      "                \"table\": {",
+      "                  \"table_name\": \"t1\",",
+      "                  \"access_type\": \"ALL\",",
+      "                  \"loops\": 1,",
+      "                  \"rows\": 3,",
+      "                  \"cost\": \"COST_REPLACED\",",
+      "                  \"filtered\": 100",
+      "                }",
+      "              }",
+      "            ]",
+      "          }",
+      "        },",
+      "        {",
+      "          \"query_block\": {",
+      "            \"select_id\": 2,",
+      "            \"operation\": \"INTERSECT\",",
+      "            \"cost\": \"COST_REPLACED\",",
+      "            \"nested_loop\": [",
+      "              {",
+      "                \"table\": {",
+      "                  \"table_name\": \"t2\",",
+      "                  \"access_type\": \"ALL\",",
+      "                  \"loops\": 1,",
+      "                  \"rows\": 3,",
+      "                  \"cost\": \"COST_REPLACED\",",
+      "                  \"filtered\": 100",
+      "                }",
+      "              },",
+      "              {",
+      "                \"block-nl-join\": {",
+      "                  \"table\": {",
+      "                    \"table_name\": \"t3\",",
+      "                    \"access_type\": \"ALL\",",
+      "                    \"loops\": 3,",
+      "                    \"rows\": 3,",
+      "                    \"cost\": \"COST_REPLACED\",",
+      "                    \"filtered\": 100",
+      "                  },",
+      "                  \"buffer_type\": \"flat\",",
+      "                  \"buffer_size\": \"256KiB\",",
+      "                  \"join_type\": \"BNL\"",
+      "                }",
+      "              }",
+      "            ]",
+      "          }",
+      "        }",
+      "      ]",
+      "    }",
+      "  }",
+      "}"
+    ],
+    [
+      "ANALYZE",
+      "{",
+      "  \"query_optimization\": {",
+      "    \"r_total_time_ms\": \"REPLACED\"",
+      "  },",
+      "  \"query_block\": {",
+      "    \"union_result\": {",
+      "      \"table_name\": \"<intersect1,2>\",",
+      "      \"access_type\": \"ALL\",",
+      "      \"r_loops\": 1,",
+      "      \"r_rows\": 1,",
+      "      \"query_specifications\": [",
+      "        {",
+      "          \"query_block\": {",
+      "            \"select_id\": 1,",
+      "            \"cost\": \"REPLACED\",",
+      "            \"r_loops\": 1,",
+      "            \"r_total_time_ms\": \"REPLACED\",",
+      "            \"nested_loop\": [",
+      "              {",
+      "                \"table\": {",
+      "                  \"table_name\": \"t1\",",
+      "                  \"access_type\": \"ALL\",",
+      "                  \"loops\": 1,",
+      "                  \"r_loops\": 1,",
+      "                  \"rows\": 3,",
+      "                  \"r_rows\": 3,",
+      "                  \"cost\": \"REPLACED\",",
+      "                  \"r_table_time_ms\": \"REPLACED\",",
+      "                  \"r_other_time_ms\": \"REPLACED\",",
+      "                  \"r_engine_stats\": REPLACED,",
+      "                  \"filtered\": 100,",
+      "                  \"r_total_filtered\": 100,",
+      "                  \"r_filtered\": 100",
+      "                }",
+      "              }",
+      "            ]",
+      "          }",
+      "        },",
+      "        {",
+      "          \"query_block\": {",
+      "            \"select_id\": 2,",
+      "            \"operation\": \"INTERSECT\",",
+      "            \"cost\": \"REPLACED\",",
+      "            \"r_loops\": 1,",
+      "            \"r_total_time_ms\": \"REPLACED\",",
+      "            \"nested_loop\": [",
+      "              {",
+      "                \"table\": {",
+      "                  \"table_name\": \"t2\",",
+      "                  \"access_type\": \"ALL\",",
+      "                  \"loops\": 1,",
+      "                  \"r_loops\": 1,",
+      "                  \"rows\": 3,",
+      "                  \"r_rows\": 3,",
+      "                  \"cost\": \"REPLACED\",",
+      "                  \"r_table_time_ms\": \"REPLACED\",",
+      "                  \"r_other_time_ms\": \"REPLACED\",",
+      "                  \"r_engine_stats\": REPLACED,",
+      "                  \"filtered\": 100,",
+      "                  \"r_total_filtered\": 100,",
+      "                  \"r_filtered\": 100",
+      "                }",
+      "              },",
+      "              {",
+      "                \"block-nl-join\": {",
+      "                  \"table\": {",
+      "                    \"table_name\": \"t3\",",
+      "                    \"access_type\": \"ALL\",",
+      "                    \"loops\": 3,",
+      "                    \"r_loops\": 1,",
+      "                    \"rows\": 3,",
+      "                    \"r_rows\": 3,",
+      "                    \"cost\": \"REPLACED\",",
+      "                    \"r_table_time_ms\": \"REPLACED\",",
+      "                    \"r_other_time_ms\": \"REPLACED\",",
+      "                    \"r_engine_stats\": REPLACED,",
+      "                    \"filtered\": 100,",
+      "                    \"r_total_filtered\": 100,",
+      "                    \"r_filtered\": 100",
+      "                  },",
+      "                  \"buffer_type\": \"flat\",",
+      "                  \"buffer_size\": \"256KiB\",",
+      "                  \"join_type\": \"BNL\",",
+      "                  \"r_loops\": 3,",
+      "                  \"r_filtered\": 100,",
+      "                  \"r_unpack_time_ms\": \"REPLACED\",",
+      "                  \"r_other_time_ms\": \"REPLACED\",",
+      "                  \"r_effective_rows\": 3",
+      "                }",
+      "              }",
+      "            ]",
+      "          }",
+      "        }",
+      "      ]",
+      "    }",
+      "  }",
+      "}"
+    ],
+    [
+      "ANALYZE",
+      "{",
+      "  \"query_optimization\": {",
+      "    \"r_total_time_ms\": \"REPLACED\"",
+      "  },",
+      "  \"query_block\": {",
+      "    \"select_id\": 1,",
+      "    \"cost\": \"REPLACED\",",
+      "    \"r_loops\": 1,",
+      "    \"r_total_time_ms\": \"REPLACED\",",
+      "    \"nested_loop\": [",
+      "      {",
+      "        \"table\": {",
+      "          \"table_name\": \"<derived2>\",",
+      "          \"access_type\": \"ALL\",",
+      "          \"loops\": 1,",
+      "          \"r_loops\": 1,",
+      "          \"rows\": 3,",
+      "          \"r_rows\": 1,",
+      "          \"cost\": \"REPLACED\",",
+      "          \"r_table_time_ms\": \"REPLACED\",",
+      "          \"r_other_time_ms\": \"REPLACED\",",
+      "          \"filtered\": 100,",
+      "          \"r_total_filtered\": 100,",
+      "          \"r_filtered\": 100,",
+      "          \"materialized\": {",
+      "            \"query_block\": {",
+      "              \"union_result\": {",
+      "                \"table_name\": \"<intersect2,3>\",",
+      "                \"access_type\": \"ALL\",",
+      "                \"r_loops\": 1,",
+      "                \"r_rows\": 1,",
+      "                \"query_specifications\": [",
+      "                  {",
+      "                    \"query_block\": {",
+      "                      \"select_id\": 2,",
+      "                      \"cost\": \"REPLACED\",",
+      "                      \"r_loops\": 1,",
+      "                      \"r_total_time_ms\": \"REPLACED\",",
+      "                      \"nested_loop\": [",
+      "                        {",
+      "                          \"table\": {",
+      "                            \"table_name\": \"t1\",",
+      "                            \"access_type\": \"ALL\",",
+      "                            \"loops\": 1,",
+      "                            \"r_loops\": 1,",
+      "                            \"rows\": 3,",
+      "                            \"r_rows\": 3,",
+      "                            \"cost\": \"REPLACED\",",
+      "                            \"r_table_time_ms\": \"REPLACED\",",
+      "                            \"r_other_time_ms\": \"REPLACED\",",
+      "                            \"r_engine_stats\": REPLACED,",
+      "                            \"filtered\": 100,",
+      "                            \"r_total_filtered\": 100,",
+      "                            \"r_filtered\": 100",
+      "                          }",
+      "                        }",
+      "                      ]",
+      "                    }",
+      "                  },",
+      "                  {",
+      "                    \"query_block\": {",
+      "                      \"select_id\": 3,",
+      "                      \"operation\": \"INTERSECT\",",
+      "                      \"cost\": \"REPLACED\",",
+      "                      \"r_loops\": 1,",
+      "                      \"r_total_time_ms\": \"REPLACED\",",
+      "                      \"nested_loop\": [",
+      "                        {",
+      "                          \"table\": {",
+      "                            \"table_name\": \"t2\",",
+      "                            \"access_type\": \"ALL\",",
+      "                            \"loops\": 1,",
+      "                            \"r_loops\": 1,",
+      "                            \"rows\": 3,",
+      "                            \"r_rows\": 3,",
+      "                            \"cost\": \"REPLACED\",",
+      "                            \"r_table_time_ms\": \"REPLACED\",",
+      "                            \"r_other_time_ms\": \"REPLACED\",",
+      "                            \"r_engine_stats\": REPLACED,",
+      "                            \"filtered\": 100,",
+      "                            \"r_total_filtered\": 100,",
+      "                            \"r_filtered\": 100",
+      "                          }",
+      "                        },",
+      "                        {",
+      "                          \"block-nl-join\": {",
+      "                            \"table\": {",
+      "                              \"table_name\": \"t3\",",
+      "                              \"access_type\": \"ALL\",",
+      "                              \"loops\": 3,",
+      "                              \"r_loops\": 1,",
+      "                              \"rows\": 3,",
+      "                              \"r_rows\": 3,",
+      "                              \"cost\": \"REPLACED\",",
+      "                              \"r_table_time_ms\": \"REPLACED\",",
+      "                              \"r_other_time_ms\": \"REPLACED\",",
+      "                              \"r_engine_stats\": REPLACED,",
+      "                              \"filtered\": 100,",
+      "                              \"r_total_filtered\": 100,",
+      "                              \"r_filtered\": 100",
+      "                            },",
+      "                            \"buffer_type\": \"flat\",",
+      "                            \"buffer_size\": \"256KiB\",",
+      "                            \"join_type\": \"BNL\",",
+      "                            \"r_loops\": 3,",
+      "                            \"r_filtered\": 100,",
+      "                            \"r_unpack_time_ms\": \"REPLACED\",",
+      "                            \"r_other_time_ms\": \"REPLACED\",",
+      "                            \"r_effective_rows\": 3",
+      "                          }",
+      "                        }",
+      "                      ]",
+      "                    }",
+      "                  }",
+      "                ]",
+      "              }",
+      "            }",
+      "          }",
+      "        }",
+      "      }",
+      "    ]",
+      "  }",
+      "}"
+    ],
+    [],
+    [
+      "a\tb",
+      "2\t2"
+    ],
+    [],
+    [
+      "a\tb",
+      "2\t2"
+    ],
+    [
+      "a\tb",
+      "2\t2"
+    ],
+    [],
+    [
+      "a\tb",
+      "2\t2"
+    ],
+    [
+      "a\tb",
+      "2\t2"
+    ],
+    [],
+    [
+      "a",
+      "1"
+    ],
+    [
+      "1",
+      "1"
+    ],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'into @v) intersect (select 1 from dual)' at line 1"
+    ],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'intersect select 1 from dual' at line 1"
+    ],
+    [
+      "a",
+      "1",
+      "1"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a\tb\tb1",
+      "2\tfgh\tdffggtt"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a\tb",
+      "2\t2"
+    ],
+    [
+      "a\tb",
+      "2\t2"
+    ],
+    [],
+    [
+      "a\tb",
+      "2\t2"
+    ],
+    [
+      "a\tb",
+      "2\t2"
+    ],
+    [],
+    [
+      "a\tb",
+      "2\t2"
+    ],
+    [
+      "a\tb",
+      "2\t2"
+    ],
+    [],
+    [
+      "Table\tCreate Table",
+      "t4\tCREATE TABLE `t4` (",
+      "  `a` int(11) DEFAULT NULL,",
+      "  `b` blob DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a\tb",
+      "2\t2",
+      "3\t3",
+      "4\t4"
+    ],
+    [
+      "a\tb",
+      "3\t3",
+      "4\t4"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a\tb",
+      "2\t2",
+      "3\t3",
+      "4\t4"
+    ],
+    [
+      "a\tb",
+      "3\t3",
+      "4\t4"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a\tb",
+      "3\t3",
+      "4\t4",
+      "5\t5",
+      "6\t6"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00",
+      "5\tUNION\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00",
+      "2\tDERIVED\tt2\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00",
+      "3\tINTERSECT\tt3\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00",
+      "NULL\tINTERSECT RESULT\t<intersect2,3>\tALL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL",
+      "4\tUNION\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tNo tables used",
+      "NULL\tUNION RESULT\t<union1,5,4>\tALL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL"
+    ],
+    [
+      "e\tf",
+      "3\t3",
+      "4\t4",
+      "5\t5",
+      "6\t6"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt3\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00",
+      "2\tINTERSECT\tt2\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00",
+      "3\tUNION\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00",
+      "4\tUNION\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tNo tables used",
+      "NULL\tUNIT RESULT\t<unit1,2,3,4>\tALL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL"
+    ],
+    [
+      "a\tb",
+      "3\t3",
+      "4\t4",
+      "5\t5",
+      "6\t6"
+    ],
+    [],
+    [
+      "a\tb",
+      "5\t5",
+      "6\t6",
+      "3\t3",
+      "4\t4"
+    ],
+    [
+      "a\tb",
+      "5\t5",
+      "6\t6",
+      "3\t3",
+      "4\t4"
+    ],
+    [],
+    [
+      "b\ta\tb+1",
+      "3\t3\t4",
+      "4\t4\t5",
+      "5\t5\t6",
+      "6\t6\t7"
+    ],
+    [
+      "b\ta\tb+1",
+      "4\t4\t5",
+      "5\t5\t6",
+      "6\t6\t7"
+    ],
+    [],
+    [
+      "a\tb",
+      "3\t3",
+      "4\t4",
+      "5\t5",
+      "6\t6"
+    ],
+    [
+      "a\tb",
+      "3\t3",
+      "4\t4",
+      "5\t5",
+      "6\t6"
+    ],
+    [],
+    [],
+    [
+      "a\tb",
+      "3\t3",
+      "4\t4",
+      "5\t5",
+      "6\t6"
+    ],
+    [
+      "a\tb",
+      "3\t3",
+      "4\t4",
+      "5\t5",
+      "6\t6"
+    ],
+    [],
+    [
+      "View\tCreate View\tcharacter_set_client\tcollation_connection",
+      "v1\tCREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `v1` AS (select `t1`.`a` AS `a`,`t1`.`b` AS `b` from `t1`) union select `__6`.`c` AS `c`,`__6`.`d` AS `d` from ((select `t2`.`c` AS `c`,`t2`.`d` AS `d` from `t2`) intersect (select `t3`.`e` AS `e`,`t3`.`f` AS `f` from `t3`)) `__6` union (select 4 AS `4`,4 AS `4`)\tlatin1\tlatin1_swedish_ci"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "i"
+    ],
+    [
+      "i"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "count(*)",
+      "14848"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "count(*)",
+      "14848"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "c1",
+      "1",
+      "2",
+      "3"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "1",
+      "7",
+      "7"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tPRIMARY\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t7\t100.00\tUsing where",
+      "4\tUNION\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t6\t100.00",
+      "2\tDERIVED\tt2\tALL\tNULL\tNULL\tNULL\tNULL\t6\t100.00\tUsing where",
+      "3\tINTERSECT\tt3\tALL\tNULL\tNULL\tNULL\tNULL\t7\t100.00\tUsing where",
+      "NULL\tINTERSECT RESULT\t<intersect2,3>\tALL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL"
+    ],
+    []
+  ]
+}

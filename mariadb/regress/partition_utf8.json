@@ -1,0 +1,171 @@
+{
+  "name": "partition_utf8",
+  "category": "other",
+  "source": "mysql-test/main/partition_utf8.test",
+  "statement_li": [
+    {
+      "line": 3,
+      "sql": "set names utf8"
+    },
+    {
+      "line": 4,
+      "sql": "create table t1 (a varchar(2) character set cp1250)\npartition by list columns (a)\n( partition p0 values in (0x81))"
+    },
+    {
+      "line": 7,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 8,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 9,
+      "sql": "create table t1 (a varchar(2) character set cp1250)\npartition by list columns (a)\n( partition p0 values in (0x80))"
+    },
+    {
+      "line": 12,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 13,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 19,
+      "sql": "create table t1 (a varchar(1500), b varchar(1570))\npartition by list columns(a,b)\n( partition p0 values in (('a','b')))"
+    },
+    {
+      "line": 23,
+      "sql": "create table t1 (a varchar(1023) character set utf8mb3 collate utf8mb3_spanish2_ci)\npartition by range columns(a)\n( partition p0 values less than ('CZ'),\n  partition p1 values less than ('CH'),\n  partition p2 values less than ('D'))"
+    },
+    {
+      "line": 28,
+      "sql": "insert into t1 values ('czz'),('chi'),('ci'),('cg')"
+    },
+    {
+      "line": 29,
+      "sql": "select * from t1 where a between 'cg' AND 'ci'"
+    },
+    {
+      "line": 30,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 35,
+      "sql": "create table t1 (a varchar(2) character set ucs2)\npartition by list columns (a)\n(partition p0 values in (0x2020),\n partition p1 values in (''))"
+    },
+    {
+      "line": 39,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 40,
+      "sql": "insert into t1 values ('')"
+    },
+    {
+      "line": 41,
+      "sql": "insert into t1 values (_ucs2 0x2020)"
+    },
+    {
+      "line": 42,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 52,
+      "sql": "SET NAMES utf8"
+    },
+    {
+      "line": 55,
+      "sql": "CREATE OR REPLACE TABLE t1 (a CHAR(10)) CHARACTER SET latin1\n  PARTITION BY LIST COLUMNS (a) (PARTITION p0 VALUES IN ('Б'))"
+    },
+    {
+      "line": 59,
+      "sql": "CREATE OR REPLACE TABLE t1 (a TIME)\n  PARTITION BY LIST COLUMNS (a) (PARTITION p0 VALUES IN ('Б'))"
+    },
+    {
+      "line": 74,
+      "sql": "CREATE TABLE t1 (a VARBINARY(10)) CHARACTER SET utf8\n  PARTITION BY LIST COLUMNS (a) (PARTITION p0 VALUES IN (0xFF))"
+    },
+    {
+      "line": 76,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 77,
+      "sql": "SELECT PARTITION_DESCRIPTION FROM INFORMATION_SCHEMA.PARTITIONS WHERE TABLE_NAME='t1'"
+    },
+    {
+      "line": 78,
+      "sql": "DROP TABLE t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` varchar(2) CHARACTER SET cp1250 COLLATE cp1250_general_ci DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci",
+      " PARTITION BY LIST  COLUMNS(`a`)",
+      "(PARTITION `p0` VALUES IN (_cp1250 0x81) ENGINE = MyISAM)"
+    ],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` varchar(2) CHARACTER SET cp1250 COLLATE cp1250_general_ci DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci",
+      " PARTITION BY LIST  COLUMNS(`a`)",
+      "(PARTITION `p0` VALUES IN ('€') ENGINE = MyISAM)"
+    ],
+    [],
+    [
+      "ERROR HY000: The total length of the partitioning fields is too large"
+    ],
+    [],
+    [],
+    [
+      "a",
+      "ci",
+      "cg"
+    ],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` varchar(2) CHARACTER SET ucs2 COLLATE ucs2_uca1400_ai_ci DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci",
+      " PARTITION BY LIST  COLUMNS(`a`)",
+      "(PARTITION `p0` VALUES IN ('†') ENGINE = MyISAM,",
+      " PARTITION `p1` VALUES IN ('') ENGINE = MyISAM)"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ERROR HY000: This partition function is not allowed"
+    ],
+    [
+      "ERROR HY000: This partition function is not allowed"
+    ],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` varbinary(10) DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci",
+      " PARTITION BY LIST  COLUMNS(`a`)",
+      "(PARTITION `p0` VALUES IN (_binary 0xff) ENGINE = MyISAM)"
+    ],
+    [
+      "PARTITION_DESCRIPTION",
+      "_binary 0xff"
+    ],
+    []
+  ]
+}

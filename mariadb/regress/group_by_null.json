@@ -1,0 +1,32 @@
+{
+  "name": "group_by_null",
+  "category": "query",
+  "source": "mysql-test/main/group_by_null.test",
+  "statement_li": [
+    {
+      "line": 4,
+      "sql": "create table t1 (a int)"
+    },
+    {
+      "line": 5,
+      "sql": "insert into t1 values (1),(2)"
+    },
+    {
+      "line": 6,
+      "sql": "select max('foo') from t1 group by value(a), extractvalue('bar','qux') order by \"v\""
+    },
+    {
+      "line": 7,
+      "sql": "drop table t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "max('foo')",
+      "foo"
+    ],
+    []
+  ]
+}

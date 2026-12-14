@@ -1,0 +1,75 @@
+{
+  "name": "mdev19198",
+  "category": "other",
+  "source": "mysql-test/main/mdev19198.test",
+  "statement_li": [
+    {
+      "line": 1,
+      "sql": "CREATE TABLE t1 (c INT)"
+    },
+    {
+      "line": 2,
+      "sql": "CREATE TABLE t2 (c INT)"
+    },
+    {
+      "line": 4,
+      "sql": "LOCK TABLES t1 WRITE, t2 READ"
+    },
+    {
+      "line": 5,
+      "sql": "CREATE TABLE IF NOT EXISTS t1 LIKE t2"
+    },
+    {
+      "line": 6,
+      "sql": "UNLOCK TABLES"
+    },
+    {
+      "line": 8,
+      "sql": "LOCK TABLES t1 READ , t2 READ"
+    },
+    {
+      "line": 10,
+      "sql": "CREATE TABLE IF NOT EXISTS t1 LIKE t2"
+    },
+    {
+      "line": 12,
+      "sql": "CREATE TABLE IF NOT EXISTS t1 (a int)"
+    },
+    {
+      "line": 14,
+      "sql": "CREATE TABLE IF NOT EXISTS t1 select * from t2"
+    },
+    {
+      "line": 15,
+      "sql": "UNLOCK TABLES"
+    },
+    {
+      "line": 17,
+      "sql": "CREATE TABLE IF NOT EXISTS t1 LIKE t2"
+    },
+    {
+      "line": 19,
+      "sql": "DROP TABLES t1,t2"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ERROR HY000: Table 't1' was locked with a READ lock and can't be updated"
+    ],
+    [
+      "ERROR HY000: Table 't1' was locked with a READ lock and can't be updated"
+    ],
+    [
+      "ERROR HY000: Table 't1' was locked with a READ lock and can't be updated"
+    ],
+    [],
+    [],
+    []
+  ]
+}

@@ -1,0 +1,273 @@
+{
+  "name": "mdev-36094-rowid-filter-reverse-scan",
+  "category": "other",
+  "source": "mysql-test/main/mdev-36094-rowid-filter-reverse-scan.test",
+  "statement_li": [
+    {
+      "line": 1,
+      "sql": "create table t1 (a int, b int)"
+    },
+    {
+      "line": 3,
+      "sql": "insert into t1 (a, b) values\n  (1, 1000),\n  (2, 2000),\n  (3, 3000),\n  (4, 4000),\n  (5, 5000),\n  (6, 6000),\n  (7, 7000),\n  (8, 8000),\n  (9, 9000),\n  (10, 10000)"
+    },
+    {
+      "line": 15,
+      "sql": "create index t1_a on t1 (a)"
+    },
+    {
+      "line": 16,
+      "sql": "create index t1_b on t1 (b)"
+    },
+    {
+      "line": 19,
+      "sql": "set @old_where_cost=@@optimizer_where_cost"
+    },
+    {
+      "line": 20,
+      "sql": "set session optimizer_where_cost=10"
+    },
+    {
+      "line": 23,
+      "sql": "explain format=json select * from t1 where t1.a between 3 and 8 and t1.b between 4000 and 4100 order by t1.b desc"
+    },
+    {
+      "line": 24,
+      "sql": "select * from t1 where t1.a between 3 and 8 and t1.b between 4000 and 4100 order by t1.b desc"
+    },
+    {
+      "line": 26,
+      "sql": "flush status"
+    },
+    {
+      "line": 27,
+      "sql": "select * from t1 where t1.a between 3 and 8 and t1.b between 4000 and 4100 order by t1.b desc"
+    },
+    {
+      "line": 28,
+      "sql": "SELECT * FROM information_schema.SESSION_STATUS WHERE VARIABLE_NAME LIKE '%icp%'"
+    },
+    {
+      "line": 32,
+      "sql": "explain format=json select * from t1 where t1.a between 2 and 9 and t1.b between 4000 and 5001 order by t1.b desc"
+    },
+    {
+      "line": 33,
+      "sql": "select * from t1 where t1.a between 2 and 9 and t1.b between 4000 and 5001 order by t1.b desc"
+    },
+    {
+      "line": 35,
+      "sql": "flush status"
+    },
+    {
+      "line": 36,
+      "sql": "select * from t1 where t1.a between 2 and 9 and t1.b between 4000 and 5001 order by t1.b desc"
+    },
+    {
+      "line": 37,
+      "sql": "SELECT * FROM information_schema.SESSION_STATUS WHERE VARIABLE_NAME LIKE '%icp%'"
+    },
+    {
+      "line": 40,
+      "sql": "set @old_optimizer_switch=@@optimizer_switch"
+    },
+    {
+      "line": 41,
+      "sql": "set optimizer_switch='index_condition_pushdown=off'"
+    },
+    {
+      "line": 43,
+      "sql": "explain format=json select * from t1 where t1.a between 3 and 8 and t1.b between 4000 and 4100 order by t1.b desc"
+    },
+    {
+      "line": 44,
+      "sql": "select * from t1 where t1.a between 3 and 8 and t1.b between 4000 and 4100 order by t1.b desc"
+    },
+    {
+      "line": 46,
+      "sql": "flush status"
+    },
+    {
+      "line": 47,
+      "sql": "select * from t1 where t1.a between 2 and 9 and t1.b between 4000 and 5001 order by t1.b desc"
+    },
+    {
+      "line": 48,
+      "sql": "SELECT * FROM information_schema.SESSION_STATUS WHERE VARIABLE_NAME LIKE '%icp%'"
+    },
+    {
+      "line": 51,
+      "sql": "set optimizer_switch=@old_optimizer_switch"
+    },
+    {
+      "line": 52,
+      "sql": "set session optimizer_where_cost=@old_where_cost"
+    },
+    {
+      "line": 53,
+      "sql": "drop table t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "EXPLAIN",
+      "{",
+      "  \"query_block\": {",
+      "    \"select_id\": 1,",
+      "    \"cost\": \"COST_REPLACED\",",
+      "    \"nested_loop\": [",
+      "      {",
+      "        \"table\": {",
+      "          \"table_name\": \"t1\",",
+      "          \"access_type\": \"range\",",
+      "          \"possible_keys\": [\"t1_a\", \"t1_b\"],",
+      "          \"key\": \"t1_b\",",
+      "          \"key_length\": \"5\",",
+      "          \"used_key_parts\": [\"b\"],",
+      "          \"rowid_filter\": {",
+      "            \"range\": {",
+      "              \"key\": \"t1_a\",",
+      "              \"used_key_parts\": [\"a\"]",
+      "            },",
+      "            \"rows\": 6,",
+      "            \"selectivity_pct\": 60",
+      "          },",
+      "          \"loops\": 1,",
+      "          \"rows\": 1,",
+      "          \"cost\": \"COST_REPLACED\",",
+      "          \"filtered\": 60,",
+      "          \"index_condition\": \"t1.b between 4000 and 4100\",",
+      "          \"attached_condition\": \"t1.a between 3 and 8\"",
+      "        }",
+      "      }",
+      "    ]",
+      "  }",
+      "}"
+    ],
+    [
+      "a\tb",
+      "4\t4000"
+    ],
+    [],
+    [
+      "a\tb",
+      "4\t4000"
+    ],
+    [
+      "VARIABLE_NAME\tVARIABLE_VALUE",
+      "HANDLER_ICP_ATTEMPTS\t1",
+      "HANDLER_ICP_MATCH\t1"
+    ],
+    [
+      "EXPLAIN",
+      "{",
+      "  \"query_block\": {",
+      "    \"select_id\": 1,",
+      "    \"cost\": \"COST_REPLACED\",",
+      "    \"nested_loop\": [",
+      "      {",
+      "        \"table\": {",
+      "          \"table_name\": \"t1\",",
+      "          \"access_type\": \"range\",",
+      "          \"possible_keys\": [\"t1_a\", \"t1_b\"],",
+      "          \"key\": \"t1_b\",",
+      "          \"key_length\": \"5\",",
+      "          \"used_key_parts\": [\"b\"],",
+      "          \"rowid_filter\": {",
+      "            \"range\": {",
+      "              \"key\": \"t1_a\",",
+      "              \"used_key_parts\": [\"a\"]",
+      "            },",
+      "            \"rows\": 8,",
+      "            \"selectivity_pct\": 80",
+      "          },",
+      "          \"loops\": 1,",
+      "          \"rows\": 2,",
+      "          \"cost\": \"COST_REPLACED\",",
+      "          \"filtered\": 80,",
+      "          \"index_condition\": \"t1.b between 4000 and 5001\",",
+      "          \"attached_condition\": \"t1.a between 2 and 9\"",
+      "        }",
+      "      }",
+      "    ]",
+      "  }",
+      "}"
+    ],
+    [
+      "a\tb",
+      "5\t5000",
+      "4\t4000"
+    ],
+    [],
+    [
+      "a\tb",
+      "5\t5000",
+      "4\t4000"
+    ],
+    [
+      "VARIABLE_NAME\tVARIABLE_VALUE",
+      "HANDLER_ICP_ATTEMPTS\t2",
+      "HANDLER_ICP_MATCH\t2"
+    ],
+    [],
+    [],
+    [
+      "EXPLAIN",
+      "{",
+      "  \"query_block\": {",
+      "    \"select_id\": 1,",
+      "    \"cost\": \"COST_REPLACED\",",
+      "    \"nested_loop\": [",
+      "      {",
+      "        \"table\": {",
+      "          \"table_name\": \"t1\",",
+      "          \"access_type\": \"range\",",
+      "          \"possible_keys\": [\"t1_a\", \"t1_b\"],",
+      "          \"key\": \"t1_b\",",
+      "          \"key_length\": \"5\",",
+      "          \"used_key_parts\": [\"b\"],",
+      "          \"rowid_filter\": {",
+      "            \"range\": {",
+      "              \"key\": \"t1_a\",",
+      "              \"used_key_parts\": [\"a\"]",
+      "            },",
+      "            \"rows\": 6,",
+      "            \"selectivity_pct\": 60",
+      "          },",
+      "          \"loops\": 1,",
+      "          \"rows\": 1,",
+      "          \"cost\": \"COST_REPLACED\",",
+      "          \"filtered\": 60,",
+      "          \"attached_condition\": \"t1.a between 3 and 8 and t1.b between 4000 and 4100\"",
+      "        }",
+      "      }",
+      "    ]",
+      "  }",
+      "}"
+    ],
+    [
+      "a\tb",
+      "4\t4000"
+    ],
+    [],
+    [
+      "a\tb",
+      "5\t5000",
+      "4\t4000"
+    ],
+    [
+      "VARIABLE_NAME\tVARIABLE_VALUE",
+      "HANDLER_ICP_ATTEMPTS\t0",
+      "HANDLER_ICP_MATCH\t0"
+    ],
+    [],
+    [],
+    []
+  ]
+}

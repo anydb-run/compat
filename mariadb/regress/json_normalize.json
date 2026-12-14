@@ -1,0 +1,441 @@
+{
+  "name": "json_normalize",
+  "category": "type",
+  "source": "mysql-test/main/json_normalize.test",
+  "statement_li": [
+    {
+      "line": 1,
+      "sql": "set names utf8"
+    },
+    {
+      "line": 3,
+      "sql": "create table t1 (json json)"
+    },
+    {
+      "line": 4,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 7,
+      "sql": "insert into t1 values\n('{  }'),\n('[  ]'),\n('{ \"foo\" : \"bar\" }'),\n('{ \"foo\" : \"bar\", \"baz\" : \"whatever\" }'),\n('[ 1.2, 0.0, \"text\", 0, null, true, false ]'),\n('[ \"string\", { \"key\" : \"val\", \"a\" : \"b\", \"c\" : [ 10, 9, 8, \"seven\", 11 ] }]'),\n('{ \"ăț€\": \"val1\", \"âț€\":\"val2\" }')"
+    },
+    {
+      "line": 16,
+      "sql": "select json, json_normalize(json) from t1\norder by json"
+    },
+    {
+      "line": 20,
+      "sql": "create view v1 as (select json, json_normalize(json) norm_json from t1)"
+    },
+    {
+      "line": 21,
+      "sql": "show create view v1"
+    },
+    {
+      "line": 23,
+      "sql": "select * from v1\norder by json"
+    },
+    {
+      "line": 26,
+      "sql": "select json_normalize(NULL)"
+    },
+    {
+      "line": 27,
+      "sql": "select json_normalize('{ \"invalid\": \"no_close\"')"
+    },
+    {
+      "line": 28,
+      "sql": "select json_normalize('')"
+    },
+    {
+      "line": 29,
+      "sql": "select json_normalize('   ')"
+    },
+    {
+      "line": 30,
+      "sql": "select json_normalize('123 garbage')"
+    },
+    {
+      "line": 32,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 33,
+      "sql": "drop view v1"
+    },
+    {
+      "line": 35,
+      "sql": "create table t1 (text varchar(200) character set 'latin1')"
+    },
+    {
+      "line": 36,
+      "sql": "insert into t1 values (unhex('22E522'))"
+    },
+    {
+      "line": 38,
+      "sql": "create table t2 (text varchar(200) character set 'utf8mb4')"
+    },
+    {
+      "line": 39,
+      "sql": "insert into t2 SELECT * FROM t1"
+    },
+    {
+      "line": 41,
+      "sql": "select t1.text, hex(t1.text) from t1"
+    },
+    {
+      "line": 42,
+      "sql": "select t2.text, hex(t2.text) from t2"
+    },
+    {
+      "line": 44,
+      "sql": "select t1.text\n     , t2.text\n     , replace(json_normalize(t1.text), unhex('C3A5'), unhex('C385'))\n     , replace(json_normalize(t2.text), unhex('C3A5'), unhex('C385'))\n     , hex(replace(json_normalize(t1.text), unhex('C3A5'), unhex('C385')))\n     , hex(replace(json_normalize(t2.text), unhex('C3A5'), unhex('C385')))\nfrom t1, t2"
+    },
+    {
+      "line": 52,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 53,
+      "sql": "drop table t2"
+    },
+    {
+      "line": 55,
+      "sql": "create table t1 (text varchar(1))"
+    },
+    {
+      "line": 56,
+      "sql": "insert into t1 values ('0')"
+    },
+    {
+      "line": 58,
+      "sql": "select concat_ws(' ', t1.text, t1.text) from t1"
+    },
+    {
+      "line": 59,
+      "sql": "select concat_ws(' ', json_normalize(t1.text), json_normalize(t1.text)) from t1"
+    },
+    {
+      "line": 61,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 67,
+      "sql": "SET @j = '{\"x\": 1, \"y\": 2, \"z\": 3, \"b\": 0, \"c\": 5, \"b\":3, \"a\": 4, \"b\": 1, \"a\": 3, \"a\": 2, \"a\": 1, \"b\": 2}'"
+    },
+    {
+      "line": 68,
+      "sql": "SELECT @k := JSON_NORMALIZE(@j)"
+    },
+    {
+      "line": 69,
+      "sql": "SELECT JSON_EXTRACT(@j, '$.b') as j1, JSON_EXTRACT(@k, '$.b') as j2"
+    },
+    {
+      "line": 73,
+      "sql": "SET @j='{\"a\": null, \"a\": true, \"a\": false, \"a\": 123, \"a\": \"string\"}'"
+    },
+    {
+      "line": 74,
+      "sql": "SELECT JSON_NORMALIZE(@j)"
+    },
+    {
+      "line": 76,
+      "sql": "SET @j2='{\"a\": \"string\", \"a\": 123, \"a\": false, \"a\": true, \"a\": null}'"
+    },
+    {
+      "line": 77,
+      "sql": "SELECT JSON_NORMALIZE(@j2)"
+    },
+    {
+      "line": 78,
+      "sql": "SELECT JSON_EQUALS(@j, @j2) je"
+    },
+    {
+      "line": 81,
+      "sql": "SET @j='{\n  \"a\": {},\n  \"a\": {\"x\":1},\n  \"a\": {\"x\":1,\"y\":2},\n  \"a\": {\"x\":1,\"y\":2,\"z\":3}\n}'"
+    },
+    {
+      "line": 87,
+      "sql": "SELECT JSON_NORMALIZE(@j)"
+    },
+    {
+      "line": 89,
+      "sql": "SET @j2='{\n  \"a\": {\"x\":1,\"y\":2,\"z\":3},\n  \"a\": {\"x\":1},\n  \"a\": {},\n  \"a\": {\"x\":1,\"y\":2}\n}'"
+    },
+    {
+      "line": 95,
+      "sql": "SELECT JSON_NORMALIZE(@j2)"
+    },
+    {
+      "line": 96,
+      "sql": "SELECT JSON_EQUALS(@j, @j2) as je"
+    },
+    {
+      "line": 100,
+      "sql": "SET @j='{\n  \"a\": [],\n  \"a\": [1],\n  \"a\": [1,2],\n  \"a\": [1,2,3],\n  \"a\": [1,2,3,4]\n}'"
+    },
+    {
+      "line": 107,
+      "sql": "SELECT JSON_NORMALIZE(@j)"
+    },
+    {
+      "line": 109,
+      "sql": "SET @j2='{\n  \"a\": [1,2,3],\n  \"a\": [],\n  \"a\": [1,2,3,4],\n  \"a\": [1],\n  \"a\": [1,2]\n}'"
+    },
+    {
+      "line": 116,
+      "sql": "SELECT JSON_NORMALIZE(@j2)"
+    },
+    {
+      "line": 117,
+      "sql": "SELECT JSON_EQUALS(@j, @j2) je"
+    },
+    {
+      "line": 120,
+      "sql": "SET @j='{\n  \"a\": [],\n  \"a\": [null],\n  \"a\": [1,\"x\",true],\n  \"a\": [{\"k\":1}],\n  \"a\": [[1,2],[3,4]]\n}'"
+    },
+    {
+      "line": 127,
+      "sql": "SELECT JSON_NORMALIZE(@j)"
+    },
+    {
+      "line": 129,
+      "sql": "SET @j2='{\n  \"a\": [[1,2],[3,4]],\n  \"a\": [{\"k\":1}],\n  \"a\": [],\n  \"a\": [1,\"x\",true],\n  \"a\": [null]\n}'"
+    },
+    {
+      "line": 136,
+      "sql": "SELECT JSON_NORMALIZE(@j2)"
+    },
+    {
+      "line": 137,
+      "sql": "SELECT JSON_EQUALS(@j, @j2) je"
+    },
+    {
+      "line": 140,
+      "sql": "SET @j='{\n  \"a\": {\"x\":{\"y\":1}},\n  \"a\": {\"x\":{\"y\":[1,2]}},\n  \"a\": {\"x\":{\"y\":{\"z\":3}}},\n  \"a\": {\"x\":{}}\n}'"
+    },
+    {
+      "line": 146,
+      "sql": "SELECT JSON_NORMALIZE(@j)"
+    },
+    {
+      "line": 148,
+      "sql": "SET @j2='{\n  \"a\": {\"x\":{}},\n  \"a\": {\"x\":{\"y\":{\"z\":3}}},\n  \"a\": {\"x\":{\"y\":1}},\n  \"a\": {\"x\":{\"y\":[1,2]}}\n}'"
+    },
+    {
+      "line": 154,
+      "sql": "SELECT JSON_NORMALIZE(@j2)"
+    },
+    {
+      "line": 155,
+      "sql": "SELECT JSON_EQUALS(@j, @j2) je"
+    },
+    {
+      "line": 158,
+      "sql": "SET @j='{\n  \"a\": null,\n  \"a\": 1,\n  \"a\": \"abc\",\n  \"a\": true,\n  \"a\": [],\n  \"a\": [1],\n  \"a\": [1,2],\n  \"a\": {},\n  \"a\": {\"k\":1},\n  \"a\": {\"k\":1,\"m\":2}\n}'"
+    },
+    {
+      "line": 170,
+      "sql": "SELECT JSON_NORMALIZE(@j)"
+    },
+    {
+      "line": 172,
+      "sql": "SET @j2='{\n  \"a\": {\"k\":1},\n  \"a\": [],\n  \"a\": true,\n  \"a\": {\"k\":1,\"m\":2},\n  \"a\": \"abc\",\n  \"a\": null,\n  \"a\": [1,2],\n  \"a\": 1,\n  \"a\": {},\n  \"a\": [1]\n}'"
+    },
+    {
+      "line": 184,
+      "sql": "SELECT JSON_NORMALIZE(@j2)"
+    },
+    {
+      "line": 185,
+      "sql": "SELECT JSON_EQUALS(@j, @j2) je"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `json` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`json`))",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [
+      "json\tjson_normalize(json)",
+      "[  ]\t[]",
+      "[ \"string\", { \"key\" : \"val\", \"a\" : \"b\", \"c\" : [ 10, 9, 8, \"seven\", 11 ] }]\t[\"string\",{\"a\":\"b\",\"c\":[1.0E1,9.0E0,8.0E0,\"seven\",1.1E1],\"key\":\"val\"}]",
+      "[ 1.2, 0.0, \"text\", 0, null, true, false ]\t[1.2E0,0.0E0,\"text\",0.0E0,null,true,false]",
+      "{  }\t{}",
+      "{ \"foo\" : \"bar\" }\t{\"foo\":\"bar\"}",
+      "{ \"foo\" : \"bar\", \"baz\" : \"whatever\" }\t{\"baz\":\"whatever\",\"foo\":\"bar\"}",
+      "{ \"ăț€\": \"val1\", \"âț€\":\"val2\" }\t{\"âț€\":\"val2\",\"ăț€\":\"val1\"}"
+    ],
+    [],
+    [
+      "View\tCreate View\tcharacter_set_client\tcollation_connection",
+      "v1\tCREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `v1` AS (select `t1`.`json` AS `json`,json_normalize(`t1`.`json`) AS `norm_json` from `t1`)\tutf8mb4\tutf8mb4_uca1400_ai_ci"
+    ],
+    [
+      "json\tnorm_json",
+      "[  ]\t[]",
+      "[ \"string\", { \"key\" : \"val\", \"a\" : \"b\", \"c\" : [ 10, 9, 8, \"seven\", 11 ] }]\t[\"string\",{\"a\":\"b\",\"c\":[1.0E1,9.0E0,8.0E0,\"seven\",1.1E1],\"key\":\"val\"}]",
+      "[ 1.2, 0.0, \"text\", 0, null, true, false ]\t[1.2E0,0.0E0,\"text\",0.0E0,null,true,false]",
+      "{  }\t{}",
+      "{ \"foo\" : \"bar\" }\t{\"foo\":\"bar\"}",
+      "{ \"foo\" : \"bar\", \"baz\" : \"whatever\" }\t{\"baz\":\"whatever\",\"foo\":\"bar\"}",
+      "{ \"ăț€\": \"val1\", \"âț€\":\"val2\" }\t{\"âț€\":\"val2\",\"ăț€\":\"val1\"}"
+    ],
+    [
+      "json_normalize(NULL)",
+      "NULL"
+    ],
+    [
+      "json_normalize('{ \"invalid\": \"no_close\"')",
+      "NULL"
+    ],
+    [
+      "json_normalize('')",
+      "NULL"
+    ],
+    [
+      "json_normalize('   ')",
+      "NULL"
+    ],
+    [
+      "json_normalize('123 garbage')",
+      "NULL"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "text\thex(t1.text)",
+      "\"å\"\t22E522"
+    ],
+    [
+      "text\thex(t2.text)",
+      "\"å\"\t22C3A522"
+    ],
+    [
+      "text\ttext\treplace(json_normalize(t1.text), unhex('C3A5'), unhex('C385'))\treplace(json_normalize(t2.text), unhex('C3A5'), unhex('C385'))\thex(replace(json_normalize(t1.text), unhex('C3A5'), unhex('C385')))\thex(replace(json_normalize(t2.text), unhex('C3A5'), unhex('C385')))",
+      "\"å\"\t\"å\"\t\"Å\"\t\"Å\"\t22C38522\t22C38522"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "concat_ws(' ', t1.text, t1.text)",
+      "0 0"
+    ],
+    [
+      "concat_ws(' ', json_normalize(t1.text), json_normalize(t1.text))",
+      "0.0E0 0.0E0"
+    ],
+    [],
+    [],
+    [
+      "@k := JSON_NORMALIZE(@j)",
+      "{\"a\":1.0E0,\"a\":2.0E0,\"a\":3.0E0,\"a\":4.0E0,\"b\":0.0E0,\"b\":1.0E0,\"b\":2.0E0,\"b\":3.0E0,\"c\":5.0E0,\"x\":1.0E0,\"y\":2.0E0,\"z\":3.0E0}"
+    ],
+    [
+      "j1\tj2",
+      "0\t0.0E0",
+      "Primitives"
+    ],
+    [],
+    [
+      "JSON_NORMALIZE(@j)",
+      "{\"a\":\"string\",\"a\":1.23E2,\"a\":true,\"a\":false,\"a\":null}"
+    ],
+    [],
+    [
+      "JSON_NORMALIZE(@j2)",
+      "{\"a\":\"string\",\"a\":1.23E2,\"a\":true,\"a\":false,\"a\":null}"
+    ],
+    [
+      "je",
+      "1",
+      "Objects"
+    ],
+    [],
+    [
+      "JSON_NORMALIZE(@j)",
+      "{\"a\":{},\"a\":{\"x\":1.0E0},\"a\":{\"x\":1.0E0,\"y\":2.0E0},\"a\":{\"x\":1.0E0,\"y\":2.0E0,\"z\":3.0E0}}"
+    ],
+    [],
+    [
+      "JSON_NORMALIZE(@j2)",
+      "{\"a\":{},\"a\":{\"x\":1.0E0},\"a\":{\"x\":1.0E0,\"y\":2.0E0},\"a\":{\"x\":1.0E0,\"y\":2.0E0,\"z\":3.0E0}}"
+    ],
+    [
+      "je",
+      "1",
+      "Arrays"
+    ],
+    [],
+    [
+      "JSON_NORMALIZE(@j)",
+      "{\"a\":[],\"a\":[1.0E0],\"a\":[1.0E0,2.0E0],\"a\":[1.0E0,2.0E0,3.0E0],\"a\":[1.0E0,2.0E0,3.0E0,4.0E0]}"
+    ],
+    [],
+    [
+      "JSON_NORMALIZE(@j2)",
+      "{\"a\":[],\"a\":[1.0E0],\"a\":[1.0E0,2.0E0],\"a\":[1.0E0,2.0E0,3.0E0],\"a\":[1.0E0,2.0E0,3.0E0,4.0E0]}"
+    ],
+    [
+      "je",
+      "1",
+      "Mixed Arrays"
+    ],
+    [],
+    [
+      "JSON_NORMALIZE(@j)",
+      "{\"a\":[],\"a\":[{\"k\":1.0E0}],\"a\":[null],\"a\":[[1.0E0,2.0E0],[3.0E0,4.0E0]],\"a\":[1.0E0,\"x\",true]}"
+    ],
+    [],
+    [
+      "JSON_NORMALIZE(@j2)",
+      "{\"a\":[],\"a\":[{\"k\":1.0E0}],\"a\":[null],\"a\":[[1.0E0,2.0E0],[3.0E0,4.0E0]],\"a\":[1.0E0,\"x\",true]}"
+    ],
+    [
+      "je",
+      "1",
+      "Nested objects"
+    ],
+    [],
+    [
+      "JSON_NORMALIZE(@j)",
+      "{\"a\":{\"x\":{}},\"a\":{\"x\":{\"y\":{\"z\":3.0E0}}},\"a\":{\"x\":{\"y\":[1.0E0,2.0E0]}},\"a\":{\"x\":{\"y\":1.0E0}}}"
+    ],
+    [],
+    [
+      "JSON_NORMALIZE(@j2)",
+      "{\"a\":{\"x\":{}},\"a\":{\"x\":{\"y\":{\"z\":3.0E0}}},\"a\":{\"x\":{\"y\":[1.0E0,2.0E0]}},\"a\":{\"x\":{\"y\":1.0E0}}}"
+    ],
+    [
+      "je",
+      "1",
+      "Everything mixed"
+    ],
+    [],
+    [
+      "JSON_NORMALIZE(@j)",
+      "{\"a\":{},\"a\":{\"k\":1.0E0},\"a\":{\"k\":1.0E0,\"m\":2.0E0},\"a\":[],\"a\":[1.0E0],\"a\":[1.0E0,2.0E0],\"a\":\"abc\",\"a\":1.0E0,\"a\":true,\"a\":null}"
+    ],
+    [],
+    [
+      "JSON_NORMALIZE(@j2)",
+      "{\"a\":{},\"a\":{\"k\":1.0E0},\"a\":{\"k\":1.0E0,\"m\":2.0E0},\"a\":[],\"a\":[1.0E0],\"a\":[1.0E0,2.0E0],\"a\":\"abc\",\"a\":1.0E0,\"a\":true,\"a\":null}"
+    ],
+    [
+      "je",
+      "1"
+    ]
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "name": "keyread",
+  "category": "other",
+  "source": "mysql-test/main/keyread.test",
+  "statement_li": [
+    {
+      "line": 6,
+      "sql": "create table t1 (f1 int not null, f2 int, f3 int, primary key (f1,f2), key(f2,f3)) engine=innodb"
+    },
+    {
+      "line": 7,
+      "sql": "create view v1 as select * from t1 where f2 = 1"
+    },
+    {
+      "line": 8,
+      "sql": "select distinct f1 from v1"
+    },
+    {
+      "line": 9,
+      "sql": "drop view v1"
+    },
+    {
+      "line": 10,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 17,
+      "sql": "CREATE TABLE t1 (a INT NOT NULL, UNIQUE(a)) ENGINE=InnoDB"
+    },
+    {
+      "line": 18,
+      "sql": "INSERT INTO t1 VALUES (1),(2)"
+    },
+    {
+      "line": 19,
+      "sql": "DELETE FROM t1 ORDER BY a LIMIT 1"
+    },
+    {
+      "line": 20,
+      "sql": "SELECT * FROM t1"
+    },
+    {
+      "line": 21,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 28,
+      "sql": "CREATE TABLE t1 (a CHAR KEY,b BLOB) ENGINE=InnoDB"
+    },
+    {
+      "line": 29,
+      "sql": "DELETE FROM t1 ORDER BY a LIMIT 1"
+    },
+    {
+      "line": 30,
+      "sql": "DROP TABLE t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "f1"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "2"
+    ],
+    [],
+    [],
+    [],
+    []
+  ]
+}

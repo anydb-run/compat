@@ -1,0 +1,54 @@
+{
+  "name": "partition_innodb2",
+  "category": "other",
+  "source": "mysql-test/main/partition_innodb2.test",
+  "statement_li": [
+    {
+      "line": 9,
+      "sql": "create table t1 (a int) engine=innodb"
+    },
+    {
+      "line": 10,
+      "sql": "insert into t1 values (1),(2),(1),(2)"
+    },
+    {
+      "line": 12,
+      "sql": "create table t2 (\n  a int,\n  b int,\n  key(a)\n) engine=innodb partition by list(a)\n(\n  partition p0 values in (1),\n  partition p1 values in (2),\n  partition p2 values in (0,3,4,5,6,7,8,9)\n)"
+    },
+    {
+      "line": 23,
+      "sql": "insert into t2 select\n  mod(seq, 10), seq from seq_1_to_50"
+    },
+    {
+      "line": 27,
+      "sql": "explain\ndelete t1, t2 from t1, t2 where t1.a=t2.a",
+      "replace_column_li": [
+        {
+          "at": 9,
+          "value": "#"
+        }
+      ]
+    },
+    {
+      "line": 29,
+      "sql": "delete t1, t2 from t1, t2 where t1.a=t2.a"
+    },
+    {
+      "line": 31,
+      "sql": "drop table t1,t2"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t#\tUsing where",
+      "1\tSIMPLE\tt2\tref\ta\ta\t5\ttest.t1.a\t#"
+    ],
+    [],
+    []
+  ]
+}

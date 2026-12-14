@@ -1,0 +1,28 @@
+{
+  "name": "set_statement_profiling",
+  "category": "type",
+  "source": "mysql-test/main/set_statement_profiling.test",
+  "statement_li": [
+    {
+      "line": 3,
+      "sql": "show variables like 'have_profiling'"
+    },
+    {
+      "line": 7,
+      "sql": "set statement profiling=default for select 1"
+    },
+    {
+      "line": 9,
+      "sql": "set statement profiling_history_size=default for select 1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [
+      "ERROR 42000: The system variable profiling cannot be set in SET STATEMENT."
+    ],
+    [
+      "ERROR 42000: The system variable profiling_history_size cannot be set in SET STATEMENT."
+    ]
+  ]
+}

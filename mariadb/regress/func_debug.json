@@ -1,0 +1,2548 @@
+{
+  "name": "func_debug",
+  "category": "func",
+  "source": "mysql-test/main/func_debug.test",
+  "statement_li": [
+    {
+      "line": 3,
+      "sql": "SET SESSION debug_dbug=\"+d,Item_func_in\""
+    },
+    {
+      "line": 4,
+      "sql": "SET SESSION debug_dbug=\"+d,Predicant_to_list_comparator\""
+    },
+    {
+      "line": 7,
+      "sql": "SELECT 1 IN (1,2)"
+    },
+    {
+      "line": 8,
+      "sql": "SELECT 1 IN (1,2,NULL)"
+    },
+    {
+      "line": 9,
+      "sql": "SELECT 1 NOT IN (1,2)"
+    },
+    {
+      "line": 10,
+      "sql": "SELECT 1 NOT IN (1,2,NULL)"
+    },
+    {
+      "line": 12,
+      "sql": "SELECT 1.0 IN (1.0,2.0)"
+    },
+    {
+      "line": 13,
+      "sql": "SELECT 1.0 IN (1.0,2.0,NULL)"
+    },
+    {
+      "line": 14,
+      "sql": "SELECT 1.0 NOT IN (1.0,2.0)"
+    },
+    {
+      "line": 15,
+      "sql": "SELECT 1.0 NOT IN (1.0,2.0,NULL)"
+    },
+    {
+      "line": 17,
+      "sql": "SELECT 1e0 IN (1e0,2e0)"
+    },
+    {
+      "line": 18,
+      "sql": "SELECT 1e0 IN (1e0,2e0,NULL)"
+    },
+    {
+      "line": 19,
+      "sql": "SELECT 1e0 NOT IN (1e0,2e0)"
+    },
+    {
+      "line": 20,
+      "sql": "SELECT 1e0 NOT IN (1e0,2e0,NULL)"
+    },
+    {
+      "line": 22,
+      "sql": "SELECT 'a' IN ('a','b')"
+    },
+    {
+      "line": 23,
+      "sql": "SELECT 'a' IN ('a','b',NULL)"
+    },
+    {
+      "line": 24,
+      "sql": "SELECT 'a' NOT IN ('a','b')"
+    },
+    {
+      "line": 25,
+      "sql": "SELECT 'a' NOT IN ('a','b',NULL)"
+    },
+    {
+      "line": 27,
+      "sql": "SELECT TIMESTAMP'2001-01-01 10:20:30' IN ('2001-01-01 10:20:30','2001-02-02 10:20:30') as exp"
+    },
+    {
+      "line": 28,
+      "sql": "SELECT TIMESTAMP'2001-01-01 10:20:30' IN ('2001-01-01 10:20:30','2001-02-02 10:20:30',NULL) as exp"
+    },
+    {
+      "line": 29,
+      "sql": "SELECT TIMESTAMP'2001-01-01 10:20:30' NOT IN ('2001-01-01 10:20:30','2001-02-02 10:20:30') as exp"
+    },
+    {
+      "line": 30,
+      "sql": "SELECT TIMESTAMP'2001-01-01 10:20:30' NOT IN ('2001-01-01 10:20:30','2001-02-02 10:20:30',NULL) as exp"
+    },
+    {
+      "line": 32,
+      "sql": "SELECT TIME'10:20:30' IN ('10:20:30','10:20:30')"
+    },
+    {
+      "line": 33,
+      "sql": "SELECT TIME'10:20:30' IN ('10:20:30','10:20:30',NULL)"
+    },
+    {
+      "line": 34,
+      "sql": "SELECT TIME'10:20:30' NOT IN ('10:20:30','10:20:30')"
+    },
+    {
+      "line": 35,
+      "sql": "SELECT TIME'10:20:30' NOT IN ('10:20:30','10:20:30',NULL)"
+    },
+    {
+      "line": 37,
+      "sql": "SELECT DATE'2001-01-01' IN ('2001-01-01','2001-02-02')"
+    },
+    {
+      "line": 38,
+      "sql": "SELECT DATE'2001-01-01' IN ('2001-01-01','2001-02-02',NULL)"
+    },
+    {
+      "line": 39,
+      "sql": "SELECT DATE'2001-01-01' NOT IN ('2001-01-01','2001-02-02')"
+    },
+    {
+      "line": 40,
+      "sql": "SELECT DATE'2001-01-01' NOT IN ('2001-01-01','2001-02-02',NULL)"
+    },
+    {
+      "line": 46,
+      "sql": "CREATE TABLE t1 (a INT UNSIGNED)"
+    },
+    {
+      "line": 49,
+      "sql": "SELECT a IN (1.0, 1) FROM t1"
+    },
+    {
+      "line": 50,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 52,
+      "sql": "CREATE TABLE t1 (a INT)"
+    },
+    {
+      "line": 53,
+      "sql": "SELECT a IN (1,2,3) FROM t1"
+    },
+    {
+      "line": 54,
+      "sql": "SELECT a IN (1,2,3,NULL) FROM t1"
+    },
+    {
+      "line": 55,
+      "sql": "SELECT a IN (1.0, CAST(1 AS UNSIGNED)) FROM t1"
+    },
+    {
+      "line": 56,
+      "sql": "SELECT a IN (1.0, CAST(1 AS UNSIGNED),NULL) FROM t1"
+    },
+    {
+      "line": 57,
+      "sql": "SELECT a NOT IN (1,2,3) FROM t1"
+    },
+    {
+      "line": 58,
+      "sql": "SELECT a NOT IN (1,2,3,NULL) FROM t1"
+    },
+    {
+      "line": 59,
+      "sql": "SELECT a NOT IN (1.0, CAST(1 AS UNSIGNED)) FROM t1"
+    },
+    {
+      "line": 60,
+      "sql": "SELECT a NOT IN (1.0, CAST(1 AS UNSIGNED),NULL) FROM t1"
+    },
+    {
+      "line": 61,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 63,
+      "sql": "CREATE TABLE t1 (a DOUBLE)"
+    },
+    {
+      "line": 64,
+      "sql": "SELECT a IN (1e0,2,3.0) FROM t1"
+    },
+    {
+      "line": 65,
+      "sql": "SELECT a IN (1e0,2,3.0,NULL) FROM t1"
+    },
+    {
+      "line": 66,
+      "sql": "SELECT a NOT IN (1e0,2,3.0) FROM t1"
+    },
+    {
+      "line": 67,
+      "sql": "SELECT a NOT IN (1e0,2,3.0,NULL) FROM t1"
+    },
+    {
+      "line": 68,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 70,
+      "sql": "CREATE TABLE t1 (a DECIMAL(10,1))"
+    },
+    {
+      "line": 71,
+      "sql": "SELECT a IN (1,2.0,3.0) FROM t1"
+    },
+    {
+      "line": 72,
+      "sql": "SELECT a IN (1,2.0,3.0,NULL) FROM t1"
+    },
+    {
+      "line": 73,
+      "sql": "SELECT a NOT IN (1,2.0,3.0) FROM t1"
+    },
+    {
+      "line": 74,
+      "sql": "SELECT a NOT IN (1,2.0,3.0,NULL) FROM t1"
+    },
+    {
+      "line": 75,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 77,
+      "sql": "CREATE TABLE t1 (a VARCHAR(10)) CHARSET=latin1"
+    },
+    {
+      "line": 78,
+      "sql": "SELECT a IN ('a','b','c') FROM t1"
+    },
+    {
+      "line": 79,
+      "sql": "SELECT a IN ('a','b','c',NULL) FROM t1"
+    },
+    {
+      "line": 80,
+      "sql": "SELECT a NOT IN ('a','b','c') FROM t1"
+    },
+    {
+      "line": 81,
+      "sql": "SELECT a NOT IN ('a','b','c',NULL) FROM t1"
+    },
+    {
+      "line": 82,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 84,
+      "sql": "CREATE TABLE t1 (a DATE)"
+    },
+    {
+      "line": 85,
+      "sql": "SELECT a IN ('2001-01-01',DATE'2001-01-02',20010102,20010102.0,20010102e0) as exp FROM t1"
+    },
+    {
+      "line": 86,
+      "sql": "SELECT a IN ('2001-01-01',DATE'2001-01-02',20010102,20010102.0,20010102e0,NULL) as exp FROM t1"
+    },
+    {
+      "line": 87,
+      "sql": "SELECT a NOT IN ('2001-01-01',DATE'2001-01-02',20010102,20010102.0,20010102e0) as exp FROM t1"
+    },
+    {
+      "line": 88,
+      "sql": "SELECT a NOT IN ('2001-01-01',DATE'2001-01-02',20010102,20010102.0,20010102e0,NULL) as exp FROM t1"
+    },
+    {
+      "line": 89,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 91,
+      "sql": "CREATE TABLE t1 (a TIME)"
+    },
+    {
+      "line": 92,
+      "sql": "SELECT a IN ('10:20:30',TIME'10:20:30',102030,102030.0,102030e0) as exp FROM t1"
+    },
+    {
+      "line": 93,
+      "sql": "SELECT a IN ('10:20:30',TIME'10:20:30',102030,102030.0,102030e0,NULL) as exp FROM t1"
+    },
+    {
+      "line": 94,
+      "sql": "SELECT a NOT IN ('10:20:30',TIME'10:20:30',102030,102030.0,102030e0) as exp FROM t1"
+    },
+    {
+      "line": 95,
+      "sql": "SELECT a NOT IN ('10:20:30',TIME'10:20:30',102030,102030.0,102030e0,NULL) as exp FROM t1"
+    },
+    {
+      "line": 96,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 98,
+      "sql": "CREATE TABLE t1 (a DATETIME)"
+    },
+    {
+      "line": 99,
+      "sql": "SELECT a IN ('2001-01-01',TIMESTAMP'2001-01-01 10:20:30',DATE'2001-01-01',TIME'10:20:30',20010101102030,20010101102030.0,20010101102030e0) as exp FROM t1"
+    },
+    {
+      "line": 100,
+      "sql": "SELECT a IN ('2001-01-01',TIMESTAMP'2001-01-01 10:20:30',DATE'2001-01-01',TIME'10:20:30',20010101102030,20010101102030.0,20010101102030e0,NULL) as exp FROM t1"
+    },
+    {
+      "line": 101,
+      "sql": "SELECT a NOT IN ('2001-01-01',TIMESTAMP'2001-01-01 10:20:30',DATE'2001-01-01',TIME'10:20:30',20010101102030,20010101102030.0,20010101102030e0) as exp FROM t1"
+    },
+    {
+      "line": 102,
+      "sql": "SELECT a NOT IN ('2001-01-01',TIMESTAMP'2001-01-01 10:20:30',DATE'2001-01-01',TIME'10:20:30',20010101102030,20010101102030.0,20010101102030e0,NULL) as exp FROM t1"
+    },
+    {
+      "line": 103,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 107,
+      "sql": "CREATE TABLE t1 (a INT)"
+    },
+    {
+      "line": 108,
+      "sql": "SELECT 1 IN (a,1,2,3) FROM t1"
+    },
+    {
+      "line": 109,
+      "sql": "SELECT 1 IN (a,1,2,3,NULL) FROM t1"
+    },
+    {
+      "line": 110,
+      "sql": "SELECT 1 NOT IN (a,1,2,3) FROM t1"
+    },
+    {
+      "line": 111,
+      "sql": "SELECT 1 NOT IN (a,1,2,3,NULL) FROM t1"
+    },
+    {
+      "line": 112,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 114,
+      "sql": "CREATE TABLE t1 (a DOUBLE)"
+    },
+    {
+      "line": 115,
+      "sql": "SELECT 1 IN (a,1e0,2e0,3e0) FROM t1"
+    },
+    {
+      "line": 116,
+      "sql": "SELECT 1 IN (a,1e0,2e0,3e0,NULL) FROM t1"
+    },
+    {
+      "line": 117,
+      "sql": "SELECT 1 NOT IN (a,1e0,2e0,3e0) FROM t1"
+    },
+    {
+      "line": 118,
+      "sql": "SELECT 1 NOT IN (a,1e0,2e0,3e0,NULL) FROM t1"
+    },
+    {
+      "line": 119,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 121,
+      "sql": "CREATE TABLE t1 (a DECIMAL(10,1))"
+    },
+    {
+      "line": 122,
+      "sql": "SELECT 1 IN (a,1.0,2.0,3.0) FROM t1"
+    },
+    {
+      "line": 123,
+      "sql": "SELECT 1 IN (a,1.0,2.0,3.0,NULL) FROM t1"
+    },
+    {
+      "line": 124,
+      "sql": "SELECT 1 NOT IN (a,1.0,2.0,3.0) FROM t1"
+    },
+    {
+      "line": 125,
+      "sql": "SELECT 1 NOT IN (a,1.0,2.0,3.0,NULL) FROM t1"
+    },
+    {
+      "line": 126,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 128,
+      "sql": "CREATE TABLE t1 (a VARCHAR(10)) CHARSET=latin1"
+    },
+    {
+      "line": 129,
+      "sql": "SELECT 'a' IN (a,'b','c') FROM t1"
+    },
+    {
+      "line": 130,
+      "sql": "SELECT 'a' IN (a,'b','c',NULL) FROM t1"
+    },
+    {
+      "line": 131,
+      "sql": "SELECT 'a' NOT IN (a,'b','c') FROM t1"
+    },
+    {
+      "line": 132,
+      "sql": "SELECT 'a' NOT IN (a,'b','c',NULL) FROM t1"
+    },
+    {
+      "line": 133,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 135,
+      "sql": "CREATE TABLE t1 (a DATE)"
+    },
+    {
+      "line": 136,
+      "sql": "SELECT DATE'2001-01-01' IN (a,'2001-01-01') FROM t1"
+    },
+    {
+      "line": 137,
+      "sql": "SELECT DATE'2001-01-01' IN (a,'2001-01-01',NULL) FROM t1"
+    },
+    {
+      "line": 138,
+      "sql": "SELECT DATE'2001-01-01' NOT IN (a,'2001-01-01') FROM t1"
+    },
+    {
+      "line": 139,
+      "sql": "SELECT DATE'2001-01-01' NOT IN (a,'2001-01-01',NULL) FROM t1"
+    },
+    {
+      "line": 140,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 142,
+      "sql": "CREATE TABLE t1 (a TIME)"
+    },
+    {
+      "line": 143,
+      "sql": "SELECT TIME'10:20:30' IN (a,'10:20:30') FROM t1"
+    },
+    {
+      "line": 144,
+      "sql": "SELECT TIME'10:20:30' IN (a,'10:20:30',NULL) FROM t1"
+    },
+    {
+      "line": 145,
+      "sql": "SELECT TIME'10:20:30' NOT IN (a,'10:20:30') FROM t1"
+    },
+    {
+      "line": 146,
+      "sql": "SELECT TIME'10:20:30' NOT IN (a,'10:20:30',NULL) FROM t1"
+    },
+    {
+      "line": 147,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 149,
+      "sql": "CREATE TABLE t1 (a DATETIME)"
+    },
+    {
+      "line": 150,
+      "sql": "SELECT TIMESTAMP'2001-01-01 10:20:30' IN (a,TIMESTAMP'2001-01-01 10:20:30') as exp FROM t1"
+    },
+    {
+      "line": 151,
+      "sql": "SELECT TIMESTAMP'2001-01-01 10:20:30' IN (a,TIMESTAMP'2001-01-01 10:20:30',NULL) as exp FROM t1"
+    },
+    {
+      "line": 152,
+      "sql": "SELECT TIMESTAMP'2001-01-01 10:20:30' NOT IN (a,TIMESTAMP'2001-01-01 10:20:30') as exp FROM t1"
+    },
+    {
+      "line": 153,
+      "sql": "SELECT TIMESTAMP'2001-01-01 10:20:30' NOT IN (a,TIMESTAMP'2001-01-01 10:20:30',NULL) as exp FROM t1"
+    },
+    {
+      "line": 154,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 157,
+      "sql": "SELECT 1 IN (1,2e0)"
+    },
+    {
+      "line": 158,
+      "sql": "SELECT 1 IN (1,2e0,NULL)"
+    },
+    {
+      "line": 159,
+      "sql": "SELECT 1 NOT IN (1,2e0)"
+    },
+    {
+      "line": 160,
+      "sql": "SELECT 1 NOT IN (1,2e0,NULL)"
+    },
+    {
+      "line": 162,
+      "sql": "SELECT 1.0 IN (1.0,2e0)"
+    },
+    {
+      "line": 163,
+      "sql": "SELECT 1.0 IN (1.0,2e0,NULL)"
+    },
+    {
+      "line": 164,
+      "sql": "SELECT 1.0 NOT IN (1.0,2e0)"
+    },
+    {
+      "line": 165,
+      "sql": "SELECT 1.0 NOT IN (1.0,2e0,NULL)"
+    },
+    {
+      "line": 167,
+      "sql": "SELECT 1e0 IN (1.0,TIME'10:20:30')"
+    },
+    {
+      "line": 168,
+      "sql": "SELECT 1e0 IN (1.0,TIME'10:20:30',NULL)"
+    },
+    {
+      "line": 169,
+      "sql": "SELECT 1e0 NOT IN (1.0,TIME'10:20:30')"
+    },
+    {
+      "line": 170,
+      "sql": "SELECT 1e0 NOT IN (1.0,TIME'10:20:30',NULL)"
+    },
+    {
+      "line": 172,
+      "sql": "SELECT 'a' IN ('a',2)"
+    },
+    {
+      "line": 173,
+      "sql": "SELECT 'a' IN ('a',2,NULL)"
+    },
+    {
+      "line": 174,
+      "sql": "SELECT 'a' NOT IN ('a',2)"
+    },
+    {
+      "line": 175,
+      "sql": "SELECT 'a' NOT IN ('a',2,NULL)"
+    },
+    {
+      "line": 177,
+      "sql": "SELECT TIME'10:20:30' IN (1,TIME'10:20:30') as exp"
+    },
+    {
+      "line": 178,
+      "sql": "SELECT TIME'10:20:30' IN (1,TIME'10:20:30',NULL) as exp"
+    },
+    {
+      "line": 179,
+      "sql": "SELECT TIME'10:20:30' IN (102030, TIME'10:20:30',TIMESTAMP'2001-01-01 10:20:32') as exp"
+    },
+    {
+      "line": 180,
+      "sql": "SELECT TIME'10:20:30' IN (102030, TIME'10:20:30',TIMESTAMP'2001-01-01 10:20:32',NULL) as exp"
+    },
+    {
+      "line": 181,
+      "sql": "SELECT TIME'10:20:30' IN (102030, 102030, TIME'10:20:30',TIMESTAMP'2001-01-01 10:20:32') as exp"
+    },
+    {
+      "line": 182,
+      "sql": "SELECT TIME'10:20:30' IN (102030, 102030, TIME'10:20:30',TIMESTAMP'2001-01-01 10:20:32',NULL) as exp"
+    },
+    {
+      "line": 183,
+      "sql": "SELECT TIME'10:20:30' NOT IN (1,TIME'10:20:30') as exp"
+    },
+    {
+      "line": 184,
+      "sql": "SELECT TIME'10:20:30' NOT IN (1,TIME'10:20:30',NULL) as exp"
+    },
+    {
+      "line": 185,
+      "sql": "SELECT TIME'10:20:30' NOT IN (102030, TIME'10:20:30',TIMESTAMP'2001-01-01 10:20:32') as exp"
+    },
+    {
+      "line": 186,
+      "sql": "SELECT TIME'10:20:30' NOT IN (102030, TIME'10:20:30',TIMESTAMP'2001-01-01 10:20:32',NULL) as exp"
+    },
+    {
+      "line": 187,
+      "sql": "SELECT TIME'10:20:30' NOT IN (102030, 102030, TIME'10:20:30',TIMESTAMP'2001-01-01 10:20:32') as exp"
+    },
+    {
+      "line": 188,
+      "sql": "SELECT TIME'10:20:30' NOT IN (102030, 102030, TIME'10:20:30',TIMESTAMP'2001-01-01 10:20:32',NULL) as exp"
+    },
+    {
+      "line": 191,
+      "sql": "CREATE TABLE t1 (a INT)"
+    },
+    {
+      "line": 192,
+      "sql": "SELECT a IN (1,1e0) FROM t1"
+    },
+    {
+      "line": 193,
+      "sql": "SELECT a IN (1,1e0,NULL) FROM t1"
+    },
+    {
+      "line": 194,
+      "sql": "SELECT a IN (CAST(1 AS SIGNED), CAST(1 AS UNSIGNED)) as exp FROM t1"
+    },
+    {
+      "line": 195,
+      "sql": "SELECT a IN (CAST(1 AS SIGNED), CAST(1 AS UNSIGNED),NULL) as exp FROM t1"
+    },
+    {
+      "line": 196,
+      "sql": "SELECT a IN (CAST(1 AS DECIMAL),CAST(1 AS SIGNED), CAST(1 AS UNSIGNED)) as exp FROM t1"
+    },
+    {
+      "line": 197,
+      "sql": "SELECT a IN (CAST(1 AS DECIMAL),CAST(1 AS SIGNED), CAST(1 AS UNSIGNED),NULL) as exp FROM t1"
+    },
+    {
+      "line": 198,
+      "sql": "SELECT a NOT IN (1,1e0) FROM t1"
+    },
+    {
+      "line": 199,
+      "sql": "SELECT a NOT IN (1,1e0,NULL) FROM t1"
+    },
+    {
+      "line": 200,
+      "sql": "SELECT a NOT IN (CAST(1 AS SIGNED), CAST(1 AS UNSIGNED)) as exp FROM t1"
+    },
+    {
+      "line": 201,
+      "sql": "SELECT a NOT IN (CAST(1 AS SIGNED), CAST(1 AS UNSIGNED),NULL) as exp FROM t1"
+    },
+    {
+      "line": 202,
+      "sql": "SELECT a NOT IN (CAST(1 AS DECIMAL),CAST(1 AS SIGNED), CAST(1 AS UNSIGNED)) as exp FROM t1"
+    },
+    {
+      "line": 203,
+      "sql": "SELECT a NOT IN (CAST(1 AS DECIMAL),CAST(1 AS SIGNED), CAST(1 AS UNSIGNED),NULL) as exp FROM t1"
+    },
+    {
+      "line": 205,
+      "sql": "SELECT a IN (1,1.0) FROM t1"
+    },
+    {
+      "line": 206,
+      "sql": "SELECT a IN (1,1.0,NULL) FROM t1"
+    },
+    {
+      "line": 207,
+      "sql": "SELECT a NOT IN (1,1.0) FROM t1"
+    },
+    {
+      "line": 208,
+      "sql": "SELECT a NOT IN (1,1.0,NULL) FROM t1"
+    },
+    {
+      "line": 210,
+      "sql": "SELECT a IN (1,'1') FROM t1"
+    },
+    {
+      "line": 211,
+      "sql": "SELECT a IN (1,'1',NULL) FROM t1"
+    },
+    {
+      "line": 212,
+      "sql": "SELECT a NOT IN (1,'1') FROM t1"
+    },
+    {
+      "line": 213,
+      "sql": "SELECT a NOT IN (1,'1',NULL) FROM t1"
+    },
+    {
+      "line": 215,
+      "sql": "SELECT a IN (1,TIME'10:20:30') FROM t1"
+    },
+    {
+      "line": 216,
+      "sql": "SELECT a IN (1,TIME'10:20:30',NULL) FROM t1"
+    },
+    {
+      "line": 217,
+      "sql": "SELECT a NOT IN (1,TIME'10:20:30') FROM t1"
+    },
+    {
+      "line": 218,
+      "sql": "SELECT a NOT IN (1,TIME'10:20:30',NULL) FROM t1"
+    },
+    {
+      "line": 219,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 221,
+      "sql": "CREATE TABLE t1 (a DECIMAL(10,0))"
+    },
+    {
+      "line": 222,
+      "sql": "SELECT a IN (1,1e0) FROM t1"
+    },
+    {
+      "line": 223,
+      "sql": "SELECT a IN (1,1e0,NULL) FROM t1"
+    },
+    {
+      "line": 224,
+      "sql": "SELECT a NOT IN (1,1e0) FROM t1"
+    },
+    {
+      "line": 225,
+      "sql": "SELECT a NOT IN (1,1e0,NULL) FROM t1"
+    },
+    {
+      "line": 227,
+      "sql": "SELECT a IN (1,'1') FROM t1"
+    },
+    {
+      "line": 228,
+      "sql": "SELECT a IN (1,'1',NULL) FROM t1"
+    },
+    {
+      "line": 229,
+      "sql": "SELECT a NOT IN (1,'1') FROM t1"
+    },
+    {
+      "line": 230,
+      "sql": "SELECT a NOT IN (1,'1',NULL) FROM t1"
+    },
+    {
+      "line": 232,
+      "sql": "SELECT a IN (1,TIME'10:20:30') FROM t1"
+    },
+    {
+      "line": 233,
+      "sql": "SELECT a IN (1,TIME'10:20:30',NULL) FROM t1"
+    },
+    {
+      "line": 234,
+      "sql": "SELECT a NOT IN (1,TIME'10:20:30') FROM t1"
+    },
+    {
+      "line": 235,
+      "sql": "SELECT a NOT IN (1,TIME'10:20:30',NULL) FROM t1"
+    },
+    {
+      "line": 236,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 238,
+      "sql": "CREATE TABLE t1 (a DOUBLE)"
+    },
+    {
+      "line": 239,
+      "sql": "SELECT a IN (1,TIME'10:20:30') FROM t1"
+    },
+    {
+      "line": 240,
+      "sql": "SELECT a IN (1,TIME'10:20:30',NULL) FROM t1"
+    },
+    {
+      "line": 241,
+      "sql": "SELECT a NOT IN (1,TIME'10:20:30') FROM t1"
+    },
+    {
+      "line": 242,
+      "sql": "SELECT a NOT IN (1,TIME'10:20:30',NULL) FROM t1"
+    },
+    {
+      "line": 244,
+      "sql": "SELECT a IN (1,DATE'2001-01-01') FROM t1"
+    },
+    {
+      "line": 245,
+      "sql": "SELECT a IN (1,DATE'2001-01-01',NULL) FROM t1"
+    },
+    {
+      "line": 246,
+      "sql": "SELECT a NOT IN (1,DATE'2001-01-01') FROM t1"
+    },
+    {
+      "line": 247,
+      "sql": "SELECT a NOT IN (1,DATE'2001-01-01',NULL) FROM t1"
+    },
+    {
+      "line": 249,
+      "sql": "SELECT a IN (1,TIMESTAMP'2001-01-01 10:20:30') FROM t1"
+    },
+    {
+      "line": 250,
+      "sql": "SELECT a IN (1,TIMESTAMP'2001-01-01 10:20:30',NULL) FROM t1"
+    },
+    {
+      "line": 251,
+      "sql": "SELECT a NOT IN (1,TIMESTAMP'2001-01-01 10:20:30') FROM t1"
+    },
+    {
+      "line": 252,
+      "sql": "SELECT a NOT IN (1,TIMESTAMP'2001-01-01 10:20:30',NULL) FROM t1"
+    },
+    {
+      "line": 253,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 255,
+      "sql": "CREATE TABLE t1 (a VARCHAR(10)) CHARSET=latin1"
+    },
+    {
+      "line": 256,
+      "sql": "SELECT a IN ('a',1) FROM t1"
+    },
+    {
+      "line": 257,
+      "sql": "SELECT a IN ('a',TIME'10:20:30') FROM t1"
+    },
+    {
+      "line": 258,
+      "sql": "SELECT a NOT IN ('a',1) FROM t1"
+    },
+    {
+      "line": 259,
+      "sql": "SELECT a NOT IN ('a',TIME'10:20:30') FROM t1"
+    },
+    {
+      "line": 260,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 262,
+      "sql": "CREATE TABLE t1 (a TIME)"
+    },
+    {
+      "line": 263,
+      "sql": "SELECT a IN (102030, TIME'10:20:30',TIMESTAMP'2001-01-01 10:20:32') as exp FROM t1"
+    },
+    {
+      "line": 264,
+      "sql": "SELECT a IN (102030, TIME'10:20:30',TIMESTAMP'2001-01-01 10:20:32',NULL) as exp FROM t1"
+    },
+    {
+      "line": 265,
+      "sql": "SELECT a IN (102030, 102030, TIME'10:20:30',TIMESTAMP'2001-01-01 10:20:32') as exp FROM t1"
+    },
+    {
+      "line": 266,
+      "sql": "SELECT a IN (102030, 102030, TIME'10:20:30',TIMESTAMP'2001-01-01 10:20:32',NULL) as exp FROM t1"
+    },
+    {
+      "line": 267,
+      "sql": "SELECT a NOT IN (102030, TIME'10:20:30',TIMESTAMP'2001-01-01 10:20:32') as exp FROM t1"
+    },
+    {
+      "line": 268,
+      "sql": "SELECT a NOT IN (102030, TIME'10:20:30',TIMESTAMP'2001-01-01 10:20:32',NULL) as exp FROM t1"
+    },
+    {
+      "line": 269,
+      "sql": "SELECT a NOT IN (102030, 102030, TIME'10:20:30',TIMESTAMP'2001-01-01 10:20:32') as exp FROM t1"
+    },
+    {
+      "line": 270,
+      "sql": "SELECT a NOT IN (102030, 102030, TIME'10:20:30',TIMESTAMP'2001-01-01 10:20:32',NULL) as exp FROM t1"
+    },
+    {
+      "line": 271,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 305,
+      "sql": "CREATE TABLE t1 (a INT)"
+    },
+    {
+      "line": 306,
+      "sql": "SELECT ROW(a,a) NOT IN ((1,1),(2,NULL)) FROM t1"
+    },
+    {
+      "line": 307,
+      "sql": "SELECT ROW(a,a) NOT IN ((1,1),(2,2)) FROM t1"
+    },
+    {
+      "line": 308,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 309,
+      "sql": "CREATE TABLE t1 (a INT NOT NULL, b INT)"
+    },
+    {
+      "line": 310,
+      "sql": "SELECT ROW(a,a) NOT IN ((1,1),(2,NULL)) FROM t1"
+    },
+    {
+      "line": 311,
+      "sql": "SELECT ROW(a,a) NOT IN ((1,1),(2,2)) FROM t1"
+    },
+    {
+      "line": 312,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 315,
+      "sql": "CREATE TABLE t1 (a INT)"
+    },
+    {
+      "line": 316,
+      "sql": "SELECT ROW(a,(a,a)) NOT IN ((1,(1,1)),(2,(2,NULL))) FROM t1"
+    },
+    {
+      "line": 317,
+      "sql": "SELECT ROW(a,(a,a)) NOT IN ((1,(1,1)),(2,(2,2))) FROM t1"
+    },
+    {
+      "line": 318,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 319,
+      "sql": "CREATE TABLE t1 (a INT NOT NULL)"
+    },
+    {
+      "line": 320,
+      "sql": "SELECT ROW(a,(a,a)) NOT IN ((1,(1,1)),(2,(2,NULL))) FROM t1"
+    },
+    {
+      "line": 321,
+      "sql": "SELECT ROW(a,(a,a)) NOT IN ((1,(1,1)),(2,(2,2))) FROM t1"
+    },
+    {
+      "line": 322,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 334,
+      "sql": "CREATE TABLE t1 (a INT)"
+    },
+    {
+      "line": 335,
+      "sql": "SELECT ROW(a,a) IN ((1,1),(2,NULL)) FROM t1"
+    },
+    {
+      "line": 336,
+      "sql": "SELECT ROW(a,a) IN ((1,1),(2,2)) FROM t1"
+    },
+    {
+      "line": 337,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 338,
+      "sql": "CREATE TABLE t1 (a INT NOT NULL)"
+    },
+    {
+      "line": 339,
+      "sql": "SELECT ROW(a,a) IN ((1,1),(2,NULL)) FROM t1"
+    },
+    {
+      "line": 340,
+      "sql": "SELECT ROW(a,a) IN ((1,1),(2,2)) FROM t1"
+    },
+    {
+      "line": 341,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 344,
+      "sql": "CREATE TABLE t1 (a INT)"
+    },
+    {
+      "line": 345,
+      "sql": "SELECT ROW(a,(a,a)) IN ((1,(1,1)),(2,(2,NULL))) FROM t1"
+    },
+    {
+      "line": 346,
+      "sql": "SELECT ROW(a,(a,a)) IN ((1,(1,1)),(2,(2,2))) FROM t1"
+    },
+    {
+      "line": 347,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 348,
+      "sql": "CREATE TABLE t1 (a INT NOT NULL)"
+    },
+    {
+      "line": 349,
+      "sql": "SELECT ROW(a,(a,a)) IN ((1,(1,1)),(2,(2,NULL))) FROM t1"
+    },
+    {
+      "line": 350,
+      "sql": "SELECT ROW(a,(a,a)) IN ((1,(1,1)),(2,(2,2))) FROM t1"
+    },
+    {
+      "line": 351,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 364,
+      "sql": "CREATE TABLE t1 (a INT)"
+    },
+    {
+      "line": 365,
+      "sql": "SELECT 1 FROM t1 WHERE ROW(a,a) NOT IN ((1,1),(2,NULL))"
+    },
+    {
+      "line": 366,
+      "sql": "SELECT 1 FROM t1 WHERE ROW(a,a) NOT IN ((1,1),(2,2))"
+    },
+    {
+      "line": 367,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 368,
+      "sql": "CREATE TABLE t1 (a INT NOT NULL)"
+    },
+    {
+      "line": 369,
+      "sql": "SELECT 1 FROM t1 WHERE ROW(a,a) NOT IN ((1,1),(2,NULL))"
+    },
+    {
+      "line": 370,
+      "sql": "SELECT 1 FROM t1 WHERE ROW(a,a) NOT IN ((1,1),(2,2))"
+    },
+    {
+      "line": 371,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 374,
+      "sql": "CREATE TABLE t1 (a INT)"
+    },
+    {
+      "line": 375,
+      "sql": "SELECT 1 FROM t1 WHERE ROW(a,(a,a)) NOT IN ((1,(1,1)),(2,(2,NULL)))"
+    },
+    {
+      "line": 376,
+      "sql": "SELECT 1 FROM t1 WHERE ROW(a,(a,a)) NOT IN ((1,(1,1)),(2,(2,2)))"
+    },
+    {
+      "line": 377,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 378,
+      "sql": "CREATE TABLE t1 (a INT NOT NULL)"
+    },
+    {
+      "line": 379,
+      "sql": "SELECT 1 FROM t1 WHERE ROW(a,(a,a)) NOT IN ((1,(1,1)),(2,(2,NULL)))"
+    },
+    {
+      "line": 380,
+      "sql": "SELECT 1 FROM t1 WHERE ROW(a,(a,a)) NOT IN ((1,(1,1)),(2,(2,2)))"
+    },
+    {
+      "line": 381,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 393,
+      "sql": "CREATE TABLE t1 (a INT)"
+    },
+    {
+      "line": 394,
+      "sql": "SELECT 1 FROM t1 WHERE ROW(a,a) IN ((1,1),(2,NULL))"
+    },
+    {
+      "line": 395,
+      "sql": "SELECT 1 FROM t1 WHERE ROW(a,a) IN ((1,1),(2,2))"
+    },
+    {
+      "line": 396,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 397,
+      "sql": "CREATE TABLE t1 (a INT NOT NULL)"
+    },
+    {
+      "line": 398,
+      "sql": "SELECT 1 FROM t1 WHERE ROW(a,a) IN ((1,1),(2,NULL))"
+    },
+    {
+      "line": 399,
+      "sql": "SELECT 1 FROM t1 WHERE ROW(a,a) IN ((1,1),(2,2))"
+    },
+    {
+      "line": 400,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 403,
+      "sql": "CREATE TABLE t1 (a INT)"
+    },
+    {
+      "line": 404,
+      "sql": "SELECT 1 FROM t1 WHERE ROW(a,(a,a)) IN ((1,(1,1)),(2,(2,NULL)))"
+    },
+    {
+      "line": 405,
+      "sql": "SELECT 1 FROM t1 WHERE ROW(a,(a,a)) IN ((1,(1,1)),(2,(2,2)))"
+    },
+    {
+      "line": 406,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 407,
+      "sql": "CREATE TABLE t1 (a INT NOT NULL)"
+    },
+    {
+      "line": 408,
+      "sql": "SELECT 1 FROM t1 WHERE ROW(a,(a,a)) IN ((1,(1,1)),(2,(2,NULL)))"
+    },
+    {
+      "line": 409,
+      "sql": "SELECT 1 FROM t1 WHERE ROW(a,(a,a)) IN ((1,(1,1)),(2,(2,2)))"
+    },
+    {
+      "line": 410,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 416,
+      "sql": "SELECT TIME'10:20:30' IN (102030,TIME'10:20:31',TIMESTAMP'2001-01-01 10:20:32') as exp"
+    },
+    {
+      "line": 418,
+      "sql": "PREPARE stmt FROM \"SELECT\n       TIME'10:20:30' IN (102030,TIME'10:20:31',TIMESTAMP'2001-01-01 10:20:32')\""
+    },
+    {
+      "line": 420,
+      "sql": "EXECUTE stmt"
+    },
+    {
+      "line": 421,
+      "sql": "EXECUTE stmt"
+    },
+    {
+      "line": 422,
+      "sql": "DEALLOCATE PREPARE stmt"
+    },
+    {
+      "line": 424,
+      "sql": "CREATE TABLE t1 (a VARCHAR(10)) CHARSET=latin1"
+    },
+    {
+      "line": 425,
+      "sql": "INSERT INTO t1 VALUES ('A'),('B'),('A')"
+    },
+    {
+      "line": 427,
+      "sql": "SELECT a,NULL AS b FROM t1 GROUP BY a HAVING 'A' IN (b,'A')"
+    },
+    {
+      "line": 428,
+      "sql": "SELECT a,NULL AS b FROM t1 GROUP BY a HAVING 'A' IN ('A',b)"
+    },
+    {
+      "line": 429,
+      "sql": "SELECT a,NULL AS b FROM t1 GROUP BY a HAVING 'A' IN (b,a)"
+    },
+    {
+      "line": 430,
+      "sql": "SELECT a,NULL AS b FROM t1 GROUP BY a HAVING 'A' IN (a,b)"
+    },
+    {
+      "line": 432,
+      "sql": "SELECT a,NULL AS b FROM t1 GROUP BY a HAVING 'A' IN (b,'A',10)"
+    },
+    {
+      "line": 433,
+      "sql": "SELECT a,NULL AS b FROM t1 GROUP BY a HAVING 'A' IN ('A',b,10)"
+    },
+    {
+      "line": 434,
+      "sql": "SELECT a,NULL AS b FROM t1 GROUP BY a HAVING 'A' IN (b,a,10)"
+    },
+    {
+      "line": 435,
+      "sql": "SELECT a,NULL AS b FROM t1 GROUP BY a HAVING 'A' IN (a,b,10)"
+    },
+    {
+      "line": 436,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 441,
+      "sql": "CREATE TABLE t1 (a BIGINT, b BIGINT UNSIGNED)"
+    },
+    {
+      "line": 442,
+      "sql": "INSERT INTO t1 VALUES (-9223372036854775808,18446744073709551615)"
+    },
+    {
+      "line": 443,
+      "sql": "SELECT * FROM t1 WHERE -1 IN (a,b)"
+    },
+    {
+      "line": 444,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 451,
+      "sql": "CREATE TABLE t1 (a BIGINT, b BIGINT UNSIGNED)"
+    },
+    {
+      "line": 452,
+      "sql": "INSERT INTO t1 VALUES (-9223372036854775808,18446744073709551615)"
+    },
+    {
+      "line": 453,
+      "sql": "SELECT\n  CASE -1\n    WHEN -9223372036854775808 THEN 'one'\n    WHEN 18446744073709551615 THEN 'two'\n  END AS c"
+    },
+    {
+      "line": 458,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 463,
+      "sql": "SELECT\n  CASE TIME'10:20:30'\n    WHEN 102030 THEN 'one'\n    WHEN TIME'10:20:31' THEN 'two'\n  END AS good,\n  CASE TIME'10:20:30'\n    WHEN 102030 THEN 'one'\n    WHEN TIME'10:20:31' THEN 'two'\n    WHEN TIMESTAMP'2001-01-01 10:20:32' THEN 'three'\n  END AS was_bad_now_good"
+    },
+    {
+      "line": 475,
+      "sql": "SET SESSION debug_dbug=\"-d,Predicant_to_list_comparator\""
+    },
+    {
+      "line": 476,
+      "sql": "SET SESSION debug_dbug=\"-d,Item_func_in\""
+    },
+    {
+      "line": 483,
+      "sql": "SET SESSION debug_dbug=\"+d,Item_subselect\""
+    },
+    {
+      "line": 484,
+      "sql": "CREATE TABLE t1 (a INT)"
+    },
+    {
+      "line": 485,
+      "sql": "INSERT INTO t1 VALUES (0),(1),(2),(3),(4),(5),(6),(7),(8),(9)"
+    },
+    {
+      "line": 486,
+      "sql": "EXPLAIN SELECT * FROM t1 WHERE a IN (1,2,(SELECT MAX(a) FROM t1))"
+    },
+    {
+      "line": 487,
+      "sql": "SELECT * FROM t1 WHERE a IN (1,2,(SELECT MAX(a) FROM t1))"
+    },
+    {
+      "line": 488,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 489,
+      "sql": "SET SESSION debug_dbug=\"-d,Item_subselect\""
+    },
+    {
+      "line": 496,
+      "sql": "SET SESSION debug_dbug=\"+d,Item_basic_value\""
+    },
+    {
+      "line": 497,
+      "sql": "CREATE TABLE t1 (a INT)"
+    },
+    {
+      "line": 498,
+      "sql": "INSERT INTO t1 VALUES (1),(2),(3)"
+    },
+    {
+      "line": 499,
+      "sql": "SELECT * FROM t1 WHERE a BETWEEN 1 AND 1.0"
+    },
+    {
+      "line": 500,
+      "sql": "SELECT * FROM t1 WHERE a BETWEEN 1 AND 1"
+    },
+    {
+      "line": 501,
+      "sql": "SELECT * FROM t1 WHERE a BETWEEN 0 AND 1"
+    },
+    {
+      "line": 502,
+      "sql": "SELECT * FROM t1 WHERE a BETWEEN 0 AND -1"
+    },
+    {
+      "line": 503,
+      "sql": "SELECT * FROM t1 WHERE a BETWEEN -1 AND -1"
+    },
+    {
+      "line": 506,
+      "sql": "SELECT * FROM t1 WHERE a BETWEEN -0000000000000001 AND -1"
+    },
+    {
+      "line": 508,
+      "sql": "SELECT * FROM t1 WHERE a BETWEEN -1 AND 18446744073709551615"
+    },
+    {
+      "line": 509,
+      "sql": "SELECT * FROM t1 WHERE a BETWEEN -1 AND 18446744073709551616"
+    },
+    {
+      "line": 510,
+      "sql": "SELECT * FROM t1 WHERE a BETWEEN 1e2 AND 100e0"
+    },
+    {
+      "line": 512,
+      "sql": "EXECUTE IMMEDIATE 'SELECT * FROM t1 WHERE a BETWEEN 1 AND ?' USING 1"
+    },
+    {
+      "line": 513,
+      "sql": "EXECUTE IMMEDIATE 'SELECT * FROM t1 WHERE a BETWEEN -1 AND ?' USING 18446744073709551615"
+    },
+    {
+      "line": 514,
+      "sql": "EXECUTE IMMEDIATE 'SELECT * FROM t1 WHERE a BETWEEN -1 AND ?' USING 18446744073709551616"
+    },
+    {
+      "line": 515,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 517,
+      "sql": "CREATE TABLE t1 (a VARCHAR(10)) CHARSET=latin1"
+    },
+    {
+      "line": 518,
+      "sql": "INSERT INTO t1 VALUES ('0'),('1'),('2')"
+    },
+    {
+      "line": 519,
+      "sql": "SELECT * FROM t1 WHERE a BETWEEN '0' AND '0'"
+    },
+    {
+      "line": 520,
+      "sql": "SELECT * FROM t1 WHERE a BETWEEN '0' AND ' 0'"
+    },
+    {
+      "line": 521,
+      "sql": "SELECT * FROM t1 WHERE a BETWEEN '0' AND '0 '"
+    },
+    {
+      "line": 522,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 524,
+      "sql": "SET SESSION debug_dbug=\"-d,Item_basic_value\""
+    },
+    {
+      "line": 531,
+      "sql": "SET SESSION debug_dbug=\"+d,Item_basic_value\""
+    },
+    {
+      "line": 533,
+      "sql": "CREATE TABLE t1 (a DECIMAL(10,3))"
+    },
+    {
+      "line": 534,
+      "sql": "INSERT INTO t1 VALUES (1),(2),(3)"
+    },
+    {
+      "line": 535,
+      "sql": "SELECT * FROM t1 WHERE a BETWEEN 1.0 AND 1.0"
+    },
+    {
+      "line": 536,
+      "sql": "EXECUTE IMMEDIATE 'SELECT * FROM t1 WHERE a BETWEEN 1.0 AND ?' USING 1.0"
+    },
+    {
+      "line": 537,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 539,
+      "sql": "CREATE TABLE t1 (a TIME)"
+    },
+    {
+      "line": 540,
+      "sql": "INSERT INTO t1 VALUES ('00:00:00'),('00:00:01')"
+    },
+    {
+      "line": 541,
+      "sql": "SELECT * FROM t1 WHERE a BETWEEN TIME'00:00:00' AND TIME'00:00:00'"
+    },
+    {
+      "line": 542,
+      "sql": "EXECUTE IMMEDIATE 'SELECT * FROM t1 WHERE a BETWEEN TIME''00:00:00'' AND ?' USING TIME'00:00:00'"
+    },
+    {
+      "line": 543,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 545,
+      "sql": "CREATE TABLE t1 (a DATE)"
+    },
+    {
+      "line": 546,
+      "sql": "INSERT INTO t1 VALUES ('2001-01-01'),('2001-01-02')"
+    },
+    {
+      "line": 547,
+      "sql": "SELECT * FROM t1 WHERE a BETWEEN DATE'2001-01-01' AND DATE'2001-01-01'"
+    },
+    {
+      "line": 548,
+      "sql": "EXECUTE IMMEDIATE 'SELECT * FROM t1 WHERE a BETWEEN DATE''2001-01-01'' AND ?' USING DATE'2001-01-01'"
+    },
+    {
+      "line": 549,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 551,
+      "sql": "CREATE TABLE t1 (a DATETIME)"
+    },
+    {
+      "line": 552,
+      "sql": "INSERT INTO t1 VALUES ('2001-01-01 00:00:00'),('2001-01-01 00:00:00')"
+    },
+    {
+      "line": 553,
+      "sql": "SELECT * FROM t1 WHERE a BETWEEN TIMESTAMP'2001-01-01 00:00:00' AND TIMESTAMP'2001-01-01 00:00:00'"
+    },
+    {
+      "line": 554,
+      "sql": "EXECUTE IMMEDIATE 'SELECT * FROM t1 WHERE a BETWEEN TIMESTAMP''2001-01-01 00:00:00'' AND ?' USING TIMESTAMP'2001-01-01 00:00:00'"
+    },
+    {
+      "line": 555,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 557,
+      "sql": "SET SESSION debug_dbug=\"-d,Item_basic_value\""
+    },
+    {
+      "line": 564,
+      "sql": "SET SESSION debug_dbug=\"+d,Item_basic_value\""
+    },
+    {
+      "line": 566,
+      "sql": "CREATE TABLE t1 (a VARCHAR(10)) CHARSET=latin1"
+    },
+    {
+      "line": 567,
+      "sql": "INSERT INTO t1 VALUES ('a'),('b'),('c')"
+    },
+    {
+      "line": 568,
+      "sql": "SELECT * FROM t1 WHERE a BETWEEN 'a' AND 0x61"
+    },
+    {
+      "line": 569,
+      "sql": "EXECUTE IMMEDIATE 'SELECT * FROM t1 WHERE a BETWEEN ''a'' AND ?' USING 0x61"
+    },
+    {
+      "line": 570,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 572,
+      "sql": "SET SESSION debug_dbug=\"-d,Item_basic_value\""
+    },
+    {
+      "line": 579,
+      "sql": "SET SESSION debug_dbug=\"+d,cmp_item\""
+    },
+    {
+      "line": 580,
+      "sql": "SET SESSION debug_dbug=\"+d,Item_func_in\""
+    },
+    {
+      "line": 581,
+      "sql": "SET SESSION debug_dbug=\"+d,Predicant_to_list_comparator\""
+    },
+    {
+      "line": 583,
+      "sql": "SELECT (18446744073709551615,0) IN ((18446744073709551614,0),(-1,0))"
+    },
+    {
+      "line": 584,
+      "sql": "SELECT (1,(0,0)) IN ((1,(1,0)),(0,(0,0)))"
+    },
+    {
+      "line": 585,
+      "sql": "SELECT (1,(0,0),3) IN ((1,(1,0),3),(0,(0,0),3))"
+    },
+    {
+      "line": 587,
+      "sql": "SELECT '0x' IN (0)"
+    },
+    {
+      "line": 588,
+      "sql": "SELECT '0x' IN (0,1)"
+    },
+    {
+      "line": 589,
+      "sql": "SELECT ('0x',1) IN ((0,1))"
+    },
+    {
+      "line": 590,
+      "sql": "SELECT ('0x',1) IN ((0,1),(1,1))"
+    },
+    {
+      "line": 592,
+      "sql": "SET SESSION debug_dbug=\"-d,Predicant_to_list_comparator\""
+    },
+    {
+      "line": 593,
+      "sql": "SET SESSION debug_dbug=\"-d,Item_func_in\""
+    },
+    {
+      "line": 594,
+      "sql": "SET SESSION debug_dbug=\"-d,cmp_item\""
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "1 IN (1,2)",
+      "1"
+    ],
+    [
+      "1 IN (1,2,NULL)",
+      "1"
+    ],
+    [
+      "1 NOT IN (1,2)",
+      "0"
+    ],
+    [
+      "1 NOT IN (1,2,NULL)",
+      "0"
+    ],
+    [
+      "1.0 IN (1.0,2.0)",
+      "1"
+    ],
+    [
+      "1.0 IN (1.0,2.0,NULL)",
+      "1"
+    ],
+    [
+      "1.0 NOT IN (1.0,2.0)",
+      "0"
+    ],
+    [
+      "1.0 NOT IN (1.0,2.0,NULL)",
+      "0"
+    ],
+    [
+      "1e0 IN (1e0,2e0)",
+      "1"
+    ],
+    [
+      "1e0 IN (1e0,2e0,NULL)",
+      "1"
+    ],
+    [
+      "1e0 NOT IN (1e0,2e0)",
+      "0"
+    ],
+    [
+      "1e0 NOT IN (1e0,2e0,NULL)",
+      "0"
+    ],
+    [
+      "'a' IN ('a','b')",
+      "1"
+    ],
+    [
+      "'a' IN ('a','b',NULL)",
+      "1"
+    ],
+    [
+      "'a' NOT IN ('a','b')",
+      "0"
+    ],
+    [
+      "'a' NOT IN ('a','b',NULL)",
+      "0"
+    ],
+    [
+      "exp",
+      "1"
+    ],
+    [
+      "exp",
+      "1"
+    ],
+    [
+      "exp",
+      "0"
+    ],
+    [
+      "exp",
+      "0"
+    ],
+    [
+      "TIME'10:20:30' IN ('10:20:30','10:20:30')",
+      "1"
+    ],
+    [
+      "TIME'10:20:30' IN ('10:20:30','10:20:30',NULL)",
+      "1"
+    ],
+    [
+      "TIME'10:20:30' NOT IN ('10:20:30','10:20:30')",
+      "0"
+    ],
+    [
+      "TIME'10:20:30' NOT IN ('10:20:30','10:20:30',NULL)",
+      "0"
+    ],
+    [
+      "DATE'2001-01-01' IN ('2001-01-01','2001-02-02')",
+      "1"
+    ],
+    [
+      "DATE'2001-01-01' IN ('2001-01-01','2001-02-02',NULL)",
+      "1"
+    ],
+    [
+      "DATE'2001-01-01' NOT IN ('2001-01-01','2001-02-02')",
+      "0"
+    ],
+    [
+      "DATE'2001-01-01' NOT IN ('2001-01-01','2001-02-02',NULL)",
+      "0"
+    ],
+    [],
+    [
+      "a IN (1.0, 1)"
+    ],
+    [],
+    [],
+    [
+      "a IN (1,2,3)"
+    ],
+    [
+      "a IN (1,2,3,NULL)"
+    ],
+    [
+      "a IN (1.0, CAST(1 AS UNSIGNED))"
+    ],
+    [
+      "a IN (1.0, CAST(1 AS UNSIGNED),NULL)"
+    ],
+    [
+      "a NOT IN (1,2,3)"
+    ],
+    [
+      "a NOT IN (1,2,3,NULL)"
+    ],
+    [
+      "a NOT IN (1.0, CAST(1 AS UNSIGNED))"
+    ],
+    [
+      "a NOT IN (1.0, CAST(1 AS UNSIGNED),NULL)"
+    ],
+    [],
+    [],
+    [
+      "a IN (1e0,2,3.0)"
+    ],
+    [
+      "a IN (1e0,2,3.0,NULL)"
+    ],
+    [
+      "a NOT IN (1e0,2,3.0)"
+    ],
+    [
+      "a NOT IN (1e0,2,3.0,NULL)"
+    ],
+    [],
+    [],
+    [
+      "a IN (1,2.0,3.0)"
+    ],
+    [
+      "a IN (1,2.0,3.0,NULL)"
+    ],
+    [
+      "a NOT IN (1,2.0,3.0)"
+    ],
+    [
+      "a NOT IN (1,2.0,3.0,NULL)"
+    ],
+    [],
+    [],
+    [
+      "a IN ('a','b','c')"
+    ],
+    [
+      "a IN ('a','b','c',NULL)"
+    ],
+    [
+      "a NOT IN ('a','b','c')"
+    ],
+    [
+      "a NOT IN ('a','b','c',NULL)"
+    ],
+    [],
+    [],
+    [
+      "exp"
+    ],
+    [
+      "exp"
+    ],
+    [
+      "exp"
+    ],
+    [
+      "exp"
+    ],
+    [],
+    [],
+    [
+      "exp"
+    ],
+    [
+      "exp"
+    ],
+    [
+      "exp"
+    ],
+    [
+      "exp"
+    ],
+    [],
+    [],
+    [
+      "exp"
+    ],
+    [
+      "exp"
+    ],
+    [
+      "exp"
+    ],
+    [
+      "exp"
+    ],
+    [],
+    [],
+    [
+      "1 IN (a,1,2,3)"
+    ],
+    [
+      "1 IN (a,1,2,3,NULL)"
+    ],
+    [
+      "1 NOT IN (a,1,2,3)"
+    ],
+    [
+      "1 NOT IN (a,1,2,3,NULL)"
+    ],
+    [],
+    [],
+    [
+      "1 IN (a,1e0,2e0,3e0)"
+    ],
+    [
+      "1 IN (a,1e0,2e0,3e0,NULL)"
+    ],
+    [
+      "1 NOT IN (a,1e0,2e0,3e0)"
+    ],
+    [
+      "1 NOT IN (a,1e0,2e0,3e0,NULL)"
+    ],
+    [],
+    [],
+    [
+      "1 IN (a,1.0,2.0,3.0)"
+    ],
+    [
+      "1 IN (a,1.0,2.0,3.0,NULL)"
+    ],
+    [
+      "1 NOT IN (a,1.0,2.0,3.0)"
+    ],
+    [
+      "1 NOT IN (a,1.0,2.0,3.0,NULL)"
+    ],
+    [],
+    [],
+    [
+      "'a' IN (a,'b','c')"
+    ],
+    [
+      "'a' IN (a,'b','c',NULL)"
+    ],
+    [
+      "'a' NOT IN (a,'b','c')"
+    ],
+    [
+      "'a' NOT IN (a,'b','c',NULL)"
+    ],
+    [],
+    [],
+    [
+      "DATE'2001-01-01' IN (a,'2001-01-01')"
+    ],
+    [
+      "DATE'2001-01-01' IN (a,'2001-01-01',NULL)"
+    ],
+    [
+      "DATE'2001-01-01' NOT IN (a,'2001-01-01')"
+    ],
+    [
+      "DATE'2001-01-01' NOT IN (a,'2001-01-01',NULL)"
+    ],
+    [],
+    [],
+    [
+      "TIME'10:20:30' IN (a,'10:20:30')"
+    ],
+    [
+      "TIME'10:20:30' IN (a,'10:20:30',NULL)"
+    ],
+    [
+      "TIME'10:20:30' NOT IN (a,'10:20:30')"
+    ],
+    [
+      "TIME'10:20:30' NOT IN (a,'10:20:30',NULL)"
+    ],
+    [],
+    [],
+    [
+      "exp"
+    ],
+    [
+      "exp"
+    ],
+    [
+      "exp"
+    ],
+    [
+      "exp"
+    ],
+    [],
+    [
+      "1 IN (1,2e0)",
+      "1"
+    ],
+    [
+      "1 IN (1,2e0,NULL)",
+      "1"
+    ],
+    [
+      "1 NOT IN (1,2e0)",
+      "0"
+    ],
+    [
+      "1 NOT IN (1,2e0,NULL)",
+      "0"
+    ],
+    [
+      "1.0 IN (1.0,2e0)",
+      "1"
+    ],
+    [
+      "1.0 IN (1.0,2e0,NULL)",
+      "1"
+    ],
+    [
+      "1.0 NOT IN (1.0,2e0)",
+      "0"
+    ],
+    [
+      "1.0 NOT IN (1.0,2e0,NULL)",
+      "0"
+    ],
+    [
+      "1e0 IN (1.0,TIME'10:20:30')",
+      "1"
+    ],
+    [
+      "1e0 IN (1.0,TIME'10:20:30',NULL)",
+      "1"
+    ],
+    [
+      "1e0 NOT IN (1.0,TIME'10:20:30')",
+      "0"
+    ],
+    [
+      "1e0 NOT IN (1.0,TIME'10:20:30',NULL)",
+      "0"
+    ],
+    [
+      "'a' IN ('a',2)",
+      "1"
+    ],
+    [
+      "'a' IN ('a',2,NULL)",
+      "1"
+    ],
+    [
+      "'a' NOT IN ('a',2)",
+      "0"
+    ],
+    [
+      "'a' NOT IN ('a',2,NULL)",
+      "0"
+    ],
+    [
+      "exp",
+      "1"
+    ],
+    [
+      "exp",
+      "1"
+    ],
+    [
+      "exp",
+      "1"
+    ],
+    [
+      "exp",
+      "1"
+    ],
+    [
+      "exp",
+      "1"
+    ],
+    [
+      "exp",
+      "1"
+    ],
+    [
+      "exp",
+      "0"
+    ],
+    [
+      "exp",
+      "0"
+    ],
+    [
+      "exp",
+      "0"
+    ],
+    [
+      "exp",
+      "0"
+    ],
+    [
+      "exp",
+      "0"
+    ],
+    [
+      "exp",
+      "0"
+    ],
+    [],
+    [
+      "a IN (1,1e0)"
+    ],
+    [
+      "a IN (1,1e0,NULL)"
+    ],
+    [
+      "exp"
+    ],
+    [
+      "exp"
+    ],
+    [
+      "exp"
+    ],
+    [
+      "exp"
+    ],
+    [
+      "a NOT IN (1,1e0)"
+    ],
+    [
+      "a NOT IN (1,1e0,NULL)"
+    ],
+    [
+      "exp"
+    ],
+    [
+      "exp"
+    ],
+    [
+      "exp"
+    ],
+    [
+      "exp"
+    ],
+    [
+      "a IN (1,1.0)"
+    ],
+    [
+      "a IN (1,1.0,NULL)"
+    ],
+    [
+      "a NOT IN (1,1.0)"
+    ],
+    [
+      "a NOT IN (1,1.0,NULL)"
+    ],
+    [
+      "a IN (1,'1')"
+    ],
+    [
+      "a IN (1,'1',NULL)"
+    ],
+    [
+      "a NOT IN (1,'1')"
+    ],
+    [
+      "a NOT IN (1,'1',NULL)"
+    ],
+    [
+      "a IN (1,TIME'10:20:30')"
+    ],
+    [
+      "a IN (1,TIME'10:20:30',NULL)"
+    ],
+    [
+      "a NOT IN (1,TIME'10:20:30')"
+    ],
+    [
+      "a NOT IN (1,TIME'10:20:30',NULL)"
+    ],
+    [],
+    [],
+    [
+      "a IN (1,1e0)"
+    ],
+    [
+      "a IN (1,1e0,NULL)"
+    ],
+    [
+      "a NOT IN (1,1e0)"
+    ],
+    [
+      "a NOT IN (1,1e0,NULL)"
+    ],
+    [
+      "a IN (1,'1')"
+    ],
+    [
+      "a IN (1,'1',NULL)"
+    ],
+    [
+      "a NOT IN (1,'1')"
+    ],
+    [
+      "a NOT IN (1,'1',NULL)"
+    ],
+    [
+      "a IN (1,TIME'10:20:30')"
+    ],
+    [
+      "a IN (1,TIME'10:20:30',NULL)"
+    ],
+    [
+      "a NOT IN (1,TIME'10:20:30')"
+    ],
+    [
+      "a NOT IN (1,TIME'10:20:30',NULL)"
+    ],
+    [],
+    [],
+    [
+      "a IN (1,TIME'10:20:30')"
+    ],
+    [
+      "a IN (1,TIME'10:20:30',NULL)"
+    ],
+    [
+      "a NOT IN (1,TIME'10:20:30')"
+    ],
+    [
+      "a NOT IN (1,TIME'10:20:30',NULL)"
+    ],
+    [
+      "a IN (1,DATE'2001-01-01')"
+    ],
+    [
+      "a IN (1,DATE'2001-01-01',NULL)"
+    ],
+    [
+      "a NOT IN (1,DATE'2001-01-01')"
+    ],
+    [
+      "a NOT IN (1,DATE'2001-01-01',NULL)"
+    ],
+    [
+      "a IN (1,TIMESTAMP'2001-01-01 10:20:30')"
+    ],
+    [
+      "a IN (1,TIMESTAMP'2001-01-01 10:20:30',NULL)"
+    ],
+    [
+      "a NOT IN (1,TIMESTAMP'2001-01-01 10:20:30')"
+    ],
+    [
+      "a NOT IN (1,TIMESTAMP'2001-01-01 10:20:30',NULL)"
+    ],
+    [],
+    [],
+    [
+      "a IN ('a',1)"
+    ],
+    [
+      "a IN ('a',TIME'10:20:30')"
+    ],
+    [
+      "a NOT IN ('a',1)"
+    ],
+    [
+      "a NOT IN ('a',TIME'10:20:30')"
+    ],
+    [],
+    [],
+    [
+      "exp"
+    ],
+    [
+      "exp"
+    ],
+    [
+      "exp"
+    ],
+    [
+      "exp"
+    ],
+    [
+      "exp"
+    ],
+    [
+      "exp"
+    ],
+    [
+      "exp"
+    ],
+    [
+      "exp"
+    ],
+    [],
+    [],
+    [
+      "ROW(a,a) NOT IN ((1,1),(2,NULL))"
+    ],
+    [
+      "ROW(a,a) NOT IN ((1,1),(2,2))"
+    ],
+    [],
+    [],
+    [
+      "ROW(a,a) NOT IN ((1,1),(2,NULL))"
+    ],
+    [
+      "ROW(a,a) NOT IN ((1,1),(2,2))"
+    ],
+    [],
+    [],
+    [
+      "ROW(a,(a,a)) NOT IN ((1,(1,1)),(2,(2,NULL)))"
+    ],
+    [
+      "ROW(a,(a,a)) NOT IN ((1,(1,1)),(2,(2,2)))"
+    ],
+    [],
+    [],
+    [
+      "ROW(a,(a,a)) NOT IN ((1,(1,1)),(2,(2,NULL)))"
+    ],
+    [
+      "ROW(a,(a,a)) NOT IN ((1,(1,1)),(2,(2,2)))"
+    ],
+    [],
+    [],
+    [
+      "ROW(a,a) IN ((1,1),(2,NULL))"
+    ],
+    [
+      "ROW(a,a) IN ((1,1),(2,2))"
+    ],
+    [],
+    [],
+    [
+      "ROW(a,a) IN ((1,1),(2,NULL))"
+    ],
+    [
+      "ROW(a,a) IN ((1,1),(2,2))"
+    ],
+    [],
+    [],
+    [
+      "ROW(a,(a,a)) IN ((1,(1,1)),(2,(2,NULL)))"
+    ],
+    [
+      "ROW(a,(a,a)) IN ((1,(1,1)),(2,(2,2)))"
+    ],
+    [],
+    [],
+    [
+      "ROW(a,(a,a)) IN ((1,(1,1)),(2,(2,NULL)))"
+    ],
+    [
+      "ROW(a,(a,a)) IN ((1,(1,1)),(2,(2,2)))"
+    ],
+    [],
+    [],
+    [
+      "1"
+    ],
+    [
+      "1"
+    ],
+    [],
+    [],
+    [
+      "1"
+    ],
+    [
+      "1"
+    ],
+    [],
+    [],
+    [
+      "1"
+    ],
+    [
+      "1"
+    ],
+    [],
+    [],
+    [
+      "1"
+    ],
+    [
+      "1"
+    ],
+    [],
+    [],
+    [
+      "1"
+    ],
+    [
+      "1"
+    ],
+    [],
+    [],
+    [
+      "1"
+    ],
+    [
+      "1"
+    ],
+    [],
+    [],
+    [
+      "1"
+    ],
+    [
+      "1"
+    ],
+    [],
+    [],
+    [
+      "1"
+    ],
+    [
+      "1"
+    ],
+    [],
+    [
+      "exp",
+      "1"
+    ],
+    [],
+    [
+      "TIME'10:20:30' IN (102030,TIME'10:20:31',TIMESTAMP'2001-01-01 10:20:32')",
+      "1"
+    ],
+    [
+      "TIME'10:20:30' IN (102030,TIME'10:20:31',TIMESTAMP'2001-01-01 10:20:32')",
+      "1"
+    ],
+    [],
+    [],
+    [],
+    [
+      "a\tb",
+      "A\tNULL",
+      "B\tNULL"
+    ],
+    [
+      "a\tb",
+      "A\tNULL",
+      "B\tNULL"
+    ],
+    [
+      "a\tb",
+      "A\tNULL"
+    ],
+    [
+      "a\tb",
+      "A\tNULL"
+    ],
+    [
+      "a\tb",
+      "A\tNULL",
+      "B\tNULL"
+    ],
+    [
+      "a\tb",
+      "A\tNULL",
+      "B\tNULL"
+    ],
+    [
+      "a\tb",
+      "A\tNULL"
+    ],
+    [
+      "a\tb",
+      "A\tNULL"
+    ],
+    [],
+    [],
+    [],
+    [
+      "a\tb"
+    ],
+    [],
+    [],
+    [],
+    [
+      "c",
+      "NULL"
+    ],
+    [],
+    [
+      "good\twas_bad_now_good",
+      "one\tone"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tPRIMARY\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t10\tUsing where",
+      "2\tSUBQUERY\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t10"
+    ],
+    [
+      "a",
+      "1",
+      "2",
+      "9"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "1"
+    ],
+    [
+      "a",
+      "1"
+    ],
+    [
+      "a",
+      "1"
+    ],
+    [
+      "a"
+    ],
+    [
+      "a"
+    ],
+    [
+      "a"
+    ],
+    [
+      "a",
+      "1",
+      "2",
+      "3"
+    ],
+    [
+      "a",
+      "1",
+      "2",
+      "3"
+    ],
+    [
+      "a"
+    ],
+    [
+      "a",
+      "1"
+    ],
+    [
+      "a",
+      "1",
+      "2",
+      "3"
+    ],
+    [
+      "a",
+      "1",
+      "2",
+      "3"
+    ],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "0"
+    ],
+    [
+      "a"
+    ],
+    [
+      "a",
+      "0"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "1.000"
+    ],
+    [
+      "a",
+      "1.000"
+    ],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "00:00:00"
+    ],
+    [
+      "a",
+      "00:00:00"
+    ],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "2001-01-01"
+    ],
+    [
+      "a",
+      "2001-01-01"
+    ],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "2001-01-01 00:00:00",
+      "2001-01-01 00:00:00"
+    ],
+    [
+      "a",
+      "2001-01-01 00:00:00",
+      "2001-01-01 00:00:00"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "a"
+    ],
+    [
+      "a",
+      "a"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "(18446744073709551615,0) IN ((18446744073709551614,0),(-1,0))",
+      "0"
+    ],
+    [
+      "(1,(0,0)) IN ((1,(1,0)),(0,(0,0)))",
+      "0"
+    ],
+    [
+      "(1,(0,0),3) IN ((1,(1,0),3),(0,(0,0),3))",
+      "0"
+    ],
+    [
+      "'0x' IN (0)",
+      "1"
+    ],
+    [
+      "'0x' IN (0,1)",
+      "1"
+    ],
+    [
+      "('0x',1) IN ((0,1))",
+      "1"
+    ],
+    [
+      "('0x',1) IN ((0,1),(1,1))",
+      "1"
+    ],
+    [],
+    [],
+    []
+  ]
+}

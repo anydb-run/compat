@@ -1,0 +1,847 @@
+{
+  "name": "win_min_max",
+  "category": "other",
+  "source": "mysql-test/main/win_min_max.test",
+  "statement_li": [
+    {
+      "line": 1,
+      "sql": "create table t1 (\n  pk int primary key,\n  a int,\n  b int,\n  c real\n)"
+    },
+    {
+      "line": 9,
+      "sql": "insert into t1 values\n(101 , 0, 10, 1.1),\n(102 , 0, 10, 2.1),\n(103 , 1, 10, 3.1),\n(104 , 1, 10, 4.1),\n(108 , 2, 10, 5.1),\n(105 , 2, 20, 6.1),\n(106 , 2, 20, 7.1),\n(107 , 2, 20, 8.15),\n(109 , 4, 20, 9.15),\n(110 , 4, 20, 10.15),\n(111 , 5, NULL, 11.15),\n(112 , 5, 1, 12.25),\n(113 , 5, NULL, 13.35),\n(114 , 5, NULL, 14.50),\n(115 , 5, NULL, 15.65),\n(116 , 6, 1, NULL),\n(117 , 6, 1, 10),\n(118 , 6, 1, 1.1),\n(119 , 6, 1, NULL),\n(120 , 6, 1, NULL),\n(121 , 6, 1, NULL),\n(122 , 6, 1, 2.2),\n(123 , 6, 1, 20.1),\n(124 , 6, 1, -10.4),\n(125 , 6, 1, NULL),\n(126 , 6, 1, NULL),\n(127 , 6, 1, NULL)"
+    },
+    {
+      "line": 40,
+      "sql": "select pk, a, b, min(b) over (partition by a order by pk ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING) as min,\n                 max(b) over (partition by a order by pk ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING) as max\nfrom t1",
+      "sorted": true
+    },
+    {
+      "line": 45,
+      "sql": "select pk, a, c, min(c) over (partition by a order by pk ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING) as min,\n                 max(c) over (partition by a order by pk ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING) as max\nfrom t1",
+      "sorted": true
+    },
+    {
+      "line": 49,
+      "sql": "create table t2 (\n  pk int primary key,\n  a int,\n  b int,\n  c char(10)\n)"
+    },
+    {
+      "line": 56,
+      "sql": "insert into t2 values\n( 1, 0,  1, 'one'),\n( 2, 0,  2, 'two'),\n( 3, 0,  3, 'three'),\n( 4, 1, 20, 'four'),\n( 5, 1, 10, 'five'),\n( 6, 1, 40, 'six'),\n( 7, 1, 30, 'seven'),\n( 8, 4,300, 'eight'),\n( 9, 4,100, 'nine'),\n(10, 4,200, 'ten'),\n(11, 4,200, 'eleven')"
+    },
+    {
+      "line": 70,
+      "sql": "select pk, a, b, c,\n       min(c) over (order by pk),\n       max(c) over (order by pk),\n       min(c) over (partition by a order by pk),\n       max(c) over (partition by a order by pk)\nfrom t2"
+    },
+    {
+      "line": 81,
+      "sql": "select pk, a, b, c,\n       min(b) over (order by pk rows between 2 following and 1 following) as min1,\n       max(b) over (order by pk rows between 2 following and 1 following) as max1,\n       min(b) over (partition by a order by pk rows between 2 following and 1 following) as min2,\n       max(b) over (partition by a order by pk rows between 2 following and 1 following) as max2\nfrom t2"
+    },
+    {
+      "line": 88,
+      "sql": "select pk, a, b, c,\n       min(b) over (order by pk range between 2 following and 1 following) as min1,\n       max(b) over (order by pk range between 2 following and 1 following) as max1,\n       min(b) over (partition by a order by pk range between 2 following and 1 following) as min2,\n       max(b) over (partition by a order by pk range between 2 following and 1 following) as max2\nfrom t2"
+    },
+    {
+      "line": 95,
+      "sql": "select pk, a, b, c,\n       min(b) over (order by pk rows between 1 preceding and 2 preceding) as min1,\n       max(b) over (order by pk rows between 1 preceding and 2 preceding) as max1,\n       min(b) over (partition by a order by pk rows between 1 preceding and 2 preceding) as min2,\n       max(b) over (partition by a order by pk rows between 1 preceding and 2 preceding) as max2\nfrom t2"
+    },
+    {
+      "line": 102,
+      "sql": "select pk, a, b, c,\n       min(b) over (order by pk range between 1 preceding and 2 preceding) as min1,\n       max(b) over (order by pk range between 1 preceding and 2 preceding) as max1,\n       min(b) over (partition by a order by pk range between 1 preceding and 2 preceding) as min2,\n       max(b) over (partition by a order by pk range between 1 preceding and 2 preceding) as max2\nfrom t2"
+    },
+    {
+      "line": 109,
+      "sql": "select pk, a, b, c,\n       min(b) over (order by pk rows between 1 following and 0 following) as min1,\n       max(b) over (order by pk rows between 1 following and 0 following) as max1,\n       min(b) over (partition by a order by pk rows between 1 following and 0 following) as min2,\n       max(b) over (partition by a order by pk rows between 1 following and 0 following) as max2\nfrom t2"
+    },
+    {
+      "line": 116,
+      "sql": "select pk, a, b, c,\n       min(b) over (order by pk range between 1 following and 0 following) as min1,\n       max(b) over (order by pk range between 1 following and 0 following) as max1,\n       min(b) over (partition by a order by pk range between 1 following and 0 following) as min2,\n       max(b) over (partition by a order by pk range between 1 following and 0 following) as max2\nfrom t2"
+    },
+    {
+      "line": 123,
+      "sql": "select pk, a, b, c,\n       min(b) over (order by pk rows between 1 following and 0 preceding) as min1,\n       max(b) over (order by pk rows between 1 following and 0 preceding) as max1,\n       min(b) over (partition by a order by pk rows between 1 following and 0 preceding) as min2,\n       max(b) over (partition by a order by pk rows between 1 following and 0 preceding) as max2\nfrom t2"
+    },
+    {
+      "line": 130,
+      "sql": "select pk, a, b, c,\n       min(b) over (order by pk range between 1 following and 0 preceding) as min1,\n       max(b) over (order by pk range between 1 following and 0 preceding) as max1,\n       min(b) over (partition by a order by pk range between 1 following and 0 preceding) as min2,\n       max(b) over (partition by a order by pk range between 1 following and 0 preceding) as max2\nfrom t2"
+    },
+    {
+      "line": 137,
+      "sql": "select pk, a, b, c,\n       min(b) over (order by pk rows between 0 following and 1 preceding) as min1,\n       max(b) over (order by pk rows between 0 following and 1 preceding) as max1,\n       min(b) over (partition by a order by pk rows between 0 following and 1 preceding) as min2,\n       max(b) over (partition by a order by pk rows between 0 following and 1 preceding) as max2\nfrom t2"
+    },
+    {
+      "line": 144,
+      "sql": "select pk, a, b, c,\n       min(b) over (order by pk range between 0 following and 1 preceding) as min1,\n       max(b) over (order by pk range between 0 following and 1 preceding) as max1,\n       min(b) over (partition by a order by pk range between 0 following and 1 preceding) as min2,\n       max(b) over (partition by a order by pk range between 0 following and 1 preceding) as max2\nfrom t2"
+    },
+    {
+      "line": 152,
+      "sql": "select pk, a, b, c,\n       min(b) over (order by pk rows between current row and current row) as min1,\n       max(b) over (order by pk rows between current row and current row) as max1,\n       min(b) over (partition by a order by pk rows between current row and current row) as min2,\n       max(b) over (partition by a order by pk rows between current row and current row) as max2\nfrom t2"
+    },
+    {
+      "line": 159,
+      "sql": "select pk, a, b, c,\n       min(b) over (order by pk rows between 0 preceding and current row) as min1,\n       max(b) over (order by pk rows between 0 preceding and current row) as max1,\n       min(b) over (partition by a order by pk rows between 0 preceding and current row) as min2,\n       max(b) over (partition by a order by pk rows between 0 preceding and current row) as max2\nfrom t2"
+    },
+    {
+      "line": 166,
+      "sql": "select pk, a, b, c,\n       min(b) over (order by pk rows between 0 preceding and 0 preceding) as min1,\n       max(b) over (order by pk rows between 0 preceding and 0 preceding) as max1,\n       min(b) over (partition by a order by pk rows between 0 preceding and 0 preceding) as min2,\n       max(b) over (partition by a order by pk rows between 0 preceding and 0 preceding) as max2\nfrom t2"
+    },
+    {
+      "line": 173,
+      "sql": "select pk, a, b, c,\n       min(b) over (order by pk rows between 1 preceding and 1 preceding) as min1,\n       max(b) over (order by pk rows between 1 preceding and 1 preceding) as max1,\n       min(b) over (partition by a order by pk rows between 1 preceding and 1 preceding) as min2,\n       max(b) over (partition by a order by pk rows between 1 preceding and 1 preceding) as max2\nfrom t2"
+    },
+    {
+      "line": 180,
+      "sql": "select pk, a, b, c,\n       min(b) over (order by pk rows between 1 following and 1 following) as min1,\n       max(b) over (order by pk rows between 1 following and 1 following) as max1,\n       min(b) over (partition by a order by pk rows between 1 following and 1 following) as min2,\n       max(b) over (partition by a order by pk rows between 1 following and 1 following) as max2\nfrom t2"
+    },
+    {
+      "line": 188,
+      "sql": "select pk, a, b, c,\n       min(b) over (order by pk rows between 3 following and 3 following) as min1,\n       max(b) over (order by pk rows between 3 following and 3 following) as max1,\n       min(b) over (partition by a order by pk rows between 3 following and 3 following) as min2,\n       max(b) over (partition by a order by pk rows between 3 following and 3 following) as max2\nfrom t2"
+    },
+    {
+      "line": 195,
+      "sql": "select pk, a, b, c,\n       min(b) over (order by pk rows between 3 preceding and 3 preceding) as min1,\n       max(b) over (order by pk rows between 3 preceding and 3 preceding) as max1,\n       min(b) over (partition by a order by pk rows between 3 preceding and 3 preceding) as min2,\n       max(b) over (partition by a order by pk rows between 3 preceding and 3 preceding) as max2\nfrom t2"
+    },
+    {
+      "line": 203,
+      "sql": "select pk, a, b, c,\n       min(b) over (order by pk rows between current row and 1 following) as min1,\n       max(b) over (order by pk rows between current row and 1 following) as max1,\n       min(b) over (partition by a order by pk rows between current row and 1 following) as min2,\n       max(b) over (partition by a order by pk rows between current row and 1 following) as max2\nfrom t2"
+    },
+    {
+      "line": 210,
+      "sql": "select pk, a, b, c,\n       min(b) over (order by pk rows between 0 preceding and 1 following) as min1,\n       max(b) over (order by pk rows between 0 preceding and 1 following) as max1,\n       min(b) over (partition by a order by pk rows between 0 preceding and 1 following) as min2,\n       max(b) over (partition by a order by pk rows between 0 preceding and 1 following) as max2\nfrom t2"
+    },
+    {
+      "line": 217,
+      "sql": "select pk, a, b, c,\n       min(b) over (order by pk rows between 1 preceding and current row) as min1,\n       max(b) over (order by pk rows between 1 preceding and current row) as max1,\n       min(b) over (partition by a order by pk rows between 1 preceding and current row) as min2,\n       max(b) over (partition by a order by pk rows between 1 preceding and current row) as max2\nfrom t2"
+    },
+    {
+      "line": 224,
+      "sql": "select pk, a, b, c,\n       min(b) over (order by pk rows between 1 preceding and 0 preceding) as min1,\n       max(b) over (order by pk rows between 1 preceding and 0 preceding) as max1,\n       min(b) over (partition by a order by pk rows between 1 preceding and 0 preceding) as min2,\n       max(b) over (partition by a order by pk rows between 1 preceding and 0 preceding) as max2\nfrom t2"
+    },
+    {
+      "line": 232,
+      "sql": "select pk, a, b, c,\n       min(b) over (order by pk rows between current row and 3 following) as min1,\n       max(b) over (order by pk rows between current row and 3 following) as max1,\n       min(b) over (partition by a order by pk rows between current row and 3 following) as min2,\n       max(b) over (partition by a order by pk rows between current row and 3 following) as max2\nfrom t2"
+    },
+    {
+      "line": 239,
+      "sql": "select pk, a, b, c,\n       min(b) over (order by pk rows between 2 preceding and 1 following) as min1,\n       max(b) over (order by pk rows between 2 preceding and 1 following) as max1,\n       min(b) over (partition by a order by pk rows between 2 preceding and 1 following) as min2,\n       max(b) over (partition by a order by pk rows between 2 preceding and 1 following) as max2\nfrom t2"
+    },
+    {
+      "line": 246,
+      "sql": "select pk, a, b, c,\n       min(b) over (order by pk rows between 3 preceding and current row) as min1,\n       max(b) over (order by pk rows between 3 preceding and current row) as max1,\n       min(b) over (partition by a order by pk rows between 3 preceding and current row) as min2,\n       max(b) over (partition by a order by pk rows between 3 preceding and current row) as max2\nfrom t2"
+    },
+    {
+      "line": 253,
+      "sql": "select pk, a, b, c,\n       min(b) over (order by pk rows between 3 preceding and 0 preceding) as min1,\n       max(b) over (order by pk rows between 3 preceding and 0 preceding) as max1,\n       min(b) over (partition by a order by pk rows between 3 preceding and 0 preceding) as min2,\n       max(b) over (partition by a order by pk rows between 3 preceding and 0 preceding) as max2\nfrom t2"
+    },
+    {
+      "line": 261,
+      "sql": "select pk, a, b, c,\n       min(b) over (order by pk range between current row and current row) as min1,\n       max(b) over (order by pk range between current row and current row) as max1,\n       min(b) over (partition by a order by pk range between current row and current row) as min2,\n       max(b) over (partition by a order by pk range between current row and current row) as max2\nfrom t2"
+    },
+    {
+      "line": 268,
+      "sql": "select pk, a, b, c,\n       min(b) over (order by pk range between 0 preceding and current row) as min1,\n       max(b) over (order by pk range between 0 preceding and current row) as max1,\n       min(b) over (partition by a order by pk range between 0 preceding and current row) as min2,\n       max(b) over (partition by a order by pk range between 0 preceding and current row) as max2\nfrom t2"
+    },
+    {
+      "line": 275,
+      "sql": "select pk, a, b, c,\n       min(b) over (order by pk range between 0 preceding and 0 preceding) as min1,\n       max(b) over (order by pk range between 0 preceding and 0 preceding) as max1,\n       min(b) over (partition by a order by pk range between 0 preceding and 0 preceding) as min2,\n       max(b) over (partition by a order by pk range between 0 preceding and 0 preceding) as max2\nfrom t2"
+    },
+    {
+      "line": 282,
+      "sql": "select pk, a, b, c,\n       min(b) over (order by pk range between 1 preceding and 1 preceding) as min1,\n       max(b) over (order by pk range between 1 preceding and 1 preceding) as max1,\n       min(b) over (partition by a order by pk range between 1 preceding and 1 preceding) as min2,\n       max(b) over (partition by a order by pk range between 1 preceding and 1 preceding) as max2\nfrom t2"
+    },
+    {
+      "line": 289,
+      "sql": "select pk, a, b, c,\n       min(b) over (order by pk range between 1 following and 1 following) as min1,\n       max(b) over (order by pk range between 1 following and 1 following) as max1,\n       min(b) over (partition by a order by pk range between 1 following and 1 following) as min2,\n       max(b) over (partition by a order by pk range between 1 following and 1 following) as max2\nfrom t2"
+    },
+    {
+      "line": 297,
+      "sql": "select pk, a, b, c,\n       min(b) over (order by pk range between 3 following and 3 following) as min1,\n       max(b) over (order by pk range between 3 following and 3 following) as max1,\n       min(b) over (partition by a order by pk range between 3 following and 3 following) as min2,\n       max(b) over (partition by a order by pk range between 3 following and 3 following) as max2\nfrom t2"
+    },
+    {
+      "line": 304,
+      "sql": "select pk, a, b, c,\n       min(b) over (order by pk range between 3 preceding and 3 preceding) as min1,\n       max(b) over (order by pk range between 3 preceding and 3 preceding) as max1,\n       min(b) over (partition by a order by pk range between 3 preceding and 3 preceding) as min2,\n       max(b) over (partition by a order by pk range between 3 preceding and 3 preceding) as max2\nfrom t2"
+    },
+    {
+      "line": 312,
+      "sql": "select pk, a, b, c,\n       min(b) over (order by pk range between current row and 1 following) as min1,\n       max(b) over (order by pk range between current row and 1 following) as max1,\n       min(b) over (partition by a order by pk range between current row and 1 following) as min2,\n       max(b) over (partition by a order by pk range between current row and 1 following) as max2\nfrom t2"
+    },
+    {
+      "line": 319,
+      "sql": "select pk, a, b, c,\n       min(b) over (order by pk range between 0 preceding and 1 following) as min1,\n       max(b) over (order by pk range between 0 preceding and 1 following) as max1,\n       min(b) over (partition by a order by pk range between 0 preceding and 1 following) as min2,\n       max(b) over (partition by a order by pk range between 0 preceding and 1 following) as max2\nfrom t2"
+    },
+    {
+      "line": 326,
+      "sql": "select pk, a, b, c,\n       min(b) over (order by pk range between 1 preceding and current row) as min1,\n       max(b) over (order by pk range between 1 preceding and current row) as max1,\n       min(b) over (partition by a order by pk range between 1 preceding and current row) as min2,\n       max(b) over (partition by a order by pk range between 1 preceding and current row) as max2\nfrom t2"
+    },
+    {
+      "line": 333,
+      "sql": "select pk, a, b, c,\n       min(b) over (order by pk range between 1 preceding and 0 preceding) as min1,\n       max(b) over (order by pk range between 1 preceding and 0 preceding) as max1,\n       min(b) over (partition by a order by pk range between 1 preceding and 0 preceding) as min2,\n       max(b) over (partition by a order by pk range between 1 preceding and 0 preceding) as max2\nfrom t2"
+    },
+    {
+      "line": 341,
+      "sql": "select pk, a, b, c,\n       min(b) over (order by pk range between current row and 3 following) as min1,\n       max(b) over (order by pk range between current row and 3 following) as max1,\n       min(b) over (partition by a order by pk range between current row and 3 following) as min2,\n       max(b) over (partition by a order by pk range between current row and 3 following) as max2\nfrom t2"
+    },
+    {
+      "line": 348,
+      "sql": "select pk, a, b, c,\n       min(b) over (order by pk range between 2 preceding and 1 following) as min1,\n       max(b) over (order by pk range between 2 preceding and 1 following) as max1,\n       min(b) over (partition by a order by pk range between 2 preceding and 1 following) as min2,\n       max(b) over (partition by a order by pk range between 2 preceding and 1 following) as max2\nfrom t2"
+    },
+    {
+      "line": 355,
+      "sql": "select pk, a, b, c,\n       min(b) over (order by pk range between 3 preceding and current row) as min1,\n       max(b) over (order by pk range between 3 preceding and current row) as max1,\n       min(b) over (partition by a order by pk range between 3 preceding and current row) as min2,\n       max(b) over (partition by a order by pk range between 3 preceding and current row) as max2\nfrom t2"
+    },
+    {
+      "line": 362,
+      "sql": "select pk, a, b, c,\n       min(b) over (order by pk range between 3 preceding and 0 preceding) as min1,\n       max(b) over (order by pk range between 3 preceding and 0 preceding) as max1,\n       min(b) over (partition by a order by pk range between 3 preceding and 0 preceding) as min2,\n       max(b) over (partition by a order by pk range between 3 preceding and 0 preceding) as max2\nfrom t2"
+    },
+    {
+      "line": 369,
+      "sql": "drop table t2"
+    },
+    {
+      "line": 370,
+      "sql": "drop table t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "pk\ta\tb\tmin\tmax",
+      "101\t0\t10\t10\t10",
+      "102\t0\t10\t10\t10",
+      "103\t1\t10\t10\t10",
+      "104\t1\t10\t10\t10",
+      "105\t2\t20\t20\t20",
+      "106\t2\t20\t20\t20",
+      "107\t2\t20\t10\t20",
+      "108\t2\t10\t10\t20",
+      "109\t4\t20\t20\t20",
+      "110\t4\t20\t20\t20",
+      "111\t5\tNULL\t1\t1",
+      "112\t5\t1\t1\t1",
+      "113\t5\tNULL\t1\t1",
+      "114\t5\tNULL\tNULL\tNULL",
+      "115\t5\tNULL\tNULL\tNULL",
+      "116\t6\t1\t1\t1",
+      "117\t6\t1\t1\t1",
+      "118\t6\t1\t1\t1",
+      "119\t6\t1\t1\t1",
+      "120\t6\t1\t1\t1",
+      "121\t6\t1\t1\t1",
+      "122\t6\t1\t1\t1",
+      "123\t6\t1\t1\t1",
+      "124\t6\t1\t1\t1",
+      "125\t6\t1\t1\t1",
+      "126\t6\t1\t1\t1",
+      "127\t6\t1\t1\t1"
+    ],
+    [
+      "pk\ta\tc\tmin\tmax",
+      "101\t0\t1.1\t1.1\t2.1",
+      "102\t0\t2.1\t1.1\t2.1",
+      "103\t1\t3.1\t3.1\t4.1",
+      "104\t1\t4.1\t3.1\t4.1",
+      "105\t2\t6.1\t6.1\t7.1",
+      "106\t2\t7.1\t6.1\t8.15",
+      "107\t2\t8.15\t5.1\t8.15",
+      "108\t2\t5.1\t5.1\t8.15",
+      "109\t4\t9.15\t9.15\t10.15",
+      "110\t4\t10.15\t9.15\t10.15",
+      "111\t5\t11.15\t11.15\t12.25",
+      "112\t5\t12.25\t11.15\t13.35",
+      "113\t5\t13.35\t12.25\t14.5",
+      "114\t5\t14.5\t13.35\t15.65",
+      "115\t5\t15.65\t14.5\t15.65",
+      "116\t6\tNULL\t10\t10",
+      "117\t6\t10\t1.1\t10",
+      "118\t6\t1.1\t1.1\t10",
+      "119\t6\tNULL\t1.1\t1.1",
+      "120\t6\tNULL\tNULL\tNULL",
+      "121\t6\tNULL\t2.2\t2.2",
+      "122\t6\t2.2\t2.2\t20.1",
+      "123\t6\t20.1\t-10.4\t20.1",
+      "124\t6\t-10.4\t-10.4\t20.1",
+      "125\t6\tNULL\t-10.4\t-10.4",
+      "126\t6\tNULL\tNULL\tNULL",
+      "127\t6\tNULL\tNULL\tNULL"
+    ],
+    [],
+    [],
+    [
+      "pk\ta\tb\tc\tmin(c) over (order by pk)\tmax(c) over (order by pk)\tmin(c) over (partition by a order by pk)\tmax(c) over (partition by a order by pk)",
+      "1\t0\t1\tone\tone\tone\tone\tone",
+      "2\t0\t2\ttwo\tone\ttwo\tone\ttwo",
+      "3\t0\t3\tthree\tone\ttwo\tone\ttwo",
+      "4\t1\t20\tfour\tfour\ttwo\tfour\tfour",
+      "5\t1\t10\tfive\tfive\ttwo\tfive\tfour",
+      "6\t1\t40\tsix\tfive\ttwo\tfive\tsix",
+      "7\t1\t30\tseven\tfive\ttwo\tfive\tsix",
+      "8\t4\t300\teight\teight\ttwo\teight\teight",
+      "9\t4\t100\tnine\teight\ttwo\teight\tnine",
+      "10\t4\t200\tten\teight\ttwo\teight\tten",
+      "11\t4\t200\televen\teight\ttwo\teight\tten"
+    ],
+    [
+      "pk\ta\tb\tc\tmin1\tmax1\tmin2\tmax2",
+      "1\t0\t1\tone\tNULL\tNULL\tNULL\tNULL",
+      "2\t0\t2\ttwo\tNULL\tNULL\tNULL\tNULL",
+      "3\t0\t3\tthree\tNULL\tNULL\tNULL\tNULL",
+      "4\t1\t20\tfour\tNULL\tNULL\tNULL\tNULL",
+      "5\t1\t10\tfive\tNULL\tNULL\tNULL\tNULL",
+      "6\t1\t40\tsix\tNULL\tNULL\tNULL\tNULL",
+      "7\t1\t30\tseven\tNULL\tNULL\tNULL\tNULL",
+      "8\t4\t300\teight\tNULL\tNULL\tNULL\tNULL",
+      "9\t4\t100\tnine\tNULL\tNULL\tNULL\tNULL",
+      "10\t4\t200\tten\tNULL\tNULL\tNULL\tNULL",
+      "11\t4\t200\televen\tNULL\tNULL\tNULL\tNULL"
+    ],
+    [
+      "pk\ta\tb\tc\tmin1\tmax1\tmin2\tmax2",
+      "1\t0\t1\tone\tNULL\tNULL\tNULL\tNULL",
+      "2\t0\t2\ttwo\tNULL\tNULL\tNULL\tNULL",
+      "3\t0\t3\tthree\tNULL\tNULL\tNULL\tNULL",
+      "4\t1\t20\tfour\tNULL\tNULL\tNULL\tNULL",
+      "5\t1\t10\tfive\tNULL\tNULL\tNULL\tNULL",
+      "6\t1\t40\tsix\tNULL\tNULL\tNULL\tNULL",
+      "7\t1\t30\tseven\tNULL\tNULL\tNULL\tNULL",
+      "8\t4\t300\teight\tNULL\tNULL\tNULL\tNULL",
+      "9\t4\t100\tnine\tNULL\tNULL\tNULL\tNULL",
+      "10\t4\t200\tten\tNULL\tNULL\tNULL\tNULL",
+      "11\t4\t200\televen\tNULL\tNULL\tNULL\tNULL"
+    ],
+    [
+      "pk\ta\tb\tc\tmin1\tmax1\tmin2\tmax2",
+      "1\t0\t1\tone\tNULL\tNULL\tNULL\tNULL",
+      "2\t0\t2\ttwo\tNULL\tNULL\tNULL\tNULL",
+      "3\t0\t3\tthree\tNULL\tNULL\tNULL\tNULL",
+      "4\t1\t20\tfour\tNULL\tNULL\tNULL\tNULL",
+      "5\t1\t10\tfive\tNULL\tNULL\tNULL\tNULL",
+      "6\t1\t40\tsix\tNULL\tNULL\tNULL\tNULL",
+      "7\t1\t30\tseven\tNULL\tNULL\tNULL\tNULL",
+      "8\t4\t300\teight\tNULL\tNULL\tNULL\tNULL",
+      "9\t4\t100\tnine\tNULL\tNULL\tNULL\tNULL",
+      "10\t4\t200\tten\tNULL\tNULL\tNULL\tNULL",
+      "11\t4\t200\televen\tNULL\tNULL\tNULL\tNULL"
+    ],
+    [
+      "pk\ta\tb\tc\tmin1\tmax1\tmin2\tmax2",
+      "1\t0\t1\tone\tNULL\tNULL\tNULL\tNULL",
+      "2\t0\t2\ttwo\tNULL\tNULL\tNULL\tNULL",
+      "3\t0\t3\tthree\tNULL\tNULL\tNULL\tNULL",
+      "4\t1\t20\tfour\tNULL\tNULL\tNULL\tNULL",
+      "5\t1\t10\tfive\tNULL\tNULL\tNULL\tNULL",
+      "6\t1\t40\tsix\tNULL\tNULL\tNULL\tNULL",
+      "7\t1\t30\tseven\tNULL\tNULL\tNULL\tNULL",
+      "8\t4\t300\teight\tNULL\tNULL\tNULL\tNULL",
+      "9\t4\t100\tnine\tNULL\tNULL\tNULL\tNULL",
+      "10\t4\t200\tten\tNULL\tNULL\tNULL\tNULL",
+      "11\t4\t200\televen\tNULL\tNULL\tNULL\tNULL"
+    ],
+    [
+      "pk\ta\tb\tc\tmin1\tmax1\tmin2\tmax2",
+      "1\t0\t1\tone\tNULL\tNULL\tNULL\tNULL",
+      "2\t0\t2\ttwo\tNULL\tNULL\tNULL\tNULL",
+      "3\t0\t3\tthree\tNULL\tNULL\tNULL\tNULL",
+      "4\t1\t20\tfour\tNULL\tNULL\tNULL\tNULL",
+      "5\t1\t10\tfive\tNULL\tNULL\tNULL\tNULL",
+      "6\t1\t40\tsix\tNULL\tNULL\tNULL\tNULL",
+      "7\t1\t30\tseven\tNULL\tNULL\tNULL\tNULL",
+      "8\t4\t300\teight\tNULL\tNULL\tNULL\tNULL",
+      "9\t4\t100\tnine\tNULL\tNULL\tNULL\tNULL",
+      "10\t4\t200\tten\tNULL\tNULL\tNULL\tNULL",
+      "11\t4\t200\televen\tNULL\tNULL\tNULL\tNULL"
+    ],
+    [
+      "pk\ta\tb\tc\tmin1\tmax1\tmin2\tmax2",
+      "1\t0\t1\tone\tNULL\tNULL\tNULL\tNULL",
+      "2\t0\t2\ttwo\tNULL\tNULL\tNULL\tNULL",
+      "3\t0\t3\tthree\tNULL\tNULL\tNULL\tNULL",
+      "4\t1\t20\tfour\tNULL\tNULL\tNULL\tNULL",
+      "5\t1\t10\tfive\tNULL\tNULL\tNULL\tNULL",
+      "6\t1\t40\tsix\tNULL\tNULL\tNULL\tNULL",
+      "7\t1\t30\tseven\tNULL\tNULL\tNULL\tNULL",
+      "8\t4\t300\teight\tNULL\tNULL\tNULL\tNULL",
+      "9\t4\t100\tnine\tNULL\tNULL\tNULL\tNULL",
+      "10\t4\t200\tten\tNULL\tNULL\tNULL\tNULL",
+      "11\t4\t200\televen\tNULL\tNULL\tNULL\tNULL"
+    ],
+    [
+      "pk\ta\tb\tc\tmin1\tmax1\tmin2\tmax2",
+      "1\t0\t1\tone\tNULL\tNULL\tNULL\tNULL",
+      "2\t0\t2\ttwo\tNULL\tNULL\tNULL\tNULL",
+      "3\t0\t3\tthree\tNULL\tNULL\tNULL\tNULL",
+      "4\t1\t20\tfour\tNULL\tNULL\tNULL\tNULL",
+      "5\t1\t10\tfive\tNULL\tNULL\tNULL\tNULL",
+      "6\t1\t40\tsix\tNULL\tNULL\tNULL\tNULL",
+      "7\t1\t30\tseven\tNULL\tNULL\tNULL\tNULL",
+      "8\t4\t300\teight\tNULL\tNULL\tNULL\tNULL",
+      "9\t4\t100\tnine\tNULL\tNULL\tNULL\tNULL",
+      "10\t4\t200\tten\tNULL\tNULL\tNULL\tNULL",
+      "11\t4\t200\televen\tNULL\tNULL\tNULL\tNULL"
+    ],
+    [
+      "pk\ta\tb\tc\tmin1\tmax1\tmin2\tmax2",
+      "1\t0\t1\tone\tNULL\tNULL\tNULL\tNULL",
+      "2\t0\t2\ttwo\tNULL\tNULL\tNULL\tNULL",
+      "3\t0\t3\tthree\tNULL\tNULL\tNULL\tNULL",
+      "4\t1\t20\tfour\tNULL\tNULL\tNULL\tNULL",
+      "5\t1\t10\tfive\tNULL\tNULL\tNULL\tNULL",
+      "6\t1\t40\tsix\tNULL\tNULL\tNULL\tNULL",
+      "7\t1\t30\tseven\tNULL\tNULL\tNULL\tNULL",
+      "8\t4\t300\teight\tNULL\tNULL\tNULL\tNULL",
+      "9\t4\t100\tnine\tNULL\tNULL\tNULL\tNULL",
+      "10\t4\t200\tten\tNULL\tNULL\tNULL\tNULL",
+      "11\t4\t200\televen\tNULL\tNULL\tNULL\tNULL"
+    ],
+    [
+      "pk\ta\tb\tc\tmin1\tmax1\tmin2\tmax2",
+      "1\t0\t1\tone\tNULL\tNULL\tNULL\tNULL",
+      "2\t0\t2\ttwo\tNULL\tNULL\tNULL\tNULL",
+      "3\t0\t3\tthree\tNULL\tNULL\tNULL\tNULL",
+      "4\t1\t20\tfour\tNULL\tNULL\tNULL\tNULL",
+      "5\t1\t10\tfive\tNULL\tNULL\tNULL\tNULL",
+      "6\t1\t40\tsix\tNULL\tNULL\tNULL\tNULL",
+      "7\t1\t30\tseven\tNULL\tNULL\tNULL\tNULL",
+      "8\t4\t300\teight\tNULL\tNULL\tNULL\tNULL",
+      "9\t4\t100\tnine\tNULL\tNULL\tNULL\tNULL",
+      "10\t4\t200\tten\tNULL\tNULL\tNULL\tNULL",
+      "11\t4\t200\televen\tNULL\tNULL\tNULL\tNULL"
+    ],
+    [
+      "pk\ta\tb\tc\tmin1\tmax1\tmin2\tmax2",
+      "1\t0\t1\tone\tNULL\tNULL\tNULL\tNULL",
+      "2\t0\t2\ttwo\tNULL\tNULL\tNULL\tNULL",
+      "3\t0\t3\tthree\tNULL\tNULL\tNULL\tNULL",
+      "4\t1\t20\tfour\tNULL\tNULL\tNULL\tNULL",
+      "5\t1\t10\tfive\tNULL\tNULL\tNULL\tNULL",
+      "6\t1\t40\tsix\tNULL\tNULL\tNULL\tNULL",
+      "7\t1\t30\tseven\tNULL\tNULL\tNULL\tNULL",
+      "8\t4\t300\teight\tNULL\tNULL\tNULL\tNULL",
+      "9\t4\t100\tnine\tNULL\tNULL\tNULL\tNULL",
+      "10\t4\t200\tten\tNULL\tNULL\tNULL\tNULL",
+      "11\t4\t200\televen\tNULL\tNULL\tNULL\tNULL"
+    ],
+    [
+      "pk\ta\tb\tc\tmin1\tmax1\tmin2\tmax2",
+      "1\t0\t1\tone\t1\t1\t1\t1",
+      "2\t0\t2\ttwo\t2\t2\t2\t2",
+      "3\t0\t3\tthree\t3\t3\t3\t3",
+      "4\t1\t20\tfour\t20\t20\t20\t20",
+      "5\t1\t10\tfive\t10\t10\t10\t10",
+      "6\t1\t40\tsix\t40\t40\t40\t40",
+      "7\t1\t30\tseven\t30\t30\t30\t30",
+      "8\t4\t300\teight\t300\t300\t300\t300",
+      "9\t4\t100\tnine\t100\t100\t100\t100",
+      "10\t4\t200\tten\t200\t200\t200\t200",
+      "11\t4\t200\televen\t200\t200\t200\t200"
+    ],
+    [
+      "pk\ta\tb\tc\tmin1\tmax1\tmin2\tmax2",
+      "1\t0\t1\tone\t1\t1\t1\t1",
+      "2\t0\t2\ttwo\t2\t2\t2\t2",
+      "3\t0\t3\tthree\t3\t3\t3\t3",
+      "4\t1\t20\tfour\t20\t20\t20\t20",
+      "5\t1\t10\tfive\t10\t10\t10\t10",
+      "6\t1\t40\tsix\t40\t40\t40\t40",
+      "7\t1\t30\tseven\t30\t30\t30\t30",
+      "8\t4\t300\teight\t300\t300\t300\t300",
+      "9\t4\t100\tnine\t100\t100\t100\t100",
+      "10\t4\t200\tten\t200\t200\t200\t200",
+      "11\t4\t200\televen\t200\t200\t200\t200"
+    ],
+    [
+      "pk\ta\tb\tc\tmin1\tmax1\tmin2\tmax2",
+      "1\t0\t1\tone\t1\t1\t1\t1",
+      "2\t0\t2\ttwo\t2\t2\t2\t2",
+      "3\t0\t3\tthree\t3\t3\t3\t3",
+      "4\t1\t20\tfour\t20\t20\t20\t20",
+      "5\t1\t10\tfive\t10\t10\t10\t10",
+      "6\t1\t40\tsix\t40\t40\t40\t40",
+      "7\t1\t30\tseven\t30\t30\t30\t30",
+      "8\t4\t300\teight\t300\t300\t300\t300",
+      "9\t4\t100\tnine\t100\t100\t100\t100",
+      "10\t4\t200\tten\t200\t200\t200\t200",
+      "11\t4\t200\televen\t200\t200\t200\t200"
+    ],
+    [
+      "pk\ta\tb\tc\tmin1\tmax1\tmin2\tmax2",
+      "1\t0\t1\tone\tNULL\tNULL\tNULL\tNULL",
+      "2\t0\t2\ttwo\t1\t1\t1\t1",
+      "3\t0\t3\tthree\t2\t2\t2\t2",
+      "4\t1\t20\tfour\t3\t3\tNULL\tNULL",
+      "5\t1\t10\tfive\t20\t20\t20\t20",
+      "6\t1\t40\tsix\t10\t10\t10\t10",
+      "7\t1\t30\tseven\t40\t40\t40\t40",
+      "8\t4\t300\teight\t30\t30\tNULL\tNULL",
+      "9\t4\t100\tnine\t300\t300\t300\t300",
+      "10\t4\t200\tten\t100\t100\t100\t100",
+      "11\t4\t200\televen\t200\t200\t200\t200"
+    ],
+    [
+      "pk\ta\tb\tc\tmin1\tmax1\tmin2\tmax2",
+      "1\t0\t1\tone\t2\t2\t2\t2",
+      "2\t0\t2\ttwo\t3\t3\t3\t3",
+      "3\t0\t3\tthree\t20\t20\tNULL\tNULL",
+      "4\t1\t20\tfour\t10\t10\t10\t10",
+      "5\t1\t10\tfive\t40\t40\t40\t40",
+      "6\t1\t40\tsix\t30\t30\t30\t30",
+      "7\t1\t30\tseven\t300\t300\tNULL\tNULL",
+      "8\t4\t300\teight\t100\t100\t100\t100",
+      "9\t4\t100\tnine\t200\t200\t200\t200",
+      "10\t4\t200\tten\t200\t200\t200\t200",
+      "11\t4\t200\televen\tNULL\tNULL\tNULL\tNULL"
+    ],
+    [
+      "pk\ta\tb\tc\tmin1\tmax1\tmin2\tmax2",
+      "1\t0\t1\tone\t20\t20\tNULL\tNULL",
+      "2\t0\t2\ttwo\t10\t10\tNULL\tNULL",
+      "3\t0\t3\tthree\t40\t40\tNULL\tNULL",
+      "4\t1\t20\tfour\t30\t30\t30\t30",
+      "5\t1\t10\tfive\t300\t300\tNULL\tNULL",
+      "6\t1\t40\tsix\t100\t100\tNULL\tNULL",
+      "7\t1\t30\tseven\t200\t200\tNULL\tNULL",
+      "8\t4\t300\teight\t200\t200\t200\t200",
+      "9\t4\t100\tnine\tNULL\tNULL\tNULL\tNULL",
+      "10\t4\t200\tten\tNULL\tNULL\tNULL\tNULL",
+      "11\t4\t200\televen\tNULL\tNULL\tNULL\tNULL"
+    ],
+    [
+      "pk\ta\tb\tc\tmin1\tmax1\tmin2\tmax2",
+      "1\t0\t1\tone\tNULL\tNULL\tNULL\tNULL",
+      "2\t0\t2\ttwo\tNULL\tNULL\tNULL\tNULL",
+      "3\t0\t3\tthree\tNULL\tNULL\tNULL\tNULL",
+      "4\t1\t20\tfour\t1\t1\tNULL\tNULL",
+      "5\t1\t10\tfive\t2\t2\tNULL\tNULL",
+      "6\t1\t40\tsix\t3\t3\tNULL\tNULL",
+      "7\t1\t30\tseven\t20\t20\t20\t20",
+      "8\t4\t300\teight\t10\t10\tNULL\tNULL",
+      "9\t4\t100\tnine\t40\t40\tNULL\tNULL",
+      "10\t4\t200\tten\t30\t30\tNULL\tNULL",
+      "11\t4\t200\televen\t300\t300\t300\t300"
+    ],
+    [
+      "pk\ta\tb\tc\tmin1\tmax1\tmin2\tmax2",
+      "1\t0\t1\tone\t1\t2\t1\t2",
+      "2\t0\t2\ttwo\t2\t3\t2\t3",
+      "3\t0\t3\tthree\t3\t20\t3\t3",
+      "4\t1\t20\tfour\t10\t20\t10\t20",
+      "5\t1\t10\tfive\t10\t40\t10\t40",
+      "6\t1\t40\tsix\t30\t40\t30\t40",
+      "7\t1\t30\tseven\t30\t300\t30\t30",
+      "8\t4\t300\teight\t100\t300\t100\t300",
+      "9\t4\t100\tnine\t100\t200\t100\t200",
+      "10\t4\t200\tten\t200\t200\t200\t200",
+      "11\t4\t200\televen\t200\t200\t200\t200"
+    ],
+    [
+      "pk\ta\tb\tc\tmin1\tmax1\tmin2\tmax2",
+      "1\t0\t1\tone\t1\t2\t1\t2",
+      "2\t0\t2\ttwo\t2\t3\t2\t3",
+      "3\t0\t3\tthree\t3\t20\t3\t3",
+      "4\t1\t20\tfour\t10\t20\t10\t20",
+      "5\t1\t10\tfive\t10\t40\t10\t40",
+      "6\t1\t40\tsix\t30\t40\t30\t40",
+      "7\t1\t30\tseven\t30\t300\t30\t30",
+      "8\t4\t300\teight\t100\t300\t100\t300",
+      "9\t4\t100\tnine\t100\t200\t100\t200",
+      "10\t4\t200\tten\t200\t200\t200\t200",
+      "11\t4\t200\televen\t200\t200\t200\t200"
+    ],
+    [
+      "pk\ta\tb\tc\tmin1\tmax1\tmin2\tmax2",
+      "1\t0\t1\tone\t1\t1\t1\t1",
+      "2\t0\t2\ttwo\t1\t2\t1\t2",
+      "3\t0\t3\tthree\t2\t3\t2\t3",
+      "4\t1\t20\tfour\t3\t20\t20\t20",
+      "5\t1\t10\tfive\t10\t20\t10\t20",
+      "6\t1\t40\tsix\t10\t40\t10\t40",
+      "7\t1\t30\tseven\t30\t40\t30\t40",
+      "8\t4\t300\teight\t30\t300\t300\t300",
+      "9\t4\t100\tnine\t100\t300\t100\t300",
+      "10\t4\t200\tten\t100\t200\t100\t200",
+      "11\t4\t200\televen\t200\t200\t200\t200"
+    ],
+    [
+      "pk\ta\tb\tc\tmin1\tmax1\tmin2\tmax2",
+      "1\t0\t1\tone\t1\t1\t1\t1",
+      "2\t0\t2\ttwo\t1\t2\t1\t2",
+      "3\t0\t3\tthree\t2\t3\t2\t3",
+      "4\t1\t20\tfour\t3\t20\t20\t20",
+      "5\t1\t10\tfive\t10\t20\t10\t20",
+      "6\t1\t40\tsix\t10\t40\t10\t40",
+      "7\t1\t30\tseven\t30\t40\t30\t40",
+      "8\t4\t300\teight\t30\t300\t300\t300",
+      "9\t4\t100\tnine\t100\t300\t100\t300",
+      "10\t4\t200\tten\t100\t200\t100\t200",
+      "11\t4\t200\televen\t200\t200\t200\t200"
+    ],
+    [
+      "pk\ta\tb\tc\tmin1\tmax1\tmin2\tmax2",
+      "1\t0\t1\tone\t1\t20\t1\t3",
+      "2\t0\t2\ttwo\t2\t20\t2\t3",
+      "3\t0\t3\tthree\t3\t40\t3\t3",
+      "4\t1\t20\tfour\t10\t40\t10\t40",
+      "5\t1\t10\tfive\t10\t300\t10\t40",
+      "6\t1\t40\tsix\t30\t300\t30\t40",
+      "7\t1\t30\tseven\t30\t300\t30\t30",
+      "8\t4\t300\teight\t100\t300\t100\t300",
+      "9\t4\t100\tnine\t100\t200\t100\t200",
+      "10\t4\t200\tten\t200\t200\t200\t200",
+      "11\t4\t200\televen\t200\t200\t200\t200"
+    ],
+    [
+      "pk\ta\tb\tc\tmin1\tmax1\tmin2\tmax2",
+      "1\t0\t1\tone\t1\t2\t1\t2",
+      "2\t0\t2\ttwo\t1\t3\t1\t3",
+      "3\t0\t3\tthree\t1\t20\t1\t3",
+      "4\t1\t20\tfour\t2\t20\t10\t20",
+      "5\t1\t10\tfive\t3\t40\t10\t40",
+      "6\t1\t40\tsix\t10\t40\t10\t40",
+      "7\t1\t30\tseven\t10\t300\t10\t40",
+      "8\t4\t300\teight\t30\t300\t100\t300",
+      "9\t4\t100\tnine\t30\t300\t100\t300",
+      "10\t4\t200\tten\t100\t300\t100\t300",
+      "11\t4\t200\televen\t100\t200\t100\t200"
+    ],
+    [
+      "pk\ta\tb\tc\tmin1\tmax1\tmin2\tmax2",
+      "1\t0\t1\tone\t1\t1\t1\t1",
+      "2\t0\t2\ttwo\t1\t2\t1\t2",
+      "3\t0\t3\tthree\t1\t3\t1\t3",
+      "4\t1\t20\tfour\t1\t20\t20\t20",
+      "5\t1\t10\tfive\t2\t20\t10\t20",
+      "6\t1\t40\tsix\t3\t40\t10\t40",
+      "7\t1\t30\tseven\t10\t40\t10\t40",
+      "8\t4\t300\teight\t10\t300\t300\t300",
+      "9\t4\t100\tnine\t30\t300\t100\t300",
+      "10\t4\t200\tten\t30\t300\t100\t300",
+      "11\t4\t200\televen\t100\t300\t100\t300"
+    ],
+    [
+      "pk\ta\tb\tc\tmin1\tmax1\tmin2\tmax2",
+      "1\t0\t1\tone\t1\t1\t1\t1",
+      "2\t0\t2\ttwo\t1\t2\t1\t2",
+      "3\t0\t3\tthree\t1\t3\t1\t3",
+      "4\t1\t20\tfour\t1\t20\t20\t20",
+      "5\t1\t10\tfive\t2\t20\t10\t20",
+      "6\t1\t40\tsix\t3\t40\t10\t40",
+      "7\t1\t30\tseven\t10\t40\t10\t40",
+      "8\t4\t300\teight\t10\t300\t300\t300",
+      "9\t4\t100\tnine\t30\t300\t100\t300",
+      "10\t4\t200\tten\t30\t300\t100\t300",
+      "11\t4\t200\televen\t100\t300\t100\t300"
+    ],
+    [
+      "pk\ta\tb\tc\tmin1\tmax1\tmin2\tmax2",
+      "1\t0\t1\tone\t1\t1\t1\t1",
+      "2\t0\t2\ttwo\t2\t2\t2\t2",
+      "3\t0\t3\tthree\t3\t3\t3\t3",
+      "4\t1\t20\tfour\t20\t20\t20\t20",
+      "5\t1\t10\tfive\t10\t10\t10\t10",
+      "6\t1\t40\tsix\t40\t40\t40\t40",
+      "7\t1\t30\tseven\t30\t30\t30\t30",
+      "8\t4\t300\teight\t300\t300\t300\t300",
+      "9\t4\t100\tnine\t100\t100\t100\t100",
+      "10\t4\t200\tten\t200\t200\t200\t200",
+      "11\t4\t200\televen\t200\t200\t200\t200"
+    ],
+    [
+      "pk\ta\tb\tc\tmin1\tmax1\tmin2\tmax2",
+      "1\t0\t1\tone\t1\t1\t1\t1",
+      "2\t0\t2\ttwo\t2\t2\t2\t2",
+      "3\t0\t3\tthree\t3\t3\t3\t3",
+      "4\t1\t20\tfour\t20\t20\t20\t20",
+      "5\t1\t10\tfive\t10\t10\t10\t10",
+      "6\t1\t40\tsix\t40\t40\t40\t40",
+      "7\t1\t30\tseven\t30\t30\t30\t30",
+      "8\t4\t300\teight\t300\t300\t300\t300",
+      "9\t4\t100\tnine\t100\t100\t100\t100",
+      "10\t4\t200\tten\t200\t200\t200\t200",
+      "11\t4\t200\televen\t200\t200\t200\t200"
+    ],
+    [
+      "pk\ta\tb\tc\tmin1\tmax1\tmin2\tmax2",
+      "1\t0\t1\tone\t1\t1\t1\t1",
+      "2\t0\t2\ttwo\t2\t2\t2\t2",
+      "3\t0\t3\tthree\t3\t3\t3\t3",
+      "4\t1\t20\tfour\t20\t20\t20\t20",
+      "5\t1\t10\tfive\t10\t10\t10\t10",
+      "6\t1\t40\tsix\t40\t40\t40\t40",
+      "7\t1\t30\tseven\t30\t30\t30\t30",
+      "8\t4\t300\teight\t300\t300\t300\t300",
+      "9\t4\t100\tnine\t100\t100\t100\t100",
+      "10\t4\t200\tten\t200\t200\t200\t200",
+      "11\t4\t200\televen\t200\t200\t200\t200"
+    ],
+    [
+      "pk\ta\tb\tc\tmin1\tmax1\tmin2\tmax2",
+      "1\t0\t1\tone\tNULL\tNULL\tNULL\tNULL",
+      "2\t0\t2\ttwo\t1\t1\t1\t1",
+      "3\t0\t3\tthree\t2\t2\t2\t2",
+      "4\t1\t20\tfour\t3\t3\tNULL\tNULL",
+      "5\t1\t10\tfive\t20\t20\t20\t20",
+      "6\t1\t40\tsix\t10\t10\t10\t10",
+      "7\t1\t30\tseven\t40\t40\t40\t40",
+      "8\t4\t300\teight\t30\t30\tNULL\tNULL",
+      "9\t4\t100\tnine\t300\t300\t300\t300",
+      "10\t4\t200\tten\t100\t100\t100\t100",
+      "11\t4\t200\televen\t200\t200\t200\t200"
+    ],
+    [
+      "pk\ta\tb\tc\tmin1\tmax1\tmin2\tmax2",
+      "1\t0\t1\tone\t2\t2\t2\t2",
+      "2\t0\t2\ttwo\t3\t3\t3\t3",
+      "3\t0\t3\tthree\t20\t20\tNULL\tNULL",
+      "4\t1\t20\tfour\t10\t10\t10\t10",
+      "5\t1\t10\tfive\t40\t40\t40\t40",
+      "6\t1\t40\tsix\t30\t30\t30\t30",
+      "7\t1\t30\tseven\t300\t300\tNULL\tNULL",
+      "8\t4\t300\teight\t100\t100\t100\t100",
+      "9\t4\t100\tnine\t200\t200\t200\t200",
+      "10\t4\t200\tten\t200\t200\t200\t200",
+      "11\t4\t200\televen\tNULL\tNULL\tNULL\tNULL"
+    ],
+    [
+      "pk\ta\tb\tc\tmin1\tmax1\tmin2\tmax2",
+      "1\t0\t1\tone\t20\t20\tNULL\tNULL",
+      "2\t0\t2\ttwo\t10\t10\tNULL\tNULL",
+      "3\t0\t3\tthree\t40\t40\tNULL\tNULL",
+      "4\t1\t20\tfour\t30\t30\t30\t30",
+      "5\t1\t10\tfive\t300\t300\tNULL\tNULL",
+      "6\t1\t40\tsix\t100\t100\tNULL\tNULL",
+      "7\t1\t30\tseven\t200\t200\tNULL\tNULL",
+      "8\t4\t300\teight\t200\t200\t200\t200",
+      "9\t4\t100\tnine\tNULL\tNULL\tNULL\tNULL",
+      "10\t4\t200\tten\tNULL\tNULL\tNULL\tNULL",
+      "11\t4\t200\televen\tNULL\tNULL\tNULL\tNULL"
+    ],
+    [
+      "pk\ta\tb\tc\tmin1\tmax1\tmin2\tmax2",
+      "1\t0\t1\tone\tNULL\tNULL\tNULL\tNULL",
+      "2\t0\t2\ttwo\tNULL\tNULL\tNULL\tNULL",
+      "3\t0\t3\tthree\tNULL\tNULL\tNULL\tNULL",
+      "4\t1\t20\tfour\t1\t1\tNULL\tNULL",
+      "5\t1\t10\tfive\t2\t2\tNULL\tNULL",
+      "6\t1\t40\tsix\t3\t3\tNULL\tNULL",
+      "7\t1\t30\tseven\t20\t20\t20\t20",
+      "8\t4\t300\teight\t10\t10\tNULL\tNULL",
+      "9\t4\t100\tnine\t40\t40\tNULL\tNULL",
+      "10\t4\t200\tten\t30\t30\tNULL\tNULL",
+      "11\t4\t200\televen\t300\t300\t300\t300"
+    ],
+    [
+      "pk\ta\tb\tc\tmin1\tmax1\tmin2\tmax2",
+      "1\t0\t1\tone\t1\t2\t1\t2",
+      "2\t0\t2\ttwo\t2\t3\t2\t3",
+      "3\t0\t3\tthree\t3\t20\t3\t3",
+      "4\t1\t20\tfour\t10\t20\t10\t20",
+      "5\t1\t10\tfive\t10\t40\t10\t40",
+      "6\t1\t40\tsix\t30\t40\t30\t40",
+      "7\t1\t30\tseven\t30\t300\t30\t30",
+      "8\t4\t300\teight\t100\t300\t100\t300",
+      "9\t4\t100\tnine\t100\t200\t100\t200",
+      "10\t4\t200\tten\t200\t200\t200\t200",
+      "11\t4\t200\televen\t200\t200\t200\t200"
+    ],
+    [
+      "pk\ta\tb\tc\tmin1\tmax1\tmin2\tmax2",
+      "1\t0\t1\tone\t1\t2\t1\t2",
+      "2\t0\t2\ttwo\t2\t3\t2\t3",
+      "3\t0\t3\tthree\t3\t20\t3\t3",
+      "4\t1\t20\tfour\t10\t20\t10\t20",
+      "5\t1\t10\tfive\t10\t40\t10\t40",
+      "6\t1\t40\tsix\t30\t40\t30\t40",
+      "7\t1\t30\tseven\t30\t300\t30\t30",
+      "8\t4\t300\teight\t100\t300\t100\t300",
+      "9\t4\t100\tnine\t100\t200\t100\t200",
+      "10\t4\t200\tten\t200\t200\t200\t200",
+      "11\t4\t200\televen\t200\t200\t200\t200"
+    ],
+    [
+      "pk\ta\tb\tc\tmin1\tmax1\tmin2\tmax2",
+      "1\t0\t1\tone\t1\t1\t1\t1",
+      "2\t0\t2\ttwo\t1\t2\t1\t2",
+      "3\t0\t3\tthree\t2\t3\t2\t3",
+      "4\t1\t20\tfour\t3\t20\t20\t20",
+      "5\t1\t10\tfive\t10\t20\t10\t20",
+      "6\t1\t40\tsix\t10\t40\t10\t40",
+      "7\t1\t30\tseven\t30\t40\t30\t40",
+      "8\t4\t300\teight\t30\t300\t300\t300",
+      "9\t4\t100\tnine\t100\t300\t100\t300",
+      "10\t4\t200\tten\t100\t200\t100\t200",
+      "11\t4\t200\televen\t200\t200\t200\t200"
+    ],
+    [
+      "pk\ta\tb\tc\tmin1\tmax1\tmin2\tmax2",
+      "1\t0\t1\tone\t1\t1\t1\t1",
+      "2\t0\t2\ttwo\t1\t2\t1\t2",
+      "3\t0\t3\tthree\t2\t3\t2\t3",
+      "4\t1\t20\tfour\t3\t20\t20\t20",
+      "5\t1\t10\tfive\t10\t20\t10\t20",
+      "6\t1\t40\tsix\t10\t40\t10\t40",
+      "7\t1\t30\tseven\t30\t40\t30\t40",
+      "8\t4\t300\teight\t30\t300\t300\t300",
+      "9\t4\t100\tnine\t100\t300\t100\t300",
+      "10\t4\t200\tten\t100\t200\t100\t200",
+      "11\t4\t200\televen\t200\t200\t200\t200"
+    ],
+    [
+      "pk\ta\tb\tc\tmin1\tmax1\tmin2\tmax2",
+      "1\t0\t1\tone\t1\t20\t1\t3",
+      "2\t0\t2\ttwo\t2\t20\t2\t3",
+      "3\t0\t3\tthree\t3\t40\t3\t3",
+      "4\t1\t20\tfour\t10\t40\t10\t40",
+      "5\t1\t10\tfive\t10\t300\t10\t40",
+      "6\t1\t40\tsix\t30\t300\t30\t40",
+      "7\t1\t30\tseven\t30\t300\t30\t30",
+      "8\t4\t300\teight\t100\t300\t100\t300",
+      "9\t4\t100\tnine\t100\t200\t100\t200",
+      "10\t4\t200\tten\t200\t200\t200\t200",
+      "11\t4\t200\televen\t200\t200\t200\t200"
+    ],
+    [
+      "pk\ta\tb\tc\tmin1\tmax1\tmin2\tmax2",
+      "1\t0\t1\tone\t1\t2\t1\t2",
+      "2\t0\t2\ttwo\t1\t3\t1\t3",
+      "3\t0\t3\tthree\t1\t20\t1\t3",
+      "4\t1\t20\tfour\t2\t20\t10\t20",
+      "5\t1\t10\tfive\t3\t40\t10\t40",
+      "6\t1\t40\tsix\t10\t40\t10\t40",
+      "7\t1\t30\tseven\t10\t300\t10\t40",
+      "8\t4\t300\teight\t30\t300\t100\t300",
+      "9\t4\t100\tnine\t30\t300\t100\t300",
+      "10\t4\t200\tten\t100\t300\t100\t300",
+      "11\t4\t200\televen\t100\t200\t100\t200"
+    ],
+    [
+      "pk\ta\tb\tc\tmin1\tmax1\tmin2\tmax2",
+      "1\t0\t1\tone\t1\t1\t1\t1",
+      "2\t0\t2\ttwo\t1\t2\t1\t2",
+      "3\t0\t3\tthree\t1\t3\t1\t3",
+      "4\t1\t20\tfour\t1\t20\t20\t20",
+      "5\t1\t10\tfive\t2\t20\t10\t20",
+      "6\t1\t40\tsix\t3\t40\t10\t40",
+      "7\t1\t30\tseven\t10\t40\t10\t40",
+      "8\t4\t300\teight\t10\t300\t300\t300",
+      "9\t4\t100\tnine\t30\t300\t100\t300",
+      "10\t4\t200\tten\t30\t300\t100\t300",
+      "11\t4\t200\televen\t100\t300\t100\t300"
+    ],
+    [
+      "pk\ta\tb\tc\tmin1\tmax1\tmin2\tmax2",
+      "1\t0\t1\tone\t1\t1\t1\t1",
+      "2\t0\t2\ttwo\t1\t2\t1\t2",
+      "3\t0\t3\tthree\t1\t3\t1\t3",
+      "4\t1\t20\tfour\t1\t20\t20\t20",
+      "5\t1\t10\tfive\t2\t20\t10\t20",
+      "6\t1\t40\tsix\t3\t40\t10\t40",
+      "7\t1\t30\tseven\t10\t40\t10\t40",
+      "8\t4\t300\teight\t10\t300\t300\t300",
+      "9\t4\t100\tnine\t30\t300\t100\t300",
+      "10\t4\t200\tten\t30\t300\t100\t300",
+      "11\t4\t200\televen\t100\t300\t100\t300"
+    ],
+    [],
+    []
+  ]
+}

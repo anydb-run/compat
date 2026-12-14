@@ -1,0 +1,73 @@
+# String comparison, explicit collation and scalar string functions.
+query I
+SELECT 'abc' = 'abc'
+----
+1
+
+query I
+SELECT 'abc' COLLATE utf8mb4_bin = 'ABC'
+----
+0
+
+query I
+SELECT 'a' < 'b'
+----
+1
+
+query I
+SELECT 'abc' LIKE 'a%'
+----
+1
+
+query I
+SELECT 'abc' COLLATE utf8mb4_bin LIKE 'A%'
+----
+0
+
+query T
+SELECT CONCAT('a', 'b')
+----
+ab
+
+query T
+SELECT UPPER('ab')
+----
+AB
+
+query T
+SELECT LOWER('AB')
+----
+ab
+
+query I
+SELECT CHAR_LENGTH('hello')
+----
+5
+
+query T
+SELECT SUBSTRING('abcdef', 2, 3)
+----
+bcd
+
+query T
+SELECT TRIM('  x  ')
+----
+x
+
+statement ok
+CREATE TABLE slt_str (s VARCHAR(10))
+
+statement ok
+INSERT INTO slt_str VALUES ('ant'), ('bee'), ('cow')
+
+query T rowsort
+SELECT s FROM slt_str ORDER BY s
+----
+ant
+bee
+cow
+
+query T
+SELECT s FROM slt_str WHERE s = 'bee'
+----
+bee

@@ -1,0 +1,550 @@
+{
+  "name": "type_timestamp_round",
+  "category": "type",
+  "source": "mysql-test/main/type_timestamp_round.test",
+  "statement_li": [
+    {
+      "line": 1,
+      "sql": "SET sql_mode=IF(@@version LIKE '%MariaDB%', 'TIME_ROUND_FRACTIONAL', '')"
+    },
+    {
+      "line": 2,
+      "sql": "SET @default_sql_mode=@@sql_mode"
+    },
+    {
+      "line": 8,
+      "sql": "CREATE TABLE t1 (a TIMESTAMP(3) NULL DEFAULT NULL, b TIMESTAMP(4) NULL DEFAULT NULL)"
+    },
+    {
+      "line": 9,
+      "sql": "INSERT INTO t1 VALUES(NULL,'2000-12-31 23:59:59.9999')"
+    },
+    {
+      "line": 10,
+      "sql": "UPDATE t1 SET a=b"
+    },
+    {
+      "line": 11,
+      "sql": "SELECT a FROM t1"
+    },
+    {
+      "line": 12,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 14,
+      "sql": "CREATE TABLE t1 (a TIMESTAMP(3) NULL DEFAULT NULL, b VARCHAR(64))"
+    },
+    {
+      "line": 15,
+      "sql": "INSERT INTO t1 VALUES(NULL,'2000-12-31 23:59:59.9999')"
+    },
+    {
+      "line": 16,
+      "sql": "INSERT INTO t1 VALUES(NULL,'2000-12-31 23:59:59.9999999')"
+    },
+    {
+      "line": 17,
+      "sql": "UPDATE t1 SET a=b"
+    },
+    {
+      "line": 18,
+      "sql": "SELECT a FROM t1"
+    },
+    {
+      "line": 19,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 21,
+      "sql": "CREATE TABLE t1 (a TIMESTAMP(3) NULL DEFAULT NULL, b DECIMAL(38,10))"
+    },
+    {
+      "line": 22,
+      "sql": "INSERT INTO t1 VALUES(NULL,20001231235959.9999)"
+    },
+    {
+      "line": 23,
+      "sql": "INSERT INTO t1 VALUES(NULL,20001231235959.9999999)"
+    },
+    {
+      "line": 24,
+      "sql": "UPDATE t1 SET a=b"
+    },
+    {
+      "line": 25,
+      "sql": "SELECT a FROM t1"
+    },
+    {
+      "line": 26,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 32,
+      "sql": "CREATE TABLE t1 (a TIMESTAMP(4) NULL DEFAULT NULL)"
+    },
+    {
+      "line": 33,
+      "sql": "INSERT INTO t1 VALUES('2000-12-31 23:59:59.9999')"
+    },
+    {
+      "line": 34,
+      "sql": "ALTER TABLE t1 MODIFY a TIMESTAMP(3) NULL DEFAULT NULL"
+    },
+    {
+      "line": 35,
+      "sql": "SELECT a FROM t1"
+    },
+    {
+      "line": 36,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 38,
+      "sql": "CREATE TABLE t1 (a VARCHAR(64))"
+    },
+    {
+      "line": 39,
+      "sql": "INSERT INTO t1 VALUES('2000-12-31 23:59:59.9999')"
+    },
+    {
+      "line": 40,
+      "sql": "INSERT INTO t1 VALUES('2000-12-31 23:59:59.9999999')"
+    },
+    {
+      "line": 41,
+      "sql": "ALTER TABLE t1 MODIFY a TIMESTAMP(3) NULL DEFAULT NULL"
+    },
+    {
+      "line": 42,
+      "sql": "SELECT a FROM t1"
+    },
+    {
+      "line": 43,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 45,
+      "sql": "CREATE TABLE t1 (a DECIMAL(38,10))"
+    },
+    {
+      "line": 46,
+      "sql": "INSERT INTO t1 VALUES(20001231235959.9999)"
+    },
+    {
+      "line": 47,
+      "sql": "INSERT INTO t1 VALUES(20001231235959.9999999)"
+    },
+    {
+      "line": 48,
+      "sql": "ALTER TABLE t1 MODIFY a TIMESTAMP(3) NULL DEFAULT NULL"
+    },
+    {
+      "line": 49,
+      "sql": "SELECT a FROM t1"
+    },
+    {
+      "line": 50,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 59,
+      "sql": "SET time_zone='+00:00'"
+    },
+    {
+      "line": 60,
+      "sql": "CREATE TABLE t1 (ID INT, a TIMESTAMP(6), comment VARCHAR(64))"
+    },
+    {
+      "line": 61,
+      "sql": "INSERT INTO t1 VALUES (0, '2038-01-18 23:59:59.999999', 'Should round')"
+    },
+    {
+      "line": 62,
+      "sql": "INSERT INTO t1 VALUES (1, '2038-01-19 03:14:06.999999', 'Should round')"
+    },
+    {
+      "line": 63,
+      "sql": "ALTER TABLE t1 MODIFY a TIMESTAMP(5)"
+    },
+    {
+      "line": 64,
+      "sql": "SELECT * FROM t1"
+    },
+    {
+      "line": 65,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 66,
+      "sql": "SET time_zone=DEFAULT"
+    },
+    {
+      "line": 72,
+      "sql": "SET time_zone='+00:00'"
+    },
+    {
+      "line": 73,
+      "sql": "SET timestamp=UNIX_TIMESTAMP('2010-12-31 23:59:59.999999')"
+    },
+    {
+      "line": 74,
+      "sql": "CREATE OR REPLACE TABLE t1 (id SERIAL, a TIMESTAMP(4))"
+    },
+    {
+      "line": 75,
+      "sql": "INSERT INTO t1 (a) VALUES (now(6))"
+    },
+    {
+      "line": 76,
+      "sql": "INSERT INTO t1 (a) VALUES (CURRENT_TIMESTAMP(6))"
+    },
+    {
+      "line": 77,
+      "sql": "INSERT INTO t1 (a) VALUES (CURRENT_TIME(6))"
+    },
+    {
+      "line": 78,
+      "sql": "SELECT * FROM t1"
+    },
+    {
+      "line": 79,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 80,
+      "sql": "SET timestamp=DEFAULT"
+    },
+    {
+      "line": 81,
+      "sql": "SET time_zone=DEFAULT"
+    },
+    {
+      "line": 89,
+      "sql": "SET sql_mode=IF(@@version LIKE '%MariaDB%',\n               'STRICT_ALL_TABLES,TIME_ROUND_FRACTIONAL',\n               'STRICT_ALL_TABLES')"
+    },
+    {
+      "line": 93,
+      "sql": "SET time_zone='Europe/Moscow'"
+    },
+    {
+      "line": 94,
+      "sql": "CREATE TABLE t1 (a TIMESTAMP)"
+    },
+    {
+      "line": 95,
+      "sql": "INSERT INTO t1 VALUES ('2010-03-28 01:59:59.0' /* Winter time */)"
+    },
+    {
+      "line": 97,
+      "sql": "INSERT INTO t1 VALUES ('2010-03-28 01:59:59.9' /* Rounds to the DST gap */)"
+    },
+    {
+      "line": 98,
+      "sql": "SELECT * FROM t1"
+    },
+    {
+      "line": 99,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 100,
+      "sql": "SET time_zone=DEFAULT"
+    },
+    {
+      "line": 102,
+      "sql": "SET sql_mode=@default_sql_mode"
+    },
+    {
+      "line": 105,
+      "sql": "SET sql_mode=IF(@@version LIKE '%MariaDB%','TIME_ROUND_FRACTIONAL','')"
+    },
+    {
+      "line": 106,
+      "sql": "SET time_zone='Europe/Moscow'"
+    },
+    {
+      "line": 107,
+      "sql": "CREATE TABLE t1 (a TIMESTAMP)"
+    },
+    {
+      "line": 108,
+      "sql": "INSERT INTO t1 VALUES ('2010-03-28 01:59:59.0' /* Winter time */)"
+    },
+    {
+      "line": 109,
+      "sql": "INSERT INTO t1 VALUES ('2010-03-28 01:59:59.9' /* Rounds to the DST gap, then gets fixed to the first second of the summer time */)"
+    },
+    {
+      "line": 110,
+      "sql": "SELECT a, UNIX_TIMESTAMP(a) FROM t1"
+    },
+    {
+      "line": 111,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 112,
+      "sql": "SET time_zone=DEFAULT"
+    },
+    {
+      "line": 114,
+      "sql": "SET sql_mode=@default_sql_mode"
+    },
+    {
+      "line": 122,
+      "sql": "CREATE TABLE t1 (a VARCHAR(64))"
+    },
+    {
+      "line": 123,
+      "sql": "INSERT t1 VALUES ('2001-01-01 23:59:59.9999999')"
+    },
+    {
+      "line": 124,
+      "sql": "CREATE TABLE t2 (a TIMESTAMP)"
+    },
+    {
+      "line": 125,
+      "sql": "INSERT INTO t2 VALUES ('2001-01-02 00:00:00')"
+    },
+    {
+      "line": 126,
+      "sql": "SELECT * FROM t1,t2 WHERE t1.a=t2.a"
+    },
+    {
+      "line": 127,
+      "sql": "SELECT * FROM t1,t2 WHERE CONCAT(t1.a)=t2.a"
+    },
+    {
+      "line": 128,
+      "sql": "SELECT * FROM t1,t2 WHERE COALESCE(t1.a)=t2.a"
+    },
+    {
+      "line": 129,
+      "sql": "DROP TABLE t1,t2"
+    },
+    {
+      "line": 131,
+      "sql": "CREATE TABLE t1 (a DECIMAL(32,7))"
+    },
+    {
+      "line": 132,
+      "sql": "INSERT t1 VALUES (20010101235959.9999999)"
+    },
+    {
+      "line": 133,
+      "sql": "CREATE TABLE t2 (a TIMESTAMP)"
+    },
+    {
+      "line": 134,
+      "sql": "INSERT INTO t2 VALUES ('2001-01-02 00:00:00')"
+    },
+    {
+      "line": 135,
+      "sql": "SELECT * FROM t1,t2 WHERE t1.a=t2.a"
+    },
+    {
+      "line": 136,
+      "sql": "SELECT * FROM t1,t2 WHERE COALESCE(t1.a)=t2.a"
+    },
+    {
+      "line": 137,
+      "sql": "DROP TABLE t1,t2"
+    },
+    {
+      "line": 146,
+      "sql": "SET sql_mode=@default_sql_mode"
+    },
+    {
+      "line": 147,
+      "sql": "SET time_zone='+00:00'"
+    },
+    {
+      "line": 148,
+      "sql": "CREATE TABLE t1 (ts0 TIMESTAMP, ts1 TIMESTAMP(1))"
+    },
+    {
+      "line": 149,
+      "sql": "INSERT INTO t1 VALUES ('2001-01-01 10:20:30', '2001-01-01 10:20:30.9')"
+    },
+    {
+      "line": 150,
+      "sql": "SELECT * FROM t1"
+    },
+    {
+      "line": 152,
+      "sql": "UPDATE t1 SET ts0=COALESCE(ts1)"
+    },
+    {
+      "line": 153,
+      "sql": "SELECT * FROM t1"
+    },
+    {
+      "line": 154,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 155,
+      "sql": "SET time_zone=DEFAULT"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "2001-01-01 00:00:00.000"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "2001-01-01 00:00:00.000",
+      "2001-01-01 00:00:00.000"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "2001-01-01 00:00:00.000",
+      "2001-01-01 00:00:00.000"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "2001-01-01 00:00:00.000"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "2001-01-01 00:00:00.000",
+      "2001-01-01 00:00:00.000"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "2001-01-01 00:00:00.000",
+      "2001-01-01 00:00:00.000"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ID\ta\tcomment",
+      "0\t2038-01-19 00:00:00.00000\tShould round",
+      "1\t2038-01-19 03:14:07.00000\tShould round"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "id\ta",
+      "1\t2011-01-01 00:00:00.0000",
+      "2\t2011-01-01 00:00:00.0000",
+      "3\t2011-01-01 00:00:00.0000"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ERROR 22007: Incorrect datetime value: '2010-03-28 01:59:59.9' for column `test`.`t1`.`a` at row 1"
+    ],
+    [
+      "a",
+      "2010-03-28 01:59:59"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a\tUNIX_TIMESTAMP(a)",
+      "2010-03-28 01:59:59\t1269730799",
+      "2010-03-28 03:00:00\t1269730800"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a\ta",
+      "2001-01-01 23:59:59.9999999\t2001-01-02 00:00:00"
+    ],
+    [
+      "a\ta",
+      "2001-01-01 23:59:59.9999999\t2001-01-02 00:00:00"
+    ],
+    [
+      "a\ta",
+      "2001-01-01 23:59:59.9999999\t2001-01-02 00:00:00"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a\ta",
+      "20010101235959.9999999\t2001-01-02 00:00:00"
+    ],
+    [
+      "a\ta",
+      "20010101235959.9999999\t2001-01-02 00:00:00"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ts0\tts1",
+      "2001-01-01 10:20:30\t2001-01-01 10:20:30.9"
+    ],
+    [],
+    [
+      "ts0\tts1",
+      "2001-01-01 10:20:31\t2001-01-01 10:20:30.9"
+    ],
+    [],
+    []
+  ]
+}

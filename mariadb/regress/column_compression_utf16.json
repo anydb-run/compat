@@ -1,0 +1,32 @@
+{
+  "name": "column_compression_utf16",
+  "category": "other",
+  "source": "mysql-test/main/column_compression_utf16.test",
+  "statement_li": [
+    {
+      "line": 6,
+      "sql": "CREATE TABLE t1(a TINYTEXT COMPRESSED, b TINYTEXT) CHARACTER SET utf16"
+    },
+    {
+      "line": 7,
+      "sql": "INSERT INTO t1 VALUES (REPEAT(_latin1'a', 127), REPEAT(_latin1'a', 127))"
+    },
+    {
+      "line": 8,
+      "sql": "SELECT CHAR_LENGTH(a), CHAR_LENGTH(b), LEFT(a, 10), LEFT(b, 10) FROM t1"
+    },
+    {
+      "line": 9,
+      "sql": "DROP TABLE t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "CHAR_LENGTH(a)\tCHAR_LENGTH(b)\tLEFT(a, 10)\tLEFT(b, 10)",
+      "127\t127\taaaaaaaaaa\taaaaaaaaaa"
+    ],
+    []
+  ]
+}

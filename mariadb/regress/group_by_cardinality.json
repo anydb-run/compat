@@ -1,0 +1,257 @@
+{
+  "name": "group_by_cardinality",
+  "category": "query",
+  "source": "mysql-test/main/group_by_cardinality.test",
+  "statement_li": [
+    {
+      "line": 8,
+      "sql": "create table t1 (\n  groups_20 int,\n  groups_20_2 int,\n  b int,\n  index (groups_20)\n)"
+    },
+    {
+      "line": 15,
+      "sql": "insert into t1 select seq/1000, seq/1000, seq from seq_1_to_20000"
+    },
+    {
+      "line": 17,
+      "sql": "create table t2 (a int, b int, index(a))"
+    },
+    {
+      "line": 18,
+      "sql": "insert into t2 select seq, seq from seq_1_to_10"
+    },
+    {
+      "line": 20,
+      "sql": "analyze table t1 persistent for all"
+    },
+    {
+      "line": 22,
+      "sql": "set optimizer_trace=1"
+    },
+    {
+      "line": 24,
+      "sql": "explain\nselect *\nfrom\n  t2,\n  (select count(*) cnt, groups_20 from t1\n   group by groups_20) TBL\nwhere\n  1"
+    },
+    {
+      "line": 34,
+      "sql": "select\n  json_detailed(json_extract(trace, '$**.materialized_output_cardinality'))\nfrom\n  information_schema.optimizer_trace"
+    },
+    {
+      "line": 42,
+      "sql": "explain\nselect *\nfrom\n  t2,\n  (select count(*) cnt, groups_20_2 from t1\n   group by groups_20_2) TBL\nwhere\n  1"
+    },
+    {
+      "line": 52,
+      "sql": "select\n  json_detailed(json_extract(trace, '$**.materialized_output_cardinality'))\nfrom\n  information_schema.optimizer_trace"
+    },
+    {
+      "line": 59,
+      "sql": "create table t3(c int)"
+    },
+    {
+      "line": 60,
+      "sql": "insert into t3 select seq from seq_1_to_10"
+    },
+    {
+      "line": 61,
+      "sql": "explain\nselect *\nfrom\n  t2,\n  (select count(*) cnt, groups_20 from t1,t3\n   group by groups_20) TBL"
+    },
+    {
+      "line": 69,
+      "sql": "select\n  json_detailed(json_extract(trace, '$**.materialized_output_cardinality'))\nfrom\n  information_schema.optimizer_trace"
+    },
+    {
+      "line": 77,
+      "sql": "explain\nselect *\nfrom\n  t2,\n  (select count(*) cnt, groups_20 from t1,t3\n   group by groups_20, t3.c) TBL"
+    },
+    {
+      "line": 85,
+      "sql": "select\n  json_detailed(json_extract(trace, '$**.materialized_output_cardinality'))\nfrom\n  information_schema.optimizer_trace"
+    },
+    {
+      "line": 92,
+      "sql": "explain\nselect *\nfrom\n  t2,\n  (select count(*) cnt, groups_20 from t1 use index(),t3 group by groups_20) TBL"
+    },
+    {
+      "line": 99,
+      "sql": "select\n  json_detailed(json_extract(trace, '$**.materialized_output_cardinality'))\nfrom\n  information_schema.optimizer_trace"
+    },
+    {
+      "line": 106,
+      "sql": "set optimizer_trace=default"
+    },
+    {
+      "line": 107,
+      "sql": "drop table t1, t2, t3"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t1\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.t1\tanalyze\tstatus\tTable is already up to date"
+    ],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tPRIMARY\tt2\tALL\tNULL\tNULL\tNULL\tNULL\t10",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t20\tUsing join buffer (flat, BNL join)",
+      "2\tDERIVED\tt1\tindex\tNULL\tgroups_20\t5\tNULL\t20000\tUsing index"
+    ],
+    [
+      "json_detailed(json_extract(trace, '$**.materialized_output_cardinality'))",
+      "[",
+      "    {",
+      "        \"join_output_cardinality\": 20000,",
+      "        \"estimation\":",
+      "        [",
+      "            {",
+      "                \"table\": \"t1\",",
+      "                \"steps\":",
+      "                [",
+      "                    {",
+      "                        \"index_name\": \"groups_20\",",
+      "                        \"cardinality\": 20.99999895",
+      "                    }",
+      "                ],",
+      "                \"cardinality\": 20.99999895",
+      "            }",
+      "        ],",
+      "        \"post_group_cardinality\": 20.99999895",
+      "    }",
+      "]"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tPRIMARY\tt2\tALL\tNULL\tNULL\tNULL\tNULL\t10",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t20\tUsing join buffer (flat, BNL join)",
+      "2\tDERIVED\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t20000\tUsing temporary; Using filesort"
+    ],
+    [
+      "json_detailed(json_extract(trace, '$**.materialized_output_cardinality'))",
+      "[",
+      "    {",
+      "        \"join_output_cardinality\": 20000,",
+      "        \"estimation\":",
+      "        [",
+      "            {",
+      "                \"table\": \"t1\",",
+      "                \"steps\":",
+      "                [",
+      "                    {",
+      "                        \"column\": \"groups_20_2\",",
+      "                        \"cardinality\": 20.99999895",
+      "                    }",
+      "                ],",
+      "                \"cardinality\": 20.99999895",
+      "            }",
+      "        ],",
+      "        \"post_group_cardinality\": 20.99999895",
+      "    }",
+      "]"
+    ],
+    [],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tPRIMARY\tt2\tALL\tNULL\tNULL\tNULL\tNULL\t10",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t20\tUsing join buffer (flat, BNL join)",
+      "2\tDERIVED\tt3\tALL\tNULL\tNULL\tNULL\tNULL\t10\tUsing temporary; Using filesort",
+      "2\tDERIVED\tt1\tindex\tNULL\tgroups_20\t5\tNULL\t20000\tUsing index; Using join buffer (flat, BNL join)"
+    ],
+    [
+      "json_detailed(json_extract(trace, '$**.materialized_output_cardinality'))",
+      "[",
+      "    {",
+      "        \"join_output_cardinality\": 200000,",
+      "        \"estimation\":",
+      "        [",
+      "            {",
+      "                \"table\": \"t1\",",
+      "                \"steps\":",
+      "                [",
+      "                    {",
+      "                        \"index_name\": \"groups_20\",",
+      "                        \"cardinality\": 20.99999895",
+      "                    }",
+      "                ],",
+      "                \"cardinality\": 20.99999895",
+      "            }",
+      "        ],",
+      "        \"post_group_cardinality\": 20.99999895",
+      "    }",
+      "]"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tPRIMARY\tt2\tALL\tNULL\tNULL\tNULL\tNULL\t10",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t209\tUsing join buffer (flat, BNL join)",
+      "2\tDERIVED\tt3\tALL\tNULL\tNULL\tNULL\tNULL\t10\tUsing temporary; Using filesort",
+      "2\tDERIVED\tt1\tindex\tNULL\tgroups_20\t5\tNULL\t20000\tUsing index; Using join buffer (flat, BNL join)"
+    ],
+    [
+      "json_detailed(json_extract(trace, '$**.materialized_output_cardinality'))",
+      "[",
+      "    {",
+      "        \"join_output_cardinality\": 200000,",
+      "        \"estimation\":",
+      "        [",
+      "            {",
+      "                \"table\": \"t1\",",
+      "                \"steps\":",
+      "                [",
+      "                    {",
+      "                        \"index_name\": \"groups_20\",",
+      "                        \"cardinality\": 20.99999895",
+      "                    }",
+      "                ],",
+      "                \"cardinality\": 20.99999895",
+      "            },",
+      "            {",
+      "                \"table\": \"t3\",",
+      "                \"steps\":",
+      "                [],",
+      "                \"cardinality\": 10",
+      "            }",
+      "        ],",
+      "        \"post_group_cardinality\": 209.9999895",
+      "    }",
+      "]"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tPRIMARY\tt2\tALL\tNULL\tNULL\tNULL\tNULL\t10",
+      "1\tPRIMARY\t<derived2>\tALL\tNULL\tNULL\tNULL\tNULL\t20\tUsing join buffer (flat, BNL join)",
+      "2\tDERIVED\tt3\tALL\tNULL\tNULL\tNULL\tNULL\t10\tUsing temporary; Using filesort",
+      "2\tDERIVED\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t20000\tUsing join buffer (flat, BNL join)"
+    ],
+    [
+      "json_detailed(json_extract(trace, '$**.materialized_output_cardinality'))",
+      "[",
+      "    {",
+      "        \"join_output_cardinality\": 200000,",
+      "        \"estimation\":",
+      "        [",
+      "            {",
+      "                \"table\": \"t1\",",
+      "                \"steps\":",
+      "                [",
+      "                    {",
+      "                        \"column\": \"groups_20\",",
+      "                        \"cardinality\": 20.99999895",
+      "                    }",
+      "                ],",
+      "                \"cardinality\": 20.99999895",
+      "            }",
+      "        ],",
+      "        \"post_group_cardinality\": 20.99999895",
+      "    }",
+      "]"
+    ],
+    [],
+    []
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "name": "engine_error_in_alter-8453",
+  "category": "other",
+  "source": "mysql-test/main/engine_error_in_alter-8453.test",
+  "statement_li": [
+    {
+      "line": 6,
+      "sql": "create table t1 (a int, b int)"
+    },
+    {
+      "line": 7,
+      "sql": "SET @saved_dbug = @@SESSION.debug_dbug"
+    },
+    {
+      "line": 8,
+      "sql": "SET debug_dbug='+d,external_lock_failure'"
+    },
+    {
+      "line": 10,
+      "sql": "alter table t1 add column c int"
+    },
+    {
+      "line": 11,
+      "sql": "SET debug_dbug= @saved_dbug"
+    },
+    {
+      "line": 12,
+      "sql": "drop table t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [
+      "ERROR HY000: Got error 168 'KABOOM!' from MyISAM"
+    ],
+    [],
+    []
+  ]
+}

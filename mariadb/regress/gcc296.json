@@ -1,0 +1,55 @@
+{
+  "name": "gcc296",
+  "category": "other",
+  "source": "mysql-test/main/gcc296.test",
+  "statement_li": [
+    {
+      "line": 3,
+      "sql": "drop table if exists t1"
+    },
+    {
+      "line": 6,
+      "sql": "CREATE TABLE t1 (\n  kodoboru varchar(10) default NULL,\n  obor tinytext,\n  aobor tinytext,\n  UNIQUE INDEX kodoboru (kodoboru),\n  FULLTEXT KEY obor (obor),\n  FULLTEXT KEY aobor (aobor)\n)"
+    },
+    {
+      "line": 14,
+      "sql": "INSERT INTO t1 VALUES ('0101000000','aaa','AAA')"
+    },
+    {
+      "line": 15,
+      "sql": "INSERT INTO t1 VALUES ('0102000000','bbb','BBB')"
+    },
+    {
+      "line": 16,
+      "sql": "INSERT INTO t1 VALUES ('0103000000','ccc','CCC')"
+    },
+    {
+      "line": 17,
+      "sql": "INSERT INTO t1 VALUES ('0104000000','xxx','XXX')"
+    },
+    {
+      "line": 19,
+      "sql": "select * from t1"
+    },
+    {
+      "line": 20,
+      "sql": "drop table t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "kodoboru\tobor\taobor",
+      "0101000000\taaa\tAAA",
+      "0102000000\tbbb\tBBB",
+      "0103000000\tccc\tCCC",
+      "0104000000\txxx\tXXX"
+    ],
+    []
+  ]
+}

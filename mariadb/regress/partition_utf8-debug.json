@@ -1,0 +1,195 @@
+{
+  "name": "partition_utf8-debug",
+  "category": "other",
+  "source": "mysql-test/main/partition_utf8-debug.test",
+  "statement_li": [
+    {
+      "line": 12,
+      "sql": "SET NAMES utf8"
+    },
+    {
+      "line": 13,
+      "sql": "SET @save_dbug = @@debug_dbug"
+    },
+    {
+      "line": 14,
+      "sql": "SET SESSION debug_dbug=\"+d,generate_partition_syntax_for_frm\""
+    },
+    {
+      "line": 18,
+      "sql": "CREATE OR REPLACE TABLE t1 (a VARCHAR(10)) CHARACTER SET latin1\n  PARTITION BY LIST COLUMNS (a) (PARTITION p0 VALUES IN (_utf8'Ṡ'))"
+    },
+    {
+      "line": 22,
+      "sql": "CREATE OR REPLACE TABLE t1 (a VARCHAR(10)) CHARACTER SET latin1\n  PARTITION BY LIST COLUMNS (a) (PARTITION p0 VALUES IN ('Ṡ'))"
+    },
+    {
+      "line": 25,
+      "sql": "CREATE OR REPLACE TABLE t1 (a VARCHAR(10)) CHARACTER SET latin1\n  PARTITION BY LIST COLUMNS (a) (PARTITION p0 VALUES IN (_latin1 0xDF))"
+    },
+    {
+      "line": 27,
+      "sql": "SELECT PARTITION_DESCRIPTION FROM INFORMATION_SCHEMA.PARTITIONS WHERE TABLE_NAME='t1'"
+    },
+    {
+      "line": 28,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 30,
+      "sql": "CREATE OR REPLACE TABLE t1 (a VARCHAR(10)) CHARACTER SET latin1\n  PARTITION BY LIST COLUMNS (a) (PARTITION p0 VALUES IN (_utf8'ß'))"
+    },
+    {
+      "line": 32,
+      "sql": "SELECT PARTITION_DESCRIPTION FROM INFORMATION_SCHEMA.PARTITIONS WHERE TABLE_NAME='t1'"
+    },
+    {
+      "line": 33,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 35,
+      "sql": "CREATE OR REPLACE TABLE t1 (a VARCHAR(10)) CHARACTER SET latin1\n  PARTITION BY LIST COLUMNS (a) (PARTITION p0 VALUES IN ('ß'))"
+    },
+    {
+      "line": 37,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 39,
+      "sql": "CREATE OR REPLACE TABLE t1 (a VARCHAR(10)) CHARACTER SET utf8\n  PARTITION BY LIST COLUMNS (a) (PARTITION p0 VALUES IN (_utf8'ß'))"
+    },
+    {
+      "line": 41,
+      "sql": "SELECT PARTITION_DESCRIPTION FROM INFORMATION_SCHEMA.PARTITIONS WHERE TABLE_NAME='t1'"
+    },
+    {
+      "line": 42,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 44,
+      "sql": "CREATE OR REPLACE TABLE t1 (a VARCHAR(10)) CHARACTER SET utf8\n  PARTITION BY LIST COLUMNS (a) (PARTITION p0 VALUES IN ('ß'))"
+    },
+    {
+      "line": 46,
+      "sql": "SELECT PARTITION_DESCRIPTION FROM INFORMATION_SCHEMA.PARTITIONS WHERE TABLE_NAME='t1'"
+    },
+    {
+      "line": 47,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 50,
+      "sql": "CREATE OR REPLACE TABLE t1 (a VARBINARY(10)) CHARACTER SET utf8\n  PARTITION BY LIST COLUMNS (a) (PARTITION p0 VALUES IN (0xFF))"
+    },
+    {
+      "line": 52,
+      "sql": "SELECT PARTITION_DESCRIPTION FROM INFORMATION_SCHEMA.PARTITIONS WHERE TABLE_NAME='t1'"
+    },
+    {
+      "line": 53,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 56,
+      "sql": "CREATE OR REPLACE TABLE t1 (a DATE) CHARACTER SET utf8\n  PARTITION BY LIST COLUMNS (a) (PARTITION p0 VALUES IN (FROM_DAYS(NULL)))"
+    },
+    {
+      "line": 58,
+      "sql": "SELECT PARTITION_DESCRIPTION FROM INFORMATION_SCHEMA.PARTITIONS WHERE TABLE_NAME='t1'"
+    },
+    {
+      "line": 59,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 61,
+      "sql": "CREATE OR REPLACE TABLE t1 (a DATE) CHARACTER SET utf8\n  PARTITION BY LIST COLUMNS (a) (PARTITION p0 VALUES IN (FROM_DAYS(100)))"
+    },
+    {
+      "line": 63,
+      "sql": "SELECT PARTITION_DESCRIPTION FROM INFORMATION_SCHEMA.PARTITIONS WHERE TABLE_NAME='t1'"
+    },
+    {
+      "line": 64,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 67,
+      "sql": "SET debug_dbug=@save_dbug"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [
+      "ERROR HY000: This partition function is not allowed"
+    ],
+    [
+      "ERROR HY000: This partition function is not allowed"
+    ],
+    [
+      "(PARTITION `p0` VALUES IN (_latin1 0xdf) ENGINE = MyISAM)"
+    ],
+    [
+      "PARTITION_DESCRIPTION",
+      "'ß'"
+    ],
+    [],
+    [
+      "(PARTITION `p0` VALUES IN (_latin1 0xdf) ENGINE = MyISAM)"
+    ],
+    [
+      "PARTITION_DESCRIPTION",
+      "'ß'"
+    ],
+    [],
+    [
+      "(PARTITION `p0` VALUES IN (_latin1 0xdf) ENGINE = MyISAM)"
+    ],
+    [],
+    [
+      "(PARTITION `p0` VALUES IN (_utf8mb4 0xc39f) ENGINE = MyISAM)"
+    ],
+    [
+      "PARTITION_DESCRIPTION",
+      "'ß'"
+    ],
+    [],
+    [
+      "(PARTITION `p0` VALUES IN (_utf8mb4 0xc39f) ENGINE = MyISAM)"
+    ],
+    [
+      "PARTITION_DESCRIPTION",
+      "'ß'"
+    ],
+    [],
+    [
+      "(PARTITION `p0` VALUES IN (_binary 0xff) ENGINE = MyISAM)"
+    ],
+    [
+      "PARTITION_DESCRIPTION",
+      "_binary 0xff"
+    ],
+    [],
+    [
+      "(PARTITION `p0` VALUES IN (NULL) ENGINE = MyISAM)"
+    ],
+    [
+      "PARTITION_DESCRIPTION",
+      "NULL"
+    ],
+    [],
+    [
+      "(PARTITION `p0` VALUES IN (_latin1 0x303030302d30302d3030) ENGINE = MyISAM)"
+    ],
+    [
+      "PARTITION_DESCRIPTION",
+      "'0000-00-00'"
+    ],
+    [],
+    []
+  ]
+}

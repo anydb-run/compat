@@ -1,0 +1,45 @@
+{
+  "name": "adddate_454",
+  "category": "other",
+  "source": "mysql-test/main/adddate_454.test",
+  "statement_li": [
+    {
+      "line": 4,
+      "sql": "create table t1 (d date)"
+    },
+    {
+      "line": 5,
+      "sql": "insert into t1 values ('2012-00-00')"
+    },
+    {
+      "line": 6,
+      "sql": "select * from t1"
+    },
+    {
+      "line": 7,
+      "sql": "update ignore t1 set d = adddate(d, interval 1 day)"
+    },
+    {
+      "line": 8,
+      "sql": "select * from t1"
+    },
+    {
+      "line": 9,
+      "sql": "drop table t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "d",
+      "2012-00-00"
+    ],
+    [],
+    [
+      "d",
+      "NULL"
+    ],
+    []
+  ]
+}

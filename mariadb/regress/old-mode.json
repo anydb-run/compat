@@ -1,0 +1,758 @@
+{
+  "name": "old-mode",
+  "category": "other",
+  "source": "mysql-test/main/old-mode.test",
+  "statement_li": [
+    {
+      "line": 5,
+      "sql": "set old_mode=COMPAT_5_1_CHECKSUM"
+    },
+    {
+      "line": 6,
+      "sql": "create table t1 (a int, b varchar(200), c text not null) checksum=1"
+    },
+    {
+      "line": 7,
+      "sql": "create table t2 (a int, b varchar(200), c text not null) checksum=0"
+    },
+    {
+      "line": 8,
+      "sql": "insert t1 values (1, \"aaa\", \"bbb\"), (NULL, \"\", \"ccccc\"), (0, NULL, \"\")"
+    },
+    {
+      "line": 9,
+      "sql": "insert t2 select * from t1"
+    },
+    {
+      "line": 10,
+      "sql": "checksum table t1, t2"
+    },
+    {
+      "line": 11,
+      "sql": "checksum table t1, t2 quick"
+    },
+    {
+      "line": 12,
+      "sql": "checksum table t1, t2 extended"
+    },
+    {
+      "line": 13,
+      "sql": "drop table t1,t2"
+    },
+    {
+      "line": 21,
+      "sql": "set old_mode=NO_PROGRESS_INFO"
+    },
+    {
+      "line": 27,
+      "sql": "SHOW PROCESSLIST",
+      "replace_column_li": [
+        {
+          "at": 1,
+          "value": "<Id> 3 <Host> 6 <Time> 7 <State>"
+        }
+      ],
+      "replace_regex_li": [
+        {
+          "from": "localhost[:0-9]*",
+          "to": "localhost"
+        }
+      ],
+      "replace_pair_li": [
+        [
+          "\"Writing",
+          "to"
+        ],
+        [
+          "net\"",
+          "\"NULL\""
+        ],
+        [
+          "\"Execute\"",
+          "\"Query\""
+        ]
+      ]
+    },
+    {
+      "line": 32,
+      "sql": "set @@old_mode=zero_date_time_cast"
+    },
+    {
+      "line": 33,
+      "sql": "SELECT CAST(TIME'-10:30:30' AS DATETIME)"
+    },
+    {
+      "line": 34,
+      "sql": "SELECT CAST(TIME'10:20:30' AS DATETIME)"
+    },
+    {
+      "line": 35,
+      "sql": "SELECT CAST(TIME'830:20:30' AS DATETIME)"
+    },
+    {
+      "line": 36,
+      "sql": "CREATE TABLE t1 (a DATETIME)"
+    },
+    {
+      "line": 37,
+      "sql": "INSERT IGNORE INTO t1 VALUES (TIME'-10:20:30')"
+    },
+    {
+      "line": 38,
+      "sql": "INSERT INTO t1 VALUES (TIME'10:20:30')"
+    },
+    {
+      "line": 39,
+      "sql": "INSERT INTO t1 VALUES (TIME'830:20:30')"
+    },
+    {
+      "line": 40,
+      "sql": "SELECT * FROM t1"
+    },
+    {
+      "line": 41,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 42,
+      "sql": "CREATE TABLE t1 (a TIMESTAMP)"
+    },
+    {
+      "line": 43,
+      "sql": "INSERT IGNORE INTO t1 VALUES (TIME'-10:20:30')"
+    },
+    {
+      "line": 44,
+      "sql": "INSERT IGNORE INTO t1 VALUES (TIME'10:20:30')"
+    },
+    {
+      "line": 45,
+      "sql": "INSERT IGNORE INTO t1 VALUES (TIME'830:20:30')"
+    },
+    {
+      "line": 46,
+      "sql": "SELECT * FROM t1"
+    },
+    {
+      "line": 47,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 48,
+      "sql": "CREATE TABLE t1 (a TIME)"
+    },
+    {
+      "line": 49,
+      "sql": "INSERT INTO t1 VALUES (TIME'-10:20:30')"
+    },
+    {
+      "line": 50,
+      "sql": "INSERT INTO t1 VALUES (TIME'10:20:30')"
+    },
+    {
+      "line": 51,
+      "sql": "INSERT INTO t1 VALUES (TIME'830:20:30')"
+    },
+    {
+      "line": 52,
+      "sql": "SELECT a, CAST(a AS DATETIME), TO_DAYS(a) FROM t1"
+    },
+    {
+      "line": 53,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 57,
+      "sql": "SELECT TO_DAYS(TIME'-10:20:30')"
+    },
+    {
+      "line": 58,
+      "sql": "SELECT TO_DAYS(TIME'10:20:30')"
+    },
+    {
+      "line": 59,
+      "sql": "SELECT TO_DAYS(TIME'830:20:30')"
+    },
+    {
+      "line": 62,
+      "sql": "CREATE TABLE t1 (a DATETIME, b TIME)"
+    },
+    {
+      "line": 63,
+      "sql": "INSERT INTO t1 VALUES (NULL, '00:20:12')"
+    },
+    {
+      "line": 64,
+      "sql": "INSERT INTO t1 VALUES (NULL, '-00:20:12')"
+    },
+    {
+      "line": 65,
+      "sql": "SELECT IF(1,ADDDATE(IFNULL(a,b),0),1) FROM t1"
+    },
+    {
+      "line": 66,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 71,
+      "sql": "SET @@global.mysql56_temporal_format=true"
+    },
+    {
+      "line": 72,
+      "sql": "SET @@old_mode=zero_date_time_cast"
+    },
+    {
+      "line": 73,
+      "sql": "CREATE TABLE t1 (a TIME,b TIME(1))"
+    },
+    {
+      "line": 74,
+      "sql": "INSERT INTO t1 VALUES (TIME'830:20:30',TIME'830:20:30')"
+    },
+    {
+      "line": 75,
+      "sql": "SELECT TO_DAYS(a), TO_DAYS(b) FROM t1"
+    },
+    {
+      "line": 76,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 78,
+      "sql": "SET @@global.mysql56_temporal_format=false"
+    },
+    {
+      "line": 79,
+      "sql": "SET @@old_mode=zero_date_time_cast"
+    },
+    {
+      "line": 80,
+      "sql": "CREATE TABLE t1 (a TIME,b TIME(1))"
+    },
+    {
+      "line": 81,
+      "sql": "INSERT INTO t1 VALUES (TIME'830:20:30',TIME'830:20:30')"
+    },
+    {
+      "line": 82,
+      "sql": "SELECT TO_DAYS(a), TO_DAYS(b) FROM t1"
+    },
+    {
+      "line": 83,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 84,
+      "sql": "SET @@global.mysql56_temporal_format=DEFAULT"
+    },
+    {
+      "line": 91,
+      "sql": "set time_zone='Europe/Moscow'"
+    },
+    {
+      "line": 92,
+      "sql": "set global mysql56_temporal_format=false"
+    },
+    {
+      "line": 93,
+      "sql": "create table t1 (a timestamp not null default now())"
+    },
+    {
+      "line": 94,
+      "sql": "set timestamp=1288477526"
+    },
+    {
+      "line": 95,
+      "sql": "insert t1 values (null)"
+    },
+    {
+      "line": 96,
+      "sql": "insert t1 values ()"
+    },
+    {
+      "line": 97,
+      "sql": "set timestamp=1288481126"
+    },
+    {
+      "line": 98,
+      "sql": "insert t1 values (null)"
+    },
+    {
+      "line": 99,
+      "sql": "insert t1 values ()"
+    },
+    {
+      "line": 100,
+      "sql": "select a, unix_timestamp(a) from t1"
+    },
+    {
+      "line": 101,
+      "sql": "set global mysql56_temporal_format=true"
+    },
+    {
+      "line": 102,
+      "sql": "select a, unix_timestamp(a) from t1"
+    },
+    {
+      "line": 103,
+      "sql": "alter table t1 modify a timestamp"
+    },
+    {
+      "line": 104,
+      "sql": "select a, unix_timestamp(a) from t1"
+    },
+    {
+      "line": 105,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 108,
+      "sql": "set global mysql56_temporal_format=false"
+    },
+    {
+      "line": 109,
+      "sql": "create table t1 (a timestamp not null default now())"
+    },
+    {
+      "line": 110,
+      "sql": "set timestamp=1288477526"
+    },
+    {
+      "line": 111,
+      "sql": "insert t1 values (null)"
+    },
+    {
+      "line": 112,
+      "sql": "set timestamp=1288481126"
+    },
+    {
+      "line": 113,
+      "sql": "insert t1 values (null)"
+    },
+    {
+      "line": 114,
+      "sql": "select a, unix_timestamp(a) from t1"
+    },
+    {
+      "line": 115,
+      "sql": "set global mysql56_temporal_format=true"
+    },
+    {
+      "line": 116,
+      "sql": "select a, unix_timestamp(a) from t1"
+    },
+    {
+      "line": 117,
+      "sql": "create table t2 (a timestamp)"
+    },
+    {
+      "line": 118,
+      "sql": "insert t2 select a from t1"
+    },
+    {
+      "line": 119,
+      "sql": "select a, unix_timestamp(a) from t2"
+    },
+    {
+      "line": 120,
+      "sql": "drop table t1, t2"
+    },
+    {
+      "line": 121,
+      "sql": "set time_zone=DEFAULT"
+    },
+    {
+      "line": 133,
+      "sql": "SET global mysql56_temporal_format=false"
+    },
+    {
+      "line": 134,
+      "sql": "SET time_zone='+00:00'"
+    },
+    {
+      "line": 135,
+      "sql": "CREATE TABLE t1 (a TIMESTAMP(0))"
+    },
+    {
+      "line": 136,
+      "sql": "INSERT INTO t1 VALUES (FROM_UNIXTIME(1288477526)      /*summer time in Moscow*/)"
+    },
+    {
+      "line": 137,
+      "sql": "INSERT INTO t1 VALUES (FROM_UNIXTIME(1288477526+3599) /*winter time in Moscow*/)"
+    },
+    {
+      "line": 138,
+      "sql": "SET time_zone='Europe/Moscow'"
+    },
+    {
+      "line": 139,
+      "sql": "SELECT a, COALESCE(a), UNIX_TIMESTAMP(a) FROM t1"
+    },
+    {
+      "line": 140,
+      "sql": "SELECT MIN(a), UNIX_TIMESTAMP(MIN(a)) AS a FROM t1"
+    },
+    {
+      "line": 141,
+      "sql": "SELECT MAX(a), UNIX_TIMESTAMP(MAX(a)) AS a FROM t1"
+    },
+    {
+      "line": 142,
+      "sql": "SELECT t1.a, UNIX_TIMESTAMP(t1.a), t2.a, UNIX_TIMESTAMP(t2.a) FROM t1 t1, t1 t2 WHERE t1.a=t2.a"
+    },
+    {
+      "line": 143,
+      "sql": "ALTER TABLE t1 MODIFY a TIMESTAMP(1)"
+    },
+    {
+      "line": 144,
+      "sql": "SELECT a, COALESCE(a), UNIX_TIMESTAMP(a) FROM t1"
+    },
+    {
+      "line": 145,
+      "sql": "SELECT MIN(a), UNIX_TIMESTAMP(MIN(a)) AS a FROM t1"
+    },
+    {
+      "line": 146,
+      "sql": "SELECT MAX(a), UNIX_TIMESTAMP(MAX(a)) AS a FROM t1"
+    },
+    {
+      "line": 147,
+      "sql": "SELECT t1.a, UNIX_TIMESTAMP(t1.a), t2.a, UNIX_TIMESTAMP(t2.a) FROM t1 t1, t1 t2 WHERE t1.a=t2.a"
+    },
+    {
+      "line": 148,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 149,
+      "sql": "SET time_zone=DEFAULT"
+    },
+    {
+      "line": 150,
+      "sql": "SET global mysql56_temporal_format=true"
+    },
+    {
+      "line": 157,
+      "sql": "SET old_mode=zero_date_time_cast"
+    },
+    {
+      "line": 158,
+      "sql": "SET @@time_zone='+00:00'"
+    },
+    {
+      "line": 159,
+      "sql": "SET timestamp=1234567"
+    },
+    {
+      "line": 160,
+      "sql": "SELECT CURRENT_TIMESTAMP"
+    },
+    {
+      "line": 161,
+      "sql": "SELECT UNIX_TIMESTAMP(CURRENT_TIME())"
+    },
+    {
+      "line": 162,
+      "sql": "SELECT UNIX_TIMESTAMP(TIME'06:56:07')"
+    },
+    {
+      "line": 163,
+      "sql": "SELECT UNIX_TIMESTAMP(TIME'10:20:30')"
+    },
+    {
+      "line": 164,
+      "sql": "CREATE OR REPLACE TABLE t1 (a TIME)"
+    },
+    {
+      "line": 165,
+      "sql": "INSERT INTO t1 VALUES (TIME'06:56:07'),('10:20:30')"
+    },
+    {
+      "line": 166,
+      "sql": "SELECT UNIX_TIMESTAMP(a) FROM t1 ORDER BY a"
+    },
+    {
+      "line": 167,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 169,
+      "sql": "SET @@time_zone=DEFAULT"
+    },
+    {
+      "line": 170,
+      "sql": "SET TIMESTAMP=DEFAULT"
+    },
+    {
+      "line": 175,
+      "sql": "select count(*) > 0 from information_schema.collations where id IS NULL"
+    },
+    {
+      "line": 176,
+      "sql": "SET old_mode=no_null_collation_ids"
+    },
+    {
+      "line": 177,
+      "sql": "select count(*) > 0 from information_schema.collations where id IS NULL"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "Table\tChecksum",
+      "test.t1\t2948697075",
+      "test.t2\t2948697075"
+    ],
+    [
+      "Table\tChecksum",
+      "test.t1\tNULL",
+      "test.t2\tNULL"
+    ],
+    [
+      "Table\tChecksum",
+      "test.t1\t2948697075",
+      "test.t2\t2948697075"
+    ],
+    [],
+    [],
+    [
+      "Id\tUser\tHost\tdb\tCommand\tTime\tState\tInfo",
+      "<Id>\troot\t<Host>\ttest\tQuery\t<Time>\t<State>\tSHOW PROCESSLIST"
+    ],
+    [],
+    [
+      "CAST(TIME'-10:30:30' AS DATETIME)",
+      "NULL"
+    ],
+    [
+      "CAST(TIME'10:20:30' AS DATETIME)",
+      "0000-00-00 10:20:30"
+    ],
+    [
+      "CAST(TIME'830:20:30' AS DATETIME)",
+      "0000-01-03 14:20:30"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "0000-00-00 00:00:00",
+      "0000-00-00 10:20:30",
+      "0000-01-03 14:20:30"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "0000-00-00 00:00:00",
+      "0000-00-00 00:00:00",
+      "0000-00-00 00:00:00"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a\tCAST(a AS DATETIME)\tTO_DAYS(a)",
+      "-10:20:30\tNULL\tNULL",
+      "10:20:30\t0000-00-00 10:20:30\tNULL",
+      "830:20:30\t0000-01-03 14:20:30\tNULL"
+    ],
+    [],
+    [
+      "TO_DAYS(TIME'-10:20:30')",
+      "NULL"
+    ],
+    [
+      "TO_DAYS(TIME'10:20:30')",
+      "NULL"
+    ],
+    [
+      "TO_DAYS(TIME'830:20:30')",
+      "3"
+    ],
+    [],
+    [],
+    [],
+    [
+      "IF(1,ADDDATE(IFNULL(a,b),0),1)",
+      "NULL",
+      "NULL"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "TO_DAYS(a)\tTO_DAYS(b)",
+      "NULL\tNULL"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "TO_DAYS(a)\tTO_DAYS(b)",
+      "NULL\tNULL"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a\tunix_timestamp(a)",
+      "2010-10-31 02:25:26\t1288477526",
+      "2010-10-31 02:25:26\t1288477526",
+      "2010-10-31 02:25:26\t1288481126",
+      "2010-10-31 02:25:26\t1288481126"
+    ],
+    [],
+    [
+      "a\tunix_timestamp(a)",
+      "2010-10-31 02:25:26\t1288477526",
+      "2010-10-31 02:25:26\t1288477526",
+      "2010-10-31 02:25:26\t1288481126",
+      "2010-10-31 02:25:26\t1288481126"
+    ],
+    [],
+    [
+      "a\tunix_timestamp(a)",
+      "2010-10-31 02:25:26\t1288477526",
+      "2010-10-31 02:25:26\t1288477526",
+      "2010-10-31 02:25:26\t1288481126",
+      "2010-10-31 02:25:26\t1288481126"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a\tunix_timestamp(a)",
+      "2010-10-31 02:25:26\t1288477526",
+      "2010-10-31 02:25:26\t1288481126"
+    ],
+    [],
+    [
+      "a\tunix_timestamp(a)",
+      "2010-10-31 02:25:26\t1288477526",
+      "2010-10-31 02:25:26\t1288481126"
+    ],
+    [],
+    [],
+    [
+      "a\tunix_timestamp(a)",
+      "2010-10-31 02:25:26\t1288477526",
+      "2010-10-31 02:25:26\t1288481126"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a\tCOALESCE(a)\tUNIX_TIMESTAMP(a)",
+      "2010-10-31 02:25:26\t2010-10-31 02:25:26\t1288477526",
+      "2010-10-31 02:25:25\t2010-10-31 02:25:25\t1288481125"
+    ],
+    [
+      "MIN(a)\ta",
+      "2010-10-31 02:25:26\t1288477526"
+    ],
+    [
+      "MAX(a)\ta",
+      "2010-10-31 02:25:25\t1288481125"
+    ],
+    [
+      "a\tUNIX_TIMESTAMP(t1.a)\ta\tUNIX_TIMESTAMP(t2.a)",
+      "2010-10-31 02:25:26\t1288477526\t2010-10-31 02:25:26\t1288477526",
+      "2010-10-31 02:25:25\t1288481125\t2010-10-31 02:25:25\t1288481125"
+    ],
+    [],
+    [
+      "a\tCOALESCE(a)\tUNIX_TIMESTAMP(a)",
+      "2010-10-31 02:25:26.0\t2010-10-31 02:25:26.0\t1288477526.0",
+      "2010-10-31 02:25:25.0\t2010-10-31 02:25:25.0\t1288481125.0"
+    ],
+    [
+      "MIN(a)\ta",
+      "2010-10-31 02:25:26.0\t1288477526.0"
+    ],
+    [
+      "MAX(a)\ta",
+      "2010-10-31 02:25:25.0\t1288481125.0"
+    ],
+    [
+      "a\tUNIX_TIMESTAMP(t1.a)\ta\tUNIX_TIMESTAMP(t2.a)",
+      "2010-10-31 02:25:26.0\t1288477526.0\t2010-10-31 02:25:26.0\t1288477526.0",
+      "2010-10-31 02:25:25.0\t1288481125.0\t2010-10-31 02:25:25.0\t1288481125.0"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "CURRENT_TIMESTAMP",
+      "1970-01-15 06:56:07"
+    ],
+    [
+      "UNIX_TIMESTAMP(CURRENT_TIME())",
+      "NULL"
+    ],
+    [
+      "UNIX_TIMESTAMP(TIME'06:56:07')",
+      "NULL"
+    ],
+    [
+      "UNIX_TIMESTAMP(TIME'10:20:30')",
+      "NULL"
+    ],
+    [],
+    [],
+    [
+      "UNIX_TIMESTAMP(a)",
+      "NULL",
+      "NULL"
+    ],
+    [],
+    [],
+    [],
+    [
+      "count(*) > 0",
+      "1"
+    ],
+    [],
+    [
+      "count(*) > 0",
+      "0"
+    ]
+  ]
+}

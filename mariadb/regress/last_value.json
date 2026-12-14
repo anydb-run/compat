@@ -1,0 +1,176 @@
+{
+  "name": "last_value",
+  "category": "other",
+  "source": "mysql-test/main/last_value.test",
+  "statement_li": [
+    {
+      "line": 6,
+      "sql": "drop table if exists t1"
+    },
+    {
+      "line": 7,
+      "sql": "drop database if exists mysqltest"
+    },
+    {
+      "line": 19,
+      "sql": "CREATE TABLE t1 (a INT, b INT, c INT, d INT)"
+    },
+    {
+      "line": 20,
+      "sql": "INSERT INTO t1 VALUES (1,3,0,NULL),(2,2,0,NULL),(3,4,0,NULL),(4,2,0,NULL)"
+    },
+    {
+      "line": 21,
+      "sql": "SELECT * FROM t1"
+    },
+    {
+      "line": 22,
+      "sql": "UPDATE t1 SET c=LAST_VALUE(@last_a:=a,@last_b:=b,@last_c:=c,1), d=4211 WHERE c=0 ORDER BY b DESC LIMIT 1"
+    },
+    {
+      "line": 23,
+      "sql": "SELECT @last_a, @last_b, @last_c"
+    },
+    {
+      "line": 24,
+      "sql": "SELECT * FROM t1"
+    },
+    {
+      "line": 25,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 33,
+      "sql": "SELECT LAST_VALUE(@last_a:=1,@last_b:=1)"
+    },
+    {
+      "line": 34,
+      "sql": "select @last_b"
+    },
+    {
+      "line": 38,
+      "sql": "SELECT LAST_VALUE(@last_a:=1,@last_b:=1.0)"
+    },
+    {
+      "line": 39,
+      "sql": "select @last_b"
+    },
+    {
+      "line": 40,
+      "sql": "SELECT LAST_VALUE(@last_a:=1,@last_b:=\"hello\")"
+    },
+    {
+      "line": 41,
+      "sql": "select @last_b"
+    },
+    {
+      "line": 42,
+      "sql": "SELECT date(LAST_VALUE(@last_a:=1,@last_b:=\"2001-02-03\"))"
+    },
+    {
+      "line": 43,
+      "sql": "select @last_b"
+    },
+    {
+      "line": 44,
+      "sql": "SELECT LAST_VALUE(@last_a:=1,@last_b:=\"2001-02-03\",NULL)"
+    },
+    {
+      "line": 45,
+      "sql": "select @last_b"
+    },
+    {
+      "line": 49,
+      "sql": "SELECT LAST_VALUE()"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [
+      "a\tb\tc\td",
+      "1\t3\t0\tNULL",
+      "2\t2\t0\tNULL",
+      "3\t4\t0\tNULL",
+      "4\t2\t0\tNULL"
+    ],
+    [],
+    [
+      "@last_a\t@last_b\t@last_c",
+      "3\t4\t0"
+    ],
+    [
+      "a\tb\tc\td",
+      "1\t3\t0\tNULL",
+      "2\t2\t0\tNULL",
+      "3\t4\t1\t4211",
+      "4\t2\t0\tNULL"
+    ],
+    [],
+    [
+      "Catalog\tDatabase\tTable\tTable_alias\tColumn\tColumn_alias\tType\tLength\tMax length\tIs_null\tFlags\tDecimals\tCharsetnr",
+      "def\t\t\t\t\tLAST_VALUE(@last_a:=1,@last_b:=1)\t3\t1\t1\tN\t32897\t0\t63",
+      "LAST_VALUE(@last_a:=1,@last_b:=1)",
+      "1"
+    ],
+    [
+      "Catalog\tDatabase\tTable\tTable_alias\tColumn\tColumn_alias\tType\tLength\tMax length\tIs_null\tFlags\tDecimals\tCharsetnr",
+      "def\t\t\t\t\t@last_b\t8\t20\t1\tY\t32896\t0\t63",
+      "@last_b",
+      "1"
+    ],
+    [
+      "Catalog\tDatabase\tTable\tTable_alias\tColumn\tColumn_alias\tType\tLength\tMax length\tIs_null\tFlags\tDecimals\tCharsetnr",
+      "def\t\t\t\t\tLAST_VALUE(@last_a:=1,@last_b:=1.0)\t246\t4\t3\tN\t32897\t1\t63",
+      "LAST_VALUE(@last_a:=1,@last_b:=1.0)",
+      "1.0"
+    ],
+    [
+      "Catalog\tDatabase\tTable\tTable_alias\tColumn\tColumn_alias\tType\tLength\tMax length\tIs_null\tFlags\tDecimals\tCharsetnr",
+      "def\t\t\t\t\t@last_b\t246\t83\t3\tY\t32896\t38\t63",
+      "@last_b",
+      "1.0"
+    ],
+    [
+      "Catalog\tDatabase\tTable\tTable_alias\tColumn\tColumn_alias\tType\tLength\tMax length\tIs_null\tFlags\tDecimals\tCharsetnr",
+      "def\t\t\t\t\tLAST_VALUE(@last_a:=1,@last_b:=\"hello\")\t253\t5\t5\tN\t1\t39\t8",
+      "LAST_VALUE(@last_a:=1,@last_b:=\"hello\")",
+      "hello"
+    ],
+    [
+      "Catalog\tDatabase\tTable\tTable_alias\tColumn\tColumn_alias\tType\tLength\tMax length\tIs_null\tFlags\tDecimals\tCharsetnr",
+      "def\t\t\t\t\t@last_b\t251\t16777215\t5\tY\t0\t39\t8",
+      "@last_b",
+      "hello"
+    ],
+    [
+      "Catalog\tDatabase\tTable\tTable_alias\tColumn\tColumn_alias\tType\tLength\tMax length\tIs_null\tFlags\tDecimals\tCharsetnr",
+      "def\t\t\t\t\tdate(LAST_VALUE(@last_a:=1,@last_b:=\"2001-02-03\"))\t10\t10\t10\tY\t128\t0\t63",
+      "date(LAST_VALUE(@last_a:=1,@last_b:=\"2001-02-03\"))",
+      "2001-02-03"
+    ],
+    [
+      "Catalog\tDatabase\tTable\tTable_alias\tColumn\tColumn_alias\tType\tLength\tMax length\tIs_null\tFlags\tDecimals\tCharsetnr",
+      "def\t\t\t\t\t@last_b\t251\t16777215\t10\tY\t0\t39\t8",
+      "@last_b",
+      "2001-02-03"
+    ],
+    [
+      "Catalog\tDatabase\tTable\tTable_alias\tColumn\tColumn_alias\tType\tLength\tMax length\tIs_null\tFlags\tDecimals\tCharsetnr",
+      "def\t\t\t\t\tLAST_VALUE(@last_a:=1,@last_b:=\"2001-02-03\",NULL)\t6\t0\t0\tY\t32896\t0\t63",
+      "LAST_VALUE(@last_a:=1,@last_b:=\"2001-02-03\",NULL)",
+      "NULL"
+    ],
+    [
+      "Catalog\tDatabase\tTable\tTable_alias\tColumn\tColumn_alias\tType\tLength\tMax length\tIs_null\tFlags\tDecimals\tCharsetnr",
+      "def\t\t\t\t\t@last_b\t251\t16777215\t10\tY\t0\t39\t8",
+      "@last_b",
+      "2001-02-03"
+    ],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near ')' at line 1"
+    ]
+  ]
+}

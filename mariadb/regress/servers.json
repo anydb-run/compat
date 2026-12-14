@@ -1,0 +1,667 @@
+{
+  "name": "servers",
+  "category": "other",
+  "source": "mysql-test/main/servers.test",
+  "statement_li": [
+    {
+      "line": 2,
+      "sql": "set sql_mode=\"\""
+    },
+    {
+      "line": 7,
+      "sql": "CREATE SERVER s1 FOREIGN DATA WRAPPER mysql OPTIONS(HOST 'localhost')"
+    },
+    {
+      "line": 8,
+      "sql": "SELECT * FROM mysql.servers"
+    },
+    {
+      "line": 9,
+      "sql": "DROP SERVER s1"
+    },
+    {
+      "line": 11,
+      "sql": "CREATE SERVER s1 FOREIGN DATA WRAPPER foo OPTIONS(USER 'bar')"
+    },
+    {
+      "line": 12,
+      "sql": "SELECT * FROM mysql.servers"
+    },
+    {
+      "line": 13,
+      "sql": "DROP SERVER s1"
+    },
+    {
+      "line": 16,
+      "sql": "CREATE SERVER s1 FOREIGN DATA WRAPPER mysql OPTIONS(USER 'bar')"
+    },
+    {
+      "line": 18,
+      "sql": "CREATE SERVER s1 FOREIGN DATA WRAPPER mysql OPTIONS(HOST 'bar')"
+    },
+    {
+      "line": 19,
+      "sql": "SELECT * FROM mysql.servers"
+    },
+    {
+      "line": 20,
+      "sql": "DROP SERVER s1"
+    },
+    {
+      "line": 22,
+      "sql": "CREATE SERVER s1 FOREIGN DATA WRAPPER mysql OPTIONS(SOCKET 'bar')"
+    },
+    {
+      "line": 23,
+      "sql": "SELECT * FROM mysql.servers"
+    },
+    {
+      "line": 24,
+      "sql": "DROP SERVER s1"
+    },
+    {
+      "line": 26,
+      "sql": "CREATE SERVER s1 FOREIGN DATA WRAPPER mysql OPTIONS(SOCKET '/tmp/1234567890_1234567890_1234567890_1234567890_1234567890_1234567890.sock')"
+    },
+    {
+      "line": 27,
+      "sql": "SELECT Socket FROM mysql.servers where Server_name = 's1'"
+    },
+    {
+      "line": 28,
+      "sql": "DROP SERVER s1"
+    },
+    {
+      "line": 33,
+      "sql": "create server s1 foreign data wrapper foo options(user 'a')"
+    },
+    {
+      "line": 34,
+      "sql": "alter server s1 options(host 'server.example.org')"
+    },
+    {
+      "line": 35,
+      "sql": "rename table mysql.servers to mysql.servers_save"
+    },
+    {
+      "line": 36,
+      "sql": "create table mysql.servers (x int)"
+    },
+    {
+      "line": 38,
+      "sql": "alter server s1 options(host 'server.example.org')"
+    },
+    {
+      "line": 40,
+      "sql": "drop server s1"
+    },
+    {
+      "line": 42,
+      "sql": "create server s2 foreign data wrapper foo options(user 'a')"
+    },
+    {
+      "line": 43,
+      "sql": "drop table mysql.servers"
+    },
+    {
+      "line": 44,
+      "sql": "rename table mysql.servers_save to mysql.servers"
+    },
+    {
+      "line": 45,
+      "sql": "flush privileges"
+    },
+    {
+      "line": 46,
+      "sql": "drop server s1"
+    },
+    {
+      "line": 48,
+      "sql": "CREATE SERVER s1 FOREIGN DATA WRAPPER mysql OPTIONS(SOCKET '/tmp/1234567890_1234567890_1234567890_1234567890_1234567890_1234567890.sock')"
+    },
+    {
+      "line": 49,
+      "sql": "SELECT Socket FROM mysql.servers where Server_name = 's1'"
+    },
+    {
+      "line": 50,
+      "sql": "DROP SERVER s1"
+    },
+    {
+      "line": 57,
+      "sql": "create server srv foreign data wrapper mysql options\n(host \"localhost\", port 12345, wait_what \"it's all good\")"
+    },
+    {
+      "line": 59,
+      "sql": "show create server srv"
+    },
+    {
+      "line": 61,
+      "sql": "create or replace server srv foreign data wrapper Foo options\n(host \"somewhere.else\", port 54321, wait_what \"it's all good\", foo 'bar')"
+    },
+    {
+      "line": 63,
+      "sql": "show create server srv"
+    },
+    {
+      "line": 65,
+      "sql": "alter server srv options (socket \"sock\", port 123, foo \"\", bar ')\"{')"
+    },
+    {
+      "line": 66,
+      "sql": "show create server srv"
+    },
+    {
+      "line": 68,
+      "sql": "alter server srv options (socket \"sock\", port 123, bar \"quux\")"
+    },
+    {
+      "line": 69,
+      "sql": "show create server srv"
+    },
+    {
+      "line": 71,
+      "sql": "create or replace server srv foreign data wrapper foo options\n(host \"localhost\", port \"12345\")"
+    },
+    {
+      "line": 75,
+      "sql": "create or replace server srv foreign data wrapper mysql options\n(host \"localhost\", port \"bar321\")"
+    },
+    {
+      "line": 79,
+      "sql": "create or replace server srv foreign data wrapper mysql options\n(host \"localhost\", port \"123bar\")"
+    },
+    {
+      "line": 82,
+      "sql": "create or replace server srv foreign data wrapper mysql options\n(host \"localhost\", port \"0\")"
+    },
+    {
+      "line": 86,
+      "sql": "show create server nonexist"
+    },
+    {
+      "line": 88,
+      "sql": "drop server srv"
+    },
+    {
+      "line": 96,
+      "sql": "CREATE SERVER s1 FOREIGN DATA WRAPPER mysql OPTIONS (HOST '127.0.0.1')"
+    },
+    {
+      "line": 97,
+      "sql": "ALTER TABLE mysql.servers ENGINE=InnoDB"
+    },
+    {
+      "line": 98,
+      "sql": "FLUSH PRIVILEGES"
+    },
+    {
+      "line": 99,
+      "sql": "ALTER TABLE mysql.servers ENGINE=Aria"
+    },
+    {
+      "line": 100,
+      "sql": "FLUSH PRIVILEGES"
+    },
+    {
+      "line": 101,
+      "sql": "drop server s1"
+    },
+    {
+      "line": 103,
+      "sql": "ALTER TABLE mysql.servers ENGINE=Aria"
+    },
+    {
+      "line": 111,
+      "sql": "rename table mysql.servers to mysql.servers_save"
+    },
+    {
+      "line": 112,
+      "sql": "create table mysql.servers like mysql.servers_save"
+    },
+    {
+      "line": 113,
+      "sql": "alter table mysql.servers drop column owner,drop column options"
+    },
+    {
+      "line": 114,
+      "sql": "insert into mysql.servers values(0,0,0,0,0,0,0,0)"
+    },
+    {
+      "line": 116,
+      "sql": "flush privileges"
+    },
+    {
+      "line": 117,
+      "sql": "drop table mysql.servers"
+    },
+    {
+      "line": 120,
+      "sql": "create table mysql.servers like mysql.servers_save"
+    },
+    {
+      "line": 121,
+      "sql": "alter table mysql.servers drop primary key"
+    },
+    {
+      "line": 122,
+      "sql": "insert into mysql.servers values(0,0,0,0,0,0,0,0,0,0)"
+    },
+    {
+      "line": 124,
+      "sql": "flush privileges"
+    },
+    {
+      "line": 125,
+      "sql": "drop table mysql.servers"
+    },
+    {
+      "line": 128,
+      "sql": "create table mysql.servers like mysql.servers_save"
+    },
+    {
+      "line": 129,
+      "sql": "alter table mysql.servers drop column Options"
+    },
+    {
+      "line": 131,
+      "sql": "create server s1 foreign data wrapper mysql options (host '127.0.0.1')"
+    },
+    {
+      "line": 132,
+      "sql": "flush privileges"
+    },
+    {
+      "line": 133,
+      "sql": "insert into mysql.servers values('s1',0,0,0,0,0,0,0,0)"
+    },
+    {
+      "line": 134,
+      "sql": "flush privileges"
+    },
+    {
+      "line": 135,
+      "sql": "drop server s1"
+    },
+    {
+      "line": 136,
+      "sql": "drop table mysql.servers"
+    },
+    {
+      "line": 139,
+      "sql": "create table mysql.servers like mysql.servers_save"
+    },
+    {
+      "line": 140,
+      "sql": "alter table mysql.servers modify Host char(64) not null, modify Owner char(64) not null"
+    },
+    {
+      "line": 141,
+      "sql": "create server s1 foreign data wrapper mysql options (host '127.0.0.1')"
+    },
+    {
+      "line": 142,
+      "sql": "flush privileges"
+    },
+    {
+      "line": 143,
+      "sql": "drop server s1"
+    },
+    {
+      "line": 144,
+      "sql": "drop table mysql.servers"
+    },
+    {
+      "line": 145,
+      "sql": "rename table mysql.servers_save to mysql.servers"
+    },
+    {
+      "line": 148,
+      "sql": "create table mysql.plugin_save like mysql.plugin"
+    },
+    {
+      "line": 149,
+      "sql": "alter table mysql.plugin drop column dl"
+    },
+    {
+      "line": 151,
+      "sql": "install soname \"ha_example\""
+    },
+    {
+      "line": 153,
+      "sql": "uninstall soname \"ha_example\""
+    },
+    {
+      "line": 154,
+      "sql": "drop table mysql.plugin"
+    },
+    {
+      "line": 155,
+      "sql": "create table mysql.plugin like mysql.plugin_save"
+    },
+    {
+      "line": 156,
+      "sql": "alter table mysql.plugin drop primary key"
+    },
+    {
+      "line": 158,
+      "sql": "install soname \"ha_example\""
+    },
+    {
+      "line": 160,
+      "sql": "uninstall soname \"ha_example\""
+    },
+    {
+      "line": 161,
+      "sql": "drop table mysql.plugin"
+    },
+    {
+      "line": 162,
+      "sql": "rename table mysql.plugin_save to mysql.plugin"
+    },
+    {
+      "line": 170,
+      "sql": "CREATE SERVER s FOREIGN DATA WRAPPER mysql OPTIONS (HOST'',PORT 4294967295)"
+    },
+    {
+      "line": 171,
+      "sql": "show warnings"
+    },
+    {
+      "line": 172,
+      "sql": "CREATE SERVER s FOREIGN DATA WRAPPER mysql OPTIONS (HOST'',PORT 2147483647)"
+    },
+    {
+      "line": 173,
+      "sql": "select * from mysql.servers"
+    },
+    {
+      "line": 175,
+      "sql": "ALTER SERVER s OPTIONS (PORT '4294967295')"
+    },
+    {
+      "line": 176,
+      "sql": "select * from mysql.servers"
+    },
+    {
+      "line": 178,
+      "sql": "CREATE OR REPLACE SERVER s FOREIGN DATA WRAPPER mysql OPTIONS (HOST'',PORT '4294967295')"
+    },
+    {
+      "line": 179,
+      "sql": "select * from mysql.servers"
+    },
+    {
+      "line": 180,
+      "sql": "DROP SERVER s"
+    },
+    {
+      "line": 182,
+      "sql": "CREATE SERVER s FOREIGN DATA WRAPPER mysql OPTIONS (HOST'',PORT 2147483648)"
+    },
+    {
+      "line": 184,
+      "sql": "CREATE SERVER s FOREIGN DATA WRAPPER mysql OPTIONS (HOST'',PORT -5)"
+    },
+    {
+      "line": 185,
+      "sql": "CREATE SERVER s FOREIGN DATA WRAPPER mysqL OPTIONS (HOST '',PORT '1', PORT '2')"
+    },
+    {
+      "line": 186,
+      "sql": "SHOW CREATE SERVER s"
+    },
+    {
+      "line": 187,
+      "sql": "select * from mysql.servers"
+    },
+    {
+      "line": 188,
+      "sql": "ALTER SERVER s options (PORT '7', PORT '8')"
+    },
+    {
+      "line": 189,
+      "sql": "SHOW CREATE SERVER s"
+    },
+    {
+      "line": 190,
+      "sql": "select * from mysql.servers"
+    },
+    {
+      "line": 191,
+      "sql": "DROP SERVER s"
+    },
+    {
+      "line": 201,
+      "sql": "create server s1 foreign data wrapper 'my''sql' options (`ho``st` 'va''lue')"
+    },
+    {
+      "line": 202,
+      "sql": "show create server s1"
+    },
+    {
+      "line": 203,
+      "sql": "drop server s1"
+    },
+    {
+      "line": 209,
+      "sql": "INSERT INTO mysql.servers (Server_name, Options) VALUES ('t1', CONCAT('{\"x\": \"', REPEAT('a', 12000000), '\"}'))"
+    },
+    {
+      "line": 210,
+      "sql": "FLUSH PRIVILEGES"
+    },
+    {
+      "line": 211,
+      "sql": "DELETE FROM mysql.servers WHERE Server_name = 't1'"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "Server_name\tHost\tDb\tUsername\tPassword\tPort\tSocket\tWrapper\tOwner\tOptions",
+      "s1\tlocalhost\t\t\t\t3306\t\tmysql\t\t{\"HOST\": \"localhost\"}"
+    ],
+    [],
+    [],
+    [
+      "Server_name\tHost\tDb\tUsername\tPassword\tPort\tSocket\tWrapper\tOwner\tOptions",
+      "s1\t\t\tbar\t\t0\t\tfoo\t\t{\"USER\": \"bar\"}"
+    ],
+    [],
+    [
+      "ERROR HY000: Can't create federated table. Foreign data src error:  either HOST or SOCKET must be set"
+    ],
+    [],
+    [
+      "Server_name\tHost\tDb\tUsername\tPassword\tPort\tSocket\tWrapper\tOwner\tOptions",
+      "s1\tbar\t\t\t\t3306\t\tmysql\t\t{\"HOST\": \"bar\"}"
+    ],
+    [],
+    [],
+    [
+      "Server_name\tHost\tDb\tUsername\tPassword\tPort\tSocket\tWrapper\tOwner\tOptions",
+      "s1\t\t\t\t\t3306\tbar\tmysql\t\t{\"SOCKET\": \"bar\"}"
+    ],
+    [],
+    [],
+    [
+      "Socket",
+      "/tmp/1234567890_1234567890_1234567890_1234567890_1234567890_1234567890.sock"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ERROR HY000: Cannot load from mysql.servers. The table is probably corrupted"
+    ],
+    [
+      "ERROR HY000: Cannot load from mysql.servers. The table is probably corrupted"
+    ],
+    [
+      "ERROR HY000: Cannot load from mysql.servers. The table is probably corrupted"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "Socket",
+      "/tmp/1234567890_1234567890_1234567890_1234567890_1234567890_1234567890.sock"
+    ],
+    [],
+    [],
+    [
+      "Server\tCreate Server",
+      "srv\tCREATE SERVER `srv` FOREIGN DATA WRAPPER `mysql` OPTIONS (`host` 'localhost', `port` '12345', `wait_what` 'it''s all good');"
+    ],
+    [],
+    [
+      "Server\tCreate Server",
+      "srv\tCREATE SERVER `srv` FOREIGN DATA WRAPPER `Foo` OPTIONS (`host` 'somewhere.else', `port` '54321', `wait_what` 'it''s all good', `foo` 'bar');"
+    ],
+    [],
+    [
+      "Server\tCreate Server",
+      "srv\tCREATE SERVER `srv` FOREIGN DATA WRAPPER `Foo` OPTIONS (`host` 'somewhere.else', `wait_what` 'it''s all good', `socket` 'sock', `port` '123', `foo` '', `bar` ')\"{');"
+    ],
+    [],
+    [
+      "Server\tCreate Server",
+      "srv\tCREATE SERVER `srv` FOREIGN DATA WRAPPER `Foo` OPTIONS (`host` 'somewhere.else', `wait_what` 'it''s all good', `foo` '', `socket` 'sock', `port` '123', `bar` 'quux');"
+    ],
+    [],
+    [
+      "ERROR HY000: Incorrect value 'bar321' for option 'PORT'"
+    ],
+    [
+      "ERROR HY000: Incorrect value '123bar' for option 'PORT'"
+    ],
+    [],
+    [
+      "ERROR HY000: The foreign server name you are trying to reference does not exist. Data source error:  nonexist"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ERROR HY000: Cannot load from mysql.servers. The table is probably corrupted"
+    ],
+    [],
+    [],
+    [],
+    [
+      "ERROR HY000: Cannot load from mysql.servers. The table is probably corrupted"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ERROR HY000: Cannot load from mysql.plugin. The table is probably corrupted"
+    ],
+    [
+      "ERROR HY000: Cannot load from mysql.plugin. The table is probably corrupted"
+    ],
+    [],
+    [],
+    [],
+    [
+      "ERROR HY000: Cannot load from mysql.plugin. The table is probably corrupted"
+    ],
+    [
+      "ERROR HY000: Cannot load from mysql.plugin. The table is probably corrupted"
+    ],
+    [],
+    [],
+    [
+      "ERROR HY000: Incorrect value '4294967295' for option 'PORT'"
+    ],
+    [
+      "Level\tCode\tMessage",
+      "Error\t1912\tIncorrect value '4294967295' for option 'PORT'"
+    ],
+    [],
+    [
+      "Server_name\tHost\tDb\tUsername\tPassword\tPort\tSocket\tWrapper\tOwner\tOptions",
+      "s\t\t\t\t\t2147483647\t\tmysql\t\t{\"HOST\": \"\", \"PORT\": \"2147483647\"}"
+    ],
+    [
+      "ERROR HY000: Incorrect value '4294967295' for option 'PORT'"
+    ],
+    [
+      "Server_name\tHost\tDb\tUsername\tPassword\tPort\tSocket\tWrapper\tOwner\tOptions",
+      "s\t\t\t\t\t2147483647\t\tmysql\t\t{\"HOST\": \"\", \"PORT\": \"2147483647\"}"
+    ],
+    [
+      "ERROR HY000: Incorrect value '4294967295' for option 'PORT'"
+    ],
+    [
+      "Server_name\tHost\tDb\tUsername\tPassword\tPort\tSocket\tWrapper\tOwner\tOptions",
+      "s\t\t\t\t\t2147483647\t\tmysql\t\t{\"HOST\": \"\", \"PORT\": \"2147483647\"}"
+    ],
+    [],
+    [
+      "ERROR HY000: Incorrect value '2147483648' for option 'PORT'"
+    ],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '-5)' at line 1"
+    ],
+    [],
+    [
+      "Server\tCreate Server",
+      "s\tCREATE SERVER `s` FOREIGN DATA WRAPPER `mysqL` OPTIONS (`HOST` '', `PORT` '2');"
+    ],
+    [
+      "Server_name\tHost\tDb\tUsername\tPassword\tPort\tSocket\tWrapper\tOwner\tOptions",
+      "s\t\t\t\t\t2\t\tmysqL\t\t{\"HOST\": \"\", \"PORT\": \"2\"}"
+    ],
+    [],
+    [
+      "Server\tCreate Server",
+      "s\tCREATE SERVER `s` FOREIGN DATA WRAPPER `mysqL` OPTIONS (`HOST` '', `PORT` '8');"
+    ],
+    [
+      "Server_name\tHost\tDb\tUsername\tPassword\tPort\tSocket\tWrapper\tOwner\tOptions",
+      "s\t\t\t\t\t8\t\tmysqL\t\t{\"HOST\": \"\", \"PORT\": \"8\"}"
+    ],
+    [],
+    [],
+    [
+      "Server\tCreate Server",
+      "s1\tCREATE SERVER `s1` FOREIGN DATA WRAPPER `my'sql` OPTIONS (`ho``st` 'va''lue');"
+    ],
+    [],
+    [],
+    [],
+    []
+  ]
+}

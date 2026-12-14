@@ -1,0 +1,91 @@
+{
+  "name": "alter_table_debug",
+  "category": "ddl",
+  "source": "mysql-test/main/alter_table_debug.test",
+  "statement_li": [
+    {
+      "line": 11,
+      "sql": "SET sql_mode='STRICT_ALL_TABLES,STRICT_TRANS_TABLES,NO_ZERO_DATE'"
+    },
+    {
+      "line": 12,
+      "sql": "CREATE TABLE t1 (a INT)"
+    },
+    {
+      "line": 13,
+      "sql": "ALTER TABLE t1 ALGORITHM=COPY, ADD b INT NOT NULL"
+    },
+    {
+      "line": 14,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 16,
+      "sql": "SET sql_mode='STRICT_ALL_TABLES,STRICT_TRANS_TABLES,NO_ZERO_DATE'"
+    },
+    {
+      "line": 17,
+      "sql": "CREATE TABLE t1 (a INT)"
+    },
+    {
+      "line": 18,
+      "sql": "INSERT INTO t1 VALUES (0)"
+    },
+    {
+      "line": 19,
+      "sql": "ALTER TABLE t1 ALGORITHM=COPY, ADD b INT NOT NULL"
+    },
+    {
+      "line": 20,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 22,
+      "sql": "SET sql_mode='STRICT_ALL_TABLES,STRICT_TRANS_TABLES,NO_ZERO_DATE'"
+    },
+    {
+      "line": 23,
+      "sql": "CREATE TABLE t1 (a INT)"
+    },
+    {
+      "line": 24,
+      "sql": "INSERT INTO t1 VALUES (0)"
+    },
+    {
+      "line": 25,
+      "sql": "SET debug_dbug='+d,validate_implicit_default_value_error'"
+    },
+    {
+      "line": 27,
+      "sql": "ALTER TABLE t1 ALGORITHM=COPY, ADD b INT NOT NULL"
+    },
+    {
+      "line": 28,
+      "sql": "SET debug_dbug='-d,validate_implicit_default_value_error'"
+    },
+    {
+      "line": 29,
+      "sql": "DROP TABLE t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ERROR 22007: Incorrect int value: '0' for column `test`.`t1`.`b` at row 1"
+    ],
+    [],
+    []
+  ]
+}

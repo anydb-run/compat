@@ -1,0 +1,1269 @@
+{
+  "name": "type_bit_innodb",
+  "category": "type",
+  "source": "mysql-test/main/type_bit_innodb.test",
+  "statement_li": [
+    {
+      "line": 2,
+      "sql": "SET @save_stats_persistent=@@GLOBAL.innodb_stats_persistent"
+    },
+    {
+      "line": 3,
+      "sql": "SET GLOBAL innodb_stats_persistent=0"
+    },
+    {
+      "line": 9,
+      "sql": "select 0 + b'1'"
+    },
+    {
+      "line": 10,
+      "sql": "select 0 + b'0'"
+    },
+    {
+      "line": 11,
+      "sql": "select 0 + b'000001'"
+    },
+    {
+      "line": 12,
+      "sql": "select 0 + b'000011'"
+    },
+    {
+      "line": 13,
+      "sql": "select 0 + b'000101'"
+    },
+    {
+      "line": 14,
+      "sql": "select 0 + b'000000'"
+    },
+    {
+      "line": 15,
+      "sql": "select 0 + b'10000000'"
+    },
+    {
+      "line": 16,
+      "sql": "select 0 + b'11111111'"
+    },
+    {
+      "line": 17,
+      "sql": "select 0 + b'10000001'"
+    },
+    {
+      "line": 18,
+      "sql": "select 0 + b'1000000000000000'"
+    },
+    {
+      "line": 19,
+      "sql": "select 0 + b'1111111111111111'"
+    },
+    {
+      "line": 20,
+      "sql": "select 0 + b'1000000000000001'"
+    },
+    {
+      "line": 23,
+      "sql": "create table t1 (a bit(65)) engine=innodb"
+    },
+    {
+      "line": 25,
+      "sql": "create table t1 (a bit(0)) engine=innodb"
+    },
+    {
+      "line": 26,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 27,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 29,
+      "sql": "create table t1 (a bit(64)) engine=innodb"
+    },
+    {
+      "line": 30,
+      "sql": "insert into t1 values\n(b'1111111111111111111111111111111111111111111111111111111111111111'),\n(b'1000000000000000000000000000000000000000000000000000000000000000'),\n(b'0000000000000000000000000000000000000000000000000000000000000001'),\n(b'1010101010101010101010101010101010101010101010101010101010101010'),\n(b'0101010101010101010101010101010101010101010101010101010101010101')"
+    },
+    {
+      "line": 36,
+      "sql": "select hex(a) from t1"
+    },
+    {
+      "line": 37,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 39,
+      "sql": "create table t1 (a bit) engine=innodb"
+    },
+    {
+      "line": 40,
+      "sql": "insert ignore into t1 values (b'0'), (b'1'), (b'000'), (b'100'), (b'001')"
+    },
+    {
+      "line": 41,
+      "sql": "select hex(a) from t1"
+    },
+    {
+      "line": 45,
+      "sql": "alter table t1 add unique (a)",
+      "replace_regex_li": [
+        {
+          "from": "entry '(.*)' for",
+          "to": "entry '' for"
+        }
+      ]
+    },
+    {
+      "line": 46,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 48,
+      "sql": "create table t1 (a bit(2)) engine=innodb"
+    },
+    {
+      "line": 49,
+      "sql": "insert ignore into t1 values (b'00'), (b'01'), (b'10'), (b'100')"
+    },
+    {
+      "line": 50,
+      "sql": "select a+0 from t1"
+    },
+    {
+      "line": 51,
+      "sql": "alter table t1 add key (a)"
+    },
+    {
+      "line": 52,
+      "sql": "explain select a+0 from t1"
+    },
+    {
+      "line": 53,
+      "sql": "select a+0 from t1"
+    },
+    {
+      "line": 54,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 56,
+      "sql": "create table t1 (a bit(7), b bit(9), key(a, b)) engine=innodb"
+    },
+    {
+      "line": 57,
+      "sql": "insert into t1 values\n(94, 46), (31, 438), (61, 152), (78, 123), (88, 411), (122, 118), (0, 177),\n(75, 42), (108, 67), (79, 349), (59, 188), (68, 206), (49, 345), (118, 380),\n(111, 368), (94, 468), (56, 379), (77, 133), (29, 399), (9, 363), (23, 36),\n(116, 390), (119, 368), (87, 351), (123, 411), (24, 398), (34, 202), (28, 499),\n(30, 83), (5, 178), (60, 343), (4, 245), (104, 280), (106, 446), (127, 403),\n(44, 307), (68, 454), (57, 135)"
+    },
+    {
+      "line": 64,
+      "sql": "explain select a+0 from t1"
+    },
+    {
+      "line": 65,
+      "sql": "select a+0 from t1"
+    },
+    {
+      "line": 66,
+      "sql": "explain select b+0 from t1"
+    },
+    {
+      "line": 67,
+      "sql": "select b+0 from t1"
+    },
+    {
+      "line": 68,
+      "sql": "explain select a+0, b+0 from t1"
+    },
+    {
+      "line": 69,
+      "sql": "select a+0, b+0 from t1"
+    },
+    {
+      "line": 71,
+      "sql": "explain select a+0, b+0 from t1 where a > 40 and b > 200 order by 1",
+      "replace_column_li": [
+        {
+          "at": 9,
+          "value": "#"
+        }
+      ]
+    },
+    {
+      "line": 72,
+      "sql": "select a+0, b+0 from t1 where a > 40 and b > 200 order by 1"
+    },
+    {
+      "line": 73,
+      "sql": "explain select a+0, b+0 from t1 where a > 40 and a < 70 order by 2"
+    },
+    {
+      "line": 74,
+      "sql": "select a+0, b+0 from t1 where a > 40 and a < 70 order by 2"
+    },
+    {
+      "line": 75,
+      "sql": "set @@max_length_for_sort_data=0"
+    },
+    {
+      "line": 76,
+      "sql": "select a+0, b+0 from t1 where a > 40 and a < 70 order by 2"
+    },
+    {
+      "line": 77,
+      "sql": "select hex(min(a)) from t1"
+    },
+    {
+      "line": 78,
+      "sql": "select hex(min(b)) from t1"
+    },
+    {
+      "line": 79,
+      "sql": "select hex(min(a)), hex(max(a)), hex(min(b)), hex(max(b)) from t1"
+    },
+    {
+      "line": 80,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 82,
+      "sql": "create table t1 (a int not null, b bit, c bit(9), key(a, b, c)) engine=innodb"
+    },
+    {
+      "line": 83,
+      "sql": "insert into t1 values\n(4, NULL, 1), (4, 0, 3), (2, 1, 4), (1, 1, 100), (4, 0, 23), (4, 0, 54),\n(56, 0, 22), (4, 1, 100), (23, 0, 1), (4, 0, 34)"
+    },
+    {
+      "line": 86,
+      "sql": "select a+0, b+0, c+0 from t1"
+    },
+    {
+      "line": 87,
+      "sql": "select hex(min(b)) from t1 where a = 4"
+    },
+    {
+      "line": 88,
+      "sql": "select hex(min(c)) from t1 where a = 4 and b = 0"
+    },
+    {
+      "line": 89,
+      "sql": "select hex(max(b)) from t1"
+    },
+    {
+      "line": 90,
+      "sql": "select a+0, b+0, c+0 from t1 where a = 4 and b = 0 limit 2"
+    },
+    {
+      "line": 91,
+      "sql": "select a+0, b+0, c+0 from t1 where a = 4 and b = 1"
+    },
+    {
+      "line": 92,
+      "sql": "select a+0, b+0, c+0 from t1 where a = 4 and b = 1 and c=100"
+    },
+    {
+      "line": 93,
+      "sql": "select a+0, b+0, c+0 from t1 order by b desc"
+    },
+    {
+      "line": 94,
+      "sql": "select a+0, b+0, c+0 from t1 order by c"
+    },
+    {
+      "line": 95,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 97,
+      "sql": "create table t1(a bit(2), b bit(2)) engine=innodb"
+    },
+    {
+      "line": 98,
+      "sql": "insert into t1 (a) values (0x01), (0x03), (0x02)"
+    },
+    {
+      "line": 99,
+      "sql": "update t1 set b= concat(a)"
+    },
+    {
+      "line": 100,
+      "sql": "select a+0, b+0 from t1"
+    },
+    {
+      "line": 101,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 105,
+      "sql": "create table t1 (a bit(7), key(a)) engine=innodb"
+    },
+    {
+      "line": 106,
+      "sql": "insert into t1 values (44), (57)"
+    },
+    {
+      "line": 107,
+      "sql": "select a+0 from t1"
+    },
+    {
+      "line": 108,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 113,
+      "sql": "create table t1 (a bit(3), b bit(12)) engine=innodb"
+    },
+    {
+      "line": 114,
+      "sql": "insert into t1 values (7,(1<<12)-2), (0x01,0x01ff)"
+    },
+    {
+      "line": 115,
+      "sql": "select hex(a),hex(b) from t1"
+    },
+    {
+      "line": 116,
+      "sql": "select hex(concat(a)),hex(concat(b)) from t1"
+    },
+    {
+      "line": 117,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 123,
+      "sql": "create table t1(a int, b bit not null) engine=innodb"
+    },
+    {
+      "line": 124,
+      "sql": "alter table t1 add primary key (a)"
+    },
+    {
+      "line": 125,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 131,
+      "sql": "create table t1 (a bit, b bit(10)) engine=innodb"
+    },
+    {
+      "line": 132,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 133,
+      "sql": "alter table t1 engine=heap"
+    },
+    {
+      "line": 134,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 135,
+      "sql": "alter table t1 engine=innodb"
+    },
+    {
+      "line": 136,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 137,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 142,
+      "sql": "create table t1 (a bit(7)) engine=innodb"
+    },
+    {
+      "line": 143,
+      "sql": "insert into t1 values (0x60)"
+    },
+    {
+      "line": 146,
+      "sql": "select * from t1"
+    },
+    {
+      "line": 149,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 156,
+      "sql": "create table t1(f1 bit(2) not null default b'10',f2 bit(14) not null default b'11110000111100')"
+    },
+    {
+      "line": 157,
+      "sql": "insert into t1 (f1) values (default)"
+    },
+    {
+      "line": 158,
+      "sql": "insert into t1 values (b'',b''),('','')"
+    },
+    {
+      "line": 159,
+      "sql": "select hex(f1), hex(f2) from t1"
+    },
+    {
+      "line": 160,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 162,
+      "sql": "SET GLOBAL innodb_stats_persistent=@save_stats_persistent"
+    },
+    {
+      "line": 168,
+      "sql": "SET note_verbosity=unusable_keys"
+    },
+    {
+      "line": 169,
+      "sql": "CREATE TABLE t1 (indexed_col BIT(64), KEY(indexed_col)) ENGINE=InnoDB"
+    },
+    {
+      "line": 171,
+      "sql": "FOR i IN 1..31\nDO\n  INSERT INTO t1 VALUES (CONCAT(20230100+i));\nEND FOR;"
+    },
+    {
+      "line": 2,
+      "sql": "SELECT * FROM t1 WHERE indexed_col=20230101"
+    },
+    {
+      "line": 3,
+      "sql": "SELECT * FROM t1 WHERE indexed_col=20230101102030"
+    },
+    {
+      "line": 4,
+      "sql": "SELECT * FROM t1 WHERE indexed_col=20230101102030.1"
+    },
+    {
+      "line": 5,
+      "sql": "SELECT * FROM t1 WHERE indexed_col=20230101102030.1e0"
+    },
+    {
+      "line": 6,
+      "sql": "SELECT * FROM t1 WHERE indexed_col='10:20:30'"
+    },
+    {
+      "line": 7,
+      "sql": "SELECT * FROM t1 WHERE indexed_col='2001-01-01'"
+    },
+    {
+      "line": 8,
+      "sql": "SELECT * FROM t1 WHERE indexed_col='2001-01-01 10:20:30'"
+    },
+    {
+      "line": 9,
+      "sql": "SELECT * FROM t1 WHERE indexed_col=DATE'2001-01-01'"
+    },
+    {
+      "line": 10,
+      "sql": "SELECT * FROM t1 WHERE indexed_col=TIME'10:20:30'"
+    },
+    {
+      "line": 11,
+      "sql": "SELECT * FROM t1 WHERE indexed_col=TIMESTAMP'2001-01-01 10:20:30'"
+    },
+    {
+      "line": 12,
+      "sql": "SELECT * FROM t1 WHERE indexed_col=0x00"
+    },
+    {
+      "line": 13,
+      "sql": "SELECT * FROM t1 WHERE indexed_col=_utf8mb3'0' COLLATE utf8mb3_bin"
+    },
+    {
+      "line": 2,
+      "sql": "CREATE TABLE t2 (not_indexed_col INT)"
+    },
+    {
+      "line": 3,
+      "sql": "INSERT INTO t2 VALUES (20230101),(20230102)"
+    },
+    {
+      "line": 4,
+      "sql": "SELECT * FROM t1, t2 WHERE indexed_col=not_indexed_col"
+    },
+    {
+      "line": 5,
+      "sql": "DROP TABLE t2"
+    },
+    {
+      "line": 7,
+      "sql": "CREATE TABLE t2 (not_indexed_col INT UNSIGNED)"
+    },
+    {
+      "line": 8,
+      "sql": "INSERT INTO t2 VALUES (20230101),(20230102)"
+    },
+    {
+      "line": 9,
+      "sql": "SELECT * FROM t1, t2 WHERE indexed_col=not_indexed_col"
+    },
+    {
+      "line": 10,
+      "sql": "DROP TABLE t2"
+    },
+    {
+      "line": 12,
+      "sql": "CREATE TABLE t2 (not_indexed_col BIGINT)"
+    },
+    {
+      "line": 13,
+      "sql": "INSERT INTO t2 VALUES (20230101102030),(20230101102031)"
+    },
+    {
+      "line": 14,
+      "sql": "SELECT * FROM t1, t2 WHERE indexed_col=not_indexed_col"
+    },
+    {
+      "line": 15,
+      "sql": "DROP TABLE t2"
+    },
+    {
+      "line": 17,
+      "sql": "CREATE TABLE t2 (not_indexed_col BIGINT UNSIGNED)"
+    },
+    {
+      "line": 18,
+      "sql": "INSERT INTO t2 VALUES (20230101102030),(20230101102031)"
+    },
+    {
+      "line": 19,
+      "sql": "SELECT * FROM t1, t2 WHERE indexed_col=not_indexed_col"
+    },
+    {
+      "line": 20,
+      "sql": "DROP TABLE t2"
+    },
+    {
+      "line": 22,
+      "sql": "CREATE TABLE t2 (not_indexed_col DECIMAL(30,6))"
+    },
+    {
+      "line": 23,
+      "sql": "INSERT INTO t2 VALUES (20230101102030),(20230101102031)"
+    },
+    {
+      "line": 24,
+      "sql": "SELECT * FROM t1, t2 WHERE indexed_col=not_indexed_col"
+    },
+    {
+      "line": 25,
+      "sql": "DROP TABLE t2"
+    },
+    {
+      "line": 27,
+      "sql": "CREATE TABLE t2 (not_indexed_col FLOAT)"
+    },
+    {
+      "line": 28,
+      "sql": "INSERT INTO t2 VALUES (20230101102030),(20230101102031)"
+    },
+    {
+      "line": 29,
+      "sql": "SELECT * FROM t1, t2 WHERE indexed_col=not_indexed_col"
+    },
+    {
+      "line": 30,
+      "sql": "DROP TABLE t2"
+    },
+    {
+      "line": 32,
+      "sql": "CREATE TABLE t2 (not_indexed_col DOUBLE)"
+    },
+    {
+      "line": 33,
+      "sql": "INSERT INTO t2 VALUES (20230101102030),(20230101102031)"
+    },
+    {
+      "line": 34,
+      "sql": "SELECT * FROM t1, t2 WHERE indexed_col=not_indexed_col"
+    },
+    {
+      "line": 35,
+      "sql": "DROP TABLE t2"
+    },
+    {
+      "line": 37,
+      "sql": "CREATE TABLE t2 (not_indexed_col DATE)"
+    },
+    {
+      "line": 38,
+      "sql": "INSERT INTO t2 VALUES ('2023-01-01'),('2023-01-02')"
+    },
+    {
+      "line": 39,
+      "sql": "SELECT * FROM t1, t2 WHERE indexed_col=not_indexed_col"
+    },
+    {
+      "line": 40,
+      "sql": "DROP TABLE t2"
+    },
+    {
+      "line": 42,
+      "sql": "CREATE TABLE t2 (not_indexed_col DATETIME)"
+    },
+    {
+      "line": 43,
+      "sql": "INSERT INTO t2 VALUES ('2023-01-01 00:00:00'),('2023-01-01 00:00:01')"
+    },
+    {
+      "line": 44,
+      "sql": "SELECT * FROM t1, t2 WHERE indexed_col=not_indexed_col"
+    },
+    {
+      "line": 45,
+      "sql": "DROP TABLE t2"
+    },
+    {
+      "line": 47,
+      "sql": "CREATE TABLE t2 (not_indexed_col TIMESTAMP)"
+    },
+    {
+      "line": 48,
+      "sql": "INSERT INTO t2 VALUES ('2023-01-01 00:00:00'),('2023-01-01 00:00:01')"
+    },
+    {
+      "line": 49,
+      "sql": "SELECT * FROM t1, t2 WHERE indexed_col=not_indexed_col"
+    },
+    {
+      "line": 50,
+      "sql": "DROP TABLE t2"
+    },
+    {
+      "line": 52,
+      "sql": "CREATE TABLE t2 (not_indexed_col VARBINARY(32))"
+    },
+    {
+      "line": 53,
+      "sql": "INSERT INTO t2 VALUES (0x30),(0x31)"
+    },
+    {
+      "line": 54,
+      "sql": "SELECT * FROM t1, t2 WHERE indexed_col=not_indexed_col"
+    },
+    {
+      "line": 55,
+      "sql": "DROP TABLE t2"
+    },
+    {
+      "line": 57,
+      "sql": "CREATE TABLE t2 (not_indexed_col VARCHAR(32)) CHARACTER SET latin1"
+    },
+    {
+      "line": 58,
+      "sql": "INSERT INTO t2 VALUES ('2001-01-01'),('2001-01-02')"
+    },
+    {
+      "line": 59,
+      "sql": "SELECT * FROM t1, t2 WHERE indexed_col=not_indexed_col"
+    },
+    {
+      "line": 60,
+      "sql": "DROP TABLE t2"
+    },
+    {
+      "line": 62,
+      "sql": "CREATE TABLE t2 (not_indexed_col VARCHAR(32) CHARACTER SET utf8mb3)"
+    },
+    {
+      "line": 63,
+      "sql": "INSERT INTO t2 VALUES ('2001-01-01'),('2001-01-02')"
+    },
+    {
+      "line": 64,
+      "sql": "SELECT * FROM t1, t2 WHERE indexed_col=not_indexed_col"
+    },
+    {
+      "line": 65,
+      "sql": "DROP TABLE t2"
+    },
+    {
+      "line": 179,
+      "sql": "DROP TABLE t1;\nSET note_verbosity=DEFAULT;"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "0 + b'1'",
+      "1"
+    ],
+    [
+      "0 + b'0'",
+      "0"
+    ],
+    [
+      "0 + b'000001'",
+      "1"
+    ],
+    [
+      "0 + b'000011'",
+      "3"
+    ],
+    [
+      "0 + b'000101'",
+      "5"
+    ],
+    [
+      "0 + b'000000'",
+      "0"
+    ],
+    [
+      "0 + b'10000000'",
+      "128"
+    ],
+    [
+      "0 + b'11111111'",
+      "255"
+    ],
+    [
+      "0 + b'10000001'",
+      "129"
+    ],
+    [
+      "0 + b'1000000000000000'",
+      "32768"
+    ],
+    [
+      "0 + b'1111111111111111'",
+      "65535"
+    ],
+    [
+      "0 + b'1000000000000001'",
+      "32769"
+    ],
+    [
+      "ERROR 42000: Display width out of range for 'a' (max = 64)"
+    ],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` bit(1) DEFAULT NULL",
+      ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [],
+    [],
+    [
+      "hex(a)",
+      "FFFFFFFFFFFFFFFF",
+      "8000000000000000",
+      "1",
+      "AAAAAAAAAAAAAAAA",
+      "5555555555555555"
+    ],
+    [],
+    [],
+    [],
+    [
+      "hex(a)",
+      "0",
+      "1",
+      "0",
+      "1",
+      "1"
+    ],
+    [
+      "ERROR 23000: Duplicate entry '' for key 'a'"
+    ],
+    [],
+    [],
+    [],
+    [
+      "a+0",
+      "0",
+      "1",
+      "2",
+      "3"
+    ],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\ta\t2\tNULL\t4\tUsing index"
+    ],
+    [
+      "a+0",
+      "0",
+      "1",
+      "2",
+      "3"
+    ],
+    [],
+    [],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\ta\t5\tNULL\t38\tUsing index"
+    ],
+    [
+      "a+0",
+      "0",
+      "4",
+      "5",
+      "9",
+      "23",
+      "24",
+      "28",
+      "29",
+      "30",
+      "31",
+      "34",
+      "44",
+      "49",
+      "56",
+      "57",
+      "59",
+      "60",
+      "61",
+      "68",
+      "68",
+      "75",
+      "77",
+      "78",
+      "79",
+      "87",
+      "88",
+      "94",
+      "94",
+      "104",
+      "106",
+      "108",
+      "111",
+      "116",
+      "118",
+      "119",
+      "122",
+      "123",
+      "127"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\ta\t5\tNULL\t38\tUsing index"
+    ],
+    [
+      "b+0",
+      "177",
+      "245",
+      "178",
+      "363",
+      "36",
+      "398",
+      "499",
+      "399",
+      "83",
+      "438",
+      "202",
+      "307",
+      "345",
+      "379",
+      "135",
+      "188",
+      "343",
+      "152",
+      "206",
+      "454",
+      "42",
+      "133",
+      "123",
+      "349",
+      "351",
+      "411",
+      "46",
+      "468",
+      "280",
+      "446",
+      "67",
+      "368",
+      "390",
+      "380",
+      "368",
+      "118",
+      "411",
+      "403"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\ta\t5\tNULL\t38\tUsing index"
+    ],
+    [
+      "a+0\tb+0",
+      "0\t177",
+      "4\t245",
+      "5\t178",
+      "9\t363",
+      "23\t36",
+      "24\t398",
+      "28\t499",
+      "29\t399",
+      "30\t83",
+      "31\t438",
+      "34\t202",
+      "44\t307",
+      "49\t345",
+      "56\t379",
+      "57\t135",
+      "59\t188",
+      "60\t343",
+      "61\t152",
+      "68\t206",
+      "68\t454",
+      "75\t42",
+      "77\t133",
+      "78\t123",
+      "79\t349",
+      "87\t351",
+      "88\t411",
+      "94\t46",
+      "94\t468",
+      "104\t280",
+      "106\t446",
+      "108\t67",
+      "111\t368",
+      "116\t390",
+      "118\t380",
+      "119\t368",
+      "122\t118",
+      "123\t411",
+      "127\t403"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\trange\ta\ta\t2\tNULL\t#\tUsing where; Using index; Using filesort"
+    ],
+    [
+      "a+0\tb+0",
+      "44\t307",
+      "49\t345",
+      "56\t379",
+      "60\t343",
+      "68\t206",
+      "68\t454",
+      "79\t349",
+      "87\t351",
+      "88\t411",
+      "94\t468",
+      "104\t280",
+      "106\t446",
+      "111\t368",
+      "116\t390",
+      "118\t380",
+      "119\t368",
+      "123\t411",
+      "127\t403"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\trange\ta\ta\t2\tNULL\t9\tUsing where; Using index; Using filesort"
+    ],
+    [
+      "a+0\tb+0",
+      "57\t135",
+      "61\t152",
+      "59\t188",
+      "68\t206",
+      "44\t307",
+      "60\t343",
+      "49\t345",
+      "56\t379",
+      "68\t454"
+    ],
+    [],
+    [
+      "a+0\tb+0",
+      "57\t135",
+      "61\t152",
+      "59\t188",
+      "68\t206",
+      "44\t307",
+      "60\t343",
+      "49\t345",
+      "56\t379",
+      "68\t454"
+    ],
+    [
+      "hex(min(a))",
+      "0"
+    ],
+    [
+      "hex(min(b))",
+      "24"
+    ],
+    [
+      "hex(min(a))\thex(max(a))\thex(min(b))\thex(max(b))",
+      "0\t7F\t24\t1F3"
+    ],
+    [],
+    [],
+    [],
+    [
+      "a+0\tb+0\tc+0",
+      "1\t1\t100",
+      "2\t1\t4",
+      "4\tNULL\t1",
+      "4\t0\t3",
+      "4\t0\t23",
+      "4\t0\t34",
+      "4\t0\t54",
+      "4\t1\t100",
+      "23\t0\t1",
+      "56\t0\t22"
+    ],
+    [
+      "hex(min(b))",
+      "0"
+    ],
+    [
+      "hex(min(c))",
+      "3"
+    ],
+    [
+      "hex(max(b))",
+      "1"
+    ],
+    [
+      "a+0\tb+0\tc+0",
+      "4\t0\t3",
+      "4\t0\t23"
+    ],
+    [
+      "a+0\tb+0\tc+0",
+      "4\t1\t100"
+    ],
+    [
+      "a+0\tb+0\tc+0",
+      "4\t1\t100"
+    ],
+    [
+      "a+0\tb+0\tc+0",
+      "2\t1\t4",
+      "1\t1\t100",
+      "4\t1\t100",
+      "4\t0\t3",
+      "4\t0\t23",
+      "4\t0\t54",
+      "56\t0\t22",
+      "23\t0\t1",
+      "4\t0\t34",
+      "4\tNULL\t1"
+    ],
+    [
+      "a+0\tb+0\tc+0",
+      "4\tNULL\t1",
+      "23\t0\t1",
+      "4\t0\t3",
+      "2\t1\t4",
+      "56\t0\t22",
+      "4\t0\t23",
+      "4\t0\t34",
+      "4\t0\t54",
+      "1\t1\t100",
+      "4\t1\t100"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a+0\tb+0",
+      "1\t1",
+      "3\t3",
+      "2\t2"
+    ],
+    [],
+    [],
+    [],
+    [
+      "a+0",
+      "44",
+      "57"
+    ],
+    [],
+    [],
+    [],
+    [
+      "hex(a)\thex(b)",
+      "7\tFFE",
+      "1\t1FF"
+    ],
+    [
+      "hex(concat(a))\thex(concat(b))",
+      "07\t0FFE",
+      "01\t01FF"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` bit(1) DEFAULT NULL,",
+      "  `b` bit(10) DEFAULT NULL",
+      ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` bit(1) DEFAULT NULL,",
+      "  `b` bit(10) DEFAULT NULL",
+      ") ENGINE=MEMORY DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` bit(1) DEFAULT NULL,",
+      "  `b` bit(10) DEFAULT NULL",
+      ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [],
+    [],
+    [
+      "Catalog\tDatabase\tTable\tTable_alias\tColumn\tColumn_alias\tType\tLength\tMax length\tIs_null\tFlags\tDecimals\tCharsetnr",
+      "def\ttest\tt1\tt1\ta\ta\t16\t7\t1\tY\t32\t0\t63",
+      "a",
+      "`"
+    ],
+    [
+      "End of 5.0 tests"
+    ],
+    [],
+    [],
+    [],
+    [
+      "hex(f1)\thex(f2)",
+      "2\t3C3C",
+      "0\t0",
+      "0\t0"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "$$"
+    ],
+    [
+      "indexed_col"
+    ],
+    [
+      "indexed_col"
+    ],
+    [
+      "indexed_col"
+    ],
+    [
+      "indexed_col"
+    ],
+    [
+      "indexed_col"
+    ],
+    [
+      "indexed_col"
+    ],
+    [
+      "indexed_col"
+    ],
+    [
+      "indexed_col"
+    ],
+    [
+      "indexed_col"
+    ],
+    [
+      "indexed_col"
+    ],
+    [
+      "indexed_col"
+    ],
+    [
+      "indexed_col"
+    ],
+    [],
+    [],
+    [
+      "indexed_col\tnot_indexed_col"
+    ],
+    [],
+    [],
+    [],
+    [
+      "indexed_col\tnot_indexed_col"
+    ],
+    [],
+    [],
+    [],
+    [
+      "indexed_col\tnot_indexed_col"
+    ],
+    [],
+    [],
+    [],
+    [
+      "indexed_col\tnot_indexed_col"
+    ],
+    [],
+    [],
+    [],
+    [
+      "indexed_col\tnot_indexed_col"
+    ],
+    [],
+    [],
+    [],
+    [
+      "indexed_col\tnot_indexed_col"
+    ],
+    [],
+    [],
+    [],
+    [
+      "indexed_col\tnot_indexed_col"
+    ],
+    [],
+    [],
+    [],
+    [
+      "indexed_col\tnot_indexed_col",
+      "20230101\t2023-01-01",
+      "20230102\t2023-01-02"
+    ],
+    [],
+    [],
+    [],
+    [
+      "indexed_col\tnot_indexed_col",
+      "20230101\t2023-01-01 00:00:00"
+    ],
+    [],
+    [],
+    [],
+    [
+      "indexed_col\tnot_indexed_col",
+      "20230101\t2023-01-01 00:00:00"
+    ],
+    [],
+    [],
+    [],
+    [
+      "indexed_col\tnot_indexed_col"
+    ],
+    [],
+    [],
+    [],
+    [
+      "indexed_col\tnot_indexed_col"
+    ],
+    [],
+    [],
+    [],
+    [
+      "indexed_col\tnot_indexed_col"
+    ],
+    [],
+    []
+  ]
+}

@@ -1,0 +1,1041 @@
+{
+  "name": "locale",
+  "category": "other",
+  "source": "mysql-test/main/locale.test",
+  "statement_li": [
+    {
+      "line": 5,
+      "sql": "SET NAMES utf8"
+    },
+    {
+      "line": 7,
+      "sql": "SET @@lc_time_names=109"
+    },
+    {
+      "line": 8,
+      "sql": "SELECT @@lc_time_names"
+    },
+    {
+      "line": 10,
+      "sql": "CREATE TABLE t1 (a DATE)"
+    },
+    {
+      "line": 11,
+      "sql": "INSERT INTO t1 VALUES\n('2006-01-01'),('2006-01-02'),('2006-01-03'),\n('2006-01-04'),('2006-01-05'),('2006-01-06'),('2006-01-07')"
+    },
+    {
+      "line": 14,
+      "sql": "SELECT a, date_format(a,'%a') as abday, dayname(a) as day FROM t1 ORDER BY a"
+    },
+    {
+      "line": 15,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 17,
+      "sql": "CREATE TABLE t1 (a DATE)"
+    },
+    {
+      "line": 18,
+      "sql": "INSERT INTO t1 VALUES\n('2006-01-01'),('2006-02-01'),('2006-03-01'),\n('2006-04-01'),('2006-05-01'),('2006-06-01'),\n('2006-07-01'),('2006-08-01'),('2006-09-01'),\n('2006-10-01'),('2006-11-01'),('2006-12-01')"
+    },
+    {
+      "line": 23,
+      "sql": "SELECT a, date_format(a,'%b') as abmon, monthname(a) as mon FROM t1 ORDER BY a"
+    },
+    {
+      "line": 25,
+      "sql": "SELECT format(123456.789, 3, 'el_GR')"
+    },
+    {
+      "line": 26,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 32,
+      "sql": "SET lc_messages=sr_YU"
+    },
+    {
+      "line": 33,
+      "sql": "SET lc_messages=sr_RS"
+    },
+    {
+      "line": 34,
+      "sql": "SHOW VARIABLES LIKE 'lc_messages'"
+    },
+    {
+      "line": 35,
+      "sql": "SET lc_time_names=sr_RS"
+    },
+    {
+      "line": 36,
+      "sql": "SELECT format(123456.789, 3, 'sr_RS')"
+    },
+    {
+      "line": 41,
+      "sql": "SET NAMES utf8"
+    },
+    {
+      "line": 42,
+      "sql": "SET lc_time_names=ro_RO"
+    },
+    {
+      "line": 43,
+      "sql": "SELECT DATE_FORMAT('2001-01-01', '%w %a %W')"
+    },
+    {
+      "line": 44,
+      "sql": "SELECT DATE_FORMAT('2001-01-02', '%w %a %W')"
+    },
+    {
+      "line": 45,
+      "sql": "SELECT DATE_FORMAT('2001-01-03', '%w %a %W')"
+    },
+    {
+      "line": 46,
+      "sql": "SELECT DATE_FORMAT('2001-01-04', '%w %a %W')"
+    },
+    {
+      "line": 47,
+      "sql": "SELECT DATE_FORMAT('2001-01-05', '%w %a %W')"
+    },
+    {
+      "line": 48,
+      "sql": "SELECT DATE_FORMAT('2001-01-06', '%w %a %W')"
+    },
+    {
+      "line": 49,
+      "sql": "SELECT DATE_FORMAT('2001-01-07', '%w %a %W')"
+    },
+    {
+      "line": 55,
+      "sql": "SET NAMES utf8"
+    },
+    {
+      "line": 56,
+      "sql": "SET lc_time_names=de_AT"
+    },
+    {
+      "line": 57,
+      "sql": "SELECT monthname('2001-01-01')"
+    },
+    {
+      "line": 58,
+      "sql": "SELECT monthname('2001-02-01')"
+    },
+    {
+      "line": 59,
+      "sql": "SELECT monthname('2001-03-01')"
+    },
+    {
+      "line": 64,
+      "sql": "SET NAMES utf8"
+    },
+    {
+      "line": 65,
+      "sql": "CREATE TABLE t1 (c VARCHAR(8) CHARACTER SET latin1, d DATE)"
+    },
+    {
+      "line": 66,
+      "sql": "INSERT INTO t1 VALUES ('test',now())"
+    },
+    {
+      "line": 67,
+      "sql": "SET lc_time_names=ru_RU"
+    },
+    {
+      "line": 69,
+      "sql": "SELECT c FROM t1 WHERE DAYNAME(d)<>c"
+    },
+    {
+      "line": 71,
+      "sql": "SELECT c FROM t1 WHERE MONTHNAME(d)<>c"
+    },
+    {
+      "line": 72,
+      "sql": "SET lc_time_names=en_US"
+    },
+    {
+      "line": 73,
+      "sql": "SELECT c FROM t1 WHERE DAYNAME(d)<>c"
+    },
+    {
+      "line": 74,
+      "sql": "SELECT c FROM t1 WHERE MONTHNAME(d)<>c"
+    },
+    {
+      "line": 75,
+      "sql": "SET NAMES latin1"
+    },
+    {
+      "line": 76,
+      "sql": "SELECT c FROM t1 WHERE DAYNAME(d)<>c"
+    },
+    {
+      "line": 77,
+      "sql": "SELECT c FROM t1 WHERE MONTHNAME(d)<>c"
+    },
+    {
+      "line": 78,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 88,
+      "sql": "SET NAMES utf8"
+    },
+    {
+      "line": 89,
+      "sql": "SET @old_50915_lc_time_names := @@lc_time_names"
+    },
+    {
+      "line": 90,
+      "sql": "SET lc_time_names=en_US"
+    },
+    {
+      "line": 91,
+      "sql": "SELECT DATE_FORMAT('2001-01-01', '%w %a %W')"
+    },
+    {
+      "line": 92,
+      "sql": "SELECT DATE_FORMAT('2001-03-01', '%c %b %M')"
+    },
+    {
+      "line": 93,
+      "sql": "SET lc_time_names=rm_CH"
+    },
+    {
+      "line": 94,
+      "sql": "SELECT DATE_FORMAT('2001-01-01', '%w %a %W')"
+    },
+    {
+      "line": 95,
+      "sql": "SELECT DATE_FORMAT('2001-01-02', '%w %a %W')"
+    },
+    {
+      "line": 96,
+      "sql": "SELECT DATE_FORMAT('2001-01-03', '%w %a %W')"
+    },
+    {
+      "line": 97,
+      "sql": "SELECT DATE_FORMAT('2001-01-04', '%w %a %W')"
+    },
+    {
+      "line": 98,
+      "sql": "SELECT DATE_FORMAT('2001-01-05', '%w %a %W')"
+    },
+    {
+      "line": 99,
+      "sql": "SELECT DATE_FORMAT('2001-01-06', '%w %a %W')"
+    },
+    {
+      "line": 100,
+      "sql": "SELECT DATE_FORMAT('2001-01-07', '%w %a %W')"
+    },
+    {
+      "line": 101,
+      "sql": "SELECT DATE_FORMAT('2001-01-01', '%c %b %M')"
+    },
+    {
+      "line": 102,
+      "sql": "SELECT DATE_FORMAT('2001-02-01', '%c %b %M')"
+    },
+    {
+      "line": 103,
+      "sql": "SELECT DATE_FORMAT('2001-03-01', '%c %b %M')"
+    },
+    {
+      "line": 104,
+      "sql": "SELECT DATE_FORMAT('2001-04-01', '%c %b %M')"
+    },
+    {
+      "line": 105,
+      "sql": "SELECT DATE_FORMAT('2001-05-01', '%c %b %M')"
+    },
+    {
+      "line": 106,
+      "sql": "SELECT DATE_FORMAT('2001-06-01', '%c %b %M')"
+    },
+    {
+      "line": 107,
+      "sql": "SELECT DATE_FORMAT('2001-07-01', '%c %b %M')"
+    },
+    {
+      "line": 108,
+      "sql": "SELECT DATE_FORMAT('2001-08-01', '%c %b %M')"
+    },
+    {
+      "line": 109,
+      "sql": "SELECT DATE_FORMAT('2001-09-01', '%c %b %M')"
+    },
+    {
+      "line": 110,
+      "sql": "SELECT DATE_FORMAT('2001-10-01', '%c %b %M')"
+    },
+    {
+      "line": 111,
+      "sql": "SELECT DATE_FORMAT('2001-11-01', '%c %b %M')"
+    },
+    {
+      "line": 112,
+      "sql": "SELECT DATE_FORMAT('2001-12-01', '%c %b %M')"
+    },
+    {
+      "line": 113,
+      "sql": "SET lc_time_names=de_CH"
+    },
+    {
+      "line": 114,
+      "sql": "SELECT DATE_FORMAT('2001-01-06', '%w %a %W')"
+    },
+    {
+      "line": 115,
+      "sql": "SELECT DATE_FORMAT('2001-09-01', '%c %b %M')"
+    },
+    {
+      "line": 118,
+      "sql": "SELECT DATE_FORMAT('2010-03-23 11:00:00','%h %p')"
+    },
+    {
+      "line": 119,
+      "sql": "SELECT DATE_FORMAT('2010-03-23 13:00:00','%h %p')"
+    },
+    {
+      "line": 122,
+      "sql": "SELECT format(123456789,2,'rm_CH')"
+    },
+    {
+      "line": 125,
+      "sql": "SET lc_messages=rm_CH"
+    },
+    {
+      "line": 127,
+      "sql": "SELECT * FROM non_existent"
+    },
+    {
+      "line": 129,
+      "sql": "SET lc_time_names=@old_50915_lc_time_names"
+    },
+    {
+      "line": 140,
+      "sql": "create view v1 as select\n        date_format('2001-10-02', '%c %b %M') as a,\n        date_format('2001-10-02', '%c %b %M', 'ru_RU') as a1,\n        format(123456789,2) as b,\n        format(123456789,2,'rm_CH') as b1"
+    },
+    {
+      "line": 145,
+      "sql": "select * from v1"
+    },
+    {
+      "line": 146,
+      "sql": "show create view v1"
+    },
+    {
+      "line": 147,
+      "sql": "drop view v1"
+    },
+    {
+      "line": 157,
+      "sql": "select date_format('2001-01-01', '%w %a %W', 'ro_RO')"
+    },
+    {
+      "line": 158,
+      "sql": "select date_format('2001-01-03', '%w %a %W', 'ro_RO')"
+    },
+    {
+      "line": 159,
+      "sql": "select date_format('2001-01-05', '%w %a %W', 'ro_RO')"
+    },
+    {
+      "line": 160,
+      "sql": "select date_format('2001-01-07', '%w %a %W', 'ro_RO')"
+    },
+    {
+      "line": 161,
+      "sql": "select date_format('2001-01-01', '%w %a %W', 'de_AT')"
+    },
+    {
+      "line": 162,
+      "sql": "select date_format('2001-02-01', '%w %a %W', 'de_AT')"
+    },
+    {
+      "line": 163,
+      "sql": "select date_format('2001-03-01', '%w %a %W', 'de_AT')"
+    },
+    {
+      "line": 164,
+      "sql": "select date_format('2001-01-01', '%w %a %W', 'en_US')"
+    },
+    {
+      "line": 165,
+      "sql": "select date_format('2001-03-01', '%c %b %M', 'en_US')"
+    },
+    {
+      "line": 166,
+      "sql": "select date_format('2001-01-01', '%w %a %W', 'rm_CH')"
+    },
+    {
+      "line": 167,
+      "sql": "select date_format('2001-01-03', '%w %a %W', 'rm_CH')"
+    },
+    {
+      "line": 168,
+      "sql": "select date_format('2001-01-05', '%w %a %W', 'rm_CH')"
+    },
+    {
+      "line": 169,
+      "sql": "select date_format('2001-01-07', '%w %a %W', 'rm_CH')"
+    },
+    {
+      "line": 170,
+      "sql": "select date_format('2001-02-01', '%c %b %M', 'rm_CH')"
+    },
+    {
+      "line": 171,
+      "sql": "select date_format('2001-04-01', '%c %b %M', 'rm_CH')"
+    },
+    {
+      "line": 172,
+      "sql": "select date_format('2001-06-01', '%c %b %M', 'rm_CH')"
+    },
+    {
+      "line": 173,
+      "sql": "select date_format('2001-08-01', '%c %b %M', 'rm_CH')"
+    },
+    {
+      "line": 174,
+      "sql": "select date_format('2001-10-01', '%c %b %M', 'rm_CH')"
+    },
+    {
+      "line": 175,
+      "sql": "select date_format('2001-12-01', '%c %b %M', 'rm_CH')"
+    },
+    {
+      "line": 176,
+      "sql": "select date_format('2001-01-06', '%w %a %W', 'de_CH')"
+    },
+    {
+      "line": 177,
+      "sql": "select date_format('2001-09-01', '%c %b %M', 'de_CH')"
+    },
+    {
+      "line": 183,
+      "sql": "SET lc_messages=ZH_CN"
+    },
+    {
+      "line": 185,
+      "sql": "SELECT x"
+    },
+    {
+      "line": 187,
+      "sql": "SET lc_messages=DEFAULT"
+    },
+    {
+      "line": 198,
+      "sql": "SET lc_messages=ka_GE"
+    },
+    {
+      "line": 200,
+      "sql": "SELECT x"
+    },
+    {
+      "line": 202,
+      "sql": "SET lc_messages=DEFAULT"
+    },
+    {
+      "line": 209,
+      "sql": "SET lc_messages=sw_KE"
+    },
+    {
+      "line": 211,
+      "sql": "SELECT x"
+    },
+    {
+      "line": 213,
+      "sql": "SET lc_messages=DEFAULT"
+    },
+    {
+      "line": 220,
+      "sql": "SET lc_messages=en_US"
+    },
+    {
+      "line": 221,
+      "sql": "SET lc_time_names=111"
+    },
+    {
+      "line": 222,
+      "sql": "SELECT DATE_FORMAT('1-12-01','%c %b %M')"
+    },
+    {
+      "line": 223,
+      "sql": "CREATE TABLE t1 (i INT)"
+    },
+    {
+      "line": 224,
+      "sql": "INSERT INTO t1 VALUES (1),(2),(3),(4),(5),(6),(7),(8),(9),(10),(11),(12)"
+    },
+    {
+      "line": 225,
+      "sql": "SELECT d, DATE_FORMAT(d, '%b') AS MONTH_ABBR, MONTHNAME(d) FROM\n(\n  SELECT CAST(CONCAT('2001-', i, '-01') AS DATE) AS d FROM t1\n) d1 ORDER BY d"
+    },
+    {
+      "line": 230,
+      "sql": "SELECT d, WEEKDAY(d), DATE_FORMAT(d, '%a') AS DAY_ABBR, DAYNAME(d) FROM\n(\n  SELECT CAST(CONCAT('2001-01-', i) AS DATE) AS d FROM t1 WHERE i BETWEEN 1 AND 7\n) d1 ORDER BY d"
+    },
+    {
+      "line": 236,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 237,
+      "sql": "SET lc_time_names=DEFAULT"
+    },
+    {
+      "line": 238,
+      "sql": "SET lc_messages=DEFAULT"
+    },
+    {
+      "line": 250,
+      "sql": "SET lc_time_names=uk_UA"
+    },
+    {
+      "line": 251,
+      "sql": "SELECT monthname('2001-10-01'), monthname('2001-02-15'), monthname('2001-03-30')"
+    },
+    {
+      "line": 252,
+      "sql": "SELECT date_format('2026-10-01','%d %M %Y'), date_format('2026-08-24','%d %M %Y'), date_format('2026-01-22','%d %M %Y')"
+    },
+    {
+      "line": 253,
+      "sql": "SELECT date_format('2026-10-01','%d %B %Y'), date_format('2026-08-24','%d %B %Y'), date_format('2026-01-22','%d %B %Y')"
+    },
+    {
+      "line": 255,
+      "sql": "SET lc_time_names=ru_UA"
+    },
+    {
+      "line": 256,
+      "sql": "SELECT date_format('2026-08-24','%d %B %Y'), date_format('2026-01-22','%d %B %Y')"
+    },
+    {
+      "line": 258,
+      "sql": "SET lc_time_names=cs_CZ"
+    },
+    {
+      "line": 259,
+      "sql": "SELECT date_format('2026-08-24','%d %B %Y'), date_format('2026-01-22','%d %B %Y')"
+    },
+    {
+      "line": 261,
+      "sql": "SET lc_time_names=be_BY"
+    },
+    {
+      "line": 262,
+      "sql": "SELECT date_format('2026-10-01','%d %M %Y'), date_format('2026-08-24','%d %M %Y'), date_format('2026-01-22','%d %M %Y')"
+    },
+    {
+      "line": 264,
+      "sql": "SET lc_time_names=eu_ES"
+    },
+    {
+      "line": 265,
+      "sql": "SELECT date_format('2026-04-16','%d %M %Y'), date_format('2026-08-24','%d %M %Y'), date_format('2026-01-22','%d %M %Y')"
+    },
+    {
+      "line": 267,
+      "sql": "SET lc_time_names=sr_RS"
+    },
+    {
+      "line": 268,
+      "sql": "SELECT date_format('2026-04-16','%d %M %Y'), date_format('2026-08-24','%d %M %Y'), date_format('2026-01-22','%d %M %Y')"
+    },
+    {
+      "line": 270,
+      "sql": "SET lc_time_names=sr_Latn_RS"
+    },
+    {
+      "line": 271,
+      "sql": "SELECT date_format('2026-04-16','%d %M %Y'), date_format('2026-08-24','%d %M %Y'), date_format('2026-01-22','%d %M %Y')"
+    },
+    {
+      "line": 273,
+      "sql": "SET lc_time_names=sr_Cyrl_RS"
+    },
+    {
+      "line": 274,
+      "sql": "SELECT date_format('2026-04-16','%d %M %Y'), date_format('2026-08-24','%d %M %Y'), date_format('2026-01-22','%d %M %Y')"
+    },
+    {
+      "line": 276,
+      "sql": "SET lc_time_names=DEFAULT"
+    },
+    {
+      "line": 282,
+      "sql": "SELECT TO_DATE('16 април 2026','DD MONTH YYYY','NLS_DATE_LANGUAGE=''CYRILLIC SERBIAN''') AS x FROM DUAL"
+    },
+    {
+      "line": 283,
+      "sql": "SELECT TO_DATE('15 april 2024','DD MONTH YYYY','NLS_DATE_LANGUAGE=''LATIN SERBIAN''') AS x FROM DUAL"
+    },
+    {
+      "line": 284,
+      "sql": "SELECT TO_DATE('15 квітень 2024','DD MONTH YYYY','NLS_DATE_LANGUAGE=''UKRAINIAN''') AS x FROM DUAL"
+    },
+    {
+      "line": 285,
+      "sql": "SELECT TO_DATE('15 квітня 2024','DD MONTH YYYY','NLS_DATE_LANGUAGE=''UKRAINIAN''') AS x FROM DUAL"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "@@lc_time_names",
+      "el_GR"
+    ],
+    [],
+    [],
+    [
+      "a\tabday\tday",
+      "2006-01-01\tΚυρ\tΚυριακή",
+      "2006-01-02\tΔευ\tΔευτέρα",
+      "2006-01-03\tΤρί\tΤρίτη",
+      "2006-01-04\tΤετ\tΤετάρτη",
+      "2006-01-05\tΠέμ\tΠέμπτη",
+      "2006-01-06\tΠαρ\tΠαρασκευή",
+      "2006-01-07\tΣάβ\tΣάββατο"
+    ],
+    [],
+    [],
+    [],
+    [
+      "a\tabmon\tmon",
+      "2006-01-01\tΙαν\tΙανουάριος",
+      "2006-02-01\tΦεβ\tΦεβρουάριος",
+      "2006-03-01\tΜάρ\tΜάρτιος",
+      "2006-04-01\tΑπρ\tΑπρίλιος",
+      "2006-05-01\tΜάι\tΜάιος",
+      "2006-06-01\tΙούν\tΙούνιος",
+      "2006-07-01\tΙούλ\tΙούλιος",
+      "2006-08-01\tΑύγ\tΑύγουστος",
+      "2006-09-01\tΣεπ\tΣεπτέμβριος",
+      "2006-10-01\tΟκτ\tΟκτώβριος",
+      "2006-11-01\tΝοέ\tΝοέμβριος",
+      "2006-12-01\tΔεκ\tΔεκέμβριος"
+    ],
+    [
+      "format(123456.789, 3, 'el_GR')",
+      "123.456,789"
+    ],
+    [],
+    [
+      "ERROR HY000: Unbekannte Locale: 'sr_YU'"
+    ],
+    [],
+    [
+      "Variable_name\tValue",
+      "lc_messages\tsr_RS"
+    ],
+    [],
+    [
+      "format(123456.789, 3, 'sr_RS')",
+      "123.456,789"
+    ],
+    [],
+    [],
+    [
+      "DATE_FORMAT('2001-01-01', '%w %a %W')",
+      "1 lun. luni"
+    ],
+    [
+      "DATE_FORMAT('2001-01-02', '%w %a %W')",
+      "2 mar. marți"
+    ],
+    [
+      "DATE_FORMAT('2001-01-03', '%w %a %W')",
+      "3 mie. miercuri"
+    ],
+    [
+      "DATE_FORMAT('2001-01-04', '%w %a %W')",
+      "4 joi joi"
+    ],
+    [
+      "DATE_FORMAT('2001-01-05', '%w %a %W')",
+      "5 vin. vineri"
+    ],
+    [
+      "DATE_FORMAT('2001-01-06', '%w %a %W')",
+      "6 sâm. sâmbătă"
+    ],
+    [
+      "DATE_FORMAT('2001-01-07', '%w %a %W')",
+      "0 dum. duminică",
+      "End of 5.4 tests"
+    ],
+    [],
+    [],
+    [
+      "monthname('2001-01-01')",
+      "Jänner"
+    ],
+    [
+      "monthname('2001-02-01')",
+      "Februar"
+    ],
+    [
+      "monthname('2001-03-01')",
+      "März"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ERROR HY000: Illegal mix of collations (utf8mb4_uca1400_ai_ci,COERCIBLE) and (latin1_swedish_ci,IMPLICIT) for operation '<>'"
+    ],
+    [
+      "ERROR HY000: Illegal mix of collations (utf8mb4_uca1400_ai_ci,COERCIBLE) and (latin1_swedish_ci,IMPLICIT) for operation '<>'"
+    ],
+    [],
+    [
+      "c",
+      "test"
+    ],
+    [
+      "c",
+      "test"
+    ],
+    [],
+    [
+      "c",
+      "test"
+    ],
+    [
+      "c",
+      "test"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "DATE_FORMAT('2001-01-01', '%w %a %W')",
+      "1 Mon Monday"
+    ],
+    [
+      "DATE_FORMAT('2001-03-01', '%c %b %M')",
+      "3 Mar March"
+    ],
+    [],
+    [
+      "DATE_FORMAT('2001-01-01', '%w %a %W')",
+      "1 gli glindesdi"
+    ],
+    [
+      "DATE_FORMAT('2001-01-02', '%w %a %W')",
+      "2 ma mardi"
+    ],
+    [
+      "DATE_FORMAT('2001-01-03', '%w %a %W')",
+      "3 me mesemna"
+    ],
+    [
+      "DATE_FORMAT('2001-01-04', '%w %a %W')",
+      "4 gie gievgia"
+    ],
+    [
+      "DATE_FORMAT('2001-01-05', '%w %a %W')",
+      "5 ve venderdi"
+    ],
+    [
+      "DATE_FORMAT('2001-01-06', '%w %a %W')",
+      "6 so sonda"
+    ],
+    [
+      "DATE_FORMAT('2001-01-07', '%w %a %W')",
+      "0 du dumengia"
+    ],
+    [
+      "DATE_FORMAT('2001-01-01', '%c %b %M')",
+      "1 schan. schaner"
+    ],
+    [
+      "DATE_FORMAT('2001-02-01', '%c %b %M')",
+      "2 favr. favrer"
+    ],
+    [
+      "DATE_FORMAT('2001-03-01', '%c %b %M')",
+      "3 mars mars"
+    ],
+    [
+      "DATE_FORMAT('2001-04-01', '%c %b %M')",
+      "4 avr. avrigl"
+    ],
+    [
+      "DATE_FORMAT('2001-05-01', '%c %b %M')",
+      "5 matg matg"
+    ],
+    [
+      "DATE_FORMAT('2001-06-01', '%c %b %M')",
+      "6 zercl. zercladur"
+    ],
+    [
+      "DATE_FORMAT('2001-07-01', '%c %b %M')",
+      "7 fan. fanadur"
+    ],
+    [
+      "DATE_FORMAT('2001-08-01', '%c %b %M')",
+      "8 avust avust"
+    ],
+    [
+      "DATE_FORMAT('2001-09-01', '%c %b %M')",
+      "9 sett. settember"
+    ],
+    [
+      "DATE_FORMAT('2001-10-01', '%c %b %M')",
+      "10 oct. october"
+    ],
+    [
+      "DATE_FORMAT('2001-11-01', '%c %b %M')",
+      "11 nov. november"
+    ],
+    [
+      "DATE_FORMAT('2001-12-01', '%c %b %M')",
+      "12 dec. december"
+    ],
+    [],
+    [
+      "DATE_FORMAT('2001-01-06', '%w %a %W')",
+      "6 Sa Samstag"
+    ],
+    [
+      "DATE_FORMAT('2001-09-01', '%c %b %M')",
+      "9 Sep September"
+    ],
+    [
+      "DATE_FORMAT('2010-03-23 11:00:00','%h %p')",
+      "11 AM"
+    ],
+    [
+      "DATE_FORMAT('2010-03-23 13:00:00','%h %p')",
+      "01 PM"
+    ],
+    [
+      "format(123456789,2,'rm_CH')",
+      "123 456 789,00"
+    ],
+    [],
+    [
+      "ERROR 42S02: Table 'test.non_existent' doesn't exist"
+    ],
+    [],
+    [],
+    [
+      "a\ta1\tb\tb1",
+      "10 Oct October\t10 окт. октябрь\t123,456,789.00\t123 456 789,00"
+    ],
+    [
+      "View\tCreate View\tcharacter_set_client\tcollation_connection",
+      "v1\tCREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `v1` AS select date_format('2001-10-02','%c %b %M') AS `a`,date_format('2001-10-02','%c %b %M','ru_RU') AS `a1`,format(123456789,2) AS `b`,format(123456789,2,'rm_CH') AS `b1`\tutf8mb4\tutf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [
+      "date_format('2001-01-01', '%w %a %W', 'ro_RO')",
+      "1 lun. luni"
+    ],
+    [
+      "date_format('2001-01-03', '%w %a %W', 'ro_RO')",
+      "3 mie. miercuri"
+    ],
+    [
+      "date_format('2001-01-05', '%w %a %W', 'ro_RO')",
+      "5 vin. vineri"
+    ],
+    [
+      "date_format('2001-01-07', '%w %a %W', 'ro_RO')",
+      "0 dum. duminică"
+    ],
+    [
+      "date_format('2001-01-01', '%w %a %W', 'de_AT')",
+      "1 Mo Montag"
+    ],
+    [
+      "date_format('2001-02-01', '%w %a %W', 'de_AT')",
+      "4 Do Donnerstag"
+    ],
+    [
+      "date_format('2001-03-01', '%w %a %W', 'de_AT')",
+      "4 Do Donnerstag"
+    ],
+    [
+      "date_format('2001-01-01', '%w %a %W', 'en_US')",
+      "1 Mon Monday"
+    ],
+    [
+      "date_format('2001-03-01', '%c %b %M', 'en_US')",
+      "3 Mar March"
+    ],
+    [
+      "date_format('2001-01-01', '%w %a %W', 'rm_CH')",
+      "1 gli glindesdi"
+    ],
+    [
+      "date_format('2001-01-03', '%w %a %W', 'rm_CH')",
+      "3 me mesemna"
+    ],
+    [
+      "date_format('2001-01-05', '%w %a %W', 'rm_CH')",
+      "5 ve venderdi"
+    ],
+    [
+      "date_format('2001-01-07', '%w %a %W', 'rm_CH')",
+      "0 du dumengia"
+    ],
+    [
+      "date_format('2001-02-01', '%c %b %M', 'rm_CH')",
+      "2 favr. favrer"
+    ],
+    [
+      "date_format('2001-04-01', '%c %b %M', 'rm_CH')",
+      "4 avr. avrigl"
+    ],
+    [
+      "date_format('2001-06-01', '%c %b %M', 'rm_CH')",
+      "6 zercl. zercladur"
+    ],
+    [
+      "date_format('2001-08-01', '%c %b %M', 'rm_CH')",
+      "8 avust avust"
+    ],
+    [
+      "date_format('2001-10-01', '%c %b %M', 'rm_CH')",
+      "10 oct. october"
+    ],
+    [
+      "date_format('2001-12-01', '%c %b %M', 'rm_CH')",
+      "12 dec. december"
+    ],
+    [
+      "date_format('2001-01-06', '%w %a %W', 'de_CH')",
+      "6 Sa Samstag"
+    ],
+    [
+      "date_format('2001-09-01', '%c %b %M', 'de_CH')",
+      "9 Sep September"
+    ],
+    [],
+    [
+      "ERROR 42S22: 未知列'x'在'SELECT'"
+    ],
+    [],
+    [],
+    [
+      "ERROR 42S22: უცნობი სვეტი 'x' 'SELECT'-ში"
+    ],
+    [],
+    [],
+    [
+      "ERROR 42S22: Safu wima isiyojulikana 'x' katika 'SELECT'"
+    ],
+    [],
+    [],
+    [],
+    [
+      "DATE_FORMAT('1-12-01','%c %b %M')",
+      "12 დეკ დეკემბერი"
+    ],
+    [],
+    [],
+    [
+      "d\tMONTH_ABBR\tMONTHNAME(d)",
+      "2001-01-01\tიან\tიანვარი",
+      "2001-02-01\tთებ\tთებერვალი",
+      "2001-03-01\tმარ\tმარტი",
+      "2001-04-01\tაპრ\tაპრილი",
+      "2001-05-01\tმაი\tმაისი",
+      "2001-06-01\tივნ\tივნისი",
+      "2001-07-01\tივლ\tივლისი",
+      "2001-08-01\tაგვ\tაგვისტო",
+      "2001-09-01\tსექ\tსექტემბერი",
+      "2001-10-01\tოქტ\tოქტომბერი",
+      "2001-11-01\tნოე\tნოემბერი",
+      "2001-12-01\tდეკ\tდეკემბერი"
+    ],
+    [
+      "d\tWEEKDAY(d)\tDAY_ABBR\tDAYNAME(d)",
+      "2001-01-01\t0\tორშ\tორშაბათი",
+      "2001-01-02\t1\tსამ\tსამშაბათი",
+      "2001-01-03\t2\tოთხ\tოთხშაბათი",
+      "2001-01-04\t3\tხუთ\tხუთშაბათი",
+      "2001-01-05\t4\tპარ\tპარასკევი",
+      "2001-01-06\t5\tშაბ\tშაბათი",
+      "2001-01-07\t6\tკვი\tკვირა"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "monthname('2001-10-01')\tmonthname('2001-02-15')\tmonthname('2001-03-30')",
+      "жовтень\tлютий\tберезень"
+    ],
+    [
+      "date_format('2026-10-01','%d %M %Y')\tdate_format('2026-08-24','%d %M %Y')\tdate_format('2026-01-22','%d %M %Y')",
+      "01 жовтень 2026\t24 серпень 2026\t22 січень 2026"
+    ],
+    [
+      "date_format('2026-10-01','%d %B %Y')\tdate_format('2026-08-24','%d %B %Y')\tdate_format('2026-01-22','%d %B %Y')",
+      "01 жовтня 2026\t24 серпня 2026\t22 січня 2026"
+    ],
+    [],
+    [
+      "date_format('2026-08-24','%d %B %Y')\tdate_format('2026-01-22','%d %B %Y')",
+      "24 августа 2026\t22 января 2026"
+    ],
+    [],
+    [
+      "date_format('2026-08-24','%d %B %Y')\tdate_format('2026-01-22','%d %B %Y')",
+      "24 srpna 2026\t22 ledna 2026"
+    ],
+    [],
+    [
+      "date_format('2026-10-01','%d %M %Y')\tdate_format('2026-08-24','%d %M %Y')\tdate_format('2026-01-22','%d %M %Y')",
+      "01 кастрычнік 2026\t24 жнівень 2026\t22 студзень 2026"
+    ],
+    [],
+    [
+      "date_format('2026-04-16','%d %M %Y')\tdate_format('2026-08-24','%d %M %Y')\tdate_format('2026-01-22','%d %M %Y')",
+      "16 apirila 2026\t24 abuztua 2026\t22 urtarrila 2026"
+    ],
+    [],
+    [
+      "date_format('2026-04-16','%d %M %Y')\tdate_format('2026-08-24','%d %M %Y')\tdate_format('2026-01-22','%d %M %Y')",
+      "16 април 2026\t24 август 2026\t22 јануар 2026"
+    ],
+    [],
+    [
+      "date_format('2026-04-16','%d %M %Y')\tdate_format('2026-08-24','%d %M %Y')\tdate_format('2026-01-22','%d %M %Y')",
+      "16 april 2026\t24 avgust 2026\t22 januar 2026"
+    ],
+    [],
+    [
+      "date_format('2026-04-16','%d %M %Y')\tdate_format('2026-08-24','%d %M %Y')\tdate_format('2026-01-22','%d %M %Y')",
+      "16 април 2026\t24 август 2026\t22 јануар 2026"
+    ],
+    [],
+    [
+      "x",
+      "2026-04-16 00:00:00"
+    ],
+    [
+      "x",
+      "2024-04-15 00:00:00"
+    ],
+    [
+      "x",
+      "2024-04-15 00:00:00"
+    ],
+    [
+      "x",
+      "2024-04-15 00:00:00"
+    ]
+  ]
+}

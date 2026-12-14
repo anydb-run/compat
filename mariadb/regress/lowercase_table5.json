@@ -1,0 +1,624 @@
+{
+  "name": "lowercase_table5",
+  "category": "other",
+  "source": "mysql-test/main/lowercase_table5.test",
+  "statement_li": [
+    {
+      "line": 3,
+      "sql": "show variables like \"lower_case_table_names\""
+    },
+    {
+      "line": 3,
+      "sql": "show variables like 'lower_case_file_system'"
+    },
+    {
+      "line": 12,
+      "sql": "CREATE DATABASE mysql_TEST CHARACTER SET utf8"
+    },
+    {
+      "line": 13,
+      "sql": "SHOW CREATE DATABASE mysql_TEST"
+    },
+    {
+      "line": 14,
+      "sql": "CREATE DATABASE mysql_test CHARACTER SET latin2"
+    },
+    {
+      "line": 15,
+      "sql": "SHOW CREATE DATABASE mysql_test"
+    },
+    {
+      "line": 16,
+      "sql": "SHOW CREATE DATABASE mysql_TEST"
+    },
+    {
+      "line": 17,
+      "sql": "DROP DATABASE mysql_test"
+    },
+    {
+      "line": 18,
+      "sql": "DROP DATABASE mysql_TEST"
+    },
+    {
+      "line": 30,
+      "sql": "CREATE DATABASE DB1"
+    },
+    {
+      "line": 31,
+      "sql": "CREATE DATABASE db1"
+    },
+    {
+      "line": 32,
+      "sql": "CREATE PROCEDURE DB1.sp() SELECT 'This is DB1.sp' AS ret"
+    },
+    {
+      "line": 33,
+      "sql": "CREATE PROCEDURE db1.sp() SELECT 'This is db1.sp' AS ret"
+    },
+    {
+      "line": 34,
+      "sql": "CALL DB1.sp()"
+    },
+    {
+      "line": 35,
+      "sql": "CALL db1.sp()"
+    },
+    {
+      "line": 36,
+      "sql": "DROP DATABASE DB1"
+    },
+    {
+      "line": 38,
+      "sql": "CALL DB1.sp()"
+    },
+    {
+      "line": 39,
+      "sql": "CALL db1.sp()"
+    },
+    {
+      "line": 40,
+      "sql": "DROP DATABASE db1"
+    },
+    {
+      "line": 42,
+      "sql": "CREATE PROCEDURE SP() SELECT 'This is SP' AS ret"
+    },
+    {
+      "line": 44,
+      "sql": "CREATE PROCEDURE sp() SELECT 'This is sp' AS ret"
+    },
+    {
+      "line": 45,
+      "sql": "CALL SP()"
+    },
+    {
+      "line": 46,
+      "sql": "CALL sp()"
+    },
+    {
+      "line": 47,
+      "sql": "DROP PROCEDURE SP"
+    },
+    {
+      "line": 61,
+      "sql": "CREATE SEQUENCE t1"
+    },
+    {
+      "line": 62,
+      "sql": "CREATE SEQUENCE T1"
+    },
+    {
+      "line": 64,
+      "sql": "SELECT nextval(t1), lastval(t1)"
+    },
+    {
+      "line": 65,
+      "sql": "SELECT nextval(T1), lastval(T1)"
+    },
+    {
+      "line": 66,
+      "sql": "SELECT lastval(t1), lastval(T1) l2"
+    },
+    {
+      "line": 68,
+      "sql": "DROP SEQUENCE t1, T1"
+    },
+    {
+      "line": 74,
+      "sql": "CREATE DATABASE db1"
+    },
+    {
+      "line": 75,
+      "sql": "CREATE TABLE db1.t1 (a INT)"
+    },
+    {
+      "line": 76,
+      "sql": "SELECT * FROM db1.t1"
+    },
+    {
+      "line": 77,
+      "sql": "SHOW OPEN TABLES IN DB1"
+    },
+    {
+      "line": 78,
+      "sql": "SHOW OPEN TABLES IN db1"
+    },
+    {
+      "line": 79,
+      "sql": "DROP DATABASE db1"
+    },
+    {
+      "line": 85,
+      "sql": "CREATE DATABASE MYSQL"
+    },
+    {
+      "line": 86,
+      "sql": "CREATE TABLE MYSQL.t1 (a INT)"
+    },
+    {
+      "line": 87,
+      "sql": "CREATE TABLE MYSQL.t2 (a INT)"
+    },
+    {
+      "line": 88,
+      "sql": "CREATE TRIGGER MYSQL.tr1 AFTER INSERT ON t1 FOR EACH ROW INSERT INTO t2 VALUES (new.a)"
+    },
+    {
+      "line": 89,
+      "sql": "INSERT INTO MYSQL.t1 VALUES (10)"
+    },
+    {
+      "line": 90,
+      "sql": "SELECT * FROM MYSQL.t1"
+    },
+    {
+      "line": 91,
+      "sql": "SELECT * FROM MYSQL.t2"
+    },
+    {
+      "line": 92,
+      "sql": "DROP DATABASE MYSQL"
+    },
+    {
+      "line": 100,
+      "sql": "CREATE TABLE t1 (a INT)"
+    },
+    {
+      "line": 101,
+      "sql": "INSERT INTO t1 VALUES (1)"
+    },
+    {
+      "line": 102,
+      "sql": "LOCK TABLE t1 AS t2 READ"
+    },
+    {
+      "line": 103,
+      "sql": "SELECT * FROM t1 AS t2"
+    },
+    {
+      "line": 104,
+      "sql": "UNLOCK TABLES"
+    },
+    {
+      "line": 105,
+      "sql": "LOCK TABLE t1 AS t2 READ"
+    },
+    {
+      "line": 107,
+      "sql": "SELECT * FROM t1 AS T2"
+    },
+    {
+      "line": 108,
+      "sql": "UNLOCK TABLES"
+    },
+    {
+      "line": 109,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 117,
+      "sql": "SET GLOBAL userstat=1"
+    },
+    {
+      "line": 118,
+      "sql": "CREATE TABLE t1 (a INT, KEY(a))"
+    },
+    {
+      "line": 119,
+      "sql": "INSERT INTO t1 VALUES (1),(2),(3),(4)"
+    },
+    {
+      "line": 121,
+      "sql": "SELECT * FROM t1 ORDER BY a"
+    },
+    {
+      "line": 122,
+      "sql": "CREATE TABLE T1 (a INT, KEY(a))"
+    },
+    {
+      "line": 123,
+      "sql": "INSERT INTO T1 VALUES (1),(2),(3),(4)"
+    },
+    {
+      "line": 124,
+      "sql": "SELECT * FROM T1 ORDER BY a"
+    },
+    {
+      "line": 126,
+      "sql": "SELECT * FROM INFORMATION_SCHEMA.TABLE_STATISTICS ORDER BY BINARY TABLE_NAME"
+    },
+    {
+      "line": 127,
+      "sql": "SELECT * FROM INFORMATION_SCHEMA.INDEX_STATISTICS ORDER BY BINARY TABLE_NAME"
+    },
+    {
+      "line": 128,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 129,
+      "sql": "DROP TABLE T1"
+    },
+    {
+      "line": 130,
+      "sql": "SET GLOBAL userstat=DEFAULT"
+    },
+    {
+      "line": 137,
+      "sql": "CREATE DATABASE MYSQL"
+    },
+    {
+      "line": 138,
+      "sql": "CREATE FUNCTION MYSQL.f1() RETURNS INT RETURN 1"
+    },
+    {
+      "line": 139,
+      "sql": "DROP DATABASE MYSQL"
+    },
+    {
+      "line": 140,
+      "sql": "SELECT db, name, body FROM mysql.proc WHERE db=BINARY 'MYSQL' AND name='f1'"
+    },
+    {
+      "line": 147,
+      "sql": "CREATE TABLE t1 (a INT)"
+    },
+    {
+      "line": 148,
+      "sql": "INSERT INTO t1 VALUES (1),(2)"
+    },
+    {
+      "line": 149,
+      "sql": "HANDLER t1 OPEN"
+    },
+    {
+      "line": 150,
+      "sql": "HANDLER t1 READ FIRST"
+    },
+    {
+      "line": 151,
+      "sql": "CREATE OR REPLACE TABLE T1 (a INT)"
+    },
+    {
+      "line": 152,
+      "sql": "DROP TABLE T1"
+    },
+    {
+      "line": 153,
+      "sql": "HANDLER t1 READ NEXT"
+    },
+    {
+      "line": 154,
+      "sql": "HANDLER t1 CLOSE"
+    },
+    {
+      "line": 155,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 161,
+      "sql": "CREATE TABLE mysql.GENERAL_log (a INT)"
+    },
+    {
+      "line": 162,
+      "sql": "INSERT INTO mysql.GENERAL_log VALUES (1),(2)"
+    },
+    {
+      "line": 163,
+      "sql": "DROP TABLE mysql.GENERAL_log"
+    },
+    {
+      "line": 165,
+      "sql": "CREATE TABLE mysql.SLOW_log (a INT)"
+    },
+    {
+      "line": 166,
+      "sql": "INSERT INTO mysql.SLOW_log VALUES (1),(2)"
+    },
+    {
+      "line": 167,
+      "sql": "DROP TABLE mysql.SLOW_log"
+    },
+    {
+      "line": 169,
+      "sql": "CREATE TABLE mysql.TRANSACTION_registry (a INT)"
+    },
+    {
+      "line": 170,
+      "sql": "INSERT INTO mysql.TRANSACTION_registry VALUES (1),(2)"
+    },
+    {
+      "line": 171,
+      "sql": "DROP TABLE mysql.TRANSACTION_registry"
+    },
+    {
+      "line": 173,
+      "sql": "CREATE DATABASE MYSQL"
+    },
+    {
+      "line": 174,
+      "sql": "CREATE TABLE MYSQL.general_log (a INT)"
+    },
+    {
+      "line": 175,
+      "sql": "INSERT INTO MYSQL.general_log VALUES (1),(2)"
+    },
+    {
+      "line": 176,
+      "sql": "DROP TABLE MYSQL.general_log"
+    },
+    {
+      "line": 178,
+      "sql": "CREATE TABLE MYSQL.slow_log (a INT)"
+    },
+    {
+      "line": 179,
+      "sql": "INSERT INTO MYSQL.slow_log VALUES (1),(2)"
+    },
+    {
+      "line": 180,
+      "sql": "DROP TABLE MYSQL.slow_log"
+    },
+    {
+      "line": 182,
+      "sql": "CREATE TABLE MYSQL.transaction_registry (a INT)"
+    },
+    {
+      "line": 183,
+      "sql": "INSERT INTO MYSQL.transaction_registry VALUES (1),(2)"
+    },
+    {
+      "line": 184,
+      "sql": "DROP TABLE MYSQL.transaction_registry"
+    },
+    {
+      "line": 185,
+      "sql": "DROP DATABASE MYSQL"
+    },
+    {
+      "line": 199,
+      "sql": "SET NAMES utf8mb4"
+    },
+    {
+      "line": 201,
+      "sql": "CREATE TABLE t1 (a INT)"
+    },
+    {
+      "line": 202,
+      "sql": "INSERT INTO t1 VALUES (1), (2)"
+    },
+    {
+      "line": 206,
+      "sql": "SELECT /*+BKA(a) BKA(å)*/ a.a, å.a FROM t1 a, t1 å"
+    },
+    {
+      "line": 210,
+      "sql": "SELECT /*+BKA(a) BKA(A)*/ a.a, A.a FROM t1 a, t1 A"
+    },
+    {
+      "line": 212,
+      "sql": "DROP TABLE t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [
+      "Database\tCreate Database",
+      "mysql_TEST\tCREATE DATABASE `mysql_TEST` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [
+      "Database\tCreate Database",
+      "mysql_test\tCREATE DATABASE `mysql_test` DEFAULT CHARACTER SET latin2 COLLATE latin2_general_ci"
+    ],
+    [
+      "Database\tCreate Database",
+      "mysql_TEST\tCREATE DATABASE `mysql_TEST` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_uca1400_ai_ci"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ret",
+      "This is DB1.sp"
+    ],
+    [
+      "ret",
+      "This is db1.sp"
+    ],
+    [],
+    [
+      "ERROR 42000: PROCEDURE DB1.sp does not exist"
+    ],
+    [
+      "ret",
+      "This is db1.sp"
+    ],
+    [],
+    [],
+    [
+      "ERROR 42000: PROCEDURE sp already exists"
+    ],
+    [
+      "ret",
+      "This is SP"
+    ],
+    [
+      "ret",
+      "This is SP"
+    ],
+    [],
+    [],
+    [],
+    [
+      "nextval(t1)\tlastval(t1)",
+      "1\t1"
+    ],
+    [
+      "nextval(T1)\tlastval(T1)",
+      "1\t1"
+    ],
+    [
+      "lastval(t1)\tl2",
+      "1\t1"
+    ],
+    [],
+    [],
+    [],
+    [
+      "a"
+    ],
+    [
+      "Database\tTable\tIn_use\tName_locked"
+    ],
+    [
+      "Database\tTable\tIn_use\tName_locked",
+      "db1\tt1\t0\t0"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "10"
+    ],
+    [
+      "a",
+      "10"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "1"
+    ],
+    [],
+    [],
+    [
+      "ERROR HY000: Table 'T2' was not locked with LOCK TABLES"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    [],
+    [],
+    [
+      "a",
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    [
+      "TABLE_SCHEMA\tTABLE_NAME\tROWS_READ\tROWS_CHANGED\tROWS_CHANGED_X_INDEXES\tROWS_INSERTED\tROWS_UPDATED\tROWS_DELETED\tKEY_READ_HITS\tKEY_READ_MISSES\tPAGES_ACCESSED\tPAGES_READ_FROM_DISK",
+      "test\tT1\t4\t4\t4\t4\t0\t0\t0\t0\t0\t0",
+      "test\tt1\t4\t4\t4\t4\t0\t0\t0\t0\t0\t0"
+    ],
+    [
+      "TABLE_SCHEMA\tTABLE_NAME\tINDEX_NAME\tROWS_READ\tQUERIES",
+      "test\tT1\ta\t4\t1",
+      "test\tt1\ta\t4\t1"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "db\tname\tbody"
+    ],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "1"
+    ],
+    [],
+    [],
+    [
+      "a",
+      "2"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a\ta",
+      "1\t1",
+      "2\t1",
+      "1\t2",
+      "2\t2"
+    ],
+    [
+      "a\ta",
+      "1\t1",
+      "2\t1",
+      "1\t2",
+      "2\t2"
+    ],
+    []
+  ]
+}

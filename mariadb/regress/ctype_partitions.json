@@ -1,0 +1,135 @@
+{
+  "name": "ctype_partitions",
+  "category": "type",
+  "source": "mysql-test/main/ctype_partitions.test",
+  "statement_li": [
+    {
+      "line": 8,
+      "sql": "CREATE TABLE t1 (a VARCHAR(10) CHARACTER SET cp1251 COLLATE cp1251_ukrainian_ci)"
+    },
+    {
+      "line": 9,
+      "sql": "INSERT INTO t1 VALUES (0x20),(0x60),(0x6060),(0x606060)"
+    },
+    {
+      "line": 10,
+      "sql": "SELECT HEX(a) FROM t1 WHERE a=0x60"
+    },
+    {
+      "line": 11,
+      "sql": "ALTER TABLE t1  PARTITION BY KEY(a) PARTITIONS 3"
+    },
+    {
+      "line": 12,
+      "sql": "SELECT HEX(a) FROM t1 WHERE a=0x60"
+    },
+    {
+      "line": 13,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 16,
+      "sql": "CREATE TABLE t1 (a VARCHAR(10) CHARACTER SET koi8u COLLATE koi8u_general_ci)"
+    },
+    {
+      "line": 17,
+      "sql": "INSERT INTO t1 VALUES (0x20),(0x60),(0x6060),(0x606060)"
+    },
+    {
+      "line": 18,
+      "sql": "SELECT HEX(a) FROM t1 WHERE a=0x60"
+    },
+    {
+      "line": 19,
+      "sql": "ALTER TABLE t1  PARTITION BY KEY(a) PARTITIONS 3"
+    },
+    {
+      "line": 20,
+      "sql": "SELECT HEX(a) FROM t1 WHERE a=0x60"
+    },
+    {
+      "line": 21,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 24,
+      "sql": "CREATE TABLE t1 (a VARCHAR(10) CHARACTER SET cp1250 COLLATE cp1250_general_ci)"
+    },
+    {
+      "line": 25,
+      "sql": "INSERT INTO t1 VALUES (0x20),(0xA0),(0xA0A0),(0xA0A0A0)"
+    },
+    {
+      "line": 26,
+      "sql": "SELECT HEX(a) FROM t1 WHERE a=0xA0"
+    },
+    {
+      "line": 27,
+      "sql": "ALTER TABLE t1  PARTITION BY KEY(a) PARTITIONS 3"
+    },
+    {
+      "line": 28,
+      "sql": "SELECT HEX(a) FROM t1 WHERE a=0xA0"
+    },
+    {
+      "line": 29,
+      "sql": "DROP TABLE t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "HEX(a)",
+      "20",
+      "60",
+      "6060",
+      "606060"
+    ],
+    [],
+    [
+      "HEX(a)",
+      "20",
+      "60",
+      "6060",
+      "606060"
+    ],
+    [],
+    [],
+    [],
+    [
+      "HEX(a)",
+      "20",
+      "60",
+      "6060",
+      "606060"
+    ],
+    [],
+    [
+      "HEX(a)",
+      "20",
+      "60",
+      "6060",
+      "606060"
+    ],
+    [],
+    [],
+    [],
+    [
+      "HEX(a)",
+      "20",
+      "A0",
+      "A0A0",
+      "A0A0A0"
+    ],
+    [],
+    [
+      "HEX(a)",
+      "20",
+      "A0",
+      "A0A0",
+      "A0A0A0"
+    ],
+    []
+  ]
+}

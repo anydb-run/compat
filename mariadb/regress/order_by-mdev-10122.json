@@ -1,0 +1,284 @@
+{
+  "name": "order_by-mdev-10122",
+  "category": "query",
+  "source": "mysql-test/main/order_by-mdev-10122.test",
+  "statement_li": [
+    {
+      "line": 4,
+      "sql": "CREATE TABLE t1 (a INT)"
+    },
+    {
+      "line": 5,
+      "sql": "INSERT INTO t1 VALUES (10),(20),(30)"
+    },
+    {
+      "line": 8,
+      "sql": "(SELECT a FROM t1 GROUP BY a ORDER BY GROUP_CONCAT(a))"
+    },
+    {
+      "line": 9,
+      "sql": "(SELECT a FROM t1 GROUP BY a ORDER BY GROUP_CONCAT(a)) LIMIT 1"
+    },
+    {
+      "line": 10,
+      "sql": "(SELECT a FROM t1 GROUP BY a ORDER BY a,GROUP_CONCAT(a))"
+    },
+    {
+      "line": 11,
+      "sql": "(SELECT a FROM t1 GROUP BY a ORDER BY a,GROUP_CONCAT(a)) LIMIT 1"
+    },
+    {
+      "line": 13,
+      "sql": "(SELECT a FROM t1 GROUP BY a ORDER BY GROUP_CONCAT(a)) ORDER BY a"
+    },
+    {
+      "line": 14,
+      "sql": "(SELECT a FROM t1 GROUP BY a ORDER BY GROUP_CONCAT(a)) ORDER BY a LIMIT 1"
+    },
+    {
+      "line": 15,
+      "sql": "(SELECT a FROM t1 GROUP BY a ORDER BY a,GROUP_CONCAT(a)) ORDER BY a"
+    },
+    {
+      "line": 16,
+      "sql": "(SELECT a FROM t1 GROUP BY a ORDER BY a,GROUP_CONCAT(a)) ORDER BY a LIMIT 1"
+    },
+    {
+      "line": 17,
+      "sql": "SELECT 1 AS a UNION (SELECT a FROM t1 GROUP BY a ORDER BY GROUP_CONCAT(a))"
+    },
+    {
+      "line": 18,
+      "sql": "SELECT 1 AS a UNION (SELECT a FROM t1 GROUP BY a ORDER BY GROUP_CONCAT(a)) LIMIT 1"
+    },
+    {
+      "line": 19,
+      "sql": "SELECT 1 AS a UNION (SELECT a FROM t1 GROUP BY a ORDER BY GROUP_CONCAT(a)) ORDER BY a"
+    },
+    {
+      "line": 20,
+      "sql": "SELECT 1 AS a UNION (SELECT a FROM t1 GROUP BY a ORDER BY GROUP_CONCAT(a)) ORDER BY a LIMIT 1"
+    },
+    {
+      "line": 21,
+      "sql": "SELECT 1 AS a UNION (SELECT a FROM t1 GROUP BY a ORDER BY a,GROUP_CONCAT(a))"
+    },
+    {
+      "line": 22,
+      "sql": "SELECT 1 AS a UNION (SELECT a FROM t1 GROUP BY a ORDER BY a,GROUP_CONCAT(a)) LIMIT 1"
+    },
+    {
+      "line": 23,
+      "sql": "SELECT 1 AS a UNION (SELECT a FROM t1 GROUP BY a ORDER BY a,GROUP_CONCAT(a)) ORDER BY a"
+    },
+    {
+      "line": 24,
+      "sql": "SELECT 1 AS a UNION (SELECT a FROM t1 GROUP BY a ORDER BY a,GROUP_CONCAT(a)) ORDER BY a LIMIT 1"
+    },
+    {
+      "line": 26,
+      "sql": "(SELECT a FROM t1 GROUP BY a ORDER BY MAX(a)) ORDER BY a"
+    },
+    {
+      "line": 27,
+      "sql": "(SELECT a FROM t1 GROUP BY a ORDER BY MAX(a)) ORDER BY a LIMIT 1"
+    },
+    {
+      "line": 28,
+      "sql": "(SELECT a FROM t1 GROUP BY a ORDER BY a,MAX(a)) ORDER BY a"
+    },
+    {
+      "line": 29,
+      "sql": "(SELECT a FROM t1 GROUP BY a ORDER BY a,MAX(a)) ORDER BY a LIMIT 1"
+    },
+    {
+      "line": 30,
+      "sql": "SELECT 1 AS a UNION (SELECT a FROM t1 GROUP BY a ORDER BY MAX(a))"
+    },
+    {
+      "line": 31,
+      "sql": "SELECT 1 AS a UNION (SELECT a FROM t1 GROUP BY a ORDER BY MAX(a)) LIMIT 1"
+    },
+    {
+      "line": 32,
+      "sql": "SELECT 1 AS a UNION (SELECT a FROM t1 GROUP BY a ORDER BY MAX(a)) ORDER BY a"
+    },
+    {
+      "line": 33,
+      "sql": "SELECT 1 AS a UNION (SELECT a FROM t1 GROUP BY a ORDER BY MAX(a)) ORDER BY a LIMIT 1"
+    },
+    {
+      "line": 34,
+      "sql": "SELECT 1 AS a UNION (SELECT a FROM t1 GROUP BY a ORDER BY a,MAX(a))"
+    },
+    {
+      "line": 35,
+      "sql": "SELECT 1 AS a UNION (SELECT a FROM t1 GROUP BY a ORDER BY a,MAX(a)) LIMIT 1"
+    },
+    {
+      "line": 36,
+      "sql": "SELECT 1 AS a UNION (SELECT a FROM t1 GROUP BY a ORDER BY a,MAX(a)) ORDER BY a"
+    },
+    {
+      "line": 37,
+      "sql": "SELECT 1 AS a UNION (SELECT a FROM t1 GROUP BY a ORDER BY a,MAX(a)) ORDER BY a LIMIT 1"
+    },
+    {
+      "line": 39,
+      "sql": "drop table t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "a",
+      "10",
+      "20",
+      "30"
+    ],
+    [
+      "a",
+      "10"
+    ],
+    [
+      "a",
+      "10",
+      "20",
+      "30"
+    ],
+    [
+      "a",
+      "10"
+    ],
+    [
+      "a",
+      "10",
+      "20",
+      "30"
+    ],
+    [
+      "a",
+      "10"
+    ],
+    [
+      "a",
+      "10",
+      "20",
+      "30"
+    ],
+    [
+      "a",
+      "10"
+    ],
+    [
+      "a",
+      "1",
+      "10",
+      "20",
+      "30"
+    ],
+    [
+      "a",
+      "1"
+    ],
+    [
+      "a",
+      "1",
+      "10",
+      "20",
+      "30"
+    ],
+    [
+      "a",
+      "1"
+    ],
+    [
+      "a",
+      "1",
+      "10",
+      "20",
+      "30"
+    ],
+    [
+      "a",
+      "1"
+    ],
+    [
+      "a",
+      "1",
+      "10",
+      "20",
+      "30"
+    ],
+    [
+      "a",
+      "1"
+    ],
+    [
+      "a",
+      "10",
+      "20",
+      "30"
+    ],
+    [
+      "a",
+      "10"
+    ],
+    [
+      "a",
+      "10",
+      "20",
+      "30"
+    ],
+    [
+      "a",
+      "10"
+    ],
+    [
+      "a",
+      "1",
+      "10",
+      "20",
+      "30"
+    ],
+    [
+      "a",
+      "1"
+    ],
+    [
+      "a",
+      "1",
+      "10",
+      "20",
+      "30"
+    ],
+    [
+      "a",
+      "1"
+    ],
+    [
+      "a",
+      "1",
+      "10",
+      "20",
+      "30"
+    ],
+    [
+      "a",
+      "1"
+    ],
+    [
+      "a",
+      "1",
+      "10",
+      "20",
+      "30"
+    ],
+    [
+      "a",
+      "1"
+    ],
+    []
+  ]
+}

@@ -1,0 +1,45 @@
+# Three-valued logic and MariaDB NULL ordering.
+query I
+SELECT NULL = NULL
+----
+NULL
+
+query I
+SELECT 1 = NULL
+----
+NULL
+
+query I
+SELECT NOT NULL
+----
+NULL
+
+query I
+SELECT NULL IS NULL
+----
+1
+
+statement ok
+CREATE TABLE slt_null (id INT, v INT)
+
+statement ok
+INSERT INTO slt_null VALUES (1, 2), (2, NULL), (3, 1)
+
+query I
+SELECT v FROM slt_null ORDER BY v
+----
+NULL
+1
+2
+
+query I
+SELECT v FROM slt_null ORDER BY v DESC
+----
+2
+1
+NULL
+
+query I rowsort
+SELECT id FROM slt_null WHERE v IS NULL
+----
+2

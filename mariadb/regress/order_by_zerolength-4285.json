@@ -1,0 +1,106 @@
+{
+  "name": "order_by_zerolength-4285",
+  "category": "query",
+  "source": "mysql-test/main/order_by_zerolength-4285.test",
+  "statement_li": [
+    {
+      "line": 4,
+      "sql": "create table t1 (pk int primary key)"
+    },
+    {
+      "line": 5,
+      "sql": "insert into t1 values (1),(2),(3),(4),(5),(6),(7),(8),(9),(10)"
+    },
+    {
+      "line": 12,
+      "sql": "select * from t1 order by now(), cast(pk as char(0))",
+      "sorted": true
+    },
+    {
+      "line": 14,
+      "sql": "show warnings"
+    },
+    {
+      "line": 15,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 21,
+      "sql": "set @save_sql_mode= @@sql_mode"
+    },
+    {
+      "line": 22,
+      "sql": "SET @@sql_mode= ''"
+    },
+    {
+      "line": 23,
+      "sql": "CREATE TABLE t1 (pk INT PRIMARY KEY)"
+    },
+    {
+      "line": 24,
+      "sql": "INSERT INTO t1 VALUES (1),(2)"
+    },
+    {
+      "line": 25,
+      "sql": "explain\nSELECT * FROM t1 ORDER BY 'foo', CONVERT(pk, CHAR(0)) LIMIT 2"
+    },
+    {
+      "line": 27,
+      "sql": "SELECT * FROM t1 ORDER BY 'foo', Cast(pk as CHAR(0)) LIMIT 2"
+    },
+    {
+      "line": 28,
+      "sql": "set @@sql_mode= @save_sql_mode"
+    },
+    {
+      "line": 29,
+      "sql": "drop table t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "pk",
+      "1",
+      "10",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    [
+      "Level\tCode\tMessage",
+      "Warning\t1292\tTruncated incorrect CHAR(0) value: '1'",
+      "Warning\t1292\tTruncated incorrect CHAR(0) value: '2'",
+      "Warning\t1292\tTruncated incorrect CHAR(0) value: '3'",
+      "Warning\t1292\tTruncated incorrect CHAR(0) value: '4'",
+      "Warning\t1292\tTruncated incorrect CHAR(0) value: '5'",
+      "Warning\t1292\tTruncated incorrect CHAR(0) value: '6'",
+      "Warning\t1292\tTruncated incorrect CHAR(0) value: '7'",
+      "Warning\t1292\tTruncated incorrect CHAR(0) value: '8'",
+      "Warning\t1292\tTruncated incorrect CHAR(0) value: '9'",
+      "Warning\t1292\tTruncated incorrect CHAR(0) value: '10'"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tindex\tNULL\tPRIMARY\t4\tNULL\t2\tUsing index; Using filesort"
+    ],
+    [
+      "pk",
+      "1",
+      "2"
+    ],
+    [],
+    []
+  ]
+}

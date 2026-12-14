@@ -1,0 +1,311 @@
+{
+  "name": "lowercase_view",
+  "category": "other",
+  "source": "mysql-test/main/lowercase_view.test",
+  "statement_li": [
+    {
+      "line": 3,
+      "sql": "show variables like 'lower_case_table_names'"
+    },
+    {
+      "line": 4,
+      "sql": "drop table if exists t1Aa,t2Aa,v1Aa,v2Aa"
+    },
+    {
+      "line": 5,
+      "sql": "drop view if exists t1Aa,t2Aa,v1Aa,v2Aa"
+    },
+    {
+      "line": 6,
+      "sql": "drop database if exists MySQLTest"
+    },
+    {
+      "line": 12,
+      "sql": "create database MySQLTest"
+    },
+    {
+      "line": 13,
+      "sql": "use MySQLTest"
+    },
+    {
+      "line": 14,
+      "sql": "create table TaB (Field int)"
+    },
+    {
+      "line": 15,
+      "sql": "create view ViE as select * from TAb"
+    },
+    {
+      "line": 16,
+      "sql": "show create table VIe"
+    },
+    {
+      "line": 17,
+      "sql": "drop database MySQLTest"
+    },
+    {
+      "line": 18,
+      "sql": "use test"
+    },
+    {
+      "line": 23,
+      "sql": "create table t1Aa (col1 int)"
+    },
+    {
+      "line": 24,
+      "sql": "create table t2aA (col1 int)"
+    },
+    {
+      "line": 25,
+      "sql": "create view v1Aa as select * from t1aA"
+    },
+    {
+      "line": 26,
+      "sql": "create view v2aA as select * from v1aA"
+    },
+    {
+      "line": 27,
+      "sql": "create view v3Aa as select v2Aa.col1 from v2aA,t2Aa where v2Aa.col1 = t2aA.col1"
+    },
+    {
+      "line": 28,
+      "sql": "insert into v2Aa values ((select max(col1) from v1aA))"
+    },
+    {
+      "line": 29,
+      "sql": "insert into t1aA values ((select max(col1) from v1Aa))"
+    },
+    {
+      "line": 30,
+      "sql": "insert into v2aA values ((select max(col1) from v1aA))"
+    },
+    {
+      "line": 31,
+      "sql": "insert into v2Aa values ((select max(col1) from t1Aa))"
+    },
+    {
+      "line": 32,
+      "sql": "insert into t1aA values ((select max(col1) from t1Aa))"
+    },
+    {
+      "line": 33,
+      "sql": "insert into v2aA values ((select max(col1) from t1aA))"
+    },
+    {
+      "line": 34,
+      "sql": "insert into v2Aa values ((select max(col1) from v2aA))"
+    },
+    {
+      "line": 35,
+      "sql": "insert into t1Aa values ((select max(col1) from v2Aa))"
+    },
+    {
+      "line": 36,
+      "sql": "insert into v2aA values ((select max(col1) from v2Aa))"
+    },
+    {
+      "line": 37,
+      "sql": "insert into v3Aa (col1) values ((select max(col1) from v1Aa))"
+    },
+    {
+      "line": 38,
+      "sql": "insert into v3aA (col1) values ((select max(col1) from t1aA))"
+    },
+    {
+      "line": 39,
+      "sql": "insert into v3Aa (col1) values ((select max(col1) from v2aA))"
+    },
+    {
+      "line": 40,
+      "sql": "drop view v3aA,v2Aa,v1aA"
+    },
+    {
+      "line": 41,
+      "sql": "drop table t1Aa,t2Aa"
+    },
+    {
+      "line": 46,
+      "sql": "create table t1Aa (col1 int)"
+    },
+    {
+      "line": 47,
+      "sql": "create view v1Aa as select col1 from t1Aa as AaA"
+    },
+    {
+      "line": 48,
+      "sql": "show create view v1AA"
+    },
+    {
+      "line": 49,
+      "sql": "drop view v1AA"
+    },
+    {
+      "line": 50,
+      "sql": "select Aaa.col1 from t1Aa as AaA"
+    },
+    {
+      "line": 51,
+      "sql": "create view v1Aa as select Aaa.col1 from t1Aa as AaA"
+    },
+    {
+      "line": 52,
+      "sql": "drop view v1AA"
+    },
+    {
+      "line": 53,
+      "sql": "create view v1Aa as select AaA.col1 from t1Aa as AaA"
+    },
+    {
+      "line": 54,
+      "sql": "show create view v1AA"
+    },
+    {
+      "line": 55,
+      "sql": "drop view v1AA"
+    },
+    {
+      "line": 56,
+      "sql": "drop table t1Aa"
+    },
+    {
+      "line": 63,
+      "sql": "CREATE TABLE  t1 (a int, b int)"
+    },
+    {
+      "line": 65,
+      "sql": "select X.a from t1 AS X group by X.b having (X.a = 1)"
+    },
+    {
+      "line": 66,
+      "sql": "select X.a from t1 AS X group by X.b having (x.a = 1)"
+    },
+    {
+      "line": 67,
+      "sql": "select X.a from t1 AS X group by X.b having (x.b = 1)"
+    },
+    {
+      "line": 69,
+      "sql": "CREATE OR REPLACE VIEW v1 AS\nselect X.a from t1 AS X group by X.b having (X.a = 1)"
+    },
+    {
+      "line": 72,
+      "sql": "SHOW CREATE VIEW v1"
+    },
+    {
+      "line": 74,
+      "sql": "SELECT * FROM v1"
+    },
+    {
+      "line": 76,
+      "sql": "DROP VIEW v1"
+    },
+    {
+      "line": 77,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 88,
+      "sql": "CREATE TABLE `ttt` (\n  `f1` char(3) NOT NULL,\n  PRIMARY KEY (`f1`)\n) ENGINE=myisam DEFAULT CHARSET=latin1"
+    },
+    {
+      "line": 93,
+      "sql": "SELECT count(COLUMN_NAME) FROM INFORMATION_SCHEMA.STATISTICS WHERE TABLE_NAME =\n'TTT'"
+    },
+    {
+      "line": 95,
+      "sql": "SELECT count(*) FROM INFORMATION_SCHEMA.STATISTICS WHERE TABLE_NAME = 'TTT'"
+    },
+    {
+      "line": 97,
+      "sql": "DROP TABLE `ttt`"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "View\tCreate View\tcharacter_set_client\tcollation_connection",
+      "vie\tCREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `vie` AS select `tab`.`Field` AS `Field` from `tab`\tlatin1\tlatin1_swedish_ci"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "View\tCreate View\tcharacter_set_client\tcollation_connection",
+      "v1aa\tCREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `v1aa` AS select `aaa`.`col1` AS `col1` from `t1aa` `aaa`\tlatin1\tlatin1_swedish_ci"
+    ],
+    [],
+    [
+      "col1"
+    ],
+    [],
+    [],
+    [],
+    [
+      "View\tCreate View\tcharacter_set_client\tcollation_connection",
+      "v1aa\tCREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `v1aa` AS select `aaa`.`col1` AS `col1` from `t1aa` `aaa`\tlatin1\tlatin1_swedish_ci"
+    ],
+    [],
+    [],
+    [],
+    [
+      "a"
+    ],
+    [
+      "a"
+    ],
+    [
+      "a"
+    ],
+    [],
+    [
+      "View\tCreate View\tcharacter_set_client\tcollation_connection",
+      "v1\tCREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `v1` AS select `x`.`a` AS `a` from `t1` `x` group by `x`.`b` having `x`.`a` = 1\tlatin1\tlatin1_swedish_ci"
+    ],
+    [
+      "a"
+    ],
+    [],
+    [
+      "End of 5.0 tests."
+    ],
+    [],
+    [
+      "count(COLUMN_NAME)",
+      "1"
+    ],
+    [
+      "count(*)",
+      "1"
+    ],
+    [
+      "End of 5.0 tests."
+    ]
+  ]
+}

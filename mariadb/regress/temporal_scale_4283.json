@@ -1,0 +1,55 @@
+{
+  "name": "temporal_scale_4283",
+  "category": "other",
+  "source": "mysql-test/main/temporal_scale_4283.test",
+  "statement_li": [
+    {
+      "line": 4,
+      "sql": "create table t1 (a int)"
+    },
+    {
+      "line": 5,
+      "sql": "insert into t1 values (4),(8)"
+    },
+    {
+      "line": 6,
+      "sql": "select distinct 100 mod timestampadd( week, a, '2002-05-20' ) from t1"
+    },
+    {
+      "line": 7,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 9,
+      "sql": "create table t1 (i int)"
+    },
+    {
+      "line": 10,
+      "sql": "insert into t1 values (2),(4)"
+    },
+    {
+      "line": 11,
+      "sql": "select distinct convert_tz( '2001-03-21', 'utc', 'met' ) mod i from t1"
+    },
+    {
+      "line": 12,
+      "sql": "drop table t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "100 mod timestampadd( week, a, '2002-05-20' )",
+      "100"
+    ],
+    [],
+    [],
+    [],
+    [
+      "convert_tz( '2001-03-21', 'utc', 'met' ) mod i",
+      "0"
+    ],
+    []
+  ]
+}

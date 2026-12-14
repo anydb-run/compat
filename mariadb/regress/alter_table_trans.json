@@ -1,0 +1,93 @@
+{
+  "name": "alter_table_trans",
+  "category": "ddl",
+  "source": "mysql-test/main/alter_table_trans.test",
+  "statement_li": [
+    {
+      "line": 7,
+      "sql": "drop table if exists t1,t2"
+    },
+    {
+      "line": 13,
+      "sql": "CREATE TABLE t1 (a INT, INDEX(a)) engine=innodb"
+    },
+    {
+      "line": 14,
+      "sql": "ALTER TABLE t1 RENAME TO t2, DISABLE KEYS"
+    },
+    {
+      "line": 15,
+      "sql": "DROP TABLE t2"
+    },
+    {
+      "line": 21,
+      "sql": "CREATE TABLE t1 (\n  col4 text NOT NULL,\n  col2 int(11) NOT NULL DEFAULT '0',\n  col3 int(11) DEFAULT NULL,\n  extra int(11) DEFAULT NULL,\n  KEY idx (col4(10))\n) ENGINE=InnoDB DEFAULT CHARSET=latin1"
+    },
+    {
+      "line": 29,
+      "sql": "insert t1 values (repeat('1', 8193),3,1,1)"
+    },
+    {
+      "line": 30,
+      "sql": "insert t1 values (repeat('3', 8193),3,1,1)"
+    },
+    {
+      "line": 32,
+      "sql": "ALTER TABLE t1 ADD PRIMARY KEY (col4(10)) , ADD UNIQUE KEY uidx (col3)"
+    },
+    {
+      "line": 33,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 39,
+      "sql": "CREATE TABLE t1 (a INT) ENGINE = InnoDB"
+    },
+    {
+      "line": 40,
+      "sql": "INSERT INTO t1 VALUES (2)"
+    },
+    {
+      "line": 41,
+      "sql": "ALTER TABLE t1 ADD PRIMARY KEY (a)"
+    },
+    {
+      "line": 42,
+      "sql": "ALTER TABLE t1 DROP PRIMARY KEY"
+    },
+    {
+      "line": 43,
+      "sql": "INSERT INTO t1 VALUES (2)"
+    },
+    {
+      "line": 45,
+      "sql": "ALTER TABLE t1 ADD PRIMARY KEY (a)"
+    },
+    {
+      "line": 46,
+      "sql": "DROP TABLE t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ERROR 23000: Duplicate entry '1' for key 'uidx'"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ERROR 23000: Duplicate entry '2' for key 'PRIMARY'"
+    ],
+    []
+  ]
+}

@@ -1,0 +1,700 @@
+{
+  "name": "column_compression_parts",
+  "category": "other",
+  "source": "mysql-test/main/column_compression_parts.test",
+  "statement_li": [
+    {
+      "line": 4,
+      "sql": "DROP TABLE IF EXISTS t1,t2,t3,t4"
+    },
+    {
+      "line": 6,
+      "sql": "FLUSH STATUS"
+    },
+    {
+      "line": 10,
+      "sql": "CREATE TABLE t1 (i int, a VARCHAR(1000) COMPRESSED DEFAULT \"AAA\") CHARSET=latin1\n\tPARTITION BY RANGE COLUMNS (a)(\n    PARTITION p0 VALUES LESS THAN ('g') COMMENT \"p0\",\n    PARTITION p1 VALUES LESS THAN ('m'),\n    PARTITION p2 VALUES LESS THAN ('t'),\n    PARTITION p3 VALUES LESS THAN ('w'))"
+    },
+    {
+      "line": 17,
+      "sql": "ALTER TABLE t1 ADD PARTITION (PARTITION p4 VALUES LESS THAN (MAXVALUE))"
+    },
+    {
+      "line": 19,
+      "sql": "INSERT INTO t1 VALUES (1,REPEAT('a',100)),(2,REPEAT('v',200)),(3,REPEAT('r',300)),(4,NULL)"
+    },
+    {
+      "line": 20,
+      "sql": "INSERT INTO t1 VALUES (5,REPEAT('k',500)),(6,'April'),(7,7),(8,\"\"),(9,\"M\"),(10,DEFAULT)"
+    },
+    {
+      "line": 22,
+      "sql": "ALTER TABLE t1 ANALYZE PARTITION p1"
+    },
+    {
+      "line": 23,
+      "sql": "ALTER TABLE t1 CHECK PARTITION p2"
+    },
+    {
+      "line": 25,
+      "sql": "SELECT i,SUBSTRING(a,1,10) FROM t1 PARTITION (p2) ORDER BY i"
+    },
+    {
+      "line": 26,
+      "sql": "SELECT i,SUBSTRING(a,1,10) FROM t1 where length(a)>=300 ORDER BY i"
+    },
+    {
+      "line": 27,
+      "sql": "SELECT i,SUBSTRING(a,1,10) FROM t1 where a like \"%k\" ORDER BY i"
+    },
+    {
+      "line": 29,
+      "sql": "DELETE FROM t1 where a=\"\""
+    },
+    {
+      "line": 30,
+      "sql": "DELETE FROM t1 where a=(REPEAT('a',100))"
+    },
+    {
+      "line": 31,
+      "sql": "DELETE FROM t1 where a like \"%v\""
+    },
+    {
+      "line": 33,
+      "sql": "SELECT i,SUBSTRING(a,1,10) FROM t1 ORDER BY i"
+    },
+    {
+      "line": 34,
+      "sql": "SELECT i,SUBSTRING(a,1,10) FROM t1 where a not like \"%k\" ORDER BY i"
+    },
+    {
+      "line": 35,
+      "sql": "SELECT i,SUBSTRING(a,1,10) FROM t1 where (a>'m') ORDER BY i"
+    },
+    {
+      "line": 36,
+      "sql": "SELECT i,SUBSTRING(a,1,10) FROM t1 where (a between 'h' and 'z') and (i=9) ORDER BY i"
+    },
+    {
+      "line": 38,
+      "sql": "EXPLAIN PARTITIONS SELECT i,SUBSTRING(a,1,10) FROM t1 where (a>'m')"
+    },
+    {
+      "line": 39,
+      "sql": "EXPLAIN PARTITIONS SELECT i,SUBSTRING(a,1,10) FROM t1 where (a<'w')"
+    },
+    {
+      "line": 41,
+      "sql": "ALTER TABLE t1 TRUNCATE PARTITION p2"
+    },
+    {
+      "line": 42,
+      "sql": "ALTER TABLE t1 DROP PARTITION p0"
+    },
+    {
+      "line": 43,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 45,
+      "sql": "ALTER TABLE t1 MODIFY COLUMN a VARCHAR(1000)"
+    },
+    {
+      "line": 46,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 48,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 52,
+      "sql": "CREATE TABLE t1 (a VARCHAR(1000) COMPRESSED  NOT NULL, id INT) CHARSET=latin1\n\tPARTITION BY RANGE COLUMNS(id,a)(\n\tPARTITION p0 VALUES LESS THAN (100,'sss'),\n  \tPARTITION p1 VALUES LESS THAN (MAXVALUE,MAXVALUE))"
+    },
+    {
+      "line": 57,
+      "sql": "INSERT INTO t1 VALUES (REPEAT('a',100), 23),(REPEAT('v',100),123),(REPEAT('z',100),24),(REPEAT('k',100),124)"
+    },
+    {
+      "line": 58,
+      "sql": "SELECT id,SUBSTRING(a,1,10) FROM t1 order by id"
+    },
+    {
+      "line": 59,
+      "sql": "SELECT * from t1 partition (p0)"
+    },
+    {
+      "line": 60,
+      "sql": "SELECT * from t1 partition (p1)"
+    },
+    {
+      "line": 61,
+      "sql": "INSERT INTO t1 VALUES (REPEAT('a',100),101)"
+    },
+    {
+      "line": 62,
+      "sql": "SELECT * from t1 partition (p0)"
+    },
+    {
+      "line": 63,
+      "sql": "SELECT * from t1 partition (p1)"
+    },
+    {
+      "line": 64,
+      "sql": "ALTER TABLE t1 DROP PARTITION p1"
+    },
+    {
+      "line": 65,
+      "sql": "SELECT id,SUBSTRING(a,1,10) FROM t1 WHERE id<50 order by id"
+    },
+    {
+      "line": 67,
+      "sql": "INSERT INTO t1 VALUES (REPEAT('a',100),101)"
+    },
+    {
+      "line": 69,
+      "sql": "ALTER TABLE t1 ALTER COLUMN a SET DEFAULT 'qwerty'"
+    },
+    {
+      "line": 70,
+      "sql": "ALTER TABLE t1 ALTER COLUMN a DROP DEFAULT"
+    },
+    {
+      "line": 72,
+      "sql": "ALTER TABLE t1 MODIFY COLUMN a VARCHAR(1000)"
+    },
+    {
+      "line": 73,
+      "sql": "ALTER TABLE t1 ALTER COLUMN a DROP DEFAULT"
+    },
+    {
+      "line": 74,
+      "sql": "INSERT INTO t1 VALUES (REPEAT('b',100),11)"
+    },
+    {
+      "line": 75,
+      "sql": "INSERT INTO t1 VALUES (default,10)"
+    },
+    {
+      "line": 77,
+      "sql": "ALTER TABLE t1 MODIFY COLUMN a VARCHAR(1000) COMPRESSED"
+    },
+    {
+      "line": 78,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 79,
+      "sql": "SELECT * from t1 ORDER BY id"
+    },
+    {
+      "line": 81,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 85,
+      "sql": "CREATE TABLE t1 (a VARCHAR(1000) COMPRESSED DEFAULT \"10-12-2010\") CHARSET=latin1\n\tPARTITION BY RANGE COLUMNS (a) (partition p0 VALUES LESS THAN (MAXVALUE))"
+    },
+    {
+      "line": 87,
+      "sql": "INSERT INTO t1 VALUES (REPEAT('a',100)), (REPEAT('v',200)), (REPEAT('Z',300)),(NULL),(DEFAULT)"
+    },
+    {
+      "line": 88,
+      "sql": "INSERT INTO t1 VALUES (DEFAULT),(REPEAT('b',200)),(REPEAT('q',300)),(DEFAULT),(\"MAY\")"
+    },
+    {
+      "line": 91,
+      "sql": "SELECT SUBSTRING(a,1,10) FROM t1",
+      "sorted": true
+    },
+    {
+      "line": 95,
+      "sql": "ALTER TABLE t1 PARTITION BY KEY(a) PARTITIONS 6"
+    },
+    {
+      "line": 96,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 97,
+      "sql": "UPDATE t1 SET a=\"NEW\" where length(a)<20"
+    },
+    {
+      "line": 99,
+      "sql": "SELECT SUBSTRING(a,1,10) FROM t1",
+      "sorted": true
+    },
+    {
+      "line": 101,
+      "sql": "CREATE TABLE t2 (a VARBINARY(1000) COMPRESSED)\n\tPARTITION BY KEY(a) PARTITIONS 3"
+    },
+    {
+      "line": 103,
+      "sql": "ALTER TABLE t2 PARTITION BY LINEAR KEY ALGORITHM=2 (a) PARTITIONS 32"
+    },
+    {
+      "line": 105,
+      "sql": "INSERT INTO t2 VALUES (REPEAT('a',100)),(REPEAT('v',6)),(REPEAT('z',13)),(REPEAT('k',900))"
+    },
+    {
+      "line": 107,
+      "sql": "SELECT SUBSTRING(a,1,10) FROM t2",
+      "sorted": true
+    },
+    {
+      "line": 109,
+      "sql": "CREATE TABLE t3 ( a VARCHAR(1000) COMPRESSED DEFAULT NULL) CHARSET=latin1\n\tPARTITION BY LINEAR KEY(a) PARTITIONS 3"
+    },
+    {
+      "line": 111,
+      "sql": "INSERT INTO t3 VALUES (REPEAT('a',100)),(REPEAT('v',100)),(NULL),(REPEAT('k',100)),(DEFAULT)"
+    },
+    {
+      "line": 113,
+      "sql": "SELECT SUBSTRING(a,1,10) FROM t3 where a<>NULL",
+      "sorted": true
+    },
+    {
+      "line": 115,
+      "sql": "CREATE TABLE t4 (a VARBINARY(1000) COMPRESSED NOT NULL DEFAULT 0 COMMENT \"QQ\") CHARSET=latin1\n\tPARTITION BY LINEAR KEY(a)\n\tPARTITIONS 3"
+    },
+    {
+      "line": 118,
+      "sql": "INSERT INTO t4 VALUES (REPEAT('a',100)),('0'),(DEFAULT),(DEFAULT),(REPEAT('v',100)),(REPEAT('k',100))"
+    },
+    {
+      "line": 120,
+      "sql": "SELECT SUBSTRING(a,1,10) FROM t4 where length(a)>3",
+      "sorted": true
+    },
+    {
+      "line": 122,
+      "sql": "DROP TABLE t1,t2,t3,t4"
+    },
+    {
+      "line": 126,
+      "sql": "CREATE TABLE t1 (a VARCHAR(1000) COMPRESSED, id INT NOT NULL) CHARSET=latin1\n    PARTITION BY RANGE(id)\n    \tSUBPARTITION BY KEY(a) SUBPARTITIONS 4\n    (PARTITION p0 VALUES LESS THAN (5),\n\t PARTITION p1 VALUES LESS THAN (MAXVALUE))"
+    },
+    {
+      "line": 131,
+      "sql": "INSERT INTO t1 VALUES (REPEAT('a',100),23),(REPEAT('v',100),123),(REPEAT('z',100),24),(REPEAT('k',100),124)"
+    },
+    {
+      "line": 132,
+      "sql": "SELECT id,SUBSTRING(a,1,10) FROM t1 where a=(REPEAT('k',100)) order by id"
+    },
+    {
+      "line": 133,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 138,
+      "sql": "CREATE TABLE t1 (a BLOB COMPRESSED)\n \tPARTITION BY KEY(a) partitions 30"
+    },
+    {
+      "line": 141,
+      "sql": "CREATE TABLE t1 (a VARCHAR(200) COMPRESSED) CHARSET=latin1 PARTITION BY KEY(a) partitions 30"
+    },
+    {
+      "line": 142,
+      "sql": "ALTER TABLE t1 COALESCE PARTITION 20"
+    },
+    {
+      "line": 143,
+      "sql": "ALTER TABLE t1 ADD PARTITION (PARTITION pm)"
+    },
+    {
+      "line": 144,
+      "sql": "CREATE TABLE t2 like t1"
+    },
+    {
+      "line": 145,
+      "sql": "ALTER TABLE t2  REMOVE PARTITIONING"
+    },
+    {
+      "line": 146,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 147,
+      "sql": "SHOW CREATE TABLE t2"
+    },
+    {
+      "line": 149,
+      "sql": "ALTER TABLE t1 EXCHANGE PARTITION pm WITH TABLE t2"
+    },
+    {
+      "line": 150,
+      "sql": "DROP TABLE t1,t2"
+    },
+    {
+      "line": 153,
+      "sql": "CREATE TABLE t1 (a BLOB COMPRESSED default 5,i int)"
+    },
+    {
+      "line": 154,
+      "sql": "INSERT INTO t1 VALUES (REPEAT('a',100),1),(REPEAT('v',100),2),(REPEAT('z',100),3),(REPEAT('k',100),2),(2,2)"
+    },
+    {
+      "line": 157,
+      "sql": "ALTER TABLE t1 PARTITION BY KEY(a) partitions 3"
+    },
+    {
+      "line": 159,
+      "sql": "ALTER TABLE t1 PARTITION BY HASH(i) PARTITIONS 8"
+    },
+    {
+      "line": 161,
+      "sql": "ALTER TABLE t1 REORGANIZE PARTITION p0 INTO (\n    PARTITION s0 VALUES LESS THAN (1960),\n    PARTITION s1 VALUES LESS THAN (1970)\n)"
+    },
+    {
+      "line": 165,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 166,
+      "sql": "ALTER TABLE t1 REMOVE PARTITIONING"
+    },
+    {
+      "line": 167,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 169,
+      "sql": "CREATE TABLE t1 (a VARCHAR(500) COMPRESSED default 5,i int) CHARSET=latin1\n\tPARTITION BY RANGE COLUMNS(i)(\n    PARTITION p0 VALUES LESS THAN (10),\n    PARTITION p1 VALUES LESS THAN (100),\n    PARTITION p2 VALUES LESS THAN (1000))"
+    },
+    {
+      "line": 174,
+      "sql": "INSERT INTO t1 VALUES (REPEAT('a',100),1),(\"one\",21),(REPEAT('3',100),34),(REPEAT('k',100),267),(2,278)"
+    },
+    {
+      "line": 176,
+      "sql": "ALTER TABLE t1 REORGANIZE PARTITION p2 INTO (PARTITION p22 VALUES LESS THAN (MAXVALUE))"
+    },
+    {
+      "line": 177,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 178,
+      "sql": "ALTER TABLE t1 REBUILD PARTITION p22"
+    },
+    {
+      "line": 180,
+      "sql": "DROP TABLE t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [
+      "---------------------------------------by range------------------------------------------"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t1\tanalyze\tstatus\tOK"
+    ],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t1\tcheck\tstatus\tOK"
+    ],
+    [
+      "i\tSUBSTRING(a,1,10)",
+      "3\trrrrrrrrrr",
+      "9\tM"
+    ],
+    [
+      "i\tSUBSTRING(a,1,10)",
+      "3\trrrrrrrrrr",
+      "5\tkkkkkkkkkk"
+    ],
+    [
+      "i\tSUBSTRING(a,1,10)",
+      "5\tkkkkkkkkkk"
+    ],
+    [],
+    [],
+    [],
+    [
+      "i\tSUBSTRING(a,1,10)",
+      "3\trrrrrrrrrr",
+      "4\tNULL",
+      "5\tkkkkkkkkkk",
+      "6\tApril",
+      "7\t7",
+      "9\tM",
+      "10\tAAA"
+    ],
+    [
+      "i\tSUBSTRING(a,1,10)",
+      "3\trrrrrrrrrr",
+      "6\tApril",
+      "7\t7",
+      "9\tM",
+      "10\tAAA"
+    ],
+    [
+      "i\tSUBSTRING(a,1,10)",
+      "3\trrrrrrrrrr"
+    ],
+    [
+      "i\tSUBSTRING(a,1,10)",
+      "9\tM"
+    ],
+    [
+      "id\tselect_type\ttable\tpartitions\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tp2,p3,p4\tALL\tNULL\tNULL\tNULL\tNULL\t2\tUsing where"
+    ],
+    [
+      "id\tselect_type\ttable\tpartitions\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tp0,p1,p2,p3\tALL\tNULL\tNULL\tNULL\tNULL\t7\tUsing where"
+    ],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `i` int(11) DEFAULT NULL,",
+      "  `a` varchar(1000) /*M!100301 COMPRESSED*/ DEFAULT 'AAA'",
+      ") ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci",
+      " PARTITION BY RANGE  COLUMNS(`a`)",
+      "(PARTITION `p1` VALUES LESS THAN ('m') ENGINE = MyISAM,",
+      " PARTITION `p2` VALUES LESS THAN ('t') ENGINE = MyISAM,",
+      " PARTITION `p3` VALUES LESS THAN ('w') ENGINE = MyISAM,",
+      " PARTITION `p4` VALUES LESS THAN (MAXVALUE) ENGINE = MyISAM)"
+    ],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `i` int(11) DEFAULT NULL,",
+      "  `a` varchar(1000) DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci",
+      " PARTITION BY RANGE  COLUMNS(`a`)",
+      "(PARTITION `p1` VALUES LESS THAN ('m') ENGINE = MyISAM,",
+      " PARTITION `p2` VALUES LESS THAN ('t') ENGINE = MyISAM,",
+      " PARTITION `p3` VALUES LESS THAN ('w') ENGINE = MyISAM,",
+      " PARTITION `p4` VALUES LESS THAN (MAXVALUE) ENGINE = MyISAM)"
+    ],
+    [
+      "---------------------------------------------------------------------------------------------"
+    ],
+    [],
+    [],
+    [
+      "id\tSUBSTRING(a,1,10)",
+      "23\taaaaaaaaaa",
+      "24\tzzzzzzzzzz",
+      "123\tvvvvvvvvvv",
+      "124\tkkkkkkkkkk"
+    ],
+    [
+      "a\tid",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\t23",
+      "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz\t24"
+    ],
+    [
+      "a\tid",
+      "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv\t123",
+      "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk\t124"
+    ],
+    [],
+    [
+      "a\tid",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\t23",
+      "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz\t24"
+    ],
+    [
+      "a\tid",
+      "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv\t123",
+      "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk\t124",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\t101"
+    ],
+    [],
+    [
+      "id\tSUBSTRING(a,1,10)",
+      "23\taaaaaaaaaa",
+      "24\tzzzzzzzzzz"
+    ],
+    [
+      "ERROR HY000: Table has no partition for value from column_list"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` varchar(1000) /*M!100301 COMPRESSED*/ DEFAULT NULL,",
+      "  `id` int(11) DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci",
+      " PARTITION BY RANGE  COLUMNS(`id`,`a`)",
+      "(PARTITION `p0` VALUES LESS THAN (100,'sss') ENGINE = MyISAM)"
+    ],
+    [
+      "a\tid",
+      "NULL\t10",
+      "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\t11",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\t23",
+      "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz\t24"
+    ],
+    [
+      "----------------------------1 partition--------------------------------------------------"
+    ],
+    [],
+    [],
+    [],
+    [
+      "SUBSTRING(a,1,10)",
+      "10-12-2010",
+      "10-12-2010",
+      "10-12-2010",
+      "MAY",
+      "NULL",
+      "ZZZZZZZZZZ",
+      "aaaaaaaaaa",
+      "bbbbbbbbbb",
+      "qqqqqqqqqq",
+      "vvvvvvvvvv",
+      "-----------------------------------------by key------------------------------------------"
+    ],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` varchar(1000) /*M!100301 COMPRESSED*/ DEFAULT '10-12-2010'",
+      ") ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci",
+      " PARTITION BY KEY (`a`)",
+      "PARTITIONS 6"
+    ],
+    [],
+    [
+      "SUBSTRING(a,1,10)",
+      "NEW",
+      "NEW",
+      "NEW",
+      "NEW",
+      "NULL",
+      "ZZZZZZZZZZ",
+      "aaaaaaaaaa",
+      "bbbbbbbbbb",
+      "qqqqqqqqqq",
+      "vvvvvvvvvv"
+    ],
+    [],
+    [],
+    [],
+    [
+      "SUBSTRING(a,1,10)",
+      "aaaaaaaaaa",
+      "kkkkkkkkkk",
+      "vvvvvv",
+      "zzzzzzzzzz"
+    ],
+    [],
+    [],
+    [
+      "SUBSTRING(a,1,10)"
+    ],
+    [],
+    [],
+    [
+      "SUBSTRING(a,1,10)",
+      "aaaaaaaaaa",
+      "kkkkkkkkkk",
+      "vvvvvvvvvv"
+    ],
+    [
+      "-----------------------------------subpartitions------------------------------------------"
+    ],
+    [],
+    [],
+    [
+      "id\tSUBSTRING(a,1,10)",
+      "124\tkkkkkkkkkk"
+    ],
+    [
+      "-------------------------------------------------------------------------------------------"
+    ],
+    [
+      "ERROR HY000: A BLOB field is not allowed in partition function"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` varchar(200) /*M!100301 COMPRESSED*/ DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci",
+      " PARTITION BY KEY (`a`)",
+      "(PARTITION `p0` ENGINE = MyISAM,",
+      " PARTITION `p1` ENGINE = MyISAM,",
+      " PARTITION `p2` ENGINE = MyISAM,",
+      " PARTITION `p3` ENGINE = MyISAM,",
+      " PARTITION `p4` ENGINE = MyISAM,",
+      " PARTITION `p5` ENGINE = MyISAM,",
+      " PARTITION `p6` ENGINE = MyISAM,",
+      " PARTITION `p7` ENGINE = MyISAM,",
+      " PARTITION `p8` ENGINE = MyISAM,",
+      " PARTITION `p9` ENGINE = MyISAM,",
+      " PARTITION `pm` ENGINE = MyISAM)"
+    ],
+    [
+      "Table\tCreate Table",
+      "t2\tCREATE TABLE `t2` (",
+      "  `a` varchar(200) /*M!100301 COMPRESSED*/ DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci"
+    ],
+    [],
+    [
+      "-------------------------------------------------------------------------------------------"
+    ],
+    [],
+    [],
+    [
+      "ERROR HY000: A BLOB field is not allowed in partition function"
+    ],
+    [],
+    [
+      "ERROR HY000: Only RANGE PARTITIONING can use VALUES LESS THAN in partition definition"
+    ],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` blob /*M!100301 COMPRESSED*/ DEFAULT 5,",
+      "  `i` int(11) DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci",
+      " PARTITION BY HASH (`i`)",
+      "PARTITIONS 8"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` varchar(500) /*M!100301 COMPRESSED*/ DEFAULT '5',",
+      "  `i` int(11) DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci",
+      " PARTITION BY RANGE  COLUMNS(`i`)",
+      "(PARTITION `p0` VALUES LESS THAN (10) ENGINE = MyISAM,",
+      " PARTITION `p1` VALUES LESS THAN (100) ENGINE = MyISAM,",
+      " PARTITION `p22` VALUES LESS THAN (MAXVALUE) ENGINE = MyISAM)"
+    ],
+    [],
+    []
+  ]
+}

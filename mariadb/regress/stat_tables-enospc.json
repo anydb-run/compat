@@ -1,0 +1,64 @@
+{
+  "name": "stat_tables-enospc",
+  "category": "other",
+  "source": "mysql-test/main/stat_tables-enospc.test",
+  "statement_li": [
+    {
+      "line": 7,
+      "sql": "call mtr.add_suppression(\"No space left on device\")"
+    },
+    {
+      "line": 8,
+      "sql": "create table t1 (a varchar(255), b varchar(255), c varchar(255))"
+    },
+    {
+      "line": 18,
+      "sql": "set use_stat_tables=PREFERABLY, optimizer_use_condition_selectivity=3"
+    },
+    {
+      "line": 19,
+      "sql": "SET @saved_dbug = @@SESSION.debug_dbug"
+    },
+    {
+      "line": 20,
+      "sql": "SET debug_dbug='+d,simulate_file_write_error'"
+    },
+    {
+      "line": 21,
+      "sql": "set @@max_heap_table_size=128*1024"
+    },
+    {
+      "line": 23,
+      "sql": "analyze table t1",
+      "replace_regex_li": [
+        {
+          "from": "'.*'",
+          "to": "'tmp-file'"
+        }
+      ]
+    },
+    {
+      "line": 24,
+      "sql": "SET debug_dbug= @saved_dbug"
+    },
+    {
+      "line": 25,
+      "sql": "drop table t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t1\tanalyze\tError\tError writing file 'tmp-file' (Errcode: 28 \"No space left on device\")",
+      "test.t1\tanalyze\tstatus\tOperation failed"
+    ],
+    [],
+    []
+  ]
+}

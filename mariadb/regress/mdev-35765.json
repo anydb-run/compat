@@ -1,0 +1,52 @@
+{
+  "name": "mdev-35765",
+  "category": "other",
+  "source": "mysql-test/main/mdev-35765.test",
+  "statement_li": [
+    {
+      "line": 4,
+      "sql": "DROP table if EXISTS t1"
+    },
+    {
+      "line": 5,
+      "sql": "DROP table if EXISTS t2"
+    },
+    {
+      "line": 6,
+      "sql": "CREATE TABLE t1(geom geometry NOT NULL)"
+    },
+    {
+      "line": 7,
+      "sql": "CREATE TABLE t2(geom geometry NOT NULL)"
+    },
+    {
+      "line": 8,
+      "sql": "INSERT INTO t1 (geom) VALUES(ST_GeomFromText('POLYGON ((0 0, 0 1, 1 1, 1 0, 0 0))'))"
+    },
+    {
+      "line": 9,
+      "sql": "INSERT INTO t2 (geom) VALUES(ST_GeomFromText('LINESTRING (1 1, 1 2, 2 2, 2 1, 1 1)'))"
+    },
+    {
+      "line": 10,
+      "sql": "SELECT ST_OVERLAPS(t1.geom, t2.geom) FROM t1, t2"
+    },
+    {
+      "line": 11,
+      "sql": "DROP TABLE t1, t2"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ST_OVERLAPS(t1.geom, t2.geom)",
+      "0"
+    ],
+    []
+  ]
+}

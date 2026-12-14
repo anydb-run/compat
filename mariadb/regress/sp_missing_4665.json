@@ -1,0 +1,36 @@
+{
+  "name": "sp_missing_4665",
+  "category": "other",
+  "source": "mysql-test/main/sp_missing_4665.test",
+  "statement_li": [
+    {
+      "line": 4,
+      "sql": "create table t (a int)"
+    },
+    {
+      "line": 5,
+      "sql": "create or replace view v as select 1 from t where a"
+    },
+    {
+      "line": 7,
+      "sql": "delete from v where (select g())"
+    },
+    {
+      "line": 8,
+      "sql": "drop view v"
+    },
+    {
+      "line": 9,
+      "sql": "drop table t"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "ERROR 42000: FUNCTION test.g does not exist"
+    ],
+    [],
+    []
+  ]
+}

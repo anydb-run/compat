@@ -1,0 +1,58 @@
+{
+  "name": "contributors",
+  "category": "other",
+  "source": "mysql-test/main/contributors.test",
+  "statement_li": [
+    {
+      "line": 1,
+      "sql": "SHOW CONTRIBUTORS"
+    }
+  ],
+  "expected_li": [
+    [
+      "Name\tLocation\tComment",
+      "Amazon\thttps://www.amazon.com/\tDiamond Sponsor of the MariaDB Foundation",
+      "Acronis\thttps://www.acronis.com/\tPlatinum Sponsor of the MariaDB Foundation",
+      "Alibaba Cloud\thttps://www.alibabacloud.com/\tPlatinum Sponsor of the MariaDB Foundation",
+      "C<onstructor\thttps://www.constructor.org/\tPlatinum Sponsor of the MariaDB Foundation",
+      "Development Bank of Singapore\thttps://www.dbs.com/\tPlatinum Sponsor of the MariaDB Foundation",
+      "Intel\thttps://www.intel.com/\tPlatinum Sponsor of the MariaDB Foundation",
+      "MariaDB plc\thttps://mariadb.com/\tFounding member, Platinum Sponsor of the MariaDB Foundation",
+      "ServiceNow\thttps://servicenow.com/\tPlatinum Sponsor of the MariaDB Foundation",
+      "WebPros\thttps://webpros.com/\tPlatinum Sponsor of the MariaDB Foundation",
+      "IBM\thttps://www.ibm.com/\tGold Sponsor of the MariaDB Foundation",
+      "IONOS\thttps://www.ionos.com/\tGold Sponsor of the MariaDB Foundation",
+      "Automattic\thttps://automattic.com/\tSilver Sponsor of the MariaDB Foundation",
+      "SkySQL\thttps://skysql.com/\tSilver Sponsor of the MariaDB Foundation",
+      "team.blue\thttps://team.blue/\tSilver Sponsor of the MariaDB Foundation",
+      "Tencent Cloud\thttps://cloud.tencent.com/\tSilver Sponsor of the MariaDB Foundation",
+      "Wikimedia Foundation\thttps://www.wikimediafoundation.org/\tSilver Sponsor of the MariaDB Foundation",
+      "Cyber Leo\thttps://cyberleo.com/\tBronze Sponsor of the MariaDB Foundation",
+      "Hetzner\thttps://www.hetzner.com/\tBronze Sponsor of the MariaDB Foundation",
+      "Rumahweb\thttps://rumahweb.com/\tBronze Sponsor of the MariaDB Foundation",
+      "Tasjeel.ae\thttps://tasjeel.ae/\tBronze Sponsor of the MariaDB Foundation",
+      "Galera Cluster\thttps://galeracluster.com/\tSponsor of the MariaDB Foundation",
+      "Percona\thttps://www.percona.com/\tSponsor of the MariaDB Foundation",
+      "Vettabase\thttps://vettabase.com/\tTechnology partner of the MariaDB Foundation",
+      "Booking.com\t\tPrevious Sponsor of the MariaDB Foundation",
+      "Jelastic.com\t\tPrevious Sponsor of the MariaDB Foundation",
+      "Microsoft\t\tPrevious Sponsor of the MariaDB Foundation",
+      "Nexedi\t\tPrevious Sponsor of the MariaDB Foundation",
+      "Open Query\t\tPrevious Sponsor of the MariaDB Foundation",
+      "Planeetta Web Hosting\t\tPrevious Sponsor of the MariaDB Foundation",
+      "SpringbokSQL\t\tPrevious Sponsor of the MariaDB Foundation",
+      "Tencent Games\t\tPrevious Sponsor of the MariaDB Foundation",
+      "Tencent Game DBA\t\tPrevious Sponsor of the MariaDB Foundation",
+      "Tencent TDSQL\t\tPrevious Sponsor of the MariaDB Foundation",
+      "Verkkokauppa\t\tPrevious Sponsor of the MariaDB Foundation",
+      "Virtuozzo\t\tPrevious Sponsor of the MariaDB Foundation",
+      "Visma\t\tPrevious Sponsor of the MariaDB Foundation",
+      "Webyog\t\tPrevious Sponsor of the MariaDB Foundation",
+      "Google\tUSA\tSponsoring encryption, parallel replication and GTID",
+      "Facebook\tUSA\tSponsoring non-blocking API, LIMIT ROWS EXAMINED etc",
+      "Ronald Bradford\tBrisbane, Australia\tEFF contribution for UC2006 Auction",
+      "Sheeri Kritzer\tBoston, Mass. USA\tEFF contribution for UC2006 Auction",
+      "Mark Shuttleworth\tLondon, UK.\tEFF contribution for UC2006 Auction"
+    ]
+  ]
+}

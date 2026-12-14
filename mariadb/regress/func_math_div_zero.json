@@ -1,0 +1,437 @@
+{
+  "name": "func_math_div_zero",
+  "category": "func",
+  "source": "mysql-test/main/func_math_div_zero.test",
+  "statement_li": [
+    {
+      "line": 13,
+      "sql": "SET SESSION sql_mode='ERROR_FOR_DIVISION_BY_ZERO'"
+    },
+    {
+      "line": 15,
+      "sql": "SELECT LOG(10)"
+    },
+    {
+      "line": 16,
+      "sql": "SELECT LN(2.718)"
+    },
+    {
+      "line": 17,
+      "sql": "SELECT LOG2(8)"
+    },
+    {
+      "line": 18,
+      "sql": "SELECT LOG10(100)"
+    },
+    {
+      "line": 19,
+      "sql": "SELECT round(LOG(2, 8), 5)"
+    },
+    {
+      "line": 20,
+      "sql": "SHOW WARNINGS"
+    },
+    {
+      "line": 26,
+      "sql": "SET SESSION sql_mode=''"
+    },
+    {
+      "line": 28,
+      "sql": "SELECT LOG(-1)"
+    },
+    {
+      "line": 29,
+      "sql": "SHOW WARNINGS"
+    },
+    {
+      "line": 32,
+      "sql": "SELECT LN(-1)"
+    },
+    {
+      "line": 33,
+      "sql": "SHOW WARNINGS"
+    },
+    {
+      "line": 38,
+      "sql": "SET SESSION sql_mode='ERROR_FOR_DIVISION_BY_ZERO'"
+    },
+    {
+      "line": 43,
+      "sql": "SELECT LOG(-1)"
+    },
+    {
+      "line": 44,
+      "sql": "SHOW WARNINGS"
+    },
+    {
+      "line": 46,
+      "sql": "SELECT LOG(0)"
+    },
+    {
+      "line": 47,
+      "sql": "SHOW WARNINGS"
+    },
+    {
+      "line": 49,
+      "sql": "SELECT LN(0)"
+    },
+    {
+      "line": 50,
+      "sql": "SHOW WARNINGS"
+    },
+    {
+      "line": 52,
+      "sql": "SELECT LN(-5)"
+    },
+    {
+      "line": 53,
+      "sql": "SHOW WARNINGS"
+    },
+    {
+      "line": 55,
+      "sql": "SELECT LOG2(-1)"
+    },
+    {
+      "line": 56,
+      "sql": "SHOW WARNINGS"
+    },
+    {
+      "line": 58,
+      "sql": "SELECT LOG10(-1)"
+    },
+    {
+      "line": 59,
+      "sql": "SHOW WARNINGS"
+    },
+    {
+      "line": 62,
+      "sql": "SELECT LOG(2, -1)"
+    },
+    {
+      "line": 63,
+      "sql": "SHOW WARNINGS"
+    },
+    {
+      "line": 66,
+      "sql": "SELECT LOG(-2, 10)"
+    },
+    {
+      "line": 67,
+      "sql": "SHOW WARNINGS"
+    },
+    {
+      "line": 70,
+      "sql": "SELECT LOG(1, 10)"
+    },
+    {
+      "line": 71,
+      "sql": "SHOW WARNINGS"
+    },
+    {
+      "line": 78,
+      "sql": "SELECT 1/0"
+    },
+    {
+      "line": 79,
+      "sql": "SHOW WARNINGS"
+    },
+    {
+      "line": 82,
+      "sql": "SELECT 1.0/0.0"
+    },
+    {
+      "line": 83,
+      "sql": "SHOW WARNINGS"
+    },
+    {
+      "line": 86,
+      "sql": "SELECT CAST(1 AS DECIMAL(10,2)) / CAST(0 AS DECIMAL(10,2))"
+    },
+    {
+      "line": 87,
+      "sql": "SHOW WARNINGS"
+    },
+    {
+      "line": 90,
+      "sql": "SELECT '1'/'0'"
+    },
+    {
+      "line": 91,
+      "sql": "SHOW WARNINGS"
+    },
+    {
+      "line": 94,
+      "sql": "SELECT 5 DIV 0"
+    },
+    {
+      "line": 95,
+      "sql": "SHOW WARNINGS"
+    },
+    {
+      "line": 98,
+      "sql": "SELECT '5' DIV '0'"
+    },
+    {
+      "line": 99,
+      "sql": "SHOW WARNINGS"
+    },
+    {
+      "line": 102,
+      "sql": "SELECT 5 MOD 0"
+    },
+    {
+      "line": 103,
+      "sql": "SHOW WARNINGS"
+    },
+    {
+      "line": 106,
+      "sql": "SELECT 5.5e0 MOD 0.0e0"
+    },
+    {
+      "line": 107,
+      "sql": "SHOW WARNINGS"
+    },
+    {
+      "line": 110,
+      "sql": "SELECT CAST(5 AS DECIMAL(10,2)) MOD CAST(0 AS DECIMAL(10,2))"
+    },
+    {
+      "line": 111,
+      "sql": "SHOW WARNINGS"
+    },
+    {
+      "line": 114,
+      "sql": "SELECT '5' MOD '0'"
+    },
+    {
+      "line": 115,
+      "sql": "SHOW WARNINGS"
+    },
+    {
+      "line": 118,
+      "sql": "SELECT MOD(5, 0)"
+    },
+    {
+      "line": 119,
+      "sql": "SHOW WARNINGS"
+    },
+    {
+      "line": 122,
+      "sql": "SELECT MOD(5.5, 0.0)"
+    },
+    {
+      "line": 123,
+      "sql": "SHOW WARNINGS"
+    }
+  ],
+  "expected_li": [
+    [],
+    [
+      "LOG(10)",
+      "2.302585092994046"
+    ],
+    [
+      "LN(2.718)",
+      "0.999896315728952"
+    ],
+    [
+      "LOG2(8)",
+      "3"
+    ],
+    [
+      "LOG10(100)",
+      "2"
+    ],
+    [
+      "round(LOG(2, 8), 5)",
+      "3.00000"
+    ],
+    [
+      "Level\tCode\tMessage"
+    ],
+    [],
+    [
+      "LOG(-1)",
+      "NULL"
+    ],
+    [
+      "Level\tCode\tMessage"
+    ],
+    [
+      "LN(-1)",
+      "NULL"
+    ],
+    [
+      "Level\tCode\tMessage"
+    ],
+    [],
+    [
+      "LOG(-1)",
+      "NULL"
+    ],
+    [
+      "Level\tCode\tMessage",
+      "Warning\t3047\tInvalid argument error: -1 in function log."
+    ],
+    [
+      "LOG(0)",
+      "NULL"
+    ],
+    [
+      "Level\tCode\tMessage",
+      "Warning\t3047\tInvalid argument error: 0 in function log."
+    ],
+    [
+      "LN(0)",
+      "NULL"
+    ],
+    [
+      "Level\tCode\tMessage",
+      "Warning\t3047\tInvalid argument error: 0 in function ln."
+    ],
+    [
+      "LN(-5)",
+      "NULL"
+    ],
+    [
+      "Level\tCode\tMessage",
+      "Warning\t3047\tInvalid argument error: -5 in function ln."
+    ],
+    [
+      "LOG2(-1)",
+      "NULL"
+    ],
+    [
+      "Level\tCode\tMessage",
+      "Warning\t3047\tInvalid argument error: -1 in function log2."
+    ],
+    [
+      "LOG10(-1)",
+      "NULL"
+    ],
+    [
+      "Level\tCode\tMessage",
+      "Warning\t3047\tInvalid argument error: -1 in function log10."
+    ],
+    [
+      "LOG(2, -1)",
+      "NULL"
+    ],
+    [
+      "Level\tCode\tMessage",
+      "Warning\t3047\tInvalid argument error: -1 in function log."
+    ],
+    [
+      "LOG(-2, 10)",
+      "NULL"
+    ],
+    [
+      "Level\tCode\tMessage",
+      "Warning\t3047\tInvalid argument error: -2 in function log."
+    ],
+    [
+      "LOG(1, 10)",
+      "NULL"
+    ],
+    [
+      "Level\tCode\tMessage",
+      "Warning\t3047\tInvalid argument error: 1 in function log."
+    ],
+    [
+      "1/0",
+      "NULL"
+    ],
+    [
+      "Level\tCode\tMessage",
+      "Warning\t1365\tDivision by 0"
+    ],
+    [
+      "1.0/0.0",
+      "NULL"
+    ],
+    [
+      "Level\tCode\tMessage",
+      "Warning\t1365\tDivision by 0"
+    ],
+    [
+      "CAST(1 AS DECIMAL(10,2)) / CAST(0 AS DECIMAL(10,2))",
+      "NULL"
+    ],
+    [
+      "Level\tCode\tMessage",
+      "Warning\t1365\tDivision by 0"
+    ],
+    [
+      "'1'/'0'",
+      "NULL"
+    ],
+    [
+      "Level\tCode\tMessage",
+      "Warning\t1365\tDivision by 0"
+    ],
+    [
+      "5 DIV 0",
+      "NULL"
+    ],
+    [
+      "Level\tCode\tMessage",
+      "Warning\t1365\tDivision by 0"
+    ],
+    [
+      "'5' DIV '0'",
+      "NULL"
+    ],
+    [
+      "Level\tCode\tMessage",
+      "Warning\t1365\tDivision by 0"
+    ],
+    [
+      "5 MOD 0",
+      "NULL"
+    ],
+    [
+      "Level\tCode\tMessage",
+      "Warning\t1365\tDivision by 0"
+    ],
+    [
+      "5.5e0 MOD 0.0e0",
+      "NULL"
+    ],
+    [
+      "Level\tCode\tMessage",
+      "Warning\t1365\tDivision by 0"
+    ],
+    [
+      "CAST(5 AS DECIMAL(10,2)) MOD CAST(0 AS DECIMAL(10,2))",
+      "NULL"
+    ],
+    [
+      "Level\tCode\tMessage",
+      "Warning\t1365\tDivision by 0"
+    ],
+    [
+      "'5' MOD '0'",
+      "NULL"
+    ],
+    [
+      "Level\tCode\tMessage",
+      "Warning\t1365\tDivision by 0"
+    ],
+    [
+      "MOD(5, 0)",
+      "NULL"
+    ],
+    [
+      "Level\tCode\tMessage",
+      "Warning\t1365\tDivision by 0"
+    ],
+    [
+      "MOD(5.5, 0.0)",
+      "NULL"
+    ],
+    [
+      "Level\tCode\tMessage",
+      "Warning\t1365\tDivision by 0"
+    ]
+  ]
+}

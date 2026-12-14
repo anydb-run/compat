@@ -1,0 +1,17 @@
+{
+  "name": "wolfssl",
+  "category": "other",
+  "source": "mysql-test/main/wolfssl.test",
+  "statement_li": [
+    {
+      "line": 6,
+      "sql": "SELECT @@ssl_cipher"
+    }
+  ],
+  "expected_li": [
+    [
+      "@@ssl_cipher",
+      "ECDHE-RSA-AES256-GCM-SHA384"
+    ]
+  ]
+}

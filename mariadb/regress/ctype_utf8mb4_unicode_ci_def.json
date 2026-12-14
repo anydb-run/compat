@@ -1,0 +1,140 @@
+{
+  "name": "ctype_utf8mb4_unicode_ci_def",
+  "category": "type",
+  "source": "mysql-test/main/ctype_utf8mb4_unicode_ci_def.test",
+  "statement_li": [
+    {
+      "line": 9,
+      "sql": "CREATE TABLE t1 ENGINE=MyISAM WITH SYSTEM VERSIONING AS SELECT 0"
+    },
+    {
+      "line": 10,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 27,
+      "sql": "SET NAMES DEFAULT COLLATE latin1_bin"
+    },
+    {
+      "line": 28,
+      "sql": "SELECT @@character_set_connection, @@collation_connection, @@character_set_results"
+    },
+    {
+      "line": 30,
+      "sql": "SET NAMES DEFAULT COLLATE utf8mb4_bin"
+    },
+    {
+      "line": 31,
+      "sql": "SELECT @@character_set_connection, @@collation_connection, @@character_set_results"
+    },
+    {
+      "line": 33,
+      "sql": "SET NAMES DEFAULT COLLATE uca1400_ai_ci"
+    },
+    {
+      "line": 34,
+      "sql": "SELECT @@character_set_connection, @@collation_connection, @@character_set_results"
+    },
+    {
+      "line": 36,
+      "sql": "SET @@global.character_set_client=latin1"
+    },
+    {
+      "line": 37,
+      "sql": "SET NAMES DEFAULT"
+    },
+    {
+      "line": 38,
+      "sql": "SELECT @@character_set_connection, @@collation_connection, @@character_set_results"
+    },
+    {
+      "line": 40,
+      "sql": "SET @@global.character_set_client=utf8mb3"
+    },
+    {
+      "line": 41,
+      "sql": "SET NAMES DEFAULT"
+    },
+    {
+      "line": 42,
+      "sql": "SELECT @@character_set_connection, @@collation_connection, @@character_set_results"
+    },
+    {
+      "line": 44,
+      "sql": "SET @@global.character_set_client=DEFAULT"
+    },
+    {
+      "line": 45,
+      "sql": "SET NAMES DEFAULT"
+    },
+    {
+      "line": 46,
+      "sql": "SELECT @@character_set_connection, @@collation_connection, @@character_set_results"
+    },
+    {
+      "line": 48,
+      "sql": "SET NAMES DEFAULT"
+    },
+    {
+      "line": 49,
+      "sql": "SELECT @@character_set_connection, @@collation_connection, @@character_set_results"
+    },
+    {
+      "line": 51,
+      "sql": "SET NAMES DEFAULT COLLATE DEFAULT"
+    },
+    {
+      "line": 52,
+      "sql": "SELECT @@character_set_connection, @@collation_connection, @@character_set_results"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "ERROR 42000: COLLATION 'latin1_bin' is not valid for CHARACTER SET 'utf8mb4'"
+    ],
+    [
+      "@@character_set_connection\t@@collation_connection\t@@character_set_results",
+      "latin1\tlatin1_swedish_ci\tlatin1"
+    ],
+    [],
+    [
+      "@@character_set_connection\t@@collation_connection\t@@character_set_results",
+      "utf8mb4\tutf8mb4_bin\tutf8mb4"
+    ],
+    [],
+    [
+      "@@character_set_connection\t@@collation_connection\t@@character_set_results",
+      "utf8mb4\tutf8mb4_uca1400_ai_ci\tutf8mb4"
+    ],
+    [],
+    [],
+    [
+      "@@character_set_connection\t@@collation_connection\t@@character_set_results",
+      "latin1\tlatin1_swedish_ci\tlatin1"
+    ],
+    [],
+    [],
+    [
+      "@@character_set_connection\t@@collation_connection\t@@character_set_results",
+      "utf8mb3\tutf8mb3_uca1400_ai_ci\tutf8mb3"
+    ],
+    [],
+    [],
+    [
+      "@@character_set_connection\t@@collation_connection\t@@character_set_results",
+      "utf8mb4\tutf8mb4_uca1400_ai_ci\tutf8mb4"
+    ],
+    [],
+    [
+      "@@character_set_connection\t@@collation_connection\t@@character_set_results",
+      "utf8mb4\tutf8mb4_uca1400_ai_ci\tutf8mb4"
+    ],
+    [],
+    [
+      "@@character_set_connection\t@@collation_connection\t@@character_set_results",
+      "utf8mb4\tutf8mb4_uca1400_ai_ci\tutf8mb4"
+    ]
+  ]
+}

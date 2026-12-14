@@ -1,0 +1,592 @@
+{
+  "name": "vector_funcs",
+  "category": "other",
+  "source": "mysql-test/main/vector_funcs.test",
+  "statement_li": [
+    {
+      "line": 1,
+      "sql": "create table t1 (id int auto_increment primary key, v vector(5) not null, vector index (v))"
+    },
+    {
+      "line": 3,
+      "sql": "insert t1 (v) values (x'e360d63ebe554f3fcdbc523f4522193f5236083d'),\n                     (x'f511303f72224a3fdd05fe3eb22a133ffae86a3f'),\n                     (x'f09baa3ea172763f123def3e0c7fe53e288bf33e'),\n                     (x'b97a523f2a193e3eb4f62e3f2d23583e9dd60d3f'),\n                     (x'f7c5df3e984b2b3e65e59d3d7376db3eac63773e'),\n                     (x'de01453ffa486d3f10aa4d3fdd66813c71cb163f'),\n                     (x'76edfc3e4b57243f10f8423fb158713f020bda3e'),\n                     (x'56926c3fdf098d3e2c8c5e3d1ad4953daa9d0b3e'),\n                     (x'7b713f3e5258323f80d1113d673b2b3f66e3583f'),\n                     (x'6ca1d43e9df91b3fe580da3e1c247d3f147cf33e')"
+    },
+    {
+      "line": 15,
+      "sql": "select vec_totext(x'aabbcc')"
+    },
+    {
+      "line": 16,
+      "sql": "select vec_totext(x'0000f07f')"
+    },
+    {
+      "line": 17,
+      "sql": "select vec_totext(x'0000f0ff')"
+    },
+    {
+      "line": 18,
+      "sql": "select vec_totext(x'0000807f')"
+    },
+    {
+      "line": 19,
+      "sql": "select vec_totext(x'000080ff')"
+    },
+    {
+      "line": 21,
+      "sql": "select hex(vec_fromtext('[\"a\"]'))"
+    },
+    {
+      "line": 22,
+      "sql": "select hex(vec_fromtext('[]'))"
+    },
+    {
+      "line": 23,
+      "sql": "select hex(vec_fromtext('[\"a\"]'))"
+    },
+    {
+      "line": 24,
+      "sql": "select hex(vec_fromtext('[{\"a\": \"b\"}]'))"
+    },
+    {
+      "line": 25,
+      "sql": "select hex(vec_fromtext('[null]'))"
+    },
+    {
+      "line": 26,
+      "sql": "select hex(vec_fromtext('[1, null]'))"
+    },
+    {
+      "line": 27,
+      "sql": "select hex(vec_fromtext('[1, [\"a\"]]'))"
+    },
+    {
+      "line": 28,
+      "sql": "select hex(vec_fromtext('[1, [2]]'))"
+    },
+    {
+      "line": 29,
+      "sql": "select hex(vec_fromtext('{\"a\":\"b\"}'))"
+    },
+    {
+      "line": 30,
+      "sql": "select hex(vec_fromtext('[1, 2, \"z\", 3]'))"
+    },
+    {
+      "line": 31,
+      "sql": "select hex(vec_fromtext('[1, 2, 3'))"
+    },
+    {
+      "line": 32,
+      "sql": "select hex(vec_fromtext('1, 2, 3]'))"
+    },
+    {
+      "line": 35,
+      "sql": "select hex(vec_fromtext('[]'))"
+    },
+    {
+      "line": 36,
+      "sql": "select vec_totext(x'')"
+    },
+    {
+      "line": 38,
+      "sql": "select id, vec_totext(t1.v) as a, vec_totext(vec_fromtext(vec_totext(t1.v))) as b,\n       vec_distance_euclidean(t1.v, vec_fromtext(vec_totext(t1.v))) < 0.000001 as c\nfrom t1"
+    },
+    {
+      "line": 42,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 44,
+      "sql": "create table t1 as select vec_totext(x'55555555') x"
+    },
+    {
+      "line": 45,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 46,
+      "sql": "select * from t1"
+    },
+    {
+      "line": 47,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 52,
+      "sql": "select vec_fromtext(NULL)"
+    },
+    {
+      "line": 57,
+      "sql": "select vec_totext(0x77777777)"
+    },
+    {
+      "line": 58,
+      "sql": "select hex(vec_fromtext('[5.01922e33]'))"
+    },
+    {
+      "line": 63,
+      "sql": "create table t (v vector(1))"
+    },
+    {
+      "line": 64,
+      "sql": "insert into t values (vec_fromtext('[0.93]'))"
+    },
+    {
+      "line": 65,
+      "sql": "select vec_fromtext(v) from t"
+    },
+    {
+      "line": 66,
+      "sql": "drop table t"
+    },
+    {
+      "line": 68,
+      "sql": "select vec_fromtext(0x00000000)"
+    },
+    {
+      "line": 73,
+      "sql": "select vec_totext(`null`) from (values (null),(0x00000000)) x"
+    },
+    {
+      "line": 78,
+      "sql": "select 0x31313131 in ('1111', vec_fromtext('[1]'))"
+    },
+    {
+      "line": 86,
+      "sql": "create table t1 (a int primary key, b vector(5) not null, vector index (b) distance=euclidean)"
+    },
+    {
+      "line": 87,
+      "sql": "insert t1 values (0,vec_fromtext('[1,2,3,4,5]')), (1,vec_fromtext('[2,2,3,4,5]')),\n                 (2,vec_fromtext('[1,3,3,4,5]')), (3,vec_fromtext('[1,2,4,4,5]')),\n                 (4,vec_fromtext('[1,2,4,5,5]'))"
+    },
+    {
+      "line": 90,
+      "sql": "create table t2 (c int primary key, d vector(5) not null, vector index (d) distance=cosine)"
+    },
+    {
+      "line": 91,
+      "sql": "insert t2 select * from t1"
+    },
+    {
+      "line": 92,
+      "sql": "create table t3 (e int primary key, f vector(5) not null)"
+    },
+    {
+      "line": 93,
+      "sql": "insert t3 select * from t1"
+    },
+    {
+      "line": 96,
+      "sql": "select a,c,vec_distance(b,d),vec_distance_euclidean(b,d) from t1, t2 where a=(c+11)*13%5",
+      "replace_regex_li": [
+        {
+          "from": "(\\.\\d{5})\\d+",
+          "to": "\\1"
+        }
+      ]
+    },
+    {
+      "line": 98,
+      "sql": "select a,c,vec_distance(d,b),vec_distance_cosine(b,d) from t1, t2 where a=(c+11)*13%5",
+      "replace_regex_li": [
+        {
+          "from": "(\\.\\d{5})\\d+",
+          "to": "\\1"
+        }
+      ]
+    },
+    {
+      "line": 100,
+      "sql": "select a,e,vec_distance(b,f),vec_distance_euclidean(b,f) from t1, t3 where a=(e+11)*13%5",
+      "replace_regex_li": [
+        {
+          "from": "(\\.\\d{5})\\d+",
+          "to": "\\1"
+        }
+      ]
+    },
+    {
+      "line": 102,
+      "sql": "select e,c,vec_distance(f,d),vec_distance_cosine(d,f) from t2, t3 where e=(c+11)*13%5",
+      "replace_regex_li": [
+        {
+          "from": "(\\.\\d{5})\\d+",
+          "to": "\\1"
+        }
+      ]
+    },
+    {
+      "line": 104,
+      "sql": "select a,vec_distance(b,vec_fromtext('[5,4,3,2,1]')),vec_distance_euclidean(b,vec_fromtext('[5,4,3,2,1]')) from t1",
+      "replace_regex_li": [
+        {
+          "from": "(\\.\\d{5})\\d+",
+          "to": "\\1"
+        }
+      ]
+    },
+    {
+      "line": 106,
+      "sql": "select c,vec_distance(d,vec_fromtext('[5,4,3,2,1]')),vec_distance_cosine(d,vec_fromtext('[5,4,3,2,1]')) from t2",
+      "replace_regex_li": [
+        {
+          "from": "(\\.\\d{5})\\d+",
+          "to": "\\1"
+        }
+      ]
+    },
+    {
+      "line": 108,
+      "sql": "select e,vec_distance(f,vec_fromtext('[5,4,3,2,1]')) from t3"
+    },
+    {
+      "line": 110,
+      "sql": "drop table t1, t2, t3"
+    },
+    {
+      "line": 115,
+      "sql": "create table t1 (a vector(1) not null, vector(a))"
+    },
+    {
+      "line": 116,
+      "sql": "create algorithm=temptable view v1 as select * from t1"
+    },
+    {
+      "line": 117,
+      "sql": "select * from v1 where vec_distance(a,0x30303030) > 0"
+    },
+    {
+      "line": 118,
+      "sql": "drop view v1"
+    },
+    {
+      "line": 119,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 124,
+      "sql": "create table t (v vector(1) not null, vector(v))"
+    },
+    {
+      "line": 125,
+      "sql": "insert t values (0x31313131),(0x32323232)"
+    },
+    {
+      "line": 126,
+      "sql": "select v from t having vec_distance(v,0x30303030) > 0"
+    },
+    {
+      "line": 127,
+      "sql": "drop table t"
+    },
+    {
+      "line": 132,
+      "sql": "create table t (id int primary key default 1, v vector(1) not null default 0x30303030, vector(v), d float)"
+    },
+    {
+      "line": 133,
+      "sql": "create trigger tr before insert on t for each row set new.d = vec_distance(new.v,0x30303030)"
+    },
+    {
+      "line": 134,
+      "sql": "insert t (v) values (0x31313131)"
+    },
+    {
+      "line": 136,
+      "sql": "select vec_distance(default(v), 0x31313131) from t",
+      "replace_regex_li": [
+        {
+          "from": "(\\.\\d{5})\\d+",
+          "to": "\\1"
+        }
+      ]
+    },
+    {
+      "line": 137,
+      "sql": "insert t (v) values (0x32323232) on duplicate key update d=vec_distance(values(v), 0x31313131)"
+    },
+    {
+      "line": 138,
+      "sql": "drop table t"
+    },
+    {
+      "line": 143,
+      "sql": "create table t (x vector(1) not null, vector(x))"
+    },
+    {
+      "line": 144,
+      "sql": "insert into t values (0x31313131),(0x32323232)"
+    },
+    {
+      "line": 145,
+      "sql": "create algorithm=temptable view v as select * from t"
+    },
+    {
+      "line": 146,
+      "sql": "select * from v order by vec_distance(0x30303030, x)"
+    },
+    {
+      "line": 147,
+      "sql": "drop view v"
+    },
+    {
+      "line": 148,
+      "sql": "drop table t"
+    },
+    {
+      "line": 154,
+      "sql": "select vec_distance(value(key_cache_name), 0x30303030) from information_schema.key_caches"
+    },
+    {
+      "line": 159,
+      "sql": "create table t as select vec_fromtext('[1,2,3]') as v"
+    },
+    {
+      "line": 160,
+      "sql": "show create table t"
+    },
+    {
+      "line": 161,
+      "sql": "drop table t"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "vec_totext(x'aabbcc')",
+      "NULL"
+    ],
+    [
+      "vec_totext(x'0000f07f')",
+      "[NaN]"
+    ],
+    [
+      "vec_totext(x'0000f0ff')",
+      "[NaN]"
+    ],
+    [
+      "vec_totext(x'0000807f')",
+      "[Inf]"
+    ],
+    [
+      "vec_totext(x'000080ff')",
+      "[-Inf]"
+    ],
+    [
+      "hex(vec_fromtext('[\"a\"]'))",
+      "NULL"
+    ],
+    [
+      "hex(vec_fromtext('[]'))"
+    ],
+    [
+      "hex(vec_fromtext('[\"a\"]'))",
+      "NULL"
+    ],
+    [
+      "hex(vec_fromtext('[{\"a\": \"b\"}]'))",
+      "NULL"
+    ],
+    [
+      "hex(vec_fromtext('[null]'))",
+      "NULL"
+    ],
+    [
+      "hex(vec_fromtext('[1, null]'))",
+      "NULL"
+    ],
+    [
+      "hex(vec_fromtext('[1, [\"a\"]]'))",
+      "NULL"
+    ],
+    [
+      "hex(vec_fromtext('[1, [2]]'))",
+      "NULL"
+    ],
+    [
+      "hex(vec_fromtext('{\"a\":\"b\"}'))",
+      "NULL"
+    ],
+    [
+      "hex(vec_fromtext('[1, 2, \"z\", 3]'))",
+      "NULL"
+    ],
+    [
+      "hex(vec_fromtext('[1, 2, 3'))",
+      "NULL"
+    ],
+    [
+      "hex(vec_fromtext('1, 2, 3]'))",
+      "NULL"
+    ],
+    [
+      "hex(vec_fromtext('[]'))"
+    ],
+    [
+      "vec_totext(x'')",
+      "[]"
+    ],
+    [
+      "id\ta\tb\tc",
+      "1\t[0.418708,0.809902,0.823193,0.598179,0.0332549]\t[0.418708,0.809902,0.823193,0.598179,0.0332549]\t1",
+      "2\t[0.687774,0.789588,0.496138,0.57487,0.917617]\t[0.687774,0.789588,0.496138,0.57487,0.917617]\t1",
+      "3\t[0.333221,0.962687,0.467263,0.448235,0.475671]\t[0.333221,0.962687,0.467263,0.448235,0.475671]\t1",
+      "4\t[0.822185,0.185643,0.683452,0.211072,0.554056]\t[0.822185,0.185643,0.683452,0.211072,0.554056]\t1",
+      "5\t[0.437057,0.167281,0.0770977,0.428638,0.241591]\t[0.437057,0.167281,0.0770977,0.428638,0.241591]\t1",
+      "6\t[0.76956,0.926895,0.803376,0.0157961,0.589042]\t[0.76956,0.926895,0.803376,0.0157961,0.589042]\t1",
+      "7\t[0.493999,0.641957,0.761598,0.94276,0.425865]\t[0.493999,0.641957,0.761598,0.94276,0.425865]\t1",
+      "8\t[0.924108,0.275466,0.0543329,0.0731585,0.136344]\t[0.924108,0.275466,0.0543329,0.0731585,0.136344]\t1",
+      "9\t[0.186956,0.69666,0.0356002,0.668875,0.84722]\t[0.186956,0.69666,0.0356002,0.668875,0.84722]\t1",
+      "10\t[0.415294,0.609278,0.426765,0.988832,0.475556]\t[0.415294,0.609278,0.426765,0.988832,0.475556]\t1"
+    ],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `x` varchar(15) CHARACTER SET latin1 COLLATE latin1_swedish_ci DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    [
+      "x",
+      "[1.46602e13]"
+    ],
+    [],
+    [
+      "vec_fromtext(NULL)",
+      "NULL"
+    ],
+    [
+      "vec_totext(0x77777777)",
+      "[5.01922e33]"
+    ],
+    [
+      "hex(vec_fromtext('[5.01922e33]'))",
+      "NULL"
+    ],
+    [],
+    [],
+    [
+      "vec_fromtext(v)",
+      "NULL"
+    ],
+    [],
+    [
+      "vec_fromtext(0x00000000)",
+      "NULL"
+    ],
+    [
+      "vec_totext(`null`)",
+      "NULL",
+      "[0]"
+    ],
+    [
+      "0x31313131 in ('1111', vec_fromtext('[1]'))",
+      "1"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a\tc\tvec_distance(b,d)\tvec_distance_euclidean(b,d)",
+      "3\t0\t1\t1",
+      "1\t1\t0\t0",
+      "4\t2\t1.73205\t1.73205",
+      "2\t3\t1.41421\t1.41421",
+      "0\t4\t1.41421\t1.41421"
+    ],
+    [
+      "a\tc\tvec_distance(d,b)\tvec_distance_cosine(b,d)",
+      "3\t0\t0.00676\t0.00676",
+      "1\t1\t0\t0",
+      "4\t2\t0.01943\t0.01943",
+      "2\t3\t0.01626\t0.01626",
+      "0\t4\t0.00784\t0.00784"
+    ],
+    [
+      "a\te\tvec_distance(b,f)\tvec_distance_euclidean(b,f)",
+      "3\t0\t1\t1",
+      "1\t1\t0\t0",
+      "4\t2\t1.73205\t1.73205",
+      "2\t3\t1.41421\t1.41421",
+      "0\t4\t1.41421\t1.41421"
+    ],
+    [
+      "e\tc\tvec_distance(f,d)\tvec_distance_cosine(d,f)",
+      "3\t0\t0.00676\t0.00676",
+      "1\t1\t0\t0",
+      "4\t2\t0.01943\t0.01943",
+      "2\t3\t0.01626\t0.01626",
+      "0\t4\t0.00784\t0.00784"
+    ],
+    [
+      "a\tvec_distance(b,vec_fromtext('[5,4,3,2,1]'))\tvec_distance_euclidean(b,vec_fromtext('[5,4,3,2,1]'))",
+      "0\t6.32455\t6.32455",
+      "1\t5.74456\t5.74456",
+      "2\t6.08276\t6.08276",
+      "3\t6.40312\t6.40312",
+      "4\t6.78232\t6.78232"
+    ],
+    [
+      "c\tvec_distance(d,vec_fromtext('[5,4,3,2,1]'))\tvec_distance_cosine(d,vec_fromtext('[5,4,3,2,1]'))",
+      "0\t0.36363\t0.36363",
+      "1\t0.29178\t0.29178",
+      "2\t0.32109\t0.32109",
+      "3\t0.34926\t0.34926",
+      "4\t0.35989\t0.35989"
+    ],
+    [
+      "ERROR HY000: Cannot determine distance type for VEC_DISTANCE, index is not found"
+    ],
+    [],
+    [],
+    [],
+    [
+      "a"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "v",
+      "1111",
+      "2222"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "vec_distance(default(v), 0x31313131)",
+      "0.00000"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "x",
+      "1111",
+      "2222"
+    ],
+    [],
+    [],
+    [
+      "ERROR HY000: Cannot determine distance type for VEC_DISTANCE, index is not found"
+    ],
+    [],
+    [
+      "Table\tCreate Table",
+      "t\tCREATE TABLE `t` (",
+      "  `v` vector(3) DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    []
+  ]
+}

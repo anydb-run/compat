@@ -1,0 +1,813 @@
+{
+  "name": "func_format",
+  "category": "func",
+  "source": "mysql-test/main/func_format.test",
+  "statement_li": [
+    {
+      "line": 9,
+      "sql": "SELECT format_pico_time(NULL)"
+    },
+    {
+      "line": 11,
+      "sql": "SELECT format_pico_time(0)"
+    },
+    {
+      "line": 13,
+      "sql": "SELECT format_pico_time(1)"
+    },
+    {
+      "line": 15,
+      "sql": "SELECT format_pico_time(999)"
+    },
+    {
+      "line": 17,
+      "sql": "SELECT format_pico_time(1000)"
+    },
+    {
+      "line": 19,
+      "sql": "SELECT format_pico_time(1001)"
+    },
+    {
+      "line": 21,
+      "sql": "SELECT format_pico_time(999999)"
+    },
+    {
+      "line": 23,
+      "sql": "SELECT format_pico_time(1000000)"
+    },
+    {
+      "line": 25,
+      "sql": "SELECT format_pico_time(1000001)"
+    },
+    {
+      "line": 27,
+      "sql": "SELECT format_pico_time(1010000)"
+    },
+    {
+      "line": 29,
+      "sql": "SELECT format_pico_time(987654321)"
+    },
+    {
+      "line": 31,
+      "sql": "SELECT format_pico_time(1000000000)"
+    },
+    {
+      "line": 33,
+      "sql": "SELECT format_pico_time(999876000000)"
+    },
+    {
+      "line": 35,
+      "sql": "SELECT format_pico_time(999999999999)"
+    },
+    {
+      "line": 37,
+      "sql": "SELECT format_pico_time(1000000000000)"
+    },
+    {
+      "line": 39,
+      "sql": "SELECT format_pico_time(59000000000000)"
+    },
+    {
+      "line": 41,
+      "sql": "SELECT format_pico_time(60000000000000)"
+    },
+    {
+      "line": 43,
+      "sql": "SELECT format_pico_time(3549000000000000)"
+    },
+    {
+      "line": 45,
+      "sql": "SELECT format_pico_time(3599000000000000)"
+    },
+    {
+      "line": 47,
+      "sql": "SELECT format_pico_time(3600000000000000)"
+    },
+    {
+      "line": 49,
+      "sql": "SELECT format_pico_time(power(2, 63))"
+    },
+    {
+      "line": 51,
+      "sql": "SELECT format_pico_time((power(2, 63) - 1) * 2 + 1)"
+    },
+    {
+      "line": 53,
+      "sql": "SELECT format_pico_time(36000000.495523)"
+    },
+    {
+      "line": 55,
+      "sql": "SELECT format_pico_time(1000 * pow(10,12) * 86400)"
+    },
+    {
+      "line": 57,
+      "sql": "SELECT format_pico_time(86400000000000000000)"
+    },
+    {
+      "line": 59,
+      "sql": "SELECT format_pico_time(86400000000000000000+5000)"
+    },
+    {
+      "line": 63,
+      "sql": "SELECT format_pico_time(1010000 * -1)"
+    },
+    {
+      "line": 67,
+      "sql": "SELECT format_pico_time(8650000000000000000099)"
+    },
+    {
+      "line": 69,
+      "sql": "SELECT format_pico_time(-8650000000000000000099)"
+    },
+    {
+      "line": 71,
+      "sql": "SELECT format_pico_time(8640000000000000000099 * 2)"
+    },
+    {
+      "line": 76,
+      "sql": "SELECT format_pico_time(\"foo\")"
+    },
+    {
+      "line": 78,
+      "sql": "SELECT format_pico_time(\"\")"
+    },
+    {
+      "line": 80,
+      "sql": "SELECT format_pico_time(\"118059162071741143500099\")"
+    },
+    {
+      "line": 82,
+      "sql": "SELECT format_pico_time(\"-118059162071741143500099\")"
+    },
+    {
+      "line": 85,
+      "sql": "SELECT format_pico_time(\"40000 * 2000\")"
+    },
+    {
+      "line": 87,
+      "sql": "SELECT format_pico_time(\"40000 foo 2000\")"
+    },
+    {
+      "line": 90,
+      "sql": "USE test"
+    },
+    {
+      "line": 92,
+      "sql": "CREATE TABLE timer_waits (id VARCHAR(10), wait BIGINT UNSIGNED DEFAULT NULL) DEFAULT CHARSET = utf8mb4"
+    },
+    {
+      "line": 95,
+      "sql": "INSERT INTO timer_waits VALUES ('1 sec',          1000000000000)"
+    },
+    {
+      "line": 96,
+      "sql": "INSERT INTO timer_waits VALUES ('1 min',         60000000000000)"
+    },
+    {
+      "line": 97,
+      "sql": "INSERT INTO timer_waits VALUES ('1 hour',      3600000000000000)"
+    },
+    {
+      "line": 98,
+      "sql": "INSERT INTO timer_waits VALUES ('1 day',      86400000000000000)"
+    },
+    {
+      "line": 99,
+      "sql": "INSERT INTO timer_waits VALUES ('100 days', 8640000000000000000)"
+    },
+    {
+      "line": 101,
+      "sql": "SELECT id, format_pico_time(wait), wait FROM timer_waits"
+    },
+    {
+      "line": 103,
+      "sql": "SELECT sum(wait), format_pico_time(sum(wait)) FROM timer_waits"
+    },
+    {
+      "line": 105,
+      "sql": "SELECT avg(wait), format_pico_time(avg(wait)) FROM timer_waits"
+    },
+    {
+      "line": 107,
+      "sql": "SELECT min(wait), format_pico_time(min(wait)) FROM timer_waits"
+    },
+    {
+      "line": 109,
+      "sql": "SELECT max(wait), format_pico_time(max(wait)) FROM timer_waits"
+    },
+    {
+      "line": 111,
+      "sql": "DROP TABLE timer_waits"
+    },
+    {
+      "line": 114,
+      "sql": "SELECT format_pico_time(3e9)"
+    },
+    {
+      "line": 116,
+      "sql": "SELECT format_pico_time(4e6)"
+    },
+    {
+      "line": 118,
+      "sql": "SELECT format_pico_time(5e3)"
+    },
+    {
+      "line": 120,
+      "sql": "SELECT format_pico_time(6e2)"
+    },
+    {
+      "line": 131,
+      "sql": "SELECT format_bytes(NULL)"
+    },
+    {
+      "line": 133,
+      "sql": "SELECT format_bytes(0)"
+    },
+    {
+      "line": 135,
+      "sql": "SELECT format_bytes(1)"
+    },
+    {
+      "line": 137,
+      "sql": "SELECT format_bytes(1023)"
+    },
+    {
+      "line": 139,
+      "sql": "SELECT format_bytes(1024)"
+    },
+    {
+      "line": 141,
+      "sql": "SELECT format_bytes(1025)"
+    },
+    {
+      "line": 143,
+      "sql": "SELECT format_bytes(1024 * 1024 - 200)"
+    },
+    {
+      "line": 145,
+      "sql": "SELECT format_bytes(1024 * 1024 - 1)"
+    },
+    {
+      "line": 147,
+      "sql": "SELECT format_bytes(1024 * 1024)"
+    },
+    {
+      "line": 149,
+      "sql": "SELECT format_bytes(1024 * 1024 + 1)"
+    },
+    {
+      "line": 151,
+      "sql": "SELECT format_bytes(1024 * 1024 + 200)"
+    },
+    {
+      "line": 153,
+      "sql": "SELECT format_bytes(1024 * 1024 * 1024 - 1)"
+    },
+    {
+      "line": 155,
+      "sql": "SELECT format_bytes(1024 * 1024 * 1024)"
+    },
+    {
+      "line": 157,
+      "sql": "SELECT format_bytes(1024 * 1024 * 1024 + 1)"
+    },
+    {
+      "line": 159,
+      "sql": "SELECT format_bytes(1024 * 1024 * 1024 * 1024 - 1)"
+    },
+    {
+      "line": 161,
+      "sql": "SELECT format_bytes(1024 * 1024 * 1024 * 1024)"
+    },
+    {
+      "line": 163,
+      "sql": "SELECT format_bytes(1024 * 1024 * 1024 * 1024 + 1)"
+    },
+    {
+      "line": 165,
+      "sql": "SELECT format_bytes(1024 * 1024 * 1024 * 1024 * 1024 - 1)"
+    },
+    {
+      "line": 167,
+      "sql": "SELECT format_bytes(1024 * 1024 * 1024 * 1024 * 1024)"
+    },
+    {
+      "line": 169,
+      "sql": "SELECT format_bytes(1024 * 1024 * 1024 * 1024 * 1024 + 1)"
+    },
+    {
+      "line": 171,
+      "sql": "SELECT format_bytes(power(2, 63))"
+    },
+    {
+      "line": 175,
+      "sql": "SELECT format_bytes(1152921504606846976-1)"
+    },
+    {
+      "line": 178,
+      "sql": "SELECT format_bytes(1180591620717411434000)"
+    },
+    {
+      "line": 182,
+      "sql": "SELECT format_bytes(1024 * 1024 * -1)"
+    },
+    {
+      "line": 186,
+      "sql": "SELECT format_bytes(118059162071741143500099)"
+    },
+    {
+      "line": 188,
+      "sql": "SELECT format_bytes(-118059162071741143500099)"
+    },
+    {
+      "line": 190,
+      "sql": "SELECT format_bytes(pow(2,400))"
+    },
+    {
+      "line": 194,
+      "sql": "SELECT format_bytes((pow(2, 63) - 1) * 2 + 1)"
+    },
+    {
+      "line": 198,
+      "sql": "SELECT format_bytes(\"foo\")"
+    },
+    {
+      "line": 200,
+      "sql": "SELECT format_bytes(\"\")"
+    },
+    {
+      "line": 202,
+      "sql": "SELECT format_bytes(\"118059162071741143500099\")"
+    },
+    {
+      "line": 204,
+      "sql": "SELECT format_bytes(\"-118059162071741143500099\")"
+    },
+    {
+      "line": 207,
+      "sql": "SELECT format_bytes(\"40000 * 2000\")"
+    },
+    {
+      "line": 209,
+      "sql": "SELECT format_bytes(\"40000 foo 2000\")"
+    },
+    {
+      "line": 212,
+      "sql": "USE test"
+    },
+    {
+      "line": 214,
+      "sql": "CREATE TABLE memory_counts (id VARCHAR(10), bytes BIGINT UNSIGNED DEFAULT NULL) DEFAULT CHARSET = utf8mb4"
+    },
+    {
+      "line": 217,
+      "sql": "INSERT INTO memory_counts VALUES ('Bytes', 512)"
+    },
+    {
+      "line": 218,
+      "sql": "INSERT INTO memory_counts VALUES ('10 KiB', 10 * 1024)"
+    },
+    {
+      "line": 219,
+      "sql": "INSERT INTO memory_counts VALUES ('20 MiB', 20 * pow(1024,2))"
+    },
+    {
+      "line": 221,
+      "sql": "SELECT sum(bytes), format_bytes(sum(bytes)) FROM memory_counts"
+    },
+    {
+      "line": 224,
+      "sql": "INSERT INTO memory_counts VALUES ('30 GiB', 30 * pow(1024,3))"
+    },
+    {
+      "line": 226,
+      "sql": "SELECT sum(bytes), format_bytes(sum(bytes)) FROM memory_counts"
+    },
+    {
+      "line": 229,
+      "sql": "INSERT INTO memory_counts VALUES ('40 TiB', 40 * pow(1024,4))"
+    },
+    {
+      "line": 231,
+      "sql": "SELECT sum(bytes), format_bytes(sum(bytes)) FROM memory_counts"
+    },
+    {
+      "line": 234,
+      "sql": "INSERT INTO memory_counts VALUES ('50 PiB', 50 * pow(1024,5))"
+    },
+    {
+      "line": 236,
+      "sql": "SELECT sum(bytes), format_bytes(sum(bytes)) FROM memory_counts"
+    },
+    {
+      "line": 239,
+      "sql": "INSERT INTO memory_counts VALUES ('1 EiB', pow(1024,6))"
+    },
+    {
+      "line": 241,
+      "sql": "SELECT id, format_bytes(bytes), bytes FROM memory_counts"
+    },
+    {
+      "line": 243,
+      "sql": "SELECT sum(bytes), format_bytes(sum(bytes)) FROM memory_counts"
+    },
+    {
+      "line": 245,
+      "sql": "SELECT avg(bytes), format_bytes(avg(bytes)) FROM memory_counts"
+    },
+    {
+      "line": 247,
+      "sql": "SELECT max(bytes), format_bytes(max(bytes)) FROM memory_counts"
+    },
+    {
+      "line": 249,
+      "sql": "SELECT min(bytes), format_bytes(min(bytes)) FROM memory_counts"
+    },
+    {
+      "line": 251,
+      "sql": "DROP TABLE memory_counts"
+    }
+  ],
+  "expected_li": [
+    [
+      "format_pico_time(NULL)",
+      "NULL"
+    ],
+    [
+      "format_pico_time(0)",
+      "  0 ps"
+    ],
+    [
+      "format_pico_time(1)",
+      "  1 ps"
+    ],
+    [
+      "format_pico_time(999)",
+      "999 ps"
+    ],
+    [
+      "format_pico_time(1000)",
+      "1.00 ns"
+    ],
+    [
+      "format_pico_time(1001)",
+      "1.00 ns"
+    ],
+    [
+      "format_pico_time(999999)",
+      "1000.00 ns"
+    ],
+    [
+      "format_pico_time(1000000)",
+      "1.00 us"
+    ],
+    [
+      "format_pico_time(1000001)",
+      "1.00 us"
+    ],
+    [
+      "format_pico_time(1010000)",
+      "1.01 us"
+    ],
+    [
+      "format_pico_time(987654321)",
+      "987.65 us"
+    ],
+    [
+      "format_pico_time(1000000000)",
+      "1.00 ms"
+    ],
+    [
+      "format_pico_time(999876000000)",
+      "999.88 ms"
+    ],
+    [
+      "format_pico_time(999999999999)",
+      "1000.00 ms"
+    ],
+    [
+      "format_pico_time(1000000000000)",
+      "1.00 s"
+    ],
+    [
+      "format_pico_time(59000000000000)",
+      "59.00 s"
+    ],
+    [
+      "format_pico_time(60000000000000)",
+      "1.00 min"
+    ],
+    [
+      "format_pico_time(3549000000000000)",
+      "59.15 min"
+    ],
+    [
+      "format_pico_time(3599000000000000)",
+      "59.98 min"
+    ],
+    [
+      "format_pico_time(3600000000000000)",
+      "1.00 h"
+    ],
+    [
+      "format_pico_time(power(2, 63))",
+      "106.75 d"
+    ],
+    [
+      "format_pico_time((power(2, 63) - 1) * 2 + 1)",
+      "213.50 d"
+    ],
+    [
+      "format_pico_time(36000000.495523)",
+      "36.00 us"
+    ],
+    [
+      "format_pico_time(1000 * pow(10,12) * 86400)",
+      "1000.00 d"
+    ],
+    [
+      "format_pico_time(86400000000000000000)",
+      "1000.00 d"
+    ],
+    [
+      "format_pico_time(86400000000000000000+5000)",
+      "1000.00 d"
+    ],
+    [
+      "format_pico_time(1010000 * -1)",
+      "-1.01 us"
+    ],
+    [
+      "format_pico_time(8650000000000000000099)",
+      "1.00e+05 d"
+    ],
+    [
+      "format_pico_time(-8650000000000000000099)",
+      "-1.00e+05 d"
+    ],
+    [
+      "format_pico_time(8640000000000000000099 * 2)",
+      "2.00e+05 d"
+    ],
+    [
+      "format_pico_time(\"foo\")",
+      "  0 ps"
+    ],
+    [
+      "format_pico_time(\"\")",
+      "  0 ps"
+    ],
+    [
+      "format_pico_time(\"118059162071741143500099\")",
+      "1.37e+06 d"
+    ],
+    [
+      "format_pico_time(\"-118059162071741143500099\")",
+      "-1.37e+06 d"
+    ],
+    [
+      "format_pico_time(\"40000 * 2000\")",
+      "40.00 ns"
+    ],
+    [
+      "format_pico_time(\"40000 foo 2000\")",
+      "40.00 ns"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "id\tformat_pico_time(wait)\twait",
+      "1 sec\t1.00 s\t1000000000000",
+      "1 min\t1.00 min\t60000000000000",
+      "1 hour\t1.00 h\t3600000000000000",
+      "1 day\t1.00 d\t86400000000000000",
+      "100 days\t100.00 d\t8640000000000000000"
+    ],
+    [
+      "sum(wait)\tformat_pico_time(sum(wait))",
+      "8730061000000000000\t101.04 d"
+    ],
+    [
+      "avg(wait)\tformat_pico_time(avg(wait))",
+      "1746012200000000000.0000\t20.21 d"
+    ],
+    [
+      "min(wait)\tformat_pico_time(min(wait))",
+      "1000000000000\t1.00 s"
+    ],
+    [
+      "max(wait)\tformat_pico_time(max(wait))",
+      "8640000000000000000\t100.00 d"
+    ],
+    [],
+    [
+      "format_pico_time(3e9)",
+      "3.00 ms"
+    ],
+    [
+      "format_pico_time(4e6)",
+      "4.00 us"
+    ],
+    [
+      "format_pico_time(5e3)",
+      "5.00 ns"
+    ],
+    [
+      "format_pico_time(6e2)",
+      "600 ps"
+    ],
+    [
+      "format_bytes(NULL)",
+      "NULL"
+    ],
+    [
+      "format_bytes(0)",
+      "   0 bytes"
+    ],
+    [
+      "format_bytes(1)",
+      "   1 bytes"
+    ],
+    [
+      "format_bytes(1023)",
+      "1023 bytes"
+    ],
+    [
+      "format_bytes(1024)",
+      "1.00 KiB"
+    ],
+    [
+      "format_bytes(1025)",
+      "1.00 KiB"
+    ],
+    [
+      "format_bytes(1024 * 1024 - 200)",
+      "1023.80 KiB"
+    ],
+    [
+      "format_bytes(1024 * 1024 - 1)",
+      "1.00 MiB"
+    ],
+    [
+      "format_bytes(1024 * 1024)",
+      "1.00 MiB"
+    ],
+    [
+      "format_bytes(1024 * 1024 + 1)",
+      "1.00 MiB"
+    ],
+    [
+      "format_bytes(1024 * 1024 + 200)",
+      "1.00 MiB"
+    ],
+    [
+      "format_bytes(1024 * 1024 * 1024 - 1)",
+      "1.00 GiB"
+    ],
+    [
+      "format_bytes(1024 * 1024 * 1024)",
+      "1.00 GiB"
+    ],
+    [
+      "format_bytes(1024 * 1024 * 1024 + 1)",
+      "1.00 GiB"
+    ],
+    [
+      "format_bytes(1024 * 1024 * 1024 * 1024 - 1)",
+      "1.00 TiB"
+    ],
+    [
+      "format_bytes(1024 * 1024 * 1024 * 1024)",
+      "1.00 TiB"
+    ],
+    [
+      "format_bytes(1024 * 1024 * 1024 * 1024 + 1)",
+      "1.00 TiB"
+    ],
+    [
+      "format_bytes(1024 * 1024 * 1024 * 1024 * 1024 - 1)",
+      "1.00 PiB"
+    ],
+    [
+      "format_bytes(1024 * 1024 * 1024 * 1024 * 1024)",
+      "1.00 PiB"
+    ],
+    [
+      "format_bytes(1024 * 1024 * 1024 * 1024 * 1024 + 1)",
+      "1.00 PiB"
+    ],
+    [
+      "format_bytes(power(2, 63))",
+      "8.00 EiB"
+    ],
+    [
+      "format_bytes(1152921504606846976-1)",
+      "1.00 EiB"
+    ],
+    [
+      "format_bytes(1180591620717411434000)",
+      "1024.00 EiB"
+    ],
+    [
+      "format_bytes(1024 * 1024 * -1)",
+      "-1.00 MiB"
+    ],
+    [
+      "format_bytes(118059162071741143500099)",
+      "1.02e+05 EiB"
+    ],
+    [
+      "format_bytes(-118059162071741143500099)",
+      "-1.02e+05 EiB"
+    ],
+    [
+      "format_bytes(pow(2,400))",
+      "2.24e+102 EiB"
+    ],
+    [
+      "format_bytes((pow(2, 63) - 1) * 2 + 1)",
+      "16.00 EiB"
+    ],
+    [
+      "format_bytes(\"foo\")",
+      "   0 bytes"
+    ],
+    [
+      "format_bytes(\"\")",
+      "   0 bytes"
+    ],
+    [
+      "format_bytes(\"118059162071741143500099\")",
+      "1.02e+05 EiB"
+    ],
+    [
+      "format_bytes(\"-118059162071741143500099\")",
+      "-1.02e+05 EiB"
+    ],
+    [
+      "format_bytes(\"40000 * 2000\")",
+      "39.06 KiB"
+    ],
+    [
+      "format_bytes(\"40000 foo 2000\")",
+      "39.06 KiB"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "sum(bytes)\tformat_bytes(sum(bytes))",
+      "20982272\t20.01 MiB"
+    ],
+    [],
+    [
+      "sum(bytes)\tformat_bytes(sum(bytes))",
+      "32233236992\t30.02 GiB"
+    ],
+    [],
+    [
+      "sum(bytes)\tformat_bytes(sum(bytes))",
+      "44012698348032\t40.03 TiB"
+    ],
+    [],
+    [
+      "sum(bytes)\tformat_bytes(sum(bytes))",
+      "56339008040479232\t50.04 PiB"
+    ],
+    [],
+    [
+      "id\tformat_bytes(bytes)\tbytes",
+      "Bytes\t 512 bytes\t512",
+      "10 KiB\t10.00 KiB\t10240",
+      "20 MiB\t20.00 MiB\t20971520",
+      "30 GiB\t30.00 GiB\t32212254720",
+      "40 TiB\t40.00 TiB\t43980465111040",
+      "50 PiB\t50.00 PiB\t56294995342131200",
+      "1 EiB\t1.00 EiB\t1152921504606846976"
+    ],
+    [
+      "sum(bytes)\tformat_bytes(sum(bytes))",
+      "1209260512647326208\t1.05 EiB"
+    ],
+    [
+      "avg(bytes)\tformat_bytes(avg(bytes))",
+      "172751501806760886.8571\t153.43 PiB"
+    ],
+    [
+      "max(bytes)\tformat_bytes(max(bytes))",
+      "1152921504606846976\t1.00 EiB"
+    ],
+    [
+      "min(bytes)\tformat_bytes(min(bytes))",
+      "512\t 512 bytes"
+    ],
+    []
+  ]
+}

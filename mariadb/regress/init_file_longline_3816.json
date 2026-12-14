@@ -1,0 +1,17 @@
+{
+  "name": "init_file_longline_3816",
+  "category": "other",
+  "source": "mysql-test/main/init_file_longline_3816.test",
+  "statement_li": [
+    {
+      "line": 4,
+      "sql": "select count(*) from t4"
+    }
+  ],
+  "expected_li": [
+    [
+      "count(*)",
+      "0"
+    ]
+  ]
+}

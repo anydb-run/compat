@@ -1,0 +1,47 @@
+{
+  "name": "foreign_key_lowercase0",
+  "category": "ddl",
+  "source": "mysql-test/main/foreign_key_lowercase0.test",
+  "statement_li": [
+    {
+      "line": 3,
+      "sql": "show variables like \"lower_case_table_names\""
+    },
+    {
+      "line": 4,
+      "sql": "CREATE TABLE `FAMILY_PARENT` (\n  `PARENT_ID` char(36) NOT NULL,\n  `PARENT_NAME` varchar(200) NOT NULL,\n  PRIMARY KEY (`PARENT_ID`)\n) ENGINE=InnoDB  CHARSET=utf8mb4 COLLATE=utf8mb4_bin"
+    },
+    {
+      "line": 10,
+      "sql": "CREATE TABLE `FAMILY_CHILD` (\n  `PARENT_ID` char(36) NOT NULL,\n  `CHILD_NAME` varchar(200) NOT NULL,\n  PRIMARY KEY (`PARENT_ID`,`CHILD_NAME`),\n  CONSTRAINT `CHILD_FK` FOREIGN KEY (`PARENT_ID`) REFERENCES `FAMILY_PARENT` (`PARENT_ID`) ON DELETE CASCADE\n) ENGINE=InnoDB CHARSET=utf8mb4 COLLATE=utf8mb4_bin"
+    },
+    {
+      "line": 18,
+      "sql": "SHOW CREATE TABLE FAMILY_CHILD"
+    },
+    {
+      "line": 20,
+      "sql": "DROP TABLE FAMILY_CHILD"
+    },
+    {
+      "line": 21,
+      "sql": "DROP TABLE FAMILY_PARENT"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "FAMILY_CHILD\tCREATE TABLE `FAMILY_CHILD` (",
+      "  `PARENT_ID` char(36) NOT NULL,",
+      "  `CHILD_NAME` varchar(200) NOT NULL,",
+      "  PRIMARY KEY (`PARENT_ID`,`CHILD_NAME`),",
+      "  CONSTRAINT `CHILD_FK` FOREIGN KEY (`PARENT_ID`) REFERENCES `FAMILY_PARENT` (`PARENT_ID`) ON DELETE CASCADE",
+      ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin"
+    ],
+    [],
+    []
+  ]
+}

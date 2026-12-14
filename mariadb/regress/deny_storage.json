@@ -1,0 +1,449 @@
+{
+  "name": "deny_storage",
+  "category": "other",
+  "source": "mysql-test/main/deny_storage.test",
+  "statement_li": [
+    {
+      "line": 7,
+      "sql": "SET @q_show_denies =\n  'SELECT User, Host,\n          JSON_PRETTY(JSON_EXTRACT(Priv, ''$.denies'')) AS denies_pretty\n   FROM mysql.global_priv\n   WHERE JSON_LENGTH(JSON_EXTRACT(Priv, ''$.denies'')) > 0\n   ORDER BY User, Host'"
+    },
+    {
+      "line": 14,
+      "sql": "PREPARE show_denies FROM @q_show_denies"
+    },
+    {
+      "line": 16,
+      "sql": "CREATE USER u"
+    },
+    {
+      "line": 17,
+      "sql": "CREATE DATABASE d"
+    },
+    {
+      "line": 19,
+      "sql": "DENY SELECT,INSERT ON mysql.* TO u"
+    },
+    {
+      "line": 20,
+      "sql": "DENY UPDATE ON d.* TO u"
+    },
+    {
+      "line": 22,
+      "sql": "EXECUTE show_denies"
+    },
+    {
+      "line": 24,
+      "sql": "REVOKE DENY SELECT  ON mysql.* FROM u"
+    },
+    {
+      "line": 26,
+      "sql": "EXECUTE show_denies"
+    },
+    {
+      "line": 28,
+      "sql": "REVOKE DENY INSERT  ON mysql.* FROM u"
+    },
+    {
+      "line": 29,
+      "sql": "EXECUTE show_denies"
+    },
+    {
+      "line": 31,
+      "sql": "REVOKE DENY UPDATE ON d.* FROM u"
+    },
+    {
+      "line": 33,
+      "sql": "EXECUTE show_denies"
+    },
+    {
+      "line": 36,
+      "sql": "DENY SELECT,INSERT ON mysql.global_priv TO u"
+    },
+    {
+      "line": 37,
+      "sql": "EXECUTE show_denies"
+    },
+    {
+      "line": 38,
+      "sql": "REVOKE DENY INSERT,SELECT ON mysql.global_priv FROM u"
+    },
+    {
+      "line": 39,
+      "sql": "EXECUTE show_denies"
+    },
+    {
+      "line": 41,
+      "sql": "DENY SELECT(USER) ON mysql.global_priv TO u"
+    },
+    {
+      "line": 42,
+      "sql": "EXECUTE show_denies"
+    },
+    {
+      "line": 44,
+      "sql": "DENY UPDATE(USER) ON mysql.global_priv TO u"
+    },
+    {
+      "line": 45,
+      "sql": "EXECUTE show_denies"
+    },
+    {
+      "line": 47,
+      "sql": "DENY SELECT ON *.* TO u"
+    },
+    {
+      "line": 48,
+      "sql": "EXECUTE show_denies"
+    },
+    {
+      "line": 50,
+      "sql": "CREATE TABLE sensitive_data (\n  id INT,\n  public_info VARCHAR(50),\n  salary DECIMAL(10,2),\n  ssn VARCHAR(11),\n  address VARCHAR(100)\n)"
+    },
+    {
+      "line": 58,
+      "sql": "DENY SELECT(salary,ssn) ON sensitive_data TO u"
+    },
+    {
+      "line": 60,
+      "sql": "EXECUTE show_denies"
+    },
+    {
+      "line": 62,
+      "sql": "GRANT ALL PRIVILEGES on *.* TO u WITH GRANT OPTION"
+    },
+    {
+      "line": 63,
+      "sql": "REVOKE ALL PRIVILEGES, GRANT OPTION FROM u"
+    },
+    {
+      "line": 66,
+      "sql": "SHOW GRANTS FOR u"
+    },
+    {
+      "line": 68,
+      "sql": "EXECUTE show_denies"
+    },
+    {
+      "line": 74,
+      "sql": "CREATE DATABASE `a\"b\\c`"
+    },
+    {
+      "line": 75,
+      "sql": "CREATE TABLE `a\"b\\c`.`t\"1` (\n  `col\"x` INT,\n  normal_col INT\n)"
+    },
+    {
+      "line": 80,
+      "sql": "DENY SELECT ON `a\"b\\c`.* TO u"
+    },
+    {
+      "line": 81,
+      "sql": "EXECUTE show_denies"
+    },
+    {
+      "line": 83,
+      "sql": "DENY INSERT ON `a\"b\\c`.`t\"1` TO u"
+    },
+    {
+      "line": 84,
+      "sql": "EXECUTE show_denies"
+    },
+    {
+      "line": 86,
+      "sql": "DENY UPDATE(`col\"x`) ON `a\"b\\c`.`t\"1` TO u"
+    },
+    {
+      "line": 87,
+      "sql": "EXECUTE show_denies"
+    },
+    {
+      "line": 90,
+      "sql": "SHOW GRANTS FOR u"
+    },
+    {
+      "line": 93,
+      "sql": "REVOKE DENY UPDATE(`col\"x`) ON `a\"b\\c`.`t\"1` FROM u"
+    },
+    {
+      "line": 94,
+      "sql": "EXECUTE show_denies"
+    },
+    {
+      "line": 96,
+      "sql": "REVOKE DENY INSERT ON `a\"b\\c`.`t\"1` FROM u"
+    },
+    {
+      "line": 97,
+      "sql": "REVOKE DENY SELECT ON `a\"b\\c`.* FROM u"
+    },
+    {
+      "line": 98,
+      "sql": "EXECUTE show_denies"
+    },
+    {
+      "line": 100,
+      "sql": "DROP TABLE `a\"b\\c`.`t\"1`"
+    },
+    {
+      "line": 101,
+      "sql": "DROP DATABASE `a\"b\\c`"
+    },
+    {
+      "line": 103,
+      "sql": "DEALLOCATE PREPARE show_denies"
+    },
+    {
+      "line": 104,
+      "sql": "DROP USER u"
+    },
+    {
+      "line": 105,
+      "sql": "DROP DATABASE d"
+    },
+    {
+      "line": 106,
+      "sql": "DROP TABLE sensitive_data"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "User\tHost\tdenies_pretty",
+      "u\t%\t[",
+      "    {",
+      "        \"type\": \"db\",",
+      "        \"db\": \"mysql\",",
+      "        \"bits\": 3",
+      "    },",
+      "    {",
+      "        \"type\": \"db\",",
+      "        \"db\": \"d\",",
+      "        \"bits\": 4",
+      "    }",
+      "]"
+    ],
+    [],
+    [
+      "User\tHost\tdenies_pretty",
+      "u\t%\t[",
+      "    {",
+      "        \"type\": \"db\",",
+      "        \"db\": \"mysql\",",
+      "        \"bits\": 2",
+      "    },",
+      "    {",
+      "        \"type\": \"db\",",
+      "        \"db\": \"d\",",
+      "        \"bits\": 4",
+      "    }",
+      "]"
+    ],
+    [],
+    [
+      "User\tHost\tdenies_pretty",
+      "u\t%\t[",
+      "    {",
+      "        \"type\": \"db\",",
+      "        \"db\": \"d\",",
+      "        \"bits\": 4",
+      "    }",
+      "]"
+    ],
+    [],
+    [
+      "User\tHost\tdenies_pretty"
+    ],
+    [],
+    [
+      "User\tHost\tdenies_pretty",
+      "u\t%\t[",
+      "    {",
+      "        \"type\": \"table\",",
+      "        \"db\": \"mysql\",",
+      "        \"table\": \"global_priv\",",
+      "        \"bits\": 3",
+      "    }",
+      "]"
+    ],
+    [],
+    [
+      "User\tHost\tdenies_pretty"
+    ],
+    [],
+    [
+      "User\tHost\tdenies_pretty",
+      "u\t%\t[",
+      "    {",
+      "        \"type\": \"column\",",
+      "        \"db\": \"mysql\",",
+      "        \"table\": \"global_priv\",",
+      "        \"column\": \"USER\",",
+      "        \"bits\": 1",
+      "    }",
+      "]"
+    ],
+    [],
+    [
+      "User\tHost\tdenies_pretty",
+      "u\t%\t[",
+      "    {",
+      "        \"type\": \"column\",",
+      "        \"db\": \"mysql\",",
+      "        \"table\": \"global_priv\",",
+      "        \"column\": \"USER\",",
+      "        \"bits\": 5",
+      "    }",
+      "]"
+    ],
+    [],
+    [
+      "User\tHost\tdenies_pretty",
+      "u\t%\t[",
+      "    {",
+      "        \"type\": \"column\",",
+      "        \"db\": \"mysql\",",
+      "        \"table\": \"global_priv\",",
+      "        \"column\": \"USER\",",
+      "        \"bits\": 5",
+      "    },",
+      "    {",
+      "        \"type\": \"global\",",
+      "        \"bits\": 1",
+      "    }",
+      "]"
+    ],
+    [],
+    [],
+    [
+      "User\tHost\tdenies_pretty",
+      "u\t%\t[",
+      "    {",
+      "        \"type\": \"column\",",
+      "        \"db\": \"mysql\",",
+      "        \"table\": \"global_priv\",",
+      "        \"column\": \"USER\",",
+      "        \"bits\": 5",
+      "    },",
+      "    {",
+      "        \"type\": \"global\",",
+      "        \"bits\": 1",
+      "    },",
+      "    {",
+      "        \"type\": \"column\",",
+      "        \"db\": \"test\",",
+      "        \"table\": \"sensitive_data\",",
+      "        \"column\": \"salary\",",
+      "        \"bits\": 1",
+      "    },",
+      "    {",
+      "        \"type\": \"column\",",
+      "        \"db\": \"test\",",
+      "        \"table\": \"sensitive_data\",",
+      "        \"column\": \"ssn\",",
+      "        \"bits\": 1",
+      "    }",
+      "]"
+    ],
+    [],
+    [],
+    [
+      "Grants for u@%",
+      "GRANT USAGE ON *.* TO `u`@`%`"
+    ],
+    [
+      "User\tHost\tdenies_pretty"
+    ],
+    [],
+    [],
+    [],
+    [
+      "User\tHost\tdenies_pretty",
+      "u\t%\t[",
+      "    {",
+      "        \"type\": \"db\",",
+      "        \"db\": \"a\\\"b\\\\c\",",
+      "        \"bits\": 1",
+      "    }",
+      "]"
+    ],
+    [],
+    [
+      "User\tHost\tdenies_pretty",
+      "u\t%\t[",
+      "    {",
+      "        \"type\": \"db\",",
+      "        \"db\": \"a\\\"b\\\\c\",",
+      "        \"bits\": 1",
+      "    },",
+      "    {",
+      "        \"type\": \"table\",",
+      "        \"db\": \"a\\\"b\\\\c\",",
+      "        \"table\": \"t\\\"1\",",
+      "        \"bits\": 2",
+      "    }",
+      "]"
+    ],
+    [],
+    [
+      "User\tHost\tdenies_pretty",
+      "u\t%\t[",
+      "    {",
+      "        \"type\": \"db\",",
+      "        \"db\": \"a\\\"b\\\\c\",",
+      "        \"bits\": 1",
+      "    },",
+      "    {",
+      "        \"type\": \"table\",",
+      "        \"db\": \"a\\\"b\\\\c\",",
+      "        \"table\": \"t\\\"1\",",
+      "        \"bits\": 2",
+      "    },",
+      "    {",
+      "        \"type\": \"column\",",
+      "        \"db\": \"a\\\"b\\\\c\",",
+      "        \"table\": \"t\\\"1\",",
+      "        \"column\": \"col\\\"x\",",
+      "        \"bits\": 4",
+      "    }",
+      "]"
+    ],
+    [
+      "Grants for u@%",
+      "GRANT USAGE ON *.* TO `u`@`%`",
+      "DENY SELECT ON `a\"b\\c`.* TO `u`@`%`",
+      "DENY INSERT, UPDATE (`col\"x`) ON `a\"b\\c`.`t\"1` TO `u`@`%`"
+    ],
+    [],
+    [
+      "User\tHost\tdenies_pretty",
+      "u\t%\t[",
+      "    {",
+      "        \"type\": \"db\",",
+      "        \"db\": \"a\\\"b\\\\c\",",
+      "        \"bits\": 1",
+      "    },",
+      "    {",
+      "        \"type\": \"table\",",
+      "        \"db\": \"a\\\"b\\\\c\",",
+      "        \"table\": \"t\\\"1\",",
+      "        \"bits\": 2",
+      "    }",
+      "]"
+    ],
+    [],
+    [],
+    [
+      "User\tHost\tdenies_pretty"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+  ]
+}

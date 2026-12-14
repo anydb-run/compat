@@ -1,0 +1,79 @@
+{
+  "name": "gis-loaddata",
+  "category": "other",
+  "source": "mysql-test/main/gis-loaddata.test",
+  "statement_li": [
+    {
+      "line": 5,
+      "sql": "SET sql_mode=''"
+    },
+    {
+      "line": 7,
+      "sql": "CREATE TABLE t1 (id INT, a GEOMETRY NOT NULL)"
+    },
+    {
+      "line": 9,
+      "sql": "LOAD DATA INFILE '../../std_data/loaddata/mdev-15497.txt' INTO TABLE t1"
+    },
+    {
+      "line": 11,
+      "sql": "LOAD DATA INFILE '../../std_data/loaddata/mdev-15497.txt' INTO TABLE t1 FIELDS TERMINATED BY ''"
+    },
+    {
+      "line": 12,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 15,
+      "sql": "CREATE TABLE t1 (id INT, a GEOMETRY)"
+    },
+    {
+      "line": 16,
+      "sql": "LOAD DATA INFILE '../../std_data/loaddata/mdev-15497.txt' INTO TABLE t1"
+    },
+    {
+      "line": 17,
+      "sql": "SELECT * FROM t1"
+    },
+    {
+      "line": 18,
+      "sql": "TRUNCATE TABLE t1"
+    },
+    {
+      "line": 19,
+      "sql": "LOAD DATA INFILE '../../std_data/loaddata/mdev-15497.txt' INTO TABLE t1 FIELDS TERMINATED BY ''"
+    },
+    {
+      "line": 20,
+      "sql": "SELECT * FROM t1"
+    },
+    {
+      "line": 21,
+      "sql": "DROP TABLE t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "ERROR 22004: Column set to default value; NULL supplied to NOT NULL column 'a' at row 1"
+    ],
+    [
+      "ERROR 22004: Column set to default value; NULL supplied to NOT NULL column 'a' at row 1"
+    ],
+    [],
+    [],
+    [],
+    [
+      "id\ta",
+      "1\tNULL"
+    ],
+    [],
+    [],
+    [
+      "id\ta",
+      "1\tNULL"
+    ],
+    []
+  ]
+}

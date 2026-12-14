@@ -1,0 +1,92 @@
+{
+  "name": "key_diff",
+  "category": "other",
+  "source": "mysql-test/main/key_diff.test",
+  "statement_li": [
+    {
+      "line": 5,
+      "sql": "drop table if exists t1"
+    },
+    {
+      "line": 8,
+      "sql": "CREATE TABLE t1 (\n  a char(5) NOT NULL,\n  b char(4) NOT NULL,\n  KEY (a),\n  KEY (b)\n)"
+    },
+    {
+      "line": 15,
+      "sql": "INSERT INTO t1 VALUES ('A','B'),('b','A'),('C','c'),('D','E'),('a','a')"
+    },
+    {
+      "line": 17,
+      "sql": "select * from t1,t1 as t2"
+    },
+    {
+      "line": 18,
+      "sql": "explain select t1.*,t2.* from t1,t1 as t2 where t1.A=t2.B"
+    },
+    {
+      "line": 20,
+      "sql": "select t1.*,t2.* from t1,t1 as t2 where t1.A=t2.B order by binary t1.a,t2.a"
+    },
+    {
+      "line": 21,
+      "sql": "select * from t1 where a='a'"
+    },
+    {
+      "line": 22,
+      "sql": "drop table t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [
+      "a\tb\ta\tb",
+      "A\tB\tA\tB",
+      "b\tA\tA\tB",
+      "C\tc\tA\tB",
+      "D\tE\tA\tB",
+      "a\ta\tA\tB",
+      "A\tB\tb\tA",
+      "b\tA\tb\tA",
+      "C\tc\tb\tA",
+      "D\tE\tb\tA",
+      "a\ta\tb\tA",
+      "A\tB\tC\tc",
+      "b\tA\tC\tc",
+      "C\tc\tC\tc",
+      "D\tE\tC\tc",
+      "a\ta\tC\tc",
+      "A\tB\tD\tE",
+      "b\tA\tD\tE",
+      "C\tc\tD\tE",
+      "D\tE\tD\tE",
+      "a\ta\tD\tE",
+      "A\tB\ta\ta",
+      "b\tA\ta\ta",
+      "C\tc\ta\ta",
+      "D\tE\ta\ta",
+      "a\ta\ta\ta"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tALL\ta\tNULL\tNULL\tNULL\t5",
+      "1\tSIMPLE\tt2\tref\tb\tb\t16\ttest.t1.a\t1\tUsing index condition"
+    ],
+    [
+      "a\tb\ta\tb",
+      "A\tB\ta\ta",
+      "A\tB\tb\tA",
+      "C\tc\tC\tc",
+      "a\ta\ta\ta",
+      "a\ta\tb\tA",
+      "b\tA\tA\tB"
+    ],
+    [
+      "a\tb",
+      "A\tB",
+      "a\ta"
+    ],
+    []
+  ]
+}

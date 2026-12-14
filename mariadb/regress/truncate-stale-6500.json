@@ -1,0 +1,91 @@
+{
+  "name": "truncate-stale-6500",
+  "category": "ddl",
+  "source": "mysql-test/main/truncate-stale-6500.test",
+  "statement_li": [
+    {
+      "line": 4,
+      "sql": "set @save_query_cache_size=@@query_cache_size"
+    },
+    {
+      "line": 5,
+      "sql": "SET GLOBAL query_cache_size=1024*1024*8"
+    },
+    {
+      "line": 6,
+      "sql": "CREATE TABLE `test` (\n  `uniqueId` INT NOT NULL,\n  `partitionId` INT NOT NULL,\n  PRIMARY KEY (`uniqueId`,`partitionId`)\n) ENGINE=InnoDB PARTITION BY LIST (partitionId) (\n PARTITION p01 VALUES IN (1),\n PARTITION p02 VALUES IN (2)\n)"
+    },
+    {
+      "line": 16,
+      "sql": "INSERT INTO `test`(`uniqueId`,`partitionId`) VALUES(407237055, 2)"
+    },
+    {
+      "line": 18,
+      "sql": "SELECT * FROM `test`"
+    },
+    {
+      "line": 21,
+      "sql": "SELECT TABLE_NAME, PARTITION_NAME, TABLE_ROWS FROM information_schema.PARTITIONS where TABLE_NAME = 'test'"
+    },
+    {
+      "line": 22,
+      "sql": "ALTER TABLE `test` TRUNCATE PARTITION `p02`"
+    },
+    {
+      "line": 25,
+      "sql": "SELECT TABLE_NAME, PARTITION_NAME, TABLE_ROWS FROM information_schema.PARTITIONS where TABLE_NAME = 'test'"
+    },
+    {
+      "line": 28,
+      "sql": "SELECT * FROM `test`"
+    },
+    {
+      "line": 29,
+      "sql": "SELECT SQL_CACHE * FROM `test`"
+    },
+    {
+      "line": 30,
+      "sql": "SELECT SQL_NO_CACHE * FROM `test`"
+    },
+    {
+      "line": 32,
+      "sql": "DROP TABLE test"
+    },
+    {
+      "line": 33,
+      "sql": "SET GLOBAL query_cache_size=@save_query_cache_size"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [
+      "uniqueId\tpartitionId",
+      "407237055\t2"
+    ],
+    [
+      "TABLE_NAME\tPARTITION_NAME\tTABLE_ROWS",
+      "test\tp01\t0",
+      "test\tp02\t1"
+    ],
+    [],
+    [
+      "TABLE_NAME\tPARTITION_NAME\tTABLE_ROWS",
+      "test\tp01\t0",
+      "test\tp02\t0"
+    ],
+    [
+      "uniqueId\tpartitionId"
+    ],
+    [
+      "uniqueId\tpartitionId"
+    ],
+    [
+      "uniqueId\tpartitionId"
+    ],
+    [],
+    []
+  ]
+}

@@ -1,0 +1,430 @@
+{
+  "name": "type_date_round",
+  "category": "type",
+  "source": "mysql-test/main/type_date_round.test",
+  "statement_li": [
+    {
+      "line": 1,
+      "sql": "SET sql_mode=IF(@@version LIKE '%MariaDB%', 'TIME_ROUND_FRACTIONAL', '')"
+    },
+    {
+      "line": 2,
+      "sql": "SET @default_sql_mode=@@sql_mode"
+    },
+    {
+      "line": 8,
+      "sql": "CREATE TABLE t1 (a DATE, b DATETIME(4))"
+    },
+    {
+      "line": 9,
+      "sql": "INSERT INTO t1 VALUES(NULL,'2000-12-31 23:59:59.9999')"
+    },
+    {
+      "line": 10,
+      "sql": "UPDATE t1 SET a=b"
+    },
+    {
+      "line": 11,
+      "sql": "SELECT a FROM t1"
+    },
+    {
+      "line": 12,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 14,
+      "sql": "CREATE TABLE t1 (a DATE, b VARCHAR(64))"
+    },
+    {
+      "line": 15,
+      "sql": "INSERT INTO t1 VALUES(NULL,'2000-12-31 23:59:59.9999')"
+    },
+    {
+      "line": 16,
+      "sql": "INSERT INTO t1 VALUES(NULL,'2000-12-31 23:59:59.9999999')"
+    },
+    {
+      "line": 17,
+      "sql": "UPDATE t1 SET a=b"
+    },
+    {
+      "line": 18,
+      "sql": "SELECT a FROM t1"
+    },
+    {
+      "line": 19,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 21,
+      "sql": "CREATE TABLE t1 (a DATE, b DECIMAL(38,10))"
+    },
+    {
+      "line": 22,
+      "sql": "INSERT INTO t1 VALUES(NULL,20001231235959.9999)"
+    },
+    {
+      "line": 23,
+      "sql": "INSERT INTO t1 VALUES(NULL,20001231235959.9999999)"
+    },
+    {
+      "line": 24,
+      "sql": "UPDATE t1 SET a=b"
+    },
+    {
+      "line": 25,
+      "sql": "SELECT a FROM t1"
+    },
+    {
+      "line": 26,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 32,
+      "sql": "CREATE TABLE t1 (a DATETIME(4))"
+    },
+    {
+      "line": 33,
+      "sql": "INSERT INTO t1 VALUES('2000-12-31 23:59:59.9999')"
+    },
+    {
+      "line": 34,
+      "sql": "ALTER TABLE t1 MODIFY a DATE"
+    },
+    {
+      "line": 35,
+      "sql": "SELECT a FROM t1"
+    },
+    {
+      "line": 36,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 38,
+      "sql": "CREATE TABLE t1 (a VARCHAR(64))"
+    },
+    {
+      "line": 39,
+      "sql": "INSERT INTO t1 VALUES('2000-12-31 23:59:59.9999')"
+    },
+    {
+      "line": 40,
+      "sql": "INSERT INTO t1 VALUES('2000-12-31 23:59:59.9999999')"
+    },
+    {
+      "line": 41,
+      "sql": "ALTER TABLE t1 MODIFY a DATE"
+    },
+    {
+      "line": 42,
+      "sql": "SELECT a FROM t1"
+    },
+    {
+      "line": 43,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 45,
+      "sql": "CREATE TABLE t1 (a DECIMAL(38,10))"
+    },
+    {
+      "line": 46,
+      "sql": "INSERT INTO t1 VALUES(20001231235959.9999)"
+    },
+    {
+      "line": 47,
+      "sql": "INSERT INTO t1 VALUES(20001231235959.9999999)"
+    },
+    {
+      "line": 48,
+      "sql": "ALTER TABLE t1 MODIFY a DATE"
+    },
+    {
+      "line": 49,
+      "sql": "SELECT a FROM t1"
+    },
+    {
+      "line": 50,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 56,
+      "sql": "CREATE TABLE t1 (a DATETIME(4))"
+    },
+    {
+      "line": 57,
+      "sql": "INSERT INTO t1 VALUES('2000-12-31 23:59:59.9999')"
+    },
+    {
+      "line": 58,
+      "sql": "SELECT a, CAST(a AS DATE) FROM t1"
+    },
+    {
+      "line": 59,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 62,
+      "sql": "CREATE TABLE t1 (a VARCHAR(64))"
+    },
+    {
+      "line": 63,
+      "sql": "INSERT INTO t1 VALUES('2000-12-31 23:59:59.9999')"
+    },
+    {
+      "line": 64,
+      "sql": "INSERT INTO t1 VALUES('2000-12-31 23:59:59.9999999')"
+    },
+    {
+      "line": 65,
+      "sql": "SELECT a, CAST(a AS DATE) FROM t1"
+    },
+    {
+      "line": 66,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 69,
+      "sql": "CREATE TABLE t1 (a DECIMAL(38,10))"
+    },
+    {
+      "line": 70,
+      "sql": "INSERT INTO t1 VALUES(20001231235959.9999)"
+    },
+    {
+      "line": 71,
+      "sql": "INSERT INTO t1 VALUES(20001231235959.9999999)"
+    },
+    {
+      "line": 72,
+      "sql": "SELECT a, CAST(a AS DATE) FROM t1"
+    },
+    {
+      "line": 73,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 80,
+      "sql": "CREATE TABLE t1 (a DATE)"
+    },
+    {
+      "line": 81,
+      "sql": "INSERT INTO t1 VALUES (20010101)"
+    },
+    {
+      "line": 82,
+      "sql": "INSERT INTO t1 VALUES (20010102)"
+    },
+    {
+      "line": 85,
+      "sql": "SELECT * FROM t1 WHERE a= 20010101235959.9999999"
+    },
+    {
+      "line": 86,
+      "sql": "SELECT * FROM t1 WHERE a='2001-01-01 23:59:59.9999999'"
+    },
+    {
+      "line": 87,
+      "sql": "SELECT * FROM t1 WHERE a='2001-01-01 23:59:59.9999999' AND a>='2001-01-01 23:59:59.9999999'"
+    },
+    {
+      "line": 88,
+      "sql": "SELECT * FROM t1 WHERE a='2001-01-01 23:59:59.9999999' AND CONCAT(a)='2001-01-02'"
+    },
+    {
+      "line": 89,
+      "sql": "EXPLAIN EXTENDED SELECT * FROM t1 WHERE a='2001-01-01 23:59:59.9999999' AND a>='2001-01-01 23:59:59.9999999'"
+    },
+    {
+      "line": 90,
+      "sql": "EXPLAIN EXTENDED SELECT * FROM t1 WHERE a='2001-01-01 23:59:59.9999999' AND CONCAT(a)='2001-01-02'"
+    },
+    {
+      "line": 91,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 102,
+      "sql": "CREATE TABLE t1 (a VARCHAR(64))"
+    },
+    {
+      "line": 103,
+      "sql": "INSERT t1 VALUES ('2001-01-01 23:59:59.9999999')"
+    },
+    {
+      "line": 104,
+      "sql": "SELECT * FROM t1 WHERE a=DATE'2001-01-02'"
+    },
+    {
+      "line": 105,
+      "sql": "SELECT * FROM t1 WHERE CONCAT(a)=DATE'2001-01-02'"
+    },
+    {
+      "line": 106,
+      "sql": "SELECT * FROM t1 WHERE COALESCE(a)=DATE'2001-01-02'"
+    },
+    {
+      "line": 107,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 109,
+      "sql": "CREATE TABLE t1 (a DECIMAL(32,7))"
+    },
+    {
+      "line": 110,
+      "sql": "INSERT t1 VALUES (20010101235959.9999999)"
+    },
+    {
+      "line": 111,
+      "sql": "SELECT * FROM t1 WHERE a=DATE'2001-01-02'"
+    },
+    {
+      "line": 112,
+      "sql": "SELECT * FROM t1 WHERE COALESCE(a)=DATE'2001-01-02'"
+    },
+    {
+      "line": 113,
+      "sql": "DROP TABLE t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "2000-12-31"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "2000-12-31",
+      "2000-12-31"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "2000-12-31",
+      "2000-12-31"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "2000-12-31"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "2000-12-31",
+      "2000-12-31"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "2000-12-31",
+      "2000-12-31"
+    ],
+    [],
+    [],
+    [],
+    [
+      "a\tCAST(a AS DATE)",
+      "2000-12-31 23:59:59.9999\t2000-12-31"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a\tCAST(a AS DATE)",
+      "2000-12-31 23:59:59.9999\t2000-12-31",
+      "2000-12-31 23:59:59.9999999\t2000-12-31"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a\tCAST(a AS DATE)",
+      "20001231235959.9999000000\t2000-12-31",
+      "20001231235959.9999999000\t2000-12-31"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "2001-01-02"
+    ],
+    [
+      "a",
+      "2001-01-02"
+    ],
+    [
+      "a",
+      "2001-01-02"
+    ],
+    [
+      "a",
+      "2001-01-02"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00\tUsing where"
+    ],
+    [
+      "id\tselect_type\ttable\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra",
+      "1\tSIMPLE\tt1\tALL\tNULL\tNULL\tNULL\tNULL\t2\t100.00\tUsing where"
+    ],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "2001-01-01 23:59:59.9999999"
+    ],
+    [
+      "a",
+      "2001-01-01 23:59:59.9999999"
+    ],
+    [
+      "a",
+      "2001-01-01 23:59:59.9999999"
+    ],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "20010101235959.9999999"
+    ],
+    [
+      "a",
+      "20010101235959.9999999"
+    ],
+    []
+  ]
+}

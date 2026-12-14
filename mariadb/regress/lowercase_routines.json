@@ -1,0 +1,130 @@
+{
+  "name": "lowercase_routines",
+  "category": "other",
+  "source": "mysql-test/main/lowercase_routines.test",
+  "statement_li": [
+    {
+      "line": 3,
+      "sql": "show variables like 'lower_case_table_names'"
+    },
+    {
+      "line": 12,
+      "sql": "CREATE DATABASE Db1"
+    },
+    {
+      "line": 13,
+      "sql": "USE Db1"
+    },
+    {
+      "line": 14,
+      "sql": "CREATE FUNCTION f1(a INT) RETURNS INT RETURN a"
+    },
+    {
+      "line": 15,
+      "sql": "CREATE PROCEDURE p1(b INT) BEGIN END"
+    },
+    {
+      "line": 18,
+      "sql": "SELECT SCHEMA_NAME FROM information_schema.SCHEMATA WHERE SCHEMA_NAME='Db1'"
+    },
+    {
+      "line": 20,
+      "sql": "SELECT db, name FROM mysql.proc WHERE name IN ('f1','p1')",
+      "sorted": true
+    },
+    {
+      "line": 26,
+      "sql": "SELECT ROUTINE_NAME FROM information_schema.ROUTINES\n WHERE ROUTINE_SCHEMA='Db1'",
+      "sorted": true
+    },
+    {
+      "line": 29,
+      "sql": "SELECT SPECIFIC_NAME, ORDINAL_POSITION, PARAMETER_NAME\n FROM information_schema.PARAMETERS WHERE SPECIFIC_SCHEMA='Db1'",
+      "sorted": true
+    },
+    {
+      "line": 32,
+      "sql": "SHOW FUNCTION STATUS WHERE Db='Db1'",
+      "replace_column_li": [
+        {
+          "at": 5,
+          "value": "# 6 #"
+        }
+      ]
+    },
+    {
+      "line": 34,
+      "sql": "SHOW PROCEDURE STATUS WHERE Db='Db1'",
+      "replace_column_li": [
+        {
+          "at": 5,
+          "value": "# 6 #"
+        }
+      ]
+    },
+    {
+      "line": 40,
+      "sql": "SELECT ROUTINE_NAME FROM information_schema.ROUTINES\n WHERE ROUTINE_SCHEMA='Db1' ORDER BY ROUTINE_NAME"
+    },
+    {
+      "line": 42,
+      "sql": "SELECT SPECIFIC_NAME, ORDINAL_POSITION, PARAMETER_NAME\n FROM information_schema.PARAMETERS WHERE SPECIFIC_SCHEMA='Db1'\n ORDER BY SPECIFIC_NAME, ORDINAL_POSITION"
+    },
+    {
+      "line": 46,
+      "sql": "USE test"
+    },
+    {
+      "line": 47,
+      "sql": "DROP DATABASE Db1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "SCHEMA_NAME",
+      "Db1"
+    ],
+    [
+      "db\tname",
+      "db1\tf1",
+      "db1\tp1"
+    ],
+    [
+      "ROUTINE_NAME",
+      "f1",
+      "p1"
+    ],
+    [
+      "SPECIFIC_NAME\tORDINAL_POSITION\tPARAMETER_NAME",
+      "f1\t0\tNULL",
+      "f1\t1\ta",
+      "p1\t1\tb"
+    ],
+    [
+      "Db\tName\tType\tDefiner\tModified\tCreated\tSecurity_type\tComment\tcharacter_set_client\tcollation_connection\tDatabase Collation",
+      "db1\tf1\tFUNCTION\troot@localhost\t#\t#\tDEFINER\t\tlatin1\tlatin1_swedish_ci\tutf8mb4_uca1400_ai_ci"
+    ],
+    [
+      "Db\tName\tType\tDefiner\tModified\tCreated\tSecurity_type\tComment\tcharacter_set_client\tcollation_connection\tDatabase Collation",
+      "db1\tp1\tPROCEDURE\troot@localhost\t#\t#\tDEFINER\t\tlatin1\tlatin1_swedish_ci\tutf8mb4_uca1400_ai_ci"
+    ],
+    [
+      "ROUTINE_NAME",
+      "f1",
+      "p1"
+    ],
+    [
+      "SPECIFIC_NAME\tORDINAL_POSITION\tPARAMETER_NAME",
+      "f1\t0\tNULL",
+      "f1\t1\ta",
+      "p1\t1\tb"
+    ],
+    [],
+    []
+  ]
+}

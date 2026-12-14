@@ -1,0 +1,154 @@
+{
+  "name": "gconcat_distinct_walk_fail",
+  "category": "other",
+  "source": "mysql-test/main/gconcat_distinct_walk_fail.test",
+  "statement_li": [
+    {
+      "line": 11,
+      "sql": "CREATE TABLE t1 (a VARCHAR(100))"
+    },
+    {
+      "line": 12,
+      "sql": "INSERT INTO t1 SELECT LPAD(seq MOD 200, 100, '0') FROM seq_1_to_600"
+    },
+    {
+      "line": 18,
+      "sql": "SET @@tmp_memory_table_size=0"
+    },
+    {
+      "line": 19,
+      "sql": "SET SESSION debug_dbug='+d,unique_walk_merge_fail'"
+    },
+    {
+      "line": 20,
+      "sql": "SELECT LENGTH(GROUP_CONCAT(DISTINCT a)) AS gc_len FROM t1"
+    },
+    {
+      "line": 21,
+      "sql": "SELECT JSON_LENGTH(JSON_ARRAYAGG(DISTINCT a)) AS ja_len FROM t1"
+    },
+    {
+      "line": 22,
+      "sql": "SET SESSION debug_dbug=DEFAULT"
+    },
+    {
+      "line": 23,
+      "sql": "SET @@tmp_memory_table_size=DEFAULT"
+    },
+    {
+      "line": 29,
+      "sql": "SET @@max_heap_table_size=16384"
+    },
+    {
+      "line": 30,
+      "sql": "SET SESSION debug_dbug='+d,unique_walk_merge_fail'"
+    },
+    {
+      "line": 31,
+      "sql": "SELECT LENGTH(GROUP_CONCAT(DISTINCT a)) AS gc_len FROM t1"
+    },
+    {
+      "line": 32,
+      "sql": "SET SESSION debug_dbug=DEFAULT"
+    },
+    {
+      "line": 33,
+      "sql": "SET @@max_heap_table_size=DEFAULT"
+    },
+    {
+      "line": 40,
+      "sql": "SET @@tmp_memory_table_size=0"
+    },
+    {
+      "line": 41,
+      "sql": "SET SESSION debug_dbug='+d,unique_walk_merge_error'"
+    },
+    {
+      "line": 43,
+      "sql": "SELECT LENGTH(GROUP_CONCAT(DISTINCT a)) AS gc_len FROM t1"
+    },
+    {
+      "line": 44,
+      "sql": "SHOW COUNT(*) WARNINGS"
+    },
+    {
+      "line": 46,
+      "sql": "SELECT JSON_LENGTH(JSON_ARRAYAGG(DISTINCT a)) AS ja_len FROM t1"
+    },
+    {
+      "line": 47,
+      "sql": "SHOW COUNT(*) WARNINGS"
+    },
+    {
+      "line": 48,
+      "sql": "SET SESSION debug_dbug=DEFAULT"
+    },
+    {
+      "line": 49,
+      "sql": "SET @@tmp_memory_table_size=DEFAULT"
+    },
+    {
+      "line": 54,
+      "sql": "SELECT LENGTH(GROUP_CONCAT(DISTINCT a)) AS gc_len FROM t1"
+    },
+    {
+      "line": 55,
+      "sql": "SELECT JSON_LENGTH(JSON_ARRAYAGG(DISTINCT a)) AS ja_len FROM t1"
+    },
+    {
+      "line": 56,
+      "sql": "DROP TABLE t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [
+      "gc_len",
+      "0"
+    ],
+    [
+      "ja_len",
+      "0"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gc_len",
+      "0"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ERROR HY000: Out of memory."
+    ],
+    [
+      "@@session.warning_count",
+      "1"
+    ],
+    [
+      "ERROR HY000: Out of memory."
+    ],
+    [
+      "@@session.warning_count",
+      "1"
+    ],
+    [],
+    [],
+    [
+      "gc_len",
+      "20199"
+    ],
+    [
+      "ja_len",
+      "200"
+    ],
+    []
+  ]
+}

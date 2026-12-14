@@ -1,0 +1,51 @@
+{
+  "name": "windows_debug",
+  "category": "other",
+  "source": "mysql-test/main/windows_debug.test",
+  "statement_li": [
+    {
+      "line": 8,
+      "sql": "SET @saved_dbug = @@SESSION.debug_dbug"
+    },
+    {
+      "line": 9,
+      "sql": "SET debug_dbug='+d,file_sharing_violation'"
+    },
+    {
+      "line": 11,
+      "sql": "CREATE TABLE t(i int) ENGINE=ARIA"
+    },
+    {
+      "line": 12,
+      "sql": "ALTER TABLE t ADD PRIMARY KEY (i)"
+    },
+    {
+      "line": 13,
+      "sql": "FLUSH TABLES t"
+    },
+    {
+      "line": 14,
+      "sql": "SELECT * FROM t"
+    },
+    {
+      "line": 15,
+      "sql": "DROP TABLE t"
+    },
+    {
+      "line": 17,
+      "sql": "SET debug_dbug=@saved_dbug"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "i"
+    ],
+    [],
+    []
+  ]
+}

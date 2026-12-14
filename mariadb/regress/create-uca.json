@@ -1,0 +1,59 @@
+{
+  "name": "create-uca",
+  "category": "ddl",
+  "source": "mysql-test/main/create-uca.test",
+  "statement_li": [
+    {
+      "line": 7,
+      "sql": "drop table if exists t1,t2"
+    },
+    {
+      "line": 15,
+      "sql": "CREATE TABLE t1(\n  c1 INT DEFAULT 12 COMMENT 'column1',\n  c2 INT NULL COMMENT 'column2',\n  c3 INT NOT NULL COMMENT 'column3',\n  c4 VARCHAR(255) CHARACTER SET utf8 NOT NULL DEFAULT 'a',\n  c5 VARCHAR(255) COLLATE utf8_unicode_ci NULL DEFAULT 'b',\n  c6 VARCHAR(255))\n  COLLATE latin1_bin"
+    },
+    {
+      "line": 23,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 24,
+      "sql": "CREATE TABLE t2 AS SELECT * FROM t1"
+    },
+    {
+      "line": 25,
+      "sql": "SHOW CREATE TABLE t2"
+    },
+    {
+      "line": 26,
+      "sql": "DROP TABLE t1,t2"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `c1` int(11) DEFAULT 12 COMMENT 'column1',",
+      "  `c2` int(11) DEFAULT NULL COMMENT 'column2',",
+      "  `c3` int(11) NOT NULL COMMENT 'column3',",
+      "  `c4` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_uca1400_ai_ci NOT NULL DEFAULT 'a',",
+      "  `c5` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT 'b',",
+      "  `c6` varchar(255) DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_bin"
+    ],
+    [],
+    [
+      "Table\tCreate Table",
+      "t2\tCREATE TABLE `t2` (",
+      "  `c1` int(11) DEFAULT 12 COMMENT 'column1',",
+      "  `c2` int(11) DEFAULT NULL COMMENT 'column2',",
+      "  `c3` int(11) NOT NULL COMMENT 'column3',",
+      "  `c4` varchar(255) NOT NULL DEFAULT 'a',",
+      "  `c5` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT 'b',",
+      "  `c6` varchar(255) CHARACTER SET latin1 COLLATE latin1_bin DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+    ],
+    []
+  ]
+}

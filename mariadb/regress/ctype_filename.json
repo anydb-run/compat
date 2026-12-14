@@ -1,0 +1,582 @@
+{
+  "name": "ctype_filename",
+  "category": "type",
+  "source": "mysql-test/main/ctype_filename.test",
+  "statement_li": [
+    {
+      "line": 2,
+      "sql": "drop table if exists con, aux, nul, lpt1, com1, `clock$`"
+    },
+    {
+      "line": 5,
+      "sql": "create table con (a int)"
+    },
+    {
+      "line": 6,
+      "sql": "drop table con"
+    },
+    {
+      "line": 8,
+      "sql": "create table aux (a int)"
+    },
+    {
+      "line": 9,
+      "sql": "drop table aux"
+    },
+    {
+      "line": 11,
+      "sql": "create table nul (a int)"
+    },
+    {
+      "line": 12,
+      "sql": "drop table nul"
+    },
+    {
+      "line": 14,
+      "sql": "create table lpt1 (a int)"
+    },
+    {
+      "line": 15,
+      "sql": "drop table lpt1"
+    },
+    {
+      "line": 17,
+      "sql": "create table com1 (a int)"
+    },
+    {
+      "line": 18,
+      "sql": "drop table com1"
+    },
+    {
+      "line": 20,
+      "sql": "create table `clock$` (a int)"
+    },
+    {
+      "line": 21,
+      "sql": "drop table `clock$`"
+    },
+    {
+      "line": 27,
+      "sql": "select convert(convert(',' using filename) using binary)"
+    },
+    {
+      "line": 34,
+      "sql": "SET NAMES utf8"
+    },
+    {
+      "line": 35,
+      "sql": "SELECT @a:=CONVERT('aя' USING filename) AS `@a`, BINARY @a, REVERSE(@a), HEX(@a), HEX(REVERSE(@a))"
+    },
+    {
+      "line": 45,
+      "sql": "SELECT @@character_set_client, @@character_set_connection, @@character_set_results"
+    },
+    {
+      "line": 46,
+      "sql": "SET @old_character_set_client= @@character_set_client"
+    },
+    {
+      "line": 47,
+      "sql": "SET @old_character_set_connection= @@character_set_connection"
+    },
+    {
+      "line": 48,
+      "sql": "SET @old_character_set_results= @@character_set_results"
+    },
+    {
+      "line": 50,
+      "sql": "SET NAMES 'filename'"
+    },
+    {
+      "line": 51,
+      "sql": "SELECT @@character_set_client, @@character_set_connection, @@character_set_results"
+    },
+    {
+      "line": 52,
+      "sql": "CREATE VIEW v2 AS SELECT 1"
+    },
+    {
+      "line": 53,
+      "sql": "SHOW TABLE STATUS"
+    },
+    {
+      "line": 54,
+      "sql": "DROP VIEW v2"
+    },
+    {
+      "line": 55,
+      "sql": "SET @@character_set_client= @old_character_set_client"
+    },
+    {
+      "line": 56,
+      "sql": "SET @@character_set_connection= @old_character_set_connection"
+    },
+    {
+      "line": 57,
+      "sql": "SET @@character_set_results= @old_character_set_results"
+    },
+    {
+      "line": 68,
+      "sql": "SET CHARACTER_SET_CLIENT=17"
+    },
+    {
+      "line": 70,
+      "sql": "SELECT doc.`Children`.0 FROM t1"
+    },
+    {
+      "line": 71,
+      "sql": "SET NAMES latin1"
+    },
+    {
+      "line": 80,
+      "sql": "SET NAMES filename"
+    },
+    {
+      "line": 82,
+      "sql": "EXECUTE IMMEDIATE _latin1 0x01"
+    },
+    {
+      "line": 83,
+      "sql": "SET NAMES utf8"
+    },
+    {
+      "line": 91,
+      "sql": "SET NAMES utf8, character_set_results=filename"
+    },
+    {
+      "line": 93,
+      "sql": "CREATE TABLE t1 (a DATETIME(6))"
+    },
+    {
+      "line": 94,
+      "sql": "INSERT INTO t1 VALUES ('2001-01-01 00:00:00.000000')"
+    },
+    {
+      "line": 95,
+      "sql": "SELECT a, COALESCE(a) AS c FROM t1"
+    },
+    {
+      "line": 96,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 98,
+      "sql": "CREATE TABLE t1 (a TIME(6))"
+    },
+    {
+      "line": 99,
+      "sql": "INSERT INTO t1 VALUES ('00:00:00.000000')"
+    },
+    {
+      "line": 100,
+      "sql": "SELECT a, COALESCE(a) AS c FROM t1"
+    },
+    {
+      "line": 101,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 103,
+      "sql": "CREATE TABLE t1 (a DATE)"
+    },
+    {
+      "line": 104,
+      "sql": "INSERT INTO t1 VALUES ('2001-01-01')"
+    },
+    {
+      "line": 105,
+      "sql": "SELECT a, COALESCE(a) AS c FROM t1"
+    },
+    {
+      "line": 106,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 108,
+      "sql": "CREATE TABLE t1 (a TINYINT)"
+    },
+    {
+      "line": 109,
+      "sql": "INSERT INTO t1 VALUES (-1)"
+    },
+    {
+      "line": 110,
+      "sql": "SELECT a, COALESCE(a) AS c FROM t1"
+    },
+    {
+      "line": 111,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 113,
+      "sql": "CREATE TABLE t1 (a SMALLINT)"
+    },
+    {
+      "line": 114,
+      "sql": "INSERT INTO t1 VALUES (-1)"
+    },
+    {
+      "line": 115,
+      "sql": "SELECT a, COALESCE(a) AS c FROM t1"
+    },
+    {
+      "line": 116,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 118,
+      "sql": "CREATE TABLE t1 (a MEDIUMINT)"
+    },
+    {
+      "line": 119,
+      "sql": "INSERT INTO t1 VALUES (-1)"
+    },
+    {
+      "line": 120,
+      "sql": "SELECT a, COALESCE(a) AS c FROM t1"
+    },
+    {
+      "line": 121,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 123,
+      "sql": "CREATE TABLE t1 (a BIGINT)"
+    },
+    {
+      "line": 124,
+      "sql": "INSERT INTO t1 VALUES (-1)"
+    },
+    {
+      "line": 125,
+      "sql": "SELECT a, COALESCE(a) AS c FROM t1"
+    },
+    {
+      "line": 126,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 128,
+      "sql": "CREATE TABLE t1 (a DECIMAL(10.2))"
+    },
+    {
+      "line": 129,
+      "sql": "INSERT INTO t1 VALUES (-1)"
+    },
+    {
+      "line": 130,
+      "sql": "SELECT a, COALESCE(a) AS c FROM t1"
+    },
+    {
+      "line": 131,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 133,
+      "sql": "CREATE TABLE t1 (a FLOAT)"
+    },
+    {
+      "line": 134,
+      "sql": "INSERT INTO t1 VALUES (-1)"
+    },
+    {
+      "line": 135,
+      "sql": "SELECT a, COALESCE(a) AS c FROM t1"
+    },
+    {
+      "line": 136,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 138,
+      "sql": "CREATE TABLE t1 (a DOUBLE)"
+    },
+    {
+      "line": 139,
+      "sql": "INSERT INTO t1 VALUES (-1)"
+    },
+    {
+      "line": 140,
+      "sql": "SELECT a, COALESCE(a) AS c FROM t1"
+    },
+    {
+      "line": 141,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 143,
+      "sql": "SET NAMES utf8"
+    },
+    {
+      "line": 151,
+      "sql": "CREATE TABLE t1 (a CHAR(204)) CHARACTER SET filename"
+    },
+    {
+      "line": 152,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 153,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 156,
+      "sql": "CREATE TABLE t1 (a CHAR(205)) CHARACTER SET filename"
+    },
+    {
+      "line": 158,
+      "sql": "SET sql_mode=''"
+    },
+    {
+      "line": 159,
+      "sql": "CREATE TABLE t1 (a CHAR(205)) CHARACTER SET filename"
+    },
+    {
+      "line": 160,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 161,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 162,
+      "sql": "SET sql_mode=DEFAULT"
+    },
+    {
+      "line": 164,
+      "sql": "CREATE TABLE t1 (a CHAR(205) CHARACTER SET latin1)"
+    },
+    {
+      "line": 166,
+      "sql": "ALTER TABLE t1 CONVERT TO CHARACTER SET filename"
+    },
+    {
+      "line": 167,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 180,
+      "sql": "SET sql_mode=''"
+    },
+    {
+      "line": 181,
+      "sql": "CREATE TABLE t (a CHAR(205)) ENGINE=MYISAM CHARACTER SET filename"
+    },
+    {
+      "line": 182,
+      "sql": "INSERT INTO t VALUES (NULL)"
+    },
+    {
+      "line": 183,
+      "sql": "DROP TABLE t"
+    },
+    {
+      "line": 197,
+      "sql": "SET SESSION collation_server=filename"
+    },
+    {
+      "line": 198,
+      "sql": "CREATE DATABASE db1"
+    },
+    {
+      "line": 199,
+      "sql": "USE db1"
+    },
+    {
+      "line": 201,
+      "sql": "CREATE TABLE t (c CHAR BINARY)"
+    },
+    {
+      "line": 202,
+      "sql": "DROP DATABASE db1"
+    },
+    {
+      "line": 203,
+      "sql": "USE test"
+    },
+    {
+      "line": 204,
+      "sql": "SET NAMES latin1"
+    },
+    {
+      "line": 207,
+      "sql": "CREATE TABLE t1 (c CHAR BINARY) CHARACTER SET filename"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "convert(convert(',' using filename) using binary)",
+      "@002c"
+    ],
+    [],
+    [
+      "@a\tBINARY @a\tREVERSE(@a)\tHEX(@a)\tHEX(REVERSE(@a))",
+      "aя\ta@r1\tяa\t61407231\t40723161"
+    ],
+    [
+      "@@character_set_client\t@@character_set_connection\t@@character_set_results",
+      "utf8mb4\tutf8mb4\tutf8mb4"
+    ],
+    [],
+    [],
+    [],
+    [
+      "ERROR 42000: Variable 'character_set_client' can't be set to the value of 'filename'"
+    ],
+    [
+      "@@character_set_client\t@@character_set_connection\t@@character_set_results",
+      "utf8mb4\tutf8mb4\tutf8mb4"
+    ],
+    [],
+    [
+      "Name\tEngine\tVersion\tRow_format\tRows\tAvg_row_length\tData_length\tMax_data_length\tIndex_length\tData_free\tAuto_increment\tCreate_time\tUpdate_time\tCheck_time\tCollation\tChecksum\tCreate_options\tComment\tMax_index_length\tTemporary",
+      "v2\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tVIEW\tNULL\tNULL"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ERROR 42000: Variable 'character_set_client' can't be set to the value of '17'"
+    ],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '.0 FROM t1' at line 1"
+    ],
+    [],
+    [
+      "ERROR 42000: Variable 'character_set_client' can't be set to the value of 'filename'"
+    ],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '\\0001' at line 1"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a\tc",
+      "2001@002d01@002d01@002000@003a00@003a00@002e000000\t2001@002d01@002d01@002000@003a00@003a00@002e000000"
+    ],
+    [],
+    [],
+    [],
+    [
+      "a\tc",
+      "00@003a00@003a00@002e000000\t00@003a00@003a00@002e000000"
+    ],
+    [],
+    [],
+    [],
+    [
+      "a\tc",
+      "2001@002d01@002d01\t2001@002d01@002d01"
+    ],
+    [],
+    [],
+    [],
+    [
+      "a\tc",
+      "@002d1\t@002d1"
+    ],
+    [],
+    [],
+    [],
+    [
+      "a\tc",
+      "@002d1\t@002d1"
+    ],
+    [],
+    [],
+    [],
+    [
+      "a\tc",
+      "@002d1\t@002d1"
+    ],
+    [],
+    [],
+    [],
+    [
+      "a\tc",
+      "@002d1\t@002d1"
+    ],
+    [],
+    [],
+    [],
+    [
+      "a\tc",
+      "@002d1\t@002d1"
+    ],
+    [],
+    [],
+    [],
+    [
+      "a\tc",
+      "@002d1\t@002d1"
+    ],
+    [],
+    [],
+    [],
+    [
+      "a\tc",
+      "@002d1\t@002d1"
+    ],
+    [],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` char(204) DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=filename COLLATE=filename"
+    ],
+    [],
+    [
+      "ERROR 42000: Column length too big for column 'a' (max = 204); use BLOB or TEXT instead"
+    ],
+    [],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` varchar(205) DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=filename COLLATE=filename"
+    ],
+    [],
+    [],
+    [],
+    [
+      "ERROR 42000: Column length too big for column 'a' (max = 204); use BLOB or TEXT instead"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ERROR HY000: Unknown collation: 'filename_bin'"
+    ],
+    [],
+    [],
+    [],
+    [
+      "ERROR HY000: Unknown collation: 'filename_bin'"
+    ]
+  ]
+}

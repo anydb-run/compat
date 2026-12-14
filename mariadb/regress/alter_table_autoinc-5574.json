@@ -1,0 +1,44 @@
+{
+  "name": "alter_table_autoinc-5574",
+  "category": "ddl",
+  "source": "mysql-test/main/alter_table_autoinc-5574.test",
+  "statement_li": [
+    {
+      "line": 5,
+      "sql": "create table t1(a int(10)unsigned not null auto_increment primary key,\nb varchar(255) not null) engine=innodb default charset=utf8"
+    },
+    {
+      "line": 7,
+      "sql": "insert into t1 values(1,'aaa'),(2,'bbb')"
+    },
+    {
+      "line": 8,
+      "sql": "alter table t1 auto_increment=1"
+    },
+    {
+      "line": 9,
+      "sql": "insert into t1 values(NULL, 'ccc')"
+    },
+    {
+      "line": 10,
+      "sql": "select * from t1"
+    },
+    {
+      "line": 11,
+      "sql": "drop table t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [
+      "a\tb",
+      "1\taaa",
+      "2\tbbb",
+      "3\tccc"
+    ],
+    []
+  ]
+}

@@ -1,0 +1,412 @@
+{
+  "name": "comments",
+  "category": "other",
+  "source": "mysql-test/main/comments.test",
+  "statement_li": [
+    {
+      "line": 5,
+      "sql": "select 1+2/*hello*/+3"
+    },
+    {
+      "line": 6,
+      "sql": "select 1 /* long\nmulti line comment */"
+    },
+    {
+      "line": 9,
+      "sql": "select 1 /*!32301 +1 */"
+    },
+    {
+      "line": 11,
+      "sql": "select 1 /*!952301 +1 */"
+    },
+    {
+      "line": 12,
+      "sql": "select 1--1"
+    },
+    {
+      "line": 15,
+      "sql": "select 1 --2\n+1"
+    },
+    {
+      "line": 17,
+      "sql": "select 1 # The rest of the row will be ignored"
+    },
+    {
+      "line": 19,
+      "sql": "/* line with only comment */"
+    },
+    {
+      "line": 27,
+      "sql": "select 1 /*M! +1 */"
+    },
+    {
+      "line": 28,
+      "sql": "select 1 /*M!50000 +1 */"
+    },
+    {
+      "line": 29,
+      "sql": "select 1 /*M!50300 +1 */"
+    },
+    {
+      "line": 30,
+      "sql": "select 2 /*M!99999 +1 */"
+    },
+    {
+      "line": 31,
+      "sql": "select 2 /*M!100000 +1 */"
+    },
+    {
+      "line": 32,
+      "sql": "select 2 /*M!999999 +1 */"
+    },
+    {
+      "line": 34,
+      "sql": "select 2 /*M!0000 +1 */"
+    },
+    {
+      "line": 39,
+      "sql": "SELECT 1 /*!50699 +1*/"
+    },
+    {
+      "line": 40,
+      "sql": "SELECT 1 /*!50700 +1*/"
+    },
+    {
+      "line": 41,
+      "sql": "SELECT 1 /*!50999 +1*/"
+    },
+    {
+      "line": 42,
+      "sql": "SELECT 1 /*!99999 +1*/"
+    },
+    {
+      "line": 43,
+      "sql": "SELECT 1 /*!100000 +1*/"
+    },
+    {
+      "line": 44,
+      "sql": "SELECT 1 /*!210000 +1*/"
+    },
+    {
+      "line": 45,
+      "sql": "SELECT 1 /*!190000 +1*/"
+    },
+    {
+      "line": 51,
+      "sql": "SELECT 1 /*M!50699 +1*/"
+    },
+    {
+      "line": 52,
+      "sql": "SELECT 1 /*M!50700 +1*/"
+    },
+    {
+      "line": 53,
+      "sql": "SELECT 1 /*M!50999 +1*/"
+    },
+    {
+      "line": 54,
+      "sql": "SELECT 1 /*M!99999 +1*/"
+    },
+    {
+      "line": 55,
+      "sql": "SELECT 1 /*M!100000 +1*/"
+    },
+    {
+      "line": 56,
+      "sql": "SELECT 1 /*M!210000 +1*/"
+    },
+    {
+      "line": 57,
+      "sql": "SELECT 1 /*M!190000 +1*/"
+    },
+    {
+      "line": 64,
+      "sql": "select 1/*!2*/"
+    },
+    {
+      "line": 67,
+      "sql": "select 1/*!0000002*/"
+    },
+    {
+      "line": 69,
+      "sql": "select 1/*!999992*/"
+    },
+    {
+      "line": 71,
+      "sql": "select 1 + /*!00000 2 */ + 3 /*!999999 noise*/ + 4"
+    },
+    {
+      "line": 79,
+      "sql": "drop table if exists table_28779"
+    },
+    {
+      "line": 82,
+      "sql": "create table table_28779 (a int)"
+    },
+    {
+      "line": 85,
+      "sql": "prepare bar from \"DELETE FROM table_28779 WHERE a = 7 OR 1=1/*' AND b = 'bar';\""
+    },
+    {
+      "line": 88,
+      "sql": "prepare bar from \"DELETE FROM table_28779 WHERE a = 7 OR 1=1/*' AND b = 'bar';*\""
+    },
+    {
+      "line": 91,
+      "sql": "prepare bar from \"DELETE FROM table_28779 WHERE a = 7 OR 1=1/*! AND 2=2;\""
+    },
+    {
+      "line": 94,
+      "sql": "prepare bar from \"DELETE FROM table_28779 WHERE a = 7 OR 1=1/*! AND 2=2;*\""
+    },
+    {
+      "line": 97,
+      "sql": "prepare bar from \"DELETE FROM table_28779 WHERE a = 7 OR 1=1/*!998765' AND b = 'bar';\""
+    },
+    {
+      "line": 100,
+      "sql": "prepare bar from \"DELETE FROM table_28779 WHERE a = 7 OR 1=1/*!998765' AND b = 'bar';*\""
+    },
+    {
+      "line": 102,
+      "sql": "drop table table_28779"
+    },
+    {
+      "line": 111,
+      "sql": "SELECT 1 /*!!50101 +1 */"
+    },
+    {
+      "line": 112,
+      "sql": "SELECT 1 /*!!100000 +1 */"
+    },
+    {
+      "line": 115,
+      "sql": "SELECT 1 /*!!999999 +1 */"
+    },
+    {
+      "line": 118,
+      "sql": "SELECT 1 /*M!!50101 +1 */"
+    },
+    {
+      "line": 119,
+      "sql": "SELECT 1 /*M!!999999 +1 */"
+    },
+    {
+      "line": 123,
+      "sql": "SELECT 1 /*!! +1 */"
+    },
+    {
+      "line": 124,
+      "sql": "SELECT 1 /*M!! +1 */"
+    },
+    {
+      "line": 130,
+      "sql": "CREATE /*!100000 OR REPLACE */ TABLE /*!!100000 IF NOT EXISTS */ t1 (a INT)"
+    },
+    {
+      "line": 131,
+      "sql": "INSERT INTO t1 VALUES (1)"
+    },
+    {
+      "line": 133,
+      "sql": "CREATE /*!100000 OR REPLACE */ TABLE /*!!100000 IF NOT EXISTS */ t1 (a INT)"
+    },
+    {
+      "line": 135,
+      "sql": "SELECT COUNT(*) FROM t1"
+    },
+    {
+      "line": 136,
+      "sql": "DROP TABLE t1"
+    }
+  ],
+  "expected_li": [
+    [
+      "1+2/*hello*/+3",
+      "6"
+    ],
+    [
+      "1",
+      "1",
+      ";",
+      "ERROR 42000: Query was empty"
+    ],
+    [
+      "1  +1",
+      "2"
+    ],
+    [
+      "1",
+      "1"
+    ],
+    [
+      "1--1",
+      "2"
+    ],
+    [
+      "1 --2",
+      "+1",
+      "4"
+    ],
+    [
+      ";",
+      "1",
+      "1"
+    ],
+    [],
+    [
+      "1  +1",
+      "2"
+    ],
+    [
+      "1  +1",
+      "2"
+    ],
+    [
+      "1  +1",
+      "2"
+    ],
+    [
+      "2  +1",
+      "3"
+    ],
+    [
+      "2  +1",
+      "3"
+    ],
+    [
+      "2",
+      "2"
+    ],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '0000 +1 */' at line 1"
+    ],
+    [
+      "1  +1",
+      "2"
+    ],
+    [
+      "1",
+      "1"
+    ],
+    [
+      "1",
+      "1"
+    ],
+    [
+      "1",
+      "1"
+    ],
+    [
+      "1  +1",
+      "2"
+    ],
+    [
+      "1",
+      "1"
+    ],
+    [
+      "1",
+      "1"
+    ],
+    [
+      "1  +1",
+      "2"
+    ],
+    [
+      "1  +1",
+      "2"
+    ],
+    [
+      "1  +1",
+      "2"
+    ],
+    [
+      "1  +1",
+      "2"
+    ],
+    [
+      "1  +1",
+      "2"
+    ],
+    [
+      "1",
+      "1"
+    ],
+    [
+      "1",
+      "1"
+    ],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '2*/' at line 1"
+    ],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '2*/' at line 1"
+    ],
+    [
+      "1",
+      "1"
+    ],
+    [
+      "1 +  2  + 3  + 4",
+      "10"
+    ],
+    [],
+    [],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '/*' AND b = 'bar'' at line 1"
+    ],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '/*' AND b = 'bar';*' at line 1"
+    ],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '' at line 1"
+    ],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '*' at line 1"
+    ],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '/*!998765' AND b = 'bar'' at line 1"
+    ],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '/*!998765' AND b = 'bar';*' at line 1"
+    ],
+    [],
+    [
+      "1",
+      "1"
+    ],
+    [
+      "1",
+      "1"
+    ],
+    [
+      "1  +1",
+      "2"
+    ],
+    [
+      "1",
+      "1"
+    ],
+    [
+      "1  +1",
+      "2"
+    ],
+    [
+      "1  +1",
+      "2"
+    ],
+    [
+      "1  +1",
+      "2"
+    ],
+    [],
+    [],
+    [],
+    [
+      "COUNT(*)",
+      "0"
+    ],
+    []
+  ]
+}

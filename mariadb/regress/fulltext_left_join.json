@@ -1,0 +1,309 @@
+{
+  "name": "fulltext_left_join",
+  "category": "other",
+  "source": "mysql-test/main/fulltext_left_join.test",
+  "statement_li": [
+    {
+      "line": 6,
+      "sql": "drop table if exists t1, t2"
+    },
+    {
+      "line": 1,
+      "sql": "ALTER DATABASE test CHARACTER SET latin1 COLLATE latin1_swedish_ci"
+    },
+    {
+      "line": 12,
+      "sql": "CREATE TABLE t1 (\n       id           VARCHAR(255) NOT NULL PRIMARY KEY,\n       sujet        VARCHAR(255),\n       motsclefs    TEXT,\n       texte        MEDIUMTEXT,\n       FULLTEXT(sujet, motsclefs, texte)\n)"
+    },
+    {
+      "line": 19,
+      "sql": "INSERT INTO t1 VALUES('123','toto','essai','test')"
+    },
+    {
+      "line": 20,
+      "sql": "INSERT INTO t1 VALUES('456','droit','penal','lawyer')"
+    },
+    {
+      "line": 21,
+      "sql": "INSERT INTO t1 VALUES('789','aaaaa','bbbbb','cccccc')"
+    },
+    {
+      "line": 22,
+      "sql": "CREATE TABLE t2 (\n       id         VARCHAR(255) NOT NULL,\n       author     VARCHAR(255) NOT NULL\n)"
+    },
+    {
+      "line": 26,
+      "sql": "INSERT INTO t2 VALUES('123', 'moi')"
+    },
+    {
+      "line": 27,
+      "sql": "INSERT INTO t2 VALUES('123', 'lui')"
+    },
+    {
+      "line": 28,
+      "sql": "INSERT INTO t2 VALUES('456', 'lui')"
+    },
+    {
+      "line": 30,
+      "sql": "select round(match(t1.texte,t1.sujet,t1.motsclefs) against('droit'),5) as exp\n       from t1 left join t2 on t2.id=t1.id"
+    },
+    {
+      "line": 32,
+      "sql": "select match(t1.texte,t1.sujet,t1.motsclefs) against('droit' IN BOOLEAN MODE) as exp\n       from t1 left join t2 on t2.id=t1.id"
+    },
+    {
+      "line": 35,
+      "sql": "drop table t1, t2"
+    },
+    {
+      "line": 41,
+      "sql": "create table t1 (venue_id int(11) default null, venue_text varchar(255) default null, dt datetime default null) engine=myisam"
+    },
+    {
+      "line": 42,
+      "sql": "insert into t1 (venue_id, venue_text, dt) values (1, 'a1', '2003-05-23 19:30:00'),(null, 'a2', '2003-05-23 19:30:00')"
+    },
+    {
+      "line": 43,
+      "sql": "create table t2 (name varchar(255) not null default '', entity_id int(11) not null auto_increment, primary key  (entity_id), fulltext key name (name)) engine=myisam"
+    },
+    {
+      "line": 44,
+      "sql": "insert into t2 (name, entity_id) values ('aberdeen town hall', 1), ('glasgow royal concert hall', 2), ('queen\\'s hall, edinburgh', 3)"
+    },
+    {
+      "line": 45,
+      "sql": "select * from t1 left join t2 on venue_id = entity_id where match(name) against('aberdeen' in boolean mode) and dt = '2003-05-23 19:30:00'"
+    },
+    {
+      "line": 46,
+      "sql": "select * from t1 left join t2 on venue_id = entity_id where match(name) against('aberdeen') and dt = '2003-05-23 19:30:00'"
+    },
+    {
+      "line": 47,
+      "sql": "select * from t1 left join t2 on (venue_id = entity_id and match(name) against('aberdeen' in boolean mode)) where dt = '2003-05-23 19:30:00'"
+    },
+    {
+      "line": 48,
+      "sql": "select * from t1 left join t2 on (venue_id = entity_id and match(name) against('aberdeen')) where dt = '2003-05-23 19:30:00'"
+    },
+    {
+      "line": 49,
+      "sql": "drop table t1,t2"
+    },
+    {
+      "line": 56,
+      "sql": "create table t1 (id int not null primary key, d char(200) not null, e char(200))"
+    },
+    {
+      "line": 57,
+      "sql": "insert into t1 values (1, 'aword', null), (2, 'aword', 'bword'), (3, 'bword', null), (4, 'bword', 'aword'), (5, 'aword and bword', null)"
+    },
+    {
+      "line": 58,
+      "sql": "select * from t1 where match(d, e) against ('+aword +bword' in boolean mode)"
+    },
+    {
+      "line": 59,
+      "sql": "create table t2 (m_id int not null, f char(200), key (m_id))"
+    },
+    {
+      "line": 60,
+      "sql": "insert into t2 values (1, 'bword'), (3, 'aword'), (5, '')"
+    },
+    {
+      "line": 61,
+      "sql": "select * from t1 left join t2 on m_id = id where match(d, e, f) against ('+aword +bword' in boolean mode)"
+    },
+    {
+      "line": 62,
+      "sql": "drop table t1,t2"
+    },
+    {
+      "line": 69,
+      "sql": "CREATE TABLE t1 (\n  id int(10) NOT NULL auto_increment,\n  link int(10) default NULL,\n  name mediumtext default NULL,\n  PRIMARY KEY (id),\n  FULLTEXT (name)\n)"
+    },
+    {
+      "line": 76,
+      "sql": "INSERT INTO t1 VALUES (1, 1, 'string')"
+    },
+    {
+      "line": 77,
+      "sql": "INSERT INTO t1 VALUES (2, 0, 'string')"
+    },
+    {
+      "line": 78,
+      "sql": "CREATE TABLE t2 (\n    id int(10) NOT NULL auto_increment,\n    name mediumtext default NULL,\n    PRIMARY KEY (id),\n    FULLTEXT (name)\n)"
+    },
+    {
+      "line": 84,
+      "sql": "INSERT INTO t2 VALUES (1, 'string')"
+    },
+    {
+      "line": 86,
+      "sql": "SELECT t1.*, MATCH(t1.name) AGAINST('string') AS relevance\n  FROM t1 LEFT JOIN t2 ON t1.link = t2.id\n    WHERE MATCH(t1.name, t2.name) AGAINST('string' IN BOOLEAN MODE)"
+    },
+    {
+      "line": 90,
+      "sql": "DROP TABLE t1,t2"
+    },
+    {
+      "line": 98,
+      "sql": "CREATE TABLE t1 (a INT)"
+    },
+    {
+      "line": 99,
+      "sql": "CREATE TABLE t2 (b INT, c TEXT, KEY(b))"
+    },
+    {
+      "line": 100,
+      "sql": "INSERT INTO t1 VALUES(1)"
+    },
+    {
+      "line": 101,
+      "sql": "INSERT INTO t2(b,c) VALUES(2,'castle'),(3,'castle')"
+    },
+    {
+      "line": 102,
+      "sql": "SELECT * FROM t1 LEFT JOIN t2 ON a=b WHERE MATCH(c) AGAINST('+castle' IN BOOLEAN MODE)"
+    },
+    {
+      "line": 103,
+      "sql": "DROP TABLE t1, t2"
+    },
+    {
+      "line": 108,
+      "sql": "CREATE TABLE t1(f1 VARCHAR(6) NOT NULL, FULLTEXT KEY(f1), UNIQUE(f1))"
+    },
+    {
+      "line": 109,
+      "sql": "INSERT INTO t1 VALUES ('test')"
+    },
+    {
+      "line": 111,
+      "sql": "CREATE TABLE t2(f2 VARCHAR(6) NOT NULL, FULLTEXT KEY(f2), UNIQUE(f2))"
+    },
+    {
+      "line": 112,
+      "sql": "INSERT INTO t2 VALUES ('test')"
+    },
+    {
+      "line": 113,
+      "sql": "SELECT * FROM t2 LEFT OUTER JOIN t1 ON (MATCH(f1) against (\"\"))"
+    },
+    {
+      "line": 114,
+      "sql": "SELECT * FROM t1 RIGHT OUTER JOIN t2 ON (MATCH(f1) against (\"\"))"
+    },
+    {
+      "line": 116,
+      "sql": "DROP table t1,t2"
+    },
+    {
+      "line": 1,
+      "sql": "ALTER DATABASE test CHARACTER SET utf8mb4 COLLATE utf8mb4_uca1400_ai_ci"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "exp",
+      "0.00000",
+      "0.00000",
+      "0.67003",
+      "0.00000"
+    ],
+    [
+      "exp",
+      "0",
+      "0",
+      "1",
+      "0"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "venue_id\tvenue_text\tdt\tname\tentity_id",
+      "1\ta1\t2003-05-23 19:30:00\taberdeen town hall\t1"
+    ],
+    [
+      "venue_id\tvenue_text\tdt\tname\tentity_id",
+      "1\ta1\t2003-05-23 19:30:00\taberdeen town hall\t1"
+    ],
+    [
+      "venue_id\tvenue_text\tdt\tname\tentity_id",
+      "1\ta1\t2003-05-23 19:30:00\taberdeen town hall\t1",
+      "NULL\ta2\t2003-05-23 19:30:00\tNULL\tNULL"
+    ],
+    [
+      "venue_id\tvenue_text\tdt\tname\tentity_id",
+      "1\ta1\t2003-05-23 19:30:00\taberdeen town hall\t1",
+      "NULL\ta2\t2003-05-23 19:30:00\tNULL\tNULL"
+    ],
+    [],
+    [],
+    [],
+    [
+      "id\td\te",
+      "2\taword\tbword",
+      "4\tbword\taword",
+      "5\taword and bword\tNULL"
+    ],
+    [],
+    [],
+    [
+      "id\td\te\tm_id\tf",
+      "1\taword\tNULL\t1\tbword",
+      "2\taword\tbword\tNULL\tNULL",
+      "3\tbword\tNULL\t3\taword",
+      "4\tbword\taword\tNULL\tNULL",
+      "5\taword and bword\tNULL\t5"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "id\tlink\tname\trelevance",
+      "1\t1\tstring\t0",
+      "2\t0\tstring\t0"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "a\tb\tc"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "f2\tf1",
+      "test\tNULL"
+    ],
+    [
+      "f1\tf2",
+      "NULL\ttest"
+    ],
+    [],
+    []
+  ]
+}

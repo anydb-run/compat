@@ -1,0 +1,246 @@
+{
+  "name": "win_insert_select",
+  "category": "other",
+  "source": "mysql-test/main/win_insert_select.test",
+  "statement_li": [
+    {
+      "line": 1,
+      "sql": "CREATE TABLE t1 (c1 INT, c2 VARCHAR(30))"
+    },
+    {
+      "line": 3,
+      "sql": "PREPARE populate_table FROM \"INSERT into t1 values (1, 'manual_insert_1'),\n                                                   (4, 'manual_insert_2')\""
+    },
+    {
+      "line": 6,
+      "sql": "INSERT INTO t1 SELECT row_number() over(), \"should_not_add_any_rows\" FROM t1"
+    },
+    {
+      "line": 7,
+      "sql": "INSERT INTO t1 SELECT 1 + row_number() over(), \"should_not_add_any_rows\" FROM t1"
+    },
+    {
+      "line": 9,
+      "sql": "EXECUTE populate_table"
+    },
+    {
+      "line": 11,
+      "sql": "INSERT INTO t1 SELECT 10 + row_number() over(), \"should repeat 2 times [11-12]\" FROM t1"
+    },
+    {
+      "line": 13,
+      "sql": "SELECT c1, c2 FROM t1 ORDER BY c2, c1"
+    },
+    {
+      "line": 15,
+      "sql": "DELETE FROM t1"
+    },
+    {
+      "line": 16,
+      "sql": "EXECUTE populate_table"
+    },
+    {
+      "line": 19,
+      "sql": "INSERT INTO t1\n    SELECT 10 + (dense_rank() over(order by c1)), \"dense_rank_insert\" from t1"
+    },
+    {
+      "line": 22,
+      "sql": "SELECT c1, c2 FROM t1 ORDER BY c2, c1"
+    },
+    {
+      "line": 24,
+      "sql": "DELETE FROM t1"
+    },
+    {
+      "line": 25,
+      "sql": "EXECUTE populate_table"
+    },
+    {
+      "line": 27,
+      "sql": "INSERT INTO t1\n    SELECT 100 + (rank() over(order by c1)), \"rank_insert\" from t1"
+    },
+    {
+      "line": 30,
+      "sql": "SELECT c1, c2 FROM t1 ORDER BY c2, c1"
+    },
+    {
+      "line": 32,
+      "sql": "DELETE FROM t1"
+    },
+    {
+      "line": 33,
+      "sql": "EXECUTE populate_table"
+    },
+    {
+      "line": 35,
+      "sql": "INSERT INTO t1\n    SELECT 100 + (ntile(10) over(order by c1)), \"ntile_insert\" from t1"
+    },
+    {
+      "line": 38,
+      "sql": "SELECT c1, c2 FROM t1 ORDER BY c2, c1"
+    },
+    {
+      "line": 40,
+      "sql": "DELETE FROM t1"
+    },
+    {
+      "line": 41,
+      "sql": "EXECUTE populate_table"
+    },
+    {
+      "line": 43,
+      "sql": "INSERT INTO t1\n    SELECT 1000 + (percent_rank() over(order by c1)), \"percent_rank_insert\" from t1"
+    },
+    {
+      "line": 46,
+      "sql": "SELECT c1, c2 FROM t1 ORDER BY c2, c1"
+    },
+    {
+      "line": 48,
+      "sql": "DELETE FROM t1"
+    },
+    {
+      "line": 49,
+      "sql": "EXECUTE populate_table"
+    },
+    {
+      "line": 51,
+      "sql": "INSERT INTO t1\n    SELECT 1000 + (count(*) over(order by c1)), \"count_insert\" from t1"
+    },
+    {
+      "line": 54,
+      "sql": "SELECT c1, c2 FROM t1 ORDER BY c2, c1"
+    },
+    {
+      "line": 56,
+      "sql": "DELETE FROM t1"
+    },
+    {
+      "line": 57,
+      "sql": "EXECUTE populate_table"
+    },
+    {
+      "line": 62,
+      "sql": "SELECT 1000 + (avg(c1) over(order by c1)) as avg_expr, c1, \"This will be inserted into t1\" from t1"
+    },
+    {
+      "line": 64,
+      "sql": "INSERT INTO t1\n    SELECT 1000 + (avg(c1) over(order by c1)), \"avg_insert\" from t1"
+    },
+    {
+      "line": 67,
+      "sql": "SELECT c1, c2 FROM t1 ORDER BY c2, c1"
+    },
+    {
+      "line": 69,
+      "sql": "DELETE FROM t1"
+    },
+    {
+      "line": 70,
+      "sql": "EXECUTE populate_table"
+    },
+    {
+      "line": 72,
+      "sql": "INSERT INTO t1\n    SELECT 1000 + (sum(c1) over(order by c1)), \"sum_insert\" from t1"
+    },
+    {
+      "line": 75,
+      "sql": "SELECT c1, c2\nFROM t1\nORDER BY c2, c1"
+    },
+    {
+      "line": 79,
+      "sql": "DROP table t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "c1\tc2",
+      "1\tmanual_insert_1",
+      "4\tmanual_insert_2",
+      "11\tshould repeat 2 times [11-12]",
+      "12\tshould repeat 2 times [11-12]"
+    ],
+    [],
+    [],
+    [],
+    [
+      "c1\tc2",
+      "11\tdense_rank_insert",
+      "12\tdense_rank_insert",
+      "1\tmanual_insert_1",
+      "4\tmanual_insert_2"
+    ],
+    [],
+    [],
+    [],
+    [
+      "c1\tc2",
+      "1\tmanual_insert_1",
+      "4\tmanual_insert_2",
+      "101\trank_insert",
+      "102\trank_insert"
+    ],
+    [],
+    [],
+    [],
+    [
+      "c1\tc2",
+      "1\tmanual_insert_1",
+      "4\tmanual_insert_2",
+      "101\tntile_insert",
+      "102\tntile_insert"
+    ],
+    [],
+    [],
+    [],
+    [
+      "c1\tc2",
+      "1\tmanual_insert_1",
+      "4\tmanual_insert_2",
+      "1000\tpercent_rank_insert",
+      "1001\tpercent_rank_insert"
+    ],
+    [],
+    [],
+    [],
+    [
+      "c1\tc2",
+      "1001\tcount_insert",
+      "1002\tcount_insert",
+      "1\tmanual_insert_1",
+      "4\tmanual_insert_2"
+    ],
+    [],
+    [],
+    [
+      "avg_expr\tc1\tThis will be inserted into t1",
+      "1001.0000\t1\tThis will be inserted into t1",
+      "1002.5000\t4\tThis will be inserted into t1"
+    ],
+    [],
+    [
+      "c1\tc2",
+      "1001\tavg_insert",
+      "1003\tavg_insert",
+      "1\tmanual_insert_1",
+      "4\tmanual_insert_2"
+    ],
+    [],
+    [],
+    [],
+    [
+      "c1\tc2",
+      "1\tmanual_insert_1",
+      "4\tmanual_insert_2",
+      "1001\tsum_insert",
+      "1005\tsum_insert"
+    ],
+    []
+  ]
+}

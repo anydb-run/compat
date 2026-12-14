@@ -1,0 +1,576 @@
+{
+  "name": "backup_syntax",
+  "category": "other",
+  "source": "mysql-test/main/backup_syntax.test",
+  "statement_li": [
+    {
+      "line": 13,
+      "sql": "BACKUP STAGE START"
+    },
+    {
+      "line": 14,
+      "sql": "BACKUP STAGE FLUSH"
+    },
+    {
+      "line": 15,
+      "sql": "BACKUP STAGE BLOCK_DDL"
+    },
+    {
+      "line": 16,
+      "sql": "BACKUP STAGE BLOCK_COMMIT"
+    },
+    {
+      "line": 17,
+      "sql": "BACKUP STAGE END"
+    },
+    {
+      "line": 21,
+      "sql": "BACKUP LOG"
+    },
+    {
+      "line": 23,
+      "sql": "BACKUP LOCK"
+    },
+    {
+      "line": 25,
+      "sql": "BACKUP STAGE"
+    },
+    {
+      "line": 27,
+      "sql": "BACKUP STAGE LOCK"
+    },
+    {
+      "line": 29,
+      "sql": "BACKUP STAGE not_existing"
+    },
+    {
+      "line": 38,
+      "sql": "backup stage start"
+    },
+    {
+      "line": 39,
+      "sql": "backup stage flush"
+    },
+    {
+      "line": 41,
+      "sql": "backup stage start"
+    },
+    {
+      "line": 43,
+      "sql": "backup stage start"
+    },
+    {
+      "line": 44,
+      "sql": "backup stage block_commit"
+    },
+    {
+      "line": 46,
+      "sql": "backup stage flush"
+    },
+    {
+      "line": 48,
+      "sql": "backup stage flush"
+    },
+    {
+      "line": 49,
+      "sql": "backup stage end"
+    },
+    {
+      "line": 51,
+      "sql": "backup stage flush"
+    },
+    {
+      "line": 53,
+      "sql": "BACKUP STAGE END"
+    },
+    {
+      "line": 55,
+      "sql": "BACKUP STAGE BLOCK_COMMIT"
+    },
+    {
+      "line": 57,
+      "sql": "BACKUP STAGE BLOCK_DDL"
+    },
+    {
+      "line": 59,
+      "sql": "BACKUP STAGE FLUSH"
+    },
+    {
+      "line": 65,
+      "sql": "BACKUP STAGE START"
+    },
+    {
+      "line": 66,
+      "sql": "BACKUP STAGE END"
+    },
+    {
+      "line": 68,
+      "sql": "BACKUP STAGE START"
+    },
+    {
+      "line": 69,
+      "sql": "BACKUP STAGE FLUSH"
+    },
+    {
+      "line": 70,
+      "sql": "BACKUP STAGE END"
+    },
+    {
+      "line": 72,
+      "sql": "BACKUP STAGE START"
+    },
+    {
+      "line": 73,
+      "sql": "BACKUP STAGE FLUSH"
+    },
+    {
+      "line": 74,
+      "sql": "BACKUP STAGE BLOCK_DDL"
+    },
+    {
+      "line": 75,
+      "sql": "BACKUP STAGE END"
+    },
+    {
+      "line": 77,
+      "sql": "BACKUP STAGE START"
+    },
+    {
+      "line": 78,
+      "sql": "BACKUP STAGE BLOCK_DDL"
+    },
+    {
+      "line": 79,
+      "sql": "BACKUP STAGE END"
+    },
+    {
+      "line": 81,
+      "sql": "BACKUP STAGE START"
+    },
+    {
+      "line": 82,
+      "sql": "BACKUP STAGE BLOCK_DDL"
+    },
+    {
+      "line": 83,
+      "sql": "BACKUP STAGE BLOCK_COMMIT"
+    },
+    {
+      "line": 84,
+      "sql": "BACKUP STAGE END"
+    },
+    {
+      "line": 86,
+      "sql": "BACKUP STAGE START"
+    },
+    {
+      "line": 87,
+      "sql": "BACKUP STAGE FLUSH"
+    },
+    {
+      "line": 88,
+      "sql": "BACKUP STAGE BLOCK_COMMIT"
+    },
+    {
+      "line": 89,
+      "sql": "BACKUP STAGE END"
+    },
+    {
+      "line": 91,
+      "sql": "BACKUP STAGE START"
+    },
+    {
+      "line": 92,
+      "sql": "BACKUP STAGE FLUSH"
+    },
+    {
+      "line": 93,
+      "sql": "BACKUP STAGE BLOCK_DDL"
+    },
+    {
+      "line": 94,
+      "sql": "BACKUP STAGE END"
+    },
+    {
+      "line": 100,
+      "sql": "BACKUP STAGE START"
+    },
+    {
+      "line": 102,
+      "sql": "BACKUP STAGE START"
+    },
+    {
+      "line": 103,
+      "sql": "BACKUP STAGE FLUSH"
+    },
+    {
+      "line": 104,
+      "sql": "BACKUP STAGE BLOCK_DDL"
+    },
+    {
+      "line": 105,
+      "sql": "BACKUP STAGE BLOCK_COMMIT"
+    },
+    {
+      "line": 106,
+      "sql": "BACKUP STAGE END"
+    },
+    {
+      "line": 108,
+      "sql": "BACKUP STAGE START"
+    },
+    {
+      "line": 109,
+      "sql": "BACKUP STAGE FLUSH"
+    },
+    {
+      "line": 111,
+      "sql": "BACKUP STAGE FLUSH"
+    },
+    {
+      "line": 112,
+      "sql": "BACKUP STAGE END"
+    },
+    {
+      "line": 114,
+      "sql": "BACKUP STAGE START"
+    },
+    {
+      "line": 115,
+      "sql": "BACKUP STAGE FLUSH"
+    },
+    {
+      "line": 116,
+      "sql": "BACKUP STAGE BLOCK_DDL"
+    },
+    {
+      "line": 118,
+      "sql": "BACKUP STAGE BLOCK_DDL"
+    },
+    {
+      "line": 119,
+      "sql": "BACKUP STAGE END"
+    },
+    {
+      "line": 121,
+      "sql": "BACKUP STAGE START"
+    },
+    {
+      "line": 122,
+      "sql": "BACKUP STAGE FLUSH"
+    },
+    {
+      "line": 123,
+      "sql": "BACKUP STAGE BLOCK_DDL"
+    },
+    {
+      "line": 124,
+      "sql": "BACKUP STAGE BLOCK_COMMIT"
+    },
+    {
+      "line": 126,
+      "sql": "BACKUP STAGE BLOCK_COMMIT"
+    },
+    {
+      "line": 127,
+      "sql": "BACKUP STAGE END"
+    },
+    {
+      "line": 130,
+      "sql": "BACKUP STAGE START"
+    },
+    {
+      "line": 131,
+      "sql": "BACKUP STAGE FLUSH"
+    },
+    {
+      "line": 133,
+      "sql": "BACKUP STAGE START"
+    },
+    {
+      "line": 134,
+      "sql": "BACKUP STAGE BLOCK_DDL"
+    },
+    {
+      "line": 136,
+      "sql": "BACKUP STAGE START"
+    },
+    {
+      "line": 137,
+      "sql": "BACKUP STAGE BLOCK_COMMIT"
+    },
+    {
+      "line": 139,
+      "sql": "BACKUP STAGE START"
+    },
+    {
+      "line": 140,
+      "sql": "BACKUP STAGE END"
+    },
+    {
+      "line": 142,
+      "sql": "BACKUP STAGE START"
+    },
+    {
+      "line": 143,
+      "sql": "BACKUP STAGE FLUSH"
+    },
+    {
+      "line": 144,
+      "sql": "BACKUP STAGE BLOCK_DDL"
+    },
+    {
+      "line": 146,
+      "sql": "BACKUP STAGE FLUSH"
+    },
+    {
+      "line": 147,
+      "sql": "BACKUP STAGE BLOCK_COMMIT"
+    },
+    {
+      "line": 149,
+      "sql": "BACKUP STAGE FLUSH"
+    },
+    {
+      "line": 150,
+      "sql": "BACKUP STAGE END"
+    },
+    {
+      "line": 152,
+      "sql": "BACKUP STAGE START"
+    },
+    {
+      "line": 153,
+      "sql": "BACKUP STAGE FLUSH"
+    },
+    {
+      "line": 154,
+      "sql": "BACKUP STAGE BLOCK_DDL"
+    },
+    {
+      "line": 155,
+      "sql": "BACKUP STAGE BLOCK_COMMIT"
+    },
+    {
+      "line": 157,
+      "sql": "BACKUP STAGE BLOCK_DDL"
+    },
+    {
+      "line": 158,
+      "sql": "BACKUP STAGE END"
+    },
+    {
+      "line": 160,
+      "sql": "BACKUP STAGE START"
+    },
+    {
+      "line": 161,
+      "sql": "BACKUP STAGE BLOCK_DDL"
+    },
+    {
+      "line": 163,
+      "sql": "BACKUP STAGE FLUSH"
+    },
+    {
+      "line": 164,
+      "sql": "BACKUP STAGE BLOCK_COMMIT"
+    },
+    {
+      "line": 165,
+      "sql": "BACKUP STAGE END"
+    },
+    {
+      "line": 167,
+      "sql": "BACKUP STAGE START"
+    },
+    {
+      "line": 168,
+      "sql": "BACKUP STAGE FLUSH"
+    },
+    {
+      "line": 169,
+      "sql": "BACKUP STAGE BLOCK_COMMIT"
+    },
+    {
+      "line": 171,
+      "sql": "BACKUP STAGE BLOCK_DDL"
+    },
+    {
+      "line": 172,
+      "sql": "BACKUP STAGE END"
+    },
+    {
+      "line": 178,
+      "sql": "set SQL_MODE=Oracle"
+    },
+    {
+      "line": 179,
+      "sql": "backup stage start"
+    },
+    {
+      "line": 180,
+      "sql": "backup stage end"
+    },
+    {
+      "line": 181,
+      "sql": "set SQL_MODE=default"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'LOG' at line 1"
+    ],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '' at line 1"
+    ],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '' at line 1"
+    ],
+    [
+      "ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'LOCK' at line 1"
+    ],
+    [
+      "ERROR HY000: Unknown backup stage: 'not_existing'. Stage should be one of START, FLUSH, BLOCK_DDL, BLOCK_COMMIT or END"
+    ],
+    [],
+    [],
+    [
+      "ERROR HY000: Backup stage 'START' is same or before current backup stage 'FLUSH'"
+    ],
+    [
+      "ERROR HY000: Backup stage 'START' is same or before current backup stage 'FLUSH'"
+    ],
+    [],
+    [
+      "ERROR HY000: Backup stage 'FLUSH' is same or before current backup stage 'BLOCK_COMMIT'"
+    ],
+    [
+      "ERROR HY000: Backup stage 'FLUSH' is same or before current backup stage 'BLOCK_COMMIT'"
+    ],
+    [],
+    [
+      "ERROR HY000: You must start backup with \"BACKUP STAGE START\""
+    ],
+    [
+      "ERROR HY000: You must start backup with \"BACKUP STAGE START\""
+    ],
+    [
+      "ERROR HY000: You must start backup with \"BACKUP STAGE START\""
+    ],
+    [
+      "ERROR HY000: You must start backup with \"BACKUP STAGE START\""
+    ],
+    [
+      "ERROR HY000: You must start backup with \"BACKUP STAGE START\""
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ERROR HY000: Backup stage 'START' is same or before current backup stage 'START'"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ERROR HY000: Backup stage 'FLUSH' is same or before current backup stage 'FLUSH'"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ERROR HY000: Backup stage 'BLOCK_DDL' is same or before current backup stage 'BLOCK_DDL'"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ERROR HY000: Backup stage 'BLOCK_COMMIT' is same or before current backup stage 'BLOCK_COMMIT'"
+    ],
+    [],
+    [],
+    [],
+    [
+      "ERROR HY000: Backup stage 'START' is same or before current backup stage 'FLUSH'"
+    ],
+    [],
+    [
+      "ERROR HY000: Backup stage 'START' is same or before current backup stage 'BLOCK_DDL'"
+    ],
+    [],
+    [
+      "ERROR HY000: Backup stage 'START' is same or before current backup stage 'BLOCK_COMMIT'"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ERROR HY000: Backup stage 'FLUSH' is same or before current backup stage 'BLOCK_DDL'"
+    ],
+    [],
+    [
+      "ERROR HY000: Backup stage 'FLUSH' is same or before current backup stage 'BLOCK_COMMIT'"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ERROR HY000: Backup stage 'BLOCK_DDL' is same or before current backup stage 'BLOCK_COMMIT'"
+    ],
+    [],
+    [],
+    [],
+    [
+      "ERROR HY000: Backup stage 'FLUSH' is same or before current backup stage 'BLOCK_DDL'"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ERROR HY000: Backup stage 'BLOCK_DDL' is same or before current backup stage 'BLOCK_COMMIT'"
+    ],
+    [],
+    [],
+    [],
+    [],
+    []
+  ]
+}

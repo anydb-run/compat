@@ -1,0 +1,401 @@
+{
+  "name": "stat_tables_flush",
+  "category": "other",
+  "source": "mysql-test/main/stat_tables_flush.test",
+  "statement_li": [
+    {
+      "line": 7,
+      "sql": "create table t1 (a int) engine=myisam"
+    },
+    {
+      "line": 8,
+      "sql": "insert into t1 select seq from seq_0_to_99"
+    },
+    {
+      "line": 9,
+      "sql": "analyze table t1 persistent for all"
+    },
+    {
+      "line": 10,
+      "sql": "flush tables"
+    },
+    {
+      "line": 11,
+      "sql": "analyze table t1 persistent for all"
+    },
+    {
+      "line": 12,
+      "sql": "update t1 set a=100 where a=1"
+    },
+    {
+      "line": 13,
+      "sql": "analyze table t1 persistent for all"
+    },
+    {
+      "line": 14,
+      "sql": "update t1 set a=100 where a=2"
+    },
+    {
+      "line": 15,
+      "sql": "flush tables"
+    },
+    {
+      "line": 16,
+      "sql": "analyze table t1 persistent for all"
+    },
+    {
+      "line": 19,
+      "sql": "ALTER TABLE t1 ENGINE=aria transactional=0"
+    },
+    {
+      "line": 20,
+      "sql": "analyze table t1 persistent for all"
+    },
+    {
+      "line": 21,
+      "sql": "update t1 set a=100 where a=10"
+    },
+    {
+      "line": 22,
+      "sql": "analyze table t1 persistent for all"
+    },
+    {
+      "line": 23,
+      "sql": "analyze table t1 persistent for all"
+    },
+    {
+      "line": 24,
+      "sql": "flush tables"
+    },
+    {
+      "line": 25,
+      "sql": "analyze table t1 persistent for all"
+    },
+    {
+      "line": 26,
+      "sql": "update t1 set a=100 where a=11"
+    },
+    {
+      "line": 27,
+      "sql": "analyze table t1 persistent for all"
+    },
+    {
+      "line": 28,
+      "sql": "update t1 set a=100 where a=12"
+    },
+    {
+      "line": 29,
+      "sql": "flush tables"
+    },
+    {
+      "line": 30,
+      "sql": "analyze table t1 persistent for all"
+    },
+    {
+      "line": 34,
+      "sql": "ALTER TABLE t1 ENGINE=aria transactional=1"
+    },
+    {
+      "line": 35,
+      "sql": "analyze table t1 persistent for all"
+    },
+    {
+      "line": 36,
+      "sql": "update t1 set a=100 where a=20"
+    },
+    {
+      "line": 37,
+      "sql": "analyze table t1 persistent for all"
+    },
+    {
+      "line": 38,
+      "sql": "analyze table t1 persistent for all"
+    },
+    {
+      "line": 39,
+      "sql": "flush tables"
+    },
+    {
+      "line": 40,
+      "sql": "analyze table t1 persistent for all"
+    },
+    {
+      "line": 41,
+      "sql": "update t1 set a=100 where a=21"
+    },
+    {
+      "line": 42,
+      "sql": "analyze table t1 persistent for all"
+    },
+    {
+      "line": 43,
+      "sql": "update t1 set a=100 where a=22"
+    },
+    {
+      "line": 44,
+      "sql": "flush tables"
+    },
+    {
+      "line": 45,
+      "sql": "analyze table t1 persistent for all"
+    },
+    {
+      "line": 46,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 52,
+      "sql": "create table t1 (a int)"
+    },
+    {
+      "line": 53,
+      "sql": "insert into t1 select seq from seq_1_to_10"
+    },
+    {
+      "line": 55,
+      "sql": "insert into t1 select A.seq from seq_10_to_20 A, seq_1_to_9 B"
+    },
+    {
+      "line": 56,
+      "sql": "analyze table t1 persistent for all"
+    },
+    {
+      "line": 58,
+      "sql": "explain format=json select * from t1 where a between 2 and 5"
+    },
+    {
+      "line": 59,
+      "sql": "explain format=json select * from t1 where a between 12 and 15"
+    },
+    {
+      "line": 61,
+      "sql": "flush tables"
+    },
+    {
+      "line": 62,
+      "sql": "set @@optimizer_use_condition_selectivity=3"
+    },
+    {
+      "line": 63,
+      "sql": "explain format=json select * from t1 where a between 2 and 5"
+    },
+    {
+      "line": 64,
+      "sql": "set @@optimizer_use_condition_selectivity=4"
+    },
+    {
+      "line": 65,
+      "sql": "explain format=json select * from t1 where a between 2 and 5"
+    },
+    {
+      "line": 67,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 68,
+      "sql": "set @@optimizer_use_condition_selectivity=default"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t1\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.t1\tanalyze\tstatus\tOK"
+    ],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t1\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.t1\tanalyze\tstatus\tTable is already up to date"
+    ],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t1\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.t1\tanalyze\tstatus\tOK"
+    ],
+    [],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t1\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.t1\tanalyze\tstatus\tOK"
+    ],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t1\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.t1\tanalyze\tstatus\tOK"
+    ],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t1\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.t1\tanalyze\tstatus\tOK"
+    ],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t1\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.t1\tanalyze\tstatus\tTable is already up to date"
+    ],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t1\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.t1\tanalyze\tstatus\tTable is already up to date"
+    ],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t1\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.t1\tanalyze\tstatus\tOK"
+    ],
+    [],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t1\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.t1\tanalyze\tstatus\tTable is already up to date"
+    ],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t1\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.t1\tanalyze\tstatus\tOK"
+    ],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t1\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.t1\tanalyze\tstatus\tOK"
+    ],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t1\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.t1\tanalyze\tstatus\tTable is already up to date"
+    ],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t1\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.t1\tanalyze\tstatus\tTable is already up to date"
+    ],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t1\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.t1\tanalyze\tstatus\tOK"
+    ],
+    [],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t1\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.t1\tanalyze\tstatus\tOK"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "Table\tOp\tMsg_type\tMsg_text",
+      "test.t1\tanalyze\tstatus\tEngine-independent statistics collected",
+      "test.t1\tanalyze\tstatus\tOK"
+    ],
+    [
+      "EXPLAIN",
+      "{",
+      "  \"query_block\": {",
+      "    \"select_id\": 1,",
+      "    \"cost\": 0.027083745,",
+      "    \"nested_loop\": [",
+      "      {",
+      "        \"table\": {",
+      "          \"table_name\": \"t1\",",
+      "          \"access_type\": \"ALL\",",
+      "          \"loops\": 1,",
+      "          \"rows\": 109,",
+      "          \"cost\": 0.027083745,",
+      "          \"filtered\": 3.669724703,",
+      "          \"attached_condition\": \"t1.a between 2 and 5\"",
+      "        }",
+      "      }",
+      "    ]",
+      "  }",
+      "}"
+    ],
+    [
+      "EXPLAIN",
+      "{",
+      "  \"query_block\": {",
+      "    \"select_id\": 1,",
+      "    \"cost\": 0.027083745,",
+      "    \"nested_loop\": [",
+      "      {",
+      "        \"table\": {",
+      "          \"table_name\": \"t1\",",
+      "          \"access_type\": \"ALL\",",
+      "          \"loops\": 1,",
+      "          \"rows\": 109,",
+      "          \"cost\": 0.027083745,",
+      "          \"filtered\": 33.02752304,",
+      "          \"attached_condition\": \"t1.a between 12 and 15\"",
+      "        }",
+      "      }",
+      "    ]",
+      "  }",
+      "}"
+    ],
+    [],
+    [],
+    [
+      "EXPLAIN",
+      "{",
+      "  \"query_block\": {",
+      "    \"select_id\": 1,",
+      "    \"cost\": 0.027083745,",
+      "    \"nested_loop\": [",
+      "      {",
+      "        \"table\": {",
+      "          \"table_name\": \"t1\",",
+      "          \"access_type\": \"ALL\",",
+      "          \"loops\": 1,",
+      "          \"rows\": 109,",
+      "          \"cost\": 0.027083745,",
+      "          \"filtered\": 15.78947353,",
+      "          \"attached_condition\": \"t1.a between 2 and 5\"",
+      "        }",
+      "      }",
+      "    ]",
+      "  }",
+      "}"
+    ],
+    [],
+    [
+      "EXPLAIN",
+      "{",
+      "  \"query_block\": {",
+      "    \"select_id\": 1,",
+      "    \"cost\": 0.027083745,",
+      "    \"nested_loop\": [",
+      "      {",
+      "        \"table\": {",
+      "          \"table_name\": \"t1\",",
+      "          \"access_type\": \"ALL\",",
+      "          \"loops\": 1,",
+      "          \"rows\": 109,",
+      "          \"cost\": 0.027083745,",
+      "          \"filtered\": 3.669724703,",
+      "          \"attached_condition\": \"t1.a between 2 and 5\"",
+      "        }",
+      "      }",
+      "    ]",
+      "  }",
+      "}"
+    ],
+    [],
+    []
+  ]
+}

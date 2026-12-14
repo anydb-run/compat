@@ -1,0 +1,2511 @@
+{
+  "name": "partition_default",
+  "category": "other",
+  "source": "mysql-test/main/partition_default.test",
+  "statement_li": [
+    {
+      "line": 7,
+      "sql": "create table t1 (a int, b int)\n  PARTITION BY LIST (a)\n  (\n    PARTITION p2 VALUES IN (4,5,6),\n    PARTITION p1 VALUES IN (1)\n  )"
+    },
+    {
+      "line": 15,
+      "sql": "insert into t1 values (10,10)"
+    },
+    {
+      "line": 16,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 17,
+      "sql": "create table t1 (a int, b int)\n  PARTITION BY LIST (a)\n  (\n    PARTITION p2 VALUES IN (4,5,6),\n    PARTITION p1 VALUES IN (1),\n    PARTITION p0 DEFAULT\n  )"
+    },
+    {
+      "line": 25,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 26,
+      "sql": "insert into t1 values (10,10)"
+    },
+    {
+      "line": 27,
+      "sql": "insert into t1 values (4,4)"
+    },
+    {
+      "line": 28,
+      "sql": "select * from t1"
+    },
+    {
+      "line": 30,
+      "sql": "select partition_name, table_rows from INFORMATION_SCHEMA.PARTITIONS where table_name='t1'",
+      "sorted": true
+    },
+    {
+      "line": 31,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 34,
+      "sql": "create table t1 (a int, b int)\n  PARTITION BY LIST (a)\n  (\n    PARTITION p2 VALUES IN (4,5,6),\n    PARTITION p1 VALUES IN (1),\n    PARTITION p0 DEFAULT,\n    PARTITION p3 DEFAULT\n  )"
+    },
+    {
+      "line": 44,
+      "sql": "create table t1 (a int, b int)\n  PARTITION BY LIST (a)\n  (\n    PARTITION p0 DEFAULT,\n    PARTITION p2 VALUES IN (4,5,6),\n    PARTITION p1 VALUES IN (1),\n    PARTITION p3 DEFAULT\n  )"
+    },
+    {
+      "line": 54,
+      "sql": "create table t1 (a int, b int)\n  PARTITION BY LIST (a)\n  (\n    PARTITION p0 DEFAULT,\n    PARTITION p2 VALUES IN (4,5,6),\n    PARTITION p1 VALUES IN (1)\n  )"
+    },
+    {
+      "line": 62,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 63,
+      "sql": "insert into t1 values (10,10)"
+    },
+    {
+      "line": 64,
+      "sql": "select * from t1"
+    },
+    {
+      "line": 66,
+      "sql": "select partition_name, table_rows from INFORMATION_SCHEMA.PARTITIONS where table_name='t1'",
+      "sorted": true
+    },
+    {
+      "line": 67,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 72,
+      "sql": "create table t1 (a int, b int)\n  PARTITION BY LIST (a)\n  (\n    PARTITION p0 DEFAULT,\n    PARTITION p2 VALUES IN (4,5,6),\n    PARTITION p1 VALUES IN (1, 0)\n  )"
+    },
+    {
+      "line": 80,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 81,
+      "sql": "insert into t1 values (10,10)"
+    },
+    {
+      "line": 82,
+      "sql": "select * from t1"
+    },
+    {
+      "line": 84,
+      "sql": "select partition_name, table_rows from INFORMATION_SCHEMA.PARTITIONS where table_name='t1'",
+      "sorted": true
+    },
+    {
+      "line": 85,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 90,
+      "sql": "create table t1 (a int, b int)\n  PARTITION BY LIST COLUMNS(a,b)\n  (\n    PARTITION p2 VALUES IN ((1,4),(2,5),(3,6)),\n    PARTITION p1 VALUES IN ((1,1),(0,0)),\n    PARTITION p0 DEFAULT\n  )"
+    },
+    {
+      "line": 98,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 99,
+      "sql": "insert into t1 values (10,10)"
+    },
+    {
+      "line": 100,
+      "sql": "select * from t1"
+    },
+    {
+      "line": 102,
+      "sql": "select partition_name, table_rows from INFORMATION_SCHEMA.PARTITIONS where table_name='t1'",
+      "sorted": true
+    },
+    {
+      "line": 103,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 106,
+      "sql": "create table t1 (a int, b int)\n  PARTITION BY LIST COLUMNS(a,b)\n  (\n    PARTITION p2 VALUES IN ((1,4),(2,5),(3,6)),\n    PARTITION p1 VALUES IN ((1,1),(0,0)),\n    PARTITION p0 DEFAULT,\n    PARTITION p3 DEFAULT\n  )"
+    },
+    {
+      "line": 117,
+      "sql": "create table t1 (a int, b int)\n  PARTITION BY LIST COLUMNS(a,b)\n  (\n    PARTITION p0 DEFAULT,\n    PARTITION p2 VALUES IN ((1,4),(2,5),(3,6)),\n    PARTITION p1 VALUES IN ((1,1),(0,0)),\n    PARTITION p3 DEFAULT\n  )"
+    },
+    {
+      "line": 131,
+      "sql": "create table t1 (a int, b int)\n  PARTITION BY LIST (a)\n  (\n    PARTITION p2 VALUES IN (4,5,6),\n    PARTITION p1 VALUES IN (1,20),\n    PARTITION p0 default\n  )"
+    },
+    {
+      "line": 139,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 140,
+      "sql": "insert into t1 values (10,10)"
+    },
+    {
+      "line": 142,
+      "sql": "select partition_name, table_rows from INFORMATION_SCHEMA.PARTITIONS where table_name='t1'",
+      "sorted": true
+    },
+    {
+      "line": 143,
+      "sql": "select * from t1 where a=10"
+    },
+    {
+      "line": 144,
+      "sql": "select * from t1 where a<=10"
+    },
+    {
+      "line": 145,
+      "sql": "select * from t1 where a<=20"
+    },
+    {
+      "line": 146,
+      "sql": "select * from t1 where a>=10"
+    },
+    {
+      "line": 147,
+      "sql": "select * from t1 where a>=5"
+    },
+    {
+      "line": 148,
+      "sql": "insert into t1 values (20,20),(5,5)"
+    },
+    {
+      "line": 150,
+      "sql": "select partition_name, table_rows from INFORMATION_SCHEMA.PARTITIONS where table_name='t1'",
+      "sorted": true
+    },
+    {
+      "line": 151,
+      "sql": "select * from t1 where a=10"
+    },
+    {
+      "line": 152,
+      "sql": "select * from t1 where a<=10"
+    },
+    {
+      "line": 153,
+      "sql": "select * from t1 where a<=20"
+    },
+    {
+      "line": 154,
+      "sql": "select * from t1 where a>=10"
+    },
+    {
+      "line": 155,
+      "sql": "select * from t1 where a>=5"
+    },
+    {
+      "line": 156,
+      "sql": "explain partitions select * from t1 where a=10"
+    },
+    {
+      "line": 157,
+      "sql": "explain partitions select * from t1 where a=5"
+    },
+    {
+      "line": 158,
+      "sql": "select * from t1 where a=10 or a=5"
+    },
+    {
+      "line": 159,
+      "sql": "explain partitions select * from t1 where a=10 or a=5"
+    },
+    {
+      "line": 161,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 163,
+      "sql": "create table t1 (a int, b int)\n  PARTITION BY LIST COLUMNS(a,b)\n  (\n    PARTITION p2 VALUES IN ((1,4),(2,5),(3,6),(5,5)),\n    PARTITION p1 VALUES IN ((1,1),(20,20)),\n    PARTITION p0 DEFAULT\n  )"
+    },
+    {
+      "line": 171,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 172,
+      "sql": "insert into t1 values (10,10)"
+    },
+    {
+      "line": 174,
+      "sql": "select partition_name, table_rows from INFORMATION_SCHEMA.PARTITIONS where table_name='t1'",
+      "sorted": true
+    },
+    {
+      "line": 175,
+      "sql": "select * from t1 where a=10 and b=10"
+    },
+    {
+      "line": 176,
+      "sql": "explain partitions select * from t1 where a=10 and b=10"
+    },
+    {
+      "line": 177,
+      "sql": "select * from t1 where a=10"
+    },
+    {
+      "line": 178,
+      "sql": "explain partitions select * from t1 where a=10"
+    },
+    {
+      "line": 179,
+      "sql": "select * from t1 where a<=10"
+    },
+    {
+      "line": 180,
+      "sql": "select * from t1 where a>=10"
+    },
+    {
+      "line": 181,
+      "sql": "insert into t1 values (20,20),(5,5)"
+    },
+    {
+      "line": 183,
+      "sql": "select partition_name, table_rows from INFORMATION_SCHEMA.PARTITIONS where table_name='t1'",
+      "sorted": true
+    },
+    {
+      "line": 184,
+      "sql": "select * from t1 where a=10 and b=10"
+    },
+    {
+      "line": 185,
+      "sql": "explain partitions select * from t1 where a=10 and b=10"
+    },
+    {
+      "line": 186,
+      "sql": "select * from t1 where a=10 and b=10 or a=20 and b=20"
+    },
+    {
+      "line": 187,
+      "sql": "explain partitions select * from t1 where a=10 and b=10 or a=20 and b=20"
+    },
+    {
+      "line": 188,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 193,
+      "sql": "create table t1 (a int, b int)"
+    },
+    {
+      "line": 195,
+      "sql": "insert into t1 values (10,10),(2,5),(0,0)"
+    },
+    {
+      "line": 197,
+      "sql": "select * from t1"
+    },
+    {
+      "line": 199,
+      "sql": "alter table t1\n  PARTITION BY LIST (a+b)\n  (\n    PARTITION p2 VALUES IN (1,2,3,7),\n    PARTITION p1 VALUES IN (21,0),\n    PARTITION p0 DEFAULT\n  )"
+    },
+    {
+      "line": 207,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 208,
+      "sql": "select * from t1"
+    },
+    {
+      "line": 209,
+      "sql": "explain partitions select * from t1 where a=2 and b=5"
+    },
+    {
+      "line": 210,
+      "sql": "explain partitions select * from t1 where a=10 and b=10"
+    },
+    {
+      "line": 211,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 213,
+      "sql": "create table t1 (a int, b int)"
+    },
+    {
+      "line": 215,
+      "sql": "insert into t1 values (10,10),(2,5),(0,0)"
+    },
+    {
+      "line": 217,
+      "sql": "select * from t1"
+    },
+    {
+      "line": 219,
+      "sql": "alter table t1\n  PARTITION BY LIST (a+5)\n  (\n    PARTITION p2 VALUES IN (1,2,3,7),\n    PARTITION p1 VALUES IN (0),\n    PARTITION p0 DEFAULT\n  )"
+    },
+    {
+      "line": 227,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 228,
+      "sql": "select * from t1"
+    },
+    {
+      "line": 230,
+      "sql": "select partition_name, table_rows from INFORMATION_SCHEMA.PARTITIONS where table_name='t1'",
+      "sorted": true
+    },
+    {
+      "line": 231,
+      "sql": "explain partitions select * from t1 where a>=2"
+    },
+    {
+      "line": 232,
+      "sql": "explain partitions select * from t1 where a>=2 and a<=3"
+    },
+    {
+      "line": 233,
+      "sql": "explain partitions select * from t1 where a=10"
+    },
+    {
+      "line": 234,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 238,
+      "sql": "CREATE TABLE t1 (a DATE, KEY(a))\nPARTITION BY LIST (TO_DAYS(a))\n(PARTITION `pDEF` DEFAULT,\n PARTITION `p2001-01-01` VALUES IN (TO_DAYS('2001-01-01')),\n PARTITION `pNULL` VALUES IN (NULL),\n PARTITION `p0000-01-02` VALUES IN (TO_DAYS('0000-01-02')),\n PARTITION `p1001-01-01` VALUES IN (TO_DAYS('1001-01-01')))"
+    },
+    {
+      "line": 249,
+      "sql": "INSERT INTO t1 VALUES ('0000-00-00'), ('0000-01-02'), ('0001-01-01'),\n      ('1001-00-00'), ('1001-01-01'), ('1002-00-00'), ('2001-01-01')"
+    },
+    {
+      "line": 5,
+      "sql": "SELECT * FROM t1 WHERE a < '1001-01-01'",
+      "sorted": true
+    },
+    {
+      "line": 7,
+      "sql": "SELECT * FROM t1 WHERE a <= '1001-01-01'",
+      "sorted": true
+    },
+    {
+      "line": 9,
+      "sql": "SELECT * FROM t1 WHERE a >= '1001-01-01'",
+      "sorted": true
+    },
+    {
+      "line": 11,
+      "sql": "SELECT * FROM t1 WHERE a > '1001-01-01'",
+      "sorted": true
+    },
+    {
+      "line": 13,
+      "sql": "SELECT * FROM t1 WHERE a = '1001-01-01'",
+      "sorted": true
+    },
+    {
+      "line": 15,
+      "sql": "SELECT * FROM t1 WHERE a < '1001-00-00'",
+      "sorted": true
+    },
+    {
+      "line": 17,
+      "sql": "SELECT * FROM t1 WHERE a <= '1001-00-00'",
+      "sorted": true
+    },
+    {
+      "line": 19,
+      "sql": "SELECT * FROM t1 WHERE a >= '1001-00-00'",
+      "sorted": true
+    },
+    {
+      "line": 21,
+      "sql": "SELECT * FROM t1 WHERE a > '1001-00-00'",
+      "sorted": true
+    },
+    {
+      "line": 23,
+      "sql": "SELECT * FROM t1 WHERE a = '1001-00-00'",
+      "sorted": true
+    },
+    {
+      "line": 27,
+      "sql": "SELECT * FROM t1 WHERE a < '1999-02-31'",
+      "sorted": true
+    },
+    {
+      "line": 29,
+      "sql": "SELECT * FROM t1 WHERE a <= '1999-02-31'",
+      "sorted": true
+    },
+    {
+      "line": 31,
+      "sql": "SELECT * FROM t1 WHERE a >= '1999-02-31'",
+      "sorted": true
+    },
+    {
+      "line": 33,
+      "sql": "SELECT * FROM t1 WHERE a > '1999-02-31'",
+      "sorted": true
+    },
+    {
+      "line": 35,
+      "sql": "SELECT * FROM t1 WHERE a = '1999-02-31'",
+      "sorted": true
+    },
+    {
+      "line": 38,
+      "sql": "SELECT * FROM t1 WHERE a BETWEEN '0000-00-00' AND '1002-00-00'",
+      "sorted": true
+    },
+    {
+      "line": 40,
+      "sql": "SELECT * FROM t1 WHERE a BETWEEN '0000-00-00' AND '1001-01-01'",
+      "sorted": true
+    },
+    {
+      "line": 42,
+      "sql": "SELECT * FROM t1 WHERE a BETWEEN '0001-01-02' AND '1002-00-00'",
+      "sorted": true
+    },
+    {
+      "line": 44,
+      "sql": "SELECT * FROM t1 WHERE a BETWEEN '0001-01-01' AND '1001-01-01'",
+      "sorted": true
+    },
+    {
+      "line": 253,
+      "sql": "ALTER TABLE t1 DROP KEY a"
+    },
+    {
+      "line": 5,
+      "sql": "SELECT * FROM t1 WHERE a < '1001-01-01'",
+      "sorted": true
+    },
+    {
+      "line": 7,
+      "sql": "SELECT * FROM t1 WHERE a <= '1001-01-01'",
+      "sorted": true
+    },
+    {
+      "line": 9,
+      "sql": "SELECT * FROM t1 WHERE a >= '1001-01-01'",
+      "sorted": true
+    },
+    {
+      "line": 11,
+      "sql": "SELECT * FROM t1 WHERE a > '1001-01-01'",
+      "sorted": true
+    },
+    {
+      "line": 13,
+      "sql": "SELECT * FROM t1 WHERE a = '1001-01-01'",
+      "sorted": true
+    },
+    {
+      "line": 15,
+      "sql": "SELECT * FROM t1 WHERE a < '1001-00-00'",
+      "sorted": true
+    },
+    {
+      "line": 17,
+      "sql": "SELECT * FROM t1 WHERE a <= '1001-00-00'",
+      "sorted": true
+    },
+    {
+      "line": 19,
+      "sql": "SELECT * FROM t1 WHERE a >= '1001-00-00'",
+      "sorted": true
+    },
+    {
+      "line": 21,
+      "sql": "SELECT * FROM t1 WHERE a > '1001-00-00'",
+      "sorted": true
+    },
+    {
+      "line": 23,
+      "sql": "SELECT * FROM t1 WHERE a = '1001-00-00'",
+      "sorted": true
+    },
+    {
+      "line": 27,
+      "sql": "SELECT * FROM t1 WHERE a < '1999-02-31'",
+      "sorted": true
+    },
+    {
+      "line": 29,
+      "sql": "SELECT * FROM t1 WHERE a <= '1999-02-31'",
+      "sorted": true
+    },
+    {
+      "line": 31,
+      "sql": "SELECT * FROM t1 WHERE a >= '1999-02-31'",
+      "sorted": true
+    },
+    {
+      "line": 33,
+      "sql": "SELECT * FROM t1 WHERE a > '1999-02-31'",
+      "sorted": true
+    },
+    {
+      "line": 35,
+      "sql": "SELECT * FROM t1 WHERE a = '1999-02-31'",
+      "sorted": true
+    },
+    {
+      "line": 38,
+      "sql": "SELECT * FROM t1 WHERE a BETWEEN '0000-00-00' AND '1002-00-00'",
+      "sorted": true
+    },
+    {
+      "line": 40,
+      "sql": "SELECT * FROM t1 WHERE a BETWEEN '0000-00-00' AND '1001-01-01'",
+      "sorted": true
+    },
+    {
+      "line": 42,
+      "sql": "SELECT * FROM t1 WHERE a BETWEEN '0001-01-02' AND '1002-00-00'",
+      "sorted": true
+    },
+    {
+      "line": 44,
+      "sql": "SELECT * FROM t1 WHERE a BETWEEN '0001-01-01' AND '1001-01-01'",
+      "sorted": true
+    },
+    {
+      "line": 255,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 257,
+      "sql": "CREATE TABLE t1 (a DATE, KEY(a))\nPARTITION BY LIST (TO_SECONDS(a))\n(PARTITION `pDEF` DEFAULT,\n PARTITION `p2001-01-01` VALUES IN (TO_SECONDS('2001-01-01')),\n PARTITION `pNULL` VALUES IN (NULL),\n PARTITION `p0000-01-02` VALUES IN (TO_SECONDS('0000-01-02')),\n PARTITION `p1001-01-01` VALUES IN (TO_SECONDS('1001-01-01')))"
+    },
+    {
+      "line": 268,
+      "sql": "INSERT INTO t1 VALUES ('0000-00-00'), ('0000-01-02'), ('0001-01-01'),\n      ('1001-00-00'), ('1001-01-01'), ('1002-00-00'), ('2001-01-01')"
+    },
+    {
+      "line": 5,
+      "sql": "SELECT * FROM t1 WHERE a < '1001-01-01'",
+      "sorted": true
+    },
+    {
+      "line": 7,
+      "sql": "SELECT * FROM t1 WHERE a <= '1001-01-01'",
+      "sorted": true
+    },
+    {
+      "line": 9,
+      "sql": "SELECT * FROM t1 WHERE a >= '1001-01-01'",
+      "sorted": true
+    },
+    {
+      "line": 11,
+      "sql": "SELECT * FROM t1 WHERE a > '1001-01-01'",
+      "sorted": true
+    },
+    {
+      "line": 13,
+      "sql": "SELECT * FROM t1 WHERE a = '1001-01-01'",
+      "sorted": true
+    },
+    {
+      "line": 15,
+      "sql": "SELECT * FROM t1 WHERE a < '1001-00-00'",
+      "sorted": true
+    },
+    {
+      "line": 17,
+      "sql": "SELECT * FROM t1 WHERE a <= '1001-00-00'",
+      "sorted": true
+    },
+    {
+      "line": 19,
+      "sql": "SELECT * FROM t1 WHERE a >= '1001-00-00'",
+      "sorted": true
+    },
+    {
+      "line": 21,
+      "sql": "SELECT * FROM t1 WHERE a > '1001-00-00'",
+      "sorted": true
+    },
+    {
+      "line": 23,
+      "sql": "SELECT * FROM t1 WHERE a = '1001-00-00'",
+      "sorted": true
+    },
+    {
+      "line": 27,
+      "sql": "SELECT * FROM t1 WHERE a < '1999-02-31'",
+      "sorted": true
+    },
+    {
+      "line": 29,
+      "sql": "SELECT * FROM t1 WHERE a <= '1999-02-31'",
+      "sorted": true
+    },
+    {
+      "line": 31,
+      "sql": "SELECT * FROM t1 WHERE a >= '1999-02-31'",
+      "sorted": true
+    },
+    {
+      "line": 33,
+      "sql": "SELECT * FROM t1 WHERE a > '1999-02-31'",
+      "sorted": true
+    },
+    {
+      "line": 35,
+      "sql": "SELECT * FROM t1 WHERE a = '1999-02-31'",
+      "sorted": true
+    },
+    {
+      "line": 38,
+      "sql": "SELECT * FROM t1 WHERE a BETWEEN '0000-00-00' AND '1002-00-00'",
+      "sorted": true
+    },
+    {
+      "line": 40,
+      "sql": "SELECT * FROM t1 WHERE a BETWEEN '0000-00-00' AND '1001-01-01'",
+      "sorted": true
+    },
+    {
+      "line": 42,
+      "sql": "SELECT * FROM t1 WHERE a BETWEEN '0001-01-02' AND '1002-00-00'",
+      "sorted": true
+    },
+    {
+      "line": 44,
+      "sql": "SELECT * FROM t1 WHERE a BETWEEN '0001-01-01' AND '1001-01-01'",
+      "sorted": true
+    },
+    {
+      "line": 272,
+      "sql": "ALTER TABLE t1 DROP KEY a"
+    },
+    {
+      "line": 5,
+      "sql": "SELECT * FROM t1 WHERE a < '1001-01-01'",
+      "sorted": true
+    },
+    {
+      "line": 7,
+      "sql": "SELECT * FROM t1 WHERE a <= '1001-01-01'",
+      "sorted": true
+    },
+    {
+      "line": 9,
+      "sql": "SELECT * FROM t1 WHERE a >= '1001-01-01'",
+      "sorted": true
+    },
+    {
+      "line": 11,
+      "sql": "SELECT * FROM t1 WHERE a > '1001-01-01'",
+      "sorted": true
+    },
+    {
+      "line": 13,
+      "sql": "SELECT * FROM t1 WHERE a = '1001-01-01'",
+      "sorted": true
+    },
+    {
+      "line": 15,
+      "sql": "SELECT * FROM t1 WHERE a < '1001-00-00'",
+      "sorted": true
+    },
+    {
+      "line": 17,
+      "sql": "SELECT * FROM t1 WHERE a <= '1001-00-00'",
+      "sorted": true
+    },
+    {
+      "line": 19,
+      "sql": "SELECT * FROM t1 WHERE a >= '1001-00-00'",
+      "sorted": true
+    },
+    {
+      "line": 21,
+      "sql": "SELECT * FROM t1 WHERE a > '1001-00-00'",
+      "sorted": true
+    },
+    {
+      "line": 23,
+      "sql": "SELECT * FROM t1 WHERE a = '1001-00-00'",
+      "sorted": true
+    },
+    {
+      "line": 27,
+      "sql": "SELECT * FROM t1 WHERE a < '1999-02-31'",
+      "sorted": true
+    },
+    {
+      "line": 29,
+      "sql": "SELECT * FROM t1 WHERE a <= '1999-02-31'",
+      "sorted": true
+    },
+    {
+      "line": 31,
+      "sql": "SELECT * FROM t1 WHERE a >= '1999-02-31'",
+      "sorted": true
+    },
+    {
+      "line": 33,
+      "sql": "SELECT * FROM t1 WHERE a > '1999-02-31'",
+      "sorted": true
+    },
+    {
+      "line": 35,
+      "sql": "SELECT * FROM t1 WHERE a = '1999-02-31'",
+      "sorted": true
+    },
+    {
+      "line": 38,
+      "sql": "SELECT * FROM t1 WHERE a BETWEEN '0000-00-00' AND '1002-00-00'",
+      "sorted": true
+    },
+    {
+      "line": 40,
+      "sql": "SELECT * FROM t1 WHERE a BETWEEN '0000-00-00' AND '1001-01-01'",
+      "sorted": true
+    },
+    {
+      "line": 42,
+      "sql": "SELECT * FROM t1 WHERE a BETWEEN '0001-01-02' AND '1002-00-00'",
+      "sorted": true
+    },
+    {
+      "line": 44,
+      "sql": "SELECT * FROM t1 WHERE a BETWEEN '0001-01-01' AND '1001-01-01'",
+      "sorted": true
+    },
+    {
+      "line": 274,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 280,
+      "sql": "create table t1 (a int, b int)"
+    },
+    {
+      "line": 282,
+      "sql": "insert into t1 values (10,10),(2,5),(0,0)"
+    },
+    {
+      "line": 284,
+      "sql": "select * from t1"
+    },
+    {
+      "line": 286,
+      "sql": "alter table t1\n  PARTITION BY LIST (a)\n  (\n    PARTITION p2 VALUES IN (1,2,3),\n    PARTITION p1 VALUES IN (20,0),\n    PARTITION p0 DEFAULT\n  )"
+    },
+    {
+      "line": 294,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 295,
+      "sql": "select * from t1"
+    },
+    {
+      "line": 297,
+      "sql": "select partition_name, table_rows from INFORMATION_SCHEMA.PARTITIONS where table_name='t1'",
+      "sorted": true
+    },
+    {
+      "line": 298,
+      "sql": "explain partitions select * from t1 where a=2 and b=5"
+    },
+    {
+      "line": 299,
+      "sql": "explain partitions select * from t1 where a=10 and b=10"
+    },
+    {
+      "line": 300,
+      "sql": "alter table t1\n  PARTITION BY LIST (a)\n  (\n    PARTITION p2 VALUES IN (1,2,3),\n    PARTITION p1 VALUES IN (20,0),\n    PARTITION p0 VALUES IN (10)\n  )"
+    },
+    {
+      "line": 308,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 309,
+      "sql": "select * from t1"
+    },
+    {
+      "line": 311,
+      "sql": "select partition_name, table_rows from INFORMATION_SCHEMA.PARTITIONS where table_name='t1'",
+      "sorted": true
+    },
+    {
+      "line": 312,
+      "sql": "explain partitions select * from t1 where a=2 and b=5"
+    },
+    {
+      "line": 313,
+      "sql": "explain partitions select * from t1 where a=10 and b=10"
+    },
+    {
+      "line": 314,
+      "sql": "alter table t1\n  PARTITION BY LIST (a)\n  (\n    PARTITION p2 DEFAULT,\n    PARTITION p1 VALUES IN (20,0),\n    PARTITION p0 VALUES IN (10)\n  )"
+    },
+    {
+      "line": 322,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 323,
+      "sql": "select * from t1"
+    },
+    {
+      "line": 325,
+      "sql": "select partition_name, table_rows from INFORMATION_SCHEMA.PARTITIONS where table_name='t1'",
+      "sorted": true
+    },
+    {
+      "line": 326,
+      "sql": "explain partitions select * from t1 where a=2 and b=5"
+    },
+    {
+      "line": 327,
+      "sql": "explain partitions select * from t1 where a=10 and b=10"
+    },
+    {
+      "line": 329,
+      "sql": "alter table t1 drop partition p2"
+    },
+    {
+      "line": 330,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 331,
+      "sql": "select * from t1"
+    },
+    {
+      "line": 333,
+      "sql": "select partition_name, table_rows from INFORMATION_SCHEMA.PARTITIONS where table_name='t1'",
+      "sorted": true
+    },
+    {
+      "line": 335,
+      "sql": "alter table t1 add partition (PARTITION pd DEFAULT)"
+    },
+    {
+      "line": 336,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 338,
+      "sql": "alter table t1 add partition (PARTITION pdd DEFAULT)"
+    },
+    {
+      "line": 339,
+      "sql": "alter table t1 drop partition pd"
+    },
+    {
+      "line": 341,
+      "sql": "alter table t1 add partition (PARTITION pdd DEFAULT,\n                              PARTITION pd DEFAULT)"
+    },
+    {
+      "line": 344,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 346,
+      "sql": "create table t1 (a int, b int)"
+    },
+    {
+      "line": 348,
+      "sql": "insert into t1 values (10,10),(2,5),(0,0)"
+    },
+    {
+      "line": 350,
+      "sql": "select * from t1"
+    },
+    {
+      "line": 352,
+      "sql": "alter table t1\n  PARTITION BY LIST COLUMNS(a,b)\n  (\n    PARTITION p2 VALUES IN ((1,4),(2,5),(3,6)),\n    PARTITION p1 VALUES IN ((1,1),(0,0)),\n    PARTITION p0 DEFAULT\n  )"
+    },
+    {
+      "line": 360,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 361,
+      "sql": "select * from t1"
+    },
+    {
+      "line": 363,
+      "sql": "select partition_name, table_rows from INFORMATION_SCHEMA.PARTITIONS where table_name='t1'",
+      "sorted": true
+    },
+    {
+      "line": 364,
+      "sql": "explain partitions select * from t1 where a=2 and b=5"
+    },
+    {
+      "line": 365,
+      "sql": "explain partitions select * from t1 where a=10 and b=10"
+    },
+    {
+      "line": 366,
+      "sql": "alter table t1\n  PARTITION BY LIST COLUMNS(a,b)\n  (\n    PARTITION p2 VALUES IN ((1,4),(2,5),(3,6)),\n    PARTITION p1 VALUES IN ((1,1),(0,0)),\n    PARTITION p0 VALUES IN ((10,10))\n  )"
+    },
+    {
+      "line": 374,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 375,
+      "sql": "select * from t1"
+    },
+    {
+      "line": 377,
+      "sql": "select partition_name, table_rows from INFORMATION_SCHEMA.PARTITIONS where table_name='t1'",
+      "sorted": true
+    },
+    {
+      "line": 378,
+      "sql": "explain partitions select * from t1 where a=2 and b=5"
+    },
+    {
+      "line": 379,
+      "sql": "explain partitions select * from t1 where a=10 and b=10"
+    },
+    {
+      "line": 380,
+      "sql": "alter table t1\n  PARTITION BY LIST COLUMNS(a,b)\n  (\n    PARTITION p2 DEFAULT,\n    PARTITION p1 VALUES IN ((1,1),(0,0)),\n    PARTITION p0 VALUES IN ((10,10))\n  )"
+    },
+    {
+      "line": 388,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 389,
+      "sql": "select * from t1"
+    },
+    {
+      "line": 391,
+      "sql": "select partition_name, table_rows from INFORMATION_SCHEMA.PARTITIONS where table_name='t1'",
+      "sorted": true
+    },
+    {
+      "line": 392,
+      "sql": "explain partitions select * from t1 where a=2 and b=5"
+    },
+    {
+      "line": 393,
+      "sql": "explain partitions select * from t1 where a=10 and b=10"
+    },
+    {
+      "line": 395,
+      "sql": "alter table t1 drop partition p2"
+    },
+    {
+      "line": 396,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 397,
+      "sql": "select * from t1"
+    },
+    {
+      "line": 399,
+      "sql": "select partition_name, table_rows from INFORMATION_SCHEMA.PARTITIONS where table_name='t1'",
+      "sorted": true
+    },
+    {
+      "line": 401,
+      "sql": "alter table t1 add partition (PARTITION pd DEFAULT)"
+    },
+    {
+      "line": 402,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 404,
+      "sql": "alter table t1 add partition (PARTITION pdd DEFAULT)"
+    },
+    {
+      "line": 405,
+      "sql": "alter table t1 drop partition pd"
+    },
+    {
+      "line": 407,
+      "sql": "alter table t1 add partition (PARTITION pdd DEFAULT,\n                              PARTITION pd DEFAULT)"
+    },
+    {
+      "line": 409,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 415,
+      "sql": "create table t1 (a int)\n  PARTITION BY LIST (a)\n  (\n    PARTITION p2 VALUES IN (4,5,6),\n    PARTITION p1 VALUES IN (1),\n    PARTITION pd DEFAULT\n  )"
+    },
+    {
+      "line": 423,
+      "sql": "insert into t1 values (1),(2),(3),(4)"
+    },
+    {
+      "line": 425,
+      "sql": "select partition_name, table_rows from INFORMATION_SCHEMA.PARTITIONS where table_name='t1'",
+      "sorted": true
+    },
+    {
+      "line": 427,
+      "sql": "alter table t1 add partition\n (partition p0 VALUES IN (2,3))"
+    },
+    {
+      "line": 431,
+      "sql": "select partition_name, table_rows from INFORMATION_SCHEMA.PARTITIONS where table_name='t1'",
+      "sorted": true
+    },
+    {
+      "line": 433,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 438,
+      "sql": "create table t1 (a int, b int)\n  PARTITION BY LIST COLUMNS(a,b)\n  (\n    PARTITION p0 DEFAULT,\n    PARTITION p2 VALUES IN ((1,4),(2,5),(3,6)),\n    PARTITION p1 VALUES IN ((1,1),(0,0))\n  )"
+    },
+    {
+      "line": 447,
+      "sql": "show create table t1"
+    },
+    {
+      "line": 449,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 456,
+      "sql": "create table t1 (i int, j int) partition by list columns(i,j) (partition p1 values in ((10,10)), partition p2 default)"
+    },
+    {
+      "line": 457,
+      "sql": "insert into t1 values (10,1)"
+    },
+    {
+      "line": 458,
+      "sql": "select * from t1 where i = 10"
+    },
+    {
+      "line": 459,
+      "sql": "explain partitions\nselect * from t1 where i = 10"
+    },
+    {
+      "line": 461,
+      "sql": "select * from t1 where i = 10 and j=1"
+    },
+    {
+      "line": 462,
+      "sql": "explain partitions\nselect * from t1 where i = 10 and j=1"
+    },
+    {
+      "line": 464,
+      "sql": "insert into t1 values (10,10)"
+    },
+    {
+      "line": 465,
+      "sql": "select * from t1 where i = 10 and j=10"
+    },
+    {
+      "line": 466,
+      "sql": "explain partitions\nselect * from t1 where i = 10 and j=10"
+    },
+    {
+      "line": 468,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 470,
+      "sql": "create table t1\n(\n  a int not null,\n  b int not null,\n  c int\n)\npartition by list columns(a,b)\n(\n  partition p1 values in ((10,10)),\n  partition p2 values in ((10,20)),\n  partition p3 values in ((10,30)),\n  partition p4 values in ((10,40)),\n  partition p5 values in ((10,50))\n)"
+    },
+    {
+      "line": 485,
+      "sql": "insert into t1 values\n  (10,10,1234),\n  (10,20,1234),\n  (10,30,1234),\n  (10,40,1234),\n  (10,50,1234)"
+    },
+    {
+      "line": 492,
+      "sql": "explain partitions\nselect * from t1\nwhere a>=10  and (a <=10 and b <=30)"
+    },
+    {
+      "line": 495,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 501,
+      "sql": "create table t1 (i int) partition by list (i) ( partition p1 default)"
+    },
+    {
+      "line": 502,
+      "sql": "insert into t1 values (null)"
+    },
+    {
+      "line": 503,
+      "sql": "select * from t1 where i is null"
+    },
+    {
+      "line": 504,
+      "sql": "alter table t1 partition by list (i) ( partition p1 values in (1), partition p2 default)"
+    },
+    {
+      "line": 505,
+      "sql": "select * from t1 where i is null"
+    },
+    {
+      "line": 506,
+      "sql": "explain partitions\nselect * from t1 where i is null"
+    },
+    {
+      "line": 508,
+      "sql": "alter table t1 partition by list (i) (\n  partition p0 values in (NULL),\n  partition p1 values in (1),\n  partition p2 default)"
+    },
+    {
+      "line": 512,
+      "sql": "select * from t1 where i is null"
+    },
+    {
+      "line": 513,
+      "sql": "explain partitions\nselect * from t1 where i is null"
+    },
+    {
+      "line": 516,
+      "sql": "drop table t1"
+    },
+    {
+      "line": 524,
+      "sql": "CREATE TABLE t1 (i INT)\n  PARTITION BY LIST (i)\n  (PARTITION p VALUES IN (1,2,3,4),\n   PARTITION pdef DEFAULT)"
+    },
+    {
+      "line": 528,
+      "sql": "INSERT INTO t1 VALUES (1),(10)"
+    },
+    {
+      "line": 529,
+      "sql": "ALTER TABLE t1 DROP PARTITION p"
+    },
+    {
+      "line": 530,
+      "sql": "SELECT * FROM t1"
+    },
+    {
+      "line": 531,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 532,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 534,
+      "sql": "CREATE TABLE t1 (i INT)\n  PARTITION BY LIST (i)\n  (PARTITION p VALUES IN (1,2,3,4),\n   PARTITION pdef DEFAULT)"
+    },
+    {
+      "line": 538,
+      "sql": "INSERT INTO t1 VALUES (1),(10)"
+    },
+    {
+      "line": 539,
+      "sql": "ALTER TABLE t1 DROP PARTITION pdef"
+    },
+    {
+      "line": 540,
+      "sql": "SELECT * FROM t1"
+    },
+    {
+      "line": 541,
+      "sql": "SHOW CREATE TABLE t1"
+    },
+    {
+      "line": 542,
+      "sql": "DROP TABLE t1"
+    }
+  ],
+  "expected_li": [
+    [
+      ";"
+    ],
+    [
+      "ERROR HY000: Table has no partition for value 10"
+    ],
+    [],
+    [
+      ";"
+    ],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` int(11) DEFAULT NULL,",
+      "  `b` int(11) DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci",
+      " PARTITION BY LIST (`a`)",
+      "(PARTITION `p2` VALUES IN (4,5,6) ENGINE = MyISAM,",
+      " PARTITION `p1` VALUES IN (1) ENGINE = MyISAM,",
+      " PARTITION `p0` DEFAULT ENGINE = MyISAM)"
+    ],
+    [],
+    [],
+    [
+      "a\tb",
+      "4\t4",
+      "10\t10"
+    ],
+    [
+      "partition_name\ttable_rows",
+      "p0\t1",
+      "p1\t0",
+      "p2\t1"
+    ],
+    [],
+    [
+      ";",
+      "ERROR HY000: Only one DEFAULT partition allowed"
+    ],
+    [
+      ";",
+      "ERROR HY000: Only one DEFAULT partition allowed"
+    ],
+    [
+      ";"
+    ],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` int(11) DEFAULT NULL,",
+      "  `b` int(11) DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci",
+      " PARTITION BY LIST (`a`)",
+      "(PARTITION `p0` DEFAULT ENGINE = MyISAM,",
+      " PARTITION `p2` VALUES IN (4,5,6) ENGINE = MyISAM,",
+      " PARTITION `p1` VALUES IN (1) ENGINE = MyISAM)"
+    ],
+    [],
+    [
+      "a\tb",
+      "10\t10"
+    ],
+    [
+      "partition_name\ttable_rows",
+      "p0\t1",
+      "p1\t0",
+      "p2\t0"
+    ],
+    [],
+    [
+      ";"
+    ],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` int(11) DEFAULT NULL,",
+      "  `b` int(11) DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci",
+      " PARTITION BY LIST (`a`)",
+      "(PARTITION `p0` DEFAULT ENGINE = MyISAM,",
+      " PARTITION `p2` VALUES IN (4,5,6) ENGINE = MyISAM,",
+      " PARTITION `p1` VALUES IN (1,0) ENGINE = MyISAM)"
+    ],
+    [],
+    [
+      "a\tb",
+      "10\t10"
+    ],
+    [
+      "partition_name\ttable_rows",
+      "p0\t1",
+      "p1\t0",
+      "p2\t0"
+    ],
+    [],
+    [
+      ";"
+    ],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` int(11) DEFAULT NULL,",
+      "  `b` int(11) DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci",
+      " PARTITION BY LIST  COLUMNS(`a`,`b`)",
+      "(PARTITION `p2` VALUES IN ((1,4),(2,5),(3,6)) ENGINE = MyISAM,",
+      " PARTITION `p1` VALUES IN ((1,1),(0,0)) ENGINE = MyISAM,",
+      " PARTITION `p0` DEFAULT ENGINE = MyISAM)"
+    ],
+    [],
+    [
+      "a\tb",
+      "10\t10"
+    ],
+    [
+      "partition_name\ttable_rows",
+      "p0\t1",
+      "p1\t0",
+      "p2\t0"
+    ],
+    [],
+    [
+      ";",
+      "ERROR HY000: Only one DEFAULT partition allowed"
+    ],
+    [
+      ";",
+      "ERROR HY000: Only one DEFAULT partition allowed"
+    ],
+    [
+      ";"
+    ],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` int(11) DEFAULT NULL,",
+      "  `b` int(11) DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci",
+      " PARTITION BY LIST (`a`)",
+      "(PARTITION `p2` VALUES IN (4,5,6) ENGINE = MyISAM,",
+      " PARTITION `p1` VALUES IN (1,20) ENGINE = MyISAM,",
+      " PARTITION `p0` DEFAULT ENGINE = MyISAM)"
+    ],
+    [],
+    [
+      "partition_name\ttable_rows",
+      "p0\t1",
+      "p1\t0",
+      "p2\t0"
+    ],
+    [
+      "a\tb",
+      "10\t10"
+    ],
+    [
+      "a\tb",
+      "10\t10"
+    ],
+    [
+      "a\tb",
+      "10\t10"
+    ],
+    [
+      "a\tb",
+      "10\t10"
+    ],
+    [
+      "a\tb",
+      "10\t10"
+    ],
+    [],
+    [
+      "partition_name\ttable_rows",
+      "p0\t1",
+      "p1\t1",
+      "p2\t1"
+    ],
+    [
+      "a\tb",
+      "10\t10"
+    ],
+    [
+      "a\tb",
+      "5\t5",
+      "10\t10"
+    ],
+    [
+      "a\tb",
+      "5\t5",
+      "20\t20",
+      "10\t10"
+    ],
+    [
+      "a\tb",
+      "20\t20",
+      "10\t10"
+    ],
+    [
+      "a\tb",
+      "5\t5",
+      "20\t20",
+      "10\t10"
+    ],
+    [
+      "id\tselect_type\ttable\tpartitions\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tp0\tsystem\tNULL\tNULL\tNULL\tNULL\t1"
+    ],
+    [
+      "id\tselect_type\ttable\tpartitions\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tp2\tsystem\tNULL\tNULL\tNULL\tNULL\t1"
+    ],
+    [
+      "a\tb",
+      "5\t5",
+      "10\t10"
+    ],
+    [
+      "id\tselect_type\ttable\tpartitions\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tp2,p0\tALL\tNULL\tNULL\tNULL\tNULL\t2\tUsing where"
+    ],
+    [],
+    [
+      ";"
+    ],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` int(11) DEFAULT NULL,",
+      "  `b` int(11) DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci",
+      " PARTITION BY LIST  COLUMNS(`a`,`b`)",
+      "(PARTITION `p2` VALUES IN ((1,4),(2,5),(3,6),(5,5)) ENGINE = MyISAM,",
+      " PARTITION `p1` VALUES IN ((1,1),(20,20)) ENGINE = MyISAM,",
+      " PARTITION `p0` DEFAULT ENGINE = MyISAM)"
+    ],
+    [],
+    [
+      "partition_name\ttable_rows",
+      "p0\t1",
+      "p1\t0",
+      "p2\t0"
+    ],
+    [
+      "a\tb",
+      "10\t10"
+    ],
+    [
+      "id\tselect_type\ttable\tpartitions\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tp0\tsystem\tNULL\tNULL\tNULL\tNULL\t1"
+    ],
+    [
+      "a\tb",
+      "10\t10"
+    ],
+    [
+      "id\tselect_type\ttable\tpartitions\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tp0\tsystem\tNULL\tNULL\tNULL\tNULL\t1"
+    ],
+    [
+      "a\tb",
+      "10\t10"
+    ],
+    [
+      "a\tb",
+      "10\t10"
+    ],
+    [],
+    [
+      "partition_name\ttable_rows",
+      "p0\t1",
+      "p1\t1",
+      "p2\t1"
+    ],
+    [
+      "a\tb",
+      "10\t10"
+    ],
+    [
+      "id\tselect_type\ttable\tpartitions\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tp0\tsystem\tNULL\tNULL\tNULL\tNULL\t1"
+    ],
+    [
+      "a\tb",
+      "20\t20",
+      "10\t10"
+    ],
+    [
+      "id\tselect_type\ttable\tpartitions\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tp1,p0\tALL\tNULL\tNULL\tNULL\tNULL\t2\tUsing where"
+    ],
+    [],
+    [],
+    [],
+    [
+      "a\tb",
+      "10\t10",
+      "2\t5",
+      "0\t0"
+    ],
+    [
+      ";"
+    ],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` int(11) DEFAULT NULL,",
+      "  `b` int(11) DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci",
+      " PARTITION BY LIST (`a` + `b`)",
+      "(PARTITION `p2` VALUES IN (1,2,3,7) ENGINE = MyISAM,",
+      " PARTITION `p1` VALUES IN (21,0) ENGINE = MyISAM,",
+      " PARTITION `p0` DEFAULT ENGINE = MyISAM)"
+    ],
+    [
+      "a\tb",
+      "2\t5",
+      "0\t0",
+      "10\t10"
+    ],
+    [
+      "id\tselect_type\ttable\tpartitions\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tp2\tsystem\tNULL\tNULL\tNULL\tNULL\t1"
+    ],
+    [
+      "id\tselect_type\ttable\tpartitions\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tp0\tsystem\tNULL\tNULL\tNULL\tNULL\t1"
+    ],
+    [],
+    [],
+    [],
+    [
+      "a\tb",
+      "10\t10",
+      "2\t5",
+      "0\t0"
+    ],
+    [
+      ";"
+    ],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` int(11) DEFAULT NULL,",
+      "  `b` int(11) DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci",
+      " PARTITION BY LIST (`a` + 5)",
+      "(PARTITION `p2` VALUES IN (1,2,3,7) ENGINE = MyISAM,",
+      " PARTITION `p1` VALUES IN (0) ENGINE = MyISAM,",
+      " PARTITION `p0` DEFAULT ENGINE = MyISAM)"
+    ],
+    [
+      "a\tb",
+      "2\t5",
+      "10\t10",
+      "0\t0"
+    ],
+    [
+      "partition_name\ttable_rows",
+      "p0\t2",
+      "p1\t0",
+      "p2\t1"
+    ],
+    [
+      "id\tselect_type\ttable\tpartitions\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tp2,p1,p0\tALL\tNULL\tNULL\tNULL\tNULL\t3\tUsing where"
+    ],
+    [
+      "id\tselect_type\ttable\tpartitions\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tp2,p0\tALL\tNULL\tNULL\tNULL\tNULL\t3\tUsing where"
+    ],
+    [
+      "id\tselect_type\ttable\tpartitions\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tp0\tALL\tNULL\tNULL\tNULL\tNULL\t2\tUsing where"
+    ],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "0000-00-00",
+      "0000-01-02",
+      "0001-01-01",
+      "1001-00-00"
+    ],
+    [
+      "a",
+      "0000-00-00",
+      "0000-01-02",
+      "0001-01-01",
+      "1001-00-00",
+      "1001-01-01"
+    ],
+    [
+      "a",
+      "1001-01-01",
+      "1002-00-00",
+      "2001-01-01"
+    ],
+    [
+      "a",
+      "1002-00-00",
+      "2001-01-01"
+    ],
+    [
+      "a",
+      "1001-01-01"
+    ],
+    [
+      "a",
+      "0000-00-00",
+      "0000-01-02",
+      "0001-01-01"
+    ],
+    [
+      "a",
+      "0000-00-00",
+      "0000-01-02",
+      "0001-01-01",
+      "1001-00-00"
+    ],
+    [
+      "a",
+      "1001-00-00",
+      "1001-01-01",
+      "1002-00-00",
+      "2001-01-01"
+    ],
+    [
+      "a",
+      "1001-01-01",
+      "1002-00-00",
+      "2001-01-01"
+    ],
+    [
+      "a",
+      "1001-00-00"
+    ],
+    [
+      "a",
+      "0000-00-00",
+      "0000-01-02",
+      "0001-01-01",
+      "1001-00-00",
+      "1001-01-01",
+      "1002-00-00"
+    ],
+    [
+      "a",
+      "0000-00-00",
+      "0000-01-02",
+      "0001-01-01",
+      "1001-00-00",
+      "1001-01-01",
+      "1002-00-00"
+    ],
+    [
+      "a",
+      "2001-01-01"
+    ],
+    [
+      "a",
+      "2001-01-01"
+    ],
+    [
+      "a"
+    ],
+    [
+      "a",
+      "0000-00-00",
+      "0000-01-02",
+      "0001-01-01",
+      "1001-00-00",
+      "1001-01-01",
+      "1002-00-00"
+    ],
+    [
+      "a",
+      "0000-00-00",
+      "0000-01-02",
+      "0001-01-01",
+      "1001-00-00",
+      "1001-01-01"
+    ],
+    [
+      "a",
+      "1001-00-00",
+      "1001-01-01",
+      "1002-00-00"
+    ],
+    [
+      "a",
+      "0001-01-01",
+      "1001-00-00",
+      "1001-01-01"
+    ],
+    [],
+    [
+      "a",
+      "0000-00-00",
+      "0000-01-02",
+      "0001-01-01",
+      "1001-00-00"
+    ],
+    [
+      "a",
+      "0000-00-00",
+      "0000-01-02",
+      "0001-01-01",
+      "1001-00-00",
+      "1001-01-01"
+    ],
+    [
+      "a",
+      "1001-01-01",
+      "1002-00-00",
+      "2001-01-01"
+    ],
+    [
+      "a",
+      "1002-00-00",
+      "2001-01-01"
+    ],
+    [
+      "a",
+      "1001-01-01"
+    ],
+    [
+      "a",
+      "0000-00-00",
+      "0000-01-02",
+      "0001-01-01"
+    ],
+    [
+      "a",
+      "0000-00-00",
+      "0000-01-02",
+      "0001-01-01",
+      "1001-00-00"
+    ],
+    [
+      "a",
+      "1001-00-00",
+      "1001-01-01",
+      "1002-00-00",
+      "2001-01-01"
+    ],
+    [
+      "a",
+      "1001-01-01",
+      "1002-00-00",
+      "2001-01-01"
+    ],
+    [
+      "a",
+      "1001-00-00"
+    ],
+    [
+      "a",
+      "0000-00-00",
+      "0000-01-02",
+      "0001-01-01",
+      "1001-00-00",
+      "1001-01-01",
+      "1002-00-00"
+    ],
+    [
+      "a",
+      "0000-00-00",
+      "0000-01-02",
+      "0001-01-01",
+      "1001-00-00",
+      "1001-01-01",
+      "1002-00-00"
+    ],
+    [
+      "a",
+      "2001-01-01"
+    ],
+    [
+      "a",
+      "2001-01-01"
+    ],
+    [
+      "a"
+    ],
+    [
+      "a",
+      "0000-00-00",
+      "0000-01-02",
+      "0001-01-01",
+      "1001-00-00",
+      "1001-01-01",
+      "1002-00-00"
+    ],
+    [
+      "a",
+      "0000-00-00",
+      "0000-01-02",
+      "0001-01-01",
+      "1001-00-00",
+      "1001-01-01"
+    ],
+    [
+      "a",
+      "1001-00-00",
+      "1001-01-01",
+      "1002-00-00"
+    ],
+    [
+      "a",
+      "0001-01-01",
+      "1001-00-00",
+      "1001-01-01"
+    ],
+    [],
+    [],
+    [],
+    [
+      "a",
+      "0000-00-00",
+      "0000-01-02",
+      "0001-01-01",
+      "1001-00-00"
+    ],
+    [
+      "a",
+      "0000-00-00",
+      "0000-01-02",
+      "0001-01-01",
+      "1001-00-00",
+      "1001-01-01"
+    ],
+    [
+      "a",
+      "1001-01-01",
+      "1002-00-00",
+      "2001-01-01"
+    ],
+    [
+      "a",
+      "1002-00-00",
+      "2001-01-01"
+    ],
+    [
+      "a",
+      "1001-01-01"
+    ],
+    [
+      "a",
+      "0000-00-00",
+      "0000-01-02",
+      "0001-01-01"
+    ],
+    [
+      "a",
+      "0000-00-00",
+      "0000-01-02",
+      "0001-01-01",
+      "1001-00-00"
+    ],
+    [
+      "a",
+      "1001-00-00",
+      "1001-01-01",
+      "1002-00-00",
+      "2001-01-01"
+    ],
+    [
+      "a",
+      "1001-01-01",
+      "1002-00-00",
+      "2001-01-01"
+    ],
+    [
+      "a",
+      "1001-00-00"
+    ],
+    [
+      "a",
+      "0000-00-00",
+      "0000-01-02",
+      "0001-01-01",
+      "1001-00-00",
+      "1001-01-01",
+      "1002-00-00"
+    ],
+    [
+      "a",
+      "0000-00-00",
+      "0000-01-02",
+      "0001-01-01",
+      "1001-00-00",
+      "1001-01-01",
+      "1002-00-00"
+    ],
+    [
+      "a",
+      "2001-01-01"
+    ],
+    [
+      "a",
+      "2001-01-01"
+    ],
+    [
+      "a"
+    ],
+    [
+      "a",
+      "0000-00-00",
+      "0000-01-02",
+      "0001-01-01",
+      "1001-00-00",
+      "1001-01-01",
+      "1002-00-00"
+    ],
+    [
+      "a",
+      "0000-00-00",
+      "0000-01-02",
+      "0001-01-01",
+      "1001-00-00",
+      "1001-01-01"
+    ],
+    [
+      "a",
+      "1001-00-00",
+      "1001-01-01",
+      "1002-00-00"
+    ],
+    [
+      "a",
+      "0001-01-01",
+      "1001-00-00",
+      "1001-01-01"
+    ],
+    [],
+    [
+      "a",
+      "0000-00-00",
+      "0000-01-02",
+      "0001-01-01",
+      "1001-00-00"
+    ],
+    [
+      "a",
+      "0000-00-00",
+      "0000-01-02",
+      "0001-01-01",
+      "1001-00-00",
+      "1001-01-01"
+    ],
+    [
+      "a",
+      "1001-01-01",
+      "1002-00-00",
+      "2001-01-01"
+    ],
+    [
+      "a",
+      "1002-00-00",
+      "2001-01-01"
+    ],
+    [
+      "a",
+      "1001-01-01"
+    ],
+    [
+      "a",
+      "0000-00-00",
+      "0000-01-02",
+      "0001-01-01"
+    ],
+    [
+      "a",
+      "0000-00-00",
+      "0000-01-02",
+      "0001-01-01",
+      "1001-00-00"
+    ],
+    [
+      "a",
+      "1001-00-00",
+      "1001-01-01",
+      "1002-00-00",
+      "2001-01-01"
+    ],
+    [
+      "a",
+      "1001-01-01",
+      "1002-00-00",
+      "2001-01-01"
+    ],
+    [
+      "a",
+      "1001-00-00"
+    ],
+    [
+      "a",
+      "0000-00-00",
+      "0000-01-02",
+      "0001-01-01",
+      "1001-00-00",
+      "1001-01-01",
+      "1002-00-00"
+    ],
+    [
+      "a",
+      "0000-00-00",
+      "0000-01-02",
+      "0001-01-01",
+      "1001-00-00",
+      "1001-01-01",
+      "1002-00-00"
+    ],
+    [
+      "a",
+      "2001-01-01"
+    ],
+    [
+      "a",
+      "2001-01-01"
+    ],
+    [
+      "a"
+    ],
+    [
+      "a",
+      "0000-00-00",
+      "0000-01-02",
+      "0001-01-01",
+      "1001-00-00",
+      "1001-01-01",
+      "1002-00-00"
+    ],
+    [
+      "a",
+      "0000-00-00",
+      "0000-01-02",
+      "0001-01-01",
+      "1001-00-00",
+      "1001-01-01"
+    ],
+    [
+      "a",
+      "1001-00-00",
+      "1001-01-01",
+      "1002-00-00"
+    ],
+    [
+      "a",
+      "0001-01-01",
+      "1001-00-00",
+      "1001-01-01"
+    ],
+    [],
+    [],
+    [],
+    [
+      "a\tb",
+      "10\t10",
+      "2\t5",
+      "0\t0"
+    ],
+    [
+      ";"
+    ],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` int(11) DEFAULT NULL,",
+      "  `b` int(11) DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci",
+      " PARTITION BY LIST (`a`)",
+      "(PARTITION `p2` VALUES IN (1,2,3) ENGINE = MyISAM,",
+      " PARTITION `p1` VALUES IN (20,0) ENGINE = MyISAM,",
+      " PARTITION `p0` DEFAULT ENGINE = MyISAM)"
+    ],
+    [
+      "a\tb",
+      "2\t5",
+      "0\t0",
+      "10\t10"
+    ],
+    [
+      "partition_name\ttable_rows",
+      "p0\t1",
+      "p1\t1",
+      "p2\t1"
+    ],
+    [
+      "id\tselect_type\ttable\tpartitions\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tp2\tsystem\tNULL\tNULL\tNULL\tNULL\t1"
+    ],
+    [
+      "id\tselect_type\ttable\tpartitions\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tp0\tsystem\tNULL\tNULL\tNULL\tNULL\t1"
+    ],
+    [
+      ";"
+    ],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` int(11) DEFAULT NULL,",
+      "  `b` int(11) DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci",
+      " PARTITION BY LIST (`a`)",
+      "(PARTITION `p2` VALUES IN (1,2,3) ENGINE = MyISAM,",
+      " PARTITION `p1` VALUES IN (20,0) ENGINE = MyISAM,",
+      " PARTITION `p0` VALUES IN (10) ENGINE = MyISAM)"
+    ],
+    [
+      "a\tb",
+      "2\t5",
+      "0\t0",
+      "10\t10"
+    ],
+    [
+      "partition_name\ttable_rows",
+      "p0\t1",
+      "p1\t1",
+      "p2\t1"
+    ],
+    [
+      "id\tselect_type\ttable\tpartitions\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tp2\tsystem\tNULL\tNULL\tNULL\tNULL\t1"
+    ],
+    [
+      "id\tselect_type\ttable\tpartitions\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tp0\tsystem\tNULL\tNULL\tNULL\tNULL\t1"
+    ],
+    [
+      ";"
+    ],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` int(11) DEFAULT NULL,",
+      "  `b` int(11) DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci",
+      " PARTITION BY LIST (`a`)",
+      "(PARTITION `p2` DEFAULT ENGINE = MyISAM,",
+      " PARTITION `p1` VALUES IN (20,0) ENGINE = MyISAM,",
+      " PARTITION `p0` VALUES IN (10) ENGINE = MyISAM)"
+    ],
+    [
+      "a\tb",
+      "2\t5",
+      "0\t0",
+      "10\t10"
+    ],
+    [
+      "partition_name\ttable_rows",
+      "p0\t1",
+      "p1\t1",
+      "p2\t1"
+    ],
+    [
+      "id\tselect_type\ttable\tpartitions\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tp2\tsystem\tNULL\tNULL\tNULL\tNULL\t1"
+    ],
+    [
+      "id\tselect_type\ttable\tpartitions\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tp0\tsystem\tNULL\tNULL\tNULL\tNULL\t1"
+    ],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` int(11) DEFAULT NULL,",
+      "  `b` int(11) DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci",
+      " PARTITION BY LIST (`a`)",
+      "(PARTITION `p1` VALUES IN (20,0) ENGINE = MyISAM,",
+      " PARTITION `p0` VALUES IN (10) ENGINE = MyISAM)"
+    ],
+    [
+      "a\tb",
+      "0\t0",
+      "10\t10"
+    ],
+    [
+      "partition_name\ttable_rows",
+      "p0\t1",
+      "p1\t1"
+    ],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` int(11) DEFAULT NULL,",
+      "  `b` int(11) DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci",
+      " PARTITION BY LIST (`a`)",
+      "(PARTITION `p1` VALUES IN (20,0) ENGINE = MyISAM,",
+      " PARTITION `p0` VALUES IN (10) ENGINE = MyISAM,",
+      " PARTITION `pd` DEFAULT ENGINE = MyISAM)"
+    ],
+    [
+      "ERROR HY000: Only one DEFAULT partition allowed"
+    ],
+    [],
+    [
+      "ERROR HY000: Only one DEFAULT partition allowed"
+    ],
+    [],
+    [],
+    [],
+    [
+      "a\tb",
+      "10\t10",
+      "2\t5",
+      "0\t0"
+    ],
+    [
+      ";"
+    ],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` int(11) DEFAULT NULL,",
+      "  `b` int(11) DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci",
+      " PARTITION BY LIST  COLUMNS(`a`,`b`)",
+      "(PARTITION `p2` VALUES IN ((1,4),(2,5),(3,6)) ENGINE = MyISAM,",
+      " PARTITION `p1` VALUES IN ((1,1),(0,0)) ENGINE = MyISAM,",
+      " PARTITION `p0` DEFAULT ENGINE = MyISAM)"
+    ],
+    [
+      "a\tb",
+      "2\t5",
+      "0\t0",
+      "10\t10"
+    ],
+    [
+      "partition_name\ttable_rows",
+      "p0\t1",
+      "p1\t1",
+      "p2\t1"
+    ],
+    [
+      "id\tselect_type\ttable\tpartitions\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tp2\tsystem\tNULL\tNULL\tNULL\tNULL\t1"
+    ],
+    [
+      "id\tselect_type\ttable\tpartitions\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tp0\tsystem\tNULL\tNULL\tNULL\tNULL\t1"
+    ],
+    [
+      ";"
+    ],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` int(11) DEFAULT NULL,",
+      "  `b` int(11) DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci",
+      " PARTITION BY LIST  COLUMNS(`a`,`b`)",
+      "(PARTITION `p2` VALUES IN ((1,4),(2,5),(3,6)) ENGINE = MyISAM,",
+      " PARTITION `p1` VALUES IN ((1,1),(0,0)) ENGINE = MyISAM,",
+      " PARTITION `p0` VALUES IN ((10,10)) ENGINE = MyISAM)"
+    ],
+    [
+      "a\tb",
+      "2\t5",
+      "0\t0",
+      "10\t10"
+    ],
+    [
+      "partition_name\ttable_rows",
+      "p0\t1",
+      "p1\t1",
+      "p2\t1"
+    ],
+    [
+      "id\tselect_type\ttable\tpartitions\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tp2\tsystem\tNULL\tNULL\tNULL\tNULL\t1"
+    ],
+    [
+      "id\tselect_type\ttable\tpartitions\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tp0\tsystem\tNULL\tNULL\tNULL\tNULL\t1"
+    ],
+    [
+      ";"
+    ],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` int(11) DEFAULT NULL,",
+      "  `b` int(11) DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci",
+      " PARTITION BY LIST  COLUMNS(`a`,`b`)",
+      "(PARTITION `p2` DEFAULT ENGINE = MyISAM,",
+      " PARTITION `p1` VALUES IN ((1,1),(0,0)) ENGINE = MyISAM,",
+      " PARTITION `p0` VALUES IN ((10,10)) ENGINE = MyISAM)"
+    ],
+    [
+      "a\tb",
+      "2\t5",
+      "0\t0",
+      "10\t10"
+    ],
+    [
+      "partition_name\ttable_rows",
+      "p0\t1",
+      "p1\t1",
+      "p2\t1"
+    ],
+    [
+      "id\tselect_type\ttable\tpartitions\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tp2\tsystem\tNULL\tNULL\tNULL\tNULL\t1"
+    ],
+    [
+      "id\tselect_type\ttable\tpartitions\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tp0\tsystem\tNULL\tNULL\tNULL\tNULL\t1"
+    ],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` int(11) DEFAULT NULL,",
+      "  `b` int(11) DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci",
+      " PARTITION BY LIST  COLUMNS(`a`,`b`)",
+      "(PARTITION `p1` VALUES IN ((1,1),(0,0)) ENGINE = MyISAM,",
+      " PARTITION `p0` VALUES IN ((10,10)) ENGINE = MyISAM)"
+    ],
+    [
+      "a\tb",
+      "0\t0",
+      "10\t10"
+    ],
+    [
+      "partition_name\ttable_rows",
+      "p0\t1",
+      "p1\t1"
+    ],
+    [],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` int(11) DEFAULT NULL,",
+      "  `b` int(11) DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci",
+      " PARTITION BY LIST  COLUMNS(`a`,`b`)",
+      "(PARTITION `p1` VALUES IN ((1,1),(0,0)) ENGINE = MyISAM,",
+      " PARTITION `p0` VALUES IN ((10,10)) ENGINE = MyISAM,",
+      " PARTITION `pd` DEFAULT ENGINE = MyISAM)"
+    ],
+    [
+      "ERROR HY000: Only one DEFAULT partition allowed"
+    ],
+    [],
+    [
+      "ERROR HY000: Only one DEFAULT partition allowed"
+    ],
+    [],
+    [
+      ";"
+    ],
+    [],
+    [
+      "partition_name\ttable_rows",
+      "p1\t1",
+      "p2\t1",
+      "pd\t2"
+    ],
+    [],
+    [
+      "partition_name\ttable_rows",
+      "p0\t0",
+      "p1\t1",
+      "p2\t1",
+      "pd\t2"
+    ],
+    [],
+    [
+      ";"
+    ],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `a` int(11) DEFAULT NULL,",
+      "  `b` int(11) DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci",
+      " PARTITION BY LIST  COLUMNS(`a`,`b`)",
+      "(PARTITION `p0` DEFAULT ENGINE = MyISAM,",
+      " PARTITION `p2` VALUES IN ((1,4),(2,5),(3,6)) ENGINE = MyISAM,",
+      " PARTITION `p1` VALUES IN ((1,1),(0,0)) ENGINE = MyISAM)"
+    ],
+    [],
+    [],
+    [],
+    [
+      "i\tj",
+      "10\t1"
+    ],
+    [
+      "id\tselect_type\ttable\tpartitions\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tp1,p2\tsystem\tNULL\tNULL\tNULL\tNULL\t1"
+    ],
+    [
+      "i\tj",
+      "10\t1"
+    ],
+    [
+      "id\tselect_type\ttable\tpartitions\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tp2\tsystem\tNULL\tNULL\tNULL\tNULL\t1"
+    ],
+    [],
+    [
+      "i\tj",
+      "10\t10"
+    ],
+    [
+      "id\tselect_type\ttable\tpartitions\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tp1\tsystem\tNULL\tNULL\tNULL\tNULL\t1"
+    ],
+    [],
+    [],
+    [],
+    [
+      "id\tselect_type\ttable\tpartitions\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tp1,p2,p3\tALL\tNULL\tNULL\tNULL\tNULL\t3\tUsing where"
+    ],
+    [],
+    [],
+    [],
+    [
+      "i",
+      "NULL"
+    ],
+    [],
+    [
+      "i",
+      "NULL"
+    ],
+    [
+      "id\tselect_type\ttable\tpartitions\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tp2\tsystem\tNULL\tNULL\tNULL\tNULL\t1"
+    ],
+    [],
+    [
+      "i",
+      "NULL"
+    ],
+    [
+      "id\tselect_type\ttable\tpartitions\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tExtra",
+      "1\tSIMPLE\tt1\tp0\tsystem\tNULL\tNULL\tNULL\tNULL\t1"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "i",
+      "10"
+    ],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `i` int(11) DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci",
+      " PARTITION BY LIST (`i`)",
+      "(PARTITION `pdef` DEFAULT ENGINE = MyISAM)"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "i",
+      "1"
+    ],
+    [
+      "Table\tCreate Table",
+      "t1\tCREATE TABLE `t1` (",
+      "  `i` int(11) DEFAULT NULL",
+      ") ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci",
+      " PARTITION BY LIST (`i`)",
+      "(PARTITION `p` VALUES IN (1,2,3,4) ENGINE = MyISAM)"
+    ],
+    []
+  ]
+}

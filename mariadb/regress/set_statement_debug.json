@@ -1,0 +1,84 @@
+{
+  "name": "set_statement_debug",
+  "category": "type",
+  "source": "mysql-test/main/set_statement_debug.test",
+  "statement_li": [
+    {
+      "line": 4,
+      "sql": "call mtr.add_suppression(\"Sort aborted.*\")"
+    },
+    {
+      "line": 6,
+      "sql": "set @save_debug_dbug= @@debug_dbug"
+    },
+    {
+      "line": 9,
+      "sql": "set statement  debug_dbug=\"d,something\" for select @@debug_dbug"
+    },
+    {
+      "line": 10,
+      "sql": "set @@debug_dbug= @save_debug_dbug"
+    },
+    {
+      "line": 13,
+      "sql": "CREATE TABLE t1(f0 int auto_increment primary key, f1 int)"
+    },
+    {
+      "line": 14,
+      "sql": "INSERT INTO t1(f1) VALUES (0),(1),(2),(3),(4),(5)"
+    },
+    {
+      "line": 15,
+      "sql": "CALL mtr.add_suppression(\"Out of sort memory\")"
+    },
+    {
+      "line": 17,
+      "sql": "SET statement debug_dbug= '+d,alloc_sort_buffer_fail' for SELECT * FROM t1 ORDER BY f1 ASC, f0"
+    },
+    {
+      "line": 20,
+      "sql": "SELECT * FROM t1 ORDER BY f1 ASC, f0"
+    },
+    {
+      "line": 22,
+      "sql": "DROP TABLE t1"
+    },
+    {
+      "line": 23,
+      "sql": "set @@debug_dbug= @save_debug_dbug"
+    },
+    {
+      "line": 26,
+      "sql": "set statement DEBUG_SYNC = 'now SIGNAL hi' for select 1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [
+      "@@debug_dbug",
+      "d,something"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "ERROR HY001: Out of sort memory, consider increasing server sort buffer size"
+    ],
+    [
+      "f0\tf1",
+      "1\t0",
+      "2\t1",
+      "3\t2",
+      "4\t3",
+      "5\t4",
+      "6\t5"
+    ],
+    [],
+    [],
+    [
+      "ERROR 42000: The system variable debug_sync cannot be set in SET STATEMENT."
+    ]
+  ]
+}

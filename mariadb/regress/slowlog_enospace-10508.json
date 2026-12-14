@@ -1,0 +1,115 @@
+{
+  "name": "slowlog_enospace-10508",
+  "category": "other",
+  "source": "mysql-test/main/slowlog_enospace-10508.test",
+  "statement_li": [
+    {
+      "line": 7,
+      "sql": "call mtr.add_suppression('Error writing file.*errno: 28 ')"
+    },
+    {
+      "line": 8,
+      "sql": "create table t1 (a int, b int) engine=memory"
+    },
+    {
+      "line": 9,
+      "sql": "insert t1 select seq, seq+1 from seq_1_to_1000"
+    },
+    {
+      "line": 10,
+      "sql": "set global general_log=0"
+    },
+    {
+      "line": 11,
+      "sql": "set global log_queries_not_using_indexes=1"
+    },
+    {
+      "line": 12,
+      "sql": "SET @saved_dbug = @@SESSION.debug_dbug"
+    },
+    {
+      "line": 13,
+      "sql": "SET debug_dbug='+d,simulate_file_write_error'"
+    },
+    {
+      "line": 22,
+      "sql": "SET debug_dbug= @saved_dbug"
+    },
+    {
+      "line": 23,
+      "sql": "set global general_log=1"
+    },
+    {
+      "line": 24,
+      "sql": "set global log_queries_not_using_indexes=default"
+    },
+    {
+      "line": 25,
+      "sql": "drop table t1"
+    }
+  ],
+  "expected_li": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "select * from t1 where a>10;",
+      "select * from t1 where a>10;",
+      "select * from t1 where a>10;",
+      "select * from t1 where a>10;",
+      "select * from t1 where a>10;",
+      "select * from t1 where a>10;",
+      "select * from t1 where a>10;",
+      "select * from t1 where a>10;",
+      "select * from t1 where a>10;",
+      "select * from t1 where a>10;",
+      "select * from t1 where a>10;",
+      "select * from t1 where a>10;",
+      "select * from t1 where a>10;",
+      "select * from t1 where a>10;",
+      "select * from t1 where a>10;",
+      "select * from t1 where a>10;",
+      "select * from t1 where a>10;",
+      "select * from t1 where a>10;",
+      "select * from t1 where a>10;",
+      "select * from t1 where a>10;",
+      "select * from t1 where a>10;",
+      "select * from t1 where a>10;",
+      "select * from t1 where a>10;",
+      "select * from t1 where a>10;",
+      "select * from t1 where a>10;",
+      "select * from t1 where a>10;",
+      "select * from t1 where a>10;",
+      "select * from t1 where a>10;",
+      "select * from t1 where a>10;",
+      "select * from t1 where a>10;",
+      "select * from t1 where a>10;",
+      "select * from t1 where a>10;",
+      "select * from t1 where a>10;",
+      "select * from t1 where a>10;",
+      "select * from t1 where a>10;",
+      "select * from t1 where a>10;",
+      "select * from t1 where a>10;",
+      "select * from t1 where a>10;",
+      "select * from t1 where a>10;",
+      "select * from t1 where a>10;",
+      "select * from t1 where a>10;",
+      "select * from t1 where a>10;",
+      "select * from t1 where a>10;",
+      "select * from t1 where a>10;",
+      "select * from t1 where a>10;",
+      "select * from t1 where a>10;",
+      "select * from t1 where a>10;",
+      "select * from t1 where a>10;",
+      "select * from t1 where a>10;",
+      "select * from t1 where a>10;"
+    ],
+    [],
+    [],
+    [],
+    []
+  ]
+}
