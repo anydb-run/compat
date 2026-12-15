@@ -8,7 +8,8 @@
 
 import { createHash } from 'node:crypto'
 
-const COM_QUIT = 0x01,
+const ORG_ATTR = Buffer.from('_org'),
+  COM_QUIT = 0x01,
   COM_QUERY = 0x03,
   COM_INIT_DB = 0x02,
   CLIENT_PROTOCOL_41 = 0x0200,
@@ -295,7 +296,7 @@ export const mysqlConnect = async ({
   user = 'anydb',
   password = 'secret',
   database = '',
-  tenant = 'anydb'
+  org = 'anydb'
 } = {}) => {
   const net = await import('node:net')
   const socket = net.connect({ host, port: Number(port) })
@@ -343,12 +344,12 @@ export const mysqlConnect = async ({
   head.writeUInt32LE(MAX_PACKET, 4)
   head[8] = CHARSET
   const db = database ? Buffer.from(database + '\0', 'utf8') : Buffer.alloc(0)
-  const attr = tenant
+  const attr = org
     ? Buffer.concat([
-        Buffer.from([7]),
-        Buffer.from('_tenant', 'utf8'),
-        Buffer.from([Buffer.byteLength(tenant)]),
-        Buffer.from(tenant, 'utf8')
+        Buffer.from([ORG_ATTR.length]),
+        ORG_ATTR,
+        Buffer.from([Buffer.byteLength(org)]),
+        Buffer.from(org, 'utf8')
       ])
     : Buffer.alloc(0)
   const attr_len = Buffer.from([attr.length])

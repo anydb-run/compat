@@ -115,7 +115,7 @@ const waitUntil = async (probe, timeout_ms = CATCHUP_TIMEOUT_MS) => {
 }
 
 // Connects with a bounded retry, because the daemon may accept the TCP port
-// slightly before its tenant bootstrap can verify the first AUTH.
+// slightly before its org bootstrap can verify the first AUTH.
 const connectRetry = async (host, port, password, timeout_ms = 10_000) => {
   const deadline = Date.now() + timeout_ms
   for (;;) {
@@ -387,7 +387,7 @@ const directionInbound = async (cfg, check_li) => {
     )
     try {
       await seedData(primary_cmd)
-      // Reset the local tenant before attaching the upstream link.
+      // Reset the local org before attaching the upstream link.
       await call(replica_cmd, ['FLUSHALL'])
       const accepted = await call(replica_cmd, [
         'REPLICAOF',

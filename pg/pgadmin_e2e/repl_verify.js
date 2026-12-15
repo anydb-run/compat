@@ -50,7 +50,7 @@ export const schemaDdl = (schema) => {
     baseTableDdl(
       schema,
       'orders',
-      'id bigint PRIMARY KEY, tenant_id int NOT NULL, amount numeric(20,4), ' +
+      'id bigint PRIMARY KEY, org_id int NOT NULL, amount numeric(20,4), ' +
         'score double precision, ratio real, flag boolean, note text, ' +
         'payload jsonb, raw bytea, created_at timestamptz'
     ),

@@ -89,7 +89,7 @@ bun pg/pgadmin_e2e/runner.js --no-start --no-build
   的字段与行数。
 - 目录回归：`pg_statio_all_indexes` 主键索引行、`pg_depend` 内部依赖、
   系统目录 `pg_class` 行、主键索引约束连接、`pg_trigger.tgfoid` 到
-  `pg_proc` 的连接、`DROP ROLE`、同租户兄弟数据库、发布表的模式限定以及
+  `pg_proc` 的连接、`DROP ROLE`、同组织兄弟数据库、发布表的模式限定以及
   PG 19 序列发现查询。
 - 日志：启动的 mock 进程日志按本次运行起点扫描
   `ERROR:`/`FATAL:`/`PANIC:`，任意一行都会失败。
