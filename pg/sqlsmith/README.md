@@ -1,10 +1,12 @@
 # SQLsmith 随机语法树模糊测试
 
+本地启动前，请设置 `ANYDB_PD_ENDPOINT_LI` 指向独立的 TiKV 测试集群，例如 `127.0.0.1:2379`。数据在进程退出后仍保留。
+
 用固定种子生成随机 SQL 抽象语法树，经 PostgreSQL v3 线协议持续发送到运行中的 anydbd，覆盖深层表达式、类型转换、连接与子查询，验证服务端不崩溃、不栈溢出。
 
 ## 运行
 
-默认先用 `cargo build -p anydb_srv` 重新构建 anydbd，再在 127.0.0.1:5432 启动确定性 mock 实例，随后回放 4 个种子、每个种子 100 条语句：
+默认先用 `cargo build -p anydb_srv` 重新构建 anydbd，再在 127.0.0.1:5432 启动实例，随后回放 4 个种子、每个种子 100 条语句：
 
 ```sh
 bun pg/sqlsmith/run.js
@@ -39,7 +41,7 @@ bun pg/sqlsmith/run.js --dry-run --seed 7 --seed-count 2 --max-queries 20
 - `--max-queries`：每个种子的语句数，默认 `100`，上限 `10000`。
 - `--max-depth`：生成语法树的最大高度，默认 `6`，上限 `8`。
 - `--dsn`：libpq 连接串，也可用环境变量 `ANYDB_DSN`；支持 URI 与 key-value 两种形式，优先于 host、port、user、db，并从中解析探测端点。
-- `--host`、`--port`、`--user`、`--db`：本地 mock 的监听端点与连接角色。
+- `--host`、`--port`、`--user`、`--db`：本地实例 的监听端点与连接角色。
 - `--bin`：anydbd 可执行文件，默认 `anydb/target/debug/anydbd`。
 - `--sqlsmith-bin`：上游 SQLsmith 可执行文件；省略时使用内置生成器。
 - `--no-build`：跳过默认的 `cargo build -p anydb_srv`。

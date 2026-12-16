@@ -1,12 +1,14 @@
 # sqllogictest 兼容性套件
 
+本地启动前，请设置 `ANYDB_PD_ENDPOINT_LI` 指向独立的 TiKV 测试集群，例如 `127.0.0.1:2379`。数据在进程退出后仍保留。
+
 用 `sqllogictest-rs` v0.29.1 的 `.slt` 语法连接 anydbd，覆盖建表与变更、增删改、连接、聚合、表达式、排序、空值语义与子查询，并同时运行上游仓库自带的 PostgreSQL 语料。
 
 运行器自带 PostgreSQL v3 简单查询客户端，支持 SCRAM-SHA-256、MD5 与明文认证，不需要 `psql` 或 `tokio-postgres`。每个文件使用一条连接，记录之间共享会话状态。
 
 ## 运行
 
-默认模式先执行 `cargo build -p anydb_srv` 重建可执行文件，再在 127.0.0.1:5432 启动确定性的 mock 实例，随后依次运行本地 `suite/` 与上游 `../ref/suite/sqllogictest_rs/sqllogictest-engines/src/postgres/` 下的全部套件：
+默认模式先执行 `cargo build -p anydb_srv` 重建可执行文件，再在 127.0.0.1:5432 启动实例，随后依次运行本地 `suite/` 与上游 `../ref/suite/sqllogictest_rs/sqllogictest-engines/src/postgres/` 下的全部套件：
 
 ```sh
 bun pg/sqllogictest/run.js
@@ -14,13 +16,13 @@ bun pg/sqllogictest/run.js
 
 上游语料缺失时（例如只检出 `compat` 子仓）自动跳过，只运行本地套件。
 
-mock 实例不依赖 TiKV，适合本地与持续集成。默认模式要求端口空闲，避免误连其他进程构建的实例；跳过重建可直接复用已有产物：
+默认模式要求端口空闲，避免误连其他进程构建的实例；跳过重建可直接复用已有产物：
 
 ```sh
 bun pg/sqllogictest/run.js --no-build
 ```
 
-连接已在运行的 mock 实例时，不再构建或启动进程：
+连接已在运行的 实例时，不再构建或启动进程：
 
 ```sh
 bun pg/sqllogictest/run.js --no-start --no-build
@@ -35,7 +37,7 @@ bun pg/sqllogictest/run.js --dsn "host=10.0.0.5 port=5432 user=anydb password=se
 参数：
 
 - `--dsn`：外部集群的连接字符串，支持 libpq 键值与 `postgresql://` URI；指定后进入外部模式。
-- `--host`、`--port`：mock 实例监听地址，默认 127.0.0.1:5432。
+- `--host`、`--port`：实例监听地址，默认 127.0.0.1:5432。
 - `--user`、`--db`：本地登录角色与数据库，默认 anydb。
 - `--bin`：anydbd 可执行文件，默认 anydb/target/debug/anydbd。
 - `--suite`：只运行指定目录，覆盖默认的本地套件与上游语料。

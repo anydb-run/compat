@@ -3,9 +3,8 @@
 //
 // Two deployment modes:
 //
-// - Standalone mock (default): `bun pg/sqlsmith/run.js` rebuilds
-//   `anydb_srv_mock` and starts `anydbd-mock` on `--host:--port`. The mock
-//   backend is deterministic and needs no TiKV cluster.
+// - Local TiKV (set ANYDB_PD_ENDPOINT_LI): `bun pg/sqlsmith/run.js` rebuilds
+//   `anydb_srv` and starts `anydbd` on `--host:--port`. Set ANYDB_PD_ENDPOINT_LI.
 // - External endpoint: pass `--dsn` (or set `ANYDB_DSN`). The runner probes
 //   the host and port from the DSN and never builds or starts a local daemon.
 //
@@ -124,7 +123,7 @@ const psqlScript = async (conn, sql, on_error_stop, password) => {
   help = () => {
     console.log(`SQLsmith bounded-seed replay
 
-Standalone mock (default): rebuilds anydbd and starts \`anydbd-mock\`.
+Local TiKV (set ANYDB_PD_ENDPOINT_LI): rebuilds anydbd and starts \`anydbd\`.
 External endpoint: pass --dsn (or set ANYDB_DSN) for an already running
 server; run.js parses its host and port and skips the build and process start.
 Reuse an existing local daemon with --no-start.
@@ -136,14 +135,16 @@ Options:
   --max-depth <n>       generated AST height (default: ${MAX_DEPTH_DEFAULT})
   --dsn <dsn>           libpq connection string (also ANYDB_DSN), overrides
                         host/port/user/db
-  --host <host>         mock listener host (default: ${DEFAULT_HOST})
-  --port <port>         mock listener port (default: ${DEFAULT_PORT})
+  --host <host>         local listener host (default: ${DEFAULT_HOST})
+  --port <port>         local listener port (default: ${DEFAULT_PORT})
   --user <user>         login role (default: ${DEFAULT_USER})
   --password <pass>     login password (also ANYDB_PASSWORD)
   --db <db>             database (default: ${DEFAULT_DB})
   --bin <path>          anydbd binary (default: anydb/target/debug/anydbd)
   --sqlsmith-bin <path> upstream SQLsmith binary; omit to use the bundled generator
-  --no-build            skip the default \`cargo build -p anydb_srv_mock\`
+  --pd-endpoint-li <list>  test PD endpoints (or ANYDB_PD_ENDPOINT_LI)
+  --config <path>          anydbd configuration (or ANYDB_CONFIG)
+  --no-build            skip the default \`cargo build -p anydb_srv\`
   --no-start            connect to an already running anydbd
   --dry-run             print the generated statements without connecting
   --help                show this help
@@ -194,6 +195,8 @@ Options:
     try {
       daemon = (
         await daemonEnsure({
+          pd_endpoint_li: cfg.pd_endpoint_li,
+          config: cfg.config,
           host: cfg.host,
           port: cfg.port,
           bin: cfg.bin,

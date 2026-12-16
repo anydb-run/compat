@@ -14,9 +14,13 @@ describe('listmonk e2e config', () => {
     )
   })
 
-  test('daemon argv starts a deterministic mock listener', () => {
-    expect(daemonArgv('/bin/anydbd-mock', '127.0.0.1', '5432')).toEqual([
-      '/bin/anydbd-mock',
+  test('daemon argv starts a TiKV-backed listener', () => {
+    expect(
+      daemonArgv('/bin/anydbd', '127.0.0.1', '5432', 'pg', {
+        config: '/test.nt'
+      })
+    ).toEqual([
+      '/bin/anydbd',
       '--pg-plain-listen',
       '127.0.0.1:5432',
       '--admin-listen',
@@ -28,7 +32,9 @@ describe('listmonk e2e config', () => {
       '--oracle-enabled',
       'false',
       '--valkey-enabled',
-      'false'
+      'false',
+      '--config',
+      '/test.nt'
     ])
   })
 

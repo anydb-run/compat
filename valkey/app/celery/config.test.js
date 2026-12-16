@@ -25,9 +25,7 @@ describe('celery e2e config', () => {
 
   test('python path prepends the pinned checkout', () => {
     expect(pythonPath('/ref/celery')).toBe('/ref/celery')
-    expect(pythonPath('/ref/celery', '/existing')).toBe(
-      '/ref/celery:/existing'
-    )
+    expect(pythonPath('/ref/celery', '/existing')).toBe('/ref/celery:/existing')
     expect(REF_DIR.endsWith(join('ref', 'eco', 'app', 'celery'))).toBe(true)
   })
 
@@ -63,7 +61,7 @@ describe('celery e2e config', () => {
 
   test('valkey daemon argv enables only the queue listener', () => {
     expect(
-      daemonArgv('/bin/anydbd', '127.0.0.1', '6379', 'valkey', false, {
+      daemonArgv('/bin/anydbd', '127.0.0.1', '6379', 'valkey', {
         pd_endpoint_li: '127.0.0.1:12379'
       })
     ).toEqual([

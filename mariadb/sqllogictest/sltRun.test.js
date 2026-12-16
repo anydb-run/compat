@@ -2,7 +2,11 @@ import { describe, expect, test } from 'bun:test'
 import { join } from 'node:path'
 import { sltFileList, configResolve, parse, fileRecordLoad } from './sltRun.js'
 
-const configOf = (arg_li, env = {}) => configResolve(parse(arg_li), env)
+const configOf = (arg_li, env = {}) =>
+  configResolve(parse(arg_li), {
+    ANYDB_PD_ENDPOINT_LI: '127.0.0.1:2379',
+    ...env
+  })
 
 describe('MariaDB sqllogictest configuration', () => {
   test('defaults to the MariaDB engine and the local suite', () => {
@@ -61,9 +65,14 @@ describe('MariaDB sqllogictest suite', () => {
       const record_li = fileRecordLoad(join(suite_dir, file))
       expect(record_li.length).toBeGreaterThan(0)
       for (const record of record_li)
-        expect(['query', 'statement', 'halt', 'sleep', 'sortmode', 'hash']).toContain(
-          record.kind
-        )
+        expect([
+          'query',
+          'statement',
+          'halt',
+          'sleep',
+          'sortmode',
+          'hash'
+        ]).toContain(record.kind)
     }
   })
 })

@@ -53,7 +53,7 @@ describe('bullmq e2e config', () => {
 
   test('valkey daemon argv enables only the queue listener', () => {
     expect(
-      daemonArgv('/bin/anydbd', '127.0.0.1', '6379', 'valkey', false, {
+      daemonArgv('/bin/anydbd', '127.0.0.1', '6379', 'valkey', {
         pd_endpoint_li: '127.0.0.1:12379'
       })
     ).toEqual([

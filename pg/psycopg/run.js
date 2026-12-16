@@ -1,12 +1,11 @@
 #!/usr/bin/env -S bun --no-env-file
-// Builds anydbd, starts a standalone mock instance when needed, then runs the
+// Builds anydbd, starts a TiKV-backed instance when needed, then runs the
 // psycopg 3 wire suite.
 //
 // Two deployment modes:
 //
-// - Standalone mock (default): `bun pg/psycopg/run.js` rebuilds
-//   `anydb_srv_mock` and starts `anydbd-mock` on `--host:--port`. The mock
-//   backend is deterministic and needs no TiKV cluster.
+// - Local TiKV (set ANYDB_PD_ENDPOINT_LI): `bun pg/psycopg/run.js` rebuilds
+//   `anydb_srv` and starts `anydbd` on `--host:--port`. Set ANYDB_PD_ENDPOINT_LI.
 // - External cluster: pass `--dsn` (or set `ANYDB_DSN`) for an anydbd that
 //   already runs against TiKV. No local build or process is started; the
 //   caller owns daemon freshness, and the readiness probe targets the host
@@ -86,7 +85,7 @@ export const psycopgDir = (env = process.env) => {
 const help = () => {
   console.log(`psycopg 3 wire suite
 
-Standalone mock (default): rebuilds anydbd and starts \`anydbd-mock\`.
+Local TiKV (set ANYDB_PD_ENDPOINT_LI): rebuilds anydbd and starts \`anydbd\`.
 The default run refuses an endpoint that already serves another daemon, so
 it never validates a process it did not build.
 External cluster: pass --dsn for an anydbd already running against TiKV;
@@ -95,15 +94,17 @@ port carried by the DSN. Reuse an existing local daemon with --no-start.
 
 Options:
   --dsn <dsn>      connection string for an external cluster
-                   (default: standalone mock on 127.0.0.1:5432)
-  --host <host>      mock listener host (default: 127.0.0.1)
-  --port <port>      mock listener port (default: 5432)
+                   (default: local anydbd on 127.0.0.1:5432)
+  --host <host>      local listener host (default: 127.0.0.1)
+  --port <port>      local listener port (default: 5432)
   --user <user>      login role (default: ${DEFAULT_USER})
   --password <pass>  login password (also ANYDB_PASSWORD)
   --db <db>          database (default: ${DEFAULT_DB})
   --bin <path>       anydbd binary (default: anydb/target/debug/anydbd)
   --python <path>    Python interpreter (default: python3)
-  --no-build       skip the default \`cargo build -p anydb_srv_mock\`
+  --pd-endpoint-li <list>  test PD endpoints (or ANYDB_PD_ENDPOINT_LI)
+  --config <path>          anydbd configuration (or ANYDB_CONFIG)
+  --no-build       skip the default \`cargo build -p anydb_srv\`
   --no-start       connect to an already running anydbd
   --help           show this help
 `)
@@ -121,6 +122,8 @@ const main = async () => {
   try {
     daemon = (
       await daemonEnsure({
+        pd_endpoint_li: cfg.pd_endpoint_li,
+        config: cfg.config,
         host: cfg.host,
         port: cfg.port,
         bin: cfg.bin,

@@ -242,7 +242,6 @@ const main = async () => {
         start: cfg.start,
         password: cfg.password,
         engine: 'valkey',
-        mock: false,
         pd_endpoint_li: cfg.pd_endpoint_li,
         config: cfg.config
       })

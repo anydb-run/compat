@@ -1,12 +1,14 @@
 # River 任务队列端到端兼容套件
 
+本地启动前，请设置 `ANYDB_PD_ENDPOINT_LI` 指向独立的 TiKV 测试集群，例如 `127.0.0.1:2379`。数据在进程退出后仍保留。
+
 调用 River 0.51.2 的 `riverpgxv5` 迁移与客户端，对运行中的 anydbd 执行真实的任务入队、出队、重试与取消流程，并直接校验枚举状态、复合主键、`SELECT ... FOR UPDATE SKIP LOCKED`、咨询锁、`LISTEN`/`NOTIFY` 以及 pgx 二进制 COPY 批量写入。
 
 套件只使用 River 公开 API 与 pgx，不依赖浏览器或界面自动化。
 
 ## 运行
 
-默认模式先执行 `cargo build -p anydb_srv` 重建 anydbd，再在 127.0.0.1:5432 启动确定性的 mock 实例，随后运行全部用例：
+默认模式先执行 `cargo build -p anydb_srv` 重建 anydbd，再在 127.0.0.1:5432 启动实例，随后运行全部用例：
 
 ```sh
 bun pg/app/river/run.js
@@ -39,7 +41,7 @@ go run . --dsn "host=127.0.0.1 port=5432 user=anydb password=secret dbname=anydb
 参数：
 
 - `--dsn`：外部集群连接串；指定后进入外部模式。
-- `--host`、`--port`：mock 监听地址，默认 127.0.0.1:5432。
+- `--host`、`--port`：监听地址，默认 127.0.0.1:5432。
 - `--db`、`--user`、`--password`：连接数据库与凭证。
 - `--schema`：隔离的 River schema，默认 river_e2e。
 - `--timeout`：套件总超时，默认 2m。

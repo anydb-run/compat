@@ -4,7 +4,7 @@
 // The Go module in `suite/` replaces the `tinyrdm` module with the read-only
 // `ref/eco/admin/tiny_rdm` checkout and compiles the `backend/services`
 // packages under the `web` build tag. The runner owns a production anydbd
-// (never `anydbd-mock`), executes `go vet`, then `go test`, and always stops
+// and executes `go vet`, then `go test`, and always stops
 // the child it started.
 
 import { join } from 'node:path'
@@ -40,15 +40,6 @@ export const parse = (arg_li = Bun.argv.slice(2)) =>
       },
       arg_li
     ),
-  // Rejects the mock daemon: this suite exists to validate the production
-  // Valkey listener and the real Tiny RDM service layer.
-  mockReject = (argv) => {
-    if (argv.mock === true)
-      throw new Error(
-        'admin_e2e runs only against a real anydbd; remove --mock'
-      )
-    return argv
-  },
   // Only an owned local launch picks the real default PD endpoint; a reused
   // listener or an external cluster owns its own process and mode.
   localConfig = (argv) => {
@@ -91,20 +82,12 @@ Options:
 `)
   },
   main = async () => {
-    const argv = mockReject(parse())
+    const argv = parse()
     if (argv.help) {
       help()
       return 0
     }
-    const base = localConfig(argv),
-      external = base.dsn ?? process.env.ANYDB_DSN,
-      // A reused or external listener owns its process, so only an owned local
-      // launch forces the real binary in the shared resolver.
-      opt =
-        external !== undefined || base['no-start'] === true
-          ? base
-          : { ...base, mock: false },
-      cfg = configResolve({ ...opt, engine: 'valkey' }),
+    const cfg = configResolve({ ...localConfig(argv), engine: 'valkey' }),
       conn = cfg.dsn ? dsnParse(cfg.dsn, {}, 'valkey') : cfg,
       addr = endpointText(conn.host, conn.port),
       env = {
@@ -127,7 +110,6 @@ Options:
           start: cfg.start,
           password: conn.password,
           engine: 'valkey',
-          mock: false,
           pd_endpoint_li: cfg.pd_endpoint_li,
           config: cfg.config
         })

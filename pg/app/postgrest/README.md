@@ -1,12 +1,14 @@
 # PostgREST 端到端兼容套件
 
+本地启动前，请设置 `ANYDB_PD_ENDPOINT_LI` 指向独立的 TiKV 测试集群，例如 `127.0.0.1:2379`。数据在进程退出后仍保留。
+
 使用 PostgREST 13.0.8 官方静态二进制直连运行中的 anydbd 实例，验证模式缓存自省、每请求角色与 JWT 声明切换、行级安全、资源嵌套以及完整 REST 读写与 RPC。
 
 套件不依赖浏览器、Playwright 或 Chromium。
 
 ## 运行
 
-默认先重建并启动确定性的 anydbd 实例，再自动定位 PostgREST：
+默认先重建并启动anydbd 实例，再自动定位 PostgREST：
 
 ```sh
 bun pg/app/postgrest/run.js

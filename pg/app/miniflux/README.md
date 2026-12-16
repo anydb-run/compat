@@ -1,5 +1,7 @@
 # Miniflux 端到端兼容验证
 
+本地启动前，请设置 `ANYDB_PD_ENDPOINT_LI` 指向独立的 TiKV 测试集群，例如 `127.0.0.1:2379`。数据在进程退出后仍保留。
+
 在真实的 `anydbd` 上运行 Miniflux 2.3.6 的完整迁移、仓储函数与 API 处理函数。
 
 验证不依赖浏览器或无头界面：Go 程序直接引用 `ref/eco/app/miniflux` 的
@@ -24,7 +26,7 @@
 
 `run.sh` 只是 `run.js` 的薄封装，参数原样转发。`run.js` 使用
 `compat/lib/daemon.js` 管理实例生命周期，与 River 等套件保持一致：构建
-`anydbd`、在空闲端口启动 mock 实例、执行验证，并在退出时回收自己启动的进程。
+`anydbd`、在空闲端口启动 实例、执行验证，并在退出时回收自己启动的进程。
 测试库名为 `miniflux_e2e`，每次运行前重建。
 
 ```bash

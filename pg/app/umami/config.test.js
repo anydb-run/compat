@@ -59,14 +59,16 @@ describe('umami migration configuration', () => {
     ).toBe('postgres://anydb:pw@h:5432/umami?sslmode=prefer')
     expect(
       dsnUriBuild(
-        "host=h port=6432 user=anydb password=pw sslmode=require",
+        'host=h port=6432 user=anydb password=pw sslmode=require',
         'umami'
       )
     ).toBe('postgres://anydb:pw@h:6432/umami?sslmode=require')
   })
 
   test('local defaults target the dedicated umami database', () => {
-    const cfg = configResolve(parse([]), {})
+    const cfg = configResolve(parse([]), {
+      ANYDB_PD_ENDPOINT_LI: '127.0.0.1:2379'
+    })
     expect(cfg.dbname).toBe(DEFAULT_DB_NAME)
     expect(cfg.admin_db).toBe('anydb')
     expect(cfg.external).toBe(false)
@@ -85,7 +87,9 @@ describe('umami migration configuration', () => {
   })
 
   test('the target URL follows the local or external mode', () => {
-    const local = configResolve(parse([]), {})
+    const local = configResolve(parse([]), {
+      ANYDB_PD_ENDPOINT_LI: '127.0.0.1:2379'
+    })
     expect(targetUrl(local)).toBe(
       'postgres://anydb:secret@127.0.0.1:5432/umami?sslmode=disable'
     )
@@ -103,6 +107,8 @@ describe('umami migration configuration', () => {
     }
     expect(stamp.endsWith('/cache\n')).toBe(true)
     expect(QUERY_DEPENDENCY_LI.map(([name]) => name)).toContain('prisma')
-    expect(QUERY_DEPENDENCY_LI.map(([name]) => name)).toContain('@prisma/client')
+    expect(QUERY_DEPENDENCY_LI.map(([name]) => name)).toContain(
+      '@prisma/client'
+    )
   })
 })

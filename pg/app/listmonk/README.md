@@ -1,12 +1,14 @@
 # Listmonk 邮件营销应用端到端兼容套件
 
+本地启动前，请设置 `ANYDB_PD_ENDPOINT_LI` 指向独立的 TiKV 测试集群，例如 `127.0.0.1:2379`。数据在进程退出后仍保留。
+
 调用 Listmonk 6.2.0 的真实 `schema.sql`、`internal/migrations` 迁移、`goyesql` 查询与 `internal/core` 工作流，对运行中的 anydbd 执行全新的首次安装、多版本升级、订阅者与活动全流程校验。
 
 套件直接引入上游 Go 代码（`replace github.com/knadh/listmonk => ../../../../ref/eco/app/listmonk`），只读取 `ref/` 下的 SQL 与静态资源，不做任何修改，也不使用浏览器自动化。
 
 ## 运行
 
-默认模式先执行 `cargo build -p anydb_srv` 重建 anydbd，再在 127.0.0.1:5432 启动确定性的 mock 实例，随后运行全部用例：
+默认模式先执行 `cargo build -p anydb_srv` 重建 anydbd，再在 127.0.0.1:5432 启动实例，随后运行全部用例：
 
 ```sh
 bun pg/app/listmonk/run.js
@@ -39,7 +41,7 @@ go run . --dsn "host=127.0.0.1 port=5432 user=anydb password=secret dbname=anydb
 参数：
 
 - `--dsn`：外部集群连接串；指定后进入外部模式。
-- `--host`、`--port`：mock 监听地址，默认 127.0.0.1:5432。
+- `--host`、`--port`：监听地址，默认 127.0.0.1:5432。
 - `--db`、`--user`、`--password`：连接数据库与凭证。
 - `--dbname`：测试数据库名，默认 listmonk_e2e。
 - `--ref`：上游 Listmonk 源码目录，默认 ../../../../ref/eco/app/listmonk；`run.js` 会透传给 Go 套件，直接运行 `go run .` 时同样可用。

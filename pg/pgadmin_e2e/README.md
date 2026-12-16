@@ -1,5 +1,7 @@
 # pgAdmin 4 目录探测与 PG 19 双向逻辑复制端到端验证
 
+本地启动前，请设置 `ANYDB_PD_ENDPOINT_LI` 指向独立的 TiKV 测试集群，例如 `127.0.0.1:2379`。数据在进程退出后仍保留。
+
 直接用 `psql` 执行 pgAdmin 4 内置的对象树与属性查询，验证 `anydbd` 的目录兼容性；同一套件还保留标准 PostgreSQL 19 容器的双向逻辑复制校验。目录查询模板取自
 `ref/eco/admin/pgadmin4/web/pgadmin/browser/server_groups/servers/`，
 全部检查走 SQL 与线协议，不依赖任何图形界面或浏览器驱动。
@@ -26,7 +28,7 @@
 # 只跑单元测试
 ./pg/pgadmin_e2e/run_e2e.sh --unit
 
-# 构建 anydb_srv、启动 mock anydbd，并跑直接目录探测
+# 构建 anydb_srv、启动 anydbd，并跑直接目录探测
 ./pg/pgadmin_e2e/run_e2e.sh
 
 # 连接外部 anydbd，跳过构建与进程启动
@@ -43,9 +45,9 @@ bun pg/pgadmin_e2e/runner.js --no-start --no-build
 ```
 
 默认情况下 `runner.js` 通过共享的 `lib/daemon.js` 执行 `cargo build -p anydb_srv`，
-在空闲端口启动 mock `anydbd`，结束或收到中断信号时回收子进程。`--no-build` 复用已有二进制。
+在空闲端口启动 `anydbd`，结束或收到中断信号时回收子进程。`--no-build` 复用已有二进制。
 `--dsn` 直接连接外部实例；只设置 `ANYDBD_HOST` / `ANYDBD_PORT` 时默认在该
-地址启动 mock，配合 `--no-start` 可接管已有实例。外部实例不会被本套件构建
+地址启动服务，配合 `--no-start` 可接管已有实例。外部实例不会被本套件构建
 或停止。
 
 `runner.js` 还支持 `--chunk`、`--dml`、`--no-reconnect`、`--json`；
@@ -91,7 +93,7 @@ bun pg/pgadmin_e2e/runner.js --no-start --no-build
   系统目录 `pg_class` 行、主键索引约束连接、`pg_trigger.tgfoid` 到
   `pg_proc` 的连接、`DROP ROLE`、同组织兄弟数据库、发布表的模式限定以及
   PG 19 序列发现查询。
-- 日志：启动的 mock 进程日志按本次运行起点扫描
+- 日志：启动的进程日志按本次运行起点扫描
   `ERROR:`/`FATAL:`/`PANIC:`，任意一行都会失败。
 
 ## 逻辑复制覆盖

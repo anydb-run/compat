@@ -255,6 +255,8 @@ const main = async () => {
     if (cfg.start)
       daemon = (
         await daemonEnsure({
+          pd_endpoint_li: cfg.pd_endpoint_li,
+          config: cfg.config,
           engine: cfg.engine,
           host: cfg.host,
           port: cfg.port,

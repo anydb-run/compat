@@ -1,10 +1,14 @@
 import { describe, expect, test } from 'bun:test'
 import { configResolve, fixtureList, parse } from './mtrRun.js'
 
-const configOf = (arg_li, env = {}) => configResolve(parse(arg_li), env)
+const configOf = (arg_li, env = {}) =>
+  configResolve(parse(arg_li), {
+    ANYDB_PD_ENDPOINT_LI: '127.0.0.1:2379',
+    ...env
+  })
 
 describe('MTR runner configuration', () => {
-  test('defaults to the MariaDB engine and a local mock', () => {
+  test('defaults to the MariaDB engine and a local TiKV daemon', () => {
     expect(configOf([])).toMatchObject({
       engine: 'mariadb',
       host: '127.0.0.1',

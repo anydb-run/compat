@@ -1,10 +1,12 @@
 # pgjdbc 线协议兼容性套件
 
+本地启动前，请设置 `ANYDB_PD_ENDPOINT_LI` 指向独立的 TiKV 测试集群，例如 `127.0.0.1:2379`。数据在进程退出后仍保留。
+
 用官方 Java 驱动 pgjdbc 42.7.15 连接运行中的 anydbd，覆盖启动参数、扩展查询、服务端预备语句、批量执行、保存点、COPY 双向传输、二进制与文本编解码、目录元数据与 SQLSTATE 诊断。
 
 ## 运行
 
-默认启动一个确定性的 mock anydbd，随后编译并运行全部用例：
+默认启动一个anydbd，随后编译并运行全部用例：
 
 ```sh
 bun pg/pgjdbc/run.js

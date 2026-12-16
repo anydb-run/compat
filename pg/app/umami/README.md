@@ -1,12 +1,14 @@
 # Umami Prisma 迁移与分析查询兼容套件
 
+本地启动前，请设置 `ANYDB_PD_ENDPOINT_LI` 指向独立的 TiKV 测试集群，例如 `127.0.0.1:2379`。数据在进程退出后仍保留。
+
 读取 Umami 上游 `prisma/migrations` 并逐条执行，随后直接导入上游 `src/queries/prisma/*` 与 `src/queries/sql/*` 的分析查询，在 AnyDB 上验证结果形状与关键数值。
 
 上游仓库只读。套件把 `schema.prisma` 与 `migrations` 复制到 `compat/.cache/umami/prisma`，只改写其中的 `generator.output`；查询模块通过 `tsconfig.json` 的路径别名直接指向 `ref/eco/app/umami/src`，不修改上游源码，也不引入 Next.js 运行时或浏览器自动化。
 
 ## 运行
 
-默认模式先构建并启动 `anydbd-mock`，重建目标库，执行全部迁移，准备查询依赖与 Prisma 客户端，再运行分析查询：
+默认模式先构建并启动 `anydbd`，重建目标库，执行全部迁移，准备查询依赖与 Prisma 客户端，再运行分析查询：
 
 ```sh
 bun pg/app/umami/run.js
@@ -40,7 +42,7 @@ bun pg/app/umami/run.js --no-start --no-build --port 5432
 - `--bin`：anydbd 可执行文件，默认 anydb/target/debug/anydbd。
 - `--prisma-cli`：已有的 Prisma 命令行入口。
 - `--no-prepare`：复用 compat/.cache/umami，不再复制上游工程。
-- `--no-build`：跳过 anydb_srv_mock 重建。
+- `--no-build`：跳过 anydb_srv 重建。
 - `--no-start`：连接已有监听。
 - `--help`：显示帮助。
 
@@ -73,7 +75,7 @@ bun pg/app/umami/run.js --no-start --no-build --port 5432
 
 ClickHouse、Kafka 与 Redis 是可选后端，不属于 PostgreSQL 查询路径。套件在 `lib/` 中提供禁用适配器，让上游模块保持可导入；任何误调用会立即报错，不会返回假数据。
 
-每个查询执行后校验结果形状与关键数值。失败输出精确查询名与 SQLSTATE，断言失败输出 `SQLSTATE none`，进程以非零状态退出。套件不使用跳过、静态假表或 mock 查询结果。
+每个查询执行后校验结果形状与关键数值。失败输出精确查询名与 SQLSTATE，断言失败输出 `SQLSTATE none`，进程以非零状态退出。套件不使用跳过、静态假表或模拟查询结果。
 
 ## 依赖与缓存
 

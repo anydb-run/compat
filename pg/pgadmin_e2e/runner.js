@@ -7,7 +7,7 @@
 //   bun pg/pgadmin_e2e/runner.js --repl
 //   bun pg/pgadmin_e2e/runner.js --dsn "host=127.0.0.1 port=5432 user=anydb"
 //
-// The default run builds `anydb_srv` and starts a mock `anydbd`, then executes
+// The default run builds `anydb_srv` and starts a TiKV-backed `anydbd`, then executes
 // the direct pgAdmin catalog/SQL suite. The logical replication suite stays
 // opt-in because it needs a stock PostgreSQL 19 container.
 
@@ -44,6 +44,8 @@ Options:
   --password <pass> login password (also ANYDB_PASSWORD / ANYDBD_PASSWORD)
   --bin <path>      anydbd binary (default anydb/target/debug/anydbd)
   --log <file>      anydbd log file for the zero-ERROR scan
+  --pd-endpoint-li <list>  test PD endpoints (or ANYDB_PD_ENDPOINT_LI)
+  --config <path>          anydbd configuration (or ANYDB_CONFIG)
   --no-build        reuse the existing anydbd binary
   --no-start        connect to an already running anydbd
   --help            show this help
@@ -117,20 +119,21 @@ export const configResolve = async (argv) => {
       env.ANYDB_PASSWORD ??
       env.ANYDBD_PASSWORD ??
       DEFAULT_PASSWORD,
+    cfg = cfgBuild(env),
+    repl_run = argv.repl || argv.all,
+    host_kind = cfg.tikvd.kind === 'host',
     daemon_cfg = daemonConfigResolve(
       {
         ...argv,
+        'no-start': argv['no-start'] || repl_run || !host_kind,
         host: argv.host ?? env.ANYDBD_HOST,
         port: argv.port ?? env.ANYDBD_PORT,
         password
       },
       env
     ),
-    cfg = cfgBuild(env),
     external = daemon_cfg.external,
-    repl_run = argv.repl || argv.all,
     admin_run = argv.pgadmin || argv.all || !repl_run,
-    host_kind = cfg.tikvd.kind === 'host',
     start =
       admin_run && !repl_run && host_kind && !argv['no-start'] && !external,
     port_given = argv.port ?? env.ANYDBD_PORT
@@ -155,6 +158,8 @@ export const configResolve = async (argv) => {
     repl_run,
     start,
     build: start && !argv['no-build'],
+    pd_endpoint_li: daemon_cfg.pd_endpoint_li,
+    config: daemon_cfg.config,
     bin: daemon_cfg.bin ?? DEFAULT_BIN,
     log_path: env.ANYDBD_LOG_FILE ?? '',
     env_file
@@ -229,6 +234,8 @@ const main = async () => {
     if (admin_run) {
       if (start) {
         const ensured = await daemonEnsure({
+          pd_endpoint_li: resolved.pd_endpoint_li,
+          config: resolved.config,
           host: cfg.tikvd.host,
           port: cfg.tikvd.port,
           bin,

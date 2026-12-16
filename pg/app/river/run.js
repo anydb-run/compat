@@ -1,5 +1,5 @@
 #!/usr/bin/env -S bun --no-env-file
-// Builds anydbd, starts a deterministic mock instance when needed, then runs
+// Builds anydbd, starts a TiKV-backed instance when needed, then runs
 // the River job queue E2E suite.
 //
 // Usage:
@@ -44,7 +44,7 @@ const runInherit = async (argv, cwd) => {
 
 Options:
   --dsn <dsn>        external anydbd connection string; skips build and start
-  --host <host>      mock listener host (default: 127.0.0.1)
+  --host <host>      local listener host (default: 127.0.0.1)
   --port <port>      PostgreSQL port (default: 5432)
   --db <db>          database name (default: anydb)
   --user <user>      login role (default: anydb)
@@ -54,6 +54,8 @@ Options:
   --bin <path>       anydbd binary (default: anydb/target/debug/anydbd)
   --go <path>        Go launcher (default: go)
   --keep             keep the isolated schema after the run
+  --pd-endpoint-li <list>  test PD endpoints (or ANYDB_PD_ENDPOINT_LI)
+  --config <path>          anydbd configuration (or ANYDB_CONFIG)
   --no-build         reuse the existing anydbd binary
   --no-start         connect to an already running anydbd
   --help             show this help
@@ -74,6 +76,8 @@ Options:
     try {
       daemon = (
         await daemonEnsure({
+          pd_endpoint_li: cfg.pd_endpoint_li,
+          config: cfg.config,
           host: cfg.host,
           port: cfg.port,
           bin: cfg.bin,

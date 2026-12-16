@@ -1,7 +1,7 @@
 #!/usr/bin/env -S bun --no-env-file
 // Deterministic bounded-seed upstream SQLancer runner against anydbd.
 //
-// Default mode rebuilds `anydb_srv_mock`, starts `anydbd-mock`, ensures the
+// Default mode rebuilds `anydb_srv`, starts `anydbd`, ensures the
 // compatibility `test` database, builds/caches the real upstream
 // `ref/suite/sqlancer` jar and runs its PostgreSQL `NoREC`, `QUERY_PARTITIONING`
 // (`TLP`) and `PQS` oracles. `--dsn`/`ANYDB_DSN` switch to an external endpoint
@@ -274,7 +274,7 @@ const connInfo = (cfg) =>
   help = () => {
     console.log(`Upstream SQLancer bounded-seed runner
 
-Standalone mock (default): rebuilds anydbd, starts \`anydbd-mock\`, creates
+Local TiKV (set ANYDB_PD_ENDPOINT_LI): rebuilds anydbd, starts \`anydbd\`, creates
 the compatibility \`test\` database, builds/caches the real upstream
 \`ref/suite/sqlancer\` jar and runs the PostgreSQL NoREC, TLP and PQS oracles.
 External endpoint: pass --dsn (or set ANYDB_DSN) for an already running
@@ -287,14 +287,16 @@ Options:
   --timeout-seconds <n>    upstream per-seed timeout (default: ${DEFAULT_TIMEOUT_SECONDS})
   --oracle <name>          mixed, norec, tlp or pqs (default: mixed)
   --dsn <dsn>              libpq connection string (also ANYDB_DSN)
-  --host <host>            mock listener host (default: ${DEFAULT_HOST})
-  --port <port>            mock listener port (default: ${DEFAULT_PORT})
+  --host <host>            local listener host (default: ${DEFAULT_HOST})
+  --port <port>            local listener port (default: ${DEFAULT_PORT})
   --user <user>            login role (default: ${DEFAULT_USER})
   --password <pass>        login password (also ANYDB_PASSWORD)
   --db <db>                admin database (default: ${DEFAULT_DB})
   --bin <path>             anydbd binary (default: anydb/target/debug/anydbd)
   --sqlancer-jar <path>    use an existing upstream jar (also SQLANCER_JAR)
-  --no-build               skip the default \`cargo build -p anydb_srv_mock\`
+  --pd-endpoint-li <list>  test PD endpoints (or ANYDB_PD_ENDPOINT_LI)
+  --config <path>          anydbd configuration (or ANYDB_CONFIG)
+  --no-build               skip the default \`cargo build -p anydb_srv\`
   --no-start               connect to an already running anydbd
   --no-sqlancer-build      require the cached upstream jar instead of building
   --dry-run                print the upstream commands without connecting
@@ -383,6 +385,8 @@ Options:
     try {
       daemon = (
         await daemonEnsure({
+          pd_endpoint_li: cfg.pd_endpoint_li,
+          config: cfg.config,
           host: cfg.host,
           port: cfg.port,
           bin: cfg.bin,

@@ -1,5 +1,5 @@
 #!/usr/bin/env -S bun --no-env-file
-// Builds anydbd, starts a deterministic mock instance when needed, then runs
+// Builds anydbd, starts a TiKV-backed instance when needed, then runs
 // the Listmonk E2E suite.
 //
 // Usage:
@@ -44,7 +44,7 @@ const runInherit = async (argv, cwd) => {
 
 Options:
   --dsn <dsn>        admin connection string; skips build and start
-  --host <host>      mock listener host (default: 127.0.0.1)
+  --host <host>      local listener host (default: 127.0.0.1)
   --port <port>      PostgreSQL port (default: 5432)
   --db <db>          admin database name (default: anydb)
   --dbname <name>    test database name (default: listmonk_e2e)
@@ -54,6 +54,8 @@ Options:
   --go <path>        Go launcher (default: go)
   --ref <path>       listmonk source directory (default: ../../../../ref/eco/app/listmonk)
   --keep             keep the test database after the run
+  --pd-endpoint-li <list>  test PD endpoints (or ANYDB_PD_ENDPOINT_LI)
+  --config <path>          anydbd configuration (or ANYDB_CONFIG)
   --no-build         reuse the existing anydbd binary
   --no-start         connect to an already running anydbd
   --help             show this help
@@ -66,7 +68,7 @@ Options:
       return 0
     }
     const cfg = configResolve(argv),
-      // The mock listener has no TLS, so the local DSN must disable SSL.
+      // The local listener has no TLS, so the local DSN must disable SSL.
       dsn = cfg.external
         ? cfg.dsn
         : dsnBuild(cfg.host, cfg.port, argv.user, cfg.password, argv.db) +
@@ -76,6 +78,8 @@ Options:
     try {
       daemon = (
         await daemonEnsure({
+          pd_endpoint_li: cfg.pd_endpoint_li,
+          config: cfg.config,
           host: cfg.host,
           port: cfg.port,
           bin: cfg.bin,

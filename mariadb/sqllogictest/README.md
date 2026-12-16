@@ -1,5 +1,7 @@
 # MariaDB sqllogictest 语料
 
+本地启动前，请设置 `ANYDB_PD_ENDPOINT_LI` 指向独立的 TiKV 测试集群，例如 `127.0.0.1:2379`。数据在进程退出后仍保留。
+
 本目录用 MariaDB 线协议直连活跃 `anydbd:3306`，复用 `compat/pg/sqllogictest/slt.js`
 的 `.slt` 解析与结果比较，只在本目录保留 MariaDB 生命周期与结果适配。
 
@@ -10,7 +12,7 @@ cd compat
 bun mariadb/sqllogictest/sltRun.js --dsn 'mysql://anydb:secret@127.0.0.1:3306/sqllogictest'
 ```
 
-默认模式会构建并启动 `anydbd-mock`，`--dsn` 指向已有服务。每次运行先重建
+默认模式会构建并启动 `anydbd`，`--dsn` 指向已有服务。每次运行先重建
 `sqllogictest` 数据库，保证连续两次结果一致。
 
 ## 语料

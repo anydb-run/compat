@@ -9,4 +9,4 @@
 - `admin_e2e/`：Tiny RDM `-tags web` 后端服务端到端。
 - `repl_e2e/`：与 valkey-server 9.2.1 的双向 `PSYNC2` 实测。
 
-各套件均直连真实 `anydbd`，不使用 `anydbd-mock`、浏览器或图形界面。
+各套件均直连真实 `anydbd`，不使用浏览器或图形界面。

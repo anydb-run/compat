@@ -1,10 +1,7 @@
 #!/usr/bin/env -S bun --no-env-file
 // Builds a real anydbd and runs the upstream Asynq E2E suite against it.
 //
-// The default run starts a non-mock daemon backed by the PD endpoints, because
-// the suite exists to validate the production Valkey listener. `--mock` is
-// available for a quick local smoke, `--no-start` reuses a listener and
-// `--dsn` targets an external cluster.
+// Local launches use TiKV. Reuse a listener with --no-start or supply --dsn.
 
 import {
   DEFAULT_PASSWORD,
@@ -43,7 +40,6 @@ const runInherit = async (argv, cwd) => {
   localConfig = (argv) => {
     const external = argv.dsn ?? process.env.ANYDB_DSN,
       no_start = argv['no-start'] === true,
-      mock = argv.mock ?? false,
       pd_endpoint_li =
         argv['pd-endpoint-li'] ??
         process.env.ANYDB_PD_ENDPOINT_LI ??
@@ -53,9 +49,7 @@ const runInherit = async (argv, cwd) => {
     if (external !== undefined || no_start) return argv
     return {
       ...argv,
-      mock,
-      // A local real run needs a control plane; a mock run never does.
-      'pd-endpoint-li': mock ? argv['pd-endpoint-li'] : pd_endpoint_li
+      'pd-endpoint-li': pd_endpoint_li
     }
   },
   help = () => {
@@ -69,7 +63,6 @@ Options:
   --pd-endpoint-li <list>  PD endpoints for a real daemon (default: ${DEFAULT_PD_ENDPOINT})
   --timeout <duration>     overall suite timeout (default: ${DEFAULT_TIMEOUT})
   --go <path>              Go launcher (default: ${DEFAULT_GO})
-  --mock                   start anydbd-mock instead of anydbd
   --no-build               reuse the existing anydbd binary
   --no-start               connect to an already running daemon
   --bin <path>             anydbd binary path
@@ -99,7 +92,6 @@ Options:
           start: cfg.start,
           password: cfg.password,
           engine: 'valkey',
-          mock: cfg.mock,
           pd_endpoint_li: cfg.pd_endpoint_li,
           config: cfg.config
         })

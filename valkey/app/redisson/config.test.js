@@ -38,14 +38,14 @@ describe('redisson e2e config', () => {
   })
 
   test('suite environment carries the connection and timeout', () => {
-    expect(Object.fromEntries(suiteEnv('127.0.0.1', '6379', 'p@ss', '120'))).toEqual(
-      {
-        ANYDB_REDISSON_HOST: '127.0.0.1',
-        ANYDB_REDISSON_PORT: '6379',
-        ANYDB_REDISSON_PASSWORD: 'p@ss',
-        ANYDB_REDISSON_TIMEOUT: '120'
-      }
-    )
+    expect(
+      Object.fromEntries(suiteEnv('127.0.0.1', '6379', 'p@ss', '120'))
+    ).toEqual({
+      ANYDB_REDISSON_HOST: '127.0.0.1',
+      ANYDB_REDISSON_PORT: '6379',
+      ANYDB_REDISSON_PASSWORD: 'p@ss',
+      ANYDB_REDISSON_TIMEOUT: '120'
+    })
   })
 
   test('dependency stamp pins redisson, maven and its digest', () => {
@@ -63,7 +63,7 @@ describe('redisson e2e config', () => {
 
   test('valkey daemon argv enables only the queue listener', () => {
     expect(
-      daemonArgv('/bin/anydbd', '127.0.0.1', '6379', 'valkey', false, {
+      daemonArgv('/bin/anydbd', '127.0.0.1', '6379', 'valkey', {
         pd_endpoint_li: '127.0.0.1:12379'
       })
     ).toEqual([

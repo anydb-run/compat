@@ -8,7 +8,7 @@
 //   inbound : valkey-server primary -> anydbd replica (REPLICAOF)
 //
 // A missing Docker daemon, missing image, missing PD endpoint or rejected
-// handshake fails the run; nothing is skipped and no mock daemon is used. Every
+// handshake fails the run; nothing is skipped and the daemon uses TiKV. Every
 // container is removed on exit, including on a signal.
 
 import { parseArgs } from 'node:util'
@@ -571,7 +571,6 @@ const main = async () => {
         start: true,
         password,
         engine: 'valkey',
-        mock: false,
         pd_endpoint_li,
         config
       })

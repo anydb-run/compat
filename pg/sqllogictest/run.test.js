@@ -4,7 +4,11 @@ import { join } from 'node:path'
 import { dsnParse } from '../../lib/daemon.js'
 import { configResolve, parse, sltFileList, suiteFileList } from './run.js'
 
-const configOf = (arg_li, env = {}) => configResolve(parse(arg_li), env)
+const configOf = (arg_li, env = {}) =>
+  configResolve(parse(arg_li), {
+    ANYDB_PD_ENDPOINT_LI: '127.0.0.1:2379',
+    ...env
+  })
 
 describe('sqllogictest DSN parsing', () => {
   test('key-value DSNs expose every connection field', () => {
@@ -41,7 +45,7 @@ describe('sqllogictest DSN parsing', () => {
 })
 
 describe('sqllogictest run configuration', () => {
-  test('defaults rebuild and start the standalone mock', () => {
+  test('defaults rebuild and start the TiKV daemon', () => {
     expect(configOf([])).toMatchObject({
       host: '127.0.0.1',
       port: '5432',
@@ -53,7 +57,7 @@ describe('sqllogictest run configuration', () => {
     })
   })
 
-  test('--no-build keeps the mock launch but skips cargo', () => {
+  test('--no-build keeps the local launch but skips cargo', () => {
     expect(configOf(['--no-build'])).toMatchObject({
       start: true,
       build: false

@@ -3,10 +3,10 @@
 //
 // Two deployment modes:
 //
-// - Standalone mock (default): `bun pg/sqllogictest/run.js` rebuilds
-//   `anydb_srv_mock` and starts `anydbd-mock` on `--host:--port`, then runs the
+// - Local TiKV (set ANYDB_PD_ENDPOINT_LI): `bun pg/sqllogictest/run.js` rebuilds
+//   `anydb_srv` and starts `anydbd` on `--host:--port`, then runs the
 //   local `suite/` and the checked-out upstream `sqllogictest-rs` PostgreSQL
-//   corpus. The mock backend is deterministic and needs no TiKV cluster.
+//   corpus.
 // - External endpoint: pass `--dsn` (or set `ANYDB_DSN`) for an anydbd that
 //   already runs against TiKV. No local build or process is started.
 //
@@ -54,7 +54,7 @@ export const logPathOf = (port) =>
   join(tmpdir(), `anydb-sqllogictest-anydbd-${process.pid}-${port}.log`)
 
 // Resolves the probe endpoint, connection fields and build/start intent.
-// `start` decides whether a local mock is spawned, so `build` only applies to
+// `start` decides whether a local daemon is spawned, so `build` only applies to
 // such runs.
 export const configResolve = (opt, env = process.env) => {
   const cfg = daemonConfigResolve(opt, env),
@@ -239,14 +239,14 @@ const fileRecordLoad = (path, seen_li = []) => {
   help = () => {
     console.log(`sqllogictest corpus runner
 
-Standalone mock (default): rebuilds anydbd and starts \`anydbd-mock\`.
+Local TiKV (set ANYDB_PD_ENDPOINT_LI): rebuilds anydbd and starts \`anydbd\`.
 External endpoint: pass --dsn (or set ANYDB_DSN) for an already running
 server; run.js skips the build and process start.
 
 Options:
   --dsn <dsn>      libpq connection string (also ANYDB_DSN)
-  --host <host>    mock listener host (default: ${DEFAULT_HOST})
-  --port <port>    mock listener port (default: ${DEFAULT_PORT})
+  --host <host>    local listener host (default: ${DEFAULT_HOST})
+  --port <port>    local listener port (default: ${DEFAULT_PORT})
   --user <user>    login role (default: ${DEFAULT_USER})
   --password <pw>  login password (also ANYDB_PASSWORD)
   --db <db>        database (default: ${DEFAULT_DB})
@@ -255,7 +255,9 @@ Options:
                    checked-out upstream \`sqllogictest-rs\` PostgreSQL corpus)
   --filter <text>  run files whose relative path contains the text
   --list           print discovered files without connecting
-  --no-build       skip the default \`cargo build -p anydb_srv_mock\`
+  --pd-endpoint-li <list>  test PD endpoints (or ANYDB_PD_ENDPOINT_LI)
+  --config <path>          anydbd configuration (or ANYDB_CONFIG)
+  --no-build       skip the default \`cargo build -p anydb_srv\`
   --no-start       connect to an already running anydbd
   --help           show this help
 `)
@@ -289,6 +291,8 @@ Options:
     try {
       daemon = (
         await daemonEnsure({
+          pd_endpoint_li: cfg.pd_endpoint_li,
+          config: cfg.config,
           host: cfg.host,
           port: cfg.port,
           bin: cfg.bin,

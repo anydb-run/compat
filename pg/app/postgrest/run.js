@@ -122,6 +122,8 @@ Options:
   --admin-port <n>        PostgREST admin port (default: an ephemeral port)
   --jwt-secret <secret>   HS256 secret (default: postgrest-e2e-secret)
   --no-fixture            reuse the existing database objects
+  --pd-endpoint-li <list>  test PD endpoints (or ANYDB_PD_ENDPOINT_LI)
+  --config <path>          anydbd configuration (or ANYDB_CONFIG)
   --no-build              reuse the existing anydbd binary
   --no-start              connect to an already running anydbd
   --help                  show this help
@@ -165,13 +167,14 @@ const run = async () => {
   const unbind = daemonSignalBind(() => daemon)
   try {
     const started = await daemonEnsure({
+      pd_endpoint_li: life.pd_endpoint_li,
+      config: life.config,
       host: cfg.host,
       port: cfg.port,
       bin: life.bin,
       build: life.build,
       start: life.start,
-      password: cfg.password,
-      mock: life.mock
+      password: cfg.password
     })
     daemon = started.daemon
     const log_offset = daemonLogOffset(started.log_path),

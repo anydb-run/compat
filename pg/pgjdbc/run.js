@@ -1,5 +1,5 @@
 #!/usr/bin/env -S bun --no-env-file
-// Starts a mock anydbd when needed and runs the pgjdbc wire suite.
+// Starts a TiKV-backed anydbd when needed and runs the pgjdbc wire suite.
 //
 // Usage:
 //   bun pg/pgjdbc/run.js
@@ -103,6 +103,8 @@ Options:
   --bin <path>         anydbd binary (default: anydb/target/debug/anydbd)
   --jar <path>         pgjdbc driver jar (default: cached ${JAR_NAME})
   --java <path>        Java launcher (default: java)
+  --pd-endpoint-li <list>  test PD endpoints (or ANYDB_PD_ENDPOINT_LI)
+  --config <path>          anydbd configuration (or ANYDB_CONFIG)
   --no-build           reuse the existing anydbd binary
   --no-start           connect to an already running anydbd
   --help               show this help
@@ -124,6 +126,8 @@ const main = async () => {
   try {
     daemon = (
       await daemonEnsure({
+        pd_endpoint_li: cfg.pd_endpoint_li,
+        config: cfg.config,
         host: cfg.host,
         port: cfg.port,
         bin: cfg.bin,

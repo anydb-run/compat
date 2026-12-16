@@ -1,12 +1,14 @@
 # SQLancer 随机模糊测试
 
+本地启动前，请设置 `ANYDB_PD_ENDPOINT_LI` 指向独立的 TiKV 测试集群，例如 `127.0.0.1:2379`。数据在进程退出后仍保留。
+
 以确定性有界种子运行上游 `ref/suite/sqlancer` 的 PostgreSQL NoREC、`QUERY_PARTITIONING`（TLP）与 PQS 判定，经 PostgreSQL v3 线协议持续访问 anydbd，定位崩溃、错误结果与类型推断缺陷。
 
-默认流程会重新构建 anydbd、启动 mock 实例、准备 `test` 兼容库、从上游源码构建并缓存 SQLancer，然后逐个种子执行真实判定。任何服务端崩溃、连接中断或判定不一致都会直接失败，不会被转换为跳过。
+默认流程会重新构建 anydbd、启动 实例、准备 `test` 兼容库、从上游源码构建并缓存 SQLancer，然后逐个种子执行真实判定。任何服务端崩溃、连接中断或判定不一致都会直接失败，不会被转换为跳过。
 
 ## 运行
 
-默认先用 `cargo build -p anydb_srv` 重新构建 anydbd，在 127.0.0.1:5432 启动确定性 mock 实例，随后执行种子 5 的 NoREC、TLP 与 PQS 组合：
+默认先用 `cargo build -p anydb_srv` 重新构建 anydbd，在 127.0.0.1:5432 启动实例，随后执行种子 5 的 NoREC、TLP 与 PQS 组合：
 
 ```sh
 bun pg/sqlancer/run.js
@@ -45,7 +47,7 @@ bun pg/sqlancer/run.js --dry-run --seed 5 --seed-count 2 --oracle tlp
 - `--timeout-seconds`：每个种子的上游超时，默认 `60`。
 - `--oracle`：`mixed`、`norec`、`tlp` 或 `pqs`，默认 `mixed`。`mixed` 运行 `PQS,NOREC` 与 `PQS,QUERY_PARTITIONING` 两组组合，`norec` 与 `tlp` 各自保留 PQS 以启用已知类型约束。
 - `--dsn`：libpq 连接串，也可用环境变量 `ANYDB_DSN`；支持 URI 与 key-value 两种形式，优先于 host、port、user、db，并从中解析探测端点。
-- `--host`、`--port`、`--user`、`--db`：本地 mock 的监听端点、连接角色与管理库。
+- `--host`、`--port`、`--user`、`--db`：本地实例 的监听端点、连接角色与管理库。
 - `--bin`：anydbd 可执行文件，默认 `anydb/target/debug/anydbd`。
 - `--sqlancer-jar`：上游 SQLancer jar，也可用环境变量 `SQLANCER_JAR`。
 - `--no-build`：跳过默认的 `cargo build -p anydb_srv`。

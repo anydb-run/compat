@@ -39,7 +39,6 @@ bun test compat/valkey/app/asynq/config.test.js
 - `--pd-endpoint-li`：真实 anydbd 的 PD 端点，默认取 `ANYDB_PD_ENDPOINT_LI`，否则 `127.0.0.1:12379`。
 - `--timeout`：套件总超时，默认 `3m`。
 - `--go`：Go 工具链路径，默认为 `go`。
-- `--mock`：改用 `anydbd-mock` 快速自测；真实验收不使用。
 - `--no-build`：复用已有 `anydbd`。
 - `--no-start`：连接已运行实例，不新建进程。
 - `--bin`：`anydbd` 路径。

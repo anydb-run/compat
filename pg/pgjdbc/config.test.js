@@ -16,7 +16,11 @@ import {
   parse
 } from './config.js'
 
-const configOf = (arg_li, env = {}) => configResolve(parse(arg_li), env)
+const configOf = (arg_li, env = {}) =>
+  configResolve(parse(arg_li), {
+    ANYDB_PD_ENDPOINT_LI: '127.0.0.1:2379',
+    ...env
+  })
 
 describe('pgjdbc run configuration', () => {
   test('admin port never collides with the PostgreSQL port', () => {
@@ -26,9 +30,13 @@ describe('pgjdbc run configuration', () => {
     expect(adminPort('65535')).toBe(24722)
   })
 
-  test('daemon argv pins the mock listener and admin endpoint', () => {
-    expect(daemonArgv('/bin/anydbd-mock', '127.0.0.1', '5432')).toEqual([
-      '/bin/anydbd-mock',
+  test('daemon argv pins the TiKV-backed listener and admin endpoint', () => {
+    expect(
+      daemonArgv('/bin/anydbd', '127.0.0.1', '5432', 'pg', {
+        config: '/test.nt'
+      })
+    ).toEqual([
+      '/bin/anydbd',
       '--pg-plain-listen',
       '127.0.0.1:5432',
       '--admin-listen',
@@ -40,7 +48,9 @@ describe('pgjdbc run configuration', () => {
       '--oracle-enabled',
       'false',
       '--valkey-enabled',
-      'false'
+      'false',
+      '--config',
+      '/test.nt'
     ])
   })
 
