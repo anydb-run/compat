@@ -226,9 +226,6 @@ const main = async () => {
   }
   mkdirSync(LOG_DIR, { recursive: true })
   mkdirSync(TEST_RESULT_DIR, { recursive: true })
-  // The per-core worker needs the enlarged stack the repository test
-  // environment injects; the default 2 MiB overflows on the storage path.
-  process.env.RUST_MIN_STACK ??= '8388608'
   let daemon = null,
     failed = false
   const unbind = daemonSignalBind(() => daemon)

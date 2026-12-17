@@ -80,9 +80,6 @@ Options:
         cfg.external && cfg.dsn.includes('://')
           ? cfg.dsn.replace(/^valkey:\/\//i, 'redis://')
           : redisUrl(conn.host, conn.port, conn.password)
-    // The daemon runs one task per core; the default 2 MiB thread stack is
-    // below the depth the queue scripts reach under concurrency.
-    process.env.RUST_MIN_STACK ??= '16777216'
     let daemon = null
     const unbind = daemonSignalBind(() => daemon)
     try {

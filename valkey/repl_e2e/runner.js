@@ -527,9 +527,6 @@ const main = async () => {
     console.error(`repl_e2e: ${error.message}`)
     return 1
   }
-  // The per-core worker needs the same enlarged stack the repository test
-  // environment injects; the default 2 MiB overflows on the storage path.
-  process.env.RUST_MIN_STACK ??= '8388608'
   const host = cfg[CFG_HOST],
     anydb_port = cfg[CFG_ANYDB_PORT],
     valkey_port = cfg[CFG_VALKEY_PORT],

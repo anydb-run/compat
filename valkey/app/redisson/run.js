@@ -73,9 +73,6 @@ Options:
     const cfg = configResolve({ ...localConfig(argv), engine: 'valkey' }),
       conn = cfg.dsn ? dsnParse(cfg.dsn, {}, 'valkey') : cfg,
       mvn = await mavenEnsure()
-    // The daemon runs one task per core; the default 2 MiB thread stack is
-    // below the depth the Lua scripts reach under contention.
-    process.env.RUST_MIN_STACK ??= '16777216'
     let daemon = null
     const unbind = daemonSignalBind(() => daemon)
     try {

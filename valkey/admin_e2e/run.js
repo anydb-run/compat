@@ -95,9 +95,6 @@ Options:
         ANYDB_ADMIN_E2E_ADDR: addr,
         ANYDB_ADMIN_E2E_PASSWORD: conn.password
       }
-    // The daemon runs one task per core; the default 2 MiB thread stack is
-    // below the depth the administration replies reach.
-    process.env.RUST_MIN_STACK ??= '16777216'
     let daemon = null
     const unbind = daemonSignalBind(() => daemon)
     try {

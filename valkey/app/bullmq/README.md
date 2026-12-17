@@ -69,5 +69,3 @@ bun test compat/valkey/app/bullmq/config.test.js
 延迟有序集合的写放大回归位于 `anydb/db/valkey/store/tests/zset_bct.rs`，直接读取存储元数据验证 BullMQ 的时间戳 `ZADD` 模式保持 `bct_enabled = false`，不从服务端 RESP 读取该标志。
 
 套件同时验证了 BullMQ 依赖的若干通用协议边界：`CLIENT SETNAME` 接受 Valkey 的 128 字节上限（BullMQ 的连接名按前缀、队列名 Base64 与角色后缀组合），`RPOPLPUSH` 与 `ZREMRANGEBYRANK`、`ZREMRANGEBYSCORE`、`ZREMRANGEBYLEX` 在普通命令与 Lua 脚本内均可分派。并发脚本遇到事务冲突时由服务端回滚回复并重放整条命令，避免把内部竞争暴露给客户端。
-
-真实模式下 `run.js` 为守护进程设置 `RUST_MIN_STACK=16777216`，避免每核任务线程使用默认小栈时在深层脚本调用中溢出。

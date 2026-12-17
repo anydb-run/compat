@@ -61,9 +61,6 @@ Options:
       return 0
     }
     const cfg = configResolve(localConfig(argv))
-    // The daemon runs one task per core; the default 2 MiB thread stack is
-    // below the depth the queue scripts reach under concurrency.
-    process.env.RUST_MIN_STACK ??= '16777216'
     const cacheDir = await cachePrepare()
     console.log(`bullmq source cache: ${cacheDir}`)
     let daemon = null

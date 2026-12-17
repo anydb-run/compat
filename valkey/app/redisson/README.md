@@ -62,6 +62,4 @@ bun test compat/valkey/app/redisson/config.test.js
 
 ## 说明
 
-真实模式下 `run.js` 为守护进程设置 `RUST_MIN_STACK=16777216`，避免每核任务线程使用默认小栈时在深层 Lua 调用中溢出。
-
 所有键都带随机前缀，多个并发运行不会互相干扰；用例结束前删除本用例创建的键。

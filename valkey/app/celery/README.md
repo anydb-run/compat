@@ -60,5 +60,3 @@ bun test compat/valkey/app/celery/config.test.js
 工作进程以 `--pool=solo --concurrency=1` 运行，并在套件结束时先发送 `SIGTERM`、超时后发送 `SIGKILL`，避免遗留进程继续消费队列。
 
 任务队列、交换机与结果键都带有进程前缀，多个并发运行不会互相消费；套件结束前用 `SCAN` 与 `UNLINK` 清理本进程创建的键。
-
-真实模式下 `run.js` 为守护进程设置 `RUST_MIN_STACK=16777216`，避免每核任务线程使用默认小栈时在深层脚本调用中溢出。
