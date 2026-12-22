@@ -1,7 +1,7 @@
 #!/usr/bin/env -S bun --no-env-file
-// Builds a real anydbd and runs the upstream Asynq E2E suite against it.
+// Builds anydbd and runs the upstream Asynq E2E suite against it.
 //
-// Local launches use TiKV. Reuse a listener with --no-start or supply --dsn.
+// Reuse a listener with --no-start or supply --dsn.
 
 import {
   DEFAULT_PASSWORD,
@@ -14,7 +14,6 @@ import {
 } from '../../../lib/daemon.js'
 import {
   DEFAULT_GO,
-  DEFAULT_PD_ENDPOINT,
   DEFAULT_PORT,
   DEFAULT_TIMEOUT,
   goAddr,
@@ -37,21 +36,6 @@ const runInherit = async (argv, cwd) => {
     const child = Bun.spawn(argv, { cwd, stdout: 'inherit', stderr: 'inherit' })
     return child.exited
   },
-  localConfig = (argv) => {
-    const external = argv.dsn ?? process.env.ANYDB_DSN,
-      no_start = argv['no-start'] === true,
-      pd_endpoint_li =
-        argv['pd-endpoint-li'] ??
-        process.env.ANYDB_PD_ENDPOINT_LI ??
-        DEFAULT_PD_ENDPOINT
-    // Only an owned local launch picks the real default; a reused listener or
-    // an external cluster owns its own process and mode.
-    if (external !== undefined || no_start) return argv
-    return {
-      ...argv,
-      'pd-endpoint-li': pd_endpoint_li
-    }
-  },
   help = () => {
     console.log(`Asynq E2E suite
 
@@ -60,7 +44,7 @@ Options:
   --host <host>            listener host (default: 127.0.0.1)
   --port <port>            Valkey port (default: ${DEFAULT_PORT})
   --password <password>    login password (default: ${DEFAULT_PASSWORD})
-  --pd-endpoint-li <list>  PD endpoints for a real daemon (default: ${DEFAULT_PD_ENDPOINT})
+  --config <file>          anydbd configuration file
   --timeout <duration>     overall suite timeout (default: ${DEFAULT_TIMEOUT})
   --go <path>              Go launcher (default: ${DEFAULT_GO})
   --no-build               reuse the existing anydbd binary
@@ -75,7 +59,7 @@ Options:
       help()
       return 0
     }
-    const cfg = configResolve({ ...localConfig(argv), engine: 'valkey' }),
+    const cfg = configResolve({ ...argv, engine: 'valkey' }),
       conn = cfg.dsn ? dsnParse(cfg.dsn, {}, 'valkey') : cfg
     let daemon = null
     const unbind = daemonSignalBind(() => daemon)
@@ -89,7 +73,6 @@ Options:
           start: cfg.start,
           password: cfg.password,
           engine: 'valkey',
-          pd_endpoint_li: cfg.pd_endpoint_li,
           config: cfg.config
         })
       ).daemon

@@ -1,6 +1,6 @@
 # psycopg 3 线协议兼容性套件
 
-本地启动前，请设置 `ANYDB_PD_ENDPOINT_LI` 指向独立的 TiKV 测试集群，例如 `127.0.0.1:2379`。数据在进程退出后仍保留。
+本地启动默认按需构建并拉起独立 `anydbd` 实例；如需传入配置文件，可设置 `ANYDB_CONFIG` 或 `--config`。数据在进程退出后仍保留。
 
 用官方 Python 驱动 psycopg 3.3.9 连接 anydbd，覆盖扩展查询、参数类型推断、流水线、COPY 双向传输、监听通知、取消请求与二进制编解码。
 
@@ -24,7 +24,7 @@ bun pg/psycopg/run.js --no-build
 bun pg/psycopg/run.js --no-start --no-build
 ```
 
-连接外部 TiKV 集群时使用 `--dsn`。此时套件不构建、不启动任何进程，实例是否最新由调用方保证：
+连接外部 `anydbd` 实例时使用 `--dsn`。此时套件不构建、不启动任何进程，实例是否最新由调用方保证：
 
 ```sh
 bun pg/psycopg/run.js --dsn "host=10.0.0.5 port=5432 user=anydb password=secret dbname=anydb"

@@ -16,13 +16,12 @@ export const VALKEY_IMAGE = 'valkey/valkey:9.2.1',
   CFG_HOST = 0,
   CFG_ANYDB_PORT = 1,
   CFG_VALKEY_PORT = 2,
-  CFG_PD_ENDPOINT_LI = 3,
-  CFG_CONFIG = 4,
-  CFG_PASSWORD = 5,
-  CFG_BUILD = 6,
-  CFG_JSON = 7,
-  CFG_EXTERNAL = 8,
-  CFG_DSN = 9
+  CFG_CONFIG = 3,
+  CFG_PASSWORD = 4,
+  CFG_BUILD = 5,
+  CFG_JSON = 6,
+  CFG_EXTERNAL = 7,
+  CFG_DSN = 8
 
 // Parses one TCP port argument, rejecting empty, fractional and out-of-range
 // values before any socket is opened.
@@ -82,10 +81,6 @@ export const cfgResolve = (value = {}, env = {}, free_port) => {
     host = textPick(value.host, env.ANYDBD_HOST) ?? dsn_host ?? DEFAULT_HOST,
     password =
       textPick(value.password, env.ANYDB_VALKEY_PASSWORD) ?? DEFAULT_PASSWORD,
-    pd_endpoint_li = textPick(
-      value['pd-endpoint-li'],
-      env.ANYDB_PD_ENDPOINT_LI
-    ),
     config = textPick(value.config, env.ANYDB_CONFIG),
     anydb_port =
       value.port !== undefined
@@ -101,15 +96,10 @@ export const cfgResolve = (value = {}, env = {}, free_port) => {
     throw new Error(
       `the anydbd port ${anydb_port} must differ from the valkey-server port ${valkey_port}`
     )
-  if (!external && pd_endpoint_li === undefined && config === undefined)
-    throw new Error(
-      'a real anydbd needs --pd-endpoint-li, ANYDB_PD_ENDPOINT_LI, --config or --dsn'
-    )
   return [
     host,
     anydb_port,
     valkey_port,
-    pd_endpoint_li,
     config,
     password,
     value['no-build'] !== true,

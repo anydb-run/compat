@@ -33,7 +33,6 @@ export const liveRun = async ({
       `anydb-pgadmin-live-${process.pid}-${port}.log`
     ),
     ensured = await daemonEnsure({
-      pd_endpoint_li: process.env.ANYDB_PD_ENDPOINT_LI,
       config: process.env.ANYDB_CONFIG,
       host,
       port,

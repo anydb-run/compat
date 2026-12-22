@@ -6,12 +6,12 @@
 
 - 本机可用的 Docker 守护进程。
 - 已预拉取镜像 `valkey/valkey:9.2.1`。运行期不会联网拉取，缺失时直接失败并给出 `docker pull` 命令。
-- 真实 `anydbd` 需要 TiKV 9 与 PD 9 控制面，通过 `--pd-endpoint-li` 或 `ANYDB_PD_ENDPOINT_LI` 提供 PD 地址，或用 `--config` 指定配置文件。
+- 可通过 `--config` 或 `ANYDB_CONFIG` 传入 `anydbd` 配置文件，未传时默认独立拉起 `anydbd`。
 
 ## 运行
 
 ```bash
-bun compat/valkey/repl_e2e/runner.js --pd-endpoint-li 127.0.0.1:2379
+bun compat/valkey/repl_e2e/runner.js
 ```
 
 常用参数：
@@ -39,4 +39,4 @@ bun test compat/valkey/repl_e2e
 ## 清理与失败语义
 
 - 容器名固定为 `anydb-repl-e2e-primary` 与 `anydb-repl-e2e-replica`，启动前与退出时都会强制删除，信号退出同样清理。
-- Docker、镜像、PD、握手或断言任一失败都会显式失败，不会跳过、不会回退到 mock，也不会以单节点结果冒充双向复制。
+- Docker、镜像、握手或断言任一失败都会显式失败，不会跳过、不会回退到 mock，也不会以单节点结果冒充双向复制。

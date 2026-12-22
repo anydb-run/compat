@@ -2,7 +2,6 @@ import { describe, expect, test } from 'bun:test'
 import { join } from 'node:path'
 import { daemonArgv } from '../../../lib/daemon.js'
 import {
-  DEFAULT_PD_ENDPOINT,
   MAVEN_SHA512,
   MAVEN_VERSION,
   M2_DIR,
@@ -57,15 +56,12 @@ describe('redisson e2e config', () => {
     expect(MAVEN_VERSION).toBe('3.9.11')
     expect(REDISSON_VERSION).toBe('4.8.0')
     expect(MAVEN_SHA512).toHaveLength(128)
-    expect(DEFAULT_PD_ENDPOINT).toBe('127.0.0.1:12379')
     expect(REF_DIR.endsWith(join('ref', 'eco', 'app', 'redisson'))).toBe(true)
   })
 
   test('valkey daemon argv enables only the queue listener', () => {
     expect(
-      daemonArgv('/bin/anydbd', '127.0.0.1', '6379', 'valkey', {
-        pd_endpoint_li: '127.0.0.1:12379'
-      })
+      daemonArgv('/bin/anydbd', '127.0.0.1', '6379', 'valkey')
     ).toEqual([
       '/bin/anydbd',
       '--valkey-plain-listen',
@@ -79,9 +75,7 @@ describe('redisson e2e config', () => {
       '--oracle-enabled',
       'false',
       '--valkey-enabled',
-      'true',
-      '--pd-endpoint-li',
-      '127.0.0.1:12379'
+      'true'
     ])
   })
 })

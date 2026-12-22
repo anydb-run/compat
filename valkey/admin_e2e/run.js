@@ -20,7 +20,6 @@ import {
   DEFAULT_GO,
   DEFAULT_HOST,
   DEFAULT_PASSWORD,
-  DEFAULT_PD_ENDPOINT,
   DEFAULT_PORT,
   DEFAULT_TIMEOUT,
   endpointText,
@@ -40,20 +39,6 @@ export const parse = (arg_li = Bun.argv.slice(2)) =>
       },
       arg_li
     ),
-  // Only an owned local launch picks the real default PD endpoint; a reused
-  // listener or an external cluster owns its own process and mode.
-  localConfig = (argv) => {
-    const external = argv.dsn ?? process.env.ANYDB_DSN,
-      no_start = argv['no-start'] === true
-    if (external !== undefined || no_start) return argv
-    return {
-      ...argv,
-      'pd-endpoint-li':
-        argv['pd-endpoint-li'] ??
-        process.env.ANYDB_PD_ENDPOINT_LI ??
-        DEFAULT_PD_ENDPOINT
-    }
-  },
   runInherit = async (argv, env = process.env) => {
     const child = Bun.spawn(argv, {
       cwd: SUITE_DIR,
@@ -71,8 +56,7 @@ Options:
   --host <host>            listener host (default: ${DEFAULT_HOST})
   --port <port>            Valkey port (default: ${DEFAULT_PORT})
   --password <password>    login password (default: ${DEFAULT_PASSWORD})
-  --pd-endpoint-li <list>  PD endpoints for a real daemon (default: ${DEFAULT_PD_ENDPOINT})
-  --config <file>          anydbd configuration instead of PD
+  --config <file>          anydbd configuration file
   --go <path>              Go toolchain (default: ${DEFAULT_GO})
   --timeout <duration>     Go test timeout (default: ${DEFAULT_TIMEOUT})
   --no-build               reuse the existing anydbd binary
@@ -87,7 +71,7 @@ Options:
       help()
       return 0
     }
-    const cfg = configResolve({ ...localConfig(argv), engine: 'valkey' }),
+    const cfg = configResolve({ ...argv, engine: 'valkey' }),
       conn = cfg.dsn ? dsnParse(cfg.dsn, {}, 'valkey') : cfg,
       addr = endpointText(conn.host, conn.port),
       env = {
@@ -107,7 +91,6 @@ Options:
           start: cfg.start,
           password: conn.password,
           engine: 'valkey',
-          pd_endpoint_li: cfg.pd_endpoint_li,
           config: cfg.config
         })
       ).daemon

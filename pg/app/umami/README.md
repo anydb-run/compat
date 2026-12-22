@@ -1,6 +1,6 @@
 # Umami Prisma 迁移与分析查询兼容套件
 
-本地启动前，请设置 `ANYDB_PD_ENDPOINT_LI` 指向独立的 TiKV 测试集群，例如 `127.0.0.1:2379`。数据在进程退出后仍保留。
+本地启动默认按需构建并拉起独立 `anydbd` 实例；如需传入配置文件，可设置 `ANYDB_CONFIG` 或 `--config`。数据在进程退出后仍保留。
 
 读取 Umami 上游 `prisma/migrations` 并逐条执行，随后直接导入上游 `src/queries/prisma/*` 与 `src/queries/sql/*` 的分析查询，在 AnyDB 上验证结果形状与关键数值。
 
@@ -20,7 +20,7 @@ bun pg/app/umami/run.js
 bun pg/app/umami/migrate.js
 ```
 
-连接已在运行的真实 TiKV 集群：
+连接已在运行的 `anydbd` 实例：
 
 ```sh
 bun pg/app/umami/run.js --dsn "postgres://anydb:secret@10.0.0.5:5432/anydb"

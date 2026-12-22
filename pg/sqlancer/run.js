@@ -274,7 +274,7 @@ const connInfo = (cfg) =>
   help = () => {
     console.log(`Upstream SQLancer bounded-seed runner
 
-Local TiKV (set ANYDB_PD_ENDPOINT_LI): rebuilds anydbd, starts \`anydbd\`, creates
+Local node: rebuilds anydbd, starts \`anydbd\`, creates
 the compatibility \`test\` database, builds/caches the real upstream
 \`ref/suite/sqlancer\` jar and runs the PostgreSQL NoREC, TLP and PQS oracles.
 External endpoint: pass --dsn (or set ANYDB_DSN) for an already running
@@ -294,7 +294,6 @@ Options:
   --db <db>                admin database (default: ${DEFAULT_DB})
   --bin <path>             anydbd binary (default: anydb/target/debug/anydbd)
   --sqlancer-jar <path>    use an existing upstream jar (also SQLANCER_JAR)
-  --pd-endpoint-li <list>  test PD endpoints (or ANYDB_PD_ENDPOINT_LI)
   --config <path>          anydbd configuration (or ANYDB_CONFIG)
   --no-build               skip the default \`cargo build -p anydb_srv\`
   --no-start               connect to an already running anydbd
@@ -385,7 +384,6 @@ Options:
     try {
       daemon = (
         await daemonEnsure({
-          pd_endpoint_li: cfg.pd_endpoint_li,
           config: cfg.config,
           host: cfg.host,
           port: cfg.port,

@@ -7,7 +7,7 @@
 //   bun pg/pgadmin_e2e/runner.js --repl
 //   bun pg/pgadmin_e2e/runner.js --dsn "host=127.0.0.1 port=5432 user=anydb"
 //
-// The default run builds `anydb_srv` and starts a TiKV-backed `anydbd`, then executes
+// The default run builds `anydb_srv` and starts `anydbd`, then executes
 // the direct pgAdmin catalog/SQL suite. The logical replication suite stays
 // opt-in because it needs a stock PostgreSQL 19 container.
 
@@ -44,7 +44,6 @@ Options:
   --password <pass> login password (also ANYDB_PASSWORD / ANYDBD_PASSWORD)
   --bin <path>      anydbd binary (default anydb/target/debug/anydbd)
   --log <file>      anydbd log file for the zero-ERROR scan
-  --pd-endpoint-li <list>  test PD endpoints (or ANYDB_PD_ENDPOINT_LI)
   --config <path>          anydbd configuration (or ANYDB_CONFIG)
   --no-build        reuse the existing anydbd binary
   --no-start        connect to an already running anydbd
@@ -158,7 +157,6 @@ export const configResolve = async (argv) => {
     repl_run,
     start,
     build: start && !argv['no-build'],
-    pd_endpoint_li: daemon_cfg.pd_endpoint_li,
     config: daemon_cfg.config,
     bin: daemon_cfg.bin ?? DEFAULT_BIN,
     log_path: env.ANYDBD_LOG_FILE ?? '',
@@ -234,7 +232,6 @@ const main = async () => {
     if (admin_run) {
       if (start) {
         const ensured = await daemonEnsure({
-          pd_endpoint_li: resolved.pd_endpoint_li,
           config: resolved.config,
           host: cfg.tikvd.host,
           port: cfg.tikvd.port,

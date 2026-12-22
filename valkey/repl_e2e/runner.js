@@ -1,15 +1,14 @@
 #!/usr/bin/env -S bun --no-env-file
 // Headless bidirectional PSYNC2 replication E2E.
 //
-// The suite starts a real `anydbd` against a TiKV 9 control plane and a stock
+// The suite starts a standalone `anydbd` and a stock
 // `valkey/valkey:9.2.1` container, then drives both directions:
 //
 //   outbound: anydbd primary -> valkey-server replica
 //   inbound : valkey-server primary -> anydbd replica (REPLICAOF)
 //
-// A missing Docker daemon, missing image, missing PD endpoint or rejected
-// handshake fails the run; nothing is skipped and the daemon uses TiKV. Every
-// container is removed on exit, including on a signal.
+// A missing Docker daemon, missing image or rejected handshake fails the run;
+// nothing is skipped. Every container is removed on exit, including on a signal.
 
 import { parseArgs } from 'node:util'
 import {
@@ -28,7 +27,6 @@ import {
   CFG_HOST,
   CFG_JSON,
   CFG_PASSWORD,
-  CFG_PD_ENDPOINT_LI,
   CFG_VALKEY_PORT,
   CONTAINER_PRIMARY,
   CONTAINER_REPLICA,
@@ -62,8 +60,7 @@ Options:
   --host <host>             anydbd and valkey-server host (default 127.0.0.1)
   --port <port>             anydbd valkey listener port (default a free port)
   --repl-port <port>        valkey-server port (default a free port)
-  --pd-endpoint-li <addr>   PD endpoint of the TiKV 9 control plane
-  --config <file>           anydbd configuration file instead of PD
+  --config <file>           anydbd configuration file
   --dsn <dsn>               external anydbd; skips build and start
   --password <pass>         anydbd valkey password
   --bin <path>              anydbd binary
@@ -80,7 +77,6 @@ export const optionParse = (arg_li = Bun.argv.slice(2)) => {
       host: { type: 'string' },
       port: { type: 'string' },
       'repl-port': { type: 'string' },
-      'pd-endpoint-li': { type: 'string' },
       config: { type: 'string' },
       dsn: { type: 'string' },
       password: { type: 'string' },
@@ -530,7 +526,6 @@ const main = async () => {
   const host = cfg[CFG_HOST],
     anydb_port = cfg[CFG_ANYDB_PORT],
     valkey_port = cfg[CFG_VALKEY_PORT],
-    pd_endpoint_li = cfg[CFG_PD_ENDPOINT_LI],
     config = cfg[CFG_CONFIG],
     password = cfg[CFG_PASSWORD],
     build = cfg[CFG_BUILD],
@@ -568,7 +563,6 @@ const main = async () => {
         start: true,
         password,
         engine: 'valkey',
-        pd_endpoint_li,
         config
       })
       daemon = ensured.daemon

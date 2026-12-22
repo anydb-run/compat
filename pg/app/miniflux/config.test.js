@@ -14,7 +14,7 @@ describe('miniflux e2e config', () => {
     )
   })
 
-  test('daemon argv starts a TiKV-backed listener', () => {
+  test('daemon argv starts a local listener', () => {
     expect(
       daemonArgv('/bin/anydbd', '127.0.0.1', '5432', 'pg', {
         config: '/test.nt'

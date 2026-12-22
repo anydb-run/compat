@@ -66,9 +66,7 @@ describe('umami migration configuration', () => {
   })
 
   test('local defaults target the dedicated umami database', () => {
-    const cfg = configResolve(parse([]), {
-      ANYDB_PD_ENDPOINT_LI: '127.0.0.1:2379'
-    })
+    const cfg = configResolve(parse([]), {})
     expect(cfg.dbname).toBe(DEFAULT_DB_NAME)
     expect(cfg.admin_db).toBe('anydb')
     expect(cfg.external).toBe(false)
@@ -87,9 +85,7 @@ describe('umami migration configuration', () => {
   })
 
   test('the target URL follows the local or external mode', () => {
-    const local = configResolve(parse([]), {
-      ANYDB_PD_ENDPOINT_LI: '127.0.0.1:2379'
-    })
+    const local = configResolve(parse([]), {})
     expect(targetUrl(local)).toBe(
       'postgres://anydb:secret@127.0.0.1:5432/umami?sslmode=disable'
     )

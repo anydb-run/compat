@@ -26,7 +26,6 @@ export const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..'),
   DEFAULT_HOST = '127.0.0.1',
   DEFAULT_PORT = '6379',
   DEFAULT_PASSWORD = 'secret',
-  DEFAULT_PD_ENDPOINT = '127.0.0.1:12379',
   DEFAULT_TIMEOUT = '300',
   // Environment keys the runner hands to the Java suite.
   ENV_HOST = 'ANYDB_REDISSON_HOST',

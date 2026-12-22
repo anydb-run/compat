@@ -1,6 +1,6 @@
 # pgAdmin 4 目录探测与 PG 19 双向逻辑复制端到端验证
 
-本地启动前，请设置 `ANYDB_PD_ENDPOINT_LI` 指向独立的 TiKV 测试集群，例如 `127.0.0.1:2379`。数据在进程退出后仍保留。
+本地启动默认按需构建并拉起独立 `anydbd` 实例；如需传入配置文件，可设置 `ANYDB_CONFIG` 或 `--config`。数据在进程退出后仍保留。
 
 直接用 `psql` 执行 pgAdmin 4 内置的对象树与属性查询，验证 `anydbd` 的目录兼容性；同一套件还保留标准 PostgreSQL 19 容器的双向逻辑复制校验。目录查询模板取自
 `ref/eco/admin/pgadmin4/web/pgadmin/browser/server_groups/servers/`，

@@ -5,7 +5,9 @@ import { join } from 'node:path'
 import {
   normalizeTemplate,
   parseErrcodes,
+  renderPgErrApi,
   renderPgErrRs,
+  renderPgErrTable,
   sync
 } from './pgErrSync.js'
 
@@ -128,7 +130,6 @@ const MODULE_FILE_LI = [
   'mod.rs',
   'condition.rs',
   'constant.rs',
-  'table.rs',
   'errmsg.rs',
   'errmsg_bucket.rs',
   'errmsg_exact_a.rs',
@@ -140,7 +141,7 @@ const MODULE_FILE_LI = [
 ]
 
 describe('Rust catalogue renderer', () => {
-  test('emits the twelve-file module tree', () => {
+  test('emits the protocol module tree', () => {
     const file_map = renderPgErrRs(err_data)
     expect(Object.keys(file_map).sort()).toEqual([...MODULE_FILE_LI].sort())
     for (const [file_name, text] of Object.entries(file_map)) {
@@ -151,10 +152,18 @@ describe('Rust catalogue renderer', () => {
   })
 
   test('emits constants, tables and a panic-free lookup', () => {
-    const file_map = renderPgErrRs(err_data)
-    expect(file_map['mod.rs']).toContain('pub enum Severity')
-    expect(file_map['mod.rs']).toContain('pub struct PgErrorDef')
-    expect(file_map['mod.rs']).not.toContain('split by')
+    const file_map = renderPgErrRs(err_data),
+      api = renderPgErrApi(err_data),
+      table = renderPgErrTable(err_data)
+    expect(table).toContain('pub enum Severity')
+    expect(table).toContain('pub struct PgErrorDef')
+    expect(file_map['mod.rs']).not.toContain('pub use anydb_base')
+    expect(api).toContain('lookup_errmsg_sqlstate')
+    expect(api).toContain('SQLSTATE_SYNTAX_ERROR')
+    for (const name of [
+      'PG_ERR_TABLE', 'PgErrorDef', 'Severity', 'lookup_condition',
+      'SQLSTATE_OUT_OF_MEMORY', 'SQLSTATE_STATEMENT_TOO_COMPLEX'
+    ]) expect(api).not.toContain(name)
     expect(file_map['constant.rs']).toContain(
       'pub const SQLSTATE_SYNTAX_ERROR: &str = "42601";'
     )
@@ -162,12 +171,12 @@ describe('Rust catalogue renderer', () => {
       'pub const SQLSTATE_WRONG_OBJECT_TYPE: &str = "42809";'
     )
     expect(file_map['condition.rs']).toContain('pub fn lookup_sqlstate')
-    expect(file_map['table.rs']).toContain(
+    expect(table).toContain(
       'pub const PG_ERR_TABLE: &[PgErrorDef]'
     )
-    expect(file_map['table.rs']).toContain('const fn build_class_range()')
-    expect(file_map['table.rs']).toContain('static PG_ERR_CLASS_RANGE')
-    expect(file_map['table.rs']).toContain('pub fn lookup_condition')
+    expect(table).toContain('const fn build_class_range()')
+    expect(table).toContain('static PG_ERR_CLASS_RANGE')
+    expect(table).toContain('pub fn lookup_condition')
     expect(file_map['errmsg.rs']).toContain('struct PgErrmsgRule')
     expect(file_map['errmsg.rs']).not.toContain('pub struct PgErrmsgRule')
     expect(file_map['errmsg.rs']).toContain('const PG_ERRMSG_EXACT_SHARD_LI')

@@ -2,11 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { configResolve, dsnEndpoint } from '../../lib/daemon.js'
 import { logPathOf, parse, psqlArgv, seedFailureDetect } from './run.js'
 
-const configOf = (arg_li, env = {}) =>
-  configResolve(parse(arg_li), {
-    ANYDB_PD_ENDPOINT_LI: '127.0.0.1:2379',
-    ...env
-  })
+const configOf = (arg_li, env = {}) => configResolve(parse(arg_li), env)
 
 describe('sqlsmith setup and replay failures', () => {
   test('schema setup stops on the first SQL error', () => {
@@ -90,7 +86,7 @@ describe('sqlsmith DSN endpoint parsing', () => {
 })
 
 describe('sqlsmith build and endpoint resolution', () => {
-  test('defaults rebuild and start the TiKV daemon', () => {
+  test('defaults rebuild and start the daemon', () => {
     const cfg = configOf([])
     expect(cfg).toMatchObject({
       host: '127.0.0.1',

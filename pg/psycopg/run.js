@@ -1,15 +1,14 @@
 #!/usr/bin/env -S bun --no-env-file
-// Builds anydbd, starts a TiKV-backed instance when needed, then runs the
-// psycopg 3 wire suite.
+// Builds anydbd when needed, then runs the psycopg 3 wire suite.
 //
 // Two deployment modes:
 //
-// - Local TiKV (set ANYDB_PD_ENDPOINT_LI): `bun pg/psycopg/run.js` rebuilds
-//   `anydb_srv` and starts `anydbd` on `--host:--port`. Set ANYDB_PD_ENDPOINT_LI.
-// - External cluster: pass `--dsn` (or set `ANYDB_DSN`) for an anydbd that
-//   already runs against TiKV. No local build or process is started; the
-//   caller owns daemon freshness, and the readiness probe targets the host
-//   and port carried by the connection string.
+// - Local node: `bun pg/psycopg/run.js` rebuilds `anydb_srv` and starts
+//   `anydbd` on `--host:--port`.
+// - External instance: pass `--dsn` (or set `ANYDB_DSN`) for an already
+//   running `anydbd`. No local build or process is started; the caller owns
+//   daemon freshness, and the readiness probe targets the host and port carried
+//   by the connection string.
 //
 // Usage:
 //   bun pg/psycopg/run.js
@@ -85,10 +84,10 @@ export const psycopgDir = (env = process.env) => {
 const help = () => {
   console.log(`psycopg 3 wire suite
 
-Local TiKV (set ANYDB_PD_ENDPOINT_LI): rebuilds anydbd and starts \`anydbd\`.
+Local node: rebuilds anydbd and starts \`anydbd\`.
 The default run refuses an endpoint that already serves another daemon, so
 it never validates a process it did not build.
-External cluster: pass --dsn for an anydbd already running against TiKV;
+External instance: pass --dsn for an already running anydbd;
 run.js then skips both the build and process start, and probes the host and
 port carried by the DSN. Reuse an existing local daemon with --no-start.
 
@@ -102,7 +101,6 @@ Options:
   --db <db>          database (default: ${DEFAULT_DB})
   --bin <path>       anydbd binary (default: anydb/target/debug/anydbd)
   --python <path>    Python interpreter (default: python3)
-  --pd-endpoint-li <list>  test PD endpoints (or ANYDB_PD_ENDPOINT_LI)
   --config <path>          anydbd configuration (or ANYDB_CONFIG)
   --no-build       skip the default \`cargo build -p anydb_srv\`
   --no-start       connect to an already running anydbd
@@ -122,7 +120,6 @@ const main = async () => {
   try {
     daemon = (
       await daemonEnsure({
-        pd_endpoint_li: cfg.pd_endpoint_li,
         config: cfg.config,
         host: cfg.host,
         port: cfg.port,

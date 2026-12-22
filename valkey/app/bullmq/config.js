@@ -17,7 +17,6 @@ export const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..'),
   DEFAULT_HOST = '127.0.0.1',
   DEFAULT_PORT = '6379',
   DEFAULT_PASSWORD = 'secret',
-  DEFAULT_PD_ENDPOINT = '127.0.0.1:12379',
   DEFAULT_PREFIX = 'bullmq-e2e',
   // BullMQ's Lua batch limit: `moveStalledJobsToWait` and legacy `resume` pass
   // up to 7,000 arguments to `unpack`, so the fixture below must exceed it.

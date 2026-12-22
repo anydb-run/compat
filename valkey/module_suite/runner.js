@@ -38,8 +38,7 @@ const HELP = `anydb Valkey JSON/Search upstream suite runner
 
 Options:
   --suite <json|search|all>  upstream suite to run (default all)
-  --pd-endpoint-li <addr>    TiKV 9 PD endpoints for a real anydbd
-  --config <file>            anydbd configuration instead of PD
+  --config <file>            anydbd configuration file
   --host <host>              daemon host (default 127.0.0.1)
   --port <port>              valkey listener (default a free port)
   --password <pass>          anydbd valkey password
@@ -56,7 +55,6 @@ Options:
     port: { type: 'string' },
     password: { type: 'string' },
     dsn: { type: 'string' },
-    'pd-endpoint-li': { type: 'string' },
     config: { type: 'string' },
     bin: { type: 'string' },
     'no-build': { type: 'boolean', default: false },
@@ -116,15 +114,10 @@ const cfgResolve = (value, env = process.env) => {
     external,
     start: value['no-start'] !== true && !external,
     build: value['no-build'] !== true,
-    pd_endpoint_li: value['pd-endpoint-li'] ?? env.ANYDB_PD_ENDPOINT_LI,
     config: value.config ?? env.ANYDB_CONFIG,
     bin: value.bin,
     timeout_s
   }
-  if (cfg.start && cfg.pd_endpoint_li === undefined && cfg.config === undefined)
-    throw new Error(
-      'a real anydbd needs --pd-endpoint-li, ANYDB_PD_ENDPOINT_LI or --config'
-    )
   return cfg
 }
 
@@ -239,7 +232,6 @@ const main = async () => {
         start: cfg.start,
         password: cfg.password,
         engine: 'valkey',
-        pd_endpoint_li: cfg.pd_endpoint_li,
         config: cfg.config
       })
       daemon = ensured.daemon

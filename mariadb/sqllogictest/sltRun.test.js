@@ -2,11 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { join } from 'node:path'
 import { sltFileList, configResolve, parse, fileRecordLoad } from './sltRun.js'
 
-const configOf = (arg_li, env = {}) =>
-  configResolve(parse(arg_li), {
-    ANYDB_PD_ENDPOINT_LI: '127.0.0.1:2379',
-    ...env
-  })
+const configOf = (arg_li, env = {}) => configResolve(parse(arg_li), env)
 
 describe('MariaDB sqllogictest configuration', () => {
   test('defaults to the MariaDB engine and the local suite', () => {

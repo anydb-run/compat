@@ -1,7 +1,7 @@
 #!/usr/bin/env -S bun --no-env-file
-// Builds a real anydbd and runs the upstream BullMQ E2E suite against it.
+// Builds anydbd and runs the upstream BullMQ E2E suite against it.
 //
-// Local launches use TiKV. Reuse a listener with --no-start or supply --dsn.
+// Reuse a listener with --no-start or supply --dsn.
 
 import {
   DEFAULT_PASSWORD,
@@ -11,7 +11,7 @@ import {
   daemonStop,
   optParse
 } from '../../../lib/daemon.js'
-import { DEFAULT_PD_ENDPOINT, DEFAULT_PORT } from './config.js'
+import { DEFAULT_PORT } from './config.js'
 import { cachePrepare } from './prepare.js'
 
 export const parse = (arg_li = Bun.argv.slice(2)) =>
@@ -23,22 +23,7 @@ export const parse = (arg_li = Bun.argv.slice(2)) =>
     arg_li
   )
 
-const localConfig = (argv) => {
-    const external = argv.dsn ?? process.env.ANYDB_DSN,
-      no_start = argv['no-start'] === true,
-      pd_endpoint_li =
-        argv['pd-endpoint-li'] ??
-        process.env.ANYDB_PD_ENDPOINT_LI ??
-        DEFAULT_PD_ENDPOINT
-    // Only an owned local launch picks the real default; a reused listener or
-    // an external cluster owns its own process and mode.
-    if (external !== undefined || no_start) return argv
-    return {
-      ...argv,
-      'pd-endpoint-li': pd_endpoint_li
-    }
-  },
-  help = () => {
+const help = () => {
     console.log(`BullMQ E2E suite
 
 Options:
@@ -46,7 +31,7 @@ Options:
   --host <host>            listener host (default: 127.0.0.1)
   --port <port>            Valkey port (default: 6379)
   --password <password>    login password (default: ${DEFAULT_PASSWORD})
-  --pd-endpoint-li <list>  PD endpoints for a real daemon (default: ${DEFAULT_PD_ENDPOINT})
+  --config <file>          anydbd configuration file
   --scenario <name>        run only the named scenario; repeatable
   --no-build               reuse the existing anydbd binary
   --no-start               connect to an already running daemon
@@ -60,7 +45,7 @@ Options:
       help()
       return 0
     }
-    const cfg = configResolve(localConfig(argv))
+    const cfg = configResolve(argv)
     const cacheDir = await cachePrepare()
     console.log(`bullmq source cache: ${cacheDir}`)
     let daemon = null
@@ -75,7 +60,6 @@ Options:
           start: cfg.start,
           password: cfg.password,
           engine: 'valkey',
-          pd_endpoint_li: cfg.pd_endpoint_li,
           config: cfg.config
         })
       ).daemon

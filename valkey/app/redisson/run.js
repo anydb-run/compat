@@ -1,7 +1,7 @@
 #!/usr/bin/env -S bun --no-env-file
-// Builds a real anydbd and runs the headless Redisson E2E suite against it.
+// Builds anydbd and runs the headless Redisson E2E suite against it.
 //
-// Local launches use TiKV. Reuse a listener with --no-start or supply --dsn.
+// Reuse a listener with --no-start or supply --dsn.
 
 import {
   DEFAULT_PASSWORD,
@@ -13,7 +13,6 @@ import {
   optParse
 } from '../../../lib/daemon.js'
 import {
-  DEFAULT_PD_ENDPOINT,
   DEFAULT_PORT,
   DEFAULT_TIMEOUT,
   M2_DIR,
@@ -33,21 +32,6 @@ export const parse = (arg_li = Bun.argv.slice(2)) =>
     arg_li
   )
 
-const localConfig = (argv) => {
-    const external = argv.dsn ?? process.env.ANYDB_DSN,
-      no_start = argv['no-start'] === true,
-      pd_endpoint_li =
-        argv['pd-endpoint-li'] ??
-        process.env.ANYDB_PD_ENDPOINT_LI ??
-        DEFAULT_PD_ENDPOINT
-    // Only an owned local launch picks the real default; a reused listener or
-    // an external cluster owns its own process and mode.
-    if (external !== undefined || no_start) return argv
-    return {
-      ...argv,
-      'pd-endpoint-li': pd_endpoint_li
-    }
-  },
   help = () => {
     console.log(`Redisson E2E suite
 
@@ -56,7 +40,7 @@ Options:
   --host <host>            listener host (default: 127.0.0.1)
   --port <port>            Valkey port (default: ${DEFAULT_PORT})
   --password <password>    login password (default: ${DEFAULT_PASSWORD})
-  --pd-endpoint-li <list>  PD endpoints for a real daemon (default: ${DEFAULT_PD_ENDPOINT})
+  --config <file>          anydbd configuration file
   --timeout <seconds>      per-test timeout (default: ${DEFAULT_TIMEOUT})
   --no-build               reuse the existing anydbd binary
   --no-start               connect to an already running daemon
@@ -70,7 +54,7 @@ Options:
       help()
       return 0
     }
-    const cfg = configResolve({ ...localConfig(argv), engine: 'valkey' }),
+    const cfg = configResolve({ ...argv, engine: 'valkey' }),
       conn = cfg.dsn ? dsnParse(cfg.dsn, {}, 'valkey') : cfg,
       mvn = await mavenEnsure()
     let daemon = null
@@ -85,7 +69,6 @@ Options:
           start: cfg.start,
           password: cfg.password,
           engine: 'valkey',
-          pd_endpoint_li: cfg.pd_endpoint_li,
           config: cfg.config
         })
       ).daemon

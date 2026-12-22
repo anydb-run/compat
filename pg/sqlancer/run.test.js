@@ -8,11 +8,7 @@ import {
   sqlancerLogPathOf
 } from './run.js'
 
-const configOf = (arg_li, env = {}) =>
-  configResolve(parse(arg_li), {
-    ANYDB_PD_ENDPOINT_LI: '127.0.0.1:2379',
-    ...env
-  })
+const configOf = (arg_li, env = {}) => configResolve(parse(arg_li), env)
 
 describe('sqlancer DSN endpoint parsing', () => {
   test('key-value DSNs expose their host and port', () => {
@@ -59,7 +55,7 @@ describe('sqlancer DSN endpoint parsing', () => {
 })
 
 describe('sqlancer build and endpoint resolution', () => {
-  test('defaults rebuild and start the TiKV daemon on 5432', () => {
+  test('defaults rebuild and start the daemon on 5432', () => {
     const cfg = configOf([])
     expect(cfg).toMatchObject({
       host: '127.0.0.1',

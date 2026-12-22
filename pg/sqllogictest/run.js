@@ -3,12 +3,12 @@
 //
 // Two deployment modes:
 //
-// - Local TiKV (set ANYDB_PD_ENDPOINT_LI): `bun pg/sqllogictest/run.js` rebuilds
+// - Local node: `bun pg/sqllogictest/run.js` rebuilds
 //   `anydb_srv` and starts `anydbd` on `--host:--port`, then runs the
 //   local `suite/` and the checked-out upstream `sqllogictest-rs` PostgreSQL
 //   corpus.
-// - External endpoint: pass `--dsn` (or set `ANYDB_DSN`) for an anydbd that
-//   already runs against TiKV. No local build or process is started.
+// - External endpoint: pass `--dsn` (or set `ANYDB_DSN`) for an already
+//   running `anydbd`. No local build or process is started.
 //
 // The runner connects over the PostgreSQL v3 simple-query protocol, keeps one
 // connection per `.slt` file, and reports the first mismatch of every record
@@ -239,7 +239,7 @@ const fileRecordLoad = (path, seen_li = []) => {
   help = () => {
     console.log(`sqllogictest corpus runner
 
-Local TiKV (set ANYDB_PD_ENDPOINT_LI): rebuilds anydbd and starts \`anydbd\`.
+Local node: rebuilds anydbd and starts \`anydbd\`.
 External endpoint: pass --dsn (or set ANYDB_DSN) for an already running
 server; run.js skips the build and process start.
 
@@ -255,7 +255,6 @@ Options:
                    checked-out upstream \`sqllogictest-rs\` PostgreSQL corpus)
   --filter <text>  run files whose relative path contains the text
   --list           print discovered files without connecting
-  --pd-endpoint-li <list>  test PD endpoints (or ANYDB_PD_ENDPOINT_LI)
   --config <path>          anydbd configuration (or ANYDB_CONFIG)
   --no-build       skip the default \`cargo build -p anydb_srv\`
   --no-start       connect to an already running anydbd
@@ -291,7 +290,6 @@ Options:
     try {
       daemon = (
         await daemonEnsure({
-          pd_endpoint_li: cfg.pd_endpoint_li,
           config: cfg.config,
           host: cfg.host,
           port: cfg.port,

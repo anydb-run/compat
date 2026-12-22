@@ -2,14 +2,10 @@ import { describe, expect, test } from 'bun:test'
 import { dsnBuild, dsnEndpoint } from '../../lib/daemon.js'
 import { configResolve, parse, psycopgDir } from './run.js'
 
-const configOf = (arg_li, env = {}) =>
-  configResolve(parse(arg_li), {
-    ANYDB_PD_ENDPOINT_LI: '127.0.0.1:2379',
-    ...env
-  })
+const configOf = (arg_li, env = {}) => configResolve(parse(arg_li), env)
 
 describe('psycopg runner arguments', () => {
-  test('defaults select the TiKV daemon and enable the build', () => {
+  test('defaults select the local daemon and enable the build', () => {
     const { host, port, dsn, external, start, build, python } = configOf([])
     expect(host).toBe('127.0.0.1')
     expect(port).toBe('5432')

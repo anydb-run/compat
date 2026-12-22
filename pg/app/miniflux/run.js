@@ -1,6 +1,5 @@
 #!/usr/bin/env -S bun --no-env-file
-// Builds anydbd, starts a TiKV-backed instance when needed, then runs
-// the Miniflux E2E suite.
+// Builds anydbd when needed, then runs the Miniflux E2E suite.
 //
 // Usage:
 //   bun pg/app/miniflux/run.js
@@ -52,7 +51,6 @@ Options:
   --bin <path>       anydbd binary (default: anydb/target/debug/anydbd)
   --go <path>        Go launcher (default: go)
   --keep             keep the test database and reset its rows
-  --pd-endpoint-li <list>  test PD endpoints (or ANYDB_PD_ENDPOINT_LI)
   --config <path>          anydbd configuration (or ANYDB_CONFIG)
   --no-build         reuse the existing anydbd binary
   --no-start         connect to an already running anydbd
@@ -76,7 +74,6 @@ Options:
     try {
       daemon = (
         await daemonEnsure({
-          pd_endpoint_li: cfg.pd_endpoint_li,
           config: cfg.config,
           host: cfg.host,
           port: cfg.port,

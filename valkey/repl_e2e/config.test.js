@@ -8,7 +8,6 @@ import {
   CFG_HOST,
   CFG_JSON,
   CFG_PASSWORD,
-  CFG_PD_ENDPOINT_LI,
   CFG_VALKEY_PORT,
   CONTAINER_PRIMARY,
   CONTAINER_REPLICA,
@@ -51,14 +50,11 @@ describe('containerCheck', () => {
 })
 
 describe('cfgResolve', () => {
-  const pd = '127.0.0.1:2379'
-
   test('allocates both free ports and keeps the tuple slots stable', () => {
-    const cfg = cfgResolve({ 'pd-endpoint-li': pd }, {}, freeSeq([7001, 7002]))
+    const cfg = cfgResolve({}, {}, freeSeq([7001, 7002]))
     expect(cfg[CFG_HOST]).toBe('127.0.0.1')
     expect(cfg[CFG_ANYDB_PORT]).toBe(7001)
     expect(cfg[CFG_VALKEY_PORT]).toBe(7002)
-    expect(cfg[CFG_PD_ENDPOINT_LI]).toBe(pd)
     expect(cfg[CFG_CONFIG]).toBeUndefined()
     expect(cfg[CFG_PASSWORD]).toBe('secret')
     expect(cfg[CFG_BUILD]).toBe(true)
@@ -70,29 +66,22 @@ describe('cfgResolve', () => {
   test('honours explicit ports, environment and flags', () => {
     const cfg = cfgResolve(
       { port: '7003', 'repl-port': '7004', 'no-build': true, json: true },
-      { ANYDB_PD_ENDPOINT_LI: pd, ANYDB_VALKEY_PASSWORD: 'other' },
+      { ANYDB_VALKEY_PASSWORD: 'other' },
       freeSeq([])
     )
     expect(cfg[CFG_ANYDB_PORT]).toBe(7003)
     expect(cfg[CFG_VALKEY_PORT]).toBe(7004)
-    expect(cfg[CFG_PD_ENDPOINT_LI]).toBe(pd)
     expect(cfg[CFG_PASSWORD]).toBe('other')
     expect(cfg[CFG_BUILD]).toBe(false)
     expect(cfg[CFG_JSON]).toBe(true)
   })
 
-  test('requires a control plane for a locally started daemon', () => {
-    expect(() => cfgResolve({}, {}, freeSeq([7001, 7002]))).toThrow(
-      '--pd-endpoint-li'
-    )
-  })
-
-  test('accepts a configuration file instead of a PD endpoint', () => {
+  test('accepts an optional configuration file', () => {
     const cfg = cfgResolve({ config: './anydb.nt' }, {}, freeSeq([7001, 7002]))
     expect(cfg[CFG_CONFIG]).toBe('./anydb.nt')
   })
 
-  test('an external DSN skips the local control-plane requirement', () => {
+  test('an external DSN skips building a local daemon', () => {
     const cfg = cfgResolve(
       { dsn: 'valkey://127.0.0.1:7001/anydb' },
       {},
@@ -105,7 +94,7 @@ describe('cfgResolve', () => {
   test('rejects two equal endpoints', () => {
     expect(() =>
       cfgResolve(
-        { port: '7001', 'repl-port': '7001', 'pd-endpoint-li': pd },
+        { port: '7001', 'repl-port': '7001' },
         {},
         freeSeq([])
       )

@@ -53,9 +53,7 @@ describe('bullmq e2e config', () => {
 
   test('valkey daemon argv enables only the queue listener', () => {
     expect(
-      daemonArgv('/bin/anydbd', '127.0.0.1', '6379', 'valkey', {
-        pd_endpoint_li: '127.0.0.1:12379'
-      })
+      daemonArgv('/bin/anydbd', '127.0.0.1', '6379', 'valkey')
     ).toEqual([
       '/bin/anydbd',
       '--valkey-plain-listen',
@@ -69,9 +67,7 @@ describe('bullmq e2e config', () => {
       '--oracle-enabled',
       'false',
       '--valkey-enabled',
-      'true',
-      '--pd-endpoint-li',
-      '127.0.0.1:12379'
+      'true'
     ])
   })
 })

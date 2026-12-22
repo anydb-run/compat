@@ -1,6 +1,6 @@
 # Listmonk 邮件营销应用端到端兼容套件
 
-本地启动前，请设置 `ANYDB_PD_ENDPOINT_LI` 指向独立的 TiKV 测试集群，例如 `127.0.0.1:2379`。数据在进程退出后仍保留。
+本地启动默认按需构建并拉起独立 `anydbd` 实例；如需传入配置文件，可设置 `ANYDB_CONFIG` 或 `--config`。数据在进程退出后仍保留。
 
 调用 Listmonk 6.2.0 的真实 `schema.sql`、`internal/migrations` 迁移、`goyesql` 查询与 `internal/core` 工作流，对运行中的 anydbd 执行全新的首次安装、多版本升级、订阅者与活动全流程校验。
 
@@ -26,7 +26,7 @@ bun pg/app/listmonk/run.js --no-build
 bun pg/app/listmonk/run.js --no-start --no-build --port 5432
 ```
 
-连接外部 TiKV 集群时使用 `--dsn`，实例是否最新由调用方保证：
+连接外部 `anydbd` 实例时使用 `--dsn`，实例是否最新由调用方保证：
 
 ```sh
 bun pg/app/listmonk/run.js --dsn "host=10.0.0.5 port=5432 user=anydb password=secret dbname=anydb"

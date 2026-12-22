@@ -1,6 +1,6 @@
 # SQLancer 随机模糊测试
 
-本地启动前，请设置 `ANYDB_PD_ENDPOINT_LI` 指向独立的 TiKV 测试集群，例如 `127.0.0.1:2379`。数据在进程退出后仍保留。
+本地启动默认按需构建并拉起独立 `anydbd` 实例；如需传入配置文件，可设置 `ANYDB_CONFIG` 或 `--config`。数据在进程退出后仍保留。
 
 以确定性有界种子运行上游 `ref/suite/sqlancer` 的 PostgreSQL NoREC、`QUERY_PARTITIONING`（TLP）与 PQS 判定，经 PostgreSQL v3 线协议持续访问 anydbd，定位崩溃、错误结果与类型推断缺陷。
 

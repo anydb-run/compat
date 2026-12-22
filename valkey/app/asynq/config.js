@@ -9,7 +9,6 @@ export const REF_TAG = 'v0.26.0',
   DEFAULT_HOST = '127.0.0.1',
   DEFAULT_PORT = '6379',
   DEFAULT_PASSWORD = 'secret',
-  DEFAULT_PD_ENDPOINT = '127.0.0.1:12379',
   DEFAULT_TIMEOUT = '3m',
   DEFAULT_GO = 'go',
   // Joins the listener host and port into the address the Go suite dials.

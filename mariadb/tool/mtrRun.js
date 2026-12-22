@@ -117,7 +117,7 @@ export const fixtureRun = async (conn, fixture) => {
 const help = () => {
   console.log(`MTR compatibility runner
 
-Local TiKV (set ANYDB_PD_ENDPOINT_LI): rebuilds anydbd and starts it.
+Local node: rebuilds anydbd and starts it.
 External endpoint: pass --dsn (or ANYDB_DSN) to reuse a running server.
 
 Options:
@@ -130,7 +130,6 @@ Options:
   --filter <text>   run fixtures whose name contains the text
   --list            print fixture names without connecting
   --fail-fast       stop at the first failing fixture
-  --pd-endpoint-li <list>  test PD endpoints (or ANYDB_PD_ENDPOINT_LI)
   --config <path>          anydbd configuration (or ANYDB_CONFIG)
   --no-build        skip \`cargo build -p anydb_srv\`
   --no-start        connect to an already running anydbd
@@ -159,7 +158,6 @@ const main = async () => {
   try {
     daemon = (
       await daemonEnsure({
-        pd_endpoint_li: cfg.pd_endpoint_li,
         config: cfg.config,
         host: cfg.host,
         port: cfg.port,

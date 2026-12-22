@@ -36,7 +36,6 @@ bun test compat/valkey/app/redisson/config.test.js
 - `--dsn`：外部集群地址；指定后不构建、不启动。
 - `--host`、`--port`：监听地址与 Valkey 端口，默认 `127.0.0.1:6379`。
 - `--password`：登录密码，默认取 `ANYDB_VALKEY_PASSWORD`，否则 `secret`。
-- `--pd-endpoint-li`：真实 anydbd 的 PD 端点，默认取 `ANYDB_PD_ENDPOINT_LI`，否则 `127.0.0.1:12379`。
 - `--timeout`：单个用例的 JUnit 超时，单位为秒，默认 `300`。
 - `--no-build`：复用已有 `anydbd`。
 - `--no-start`：连接已运行实例，不新建进程。

@@ -1,6 +1,6 @@
 # River 任务队列端到端兼容套件
 
-本地启动前，请设置 `ANYDB_PD_ENDPOINT_LI` 指向独立的 TiKV 测试集群，例如 `127.0.0.1:2379`。数据在进程退出后仍保留。
+本地启动默认按需构建并拉起独立 `anydbd` 实例；如需传入配置文件，可设置 `ANYDB_CONFIG` 或 `--config`。数据在进程退出后仍保留。
 
 调用 River 0.51.2 的 `riverpgxv5` 迁移与客户端，对运行中的 anydbd 执行真实的任务入队、出队、重试与取消流程，并直接校验枚举状态、复合主键、`SELECT ... FOR UPDATE SKIP LOCKED`、咨询锁、`LISTEN`/`NOTIFY` 以及 pgx 二进制 COPY 批量写入。
 
@@ -26,7 +26,7 @@ bun pg/app/river/run.js --no-build
 bun pg/app/river/run.js --no-start --no-build --port 5432
 ```
 
-连接外部 TiKV 集群时使用 `--dsn`，实例是否最新由调用方保证：
+连接外部 `anydbd` 实例时使用 `--dsn`，实例是否最新由调用方保证：
 
 ```sh
 bun pg/app/river/run.js --dsn "host=10.0.0.5 port=5432 user=anydb password=secret dbname=anydb"

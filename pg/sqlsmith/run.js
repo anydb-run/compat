@@ -3,8 +3,8 @@
 //
 // Two deployment modes:
 //
-// - Local TiKV (set ANYDB_PD_ENDPOINT_LI): `bun pg/sqlsmith/run.js` rebuilds
-//   `anydb_srv` and starts `anydbd` on `--host:--port`. Set ANYDB_PD_ENDPOINT_LI.
+// - Local node: `bun pg/sqlsmith/run.js` rebuilds `anydb_srv` and starts
+//   `anydbd` on `--host:--port`.
 // - External endpoint: pass `--dsn` (or set `ANYDB_DSN`). The runner probes
 //   the host and port from the DSN and never builds or starts a local daemon.
 //
@@ -123,7 +123,7 @@ const psqlScript = async (conn, sql, on_error_stop, password) => {
   help = () => {
     console.log(`SQLsmith bounded-seed replay
 
-Local TiKV (set ANYDB_PD_ENDPOINT_LI): rebuilds anydbd and starts \`anydbd\`.
+Local node: rebuilds anydbd and starts \`anydbd\`.
 External endpoint: pass --dsn (or set ANYDB_DSN) for an already running
 server; run.js parses its host and port and skips the build and process start.
 Reuse an existing local daemon with --no-start.
@@ -142,7 +142,6 @@ Options:
   --db <db>             database (default: ${DEFAULT_DB})
   --bin <path>          anydbd binary (default: anydb/target/debug/anydbd)
   --sqlsmith-bin <path> upstream SQLsmith binary; omit to use the bundled generator
-  --pd-endpoint-li <list>  test PD endpoints (or ANYDB_PD_ENDPOINT_LI)
   --config <path>          anydbd configuration (or ANYDB_CONFIG)
   --no-build            skip the default \`cargo build -p anydb_srv\`
   --no-start            connect to an already running anydbd
@@ -195,7 +194,6 @@ Options:
     try {
       daemon = (
         await daemonEnsure({
-          pd_endpoint_li: cfg.pd_endpoint_li,
           config: cfg.config,
           host: cfg.host,
           port: cfg.port,

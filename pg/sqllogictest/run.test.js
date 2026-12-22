@@ -4,11 +4,7 @@ import { join } from 'node:path'
 import { dsnParse } from '../../lib/daemon.js'
 import { configResolve, parse, sltFileList, suiteFileList } from './run.js'
 
-const configOf = (arg_li, env = {}) =>
-  configResolve(parse(arg_li), {
-    ANYDB_PD_ENDPOINT_LI: '127.0.0.1:2379',
-    ...env
-  })
+const configOf = (arg_li, env = {}) => configResolve(parse(arg_li), env)
 
 describe('sqllogictest DSN parsing', () => {
   test('key-value DSNs expose every connection field', () => {
@@ -45,7 +41,7 @@ describe('sqllogictest DSN parsing', () => {
 })
 
 describe('sqllogictest run configuration', () => {
-  test('defaults rebuild and start the TiKV daemon', () => {
+  test('defaults rebuild and start the daemon', () => {
     expect(configOf([])).toMatchObject({
       host: '127.0.0.1',
       port: '5432',

@@ -1,6 +1,6 @@
 # sqllogictest 兼容性套件
 
-本地启动前，请设置 `ANYDB_PD_ENDPOINT_LI` 指向独立的 TiKV 测试集群，例如 `127.0.0.1:2379`。数据在进程退出后仍保留。
+本地启动默认按需构建并拉起独立 `anydbd` 实例；如需传入配置文件，可设置 `ANYDB_CONFIG` 或 `--config`。数据在进程退出后仍保留。
 
 用 `sqllogictest-rs` v0.29.1 的 `.slt` 语法连接 anydbd，覆盖建表与变更、增删改、连接、聚合、表达式、排序、空值语义与子查询，并同时运行上游仓库自带的 PostgreSQL 语料。
 
@@ -28,7 +28,7 @@ bun pg/sqllogictest/run.js --no-build
 bun pg/sqllogictest/run.js --no-start --no-build
 ```
 
-连接外部 TiKV 集群时使用 `--dsn`，此时不构建、不启动任何进程：
+连接外部 `anydbd` 实例时使用 `--dsn`，此时不构建、不启动任何进程：
 
 ```sh
 bun pg/sqllogictest/run.js --dsn "host=10.0.0.5 port=5432 user=anydb password=secret dbname=anydb"

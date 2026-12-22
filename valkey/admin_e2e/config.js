@@ -8,7 +8,6 @@
 export const DEFAULT_HOST = '127.0.0.1',
   DEFAULT_PORT = '6379',
   DEFAULT_PASSWORD = 'secret',
-  DEFAULT_PD_ENDPOINT = '127.0.0.1:12379',
   DEFAULT_GO = 'go',
   DEFAULT_TIMEOUT = '120s',
   GO_BUILD_TAG = 'web',

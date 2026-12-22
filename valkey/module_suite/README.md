@@ -17,9 +17,7 @@ bun compat/valkey/module_suite/prepare.js
 ## 运行
 
 ```sh
-bun compat/valkey/module_suite/runner.js \
-  --suite all \
-  --pd-endpoint-li 127.0.0.1:12379,127.0.0.1:22379,127.0.0.1:32379
+bun compat/valkey/module_suite/runner.js --suite all
 ```
 
 可选参数：
