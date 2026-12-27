@@ -122,7 +122,7 @@ Options:
   --admin-port <n>        PostgREST admin port (default: an ephemeral port)
   --jwt-secret <secret>   HS256 secret (default: postgrest-e2e-secret)
   --no-fixture            reuse the existing database objects
-  --config <path>          anydbd configuration (or ANYDB_CONFIG)
+  --config <dir>           anydbd directory containing node.nt (or ANYDB_CONFIG)
   --no-build              reuse the existing anydbd binary
   --no-start              connect to an already running anydbd
   --help                  show this help

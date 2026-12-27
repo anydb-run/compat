@@ -1,6 +1,6 @@
 # Miniflux 端到端兼容验证
 
-本地启动默认按需构建并拉起独立 `anydbd` 实例；如需传入配置文件，可设置 `ANYDB_CONFIG` 或 `--config`。数据在进程退出后仍保留。
+本地运行时，工具按需构建并启动 `anydbd`。用 `--config` 或 `ANYDB_CONFIG` 指定独立的测试配置目录，目录中须有 `node.nt`。数据在进程退出后仍保留。
 
 在真实的 `anydbd` 上运行 Miniflux 2.3.6 的完整迁移、仓储函数与 API 处理函数。
 

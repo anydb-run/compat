@@ -101,7 +101,7 @@ Options:
   --db <db>          database (default: ${DEFAULT_DB})
   --bin <path>       anydbd binary (default: anydb/target/debug/anydbd)
   --python <path>    Python interpreter (default: python3)
-  --config <path>          anydbd configuration (or ANYDB_CONFIG)
+  --config <dir>           anydbd directory containing node.nt (or ANYDB_CONFIG)
   --no-build       skip the default \`cargo build -p anydb_srv\`
   --no-start       connect to an already running anydbd
   --help           show this help

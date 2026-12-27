@@ -294,7 +294,7 @@ Options:
   --db <db>                admin database (default: ${DEFAULT_DB})
   --bin <path>             anydbd binary (default: anydb/target/debug/anydbd)
   --sqlancer-jar <path>    use an existing upstream jar (also SQLANCER_JAR)
-  --config <path>          anydbd configuration (or ANYDB_CONFIG)
+  --config <dir>           anydbd directory containing node.nt (or ANYDB_CONFIG)
   --no-build               skip the default \`cargo build -p anydb_srv\`
   --no-start               connect to an already running anydbd
   --no-sqlancer-build      require the cached upstream jar instead of building

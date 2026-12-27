@@ -53,7 +53,7 @@ Options:
   --bin <path>       anydbd binary (default: anydb/target/debug/anydbd)
   --go <path>        Go launcher (default: go)
   --keep             keep the isolated schema after the run
-  --config <path>          anydbd configuration (or ANYDB_CONFIG)
+  --config <dir>           anydbd directory containing node.nt (or ANYDB_CONFIG)
   --no-build         reuse the existing anydbd binary
   --no-start         connect to an already running anydbd
   --help             show this help

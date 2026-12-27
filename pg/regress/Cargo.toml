@@ -12,6 +12,6 @@ homepage = "https://anydb.run"
 members = []
 
 [dependencies]
-anydb_parser = { path = "../../../anydb/sql/parser" }
+anydb_parser = { package = "anydb_pg_parser", path = "../../../anydb/db/pg/parser" }
 serde = { version = "1", features = ["derive"] }
 sonic-rs = "0.5.12"

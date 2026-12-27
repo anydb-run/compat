@@ -53,7 +53,7 @@ Options:
   --go <path>        Go launcher (default: go)
   --ref <path>       listmonk source directory (default: ../../../../ref/eco/app/listmonk)
   --keep             keep the test database after the run
-  --config <path>          anydbd configuration (or ANYDB_CONFIG)
+  --config <dir>           anydbd directory containing node.nt (or ANYDB_CONFIG)
   --no-build         reuse the existing anydbd binary
   --no-start         connect to an already running anydbd
   --help             show this help

@@ -1,6 +1,6 @@
 # sqllogictest 兼容性套件
 
-本地启动默认按需构建并拉起独立 `anydbd` 实例；如需传入配置文件，可设置 `ANYDB_CONFIG` 或 `--config`。数据在进程退出后仍保留。
+本地运行时，工具按需构建并启动 `anydbd`。用 `--config` 或 `ANYDB_CONFIG` 指定独立的测试配置目录，目录中须有 `node.nt`。数据在进程退出后仍保留。
 
 用 `sqllogictest-rs` v0.29.1 的 `.slt` 语法连接 anydbd，覆盖建表与变更、增删改、连接、聚合、表达式、排序、空值语义与子查询，并同时运行上游仓库自带的 PostgreSQL 语料。
 

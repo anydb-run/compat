@@ -142,7 +142,7 @@ Options:
   --db <db>             database (default: ${DEFAULT_DB})
   --bin <path>          anydbd binary (default: anydb/target/debug/anydbd)
   --sqlsmith-bin <path> upstream SQLsmith binary; omit to use the bundled generator
-  --config <path>          anydbd configuration (or ANYDB_CONFIG)
+  --config <dir>           anydbd directory containing node.nt (or ANYDB_CONFIG)
   --no-build            skip the default \`cargo build -p anydb_srv\`
   --no-start            connect to an already running anydbd
   --dry-run             print the generated statements without connecting

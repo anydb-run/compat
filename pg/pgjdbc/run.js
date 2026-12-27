@@ -103,7 +103,7 @@ Options:
   --bin <path>         anydbd binary (default: anydb/target/debug/anydbd)
   --jar <path>         pgjdbc driver jar (default: cached ${JAR_NAME})
   --java <path>        Java launcher (default: java)
-  --config <path>          anydbd configuration (or ANYDB_CONFIG)
+  --config <dir>           anydbd directory containing node.nt (or ANYDB_CONFIG)
   --no-build           reuse the existing anydbd binary
   --no-start           connect to an already running anydbd
   --help               show this help

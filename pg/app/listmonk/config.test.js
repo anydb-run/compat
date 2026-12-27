@@ -17,7 +17,7 @@ describe('listmonk e2e config', () => {
   test('daemon argv starts a local listener', () => {
     expect(
       daemonArgv('/bin/anydbd', '127.0.0.1', '5432', 'pg', {
-        config: '/test.nt'
+        config: '/test-conf'
       })
     ).toEqual([
       '/bin/anydbd',
@@ -33,8 +33,8 @@ describe('listmonk e2e config', () => {
       'false',
       '--valkey-enabled',
       'false',
-      '--config',
-      '/test.nt'
+      '--conf-dir',
+      '/test-conf'
     ])
   })
 

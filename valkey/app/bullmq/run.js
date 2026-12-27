@@ -31,7 +31,7 @@ Options:
   --host <host>            listener host (default: 127.0.0.1)
   --port <port>            Valkey port (default: 6379)
   --password <password>    login password (default: ${DEFAULT_PASSWORD})
-  --config <file>          anydbd configuration file
+  --config <dir>           anydbd directory containing node.nt (or ANYDB_CONFIG)
   --scenario <name>        run only the named scenario; repeatable
   --no-build               reuse the existing anydbd binary
   --no-start               connect to an already running daemon

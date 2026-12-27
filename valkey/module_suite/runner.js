@@ -38,7 +38,7 @@ const HELP = `anydb Valkey JSON/Search upstream suite runner
 
 Options:
   --suite <json|search|all>  upstream suite to run (default all)
-  --config <file>            anydbd configuration file
+  --config <dir>             anydbd directory containing node.nt (or ANYDB_CONFIG)
   --host <host>              daemon host (default 127.0.0.1)
   --port <port>              valkey listener (default a free port)
   --password <pass>          anydbd valkey password

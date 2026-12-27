@@ -36,7 +36,7 @@ bun test compat/valkey/admin_e2e/config.test.js
 - `--dsn`：外部集群地址；指定后不构建、不启动。
 - `--host`、`--port`：监听地址与 Valkey 端口，默认 `127.0.0.1:6379`。
 - `--password`：登录密码，默认取 `ANYDB_VALKEY_PASSWORD`，否则 `secret`。
-- `--config`：anydbd 配置文件（可选）。
+- 用 `--config` 指定包含 `node.nt` 的独立测试配置目录。
 - `--go`：Go 工具链路径，默认为 `go`。
 - `--timeout`：Go 测试总超时，默认 `120s`。
 - `--no-build`：复用已有 `anydbd`。

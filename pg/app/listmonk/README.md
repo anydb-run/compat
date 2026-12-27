@@ -1,6 +1,6 @@
 # Listmonk 邮件营销应用端到端兼容套件
 
-本地启动默认按需构建并拉起独立 `anydbd` 实例；如需传入配置文件，可设置 `ANYDB_CONFIG` 或 `--config`。数据在进程退出后仍保留。
+本地运行时，工具按需构建并启动 `anydbd`。用 `--config` 或 `ANYDB_CONFIG` 指定独立的测试配置目录，目录中须有 `node.nt`。数据在进程退出后仍保留。
 
 调用 Listmonk 6.2.0 的真实 `schema.sql`、`internal/migrations` 迁移、`goyesql` 查询与 `internal/core` 工作流，对运行中的 anydbd 执行全新的首次安装、多版本升级、订阅者与活动全流程校验。
 

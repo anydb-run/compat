@@ -1,6 +1,6 @@
 # Umami Prisma 迁移与分析查询兼容套件
 
-本地启动默认按需构建并拉起独立 `anydbd` 实例；如需传入配置文件，可设置 `ANYDB_CONFIG` 或 `--config`。数据在进程退出后仍保留。
+本地运行时，工具按需构建并启动 `anydbd`。用 `--config` 或 `ANYDB_CONFIG` 指定独立的测试配置目录，目录中须有 `node.nt`。数据在进程退出后仍保留。
 
 读取 Umami 上游 `prisma/migrations` 并逐条执行，随后直接导入上游 `src/queries/prisma/*` 与 `src/queries/sql/*` 的分析查询，在 AnyDB 上验证结果形状与关键数值。
 

@@ -1,6 +1,6 @@
 # psycopg 3 线协议兼容性套件
 
-本地启动默认按需构建并拉起独立 `anydbd` 实例；如需传入配置文件，可设置 `ANYDB_CONFIG` 或 `--config`。数据在进程退出后仍保留。
+本地运行时，工具按需构建并启动 `anydbd`。用 `--config` 或 `ANYDB_CONFIG` 指定独立的测试配置目录，目录中须有 `node.nt`。数据在进程退出后仍保留。
 
 用官方 Python 驱动 psycopg 3.3.9 连接 anydbd，覆盖扩展查询、参数类型推断、流水线、COPY 双向传输、监听通知、取消请求与二进制编解码。
 

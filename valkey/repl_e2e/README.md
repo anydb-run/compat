@@ -6,7 +6,7 @@
 
 - 本机可用的 Docker 守护进程。
 - 已预拉取镜像 `valkey/valkey:9.2.1`。运行期不会联网拉取，缺失时直接失败并给出 `docker pull` 命令。
-- 可通过 `--config` 或 `ANYDB_CONFIG` 传入 `anydbd` 配置文件，未传时默认独立拉起 `anydbd`。
+- 本地启动需要支持 Valkey 监听的 `anydbd`。用 `--config` 或 `ANYDB_CONFIG` 指定包含 `node.nt` 的独立测试配置目录。
 
 ## 运行
 

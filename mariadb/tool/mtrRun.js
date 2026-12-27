@@ -130,7 +130,7 @@ Options:
   --filter <text>   run fixtures whose name contains the text
   --list            print fixture names without connecting
   --fail-fast       stop at the first failing fixture
-  --config <path>          anydbd configuration (or ANYDB_CONFIG)
+  --config <dir>           anydbd directory containing node.nt (or ANYDB_CONFIG)
   --no-build        skip \`cargo build -p anydb_srv\`
   --no-start        connect to an already running anydbd
   --help            show this help

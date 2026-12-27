@@ -56,7 +56,7 @@ Options:
   --host <host>            listener host (default: ${DEFAULT_HOST})
   --port <port>            Valkey port (default: ${DEFAULT_PORT})
   --password <password>    login password (default: ${DEFAULT_PASSWORD})
-  --config <file>          anydbd configuration file
+  --config <dir>           anydbd directory containing node.nt (or ANYDB_CONFIG)
   --go <path>              Go toolchain (default: ${DEFAULT_GO})
   --timeout <duration>     Go test timeout (default: ${DEFAULT_TIMEOUT})
   --no-build               reuse the existing anydbd binary

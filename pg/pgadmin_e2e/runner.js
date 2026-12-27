@@ -44,7 +44,7 @@ Options:
   --password <pass> login password (also ANYDB_PASSWORD / ANYDBD_PASSWORD)
   --bin <path>      anydbd binary (default anydb/target/debug/anydbd)
   --log <file>      anydbd log file for the zero-ERROR scan
-  --config <path>          anydbd configuration (or ANYDB_CONFIG)
+  --config <dir>           anydbd directory containing node.nt (or ANYDB_CONFIG)
   --no-build        reuse the existing anydbd binary
   --no-start        connect to an already running anydbd
   --help            show this help

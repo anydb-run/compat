@@ -60,7 +60,7 @@ Options:
   --host <host>             anydbd and valkey-server host (default 127.0.0.1)
   --port <port>             anydbd valkey listener port (default a free port)
   --repl-port <port>        valkey-server port (default a free port)
-  --config <file>           anydbd configuration file
+  --config <dir>            anydbd directory containing node.nt (or ANYDB_CONFIG)
   --dsn <dsn>               external anydbd; skips build and start
   --password <pass>         anydbd valkey password
   --bin <path>              anydbd binary

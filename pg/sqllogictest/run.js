@@ -255,7 +255,7 @@ Options:
                    checked-out upstream \`sqllogictest-rs\` PostgreSQL corpus)
   --filter <text>  run files whose relative path contains the text
   --list           print discovered files without connecting
-  --config <path>          anydbd configuration (or ANYDB_CONFIG)
+  --config <dir>           anydbd directory containing node.nt (or ANYDB_CONFIG)
   --no-build       skip the default \`cargo build -p anydb_srv\`
   --no-start       connect to an already running anydbd
   --help           show this help
