@@ -1464,15 +1464,33 @@
         },
         {
           "id": 20,
-          "name": "BITFIELD_RO with only key as argument on read-only replica",
+          "name": "BITFIELD: OVERFLOW FAIL that only creates or grows the key is replicated",
           "status": "skip",
           "reason": "requires nested server"
         },
         {
           "id": 21,
+          "name": "BITFIELD: OVERFLOW FAIL that only creates the key invalidates WATCH",
+          "status": "skip",
+          "reason": "requires nested server"
+        },
+        {
+          "id": 22,
+          "name": "BITFIELD_RO with only key as argument on read-only replica",
+          "status": "skip",
+          "reason": "requires nested server"
+        },
+        {
+          "id": 23,
           "name": "BITFIELD_RO fails when write option is used on read-only replica",
           "status": "skip",
           "reason": "requires nested server"
+        },
+        {
+          "id": 24,
+          "name": "BITFIELD: OVERFLOW FAIL that only creates the key survives an AOF reload",
+          "status": "skip",
+          "reason": "requires DEBUG"
         }
       ]
     },
@@ -1633,6 +1651,12 @@
       "case_li": []
     },
     {
+      "path": "cluster/failover-force-ack.tcl",
+      "status": "skip",
+      "reason": "requires cluster mode",
+      "case_li": []
+    },
+    {
       "path": "cluster/failover-if-empty.tcl",
       "status": "skip",
       "reason": "requires cluster mode",
@@ -1676,6 +1700,12 @@
     },
     {
       "path": "cluster/hostnames.tcl",
+      "status": "skip",
+      "reason": "requires cluster mode",
+      "case_li": []
+    },
+    {
+      "path": "cluster/hotkeys.tcl",
       "status": "skip",
       "reason": "requires cluster mode",
       "case_li": []
@@ -3195,168 +3225,174 @@
         },
         {
           "id": 93,
-          "name": "FUNCTION - test function list with bad argument to library name",
+          "name": "FUNCTION - sanitize function list errors",
           "status": "skip",
           "reason": "requires Lua function lifecycle behavior"
         },
         {
           "id": 94,
-          "name": "FUNCTION - test function list withcode multiple times",
+          "name": "FUNCTION - test function list with bad argument to library name",
           "status": "skip",
           "reason": "requires Lua function lifecycle behavior"
         },
         {
           "id": 95,
-          "name": "FUNCTION - test function list libraryname multiple times",
+          "name": "FUNCTION - test function list withcode multiple times",
           "status": "skip",
           "reason": "requires Lua function lifecycle behavior"
         },
         {
           "id": 96,
-          "name": "FUNCTION - verify OOM on function load and function restore",
+          "name": "FUNCTION - test function list libraryname multiple times",
           "status": "skip",
           "reason": "requires Lua function lifecycle behavior"
         },
         {
           "id": 97,
-          "name": "FUNCTION - verify allow-oom allows running any command",
+          "name": "FUNCTION - verify OOM on function load and function restore",
           "status": "skip",
           "reason": "requires Lua function lifecycle behavior"
         },
         {
           "id": 98,
-          "name": "FUNCTION RESTORE applies the load timeout",
+          "name": "FUNCTION - verify allow-oom allows running any command",
           "status": "skip",
           "reason": "requires Lua function lifecycle behavior"
         },
         {
           "id": 99,
-          "name": "FUNCTION - wrong flags type named arguments",
+          "name": "FUNCTION RESTORE applies the load timeout",
           "status": "skip",
           "reason": "requires Lua function lifecycle behavior"
         },
         {
           "id": 100,
-          "name": "FUNCTION - wrong flag type",
+          "name": "FUNCTION - wrong flags type named arguments",
           "status": "skip",
           "reason": "requires Lua function lifecycle behavior"
         },
         {
           "id": 101,
-          "name": "FUNCTION - unknown flag",
+          "name": "FUNCTION - wrong flag type",
           "status": "skip",
           "reason": "requires Lua function lifecycle behavior"
         },
         {
           "id": 102,
-          "name": "FUNCTION - write script on fcall_ro",
+          "name": "FUNCTION - unknown flag",
           "status": "skip",
           "reason": "requires Lua function lifecycle behavior"
         },
         {
           "id": 103,
-          "name": "FUNCTION - write script with no-writes flag",
+          "name": "FUNCTION - write script on fcall_ro",
           "status": "skip",
           "reason": "requires Lua function lifecycle behavior"
         },
         {
           "id": 104,
-          "name": "FUNCTION - deny oom",
+          "name": "FUNCTION - write script with no-writes flag",
           "status": "skip",
           "reason": "requires Lua function lifecycle behavior"
         },
         {
           "id": 105,
-          "name": "FUNCTION - deny oom on no-writes function",
+          "name": "FUNCTION - deny oom",
           "status": "skip",
           "reason": "requires Lua function lifecycle behavior"
         },
         {
           "id": 106,
-          "name": "FUNCTION - allow stale",
+          "name": "FUNCTION - deny oom on no-writes function",
           "status": "skip",
           "reason": "requires Lua function lifecycle behavior"
         },
         {
           "id": 107,
-          "name": "FUNCTION - valkey version api",
+          "name": "FUNCTION - allow stale",
           "status": "skip",
           "reason": "requires Lua function lifecycle behavior"
         },
         {
           "id": 108,
-          "name": "FUNCTION - function stats",
+          "name": "FUNCTION - valkey version api",
           "status": "skip",
           "reason": "requires Lua function lifecycle behavior"
         },
         {
           "id": 109,
-          "name": "FUNCTION - function stats reloaded correctly from rdb",
+          "name": "FUNCTION - function stats",
           "status": "skip",
           "reason": "requires Lua function lifecycle behavior"
         },
         {
           "id": 110,
-          "name": "FUNCTION - function stats delete library",
+          "name": "FUNCTION - function stats reloaded correctly from rdb",
           "status": "skip",
           "reason": "requires Lua function lifecycle behavior"
         },
         {
           "id": 111,
-          "name": "FUNCTION - test function stats on loading failure",
+          "name": "FUNCTION - function stats delete library",
           "status": "skip",
           "reason": "requires Lua function lifecycle behavior"
         },
         {
           "id": 112,
-          "name": "FUNCTION - function stats cleaned after flush",
+          "name": "FUNCTION - test function stats on loading failure",
           "status": "skip",
           "reason": "requires Lua function lifecycle behavior"
         },
         {
           "id": 113,
-          "name": "FUNCTION - function test empty engine",
+          "name": "FUNCTION - function stats cleaned after flush",
           "status": "skip",
           "reason": "requires Lua function lifecycle behavior"
         },
         {
           "id": 114,
-          "name": "FUNCTION - function test unknown metadata value",
+          "name": "FUNCTION - function test empty engine",
           "status": "skip",
           "reason": "requires Lua function lifecycle behavior"
         },
         {
           "id": 115,
-          "name": "FUNCTION - function test no name",
+          "name": "FUNCTION - function test unknown metadata value",
           "status": "skip",
           "reason": "requires Lua function lifecycle behavior"
         },
         {
           "id": 116,
-          "name": "FUNCTION - function test multiple names",
+          "name": "FUNCTION - function test no name",
           "status": "skip",
           "reason": "requires Lua function lifecycle behavior"
         },
         {
           "id": 117,
-          "name": "FUNCTION - function test name with quotes",
+          "name": "FUNCTION - function test multiple names",
           "status": "skip",
           "reason": "requires Lua function lifecycle behavior"
         },
         {
           "id": 118,
-          "name": "FUNCTION - trick global protection 1",
+          "name": "FUNCTION - function test name with quotes",
           "status": "skip",
           "reason": "requires Lua function lifecycle behavior"
         },
         {
           "id": 119,
-          "name": "FUNCTION - test getmetatable on script load",
+          "name": "FUNCTION - trick global protection 1",
           "status": "skip",
           "reason": "requires Lua function lifecycle behavior"
         },
         {
           "id": 120,
+          "name": "FUNCTION - test getmetatable on script load",
+          "status": "skip",
+          "reason": "requires Lua function lifecycle behavior"
+        },
+        {
+          "id": 121,
           "name": "Full sync events are not processed during the replica slow script",
           "status": "skip",
           "reason": "requires Lua function lifecycle behavior"
@@ -4598,6 +4634,12 @@
     },
     {
       "path": "moduleapi/blockonkeys.tcl",
+      "status": "skip",
+      "reason": "requires C module API",
+      "case_li": []
+    },
+    {
+      "path": "moduleapi/check-rdb-module-eof.tcl",
       "status": "skip",
       "reason": "requires C module API",
       "case_li": []
@@ -10328,516 +10370,570 @@
         },
         {
           "id": 614,
-          "name": "Test scripting debug protocol parsing",
+          "name": "SCRIPT DEBUG on one client does not debug scripts of other clients",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 615,
-          "name": "Test scripting debug lua stack overflow",
+          "name": "server.breakpoint() returns false in a script of a client that is not debugging",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 616,
-          "name": "Test scripting debug lua server invocations",
+          "name": "A debugging session talks to the client that runs the script",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 617,
-          "name": "Test scripting debug session survives SCRIPT FLUSH ASYNC that recreates the Lua state",
+          "name": "A forked debugging session works after the client that enabled debugging disconnects",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 618,
-          "name": "Test scripting debug print does not use-after-free the logged value",
+          "name": "A second debugging client gets a working session after the first session ends",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 619,
-          "name": "Test scripting debug command larger than one read",
+          "name": "A debugging session starts at the default maxlen even after another client lowered it",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 620,
-          "name": "Test scripting debug input buffer is cleared after max client buffer error",
+          "name": "Stopping AOF during a rewrite does not reap a forked scripting debug session",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 621,
-          "name": "Test scripting debug with an empty script",
+          "name": "Test scripting debug protocol parsing",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 622,
-          "name": "Lua scripts eviction does not generate many scripts",
+          "name": "Test scripting debug lua stack overflow",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 623,
-          "name": "Lua scripts eviction is plain LRU",
+          "name": "Test scripting debug lua server invocations",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 624,
-          "name": "Lua scripts eviction does not affect script load",
+          "name": "Test scripting debug eval compile error does not leak Lua stack slots",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 625,
-          "name": "Lua scripts promoted from eval to script load",
+          "name": "Test scripting debug eval prints a table at the max nesting depth",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 626,
-          "name": "Lua scripts memory for LRU script SHA copies",
+          "name": "Test scripting debug session survives SCRIPT FLUSH ASYNC that recreates the Lua state",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 627,
-          "name": "maxmemory-scripts does not change the EVAL script count limit",
+          "name": "Test scripting debug print does not use-after-free the logged value",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 628,
-          "name": "maxmemory-scripts will trigger eviction during large EVAL scripts",
+          "name": "Test scripting debug command larger than one read",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 629,
-          "name": "maxmemory-scripts set in runtime will trigger eviction",
+          "name": "Test scripting debug input buffer is cleared after max client buffer error",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 630,
-          "name": "maxmemory-scripts only evicts EVAL scripts",
+          "name": "Test scripting debug with an empty script",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 631,
-          "name": "The combination of maxmemory-scripts and maxmemory",
+          "name": "Lua scripts eviction does not generate many scripts",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 632,
-          "name": "SCRIPT LOAD returns OOM after evicting keys",
+          "name": "Lua scripts eviction is plain LRU",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 633,
-          "name": "test RESP2/2 big number protocol parsing",
+          "name": "Lua scripts eviction does not affect script load",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 634,
-          "name": "test RESP2/2 malformed big number protocol parsing",
+          "name": "Lua scripts promoted from eval to script load",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 635,
-          "name": "test RESP2/2 map protocol parsing",
+          "name": "Lua scripts memory for LRU script SHA copies",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 636,
-          "name": "test RESP2/2 set protocol parsing",
+          "name": "maxmemory-scripts does not change the EVAL script count limit",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 637,
-          "name": "test RESP2/2 double protocol parsing",
+          "name": "maxmemory-scripts will trigger eviction during large EVAL scripts",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 638,
-          "name": "test RESP2/2 null protocol parsing",
+          "name": "maxmemory-scripts set in runtime will trigger eviction",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 639,
-          "name": "test RESP2/2 verbatim protocol parsing",
+          "name": "maxmemory-scripts only evicts EVAL scripts",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 640,
-          "name": "test RESP2/2 true protocol parsing",
+          "name": "The combination of maxmemory-scripts and maxmemory",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 641,
-          "name": "test RESP2/2 false protocol parsing",
+          "name": "SCRIPT LOAD returns OOM after evicting keys",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 642,
-          "name": "test RESP2/3 big number protocol parsing",
+          "name": "test RESP2/2 big number protocol parsing",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 643,
-          "name": "test RESP2/3 malformed big number protocol parsing",
+          "name": "test RESP2/2 malformed big number protocol parsing",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 644,
-          "name": "test RESP2/3 map protocol parsing",
+          "name": "test RESP2/2 map protocol parsing",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 645,
-          "name": "test RESP2/3 set protocol parsing",
+          "name": "test RESP2/2 set protocol parsing",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 646,
-          "name": "test RESP2/3 double protocol parsing",
+          "name": "test RESP2/2 double protocol parsing",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 647,
-          "name": "test RESP2/3 null protocol parsing",
+          "name": "test RESP2/2 null protocol parsing",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 648,
-          "name": "test RESP2/3 verbatim protocol parsing",
+          "name": "test RESP2/2 verbatim protocol parsing",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 649,
-          "name": "test RESP2/3 true protocol parsing",
+          "name": "test RESP2/2 true protocol parsing",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 650,
-          "name": "test RESP2/3 false protocol parsing",
+          "name": "test RESP2/2 false protocol parsing",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 651,
-          "name": "test RESP3/2 big number protocol parsing",
+          "name": "test RESP2/3 big number protocol parsing",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 652,
-          "name": "test RESP3/2 malformed big number protocol parsing",
+          "name": "test RESP2/3 malformed big number protocol parsing",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 653,
-          "name": "test RESP3/2 map protocol parsing",
+          "name": "test RESP2/3 map protocol parsing",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 654,
-          "name": "test RESP3/2 set protocol parsing",
+          "name": "test RESP2/3 set protocol parsing",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 655,
-          "name": "test RESP3/2 double protocol parsing",
+          "name": "test RESP2/3 double protocol parsing",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 656,
-          "name": "test RESP3/2 null protocol parsing",
+          "name": "test RESP2/3 null protocol parsing",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 657,
-          "name": "test RESP3/2 verbatim protocol parsing",
+          "name": "test RESP2/3 verbatim protocol parsing",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 658,
-          "name": "test RESP3/2 true protocol parsing",
+          "name": "test RESP2/3 true protocol parsing",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 659,
-          "name": "test RESP3/2 false protocol parsing",
+          "name": "test RESP2/3 false protocol parsing",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 660,
-          "name": "test RESP3/3 big number protocol parsing",
+          "name": "test RESP3/2 big number protocol parsing",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 661,
-          "name": "test RESP3/3 malformed big number protocol parsing",
+          "name": "test RESP3/2 malformed big number protocol parsing",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 662,
-          "name": "test RESP3/3 map protocol parsing",
+          "name": "test RESP3/2 map protocol parsing",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 663,
-          "name": "test RESP3/3 set protocol parsing",
+          "name": "test RESP3/2 set protocol parsing",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 664,
-          "name": "test RESP3/3 double protocol parsing",
+          "name": "test RESP3/2 double protocol parsing",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 665,
-          "name": "test RESP3/3 null protocol parsing",
+          "name": "test RESP3/2 null protocol parsing",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 666,
-          "name": "test RESP3/3 verbatim protocol parsing",
+          "name": "test RESP3/2 verbatim protocol parsing",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 667,
-          "name": "test RESP3/3 true protocol parsing",
+          "name": "test RESP3/2 true protocol parsing",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 668,
-          "name": "test RESP3/3 false protocol parsing",
+          "name": "test RESP3/2 false protocol parsing",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 669,
-          "name": "test resp3 attribute protocol parsing",
+          "name": "test RESP3/3 big number protocol parsing",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 670,
-          "name": "Script block the time during execution",
+          "name": "test RESP3/3 malformed big number protocol parsing",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 671,
-          "name": "Script delete the expired key",
+          "name": "test RESP3/3 map protocol parsing",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 672,
-          "name": "TIME command using cached time",
+          "name": "test RESP3/3 set protocol parsing",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 673,
-          "name": "Script block the time in some expiration related commands",
+          "name": "test RESP3/3 double protocol parsing",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 674,
-          "name": "RESTORE expired keys with expiration time",
+          "name": "test RESP3/3 null protocol parsing",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 675,
-          "name": "Shebang support for lua engine",
+          "name": "test RESP3/3 verbatim protocol parsing",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 676,
-          "name": "Unknown shebang option",
+          "name": "test RESP3/3 true protocol parsing",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 677,
-          "name": "Unknown shebang flag",
+          "name": "test RESP3/3 false protocol parsing",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 678,
-          "name": "allow-oom shebang flag",
+          "name": "test resp3 attribute protocol parsing",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 679,
-          "name": "no-writes shebang flag",
+          "name": "Script block the time during execution",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 680,
-          "name": "no-writes shebang flag on replica",
+          "name": "Script delete the expired key",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 681,
-          "name": "not enough good replicas",
+          "name": "TIME command using cached time",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 682,
-          "name": "not enough good replicas state change during long script",
+          "name": "Script block the time in some expiration related commands",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 683,
-          "name": "allow-stale shebang flag",
+          "name": "RESTORE expired keys with expiration time",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 684,
-          "name": "reject script do not cause a Lua stack leak",
+          "name": "Shebang support for lua engine",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 685,
-          "name": "Consistent eval error reporting",
+          "name": "Unknown shebang option",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 686,
-          "name": "LUA redis.error_reply API",
+          "name": "Unknown shebang flag",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 687,
-          "name": "LUA redis.error_reply API with empty string",
+          "name": "allow-oom shebang flag",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 688,
-          "name": "LUA redis.status_reply API",
+          "name": "no-writes shebang flag",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 689,
-          "name": "LUA redis.error_reply API sanitation",
+          "name": "no-writes shebang flag on replica",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 690,
-          "name": "LUA error function API sanitation",
+          "name": "not enough good replicas",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 691,
-          "name": "LUA test pcall",
+          "name": "not enough good replicas state change during long script",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 692,
-          "name": "LUA test pcall with error",
+          "name": "allow-stale shebang flag",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 693,
-          "name": "LUA test pcall with non string/integer arg",
+          "name": "reject script do not cause a Lua stack leak",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 694,
-          "name": "LUA test trim string as expected",
+          "name": "Consistent eval error reporting",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 695,
-          "name": "EVAL - Scripts support NULL byte",
+          "name": "LUA redis.error_reply API",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 696,
-          "name": "EVAL - explicit error() call handling",
+          "name": "LUA redis.error_reply API with empty string",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 697,
-          "name": "EVAL - SELECT inside script affects subsequent commands in same script",
+          "name": "LUA redis.status_reply API",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 698,
-          "name": "Don't stop the dirty scripts when an OOM occurs midway through execution",
+          "name": "LUA redis.error_reply API sanitation",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
         },
         {
           "id": 699,
+          "name": "LUA error function API sanitation",
+          "status": "skip",
+          "reason": "requires Lua script lifecycle, blocking and replication behavior"
+        },
+        {
+          "id": 700,
+          "name": "LUA test pcall",
+          "status": "skip",
+          "reason": "requires Lua script lifecycle, blocking and replication behavior"
+        },
+        {
+          "id": 701,
+          "name": "LUA test pcall with error",
+          "status": "skip",
+          "reason": "requires Lua script lifecycle, blocking and replication behavior"
+        },
+        {
+          "id": 702,
+          "name": "LUA test pcall with non string/integer arg",
+          "status": "skip",
+          "reason": "requires Lua script lifecycle, blocking and replication behavior"
+        },
+        {
+          "id": 703,
+          "name": "LUA test trim string as expected",
+          "status": "skip",
+          "reason": "requires Lua script lifecycle, blocking and replication behavior"
+        },
+        {
+          "id": 704,
+          "name": "EVAL - Scripts support NULL byte",
+          "status": "skip",
+          "reason": "requires Lua script lifecycle, blocking and replication behavior"
+        },
+        {
+          "id": 705,
+          "name": "EVAL - explicit error() call handling",
+          "status": "skip",
+          "reason": "requires Lua script lifecycle, blocking and replication behavior"
+        },
+        {
+          "id": 706,
+          "name": "EVAL - SELECT inside script affects subsequent commands in same script",
+          "status": "skip",
+          "reason": "requires Lua script lifecycle, blocking and replication behavior"
+        },
+        {
+          "id": 707,
+          "name": "Don't stop the dirty scripts when an OOM occurs midway through execution",
+          "status": "skip",
+          "reason": "requires Lua script lifecycle, blocking and replication behavior"
+        },
+        {
+          "id": 708,
           "name": "Stop the non-dirty scripts when an OOM occurs midway through execution",
           "status": "skip",
           "reason": "requires Lua script lifecycle, blocking and replication behavior"
@@ -11127,198 +11223,204 @@
         },
         {
           "id": 41,
+          "name": "Invalidation message received for swapdb",
+          "status": "skip",
+          "reason": "requires singledb mode"
+        },
+        {
+          "id": 42,
           "name": "Test ASYNC flushall",
           "status": "skip",
           "reason": "requires CLIENT TRACKING"
         },
         {
-          "id": 42,
+          "id": 43,
           "name": "flushdb tracking invalidation message is not interleaved with transaction response",
           "status": "skip",
           "reason": "requires CLIENT TRACKING"
         },
         {
-          "id": 43,
+          "id": 44,
           "name": "Server is able to evacuate enough keys when num of keys surpasses limit by more than defined initial effort",
           "status": "skip",
           "reason": "requires CLIENT TRACKING"
         },
         {
-          "id": 44,
+          "id": 45,
           "name": "Tracking info is correct",
           "status": "skip",
           "reason": "requires CLIENT TRACKING"
         },
         {
-          "id": 45,
+          "id": 46,
           "name": "Live tracking IDs are never reclaimed by the sweeper (resp 2, noloop 0, 1 clients)",
           "status": "skip",
           "reason": "requires DEBUG"
         },
         {
-          "id": 46,
+          "id": 47,
           "name": "Live tracking IDs are never reclaimed by the sweeper (resp 2, noloop 0, 8 clients)",
           "status": "skip",
           "reason": "requires DEBUG"
         },
         {
-          "id": 47,
+          "id": 48,
           "name": "Live tracking IDs are never reclaimed by the sweeper (resp 2, noloop 1, 1 clients)",
           "status": "skip",
           "reason": "requires DEBUG"
         },
         {
-          "id": 48,
+          "id": 49,
           "name": "Live tracking IDs are never reclaimed by the sweeper (resp 2, noloop 1, 8 clients)",
           "status": "skip",
           "reason": "requires DEBUG"
         },
         {
-          "id": 49,
+          "id": 50,
           "name": "Live tracking IDs are never reclaimed by the sweeper (resp 3, noloop 0, 1 clients)",
           "status": "skip",
           "reason": "requires DEBUG"
         },
         {
-          "id": 50,
+          "id": 51,
           "name": "Live tracking IDs are never reclaimed by the sweeper (resp 3, noloop 0, 8 clients)",
           "status": "skip",
           "reason": "requires DEBUG"
         },
         {
-          "id": 51,
+          "id": 52,
           "name": "Live tracking IDs are never reclaimed by the sweeper (resp 3, noloop 1, 1 clients)",
           "status": "skip",
           "reason": "requires DEBUG"
         },
         {
-          "id": 52,
+          "id": 53,
           "name": "Live tracking IDs are never reclaimed by the sweeper (resp 3, noloop 1, 8 clients)",
           "status": "skip",
           "reason": "requires DEBUG"
         },
         {
-          "id": 53,
+          "id": 54,
           "name": "Sweeper reclaims the whole table after all tracking clients disconnect",
           "status": "skip",
           "reason": "requires DEBUG"
         },
         {
-          "id": 54,
+          "id": 55,
           "name": "Modify/delete frees inner IDs and decrements tracking_total_items",
           "status": "skip",
           "reason": "requires CLIENT TRACKING"
         },
         {
-          "id": 55,
+          "id": 56,
           "name": "BCAST tracking does not populate inner table and delivery is unchanged",
           "status": "skip",
           "reason": "requires DEBUG"
         },
         {
-          "id": 56,
+          "id": 57,
           "name": "CLIENT GETREDIR provides correct client id",
           "status": "skip",
           "reason": "requires CLIENT TRACKING"
         },
         {
-          "id": 57,
+          "id": 58,
           "name": "CLIENT TRACKINGINFO provides reasonable results when tracking off",
           "status": "skip",
           "reason": "requires CLIENT TRACKING"
         },
         {
-          "id": 58,
+          "id": 59,
           "name": "CLIENT TRACKINGINFO provides reasonable results when tracking on",
           "status": "skip",
           "reason": "requires CLIENT TRACKING"
         },
         {
-          "id": 59,
+          "id": 60,
           "name": "CLIENT TRACKINGINFO provides reasonable results when tracking on with options",
           "status": "skip",
           "reason": "requires CLIENT TRACKING"
         },
         {
-          "id": 60,
+          "id": 61,
           "name": "CLIENT TRACKINGINFO provides reasonable results when tracking optin",
           "status": "skip",
           "reason": "requires CLIENT TRACKING"
         },
         {
-          "id": 61,
+          "id": 62,
           "name": "CLIENT TRACKINGINFO provides reasonable results when tracking optout",
           "status": "skip",
           "reason": "requires CLIENT TRACKING"
         },
         {
-          "id": 62,
+          "id": 63,
           "name": "CLIENT TRACKINGINFO provides reasonable results when tracking bcast mode",
           "status": "skip",
           "reason": "requires CLIENT TRACKING"
         },
         {
-          "id": 63,
+          "id": 64,
           "name": "CLIENT TRACKINGINFO provides reasonable results when tracking redir broken",
           "status": "skip",
           "reason": "requires CLIENT TRACKING"
         },
         {
-          "id": 64,
+          "id": 65,
           "name": "Regression test for #11715",
           "status": "skip",
           "reason": "requires DEBUG"
         },
         {
-          "id": 65,
+          "id": 66,
           "name": "RESP3 based basic invalidation with client reply off",
           "status": "skip",
           "reason": "requires CLIENT TRACKING"
         },
         {
-          "id": 66,
+          "id": 67,
           "name": "RESP2 based basic invalidation with client reply off",
           "status": "skip",
           "reason": "requires CLIENT TRACKING"
         },
         {
-          "id": 67,
+          "id": 68,
           "name": "RESP3 based basic redirect invalidation with client reply off",
           "status": "skip",
           "reason": "requires CLIENT TRACKING"
         },
         {
-          "id": 68,
+          "id": 69,
           "name": "RESP3 based basic tracking-redir-broken with client reply off",
           "status": "skip",
           "reason": "requires CLIENT TRACKING"
         },
         {
-          "id": 69,
+          "id": 70,
           "name": "CLIENT TRACKINGINFO when start",
           "status": "skip",
           "reason": "requires CLIENT TRACKINGINFO"
         },
         {
-          "id": 70,
+          "id": 71,
           "name": "Coverage: Basic CLIENT CACHING",
           "status": "skip",
           "reason": "requires deferred client"
         },
         {
-          "id": 71,
+          "id": 72,
           "name": "Coverage: Basic CLIENT REPLY",
           "status": "skip",
           "reason": "requires CLIENT REPLY"
         },
         {
-          "id": 72,
+          "id": 73,
           "name": "Coverage: Basic CLIENT TRACKINGINFO",
           "status": "skip",
           "reason": "requires CLIENT TRACKINGINFO"
         },
         {
-          "id": 73,
+          "id": 74,
           "name": "Coverage: Basic CLIENT GETREDIR",
           "status": "skip",
           "reason": "requires CLIENT GETREDIR"
@@ -15584,150 +15686,156 @@
         },
         {
           "id": 98,
+          "name": "SET IFEQ/IFNE with GET propagates a comparison value spelled GET",
+          "status": "skip",
+          "reason": "requires replication"
+        },
+        {
+          "id": 99,
           "name": "Extended SET EX option",
           "status": "run",
           "reason": null
         },
         {
-          "id": 99,
+          "id": 100,
           "name": "Extended SET PX option",
           "status": "run",
           "reason": null
         },
         {
-          "id": 100,
+          "id": 101,
           "name": "Extended SET EXAT option",
           "status": "run",
           "reason": null
         },
         {
-          "id": 101,
+          "id": 102,
           "name": "Extended SET PXAT option",
           "status": "run",
           "reason": null
         },
         {
-          "id": 102,
+          "id": 103,
           "name": "SET EXAT / PXAT Expiration time is expired",
           "status": "skip",
           "reason": "requires DEBUG"
         },
         {
-          "id": 103,
+          "id": 104,
           "name": "Extended SET using multiple options at once",
           "status": "run",
           "reason": null
         },
         {
-          "id": 104,
+          "id": 105,
           "name": "GETRANGE with huge ranges, Github issue #1844",
           "status": "run",
           "reason": null
         },
         {
-          "id": 105,
+          "id": 106,
           "name": "LCS basic",
           "status": "skip",
           "reason": "requires command LCS"
         },
         {
-          "id": 106,
+          "id": 107,
           "name": "LCS len",
           "status": "skip",
           "reason": "requires command LCS"
         },
         {
-          "id": 107,
+          "id": 108,
           "name": "LCS indexes",
           "status": "skip",
           "reason": "requires command LCS"
         },
         {
-          "id": 108,
+          "id": 109,
           "name": "LCS indexes with match len",
           "status": "skip",
           "reason": "requires command LCS"
         },
         {
-          "id": 109,
+          "id": 110,
           "name": "LCS indexes with match len and minimum match len",
           "status": "skip",
           "reason": "requires command LCS"
         },
         {
-          "id": 110,
+          "id": 111,
           "name": "SETRANGE with huge offset",
           "status": "skip",
           "reason": "requires dynamic client dispatch"
         },
         {
-          "id": 111,
+          "id": 112,
           "name": "APPEND modifies the encoding from int to raw",
           "status": "skip",
           "reason": "requires encoding introspection"
         },
         {
-          "id": 112,
+          "id": 113,
           "name": "DELIFEQ non-existing key",
           "status": "skip",
           "reason": "requires command DELIFEQ"
         },
         {
-          "id": 113,
+          "id": 114,
           "name": "DELIFEQ existing key, matching value",
           "status": "skip",
           "reason": "requires command DELIFEQ"
         },
         {
-          "id": 114,
+          "id": 115,
           "name": "DELIFEQ existing key, non-matching value",
           "status": "skip",
           "reason": "requires command DELIFEQ"
         },
         {
-          "id": 115,
+          "id": 116,
           "name": "DELIFEQ existing key, non-string value",
           "status": "skip",
           "reason": "requires command DELIFEQ"
         },
         {
-          "id": 116,
+          "id": 117,
           "name": "DELIFEQ propagate as DEL command to replica",
           "status": "skip",
           "reason": "requires replication"
         },
         {
-          "id": 117,
+          "id": 118,
           "name": "DELEX non-existing key",
           "status": "skip",
           "reason": "requires command DELEX"
         },
         {
-          "id": 118,
+          "id": 119,
           "name": "DELEX IFEQ existing key, matching value",
           "status": "skip",
           "reason": "requires command DELEX"
         },
         {
-          "id": 119,
+          "id": 120,
           "name": "DELEX IFEQ existing key, non-matching value",
           "status": "skip",
           "reason": "requires command DELEX"
         },
         {
-          "id": 120,
+          "id": 121,
           "name": "DELEX IFNE existing key, matching value",
           "status": "skip",
           "reason": "requires command DELEX"
         },
         {
-          "id": 121,
+          "id": 122,
           "name": "DELEX IFNE existing key, non-matching value",
           "status": "skip",
           "reason": "requires command DELEX"
         },
         {
-          "id": 122,
+          "id": 123,
           "name": "DELEX existing key, non-string key",
           "status": "skip",
           "reason": "requires command DELEX"
@@ -18082,10 +18190,10 @@
       "case_li": []
     }
   ],
-  "file_cnt": 188,
+  "file_cnt": 191,
   "run_file_cnt": 23,
-  "case_cnt": 2821,
+  "case_cnt": 2836,
   "run_case_cnt": 423,
-  "skip_case_cnt": 2398,
+  "skip_case_cnt": 2413,
   "unlisted_file_cnt": 0
 }
