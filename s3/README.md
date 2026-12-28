@@ -1,6 +1,6 @@
 # S3 协议兼容性测试套件
 
-面向 AnyDB S3 网关的独立对象协议兼容性测试与上游清单对账工具。
+面向 AnyDB S3 网关的独立对象协议兼容性测试与上游清单对账工具，支持本地单节点、多节点批量对账与结构化 JSON 报告输出。
 
 ## 目录结构
 
@@ -8,7 +8,7 @@
 - manifest.js：解析上游 s3-tests 清单与 crates/e2e_test 用例清单，执行零静默遗漏对账
 - suite/client.js：轻量级 Bun HTTP 客户端与 XML 解析辅助函数
 - suite/*.js：按能力分组的在线协议用例（bucket、object、multipart、auth、policy）
-- run.js：生命周期与测试执行入口（支持拉起本地 anydbd、接入外部集群或仅执行清单对账）
+- run.js：生命周期与测试执行入口（支持本地单机、多节点批量接入与仅执行清单对账）
 
 ## 运行方式
 
@@ -27,8 +27,19 @@ bun s3/run.js
 # 连接已启动的本地节点，跳过编译与启动
 bun s3/run.js --no-build --no-start --access-key <AK> --secret-key <SK>
 
-# 连接外部节点，仅运行指定分组
+# 连接外部单节点，仅运行指定分组
 bun s3/run.js --dsn "s3://<AK>:<SK>@127.0.0.1:9000" --scope multipart
+
+# 多节点批量运行并输出结构化 JSON 对账报告
+bun s3/run.js --dsn-li "s3://<AK>:<SK>@127.0.0.1:9001,s3://<AK>:<SK>@127.0.0.1:9002" --mode multi --json
+
+# 同时运行单机与多节点批量对账并输出单一 JSON 报告
+bun s3/run.js --dsn-li "s3://<AK>:<SK>@127.0.0.1:9001,s3://<AK>:<SK>@127.0.0.1:9002" --mode both --json
 ```
 
-可用 `--scope` 取值：`all`、`manifest`、`bucket`、`object`、`multipart`、`auth`、`policy`。
+## 参数与批量对账说明
+
+- `--dsn-li <uri1,uri2,...>`：以逗号分隔的多节点 S3 接入串列表，缺省时依次读取环境变量 `ANYDB_S3_DSN_LI` 与 `ANYDB_DSN_LI`；出现空项时直接报错退出。
+- `--mode <single|multi|both>`：执行模式；未传 `--mode` 与 `--dsn-li` 时保持默认单机流程；传入 `--dsn-li` 且省略 `--mode` 时，若同时指定 `--dsn` 或 `ANYDB_DSN` 则取 `both`，否则取 `multi`；`multi` 与 `both` 模式下必须提供 `--dsn-li`。
+- `--json`：批量模式下静默子过程标准输出并输出单一结构化 JSON 对账报告，包含 `mode`、`scope`、`implemented`（来自 `manifestSummary()` 汇总）、`executed`、`passed`、`failed`、`skipped`（固定为 `0`）、`daemon_errors`、`single` 与 `multi` 环境分节，以及逐用例 `name`、`group`、`status`、`ms`、`target` 字段；任一用例失败、节点不可达或服务日志命中崩溃与错误签名时均按失败阻断并返回退出码 `1`。
+- `--scope <name>`：可选值为 `all`、`manifest`、`bucket`、`object`、`multipart`、`auth`、`policy`。

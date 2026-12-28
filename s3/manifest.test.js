@@ -21,8 +21,8 @@ describe('implemented_tests.txt parser', () => {
     const report = reconcileManifest()
     expect(report.implemented.summary.total).toBe(458)
     expect(report.implemented.duplicate_li).toEqual([])
-    expect(report.implemented.summary.run).toBeGreaterThan(300)
-    expect(report.implemented.summary.blocked).toBeGreaterThan(0)
+    expect(report.implemented.summary.run).toBe(381)
+    expect(report.implemented.summary.blocked).toBe(77)
     expect(
       report.implemented.summary.run + report.implemented.summary.blocked
     ).toBe(report.implemented.summary.total)
@@ -66,6 +66,29 @@ describe('manifest classification rules', () => {
     expect(
       classifyImplementedTest('test_bucket_acl_canned_private_to_private').status
     ).toBe('blocked')
+    for (const blockedName of [
+      'test_object_checksum_crc64nvme',
+      'test_bucket_policy_put_obj_kms_s3',
+      'test_bucket_policy_put_obj_s3_kms',
+      'test_bucket_policy_put_obj_kms_noenc',
+      'test_bucket_policy_put_obj_s3_noenc',
+      'test_encryption_sse_c_deny_algo_with_bucket_policy',
+      'test_encryption_sse_c_enforced_with_bucket_policy',
+      'test_encryption_sse_c_post_object_authenticated_request',
+      'test_lifecycle_transition_set_invalid_date',
+      'test_lifecycle_expiration_header_head',
+      'test_lifecycle_expiration_header_put',
+      'test_lifecycle_expiration_header_tags_head',
+      'test_lifecycle_expiration_header_and_tags_head',
+      'test_non_multipart_get_part',
+      'test_non_multipart_sse_c_get_part',
+      'test_get_paginated_multipart_object_attributes'
+    ]) {
+      expect(classifyImplementedTest(blockedName)).toMatchObject({
+        name: blockedName,
+        status: 'blocked'
+      })
+    }
     expect(classifyE2eTest('distributed/chaos_test.rs', 'test_x').status).toBe(
       'blocked'
     )

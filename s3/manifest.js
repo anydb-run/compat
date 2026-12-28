@@ -125,6 +125,38 @@ const BLOCKED_IMPLEMENTED_RULES = [
   {
     match: /^test_object_content_encoding_aws_chunked$/,
     reason: 'Content-Encoding aws-chunked legacy header preservation edge case is excluded'
+  },
+  {
+    match: /^test_object_checksum_crc64nvme$/,
+    reason:
+      'proto/s3/gateway/src/checksum.rs:42-99 S3ChecksumAlg::parse supports only Crc32/Crc32c/Sha1/Sha256 and rejects CRC64NVME with InvalidArgument'
+  },
+  {
+    match:
+      /^(?:test_bucket_policy_put_obj_(?:kms_s3|s3_kms|kms_noenc|s3_noenc)|test_encryption_sse_c_(?:deny_algo|enforced)_with_bucket_policy)$/,
+    reason:
+      'proto/s3/gateway/src/policy_eval.rs:48-56,73-84 compile_bucket_policy allows only aws:principalaccount, aws:userid, aws:username, and s3:prefix'
+  },
+  {
+    match: /^test_encryption_sse_c_post_object_authenticated_request$/,
+    reason:
+      'proto/s3/gateway/src/post_object.rs:235-244 extract_post_headers rejects SSE-C headers on browser POST form uploads'
+  },
+  {
+    match:
+      /^(?:test_lifecycle_transition_set_invalid_date|test_lifecycle_expiration_header_(?:head|put|tags_head|and_tags_head))$/,
+    reason:
+      'proto/s3/gateway/src/xml_config.rs:323-444 parse_lifecycle_xml ignores <Transition> and the gateway does not emit x-amz-expiration'
+  },
+  {
+    match: /^test_non_multipart_(?:sse_c_)?get_part$/,
+    reason:
+      'proto/s3/gateway/src/server.rs:607-758 and object_get.rs ignore ?partNumber=N on non-multipart GET/HEAD and omit x-amz-mp-parts-count'
+  },
+  {
+    match: /^test_get_paginated_multipart_object_attributes$/,
+    reason:
+      'proto/s3/gateway/src/object_meta_ops.rs:505-548 and xml_version.rs:164-193 return only TotalPartsCount without x-amz-max-parts pagination or <Part> entries'
   }
 ]
 

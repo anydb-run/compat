@@ -1,0 +1,434 @@
+import { describe, expect, test } from 'bun:test'
+import {
+  MODE_LI,
+  main,
+  manifestSummary,
+  parseDsnList,
+  parseRunArgs,
+  resolveRunPlan,
+  runBatch,
+  summarizeBatchResults
+} from './run.js'
+
+const captureStdout = async (fn) => {
+  const orig = console.log,
+    lines = []
+  console.log = (...args) => lines.push(args.join(' '))
+  try {
+    const res = await fn()
+    return { res, text: lines.join('\n') }
+  } finally {
+    console.log = orig
+  }
+}
+
+const silenceErrors = async (fn) => {
+  const orig = console.error,
+    lines = []
+  console.error = (...args) => lines.push(args.join(' '))
+  try {
+    const res = await fn()
+    return { res, err_text: lines.join('\n') }
+  } finally {
+    console.error = orig
+  }
+}
+
+describe('S3 runner argument parsing and mode planning', () => {
+  test('preserves default single-node resolution when batch flags are omitted', () => {
+    const argv = parseRunArgs([]),
+      plan = resolveRunPlan(argv, {})
+
+    expect(MODE_LI).toEqual(['single', 'multi', 'both'])
+    expect(plan.mode).toBe('single')
+    expect(plan.has_batch_flags).toBe(false)
+    expect(plan.single_cfg).not.toBeNull()
+    expect(plan.single_cfg.endpoint).toBe('http://127.0.0.1:9000')
+    expect(plan.multi_cfg_li).toEqual([])
+  })
+
+  test('parses --dsn-li comma lists and rejects empty entries', () => {
+    expect(parseDsnList(undefined)).toEqual([])
+    expect(
+      parseDsnList(' s3://AK1:SK1@127.0.0.1:9001 , http://127.0.0.1:9002 ')
+    ).toEqual(['s3://AK1:SK1@127.0.0.1:9001', 'http://127.0.0.1:9002'])
+    expect(() => parseDsnList('')).toThrow('--dsn-li must be a non-empty')
+    expect(() => parseDsnList('http://127.0.0.1:9001,')).toThrow(
+      'empty DSN entry'
+    )
+    expect(() => parseDsnList(',http://127.0.0.1:9001')).toThrow(
+      'empty DSN entry'
+    )
+  })
+
+  test('resolves --dsn-li default multi mode and explicit single|multi|both modes', () => {
+    const multi_plan = resolveRunPlan(
+      parseRunArgs([
+        '--dsn-li',
+        's3://AK1:SK1@node1:9001,s3://AK2:SK2@node2:9002',
+        '--json'
+      ]),
+      {}
+    )
+    expect(multi_plan.mode).toBe('multi')
+    expect(multi_plan.has_batch_flags).toBe(true)
+    expect(multi_plan.json).toBe(true)
+    expect(multi_plan.single_cfg).toBeNull()
+    expect(multi_plan.multi_cfg_li.map((c) => c.endpoint)).toEqual([
+      'http://node1:9001',
+      'http://node2:9002'
+    ])
+    expect(multi_plan.multi_cfg_li.map((c) => c.access_key)).toEqual([
+      'AK1',
+      'AK2'
+    ])
+
+    const both_auto_plan = resolveRunPlan(
+      parseRunArgs([
+        '--dsn',
+        's3://AK0:SK0@single:9000',
+        '--dsn-li',
+        's3://AK1:SK1@node1:9001'
+      ]),
+      {}
+    )
+    expect(both_auto_plan.mode).toBe('both')
+    expect(both_auto_plan.single_cfg.endpoint).toBe('http://single:9000')
+    expect(both_auto_plan.multi_cfg_li.map((c) => c.endpoint)).toEqual([
+      'http://node1:9001'
+    ])
+
+    const explicit_both = resolveRunPlan(
+      parseRunArgs([
+        '--mode',
+        'both',
+        '--dsn-li',
+        'http://node1:9001,http://node2:9002'
+      ]),
+      {}
+    )
+    expect(explicit_both.mode).toBe('both')
+    expect(explicit_both.single_cfg.external).toBe(false)
+    expect(explicit_both.multi_cfg_li.length).toBe(2)
+
+    const explicit_single = resolveRunPlan(
+      parseRunArgs([
+        '--mode',
+        'single',
+        '--dsn-li',
+        'http://node1:9001'
+      ]),
+      {}
+    )
+    expect(explicit_single.mode).toBe('single')
+    expect(explicit_single.single_cfg).not.toBeNull()
+    expect(explicit_single.multi_cfg_li).toEqual([])
+  })
+
+  test('fails closed on invalid --mode or missing --dsn-li for multi/both', () => {
+    expect(() =>
+      resolveRunPlan(parseRunArgs(['--mode', 'cluster']), {})
+    ).toThrow('unknown S3 mode')
+    expect(() =>
+      resolveRunPlan(parseRunArgs(['--mode', 'multi']), {})
+    ).toThrow('--mode multi requires --dsn-li')
+    expect(() =>
+      resolveRunPlan(parseRunArgs(['--mode', 'both']), {})
+    ).toThrow('--mode both requires --dsn-li')
+  })
+})
+
+describe('S3 batch report aggregation and fail-closed execution', () => {
+  test('aggregates single + multi environment sections and implemented totals', () => {
+    const totals = manifestSummary(),
+      report = summarizeBatchResults({
+        mode: 'both',
+        scope: 'all',
+        implemented: totals.implemented,
+        e2e: totals.e2e,
+        single_runs: [
+          {
+            endpoint: 'http://127.0.0.1:9000',
+            daemon_errors: [],
+            summary: {
+              passed: 2,
+              failed: 0,
+              results: [
+                { group: 'bucket', name: 'create_bucket', ok: true, ms: 4 },
+                { group: 'object', name: 'put_get', ok: true, ms: 7 }
+              ]
+            }
+          }
+        ],
+        multi_runs: [
+          {
+            endpoint: 'http://node1:9001',
+            daemon_errors: [],
+            summary: {
+              passed: 1,
+              failed: 1,
+              results: [
+                { group: 'bucket', name: 'create_bucket', ok: true, ms: 5 },
+                {
+                  group: 'object',
+                  name: 'put_get',
+                  ok: false,
+                  ms: 9,
+                  error: 'etag mismatch'
+                }
+              ]
+            }
+          },
+          {
+            endpoint: 'http://node2:9002',
+            daemon_errors: [],
+            summary: {
+              passed: 2,
+              failed: 0,
+              results: [
+                { group: 'bucket', name: 'create_bucket', ok: true, ms: 6 },
+                { group: 'object', name: 'put_get', ok: true, ms: 8 }
+              ]
+            }
+          }
+        ]
+      })
+
+    expect(report.implemented.total).toBe(458)
+    expect(report.implemented.run + report.implemented.blocked).toBe(458)
+    expect(report.executed).toBe(6)
+    expect(report.passed).toBe(5)
+    expect(report.failed).toBe(1)
+    expect(report.skipped).toBe(0)
+    expect(report.single.executed).toBe(2)
+    expect(report.single.passed).toBe(2)
+    expect(report.single.failed).toBe(0)
+    expect(report.single.skipped).toBe(0)
+    expect(report.multi.executed).toBe(4)
+    expect(report.multi.passed).toBe(3)
+    expect(report.multi.failed).toBe(1)
+    expect(report.multi.skipped).toBe(0)
+    expect(report.multi.target_li.map((t) => t.target)).toEqual([
+      'http://node1:9001',
+      'http://node2:9002'
+    ])
+    expect(report.cases).toEqual([
+      {
+        name: 'create_bucket',
+        group: 'bucket',
+        status: 'passed',
+        ms: 4,
+        target: 'http://127.0.0.1:9000'
+      },
+      {
+        name: 'put_get',
+        group: 'object',
+        status: 'passed',
+        ms: 7,
+        target: 'http://127.0.0.1:9000'
+      },
+      {
+        name: 'create_bucket',
+        group: 'bucket',
+        status: 'passed',
+        ms: 5,
+        target: 'http://node1:9001'
+      },
+      {
+        name: 'put_get',
+        group: 'object',
+        status: 'failed',
+        ms: 9,
+        target: 'http://node1:9001',
+        error: 'etag mismatch'
+      },
+      {
+        name: 'create_bucket',
+        group: 'bucket',
+        status: 'passed',
+        ms: 6,
+        target: 'http://node2:9002'
+      },
+      {
+        name: 'put_get',
+        group: 'object',
+        status: 'passed',
+        ms: 8,
+        target: 'http://node2:9002'
+      }
+    ])
+  })
+
+  test('emits single structured JSON batch report for --mode both --json', async () => {
+    const seen_endpoints = []
+    let stopped = 0
+
+    const fakeDeps = {
+      daemonEnsure: async ({ port }) => ({
+        daemon:
+          port === '9000'
+            ? { log_path: '/tmp/fake-s3.log', child: { exitCode: 0 } }
+            : null,
+        log_path: '/tmp/fake-s3.log'
+      }),
+      daemonStop: async (daemon) => {
+        if (daemon) stopped += 1
+      },
+      daemonLogOffset: () => 0,
+      daemonLogText: async () => 'INFO s3=AK000000000000000100000005AABBCCDD\n',
+      daemonCrashIn: () => '',
+      daemonLogErrorLi: async () => [],
+      daemonSignalBind: () => () => {},
+      manifestSummary: () => ({
+        implemented: { total: 458, run: 381, blocked: 77, by_group: {} }
+      }),
+      runSuite: async ({ endpoint }) => {
+        seen_endpoints.push(endpoint)
+        return {
+          scope: 'all',
+          endpoint,
+          passed: 1,
+          failed: 0,
+          results: [{ group: 'bucket', name: 'list_buckets', ok: true, ms: 3 }]
+        }
+      }
+    }
+
+    const { res: code, text } = await captureStdout(() =>
+      main(
+        [
+          '--mode',
+          'both',
+          '--dsn-li',
+          's3://AK1:SK1@n1:9001,s3://AK2:SK2@n2:9002',
+          '--json'
+        ],
+        {},
+        fakeDeps
+      )
+    )
+
+    expect(code).toBe(0)
+    expect(stopped).toBe(1)
+    expect(seen_endpoints).toEqual([
+      'http://127.0.0.1:9000',
+      'http://n1:9001',
+      'http://n2:9002'
+    ])
+    const parsed = JSON.parse(text)
+    expect(parsed.mode).toBe('both')
+    expect(parsed.implemented.total).toBe(458)
+    expect(parsed.executed).toBe(3)
+    expect(parsed.passed).toBe(3)
+    expect(parsed.failed).toBe(0)
+    expect(parsed.skipped).toBe(0)
+    expect(parsed.single.executed).toBe(1)
+    expect(parsed.multi.executed).toBe(2)
+    expect(parsed.cases.map((c) => c.target)).toEqual([
+      'http://127.0.0.1:9000',
+      'http://n1:9001',
+      'http://n2:9002'
+    ])
+  })
+
+  test('fails closed with exit code 1 on daemon crash/error logs even when suite passes', async () => {
+    const plan = resolveRunPlan(
+        parseRunArgs(['--mode', 'single', '--json']),
+        {}
+      ),
+      { res, err_text } = await silenceErrors(() =>
+        captureStdout(() =>
+          runBatch(plan, {
+            daemonEnsure: async () => ({
+              daemon: { log_path: '/tmp/fake-crash.log' }
+            }),
+            daemonStop: async () => {},
+            daemonLogOffset: () => 0,
+            daemonLogText: async () => 'panicked at proto/s3/gateway/src/lib.rs:1\n',
+            daemonCrashIn: () => 'panicked at',
+            daemonLogErrorLi: async () => ['ERROR: unexpected state'],
+            daemonSignalBind: () => () => {},
+            manifestSummary: () => ({
+              implemented: { total: 458, run: 381, blocked: 77, by_group: {} }
+            }),
+            runSuite: async ({ endpoint }) => ({
+              scope: 'all',
+              endpoint,
+              passed: 1,
+              failed: 0,
+              results: [
+                { group: 'object', name: 'put_object', ok: true, ms: 2 }
+              ]
+            })
+          })
+        )
+      )
+
+    expect(res.res.exit_code).toBe(1)
+    expect(res.res.report.daemon_errors).toEqual([
+      'panic/crash signature: panicked at',
+      'ERROR: unexpected state'
+    ])
+    expect(JSON.parse(res.text).daemon_errors.length).toBe(2)
+    expect(err_text).toContain('panicked at')
+  })
+
+  test('records connectivity failures fail-closed with exit code 1 in batch mode', async () => {
+    const plan = resolveRunPlan(
+        parseRunArgs(['--mode', 'multi', '--dsn-li', 'http://node1:9001', '--json']),
+        {}
+      ),
+      { res, err_text } = await silenceErrors(() =>
+        captureStdout(() =>
+          runBatch(plan, {
+            daemonEnsure: async () => {
+              throw new Error('no anydbd listening on node1:9001')
+            },
+            daemonStop: async () => {},
+            daemonSignalBind: () => () => {},
+            manifestSummary: () => ({
+              implemented: { total: 458, run: 381, blocked: 77, by_group: {} }
+            })
+          })
+        )
+      )
+
+    expect(res.res.exit_code).toBe(1)
+    expect(res.res.report.failed).toBe(1)
+    expect(res.res.report.skipped).toBe(0)
+    expect(res.res.report.multi.cases).toEqual([
+      {
+        name: 'target_init',
+        group: 'connectivity',
+        status: 'failed',
+        ms: expect.any(Number),
+        target: 'http://node1:9001',
+        error: 'no anydbd listening on node1:9001'
+      }
+    ])
+    expect(err_text).toContain('no anydbd listening on node1:9001')
+  })
+
+  test('keeps legacy single-node main() flow intact when batch flags are absent', async () => {
+    let suite_calls = 0
+    const code = await main([], {}, {
+      daemonEnsure: async () => ({
+        daemon: { log_path: '/tmp/legacy.log' }
+      }),
+      daemonStop: async () => {},
+      daemonLogOffset: () => 0,
+      daemonLogText: async () => 'INFO s3=AK000000000000000100000005AABBCCDD\n',
+      daemonCrashIn: () => '',
+      daemonLogErrorLi: async () => [],
+      daemonSignalBind: () => () => {},
+      runSuite: async ({ endpoint, access_key }) => {
+        suite_calls += 1
+        expect(endpoint).toBe('http://127.0.0.1:9000')
+        expect(access_key).toBe('AK000000000000000100000005AABBCCDD')
+        return { passed: 1, failed: 0, results: [] }
+      }
+    })
+    expect(code).toBe(0)
+    expect(suite_calls).toBe(1)
+  })
+})

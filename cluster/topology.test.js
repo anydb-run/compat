@@ -1,0 +1,126 @@
+import { describe, expect, test } from 'bun:test'
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import {
+  analyzeFaultDomains,
+  createClusterTopology,
+  renderNt,
+  validateTopologySafety
+} from './topology.js'
+
+describe('renderNt', () => {
+  test('renders scalar, array, and nested object fields without unsupported keys', () => {
+    const out = renderNt({
+      node_id: 1,
+      peer_listen: '127.0.0.1:29102',
+      consensus: {
+        cluster_id: 1001,
+        seed_li: ['127.0.0.1:29102', '127.0.0.1:29112']
+      },
+      pool_li: [{ name: 'default', ec: '1+0' }]
+    })
+    expect(out).toContain('node_id: 1')
+    expect(out).toContain('  seed_li:\n    - 127.0.0.1:29102')
+    expect(out).toContain('pool_li:\n  -\n    name: default\n    ec: 1+0')
+  })
+})
+
+describe('createClusterTopology', () => {
+  test('writes isolated conf-dir .nt files for anydbd and anydb-compactd', () => {
+    const topo = createClusterTopology({
+      nodeCount: 3,
+      compactorCount: 1,
+      writeFiles: true
+    })
+    try {
+      expect(topo.nodes.length).toBe(3)
+      expect(topo.compactors.length).toBe(1)
+      expect(topo.faultAnalysis.effective_host_domain_count).toBe(1)
+      expect(topo.faultAnalysis.co_located_same_host).toBe(true)
+
+      const n1_conf = topo.nodes[0].confDir,
+        c1_conf = topo.compactors[0].confDir
+
+      expect(existsSync(join(n1_conf, 'node.nt'))).toBe(true)
+      expect(existsSync(join(n1_conf, 'pg.nt'))).toBe(true)
+      expect(existsSync(join(n1_conf, 'obj.nt'))).toBe(true)
+      expect(existsSync(join(n1_conf, 'compact.nt'))).toBe(true)
+      expect(existsSync(join(c1_conf, 'node.nt'))).toBe(true)
+      expect(existsSync(join(c1_conf, 'compact.nt'))).toBe(true)
+      expect(existsSync(join(c1_conf, 'pg.nt'))).toBe(false)
+
+      const node_nt = readFileSync(join(n1_conf, 'node.nt'), 'utf8'),
+        compact_nt = readFileSync(join(c1_conf, 'compact.nt'), 'utf8')
+
+      // `election_timeout_ms` must never be emitted for leaderless witness consensus.
+      expect(node_nt).not.toContain('election_timeout_ms')
+      expect(node_nt).toContain('witness_li:')
+      expect(node_nt).toContain('consensus_peer_li:')
+      expect(compact_nt).toContain('enabled: true')
+      expect(compact_nt).toContain('lease_timeout_ms: 2000')
+    } finally {
+      topo.cleanup()
+    }
+    expect(existsSync(topo.rootDir)).toBe(false)
+  })
+
+  test('refuses protected system directories', () => {
+    const topo = createClusterTopology({
+      baseDir: '/tmp/anydb-safe-check',
+      writeFiles: false
+    })
+    topo.nodes[0].dataDir = '/etc/anydb/bad'
+    expect(() => validateTopologySafety(topo)).toThrow(
+      'refusing protected host path'
+    )
+  })
+})
+
+describe('analyzeFaultDomains', () => {
+  test('detects 5 co-located processes on localhost as 1 host domain, not 5', () => {
+    const topo = createClusterTopology({
+      nodeCount: 5,
+      compactorCount: 1,
+      hosts: [
+        { bindIp: '127.0.0.1' },
+        { bindIp: '127.0.0.2' },
+        { bindIp: '127.0.0.3' },
+        { bindIp: '127.0.0.4' },
+        { bindIp: '127.0.0.5' }
+      ],
+      faultDomains: ['az-a', 'az-b', 'az-c', 'az-d', 'az-e']
+    })
+
+    expect(topo.faultAnalysis.voter_count).toBe(5)
+    expect(topo.faultAnalysis.declared_domain_count).toBe(5)
+    expect(topo.faultAnalysis.effective_host_domain_count).toBe(1)
+    expect(topo.faultAnalysis.effective_failure_domain_count).toBe(1)
+    expect(topo.faultAnalysis.co_located_same_host).toBe(true)
+    expect(topo.faultAnalysis.domain_spoof_detected).toBe(true)
+    expect(topo.faultAnalysis.max_tolerable_host_failures).toBe(0)
+    expect(topo.faultAnalysis.correlation_warning).toContain(
+      '5 nodes yield only 1 independent host domain(s)'
+    )
+    expect(() =>
+      validateTopologySafety(topo, {
+        requireIndependentDomains: true,
+        minIndependentDomains: 3
+      })
+    ).toThrow('fault-domain check failed')
+  })
+
+  test('reports 5 independent failure domains only when spread across 5 distinct physical hosts', () => {
+    const fault = analyzeFaultDomains([
+      { nodeId: 1, bindIp: '10.0.1.11', hostId: 'host-1', faultDomain: 'az-1' },
+      { nodeId: 2, bindIp: '10.0.2.11', hostId: 'host-2', faultDomain: 'az-2' },
+      { nodeId: 3, bindIp: '10.0.3.11', hostId: 'host-3', faultDomain: 'az-3' },
+      { nodeId: 4, bindIp: '10.0.4.11', hostId: 'host-4', faultDomain: 'az-4' },
+      { nodeId: 5, bindIp: '10.0.5.11', hostId: 'host-5', faultDomain: 'az-5' }
+    ])
+    expect(fault.effective_host_domain_count).toBe(5)
+    expect(fault.effective_failure_domain_count).toBe(5)
+    expect(fault.co_located_same_host).toBe(false)
+    expect(fault.max_tolerable_host_failures).toBe(2)
+    expect(fault.correlation_warning).toBeNull()
+  })
+})
