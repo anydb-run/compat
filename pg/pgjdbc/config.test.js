@@ -45,6 +45,8 @@ describe('pgjdbc run configuration', () => {
       'false',
       '--valkey-enabled',
       'false',
+      '--s3-enabled',
+      'false',
       '--conf-dir',
       '/test-conf'
     ])

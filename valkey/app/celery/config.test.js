@@ -75,7 +75,9 @@ describe('celery e2e config', () => {
       '--oracle-enabled',
       'false',
       '--valkey-enabled',
-      'true'
+      'true',
+      '--s3-enabled',
+      'false'
     ])
   })
 })

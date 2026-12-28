@@ -33,6 +33,8 @@ describe('miniflux e2e config', () => {
       'false',
       '--valkey-enabled',
       'false',
+      '--s3-enabled',
+      'false',
       '--conf-dir',
       '/test-conf'
     ])
