@@ -76,9 +76,9 @@ describe('cfgResolve', () => {
     expect(cfg[CFG_JSON]).toBe(true)
   })
 
-  test('accepts an optional configuration file', () => {
-    const cfg = cfgResolve({ config: './anydb.nt' }, {}, freeSeq([7001, 7002]))
-    expect(cfg[CFG_CONFIG]).toBe('./anydb.nt')
+  test('accepts an optional configuration directory', () => {
+    const cfg = cfgResolve({ config: './test-conf' }, {}, freeSeq([7001, 7002]))
+    expect(cfg[CFG_CONFIG]).toBe('./test-conf')
   })
 
   test('an external DSN skips building a local daemon', () => {
