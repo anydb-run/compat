@@ -8,6 +8,7 @@
     "test:mariadb": "bun lib/testRunner.js mariadb",
     "test:valkey": "bun lib/testRunner.js valkey",
     "test:oracle": "bun lib/testRunner.js oracle",
+    "test:s3": "bun lib/testRunner.js s3",
     "test:sqlancer": "bun lib/testRunner.js pg/sqlancer",
     "test:sqlsmith": "bun lib/testRunner.js pg/sqlsmith",
     "test:sqllogictest": "bun lib/testRunner.js pg/sqllogictest"
