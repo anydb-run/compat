@@ -247,7 +247,7 @@ export const SKIP_UNSUPPORTED = 0,
     var: (name, index) => varGet(env, name, index),
     cmd: (text) => evalScript(tclParse(text), env)
   }),
-  procBind = (proc, arg_li, env) => {
+  procBind = (proc, arg_li, _env) => {
     const scope = new Map()
     for (const arg of proc.arg_li) {
       if (arg.name === ARG_LIST) {
@@ -872,7 +872,7 @@ export const SKIP_UNSUPPORTED = 0,
     env.skip_li.push([SKIP_COMMAND, 'requires CONFIG SET ' + (arg_li[0] ?? '')])
     return ''
   },
-  cmdConfigSet = (env, arg_li) => {
+  cmdConfigSet = (env, _arg_li) => {
     env.skip_li.pop()
     return ''
   },
@@ -911,7 +911,7 @@ export const SKIP_UNSUPPORTED = 0,
   cmdTmpdir = (env, arg_li) => '/tmp/anydb-valkey-' + (arg_li[0] ?? 'tmp'),
   cmdTmpfile = (env, arg_li) => '/tmp/anydb-valkey-' + (arg_li[0] ?? 'tmp'),
   cmdGenerateLarge = () => listFormat(['listpack', 'hello', 'quicklist', 'x'.repeat(8192)]),
-  cmdUnsupported = (name) => (env, arg_li) => {
+  cmdUnsupported = (name) => (_env, _arg_li) => {
     throw unsupported('requires ' + name.toUpperCase())
   },
   builtinLi = [

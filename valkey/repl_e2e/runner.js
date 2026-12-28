@@ -43,10 +43,7 @@ import {
 } from './docker.js'
 import { respConnect, infoMap, respText } from './resp.js'
 
-const CHECK_ID = 0,
-  CHECK_OK = 1,
-  CHECK_DETAIL = 2,
-  CONTAINER_LI = [CONTAINER_PRIMARY, CONTAINER_REPLICA],
+const CONTAINER_LI = [CONTAINER_PRIMARY, CONTAINER_REPLICA],
   BIN_KEY = Buffer.from([0x00, 0xff, 0x10]),
   BIN_VALUE = Buffer.from([0x00, 0xff, 0x7f, 0x00]),
   LINK_TIMEOUT_MS = 30_000,

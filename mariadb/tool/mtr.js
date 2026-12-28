@@ -330,7 +330,7 @@ export class MtrParser {
           const command = bare_match[1].toLowerCase(),
             command_arg = (bare_match[2] ?? '').trim()
           if (command === 'source') {
-            const target = expandVars(command_arg, this.variables).replace(/^['\"]|['\"]$/g, '').replace(/;\s*$/, '')
+            const target = expandVars(command_arg, this.variables).replace(/^['"]|['"]$/g, '').replace(/;\s*$/, '')
             const path = sourceResolve(target, file, this.roots)
             if (!path) throw new MtrUnsupported(file, index + 1, `source ${target}`)
             this.parseFile(path)
@@ -350,7 +350,7 @@ export class MtrParser {
               throw new MtrUnsupported(file, index + 1, 'let query')
             this.variables.set(
               match[1],
-              expandVars(match[2], this.variables).replace(/^['\"]|['\"]$/g, '')
+              expandVars(match[2], this.variables).replace(/^['"]|['"]$/g, '')
             )
             continue
           }

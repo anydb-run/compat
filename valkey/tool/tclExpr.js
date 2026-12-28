@@ -7,7 +7,6 @@
 // non-numeric operand is an error, matching Tcl.
 
 import {
-  NUM_RE,
   fail,
   globMatch,
   listFormat,
@@ -140,7 +139,7 @@ const TOKEN_NUM = 0,
       right_text = textOf(right)
     return left_text < right_text ? -1 : left_text > right_text ? 1 : 0
   },
-  exprParser = (token_li, env) => {
+  exprParser = (token_li, _env) => {
     let at = 0
     const peek = () => token_li[at],
       next = () => token_li[at++],

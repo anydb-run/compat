@@ -123,7 +123,7 @@ export const NUM_RE = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/,
     }
     return depth === 0
   },
-  BARE_RE = /^[^\s{}"\\;\[\]$]+$/,
+  BARE_RE = /^[^\s{}"\\;[\]$]+$/,
   // Formats one element the way Tcl's `list` command does.
   listItemFormat = (item) => {
     if (item === '') return '{}'

@@ -84,7 +84,6 @@ const TOOL_DIR = import.meta.dirname,
   MAX_FILE_LINE = 800,
   SQLSTATE_RE = /^[0-9A-Z]{5}$/,
   CONDITION_RE = /^[A-Z][A-Z0-9_]*$/,
-  ORA_CODE_RE = /^ORA-[0-9]{5}$/,
   ORA_REF_RE = /ORA-([0-9]{5})/g,
   RS_CODE_RE = /code:\s*"ORA-([0-9]{5})"/g,
   RS_FROM_NATIVE_RE = /from_native\(\s*"ORA-([0-9]{5})"/g,
@@ -530,7 +529,7 @@ const cmpStr = (left, right) => (left < right ? -1 : left > right ? 1 : 0),
       ''
     ].join('\n')
   },
-  renderModRs = (data) => {
+  renderModRs = (_data) => {
     const suffix_line_li = SHARD_SUFFIX_LI.map(
         (suffix) => `include!("ora_${suffix}.rs");`
       ),

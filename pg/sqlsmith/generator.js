@@ -134,7 +134,7 @@ const rngNew = (seed) => {
     for (let i = 0; i < count; i += 1) target_li.push(expr(rng, depth))
     return target_li.join(', ')
   },
-  fromClause = (rng, depth) => {
+  fromClause = (rng, _depth) => {
     const left = pick(rng, TABLE_LI),
       right = pick(rng, TABLE_LI),
       join_kind = pick(rng, ['JOIN', 'LEFT JOIN', 'RIGHT JOIN', 'FULL JOIN']),

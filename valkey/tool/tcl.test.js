@@ -8,8 +8,6 @@ import { listFormat, listParse } from './tclValue.js'
 const WORD_LEN = 0,
   NAME = 0,
   TEXT = 1,
-  STATUS = 2,
-  REASON = 3,
   firstCommand = (src) => tclParse(src)[0],
   caseReasonOf = (body_src) => {
     const script = tclParse(`start_server {tags {t}} {\n test "case" {\n${body_src}\n } {}\n}`)

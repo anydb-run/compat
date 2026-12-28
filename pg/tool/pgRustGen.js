@@ -103,7 +103,7 @@ const TOOL_DIR = import.meta.dirname,
       skip_li
     }
   },
-  renderParserTestSuite = (suite_li, options = {}) => {
+  renderParserTestSuite = (suite_li, _options = {}) => {
     const suite_name_li = suite_li.map((suite) => suite.name).sort(),
       line_li = [
         '//! PostgreSQL regression parser gate.',
@@ -160,7 +160,7 @@ const TOOL_DIR = import.meta.dirname,
     }
     return line_li.join('\n')
   },
-  renderE2eCaseData = (suite_li, options = {}) => {
+  renderE2eCaseData = (suite_li, _options = {}) => {
     const case_li = []
     for (const suite of suite_li)
       for (const case_item of suite.case_li ?? []) {

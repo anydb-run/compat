@@ -32,7 +32,7 @@ export const parse = (arg_li = Bun.argv.slice(2)) =>
     arg_li
   )
 
-  help = () => {
+const help = () => {
     console.log(`Redisson E2E suite
 
 Options:
