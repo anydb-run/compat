@@ -12,6 +12,7 @@
 
 import {
   DEFAULT_HOST,
+  daemonCrashIn,
   daemonEnsure,
   daemonLogErrorLi,
   daemonLogOffset,
@@ -107,9 +108,14 @@ const main = async () => {
     })
 
     if (daemon?.log_path) {
-      const error_li = await daemonLogErrorLi(daemon.log_path, log_offset)
-      if (error_li.length > 0) {
-        console.error('anydbd errors logged during S3 run:\n' + error_li.join('\n'))
+      const log_text = await daemonLogText(daemon.log_path, log_offset),
+        crash = daemonCrashIn(log_text),
+        error_li = await daemonLogErrorLi(daemon.log_path, log_offset)
+      if (crash || error_li.length > 0) {
+        const detail = crash
+          ? [`panic/crash signature: ${crash}`, ...error_li]
+          : error_li
+        console.error('anydbd errors logged during S3 run:\n' + detail.join('\n'))
         return 1
       }
     }

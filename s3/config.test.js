@@ -13,7 +13,8 @@ import {
   parse,
   presignSigV4Url,
   sha256Hex,
-  signSigV4Headers
+  signSigV4Headers,
+  verifyS3Endpoint
 } from './config.js'
 
 describe('S3 config resolution', () => {
@@ -132,5 +133,37 @@ describe('AWS SigV4 signing', () => {
     expect(parsed.searchParams.get('X-Amz-SignedHeaders')).toBe('host')
     expect(parsed.searchParams.get('X-Amz-Signature')).toMatch(/^[0-9a-f]{64}$/)
     expect(parsed.searchParams.get('partNumber')).toBe('1')
+  })
+})
+
+describe('S3 endpoint probe', () => {
+  test('accepts S3 responses with x-amz-request-id and rejects stray HTTP servers', async () => {
+    let mode = 's3'
+    const server = Bun.serve({
+      hostname: '127.0.0.1',
+      port: 0,
+      fetch() {
+        if (mode === 's3') {
+          return new Response('', {
+            status: 403,
+            headers: { 'x-amz-request-id': 'req-123' }
+          })
+        }
+        return new Response('stray', { status: 200 })
+      }
+    })
+    try {
+      const endpoint = `http://127.0.0.1:${server.port}`
+      const ok = await verifyS3Endpoint(endpoint)
+      expect(ok.status).toBe(403)
+      expect(ok.request_id).toBe('req-123')
+
+      mode = 'stray'
+      await expect(verifyS3Endpoint(endpoint)).rejects.toThrow(
+        'without S3 response headers'
+      )
+    } finally {
+      server.stop(true)
+    }
   })
 })

@@ -373,7 +373,7 @@ export const verifyS3Endpoint = async (endpoint, timeout_ms = 3_000) => {
     })
     const req_id = res.headers.get('x-amz-request-id'),
       server = res.headers.get('server') ?? ''
-    if (!req_id && !server.toLowerCase().includes('anydb') && res.status === 404) {
+    if (!req_id && !server.toLowerCase().includes('anydb')) {
       throw new Error(
         `endpoint ${endpoint} returned ${res.status} without S3 response headers`
       )
