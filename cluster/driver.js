@@ -9,6 +9,7 @@ import {
   existsSync,
   mkdirSync,
   openSync,
+  readFileSync,
   renameSync,
   rmSync
 } from 'node:fs'
@@ -38,6 +39,7 @@ export class ClusterDriver {
     compactBin = 'anydb-compactd',
     anydbCliBin = 'anydb',
     adminToken = 'cluster-chaos-admin-token',
+    pgPassword = null,
     dockerImage = 'anydb/chaos:latest',
     dockerProject = null,
     sshTargets = {},
@@ -56,12 +58,13 @@ export class ClusterDriver {
     this.compactBin = compactBin
     this.anydbCliBin = anydbCliBin
     this.adminToken = adminToken
+    this.pgPassword = pgPassword ?? process.env.ANYDB_POSTGRESQL_PASSWORD ?? 'secret'
     this.dockerImage = dockerImage
     this.dockerProject =
       dockerProject ?? `anydb-chaos-${topology.keyspacePrefix}`
     this.sshTargets = sshTargets
     this.spawnFn = spawnFn ?? ((cmd, opts) => Bun.spawn(cmd, opts))
-    this.execSyncFn = execSyncFn ?? ((cmd) => Bun.spawnSync(cmd))
+    this.execSyncFn = execSyncFn ?? ((cmd, opts) => Bun.spawnSync(cmd, opts))
     this.fetchFn = fetchFn ?? ((url, init) => fetch(url, init))
     this.sleepFn = sleepFn ?? sleepMs
     this.dataPlane = dataPlane
@@ -158,13 +161,20 @@ export class ClusterDriver {
       env = {
         ...process.env,
         ANYDB_ADMIN_TOKEN: this.adminToken,
-        ANYDB_CONF_DIR: spec.confDir
-      },
-      child = this.spawnFn([bin, '--conf-dir', spec.confDir], {
-        env,
-        stdout: fd,
-        stderr: fd
-      })
+        ANYDB_CONF_DIR: spec.confDir,
+        ANYDB_POSTGRESQL_PASSWORD: this.pgPassword
+      }
+    let ready_file = null
+    if (spec.role === 'compact') {
+      ready_file = join(spec.dataDir, 'ready.flag')
+      rmSync(ready_file, { force: true })
+      env.ANYDB_READY_FILE = ready_file
+    }
+    const child = this.spawnFn([bin, '--conf-dir', spec.confDir], {
+      env,
+      stdout: fd,
+      stderr: fd
+    })
     closeSync(fd)
 
     const handle = {
@@ -173,6 +183,7 @@ export class ClusterDriver {
       bootId: boot_id,
       mode: 'local',
       logPath: log_path,
+      readyFile: ready_file,
       child,
       alive: true,
       exitPromise: null
@@ -189,7 +200,14 @@ export class ClusterDriver {
       entrypoint =
         spec.role === 'compact'
           ? '/usr/local/bin/anydb-compactd'
-          : '/usr/local/bin/anydbd'
+          : '/usr/local/bin/anydbd',
+      extra_env = []
+    let ready_file = null
+    if (spec.role === 'compact') {
+      ready_file = join(spec.dataDir, 'ready.flag')
+      rmSync(ready_file, { force: true })
+      extra_env.push('-e', `ANYDB_READY_FILE=${ready_file}`)
+    }
     this.execSyncFn(['docker', 'rm', '-f', container])
     const res = this.execSyncFn([
       'docker',
@@ -201,6 +219,9 @@ export class ClusterDriver {
       'host',
       '-e',
       `ANYDB_ADMIN_TOKEN=${this.adminToken}`,
+      '-e',
+      `ANYDB_POSTGRESQL_PASSWORD=${this.pgPassword}`,
+      ...extra_env,
       '-v',
       `${spec.confDir}:/etc/anydb:ro`,
       '-v',
@@ -224,6 +245,7 @@ export class ClusterDriver {
       mode: 'docker',
       container,
       logPath: log_path,
+      readyFile: ready_file,
       alive: true
     }
   }
@@ -232,8 +254,14 @@ export class ClusterDriver {
     const target = this.sshTargets[spec.hostId ?? spec.bindIp] ?? spec.bindIp,
       bin = spec.role === 'compact' ? this.compactBin : this.bin,
       pid_file = join(spec.dataDir, `${spec.role}-${spec.nodeId}.pid`),
+      ready_file =
+        spec.role === 'compact' ? join(spec.dataDir, 'ready.flag') : null,
+      ready_prefix = ready_file
+        ? `rm -f '${ready_file}' && ANYDB_READY_FILE='${ready_file}' `
+        : '',
       remote_cmd =
-        `ANYDB_ADMIN_TOKEN='${this.adminToken}' ` +
+        `${ready_prefix}ANYDB_ADMIN_TOKEN='${this.adminToken}' ` +
+        `ANYDB_POSTGRESQL_PASSWORD='${this.pgPassword}' ` +
         `nohup '${bin}' --conf-dir '${spec.confDir}' >'${log_path}' 2>&1 & ` +
         `echo $! >'${pid_file}'`
     const res = this.execSyncFn([
@@ -258,6 +286,7 @@ export class ClusterDriver {
       mode: 'ssh',
       target,
       pidFile: pid_file,
+      readyFile: ready_file,
       logPath: log_path,
       alive: true
     }
@@ -404,24 +433,50 @@ export class ClusterDriver {
     return { ok: res.status === 200, status: res.status, body: res.text }
   }
 
-  // Polls `/healthz` until ready or timeout/early process exit.
+  // Polls `/healthz` (for `anydbd`) or `ANYDB_READY_FILE` (for `anydb-compactd`)
+  // until ready or timeout/early process exit.
   async waitReady(nodeId, timeoutMs = DEFAULT_READY_TIMEOUT_MS) {
-    const deadline = Date.now() + timeoutMs
+    const spec = this.getSpec(nodeId),
+      deadline = Date.now() + timeoutMs
     for (;;) {
       const handle = this.procs.get(nodeId)
       if (!handle || !handle.alive) {
-        throw new Error(`node ${nodeId} exited before /healthz became ready`)
+        throw new Error(`node ${nodeId} exited before becoming ready`)
       }
-      try {
-        const probe = await this.probeHealthz(nodeId)
-        if (probe.ok) return true
-      } catch {
-        // Listener not bound yet; retry until deadline.
-      }
-      if (Date.now() >= deadline) {
-        throw new Error(
-          `timed out waiting ${timeoutMs}ms for node ${nodeId} /healthz`
-        )
+      if (spec.role === 'compact') {
+        const ready_file = handle.readyFile ?? join(spec.dataDir, 'ready.flag')
+        if (handle.mode === 'ssh') {
+          const res = this.execSyncFn([
+            'ssh',
+            '-o',
+            'BatchMode=yes',
+            handle.target,
+            `test -s '${ready_file}'`
+          ])
+          if (res.exitCode === 0) return true
+        } else if (
+          existsSync(ready_file) &&
+          readFileSync(ready_file, 'utf8').trim().length > 0
+        ) {
+          return true
+        }
+        if (Date.now() >= deadline) {
+          throw new Error(
+            `timed out waiting ${timeoutMs}ms for compactor ${nodeId} ready file ${ready_file}`
+          )
+        }
+      } else {
+        try {
+          const probe = await this.probeHealthz(nodeId)
+          if (probe.ok) return true
+        } catch {
+          // Listener not bound yet; retry until deadline.
+        }
+        if (Date.now() >= deadline) {
+          throw new Error(
+            `timed out waiting ${timeoutMs}ms for node ${nodeId} /healthz`
+          )
+        }
       }
       await this.sleepFn(DEFAULT_POLL_STEP_MS)
     }

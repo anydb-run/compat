@@ -41,6 +41,11 @@ describe('createClusterTopology', () => {
       const n1_conf = topo.nodes[0].confDir,
         c1_conf = topo.compactors[0].confDir
 
+      expect(topo.nodes[0].peerBasePort).toBe(29102)
+      expect(topo.nodes[0].kvPort).toBe(29102)
+      expect(topo.nodes[0].objPort).toBe(29103)
+      expect(topo.nodes[0].witnessPort).toBe(29104)
+
       expect(existsSync(join(n1_conf, 'node.nt'))).toBe(true)
       expect(existsSync(join(n1_conf, 'pg.nt'))).toBe(true)
       expect(existsSync(join(n1_conf, 'obj.nt'))).toBe(true)
@@ -50,12 +55,21 @@ describe('createClusterTopology', () => {
       expect(existsSync(join(c1_conf, 'pg.nt'))).toBe(false)
 
       const node_nt = readFileSync(join(n1_conf, 'node.nt'), 'utf8'),
+        obj_nt = readFileSync(join(n1_conf, 'obj.nt'), 'utf8'),
+        comp_node_nt = readFileSync(join(c1_conf, 'node.nt'), 'utf8'),
         compact_nt = readFileSync(join(c1_conf, 'compact.nt'), 'utf8')
 
       // `election_timeout_ms` must never be emitted for leaderless witness consensus.
       expect(node_nt).not.toContain('election_timeout_ms')
-      expect(node_nt).toContain('witness_li:')
+      expect(node_nt).toContain('kv_peer_li:\n  - 127.0.0.1:29102')
+      expect(node_nt).toContain('obj_peer_li:\n  - 127.0.0.1:29103')
+      expect(node_nt).toContain('witness_li:\n    - 1@127.0.0.1:29104')
       expect(node_nt).toContain('consensus_peer_li:')
+      expect(obj_nt).not.toContain('pool_li')
+      expect(obj_nt).toContain('nvme_li:')
+      expect(obj_nt).toContain('obj_peer_li:\n  - 127.0.0.1:29103')
+      // `anydb-compactd` dials `consensus.seed_li` directly as `ObjRpcServer` (`peer_listen + 1`).
+      expect(comp_node_nt).toContain('  seed_li:\n    - 127.0.0.1:29103\n    - 127.0.0.1:29113\n    - 127.0.0.1:29123')
       expect(compact_nt).toContain('enabled: true')
       expect(compact_nt).toContain('lease_timeout_ms: 2000')
     } finally {

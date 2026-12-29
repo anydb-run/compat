@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
-import { existsSync } from 'node:fs'
-import { runChaosDrill } from './chaos.js'
+import { existsSync, writeFileSync } from 'node:fs'
+import { runChaosDrill, sampleThreePartyConsensus } from './chaos.js'
 import { ClusterDriver } from './driver.js'
 import {
   bytesEqual,
@@ -11,7 +11,7 @@ import {
   sha256Hex,
   toBytes
 } from './ledger.js'
-import { parseCliArgs, runCli } from './run.js'
+import { createPgCliDataPlane, parseCliArgs, runCli } from './run.js'
 import { createClusterTopology } from './topology.js'
 
 // Builds an in-memory mock cluster simulator wired into a real ClusterDriver.
@@ -36,17 +36,25 @@ const createMockHarness = ({
     witness_calls = [],
     mock_children = new Map()
 
-  let current_owner = 1,
-    current_gen = 1,
-    current_term = 1,
-    member_epoch = 1,
+  let current_gen = 1,
     commit_watermark = 0,
     members = topology.nodes.map((n) => n.nodeId),
     write_counter = 0
 
   const spawnFn = (cmd, opts) => {
-    spawn_calls.push({ cmd, confDir: opts.env.ANYDB_CONF_DIR })
+    spawn_calls.push({
+      cmd,
+      confDir: opts.env.ANYDB_CONF_DIR,
+      env: opts.env
+    })
     const conf_dir = opts.env.ANYDB_CONF_DIR
+    if (opts.env.ANYDB_READY_FILE) {
+      writeFileSync(
+        opts.env.ANYDB_READY_FILE,
+        `ready node=compact seed=mock\n`,
+        'utf8'
+      )
+    }
     let resolve_exit
     const exited = new Promise((resolve) => {
       resolve_exit = resolve
@@ -68,9 +76,7 @@ const createMockHarness = ({
   const fetchFn = async (url, init = {}) => {
     const parsed = new URL(url),
       port = Number(parsed.port),
-      spec =
-        topology.nodes.find((n) => n.adminPort === port) ??
-        topology.compactors.find((c) => c.adminPort === port)
+      spec = topology.nodes.find((n) => n.adminPort === port)
 
     if (!spec) {
       return new Response('not found', { status: 404 })
@@ -89,14 +95,12 @@ const createMockHarness = ({
       if (parsed.pathname === '/api/v1/witness/status') {
         return new Response(
           JSON.stringify({
-            nodeId: spec.nodeId,
-            term: current_term,
-            memberEpoch: member_epoch,
-            members,
-            commitWatermark: commit_watermark,
-            quorumCommitted: true,
-            ownerId: current_owner,
-            ownerGen: current_gen
+            self_id: spec.nodeId,
+            local_addr: `${spec.bindIp}:${spec.witnessPort}`,
+            member_li: members,
+            comm_peer_li: members,
+            fenced: false,
+            committed_slot: commit_watermark === 0 ? null : commit_watermark
           }),
           { status: 200, headers: { 'content-type': 'application/json' } }
         )
@@ -104,7 +108,6 @@ const createMockHarness = ({
       const body = JSON.parse(init.body ?? '{}')
       witness_calls.push({ path: parsed.pathname, body, nodeId: spec.nodeId })
       if (parsed.pathname === '/api/v1/witness/begin-reconfig') {
-        member_epoch += 1
         members = [...body.voters]
       }
       return new Response(JSON.stringify({ ok: true }), {
@@ -116,10 +119,8 @@ const createMockHarness = ({
   }
 
   const dataPlane = {
-    async advanceOwner({ ownerId, generation }) {
-      current_owner = ownerId
+    async advanceOwner({ generation }) {
       current_gen = generation
-      current_term += 1
     },
     async write({ op, key, value, expected, hasExpected, generation, seq }) {
       if (generation < current_gen && !acceptStaleGen) {
@@ -217,8 +218,11 @@ describe('parseCliArgs', () => {
 })
 
 describe('ClusterDriver and chaos 100-round state machine', () => {
-  test('authenticates witness endpoints with Bearer token and verifies /healthz', async () => {
-    const { topology, driver } = createMockHarness({ nodeCount: 3 })
+  test('authenticates witness endpoints with Bearer token and verifies /healthz + compactor ready file', async () => {
+    const { topology, driver, spawn_calls } = createMockHarness({
+      nodeCount: 3,
+      compactorCount: 1
+    })
     try {
       await driver.startAll({ waitReady: true })
       const health = await driver.probeHealthz(1),
@@ -226,9 +230,72 @@ describe('ClusterDriver and chaos 100-round state machine', () => {
         st = await driver.witnessStatus(1)
       expect(health.ok).toBe(true)
       expect(live.ok).toBe(true)
-      expect(st.members).toEqual([1, 2, 3])
+      expect(st.self_id).toBe(1)
+      expect(st.member_li).toEqual([1, 2, 3])
+      expect(st.fenced).toBe(false)
+      const comp_spawn = spawn_calls.find((c) =>
+        c.cmd[0].includes('anydb-compactd')
+      )
+      expect(comp_spawn?.env?.ANYDB_READY_FILE).toContain('ready.flag')
+      expect(comp_spawn?.env?.ANYDB_POSTGRESQL_PASSWORD).toBe('secret')
       driver.adminToken = 'wrong-token'
       await expect(driver.witnessStatus(1)).rejects.toThrow('HTTP 401')
+    } finally {
+      await driver.cleanup()
+    }
+    expect(existsSync(topology.rootDir)).toBe(false)
+  })
+
+  test('passes PGPASSWORD in createPgCliDataPlane and rejects malformed WitnessStatus without fake fallback', async () => {
+    const topology = createClusterTopology({
+        nodeCount: 3,
+        compactorCount: 0,
+        writeFiles: true
+      }),
+      cli_calls = []
+    const driver = new ClusterDriver({
+      topology,
+      mode: 'local',
+      adminToken: 'test-token',
+      pgPassword: 'custom-pass',
+      spawnFn: (_cmd, opts) => {
+        let resolve_exit
+        const exited = new Promise((resolve) => {
+          resolve_exit = resolve
+        })
+        return {
+          kill() {
+            resolve_exit(0)
+          },
+          exited,
+          confDir: opts.env.ANYDB_CONF_DIR
+        }
+      },
+      execSyncFn: (cmd, opts) => {
+        cli_calls.push({ cmd, env: opts?.env })
+        return { exitCode: 0, stdout: Buffer.from('v\n'), stderr: Buffer.from('') }
+      },
+      fetchFn: async (url) => {
+        const parsed = new URL(url)
+        if (parsed.pathname === '/healthz') {
+          return new Response('ok\n', { status: 200 })
+        }
+        return new Response(JSON.stringify({ self_id: 1 }), {
+          status: 200,
+          headers: { 'content-type': 'application/json' }
+        })
+      },
+      sleepFn: async () => {}
+    })
+    try {
+      await driver.startAll({ waitReady: true })
+      const dp = createPgCliDataPlane(driver)
+      await dp.init()
+      expect(cli_calls.length).toBe(1)
+      expect(cli_calls[0].env?.PGPASSWORD).toBe('custom-pass')
+      await expect(sampleThreePartyConsensus(driver, 1, [])).rejects.toThrow(
+        'missing member_li'
+      )
     } finally {
       await driver.cleanup()
     }

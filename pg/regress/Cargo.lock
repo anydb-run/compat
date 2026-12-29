@@ -32,11 +32,9 @@ dependencies = [
  "bigdecimal",
  "getrandom",
  "hashbrown",
- "hio",
  "hio_ctrl",
  "hio_exec",
  "hio_sync",
- "hio_trait",
  "hipstr",
  "hmac",
  "icode",
@@ -44,8 +42,10 @@ dependencies = [
  "ipnet",
  "itoa",
  "jiff",
+ "jsonb_doc",
  "ordkey",
  "pg_bytea",
+ "pg_temporal_wire",
  "sha1",
  "sha2",
  "sonic-rs",
@@ -75,6 +75,7 @@ name = "anydb_pg_parser"
 version = "0.1.2"
 dependencies = [
  "anydb_base",
+ "anydb_spi_type",
  "anydb_sql_ir",
  "hipstr",
  "pg_sql_lex",
@@ -104,15 +105,16 @@ name = "anydb_sql_ir"
 version = "0.1.2"
 dependencies = [
  "anydb_base",
+ "anydb_spi_type",
  "hipstr",
  "thiserror",
 ]
 
 [[package]]
 name = "autocfg"
-version = "1.5.1"
+version = "1.5.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
+checksum = "107d767ae7f210ff0fc54d5c3a5b82d419af40bac5d038cc0a8a85c1c9720d0c"
 
 [[package]]
 name = "bigdecimal"
@@ -153,6 +155,10 @@ name = "cfg-if"
 version = "1.0.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
+
+[[package]]
+name = "civil_date"
+version = "0.1.0"
 
 [[package]]
 name = "cmov"
@@ -302,32 +308,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea"
 
 [[package]]
-name = "hio"
-version = "0.2.4"
-dependencies = [
- "hio_buf",
- "hio_ctrl",
- "hio_exec",
- "hio_linux",
- "hio_linux_sys",
- "hio_mac",
- "hio_macro",
- "hio_slab",
- "hio_trait",
- "hio_win",
-]
-
-[[package]]
-name = "hio_buf"
-version = "0.2.4"
-dependencies = [
- "hio_trait",
- "libc",
- "thiserror",
- "windows-sys",
-]
-
-[[package]]
 name = "hio_ctrl"
 version = "0.1.1"
 dependencies = [
@@ -339,68 +319,12 @@ dependencies = [
 ]
 
 [[package]]
-name = "hio_epoll"
-version = "0.2.2"
-dependencies = [
- "hio_linux_sys",
- "hio_posix",
- "hio_queue",
- "hio_trait",
- "libc",
-]
-
-[[package]]
 name = "hio_exec"
 version = "0.2.4"
 dependencies = [
  "hio_queue",
  "hio_slab",
  "hio_trait",
-]
-
-[[package]]
-name = "hio_linux"
-version = "0.2.2"
-dependencies = [
- "hio_epoll",
- "hio_linux_sys",
- "hio_posix",
- "hio_trait",
- "hio_uring",
- "libc",
-]
-
-[[package]]
-name = "hio_linux_sys"
-version = "0.2.3"
-dependencies = [
- "hio_posix",
- "hio_trait",
- "libc",
-]
-
-[[package]]
-name = "hio_mac"
-version = "0.2.3"
-dependencies = [
- "hio_buf",
- "hio_posix",
- "hio_queue",
- "hio_trait",
- "libc",
-]
-
-[[package]]
-name = "hio_macro"
-version = "0.2.0"
-
-[[package]]
-name = "hio_posix"
-version = "0.2.2"
-dependencies = [
- "hio_slab",
- "hio_trait",
- "libc",
 ]
 
 [[package]]
@@ -430,28 +354,6 @@ dependencies = [
 [[package]]
 name = "hio_trait"
 version = "0.2.2"
-
-[[package]]
-name = "hio_uring"
-version = "0.2.4"
-dependencies = [
- "hio_linux_sys",
- "hio_posix",
- "hio_slab",
- "hio_trait",
- "libc",
-]
-
-[[package]]
-name = "hio_win"
-version = "0.2.2"
-dependencies = [
- "hio_queue",
- "hio_slab",
- "hio_trait",
- "ihash",
- "windows-sys",
-]
 
 [[package]]
 name = "hipstr"
@@ -500,7 +402,7 @@ dependencies = [
 
 [[package]]
 name = "icode_derive"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -550,7 +452,7 @@ dependencies = [
  "portable-atomic",
  "portable-atomic-util",
  "serde_core",
- "windows-link 0.2.1",
+ "windows-link",
 ]
 
 [[package]]
@@ -598,6 +500,18 @@ dependencies = [
  "cfg-if",
  "futures-util",
  "wasm-bindgen",
+]
+
+[[package]]
+name = "jsonb_doc"
+version = "0.1.0"
+dependencies = [
+ "hashbrown",
+ "hipstr",
+ "ihash",
+ "itoa",
+ "sonic-rs",
+ "thiserror",
 ]
 
 [[package]]
@@ -701,6 +615,14 @@ dependencies = [
  "pg_bytea",
  "phf",
  "strum",
+ "thiserror",
+]
+
+[[package]]
+name = "pg_temporal_wire"
+version = "0.1.0"
+dependencies = [
+ "civil_date",
  "thiserror",
 ]
 
@@ -1149,21 +1071,6 @@ name = "windows-link"
 version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f0805222e57f7521d6a62e36fa9163bc891acd422f971defe97d64e70d0a4fe5"
-
-[[package]]
-name = "windows-link"
-version = "0.101.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f4e57b2aae53a240c62b65069a63eaf8d5fa747f5d0d8e670c5210a98847bce4"
-
-[[package]]
-name = "windows-sys"
-version = "0.101.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "eed2df9f5f458664c87437f6758f0d93085b06433bf66b2b84c23c19f3d2012c"
-dependencies = [
- "windows-link 0.101.0",
-]
 
 [[package]]
 name = "zerocopy"

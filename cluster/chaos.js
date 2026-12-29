@@ -178,7 +178,57 @@ export const runWorkloadStep = async ({
   }
 }
 
-// Polls up to 3 active peers for consensus term/membership/watermark alignment.
+const sameMemberSet = (left, right) => {
+  if (!Array.isArray(left) || !Array.isArray(right)) return false
+  if (left.length !== right.length) return false
+  const a = [...left].map(Number).sort((x, y) => x - y),
+    b = [...right].map(Number).sort((x, y) => x - y)
+  return a.every((val, idx) => val === b[idx])
+}
+
+const waitForWitnessMembers = async (
+  driver,
+  nodeId,
+  expectedMembers,
+  timeoutMs = 15_000
+) => {
+  const deadline = Date.now() + timeoutMs
+  for (;;) {
+    const st = await driver.witnessStatus(nodeId)
+    if (Array.isArray(st?.member_li) && sameMemberSet(st.member_li, expectedMembers)) {
+      return st
+    }
+    if (Date.now() >= deadline) {
+      throw new Error(
+        `witness reconfig timed out waiting for members ${JSON.stringify(expectedMembers)} on node ${nodeId}: got ${JSON.stringify(st?.member_li)}`
+      )
+    }
+    await driver.sleepFn(50)
+  }
+}
+
+const witnessBeginReconfigWithRetry = async (
+  driver,
+  nodeId,
+  voters,
+  candidates = [],
+  timeoutMs = 15_000
+) => {
+  const deadline = Date.now() + timeoutMs
+  for (;;) {
+    try {
+      return await driver.witnessBeginReconfig(nodeId, voters, candidates)
+    } catch (err) {
+      const msg = err?.message ?? ''
+      if (Date.now() >= deadline || !msg.includes('HTTP 400')) {
+        throw err
+      }
+      await driver.sleepFn(100)
+    }
+  }
+}
+
+// Polls up to 3 active peers for consensus witness membership/watermark alignment.
 export const sampleThreePartyConsensus = async (
   driver,
   stepIdx,
@@ -187,17 +237,56 @@ export const sampleThreePartyConsensus = async (
   const active = driver.runningNodes().slice(0, 3)
   for (const node of active) {
     const st = await driver.witnessStatus(node.nodeId)
+    if (!st || typeof st !== 'object') {
+      throw new Error(`invalid witness status from node ${node.nodeId}`)
+    }
+    if (typeof st.self_id !== 'number' || !Number.isFinite(st.self_id)) {
+      throw new Error(
+        `invalid witness status from node ${node.nodeId}: missing numeric self_id`
+      )
+    }
+    if (st.self_id !== node.nodeId) {
+      throw new Error(
+        `witness status node mismatch on ${node.nodeId}: got self_id=${st.self_id}`
+      )
+    }
+    if (!Array.isArray(st.member_li)) {
+      throw new Error(
+        `invalid witness status from node ${node.nodeId}: missing member_li`
+      )
+    }
+    if (!Array.isArray(st.comm_peer_li)) {
+      throw new Error(
+        `invalid witness status from node ${node.nodeId}: missing comm_peer_li`
+      )
+    }
+    if (typeof st.fenced !== 'boolean') {
+      throw new Error(
+        `invalid witness status from node ${node.nodeId}: missing boolean fenced`
+      )
+    }
+    if (
+      st.committed_slot !== null &&
+      (typeof st.committed_slot !== 'number' ||
+        !Number.isFinite(st.committed_slot))
+    ) {
+      throw new Error(
+        `invalid witness status from node ${node.nodeId}: invalid committed_slot`
+      )
+    }
     consensusSamples.push({
       step: stepIdx,
       groupId: 'default',
       nodeId: node.nodeId,
-      term: st.term ?? 1,
-      memberEpoch: st.memberEpoch ?? st.epoch ?? 1,
-      members: st.members ?? active.map((n) => n.nodeId),
-      commitWatermark: st.commitWatermark ?? st.commit_watermark ?? 0,
-      quorumCommitted: st.quorumCommitted ?? true,
-      ownerId: st.ownerId ?? null,
-      ownerGen: st.ownerGen ?? null
+      selfId: st.self_id,
+      localAddr: st.local_addr ?? null,
+      term: 1,
+      memberEpoch: 1,
+      members: [...st.member_li],
+      commPeers: [...st.comm_peer_li],
+      fenced: st.fenced,
+      commitWatermark: st.committed_slot ?? 0,
+      quorumCommitted: !st.fenced && st.committed_slot !== null
     })
   }
 }
@@ -444,18 +533,20 @@ const executeFaultRound = async ({
     if (all_ids.length >= 3) {
       const candidate = driver.topology.nodes[all_ids.length - 1],
         reduced = all_ids.slice(0, all_ids.length - 1)
-      await driver.witnessBeginReconfig(leader.nodeId, reduced, [])
+      await witnessBeginReconfigWithRetry(driver, leader.nodeId, reduced, [])
+      await waitForWitnessMembers(driver, leader.nodeId, reduced)
       await driver.witnessAddCandidate(
         leader.nodeId,
         candidate.nodeId,
         `${candidate.bindIp}:${candidate.witnessPort}`
       )
-      await driver.witnessBeginReconfig(leader.nodeId, all_ids, [
+      await witnessBeginReconfigWithRetry(driver, leader.nodeId, all_ids, [
         {
           node_id: candidate.nodeId,
           addr: `${candidate.bindIp}:${candidate.witnessPort}`
         }
       ])
+      await waitForWitnessMembers(driver, leader.nodeId, all_ids)
     }
   } else if (scenario === 'compact_restart') {
     const compactors = driver.runningCompactors()

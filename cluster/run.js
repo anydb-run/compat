@@ -103,23 +103,34 @@ export const createPgCliDataPlane = (driver) => {
 
   const execSql = (nodeId, sql) => {
     const spec = driver.getSpec(nodeId),
-      res = driver.execSyncFn([
-        driver.anydbCliBin,
-        '--host',
-        spec.bindIp,
-        '--port',
-        String(spec.pgPort),
-        '--no-tls',
-        '--user',
-        'anydb',
-        '--database',
-        'anydb',
-        '--format',
-        'csv',
-        'shell',
-        '-c',
-        sql
-      ])
+      res = driver.execSyncFn(
+        [
+          driver.anydbCliBin,
+          '--host',
+          spec.bindIp,
+          '--port',
+          String(spec.pgPort),
+          '--no-tls',
+          '--user',
+          'anydb',
+          '--database',
+          'anydb',
+          '--format',
+          'csv',
+          'shell',
+          '-c',
+          sql
+        ],
+        {
+          env: {
+            ...process.env,
+            PGPASSWORD:
+              driver.pgPassword ??
+              process.env.ANYDB_POSTGRESQL_PASSWORD ??
+              'secret'
+          }
+        }
+      )
     if (res.exitCode !== 0) {
       throw new Error(
         `anydb CLI failed on node ${nodeId}: ${res.stderr?.toString() ?? ''}`

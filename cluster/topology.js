@@ -207,15 +207,6 @@ const buildNodeFiles = (spec, cluster) => {
   const obj_nt = {
     enabled: true,
     nvme_li: [{ path: spec.diskDir }],
-    pool_li: [
-      {
-        name: 'default',
-        ec: cluster.ecSpec,
-        stripe_byte: 65_536,
-        weight: 100,
-        tier: 'standard'
-      }
-    ],
     obj_peer_li: cluster.objPeerLi
   }
 
@@ -252,7 +243,7 @@ const buildCompactorFiles = (spec, cluster) => {
     shutdown_grace_ms: cluster.shutdownGraceMs,
     consensus: {
       cluster_id: cluster.clusterId,
-      seed_li: cluster.seedLi
+      seed_li: cluster.objPeerLi
     }
   }
 
@@ -304,7 +295,7 @@ export const createClusterTopology = ({
       `iso_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`
 
   // Reserve a 10-port stride per process to guarantee pg, admin, and peer
-  // triple (+0 obj, +1 kv, +2 witness) never collide.
+  // triple (+0 kv, +1 obj, +2 witness) never collide.
   let next_port = basePort
   const allocNodePorts = () => {
     const start = next_port
@@ -313,8 +304,8 @@ export const createClusterTopology = ({
       pgPort: start,
       adminPort: start + 1,
       peerBasePort: start + 2,
-      objPort: start + 2,
-      kvPort: start + 3,
+      kvPort: start + 2,
+      objPort: start + 3,
       witnessPort: start + 4,
       reservedPorts: [start, start + 1, start + 2, start + 3, start + 4]
     }
