@@ -61,7 +61,10 @@ export const objectScenarioLi = [
       })
       assert.equal(v2_delim.status, 200)
       assert.deepEqual(xmlTagAll(v2_delim.text, 'Key'), ['z.txt'])
-      assert.deepEqual(xmlTagAll(v2_delim.text, 'Prefix'), ['a/', 'b/'])
+      assert.deepEqual(
+        xmlTagAll(v2_delim.text, 'CommonPrefixes').map((b) => xmlTag(b, 'Prefix')),
+        ['a/', 'b/']
+      )
 
       const page1 = await client.request({
         method: 'GET',
