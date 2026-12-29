@@ -88,6 +88,22 @@ describe('createClusterTopology', () => {
       'refusing protected host path'
     )
   })
+
+  test('keeps default keyspacePrefix within 1..=12 valid ASCII bytes and rejects oversized prefixes', () => {
+    const topo = createClusterTopology({ writeFiles: false })
+    expect(Buffer.byteLength(topo.keyspacePrefix, 'utf8')).toBeGreaterThanOrEqual(1)
+    expect(Buffer.byteLength(topo.keyspacePrefix, 'utf8')).toBeLessThanOrEqual(12)
+    expect(topo.keyspacePrefix).toMatch(/^[A-Za-z0-9_-]{1,12}$/)
+    expect(topo.nodes[0].files['node.nt']).toContain(
+      `keyspace_prefix: ${topo.keyspacePrefix}`
+    )
+    expect(() =>
+      createClusterTopology({
+        keyspacePrefix: 'iso_too_long_prefix',
+        writeFiles: false
+      })
+    ).toThrow('keyspacePrefix must be 1..=12')
+  })
 })
 
 describe('analyzeFaultDomains', () => {

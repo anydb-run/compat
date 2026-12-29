@@ -10,8 +10,10 @@ import {
   mkdirSync,
   openSync,
   readFileSync,
+  readSync,
   renameSync,
-  rmSync
+  rmSync,
+  statSync
 } from 'node:fs'
 import { join } from 'node:path'
 
@@ -20,9 +22,48 @@ export const MODE_LI = ['local', 'docker', 'ssh'],
   DEFAULT_POLL_STEP_MS = 100,
   DEFAULT_DRAIN_TIMEOUT_MS = 10_000
 
-const PROTECTED_PATH_RE = /^\/(?:etc\/anydb|opt|var\/lib\/anydb|dev\/anydb)(?:\/|$)/
+const PROTECTED_PATH_RE = /^\/(?:etc\/anydb|opt|var\/lib\/anydb|dev\/anydb)(?:\/|$)/,
+  EXIT_LOG_TAIL_BYTES = 2048,
+  EXIT_LOG_TAIL_LINES = 30
 
 const sleepMs = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
+// Reads at most the trailing `maxBytes` / `maxLines` from a daemon log file.
+const readLogTail = (
+  logPath,
+  maxBytes = EXIT_LOG_TAIL_BYTES,
+  maxLines = EXIT_LOG_TAIL_LINES
+) => {
+  if (!logPath || !existsSync(logPath)) return ''
+  let fd
+  try {
+    const size = statSync(logPath).size
+    if (size <= 0) return ''
+    const start = Math.max(0, size - maxBytes),
+      len = size - start,
+      buf = Buffer.allocUnsafe(len)
+    fd = openSync(logPath, 'r')
+    const read = readSync(fd, buf, 0, len, start)
+    return buf
+      .subarray(0, read)
+      .toString('utf8')
+      .split(/\r?\n/)
+      .filter(Boolean)
+      .slice(-maxLines)
+      .join('\n')
+      .trim()
+  } catch {
+    return ''
+  } finally {
+    if (fd !== undefined) {
+      try {
+        closeSync(fd)
+      } catch {
+        // Ignore close errors after read failure.
+      }
+    }
+  }
+}
 
 // Guards against unsafe paths or host system services.
 const assertSafePath = (path) => {
@@ -441,7 +482,12 @@ export class ClusterDriver {
     for (;;) {
       const handle = this.procs.get(nodeId)
       if (!handle || !handle.alive) {
-        throw new Error(`node ${nodeId} exited before becoming ready`)
+        const tail = readLogTail(handle?.logPath)
+        throw new Error(
+          tail
+            ? `node ${nodeId} exited before becoming ready:\n${tail}`
+            : `node ${nodeId} exited before becoming ready`
+        )
       }
       if (spec.role === 'compact') {
         const ready_file = handle.readyFile ?? join(spec.dataDir, 'ready.flag')

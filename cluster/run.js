@@ -1,6 +1,7 @@
 #!/usr/bin/env -S bun --no-env-file
 // Multi-process / Docker / SSH chaos & handoff runner for P05 and UL1_05.
 
+import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { FAULT_SCENARIO_LI, runChaosDrill } from './chaos.js'
@@ -12,11 +13,24 @@ const REPO_ANYDB_DIR = join(import.meta.dirname, '..', '..', 'anydb'),
   DEFAULT_ANYDBD_BIN = join(REPO_ANYDB_DIR, 'target', 'debug', 'anydbd'),
   DEFAULT_COMPACT_BIN = join(
     REPO_ANYDB_DIR,
+    'compact',
+    'target',
+    'debug',
+    'anydb-compactd'
+  ),
+  FALLBACK_COMPACT_BIN = join(
+    REPO_ANYDB_DIR,
     'target',
     'debug',
     'anydb-compactd'
   ),
   DEFAULT_CLI_BIN = join(REPO_ANYDB_DIR, 'target', 'debug', 'anydb')
+
+// Resolves default anydb-compactd binary path, preferring the independent compact workspace output.
+export const resolveDefaultCompactBin = (existsFn = existsSync) =>
+  !existsFn(DEFAULT_COMPACT_BIN) && existsFn(FALLBACK_COMPACT_BIN)
+    ? FALLBACK_COMPACT_BIN
+    : DEFAULT_COMPACT_BIN
 
 const parsePositiveInt = (name, raw) => {
   const num = Number(raw)
@@ -37,7 +51,8 @@ const parseNonNegativeInt = (name, raw) => {
 // Parses CLI flags and environment defaults without side effects.
 export const parseCliArgs = (
   argv = Bun.argv.slice(2),
-  env = process.env
+  env = process.env,
+  existsFn = existsSync
 ) => {
   const { values } = parseArgs({
     args: argv,
@@ -51,7 +66,7 @@ export const parseCliArgs = (
       bin: { type: 'string', default: env.ANYDBD_BIN ?? DEFAULT_ANYDBD_BIN },
       'compact-bin': {
         type: 'string',
-        default: env.ANYDB_COMPACTD_BIN ?? DEFAULT_COMPACT_BIN
+        default: env.ANYDB_COMPACTD_BIN ?? resolveDefaultCompactBin(existsFn)
       },
       'cli-bin': {
         type: 'string',

@@ -5,6 +5,7 @@
 // (`#[serde(deny_unknown_fields)]`), `dir.rs`, and
 // `anydb/compact/app/compact/src/config.rs`.
 
+import { randomBytes } from 'node:crypto'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
@@ -17,6 +18,17 @@ const PROTECTED_SYSTEM_PREFIX_LI = [
 ]
 
 const LOOPBACK_RE = /^(?:127\.\d+\.\d+\.\d+|::1|\[::1\]|localhost)$/i
+const KEYSPACE_PREFIX_RE = /^[A-Za-z0-9_-]{1,12}$/
+
+const defaultKeyspacePrefix = () => {
+  const time_part = Date.now().toString(36).slice(-4).padStart(4, '0')
+  const rand_part = randomBytes(4)
+    .readUInt32BE(0)
+    .toString(36)
+    .slice(-4)
+    .padStart(4, '0')
+  return `iso_${time_part}${rand_part}`
+}
 
 // Renders a JavaScript object into NestedText (`.nt`) format matching serde_nt.
 export const renderNt = (obj, indent = 0) => {
@@ -290,9 +302,13 @@ export const createClusterTopology = ({
     root_dir = owns_root
       ? mkdtempSync(join(tmpdir(), 'anydb-cluster-'))
       : resolve(baseDir),
-    prefix =
-      keyspacePrefix ??
-      `iso_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`
+    prefix = keyspacePrefix ?? defaultKeyspacePrefix()
+
+  if (typeof prefix !== 'string' || !KEYSPACE_PREFIX_RE.test(prefix)) {
+    throw new Error(
+      `keyspacePrefix must be 1..=12 ASCII alphanumeric/'_'/'-' characters, got ${String(prefix)}`
+    )
+  }
 
   // Reserve a 10-port stride per process to guarantee pg, admin, and peer
   // triple (+0 kv, +1 obj, +2 witness) never collide.

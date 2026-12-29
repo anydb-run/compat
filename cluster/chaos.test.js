@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { existsSync, writeFileSync } from 'node:fs'
+import { existsSync, writeFileSync, writeSync } from 'node:fs'
 import { runChaosDrill, sampleThreePartyConsensus } from './chaos.js'
 import { ClusterDriver } from './driver.js'
 import {
@@ -11,7 +11,7 @@ import {
   sha256Hex,
   toBytes
 } from './ledger.js'
-import { createPgCliDataPlane, parseCliArgs, runCli } from './run.js'
+import { createPgCliDataPlane, parseCliArgs, resolveDefaultCompactBin, runCli } from './run.js'
 import { createClusterTopology } from './topology.js'
 
 // Builds an in-memory mock cluster simulator wired into a real ClusterDriver.
@@ -215,6 +215,23 @@ describe('parseCliArgs', () => {
     expect(cfg.compactBin).toBe('/tmp/anydb-compactd')
     expect(() => parseCliArgs(['--mode', 'invalid'])).toThrow('--mode')
   })
+
+  test('resolves compact workspace binary path by default with root target fallback', () => {
+    const def = parseCliArgs([], {}, () => false)
+    expect(def.compactBin.endsWith('/anydb/compact/target/debug/anydb-compactd')).toBe(true)
+
+    const fallback = resolveDefaultCompactBin((p) =>
+      p.endsWith('/anydb/target/debug/anydb-compactd')
+    )
+    expect(fallback.endsWith('/anydb/target/debug/anydb-compactd')).toBe(true)
+    expect(fallback.endsWith('/compact/target/debug/anydb-compactd')).toBe(false)
+
+    const both = resolveDefaultCompactBin(() => true)
+    expect(both.endsWith('/anydb/compact/target/debug/anydb-compactd')).toBe(true)
+
+    const overridden = parseCliArgs([], { ANYDB_COMPACTD_BIN: '/custom/compactd' })
+    expect(overridden.compactBin).toBe('/custom/compactd')
+  })
 })
 
 describe('ClusterDriver and chaos 100-round state machine', () => {
@@ -372,5 +389,53 @@ describe('ClusterDriver and chaos 100-round state machine', () => {
     expect(existedBeforeReject).toBe(true)
     expect(observedRoot).toBeTruthy()
     expect(existsSync(observedRoot)).toBe(false)
+  })
+
+  test('waitReady includes bounded log tail when node exits early and tolerates missing logs', async () => {
+    const topology = createClusterTopology({
+      nodeCount: 1,
+      compactorCount: 0,
+      writeFiles: true
+    })
+    const driver = new ClusterDriver({
+      topology,
+      spawnFn(_cmd, opts) {
+        writeSync(
+          opts.stdout,
+          `${[
+            ...Array.from({ length: 40 }, (_, i) => `boot line ${i + 1} ${'x'.repeat(80)}`),
+            'error: role `compact` is enabled in configuration directory but is not compiled into this binary'
+          ].join('\n')}\n`
+        )
+        return {
+          kill() {},
+          exited: Promise.resolve(1)
+        }
+      }
+    })
+    try {
+      const handle = await driver.startNode(1, { waitReady: false })
+      await handle.exitPromise
+      let caught = null
+      try {
+        await driver.waitReady(1, 500)
+      } catch (err) {
+        caught = err
+      }
+      expect(caught).toBeTruthy()
+      expect(caught.message).toContain('node 1 exited before becoming ready:')
+      expect(caught.message).toContain(
+        'error: role `compact` is enabled in configuration directory but is not compiled into this binary'
+      )
+      expect(caught.message).not.toContain('boot line 1 ')
+
+      // Also verify missing log files do not mask the early-exit error.
+      handle.logPath = `${handle.logPath}.missing`
+      await expect(driver.waitReady(1, 500)).rejects.toThrow(
+        /^node 1 exited before becoming ready$/
+      )
+    } finally {
+      await driver.cleanup()
+    }
   })
 })
