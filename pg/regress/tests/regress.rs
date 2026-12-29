@@ -42,6 +42,11 @@ fn crate_root() -> PathBuf {
   PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 }
 
+/// Returns the character beginning at a byte offset, if any.
+fn char_at(text: &str, at: usize) -> Option<char> {
+  text.get(at..)?.chars().next()
+}
+
 /// Removes psql backslash commands that the client strips before sending SQL.
 fn strip_psql(statement: &str) -> String {
   let text = statement.as_bytes();
@@ -56,7 +61,9 @@ fn strip_psql(statement: &str) -> String {
         out.push_str(&delim);
         i += delim.len();
       } else {
-        let ch = statement[i..].chars().next().unwrap_or('\0');
+        let Some(ch) = char_at(statement, i) else {
+          break;
+        };
         out.push(ch);
         i += ch.len_utf8();
         dollar = Some(delim);
@@ -130,7 +137,9 @@ fn strip_psql(statement: &str) -> String {
         }
       }
       _ => {
-        let ch = statement[i..].chars().next().unwrap_or('\0');
+        let Some(ch) = char_at(statement, i) else {
+          break;
+        };
         out.push(ch);
         i += ch.len_utf8();
       }
@@ -225,7 +234,9 @@ fn restore_psql_variables(statement: &str) -> Cow<'_, str> {
         i += delim.len();
         dollar = None;
       } else {
-        let ch = statement[i..].chars().next().unwrap_or('\0');
+        let Some(ch) = char_at(statement, i) else {
+          break;
+        };
         out.push(ch);
         i += ch.len_utf8();
       }
@@ -241,7 +252,9 @@ fn restore_psql_variables(statement: &str) -> Cow<'_, str> {
         i += 2;
         block_comment -= 1;
       } else {
-        let ch = statement[i..].chars().next().unwrap_or('\0');
+        let Some(ch) = char_at(statement, i) else {
+          break;
+        };
         out.push(ch);
         i += ch.len_utf8();
       }
@@ -251,8 +264,7 @@ fn restore_psql_variables(statement: &str) -> Cow<'_, str> {
     if quote == b'\'' && escape && byte == b'\\' {
       out.push('\\');
       i += 1;
-      if i < text.len() {
-        let ch = statement[i..].chars().next().unwrap_or('\0');
+      if let Some(ch) = char_at(statement, i) {
         out.push(ch);
         i += ch.len_utf8();
       }
@@ -270,7 +282,9 @@ fn restore_psql_variables(statement: &str) -> Cow<'_, str> {
           i += 1;
         }
       } else {
-        let ch = statement[i..].chars().next().unwrap_or('\0');
+        let Some(ch) = char_at(statement, i) else {
+          break;
+        };
         out.push(ch);
         i += ch.len_utf8();
       }
@@ -359,7 +373,9 @@ fn restore_psql_variables(statement: &str) -> Cow<'_, str> {
                     break;
                   }
                 } else {
-                  let ch = statement[j..].chars().next().unwrap_or('\0');
+                  let Some(ch) = char_at(statement, j) else {
+                    break;
+                  };
                   name.push(ch);
                   j += ch.len_utf8();
                 }
@@ -396,7 +412,9 @@ fn restore_psql_variables(statement: &str) -> Cow<'_, str> {
         i += 1;
       }
       _ => {
-        let ch = statement[i..].chars().next().unwrap_or('\0');
+        let Some(ch) = char_at(statement, i) else {
+          break;
+        };
         out.push(ch);
         i += ch.len_utf8();
       }
@@ -409,28 +427,34 @@ fn restore_psql_variables(statement: &str) -> Cow<'_, str> {
   }
 }
 
-fn read_json<T: for<'de> Deserialize<'de>>(path: &PathBuf) -> T {
-  let text = fs::read_to_string(path)
-    .unwrap_or_else(|error| panic!("cannot read {}: {error}", path.display()));
-  from_str(&text).unwrap_or_else(|error| panic!("cannot parse {}: {error}", path.display()))
+fn read_json<T: for<'de> Deserialize<'de>>(path: &PathBuf) -> Result<T, String> {
+  let text =
+    fs::read_to_string(path).map_err(|error| format!("cannot read {}: {error}", path.display()))?;
+  from_str(&text).map_err(|error| format!("cannot parse {}: {error}", path.display()))
 }
 
 #[test]
-fn tier1_regression_corpus_parses() {
+fn tier1_regression_corpus_parses() -> Result<(), String> {
   let root = crate_root();
   let pg_root = root.join("..");
-  let pg = env::var_os("PG_SOURCE")
-    .map(PathBuf::from)
-    .unwrap_or_else(|| {
+  let pg = match env::var_os("PG_SOURCE") {
+    Some(value) => PathBuf::from(value),
+    None => {
       let vendor = pg_root.join("../../ref/protocol/postgres");
       if vendor.exists() {
         vendor
       } else {
         pg_root.join("../../../db/pg")
       }
-    });
-  let manifest: Manifest = read_json(&pg_root.join("tool/pg_manifest.json"));
-  assert!(manifest.tier1_li.len() >= 188, "Tier-1 suite list shrank");
+    }
+  };
+  let manifest: Manifest = read_json(&pg_root.join("tool/pg_manifest.json"))?;
+  if manifest.tier1_li.len() < 188 {
+    return Err(format!(
+      "Tier-1 suite list shrank to {}",
+      manifest.tier1_li.len()
+    ));
+  }
 
   let mut parsed = 0usize;
   let mut skipped = 0usize;
@@ -442,12 +466,12 @@ fn tier1_regression_corpus_parses() {
   for suite in &manifest.tier1_li {
     let sql_path = pg.join(format!("src/test/regress/sql/{}.sql", suite.name));
     let sql_raw = fs::read(&sql_path)
-      .unwrap_or_else(|error| panic!("cannot read {}: {error}", sql_path.display()));
+      .map_err(|error| format!("cannot read {}: {error}", sql_path.display()))?;
     if sql_raw.is_empty() {
-      panic!("empty regression suite {}", suite.name);
+      return Err(format!("empty regression suite {}", suite.name));
     }
     let fixture_path = pg_root.join(format!("tool/pg_fixture/regress/{}.json", suite.name));
-    let fixture: Fixture = read_json(&fixture_path);
+    let fixture: Fixture = read_json(&fixture_path)?;
 
     for case in &fixture.case_li {
       // `errors.sql` ends a statement with psql's `\g`; the fixture records the
@@ -499,15 +523,16 @@ fn tier1_regression_corpus_parses() {
     }
   }
 
-  assert!(
-    parsed > 10_000,
-    "corpus shrank unexpectedly: {parsed} statements"
-  );
+  if parsed <= 10_000 {
+    return Err(format!("corpus shrank unexpectedly: {parsed} statements"));
+  }
   let report = root.join("target/anydb-regress-fail.txt");
   let _ = fs::write(&report, fail_li.join("\n"));
-  assert!(
-    failed == 0,
-    "{failed} statements failed ({skipped} negative statements, {psql_artifact} psql artifacts skipped):\n{}",
-    sample_li.join("\n")
-  );
+  if failed != 0 {
+    return Err(format!(
+      "{failed} statements failed ({skipped} negative statements, {psql_artifact} psql artifacts skipped):\n{}",
+      sample_li.join("\n")
+    ));
+  }
+  Ok(())
 }
