@@ -216,18 +216,18 @@ describe('parseCliArgs', () => {
     expect(() => parseCliArgs(['--mode', 'invalid'])).toThrow('--mode')
   })
 
-  test('resolves compact workspace binary path by default with root target fallback', () => {
+  test('resolves app workspace binary path by default with root target fallback', () => {
     const def = parseCliArgs([], {}, () => false)
-    expect(def.compactBin.endsWith('/anydb/compact/target/debug/anydb-compactd')).toBe(true)
+    expect(def.compactBin.endsWith('/anydb/app/target/debug/anydb-compactd')).toBe(true)
 
     const fallback = resolveDefaultCompactBin((p) =>
       p.endsWith('/anydb/target/debug/anydb-compactd')
     )
     expect(fallback.endsWith('/anydb/target/debug/anydb-compactd')).toBe(true)
-    expect(fallback.endsWith('/compact/target/debug/anydb-compactd')).toBe(false)
+    expect(fallback.endsWith('/app/target/debug/anydb-compactd')).toBe(false)
 
     const both = resolveDefaultCompactBin(() => true)
-    expect(both.endsWith('/anydb/compact/target/debug/anydb-compactd')).toBe(true)
+    expect(both.endsWith('/anydb/app/target/debug/anydb-compactd')).toBe(true)
 
     const overridden = parseCliArgs([], { ANYDB_COMPACTD_BIN: '/custom/compactd' })
     expect(overridden.compactBin).toBe('/custom/compactd')

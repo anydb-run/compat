@@ -3,7 +3,7 @@
 //
 // Schema fields align strictly with `anydb/app/srv/src/config/dir_types.rs`
 // (`#[serde(deny_unknown_fields)]`), `dir.rs`, and
-// `anydb/compact/app/compact/src/config.rs`.
+// `anydb/app/compact/src/config.rs`.
 
 import { randomBytes } from 'node:crypto'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
@@ -242,7 +242,7 @@ const buildNodeFiles = (spec, cluster) => {
 }
 
 // Builds `node.nt` + `compact.nt` for a stateless `anydb-compactd` instance.
-// `compact/app/compact/src/config.rs` requires `consensus.cluster_id > 0`,
+// `app/compact/src/config.rs` requires `consensus.cluster_id > 0`,
 // non-empty `consensus.seed_li`, and all numeric timing fields in `compact.nt`.
 const buildCompactorFiles = (spec, cluster) => {
   const node_nt = {

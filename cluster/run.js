@@ -13,7 +13,7 @@ const REPO_ANYDB_DIR = join(import.meta.dirname, '..', '..', 'anydb'),
   DEFAULT_ANYDBD_BIN = join(REPO_ANYDB_DIR, 'target', 'debug', 'anydbd'),
   DEFAULT_COMPACT_BIN = join(
     REPO_ANYDB_DIR,
-    'compact',
+    'app',
     'target',
     'debug',
     'anydb-compactd'
@@ -26,7 +26,7 @@ const REPO_ANYDB_DIR = join(import.meta.dirname, '..', '..', 'anydb'),
   ),
   DEFAULT_CLI_BIN = join(REPO_ANYDB_DIR, 'target', 'debug', 'anydb')
 
-// Resolves default anydb-compactd binary path, preferring the independent compact workspace output.
+// Resolves default anydb-compactd binary path, preferring the app workspace output.
 export const resolveDefaultCompactBin = (existsFn = existsSync) =>
   !existsFn(DEFAULT_COMPACT_BIN) && existsFn(FALLBACK_COMPACT_BIN)
     ? FALLBACK_COMPACT_BIN
