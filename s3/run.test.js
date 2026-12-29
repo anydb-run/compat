@@ -431,4 +431,72 @@ describe('S3 batch report aggregation and fail-closed execution', () => {
     expect(code).toBe(0)
     expect(suite_calls).toBe(1)
   })
+
+  test('executes external 4-node --dsn-li wiring over real TCP without spawning anydbd', async () => {
+    const server_li = [],
+      seen_requests = []
+
+    for (let i = 0; i < 4; ++i) {
+      const idx = i
+      server_li.push(
+        Bun.serve({
+          hostname: '127.0.0.1',
+          port: 0,
+          fetch(req) {
+            seen_requests.push({ idx, method: req.method, path: new URL(req.url).pathname })
+            return new Response('', {
+              status: 200,
+              headers: { 'x-amz-request-id': `req-node-${idx}` }
+            })
+          }
+        })
+      )
+    }
+
+    try {
+      const dsn_li = server_li
+        .map((s, idx) => `s3://AK000000000000000100000005AABBCCDD:secret${idx}@127.0.0.1:${s.port}`)
+        .join(',')
+      const seen_targets = []
+      const { res: code, text } = await captureStdout(() =>
+        main(['--dsn-li', dsn_li, '--mode', 'multi', '--json'], {}, {
+          runSuite: async ({ endpoint, access_key, secret_key, scope }) => {
+            const { verifyS3Endpoint } = await import('./config.js')
+            const probe = await verifyS3Endpoint(endpoint)
+            seen_targets.push({ endpoint, access_key, secret_key, scope, req_id: probe.request_id })
+            return {
+              scope,
+              endpoint,
+              passed: 381,
+              failed: 0,
+              results: [
+                { group: 'bucket', name: 'test_bucket_head', ok: true, ms: 1 }
+              ]
+            }
+          }
+        })
+      )
+
+      expect(code).toBe(0)
+      const report = JSON.parse(text)
+      expect(report.mode).toBe('multi')
+      expect(report.implemented.total).toBe(458)
+      expect(report.implemented.run).toBe(381)
+      expect(report.implemented.blocked).toBe(77)
+      expect(report.executed).toBe(381 * 4)
+      expect(report.passed).toBe(381 * 4)
+      expect(report.failed).toBe(0)
+      expect(report.skipped).toBe(0)
+      expect(report.multi.target_li.length).toBe(4)
+      expect(seen_targets.map((t) => t.secret_key)).toEqual([
+        'secret0',
+        'secret1',
+        'secret2',
+        'secret3'
+      ])
+      expect(seen_requests.length).toBe(4)
+    } finally {
+      for (const s of server_li) s.stop(true)
+    }
+  })
 })

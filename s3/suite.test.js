@@ -1,6 +1,17 @@
 import { describe, expect, test } from 'bun:test'
-import { SCENARIO_GROUP_MAP, suiteScenarios } from './suite.js'
-import { encodeS3Path, parseS3Error, stripQuotes, xmlEscape, xmlTag, xmlTagAll } from './suite/client.js'
+import { reconcileManifest } from './manifest.js'
+import { SCENARIO_GROUP_MAP, runSuite, suiteScenarios } from './suite.js'
+import {
+  S3Client,
+  encodeS3Path,
+  makeSsecKey,
+  parseS3Error,
+  ssecHeaders,
+  stripQuotes,
+  xmlEscape,
+  xmlTag,
+  xmlTagAll
+} from './suite/client.js'
 
 describe('S3 XML and path helpers', () => {
   test('encodes bucket, nested object key, and query cleanly', () => {
@@ -22,19 +33,107 @@ describe('S3 XML and path helpers', () => {
     expect(xmlEscape(`a&b<c>"d"'e'`)).toBe('a&amp;b&lt;c&gt;&quot;d&quot;&apos;e&apos;')
     expect(stripQuotes('"abc123"')).toBe('abc123')
   })
+
+  test('builds SSE-C key and copy-source headers cleanly', () => {
+    const key = makeSsecKey(7),
+      obj_hdr = ssecHeaders(key),
+      cp_hdr = ssecHeaders(key, true)
+    expect(key.raw.length).toBe(32)
+    expect(obj_hdr['x-amz-server-side-encryption-customer-algorithm']).toBe('AES256')
+    expect(obj_hdr['x-amz-server-side-encryption-customer-key']).toBe(key.key_b64)
+    expect(obj_hdr['x-amz-server-side-encryption-customer-key-md5']).toBe(key.key_md5)
+    expect(cp_hdr['x-amz-copy-source-server-side-encryption-customer-algorithm']).toBe(
+      'AES256'
+    )
+  })
 })
 
-describe('S3 scenario registry', () => {
-  test('exposes non-empty scenario lists across all protocol groups', () => {
-    const all_li = suiteScenarios('all'),
+describe('S3 scenario registry and 1-to-1 manifest reconciliation', () => {
+  test('implements every non-blocked manifest case with matching group and runnable function', () => {
+    const manifest = reconcileManifest(),
+      expected_li = manifest.implemented.entry_li.filter(
+        (e) => e.status === 'run'
+      ),
+      all_li = suiteScenarios('all'),
       name_set = new Set(all_li.map((s) => s.name))
-    expect(all_li.length).toBeGreaterThanOrEqual(15)
-    expect(name_set.size).toBe(all_li.length)
+
+    expect(expected_li.length).toBe(381)
+    expect(all_li.length).toBe(381)
+    expect(name_set.size).toBe(381)
+
+    const expected_map = new Map(expected_li.map((e) => [e.name, e.group])),
+      actual_map = new Map(all_li.map((s) => [s.name, s.group]))
+
+    for (const [name, group] of expected_map.entries()) {
+      expect(actual_map.get(name)).toBe(group)
+    }
+    for (const scenario of all_li) {
+      expect(typeof scenario.run).toBe('function')
+    }
+
     for (const [group, li] of Object.entries(SCENARIO_GROUP_MAP)) {
-      expect(li.length).toBeGreaterThan(0)
+      expect(li.length).toBe(manifest.implemented.summary.by_group[group])
       expect(suiteScenarios(group).every((s) => s.group === group)).toBe(true)
     }
     expect(suiteScenarios('manifest')).toEqual([])
     expect(() => suiteScenarios('unknown')).toThrow('unknown S3 suite scope')
+  })
+
+  test('executes manifest scope without starting a server and probes live HTTP endpoints', async () => {
+    const orig_log = console.log
+    console.log = () => {}
+    try {
+      const summary = await runSuite({
+        endpoint: 'http://127.0.0.1:1',
+        access_key: 'AKTEST',
+        secret_key: 'SKTEST',
+        scope: 'manifest',
+        json: true
+      })
+      expect(summary.implemented.total).toBe(458)
+      expect(summary.implemented.run).toBe(381)
+      expect(summary.implemented.blocked).toBe(77)
+      expect(summary.passed).toBe(0)
+      expect(summary.failed).toBe(0)
+    } finally {
+      console.log = orig_log
+    }
+  })
+
+  test('postForm sends multipart form fields before file part', async () => {
+    let seen_body = ''
+    const server = Bun.serve({
+      hostname: '127.0.0.1',
+      port: 0,
+      async fetch(req) {
+        seen_body = await req.text()
+        return new Response('', {
+          status: 204,
+          headers: { 'x-amz-request-id': 'req-post' }
+        })
+      }
+    })
+    try {
+      const client = new S3Client({
+        endpoint: `http://127.0.0.1:${server.port}`,
+        access_key: 'AKTEST',
+        secret_key: 'SKTEST'
+      })
+      const res = await client.postForm(
+        'test-bkt',
+        [
+          ['key', 'uploads/a.txt'],
+          ['policy', 'abc']
+        ],
+        { name: 'a.txt', content: 'hello-post' }
+      )
+      expect(res.status).toBe(204)
+      expect(seen_body.indexOf('name="key"')).toBeLessThan(
+        seen_body.indexOf('name="file"')
+      )
+      expect(seen_body).toContain('hello-post')
+    } finally {
+      server.stop(true)
+    }
   })
 })
