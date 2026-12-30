@@ -1,15 +1,22 @@
 import { describe, expect, test } from 'bun:test'
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import {
+  ANYDB_REQUEST_ID_RE,
   DEFAULT_PORT,
   DEFAULT_REGION,
   EMPTY_SHA256,
   SCOPE_LI,
+  assertAnyDBProcessCmdline,
+  assertDaemonProcessIdentity,
   awsUriEncode,
   configResolve,
   crc32c,
   deriveSigningKey,
   encodeRootS3AccessKey,
   extractS3AccessKeyFromLog,
+  isAnyDbRequestId,
   parse,
   presignSigV4Url,
   sha256Hex,
@@ -137,7 +144,7 @@ describe('AWS SigV4 signing', () => {
 })
 
 describe('S3 endpoint probe', () => {
-  test('accepts S3 responses with x-amz-request-id and rejects stray HTTP servers', async () => {
+  test('accepts AnyDB request ids and rejects stray or RustFS reference servers', async () => {
     let mode = 's3'
     const server = Bun.serve({
       hostname: '127.0.0.1',
@@ -146,7 +153,19 @@ describe('S3 endpoint probe', () => {
         if (mode === 's3') {
           return new Response('', {
             status: 403,
-            headers: { 'x-amz-request-id': 'req-123' }
+            headers: {
+              'x-amz-request-id': 'req-0000-0000000000000001',
+              'x-amz-err-code': 'AccessDenied'
+            }
+          })
+        }
+        if (mode === 'rustfs') {
+          return new Response('', {
+            status: 403,
+            headers: {
+              server: 'RustFS',
+              'x-amz-request-id': '7c9e6679-7425-40de-944b-e07fc1f90ae7'
+            }
           })
         }
         return new Response('stray', { status: 200 })
@@ -156,14 +175,95 @@ describe('S3 endpoint probe', () => {
       const endpoint = `http://127.0.0.1:${server.port}`
       const ok = await verifyS3Endpoint(endpoint)
       expect(ok.status).toBe(403)
-      expect(ok.request_id).toBe('req-123')
+      expect(ok.request_id).toBe('req-0000-0000000000000001')
+      expect(ok.err_code).toBe('AccessDenied')
+      expect(ok.anydb).toBe(true)
 
       mode = 'stray'
       await expect(verifyS3Endpoint(endpoint)).rejects.toThrow(
-        'without S3 response headers'
+        'is not an AnyDB S3 gateway'
+      )
+
+      mode = 'rustfs'
+      await expect(verifyS3Endpoint(endpoint)).rejects.toThrow(
+        'reference RustFS endpoint'
       )
     } finally {
       server.stop(true)
+    }
+  })
+})
+
+describe('AnyDB process identity assertions', () => {
+  test('recognises AnyDB S3 request ids and rejects UUID reference ids', () => {
+    expect(ANYDB_REQUEST_ID_RE.test('req-0001-000000000000000f')).toBe(true)
+    expect(isAnyDbRequestId('req-0000-0000000000000001')).toBe(true)
+    expect(isAnyDbRequestId('7c9e6679-7425-40de-944b-e07fc1f90ae7')).toBe(
+      false
+    )
+    expect(isAnyDbRequestId('req-node-0')).toBe(false)
+  })
+
+  test('checks /proc cmdlines for anydbd and refuses RustFS or wrappers', () => {
+    const identity = assertAnyDBProcessCmdline(
+      [
+        '/root/rs/any/anydb/target/debug/anydbd',
+        '--s3-listen',
+        '127.0.0.1:9000',
+        ''
+      ].join('\0')
+    )
+    expect(identity.exe).toBe('/root/rs/any/anydb/target/debug/anydbd')
+    expect(() => assertAnyDBProcessCmdline('')).toThrow(
+      'empty process cmdline'
+    )
+    expect(() =>
+      assertAnyDBProcessCmdline(
+        ['/opt/rustfs/rustfs', '--volumes', '/tmp'].join('\0')
+      )
+    ).toThrow('reference RustFS process target')
+    expect(() =>
+      assertAnyDBProcessCmdline(['/usr/bin/bash', '-c', 'sleep 1'].join('\0'))
+    ).toThrow('is not anydbd')
+  })
+
+  test('assertDaemonProcessIdentity verifies owned child pid and expected bin', () => {
+    expect(assertDaemonProcessIdentity(null, '/x/anydbd')).toBe(null)
+    const root = mkdtempSync(join(tmpdir(), 's3-proc-identity-'))
+    try {
+      mkdirSync(join(root, '4242'))
+      writeFileSync(
+        join(root, '4242', 'cmdline'),
+        [
+          '/root/rs/any/anydb/target/debug/anydbd',
+          '--s3-enabled',
+          'true',
+          ''
+        ].join('\0')
+      )
+      const identity = assertDaemonProcessIdentity(
+        { child: { pid: 4242 } },
+        '/root/rs/any/anydb/target/debug/anydbd',
+        root
+      )
+      expect(identity.pid).toBe(4242)
+      expect(identity.exe).toBe('/root/rs/any/anydb/target/debug/anydbd')
+      expect(() =>
+        assertDaemonProcessIdentity(
+          { child: { pid: 4242 } },
+          '/opt/otherd',
+          root
+        )
+      ).toThrow('expected /opt/otherd')
+      expect(() =>
+        assertDaemonProcessIdentity(
+          { child: { pid: 9999 } },
+          '/x/anydbd',
+          root
+        )
+      ).toThrow('identity unavailable')
+    } finally {
+      rmSync(root, { recursive: true, force: true })
     }
   })
 })

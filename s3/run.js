@@ -29,6 +29,7 @@ import {
   DEFAULT_SCOPE,
   SCOPE_LI,
   S3_ENGINE,
+  assertDaemonProcessIdentity,
   configResolve,
   encodeRootS3AccessKey,
   extractS3AccessKeyFromLog
@@ -161,30 +162,107 @@ const normalizeCaseEntry = (item, target) => ({
   ...(item.error ? { error: item.error } : {})
 })
 
+// Resolves the expected case count for one scope from manifest totals.
+export const expectedCountForScope = (totals, scope) => {
+  if (scope === 'manifest') return 0
+  if (scope === 'all') return Number(totals?.implemented?.run ?? 0)
+  return Number(totals?.implemented?.by_group?.[scope] ?? 0)
+}
+
+// Fails closed when one target summary cannot be reconciled case by case.
+const reconcileRunSummary = (summary, expected_count, scope) => {
+  const errors = [],
+    results = Array.isArray(summary?.results) ? summary.results : [],
+    passed = Number(summary?.passed ?? 0),
+    failed = Number(summary?.failed ?? 0)
+
+  if (!Number.isInteger(passed) || passed < 0)
+    errors.push(`invalid passed count: ${summary?.passed}`)
+  if (!Number.isInteger(failed) || failed < 0)
+    errors.push(`invalid failed count: ${summary?.failed}`)
+  if (results.length !== passed + failed)
+    errors.push(
+      `result count ${results.length} does not match passed+failed ${passed + failed}`
+    )
+  if (Number(summary?.skipped ?? 0) !== 0)
+    errors.push(`skipped count is ${summary.skipped}, expected 0`)
+  if (summary?.reconciled === false)
+    errors.push('suite reported unreconciled execution')
+  if (summary?.identity !== undefined && summary.identity?.anydb !== true)
+    errors.push('target identity is not an AnyDB S3 gateway')
+  if (summary?.expected !== undefined) {
+    const expected = Number(summary.expected)
+    if (!Number.isInteger(expected) || expected < 0)
+      errors.push(`invalid expected count: ${summary.expected}`)
+    else if (results.length !== expected)
+      errors.push(
+        `executed ${results.length} cases, expected ${expected} for scope ${scope}`
+      )
+    else if (
+      expected_count !== undefined &&
+      expected_count !== expected
+    )
+      errors.push(
+        `suite expected ${expected} cases, manifest discovered ${expected_count} for scope ${scope}`
+      )
+  }
+
+  const seen = new Set()
+  for (const item of results) {
+    const name = item?.name
+    if (typeof name !== 'string' || name.length === 0) {
+      errors.push('result entry is missing a case name')
+      continue
+    }
+    if (seen.has(name)) errors.push(`duplicate case result: ${name}`)
+    seen.add(name)
+    if (item.skipped === true || item.status === 'skipped')
+      errors.push(`case ${name} was skipped`)
+    if (item.ok !== true && item.ok !== false)
+      errors.push(`case ${name} has a non-boolean result`)
+  }
+  return errors
+}
+
 const aggregateEnvSection = (runs) => {
   if (runs === null) return null
   let passed = 0,
     failed = 0
   const cases = [],
     daemon_errors = [],
+    reconciliation_errors = [],
     target_li = []
 
   for (const run of runs) {
     const run_passed = Number(run.summary?.passed ?? 0),
       run_failed = Number(run.summary?.failed ?? 0),
       run_executed = run_passed + run_failed,
-      run_errors = run.daemon_errors ?? []
+      run_errors = run.daemon_errors ?? [],
+      run_reconcile_errors = (run.reconciliation_errors ?? []).map(
+        (message) => `${run.endpoint}: ${message}`
+      )
 
     passed += run_passed
     failed += run_failed
     daemon_errors.push(...run_errors)
+    reconciliation_errors.push(...run_reconcile_errors)
     target_li.push({
       target: run.endpoint,
+      ...(run.summary?.expected !== undefined
+        ? { expected: run.summary.expected }
+        : {}),
       executed: run_executed,
       passed: run_passed,
       failed: run_failed,
       skipped: 0,
-      daemon_errors: run_errors
+      reconciled: run_reconcile_errors.length === 0,
+      ...(run.process_identity
+        ? { process_pid: run.process_identity.pid }
+        : {}),
+      daemon_errors: run_errors,
+      ...(run_reconcile_errors.length > 0
+        ? { reconciliation_errors: run_reconcile_errors }
+        : {})
     })
     for (const item of run.summary?.results ?? []) {
       cases.push(normalizeCaseEntry(item, run.endpoint))
@@ -196,6 +274,8 @@ const aggregateEnvSection = (runs) => {
     passed,
     failed,
     skipped: 0,
+    reconciled: reconciliation_errors.length === 0,
+    reconciliation_errors,
     daemon_errors,
     target_li,
     cases
@@ -220,6 +300,10 @@ export const summarizeBatchResults = ({
       ...(single?.daemon_errors ?? []),
       ...(multi?.daemon_errors ?? [])
     ],
+    reconciliation_errors = [
+      ...(single?.reconciliation_errors ?? []),
+      ...(multi?.reconciliation_errors ?? [])
+    ],
     cases = [...(single?.cases ?? []), ...(multi?.cases ?? [])]
 
   return {
@@ -231,6 +315,8 @@ export const summarizeBatchResults = ({
     passed,
     failed,
     skipped: 0,
+    reconciled: reconciliation_errors.length === 0,
+    reconciliation_errors,
     daemon_errors,
     single,
     multi,
@@ -246,6 +332,7 @@ const defaultDeps = () => ({
   daemonCrashIn,
   daemonLogErrorLi,
   daemonSignalBind,
+  assertDaemonProcessIdentity,
   runSuite,
   manifestSummary
 })
@@ -269,8 +356,13 @@ const collectDaemonErrors = async (daemon, log_offset, deps) => {
   return crash ? [`panic/crash signature: ${crash}`, ...error_li] : error_li
 }
 
-const executeSingleTarget = async (cfg, { quiet_suite = false } = {}, deps) => {
-  let daemon = null
+const executeSingleTarget = async (
+  cfg,
+  { quiet_suite = false, expected_count } = {},
+  deps
+) => {
+  let daemon = null,
+    process_identity = null
   const unbind = deps.daemonSignalBind(() => daemon)
   try {
     const ensured = await deps.daemonEnsure({
@@ -284,6 +376,7 @@ const executeSingleTarget = async (cfg, { quiet_suite = false } = {}, deps) => {
       password: cfg.password
     })
     daemon = ensured.daemon
+    process_identity = deps.assertDaemonProcessIdentity(daemon, cfg.bin)
     const log_offset = daemon ? deps.daemonLogOffset(daemon.log_path) : 0
     let access_key = cfg.access_key
     if (!access_key && daemon?.log_path) {
@@ -310,7 +403,13 @@ const executeSingleTarget = async (cfg, { quiet_suite = false } = {}, deps) => {
     return {
       endpoint: cfg.endpoint,
       summary,
-      daemon_errors
+      daemon_errors,
+      process_identity,
+      reconciliation_errors: reconcileRunSummary(
+        summary,
+        expected_count,
+        cfg.scope
+      )
     }
   } finally {
     unbind()
@@ -318,13 +417,17 @@ const executeSingleTarget = async (cfg, { quiet_suite = false } = {}, deps) => {
   }
 }
 
-const executeBatchTarget = async (cfg, label, deps) => {
+const executeBatchTarget = async (cfg, label, deps, expected_count) => {
   if (!cfg.json) {
     console.log(`=== [${label}] ${cfg.endpoint} ===`)
   }
   const started = Date.now()
   try {
-    return await executeSingleTarget(cfg, { quiet_suite: cfg.json }, deps)
+    return await executeSingleTarget(
+      cfg,
+      { quiet_suite: cfg.json, expected_count },
+      deps
+    )
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
     return {
@@ -344,7 +447,8 @@ const executeBatchTarget = async (cfg, label, deps) => {
           }
         ]
       },
-      daemon_errors: [message]
+      daemon_errors: [message],
+      reconciliation_errors: []
     }
   }
 }
@@ -352,7 +456,8 @@ const executeBatchTarget = async (cfg, label, deps) => {
 // Executes single and/or multi-node S3 runs and produces the batch report.
 export const runBatch = async (plan, custom_deps = {}) => {
   const deps = { ...defaultDeps(), ...custom_deps },
-    totals = deps.manifestSummary()
+    totals = deps.manifestSummary(),
+    expected_count = expectedCountForScope(totals, plan.scope)
 
   if (plan.scope === 'manifest') {
     const report = summarizeBatchResults({
@@ -374,7 +479,14 @@ export const runBatch = async (plan, custom_deps = {}) => {
   }
 
   const single_runs = plan.single_cfg
-      ? [await executeBatchTarget(plan.single_cfg, 'single', deps)]
+      ? [
+          await executeBatchTarget(
+            plan.single_cfg,
+            'single',
+            deps,
+            expected_count
+          )
+        ]
       : null,
     multi_runs = plan.multi_cfg_li.length > 0 ? [] : null
 
@@ -382,7 +494,12 @@ export const runBatch = async (plan, custom_deps = {}) => {
     for (let idx = 0; idx < plan.multi_cfg_li.length; ++idx) {
       const cfg = plan.multi_cfg_li[idx]
       multi_runs.push(
-        await executeBatchTarget(cfg, `multi ${idx + 1}/${plan.multi_cfg_li.length}`, deps)
+        await executeBatchTarget(
+          cfg,
+          `multi ${idx + 1}/${plan.multi_cfg_li.length}`,
+          deps,
+          expected_count
+        )
       )
     }
   }
@@ -409,9 +526,19 @@ export const runBatch = async (plan, custom_deps = {}) => {
       'anydbd errors logged during S3 run:\n' + report.daemon_errors.join('\n')
     )
   }
+  if (report.reconciliation_errors.length > 0) {
+    console.error(
+      'S3 result reconciliation failed:\n' +
+        report.reconciliation_errors.join('\n')
+    )
+  }
 
   const exit_code =
-    report.failed === 0 && report.daemon_errors.length === 0 ? 0 : 1
+    report.failed === 0 &&
+    report.daemon_errors.length === 0 &&
+    report.reconciliation_errors.length === 0
+      ? 0
+      : 1
   return { exit_code, report }
 }
 
@@ -453,10 +580,21 @@ export const main = async (
   }
 
   try {
-    const { summary, daemon_errors } = await executeSingleTarget(cfg, {}, deps)
+    const {
+      summary,
+      daemon_errors,
+      reconciliation_errors
+    } = await executeSingleTarget(cfg, {}, deps)
     if (daemon_errors.length > 0) {
       console.error(
         'anydbd errors logged during S3 run:\n' + daemon_errors.join('\n')
+      )
+      return 1
+    }
+    if (reconciliation_errors.length > 0) {
+      console.error(
+        'S3 result reconciliation failed:\n' +
+          reconciliation_errors.join('\n')
       )
       return 1
     }

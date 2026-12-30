@@ -425,7 +425,11 @@ describe('S3 batch report aggregation and fail-closed execution', () => {
         suite_calls += 1
         expect(endpoint).toBe('http://127.0.0.1:9000')
         expect(access_key).toBe('AK000000000000000100000005AABBCCDD')
-        return { passed: 1, failed: 0, results: [] }
+        return {
+          passed: 1,
+          failed: 0,
+          results: [{ group: 'bucket', name: 'list_buckets', ok: true, ms: 1 }]
+        }
       }
     })
     expect(code).toBe(0)
@@ -446,7 +450,9 @@ describe('S3 batch report aggregation and fail-closed execution', () => {
             seen_requests.push({ idx, method: req.method, path: new URL(req.url).pathname })
             return new Response('', {
               status: 200,
-              headers: { 'x-amz-request-id': `req-node-${idx}` }
+              headers: {
+                'x-amz-request-id': `req-${idx.toString(16).padStart(4, '0')}-0000000000000001`
+              }
             })
           }
         })
@@ -469,9 +475,17 @@ describe('S3 batch report aggregation and fail-closed execution', () => {
               endpoint,
               passed: 381,
               failed: 0,
-              results: [
-                { group: 'bucket', name: 'test_bucket_head', ok: true, ms: 1 }
-              ]
+              expected: 381,
+              executed: 381,
+              skipped: 0,
+              reconciled: true,
+              identity: { anydb: true, request_id: 'req-0000-0000000000000001' },
+              results: Array.from({ length: 381 }, (_, i) => ({
+                group: 'bucket',
+                name: `test_case_${i}`,
+                ok: true,
+                ms: 1
+              }))
             }
           }
         })
@@ -498,5 +512,81 @@ describe('S3 batch report aggregation and fail-closed execution', () => {
     } finally {
       for (const s of server_li) s.stop(true)
     }
+  })
+
+  test('fails closed when discovered cases and executed results do not reconcile', async () => {
+    const plan = resolveRunPlan(
+        parseRunArgs(['--mode', 'single', '--json']),
+        {}
+      ),
+      { res, err_text } = await silenceErrors(() =>
+        captureStdout(() =>
+          runBatch(plan, {
+            daemonEnsure: async () => ({
+              daemon: { log_path: '/tmp/fake-reconcile.log' }
+            }),
+            daemonStop: async () => {},
+            daemonLogOffset: () => 0,
+            daemonLogText: async () => '',
+            daemonCrashIn: () => '',
+            daemonLogErrorLi: async () => [],
+            daemonSignalBind: () => () => {},
+            manifestSummary: () => ({
+              implemented: { total: 458, run: 381, blocked: 77, by_group: {} }
+            }),
+            runSuite: async ({ endpoint }) => ({
+              scope: 'all',
+              endpoint,
+              expected: 381,
+              executed: 1,
+              passed: 1,
+              failed: 0,
+              skipped: 0,
+              reconciled: false,
+              results: [
+                { group: 'bucket', name: 'list_buckets', ok: true, ms: 2 }
+              ]
+            })
+          })
+        )
+      )
+
+    expect(res.res.exit_code).toBe(1)
+    expect(res.res.report.reconciled).toBe(false)
+    expect(res.res.report.reconciliation_errors.length).toBeGreaterThan(0)
+    expect(res.res.report.reconciliation_errors.join('\n')).toContain(
+      'suite reported unreconciled execution'
+    )
+    expect(err_text).toContain('S3 result reconciliation failed')
+  })
+
+  test('fails closed when the started daemon is not anydbd', async () => {
+    const plan = resolveRunPlan(
+        parseRunArgs(['--mode', 'single', '--json']),
+        {}
+      ),
+      { res, err_text } = await silenceErrors(() =>
+        captureStdout(() =>
+          runBatch(plan, {
+            daemonEnsure: async () => ({
+              daemon: { log_path: '/tmp/fake-identity.log' }
+            }),
+            daemonStop: async () => {},
+            assertDaemonProcessIdentity: () => {
+              throw new Error('refusing reference RustFS process target')
+            },
+            manifestSummary: () => ({
+              implemented: { total: 458, run: 381, blocked: 77, by_group: {} }
+            })
+          })
+        )
+      )
+
+    expect(res.res.exit_code).toBe(1)
+    expect(res.res.report.failed).toBe(1)
+    expect(res.res.report.daemon_errors.join('\n')).toContain(
+      'refusing reference RustFS process target'
+    )
+    expect(err_text).toContain('refusing reference RustFS process target')
   })
 })

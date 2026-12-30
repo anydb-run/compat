@@ -45,8 +45,12 @@ export const runSuite = async ({
       scope,
       implemented: manifest.implemented.summary,
       e2e: manifest.e2e.summary,
+      expected: 0,
+      executed: 0,
       passed: 0,
       failed: 0,
+      skipped: 0,
+      reconciled: true,
       results: []
     }
     if (json) console.log(JSON.stringify(summary, null, 2))
@@ -67,8 +71,8 @@ export const runSuite = async ({
     )
   }
 
-  await verifyS3Endpoint(endpoint)
   const scenario_li = suiteScenarios(scope),
+    identity = await verifyS3Endpoint(endpoint),
     client = new S3Client({ endpoint, access_key, secret_key, region }),
     results = []
 
@@ -110,10 +114,21 @@ export const runSuite = async ({
   const summary = {
     scope,
     endpoint,
+    identity,
     implemented: manifest.implemented.summary,
     e2e: manifest.e2e.summary,
+    expected: scenario_li.length,
+    executed: passed + failed,
     passed,
     failed,
+    skipped: 0,
+    reconciled:
+      results.length === scenario_li.length &&
+      passed + failed === scenario_li.length &&
+      new Set(results.map((item) => item.name)).size === results.length &&
+      scenario_li.every((scenario) =>
+        results.some((item) => item.name === scenario.name)
+      ),
     results
   }
   if (json) console.log(JSON.stringify(summary, null, 2))
