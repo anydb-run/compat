@@ -10,7 +10,8 @@ import {
   stripQuotes,
   xmlEscape,
   xmlTag,
-  xmlTagAll
+  xmlTagAll,
+  xmlUnescape
 } from './suite/client.js'
 
 describe('S3 XML and path helpers', () => {
@@ -31,7 +32,21 @@ describe('S3 XML and path helpers', () => {
       parseS3Error('<Error><Code>NoSuchKey</Code><Message>missing</Message></Error>')
     ).toEqual({ code: 'NoSuchKey', message: 'missing' })
     expect(xmlEscape(`a&b<c>"d"'e'`)).toBe('a&amp;b&lt;c&gt;&quot;d&quot;&apos;e&apos;')
+    expect(xmlUnescape('&quot;a&amp;b&lt;c&gt;d&apos;e&apos;&quot;')).toBe(
+      `"a&b<c>d'e'"`
+    )
     expect(stripQuotes('"abc123"')).toBe('abc123')
+  })
+
+  test('unescapes XML entities in tag values without double escaping', () => {
+    expect(xmlTag('<ETag>&quot;abc&quot;</ETag>', 'ETag')).toBe('"abc"')
+    expect(xmlEscape(xmlTag('<ETag>&quot;abc&quot;</ETag>', 'ETag'))).toBe(
+      '&quot;abc&quot;'
+    )
+    expect(xmlEscape(xmlTag('<ETag>&quot;abc&quot;</ETag>', 'ETag'))).not.toContain(
+      '&amp;quot;'
+    )
+    expect(xmlTagAll('<E>&lt;a&gt;</E><E>&amp;b</E>', 'E')).toEqual(['<a>', '&b'])
   })
 
   test('builds SSE-C key and copy-source headers cleanly', () => {

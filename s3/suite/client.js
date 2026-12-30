@@ -29,12 +29,21 @@ export const xmlEscape = (text) =>
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&apos;')
 
+// Decodes the XML entities commonly emitted by S3 responses.
+export const xmlUnescape = (text) =>
+  String(text)
+    .replaceAll('&quot;', '"')
+    .replaceAll('&apos;', "'")
+    .replaceAll('&lt;', '<')
+    .replaceAll('&gt;', '>')
+    .replaceAll('&amp;', '&')
+
 // Extracts the first inner text of `<tag>...</tag>` from an S3 XML payload.
 export const xmlTag = (xml, tag) => {
   const match = new RegExp(`<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)</${tag}>`).exec(
     String(xml)
   )
-  return match ? match[1] : undefined
+  return match ? xmlUnescape(match[1]) : undefined
 }
 
 // Extracts every inner text occurrence of `<tag>...</tag>` in document order.
@@ -42,7 +51,7 @@ export const xmlTagAll = (xml, tag) => {
   const re = new RegExp(`<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)</${tag}>`, 'g'),
     out = []
   let match
-  while ((match = re.exec(String(xml))) !== null) out.push(match[1])
+  while ((match = re.exec(String(xml))) !== null) out.push(xmlUnescape(match[1]))
   return out
 }
 

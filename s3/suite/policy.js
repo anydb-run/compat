@@ -1009,9 +1009,11 @@ export const policyScenarioLi = [
   {
     name: 'test_object_lock_changing_mode_from_compliance',
     run: async (client) => {
-      const b = await createLockBucket(client, 'p-olcomp'),
-        short_until = futureIso(2_500)
+      const b = await createLockBucket(client, 'p-olcomp')
       await client.putObject(b, 'k.txt', 'compliance')
+      // Generate the short window right before the retention PUT so cluster
+      // round-trip latency does not consume the compliance window.
+      const short_until = futureIso(5_000)
       try {
         assert.equal(
           (
@@ -1032,7 +1034,7 @@ export const policyScenarioLi = [
         assertS3Error(downgrade, 403, 'AccessDenied')
       } finally {
         // Wait for the short COMPLIANCE window to expire so cleanup deletes cleanly.
-        await sleep(2_700)
+        await sleep(5_200)
       }
     }
   },

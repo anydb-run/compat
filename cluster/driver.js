@@ -26,6 +26,10 @@ const PROTECTED_PATH_RE = /^\/(?:etc\/anydb|opt|var\/lib\/anydb|dev\/anydb)(?:\/
   EXIT_LOG_TAIL_BYTES = 2048,
   EXIT_LOG_TAIL_LINES = 30
 
+// Quotes a value as one literal POSIX shell argument, escaping single quotes.
+export const shellQuote = (value) =>
+  `'${String(value).replaceAll("'", "'\\''")}'`
+
 const sleepMs = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 // Reads at most the trailing `maxBytes` / `maxLines` from a daemon log file.
@@ -298,13 +302,13 @@ export class ClusterDriver {
       ready_file =
         spec.role === 'compact' ? join(spec.dataDir, 'ready.flag') : null,
       ready_prefix = ready_file
-        ? `rm -f '${ready_file}' && ANYDB_READY_FILE='${ready_file}' `
+        ? `rm -f ${shellQuote(ready_file)} && ANYDB_READY_FILE=${shellQuote(ready_file)} `
         : '',
       remote_cmd =
-        `${ready_prefix}ANYDB_ADMIN_TOKEN='${this.adminToken}' ` +
-        `ANYDB_POSTGRESQL_PASSWORD='${this.pgPassword}' ` +
-        `nohup '${bin}' --conf-dir '${spec.confDir}' >'${log_path}' 2>&1 & ` +
-        `echo $! >'${pid_file}'`
+        `${ready_prefix}ANYDB_ADMIN_TOKEN=${shellQuote(this.adminToken)} ` +
+        `ANYDB_POSTGRESQL_PASSWORD=${shellQuote(this.pgPassword)} ` +
+        `nohup ${shellQuote(bin)} --conf-dir ${shellQuote(spec.confDir)} >${shellQuote(log_path)} 2>&1 & ` +
+        `echo $! >${shellQuote(pid_file)}`
     const res = this.execSyncFn([
       'ssh',
       '-o',
@@ -372,15 +376,53 @@ export class ClusterDriver {
       const log_res = this.execSyncFn(['docker', 'logs', handle.container])
       stderr_text = log_res.stderr?.toString() ?? ''
     } else {
-      const kill_cmd = `kill -s ${signal} "$(cat '${handle.pidFile}')" 2>/dev/null || true`,
-        res = this.execSyncFn([
-          'ssh',
-          '-o',
-          'BatchMode=yes',
-          handle.target,
-          kill_cmd
-        ])
-      exit_code = res.exitCode ?? 0
+      const run_remote = (cmd) =>
+          this.execSyncFn([
+            'ssh',
+            '-o',
+            'BatchMode=yes',
+            handle.target,
+            cmd
+          ]),
+        quoted_pid_file = shellQuote(handle.pidFile),
+        send_signal = (sig) =>
+          run_remote(
+            `kill -s ${sig} "$(cat ${quoted_pid_file})" 2>/dev/null || true`
+          ),
+        alive_cmd = `kill -0 "$(cat ${quoted_pid_file})" 2>/dev/null`,
+        wait_remote_exit = async (limit_ms) => {
+          const started = Date.now()
+          let virtual_elapsed = 0
+          for (;;) {
+            const probe = run_remote(alive_cmd)
+            if (probe.exitCode !== 0) return true
+            const elapsed = Math.max(Date.now() - started, virtual_elapsed)
+            if (elapsed >= limit_ms) return false
+            const step = Math.min(
+                DEFAULT_POLL_STEP_MS,
+                Math.max(1, limit_ms - elapsed)
+              ),
+              before = Date.now()
+            await this.sleepFn(step)
+            // Injected test sleepers may resolve without advancing wall time.
+            if (Date.now() === before) virtual_elapsed += step
+          }
+        }
+      send_signal(signal)
+      const exited = await wait_remote_exit(timeoutMs)
+      if (exited) {
+        exit_code = kind === 'kill' ? 137 : 0
+      } else if (kind === 'kill') {
+        exit_code = 137
+        stderr_text = `remote process did not exit after SIGKILL within ${timeoutMs}ms`
+      } else {
+        send_signal('SIGKILL')
+        const killed = await wait_remote_exit(timeoutMs)
+        exit_code = 137
+        stderr_text = killed
+          ? `graceful drain timed out after ${timeoutMs}ms; escalated to SIGKILL`
+          : `graceful drain timed out after ${timeoutMs}ms; SIGKILL did not exit remote process`
+      }
     }
 
     handle.alive = false
@@ -497,7 +539,7 @@ export class ClusterDriver {
             '-o',
             'BatchMode=yes',
             handle.target,
-            `test -s '${ready_file}'`
+            `test -s ${shellQuote(ready_file)}`
           ])
           if (res.exitCode === 0) return true
         } else if (
