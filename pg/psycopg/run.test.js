@@ -43,14 +43,7 @@ describe('psycopg runner arguments', () => {
   })
 
   test('--user, --password and --db shape the default DSN', () => {
-    const cfg = configOf([
-      '--user',
-      'alice',
-      '--password',
-      'p w',
-      '--db',
-      'app'
-    ])
+    const cfg = configOf(['--user', 'alice', '--password', 'p w', '--db', 'app'])
     expect(cfg).toMatchObject({
       user: 'alice',
       password: 'p w',
@@ -70,16 +63,7 @@ describe('psycopg runner arguments', () => {
 
   test('flag credentials fill a DSN that omits them', () => {
     const dsn = 'host=10.0.0.5 port=15432',
-      cfg = configOf([
-        '--dsn',
-        dsn,
-        '--password',
-        'realpw',
-        '--user',
-        'alice',
-        '--db',
-        'mydb'
-      ])
+      cfg = configOf(['--dsn', dsn, '--password', 'realpw', '--user', 'alice', '--db', 'mydb'])
     expect(cfg).toMatchObject({
       dsn,
       user: 'alice',
@@ -89,9 +73,9 @@ describe('psycopg runner arguments', () => {
   })
 
   test('--password overrides ANYDB_PASSWORD and the default', () => {
-    expect(
-      configOf(['--password', 'flag-pw'], { ANYDB_PASSWORD: 'env-pw' }).password
-    ).toBe('flag-pw')
+    expect(configOf(['--password', 'flag-pw'], { ANYDB_PASSWORD: 'env-pw' }).password).toBe(
+      'flag-pw'
+    )
     expect(configOf([], { ANYDB_PASSWORD: 'env-pw' }).password).toBe('env-pw')
   })
 
@@ -145,10 +129,7 @@ describe('psycopg runner arguments', () => {
 
 describe('psycopg runner probe endpoint', () => {
   test('--dsn keyword/value resolves the external host and port', () => {
-    const cfg = configOf([
-      '--dsn',
-      'host=10.0.0.5 port=5433 user=anydb dbname=anydb'
-    ])
+    const cfg = configOf(['--dsn', 'host=10.0.0.5 port=5433 user=anydb dbname=anydb'])
     expect(cfg.external).toBe(true)
     expect(cfg.host).toBe('10.0.0.5')
     expect(cfg.port).toBe('5433')
@@ -177,13 +158,7 @@ describe('psycopg runner probe endpoint', () => {
   })
 
   test('--no-start without a DSN probes the requested listener', () => {
-    const cfg = configOf([
-      '--no-start',
-      '--host',
-      '192.0.2.10',
-      '--port',
-      '6432'
-    ])
+    const cfg = configOf(['--no-start', '--host', '192.0.2.10', '--port', '6432'])
     expect(cfg.external).toBe(false)
     expect(cfg.host).toBe('192.0.2.10')
     expect(cfg.port).toBe('6432')
@@ -216,9 +191,7 @@ describe('psycopg runner probe endpoint', () => {
 
   test('URI ignores credentials, database and query', () => {
     expect(
-      dsnEndpoint(
-        'postgresql://anydb:secret@db.example.com:6432/anydb?sslmode=require'
-      )
+      dsnEndpoint('postgresql://anydb:secret@db.example.com:6432/anydb?sslmode=require')
     ).toEqual({ host: 'db.example.com', port: '6432' })
   })
 

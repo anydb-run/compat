@@ -66,15 +66,11 @@ describe('relation SQL', () => {
   })
 
   test('COPY wraps the select', () => {
-    expect(copyCsvSql('SELECT 1')).toBe(
-      'COPY (SELECT 1) TO STDOUT WITH (FORMAT csv)'
-    )
+    expect(copyCsvSql('SELECT 1')).toBe('COPY (SELECT 1) TO STDOUT WITH (FORMAT csv)')
   })
 
   test('catalog SQL targets the requested relation', () => {
-    expect(tableColumnsSql('public.t')).toContain(
-      'attrelid = \'"public"."t"\'::regclass'
-    )
+    expect(tableColumnsSql('public.t')).toContain('attrelid = \'"public"."t"\'::regclass')
     expect(tablePkSql('public.t')).toContain('i.indisprimary')
     expect(tablePkSql('public.t')).toContain('indkey::text')
     expect(
@@ -85,9 +81,7 @@ describe('relation SQL', () => {
       ])
     ).toEqual(['b', 'a'])
     expect(tablePkParse([])).toEqual([])
-    expect(viewColumnSql('pg_stat_gssapi')).toContain(
-      "'pg_catalog.pg_stat_gssapi'::regclass"
-    )
+    expect(viewColumnSql('pg_stat_gssapi')).toContain("'pg_catalog.pg_stat_gssapi'::regclass")
   })
 
   test('drop statements are idempotent', () => {

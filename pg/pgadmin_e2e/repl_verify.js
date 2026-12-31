@@ -21,16 +21,16 @@ import {
 import { pg19CheckRun } from './pg19.js'
 import { tableCount, waitCompare } from './verify.js'
 
-export const SCHEMA_OUT = 'repl_e2e_out',
-  SCHEMA_IN = 'repl_e2e_in',
-  SCHEMA_BI = 'repl_e2e_bi',
+const SCHEMA_OUT = 'repl_e2e_out',
+  SCHEMA_IN = 'repl_e2e_in'
+export const SCHEMA_BI = 'repl_e2e_bi',
   OUT_PUB = 'repl_e2e_out_pub',
   IN_PUB = 'repl_e2e_in_pub',
   OUT_SUB = 'repl_e2e_out_sub',
   IN_SUB = 'repl_e2e_in_sub',
   OUT_SLOT = 'repl_e2e_out_slot',
-  IN_SLOT = 'repl_e2e_in_slot',
-  BI_TABLE = 'bi_rows'
+  IN_SLOT = 'repl_e2e_in_slot'
+const BI_TABLE = 'bi_rows'
 
 // The sync tables exist only to give tablesync several relations to copy in
 // parallel; they also prove that a table with no updates copies correctly.
@@ -77,66 +77,35 @@ export const schemaDdl = (schema) => {
 export const biTableDdl = (schema = SCHEMA_BI) => [
   `DROP SCHEMA IF EXISTS ${quoteIdent(schema)} CASCADE`,
   `CREATE SCHEMA ${quoteIdent(schema)}`,
-  baseTableDdl(
-    schema,
-    BI_TABLE,
-    'id bigint PRIMARY KEY, origin text NOT NULL, payload text'
-  )
+  baseTableDdl(schema, BI_TABLE, 'id bigint PRIMARY KEY, origin text NOT NULL, payload text')
 ]
 
 /** Idempotent safety net when the inbound leg runs without the outbound one. */
-export const biTableEnsureDdl = (schema = SCHEMA_BI) => [
+const biTableEnsureDdl = (schema = SCHEMA_BI) => [
   `CREATE SCHEMA IF NOT EXISTS ${quoteIdent(schema)}`,
   `CREATE TABLE IF NOT EXISTS ${quoteQualified(`${schema}.${BI_TABLE}`)} (` +
     'id bigint PRIMARY KEY, origin text NOT NULL, payload text)'
 ]
 
 export const outTableLi = (schema = SCHEMA_OUT) =>
-  [
-    'orders',
-    'items',
-    'types',
-    'trunc',
-    'sync_a',
-    'sync_b',
-    'sync_c',
-    'sync_d'
-  ].map((name) => `${schema}.${name}`)
+  ['orders', 'items', 'types', 'trunc', 'sync_a', 'sync_b', 'sync_c', 'sync_d'].map(
+    (name) => `${schema}.${name}`
+  )
 
 export const inTableLi = (schema = SCHEMA_IN) =>
-  [
-    'orders',
-    'items',
-    'types',
-    'trunc',
-    'sync_a',
-    'sync_b',
-    'sync_c',
-    'sync_d'
-  ].map((name) => `${schema}.${name}`)
+  ['orders', 'items', 'types', 'trunc', 'sync_a', 'sync_b', 'sync_c', 'sync_d'].map(
+    (name) => `${schema}.${name}`
+  )
 
 export const pubCreateSql = (name, table_li) =>
-  `CREATE PUBLICATION ${quoteIdent(name)} FOR TABLE ${table_li
-    .map(quoteQualified)
-    .join(', ')}`
+  `CREATE PUBLICATION ${quoteIdent(name)} FOR TABLE ${table_li.map(quoteQualified).join(', ')}`
 
-export const subCreateSql = (
-  name,
-  conninfo,
-  publication,
-  slot,
-  extra_li = []
-) => {
-  const option_li = [
-    'copy_data = true',
-    `slot_name = ${quoteLiteral(slot)}`,
-    ...extra_li
-  ]
+export const subCreateSql = (name, conninfo, publication, slot, extra_li = []) => {
+  const option_li = ['copy_data = true', `slot_name = ${quoteLiteral(slot)}`, ...extra_li]
   return (
     `CREATE SUBSCRIPTION ${quoteIdent(name)} CONNECTION ${quoteLiteral(
       conninfo
-    )} PUBLICATION ${quoteIdent(publication)} ` +
-    `WITH (${option_li.join(', ')})`
+    )} PUBLICATION ${quoteIdent(publication)} ` + `WITH (${option_li.join(', ')})`
   )
 }
 
@@ -262,10 +231,7 @@ const dropSubscriptionHard = async (target, name) => {
   if (error === '') return ''
   // The publisher may be unreachable; detach and retry without it.
   await tryExec(target, `ALTER SUBSCRIPTION ${quoteIdent(name)} DISABLE`)
-  await tryExec(
-    target,
-    `ALTER SUBSCRIPTION ${quoteIdent(name)} SET (slot_name = NONE)`
-  )
+  await tryExec(target, `ALTER SUBSCRIPTION ${quoteIdent(name)} SET (slot_name = NONE)`)
   error = await tryExec(target, dropSubscriptionSql(name))
   return error
 }
@@ -283,7 +249,7 @@ const dropSlotHard = async (publisher, slot) =>
  * Returns warnings for best-effort operations; a leftover subscription or slot
  * makes the next run fail, so those are surfaced rather than hidden.
  */
-export const replCleanup = async (tikvd, pg19) => {
+const replCleanup = async (tikvd, pg19) => {
   const warning_li = [],
     note = (where, error) => {
       if (error) warning_li.push(`${where}: ${error.split('\n')[0]}`)
@@ -292,14 +258,8 @@ export const replCleanup = async (tikvd, pg19) => {
   note('drop inbound subscription', await dropSubscriptionHard(tikvd, IN_SUB))
   note('drop outbound slot', await dropSlotHard(tikvd, OUT_SLOT))
   note('drop inbound slot', await dropSlotHard(pg19, IN_SLOT))
-  note(
-    'drop inbound publication',
-    await tryExec(pg19, dropPublicationSql(IN_PUB))
-  )
-  note(
-    'drop outbound publication',
-    await tryExec(tikvd, dropPublicationSql(OUT_PUB))
-  )
+  note('drop inbound publication', await tryExec(pg19, dropPublicationSql(IN_PUB)))
+  note('drop outbound publication', await tryExec(tikvd, dropPublicationSql(OUT_PUB)))
   note(
     'drop metadata table',
     await tryExec(tikvd, 'DROP TABLE IF EXISTS public.pg19_e2e_meta CASCADE')
@@ -311,10 +271,7 @@ export const replCleanup = async (tikvd, pg19) => {
     )
     note(
       `drop ${schema} on anydbd`,
-      await tryExec(
-        tikvd,
-        `DROP SCHEMA IF EXISTS ${quoteIdent(schema)} CASCADE`
-      )
+      await tryExec(tikvd, `DROP SCHEMA IF EXISTS ${quoteIdent(schema)} CASCADE`)
     )
   }
   return warning_li
@@ -340,18 +297,15 @@ const subscriptionProbe = async (target, name) => {
   }
   try {
     const rows = await target.execRows(subscriptionWorkerSql(name))
-    if (rows.length)
-      return { available: true, ready: rows.some((row) => row[0] !== '') }
+    if (rows.length) return { available: true, ready: rows.some((row) => row[0] !== '') }
   } catch {
     // `worker_type` may not exist.
   }
   try {
     const rows = await target.execRows(
-      'SELECT pid::text FROM pg_stat_subscription WHERE subname = ' +
-        quoteLiteral(name)
+      'SELECT pid::text FROM pg_stat_subscription WHERE subname = ' + quoteLiteral(name)
     )
-    if (rows.length)
-      return { available: true, ready: rows.some((row) => row[0] !== '') }
+    if (rows.length) return { available: true, ready: rows.some((row) => row[0] !== '') }
   } catch {
     // Neither subscription view is usable.
   }
@@ -364,12 +318,7 @@ const subscriptionProbe = async (target, name) => {
  * A stock PG 19 with `max_sync_workers_per_subscription >= 2` and several
  * published tables must show more than one table-sync worker at some point.
  */
-export const multiWorkerWatch = async (
-  target,
-  name,
-  timeoutMs = 60000,
-  pollMs = 25
-) => {
+const multiWorkerWatch = async (target, name, timeoutMs = 60000, pollMs = 25) => {
   const deadline = Date.now() + timeoutMs
   let max_sync = 0,
     last_state = []
@@ -379,11 +328,7 @@ export const multiWorkerWatch = async (
       last_state = rows
       const sync_pid = new Set(
         rows
-          .filter(
-            (row) =>
-              row[1] !== '' ||
-              (row[2] ?? '').toLowerCase().includes('table sync')
-          )
+          .filter((row) => row[1] !== '' || (row[2] ?? '').toLowerCase().includes('table sync'))
           .map((row) => row[0])
       )
       max_sync = Math.max(max_sync, sync_pid.size)
@@ -411,18 +356,12 @@ export const multiWorkerWatch = async (
  * subscription catalog, returns `{ready:false, metadata:false}` instead of
  * blocking; the caller then relies on data convergence as the proof.
  */
-const waitSubscription = async (
-  target,
-  name,
-  timeoutMs,
-  allowUnavailable = false
-) => {
+const waitSubscription = async (target, name, timeoutMs, allowUnavailable = false) => {
   const deadline = Date.now() + timeoutMs
   while (Date.now() < deadline) {
     const probe = await subscriptionProbe(target, name)
     if (probe.ready) return { ready: true, metadata: true }
-    if (!probe.available && allowUnavailable)
-      return { ready: false, metadata: false }
+    if (!probe.available && allowUnavailable) return { ready: false, metadata: false }
     await Bun.sleep(500)
   }
   if (allowUnavailable) return { ready: false, metadata: false }
@@ -430,9 +369,7 @@ const waitSubscription = async (
 }
 
 const waitLog = (rows) =>
-  rows
-    .map((item) => `${item.ok ? 'ok' : 'FAIL'} ${item.detail || ''}`.trim())
-    .join('\n')
+  rows.map((item) => `${item.ok ? 'ok' : 'FAIL'} ${item.detail || ''}`.trim()).join('\n')
 
 const outConninfo = (cfg) =>
   conninfoBuild({
@@ -478,7 +415,7 @@ const logProgress = (label, text) => console.log(`  [${label}] ${text}`)
  * Covers initial COPY, multi-worker tablesync, mixed DML, `u64`/`vector`
  * dynamic type negotiation and a stop/start checkpoint recovery.
  */
-export const replOutbound = async (cfg, ctx = {}) => {
+const replOutbound = async (cfg, ctx = {}) => {
   const source = ctx.tikvd ?? dbTargetCreate(cfg.tikvd, 'anydbd'),
     target = ctx.pg19 ?? dbTargetCreate(cfg.pg19, 'pg19'),
     table_li = [...outTableLi(SCHEMA_OUT), `${SCHEMA_BI}.${BI_TABLE}`],
@@ -491,17 +428,11 @@ export const replOutbound = async (cfg, ctx = {}) => {
   logProgress('outbound', 'seeding the publisher before the initial COPY')
   await execSqlLi(source, seedSqlLi(SCHEMA_OUT, 2000))
   await source.exec(pubCreateSql(OUT_PUB, table_li))
-  const watch_promise = multiWorkerWatch(
-    target,
-    OUT_SUB,
-    cfg.repl.timeout * 1000
-  )
+  const watch_promise = multiWorkerWatch(target, OUT_SUB, cfg.repl.timeout * 1000)
   logProgress('outbound', 'creating the subscription with copy_data = true')
   try {
     await target.exec(
-      subCreateSql(OUT_SUB, outConninfo(cfg), OUT_PUB, OUT_SLOT, [
-        "origin = 'none'"
-      ])
+      subCreateSql(OUT_SUB, outConninfo(cfg), OUT_PUB, OUT_SLOT, ["origin = 'none'"])
     )
   } catch (error) {
     throw new Error(
@@ -514,10 +445,7 @@ export const replOutbound = async (cfg, ctx = {}) => {
   const watch = await watch_promise
   report.multi_worker = watch
   await waitSubscription(target, OUT_SUB, cfg.repl.timeout * 1000)
-  logProgress(
-    'outbound',
-    `initial copy ready; max sync workers=${watch.max_sync}`
-  )
+  logProgress('outbound', `initial copy ready; max sync workers=${watch.max_sync}`)
   report.initial = await waitCompare(
     source,
     target,
@@ -562,18 +490,12 @@ export const replOutbound = async (cfg, ctx = {}) => {
   })
   if (cfg.repl.reconnect) {
     const pidSql =
-        'SELECT pid::text FROM pg_stat_subscription WHERE subname = ' +
-        quoteLiteral(OUT_SUB),
+        'SELECT pid::text FROM pg_stat_subscription WHERE subname = ' + quoteLiteral(OUT_SUB),
       before_pid = (await target.execOne(pidSql).catch(() => '')) ?? ''
-    logProgress(
-      'outbound',
-      `stopping ${cfg.pg_container} for checkpoint recovery`
-    )
+    logProgress('outbound', `stopping ${cfg.pg_container} for checkpoint recovery`)
     const stop = await hostRun(['docker', 'stop', '-t', '5', cfg.pg_container])
     if (stop.code !== 0)
-      throw new Error(
-        `docker stop ${cfg.pg_container} failed: ${stop.stderr.trim()}`
-      )
+      throw new Error(`docker stop ${cfg.pg_container} failed: ${stop.stderr.trim()}`)
     const stopped = await hostRun([
       'docker',
       'inspect',
@@ -581,32 +503,21 @@ export const replOutbound = async (cfg, ctx = {}) => {
       '{{.State.Running}}',
       cfg.pg_container
     ])
-    const really_stopped =
-      stopped.code === 0 && stopped.stdout.trim() === 'false'
+    const really_stopped = stopped.code === 0 && stopped.stdout.trim() === 'false'
     await execSqlLi(
       source,
-      dmlSqlLi(
-        SCHEMA_OUT,
-        Math.max(1000, Math.floor(cfg.repl.dml / 10)),
-        cfg.repl.dml
-      )
+      dmlSqlLi(SCHEMA_OUT, Math.max(1000, Math.floor(cfg.repl.dml / 10)), cfg.repl.dml)
     )
     const start = await hostRun(['docker', 'start', cfg.pg_container])
     if (start.code !== 0)
-      throw new Error(
-        `docker start ${cfg.pg_container} failed: ${start.stderr.trim()}`
-      )
+      throw new Error(`docker start ${cfg.pg_container} failed: ${start.stderr.trim()}`)
     await dbWaitReady(target, cfg.repl.timeout * 1000)
     await waitSubscription(target, OUT_SUB, cfg.repl.timeout * 1000)
     const after_pid = (await target.execOne(pidSql).catch(() => '')) ?? ''
     report.reconnect_pid = [before_pid, after_pid]
     report.checks.push({
       id: 'outbound-reconnect-restarted',
-      ok:
-        really_stopped &&
-        before_pid !== '' &&
-        after_pid !== '' &&
-        after_pid !== before_pid,
+      ok: really_stopped && before_pid !== '' && after_pid !== '' && after_pid !== before_pid,
       detail:
         before_pid !== '' && after_pid !== ''
           ? `stopped=${really_stopped}, apply pid ${before_pid} -> ${after_pid}`
@@ -644,9 +555,7 @@ export const replOutbound = async (cfg, ctx = {}) => {
     report.checks.push({
       id: 'outbound-dynamic-type-negotiation',
       ok: rows.every((row) => row.source_oid !== '' && row.target_oid !== ''),
-      detail: rows
-        .map((row) => `${row.name}: ${row.source_oid} -> ${row.target_oid}`)
-        .join(', ')
+      detail: rows.map((row) => `${row.name}: ${row.source_oid} -> ${row.target_oid}`).join(', ')
     })
   } catch (error) {
     report.checks.push({
@@ -657,17 +566,14 @@ export const replOutbound = async (cfg, ctx = {}) => {
   }
   report.elapsed_ms = Date.now() - started
   report.ok = report.checks.every((item) => item.ok)
-  logProgress(
-    'outbound',
-    report.ok ? 'passed' : 'FAILED\n' + waitLog(report.checks)
-  )
+  logProgress('outbound', report.ok ? 'passed' : 'FAILED\n' + waitLog(report.checks))
   return report
 }
 
 /**
  * Inbound: stock PostgreSQL 19 publication -> `anydbd` subscription.
  */
-export const replInbound = async (cfg, ctx = {}) => {
+const replInbound = async (cfg, ctx = {}) => {
   const source = ctx.pg19 ?? dbTargetCreate(cfg.pg19, 'pg19'),
     target = ctx.tikvd ?? dbTargetCreate(cfg.tikvd, 'anydbd'),
     table_li = [...inTableLi(SCHEMA_IN), `${SCHEMA_BI}.${BI_TABLE}`],
@@ -685,9 +591,7 @@ export const replInbound = async (cfg, ctx = {}) => {
   try {
     // `origin = 'none'` is required for zero-loopback: without it the inbound
     // apply worker would replay rows back to their source.
-    await target.exec(
-      subCreateSql(IN_SUB, conninfo, IN_PUB, IN_SLOT, ["origin = 'none'"])
-    )
+    await target.exec(subCreateSql(IN_SUB, conninfo, IN_PUB, IN_SLOT, ["origin = 'none'"]))
   } catch (error) {
     throw new Error(
       `${error.message}\n` +
@@ -696,12 +600,7 @@ export const replInbound = async (cfg, ctx = {}) => {
         '(set PG19_SUB_HOST / PG19_SUB_PORT if needed).'
     )
   }
-  const inbound_ready = await waitSubscription(
-    target,
-    IN_SUB,
-    cfg.repl.timeout * 1000,
-    true
-  )
+  const inbound_ready = await waitSubscription(target, IN_SUB, cfg.repl.timeout * 1000, true)
   report.inbound_metadata = inbound_ready
   report.checks.push({
     id: 'inbound-subscription-metadata',
@@ -743,9 +642,7 @@ export const replInbound = async (cfg, ctx = {}) => {
   try {
     origin =
       (await target.execOne(
-        `SELECT suborigin::text FROM pg_subscription WHERE subname = ${quoteLiteral(
-          IN_SUB
-        )}`
+        `SELECT suborigin::text FROM pg_subscription WHERE subname = ${quoteLiteral(IN_SUB)}`
       )) ?? ''
   } catch (error) {
     origin_error = error.message
@@ -759,10 +656,7 @@ export const replInbound = async (cfg, ctx = {}) => {
   })
   report.elapsed_ms = Date.now() - started
   report.ok = report.checks.every((item) => item.ok)
-  logProgress(
-    'inbound',
-    report.ok ? 'passed' : 'FAILED\n' + waitLog(report.checks)
-  )
+  logProgress('inbound', report.ok ? 'passed' : 'FAILED\n' + waitLog(report.checks))
   return report
 }
 
@@ -773,7 +667,7 @@ export const replInbound = async (cfg, ctx = {}) => {
  * would replay a row back into its origin and either duplicate it or raise a
  * primary-key conflict in the apply worker.
  */
-export const replBidirectional = async (cfg, ctx = {}) => {
+const replBidirectional = async (cfg, ctx = {}) => {
   const tikvd = ctx.tikvd ?? dbTargetCreate(cfg.tikvd, 'anydbd'),
     pg19 = ctx.pg19 ?? dbTargetCreate(cfg.pg19, 'pg19'),
     table = `${SCHEMA_BI}.${BI_TABLE}`,
@@ -782,12 +676,8 @@ export const replBidirectional = async (cfg, ctx = {}) => {
   await waitSubscription(pg19, OUT_SUB, cfg.repl.timeout * 1000)
   await waitSubscription(tikvd, IN_SUB, cfg.repl.timeout * 1000, true)
   const base = await tableCount(tikvd, table)
-  await tikvd.exec(
-    `INSERT INTO ${quoteQualified(table)} VALUES (1, 'tikvd', 'from-tikvd')`
-  )
-  await pg19.exec(
-    `INSERT INTO ${quoteQualified(table)} VALUES (2, 'pg19', 'from-pg19')`
-  )
+  await tikvd.exec(`INSERT INTO ${quoteQualified(table)} VALUES (1, 'tikvd', 'from-tikvd')`)
+  await pg19.exec(`INSERT INTO ${quoteQualified(table)} VALUES (2, 'pg19', 'from-pg19')`)
   const cmp = await waitCompare(
     tikvd,
     pg19,
@@ -812,9 +702,7 @@ export const replBidirectional = async (cfg, ctx = {}) => {
     detail: `expected ${base + 2} rows on each side, got anydbd=${tikvd_count} pg19=${pg19_count}`
   })
   // Update and delete must cross in the opposite direction without replay.
-  await pg19.exec(
-    `UPDATE ${quoteQualified(table)} SET payload = 'updated-on-pg19' WHERE id = 1`
-  )
+  await pg19.exec(`UPDATE ${quoteQualified(table)} SET payload = 'updated-on-pg19' WHERE id = 1`)
   await tikvd.exec(`DELETE FROM ${quoteQualified(table)} WHERE id = 2`)
   const after = await waitCompare(
     tikvd,
@@ -842,20 +730,15 @@ export const replBidirectional = async (cfg, ctx = {}) => {
   })
   report.elapsed_ms = Date.now() - started
   report.ok = report.checks.every((item) => item.ok)
-  logProgress(
-    'bidirectional',
-    report.ok ? 'passed' : 'FAILED\n' + waitLog(report.checks)
-  )
+  logProgress('bidirectional', report.ok ? 'passed' : 'FAILED\n' + waitLog(report.checks))
   return report
 }
 
 const SEVERITY_RE = /\b(ERROR|FATAL|PANIC):/
 
 /** Returns the log sources that can prove "zero PG ERROR lines". */
-export const pgLogSourceLi = (cfg) => {
-  const out_li = [
-    { kind: 'docker', name: cfg.pg_container, label: cfg.pg_container }
-  ]
+const pgLogSourceLi = (cfg) => {
+  const out_li = [{ kind: 'docker', name: cfg.pg_container, label: cfg.pg_container }]
   if (cfg.tikvd.kind === 'docker' && cfg.tikvd.container)
     out_li.push({
       kind: 'docker',
@@ -878,7 +761,7 @@ export const pgLogSourceLi = (cfg) => {
  * the run for a plain log file, so an earlier run's errors do not fail a fresh
  * run.
  */
-export const pgLogErrorLi = async (cfg, since, log_offset = 0) => {
+const pgLogErrorLi = async (cfg, since, log_offset = 0) => {
   const allow = (process.env.PG_E2E_ALLOW_PG_ERROR ?? '')
       .split(',')
       .map((text) => text.trim())
@@ -894,9 +777,7 @@ export const pgLogErrorLi = async (cfg, since, log_offset = 0) => {
         source.name
       ])
       if (code !== 0) {
-        out_li.push(
-          `ERROR: docker logs ${source.name} failed (${code}): ${stderr.trim()}`
-        )
+        out_li.push(`ERROR: docker logs ${source.name} failed (${code}): ${stderr.trim()}`)
         continue
       }
       out_li.push(...`${stdout}\n${stderr}`.split('\n'))
@@ -916,7 +797,7 @@ export const pgLogErrorLi = async (cfg, since, log_offset = 0) => {
 }
 
 /** Captures the current size of a plain log file before a run. */
-export const pgLogOffset = async () => {
+const pgLogOffset = async () => {
   const path = process.env.ANYDBD_LOG_FILE
   if (!path) return 0
   const handle = Bun.file(path)
@@ -935,17 +816,9 @@ export const replRun = async (cfg) => {
     pg19 = dbTargetCreate(cfg.pg19, 'pg19'),
     ctx = { tikvd, pg19 }
   if (cfg.pg19.kind === 'docker') {
-    const state = await hostRun([
-      'docker',
-      'inspect',
-      '-f',
-      '{{.State.Running}}',
-      cfg.pg_container
-    ])
+    const state = await hostRun(['docker', 'inspect', '-f', '{{.State.Running}}', cfg.pg_container])
     if (state.code !== 0 || state.stdout.trim() !== 'true')
-      throw new Error(
-        `${cfg.pg_container} is not running; start it with docker/pg/up.js`
-      )
+      throw new Error(`${cfg.pg_container} is not running; start it with pg/docker/pg/up.js`)
   }
   await dbWaitReady(pg19, Math.min(cfg.repl.timeout * 1000, 30000))
   try {
@@ -1010,9 +883,7 @@ export const replRun = async (cfg) => {
     )
   else logProgress('metadata', `${metadata.length} PG 19 catalog checks passed`)
   const log_source_li = pgLogSourceLi(cfg),
-    has_tikvd_source = log_source_li.some(
-      (source) => source.label !== cfg.pg_container
-    ),
+    has_tikvd_source = log_source_li.some((source) => source.label !== cfg.pg_container),
     outbound = await replOutbound(cfg, ctx),
     inbound = await replInbound(cfg, ctx),
     bidirectional = await replBidirectional(cfg, ctx),

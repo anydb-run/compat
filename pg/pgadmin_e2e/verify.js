@@ -28,26 +28,21 @@ export const chunkValidate = (value, fallback = 2000) => {
   if (value === undefined || value === null) return fallback
   const num = typeof value === 'number' ? value : Number(String(value).trim())
   if (typeof value === 'string' && value.trim() === '')
-    throw new Error(
-      `chunk must be a positive integer, got ${JSON.stringify(value)}`
-    )
+    throw new Error(`chunk must be a positive integer, got ${JSON.stringify(value)}`)
   if (!Number.isFinite(num) || !Number.isInteger(num) || num < 1)
-    throw new Error(
-      `chunk must be a positive integer, got ${JSON.stringify(value)}`
-    )
+    throw new Error(`chunk must be a positive integer, got ${JSON.stringify(value)}`)
   return num
 }
 
 /** Loads column names/types and the primary-key order for one relation. */
 export const tableMetaLoad = async (target, table) => {
-  const column_li = (await target.execRows(tableColumnsSql(table))).map(
-      ([name, type]) => ({ name, type })
-    ),
+  const column_li = (await target.execRows(tableColumnsSql(table))).map(([name, type]) => ({
+      name,
+      type
+    })),
     pk_li = tablePkParse(await target.execRows(tablePkSql(table)))
-  if (column_li.length === 0)
-    throw new Error(`${target.label}: relation ${table} has no columns`)
-  if (pk_li.length === 0)
-    throw new Error(`${target.label}: relation ${table} has no primary key`)
+  if (column_li.length === 0) throw new Error(`${target.label}: relation ${table} has no columns`)
+  if (pk_li.length === 0) throw new Error(`${target.label}: relation ${table} has no primary key`)
   return { table, column_li, pk_li }
 }
 
@@ -72,11 +67,7 @@ const chunkCheck = (left, right, chunk_index, expect_rows) => {
     }
   if (left.digest !== right.digest) {
     let at = 0
-    while (
-      at < left.frame_li.length &&
-      left.frame_li[at] === right.frame_li[at]
-    )
-      ++at
+    while (at < left.frame_li.length && left.frame_li[at] === right.frame_li[at]) ++at
     return {
       ok: false,
       detail:
@@ -98,9 +89,7 @@ const chunkStateCreate = (field_li, algorithm) => {
     add(value_li) {
       this.hasher.add(value_li)
       this.frame_li.push(
-        value_li
-          .map((value, index) => `${field_li[index].name}=${value}`)
-          .join('|')
+        value_li.map((value, index) => `${field_li[index].name}=${value}`).join('|')
       )
       ++this.rows
     },
@@ -155,10 +144,7 @@ export const compareTable = async (source, target, table, opts = {}) => {
     result = { ok: true, rows: 0, chunks: 0, detail: '' }
   try {
     for (;;) {
-      const [left, right] = await Promise.all([
-        leftIter.next(),
-        rightIter.next()
-      ])
+      const [left, right] = await Promise.all([leftIter.next(), rightIter.next()])
       if (left.done || right.done) {
         if (left.done !== right.done)
           result = {
@@ -181,12 +167,7 @@ export const compareTable = async (source, target, table, opts = {}) => {
       rightState.add(right.value)
       ++total
       if (leftState.rows === chunk) {
-        const check = chunkCheck(
-          leftState.result(),
-          rightState.result(),
-          chunk_index,
-          chunk
-        )
+        const check = chunkCheck(leftState.result(), rightState.result(), chunk_index, chunk)
         ++chunk_index
         if (!check.ok) {
           result = {
@@ -207,12 +188,7 @@ export const compareTable = async (source, target, table, opts = {}) => {
   if (result.ok) {
     // Compare the final partial chunk (both sides still hold the same rows
     // because the lockstep loop ended together).
-    const check = chunkCheck(
-      leftState.result(),
-      rightState.result(),
-      chunk_index,
-      chunk
-    )
+    const check = chunkCheck(leftState.result(), rightState.result(), chunk_index, chunk)
     result = {
       ok: check.ok,
       rows: total,
@@ -224,7 +200,7 @@ export const compareTable = async (source, target, table, opts = {}) => {
 }
 
 /** Compares a list of tables, stopping at the first mismatch. */
-export const compareTableLi = async (source, target, table_li, opts = {}) => {
+const compareTableLi = async (source, target, table_li, opts = {}) => {
   const out = []
   for (const table of table_li) {
     const result = await compareTable(source, target, table, opts)
@@ -258,12 +234,9 @@ export const compareTableKeyset = async (source, target, table, opts = {}) => {
   if (source_meta.pk_li.join(',') !== target_meta.pk_li.join(','))
     throw new Error(`${table}: primary key differs`)
   const pageRows = async (endpoint, meta, cursor_li) => {
-      const sql = copyCsvSql(
-        keysetPageSql(meta.table, meta.pk_li, chunk, cursor_li, names)
-      )
+      const sql = copyCsvSql(keysetPageSql(meta.table, meta.pk_li, chunk, cursor_li, names))
       const rows = []
-      for await (const row of csvRecordGen([await endpoint.exec(sql)]))
-        rows.push(row)
+      for await (const row of csvRecordGen([await endpoint.exec(sql)])) rows.push(row)
       return rows
     },
     lastPk = (row, meta) => meta.pk_li.map((name) => row[names.indexOf(name)])
@@ -313,22 +286,14 @@ export const compareTableKeyset = async (source, target, table, opts = {}) => {
       }
     sourceCursor = lastPk(source_row_li.at(-1), source_meta)
     targetCursor = lastPk(target_row_li.at(-1), target_meta)
-    if (!sourceCursor || !targetCursor)
-      throw new Error(`${table}: full page has no keyset cursor`)
+    if (!sourceCursor || !targetCursor) throw new Error(`${table}: full page has no keyset cursor`)
   }
 }
 
-export const tableCount = async (target, table) =>
-  Number(await target.execOne(countSql(table)))
+export const tableCount = async (target, table) => Number(await target.execOne(countSql(table)))
 
 /** Polls a full canonical comparison until it matches or the deadline expires. */
-export const waitCompare = async (
-  source,
-  target,
-  table_li,
-  opts = {},
-  timeoutMs = 120000
-) => {
+export const waitCompare = async (source, target, table_li, opts = {}, timeoutMs = 120000) => {
   const deadline = Date.now() + timeoutMs
   let last = null
   while (Date.now() < deadline) {

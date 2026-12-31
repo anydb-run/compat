@@ -62,9 +62,7 @@ describe('BLAKE3', () => {
     }
     const abc = blake3Create()
     abc.update('abc')
-    expect(abc.digestHex()).toBe(
-      '6437b3ac38465133ffb63b75273a8db548c558465d79db03fd359c6cd5bd9d85'
-    )
+    expect(abc.digestHex()).toBe('6437b3ac38465133ffb63b75273a8db548c558465d79db03fd359c6cd5bd9d85')
   })
 
   test('arbitrary update splits agree and digest is pure', () => {
@@ -72,8 +70,7 @@ describe('BLAKE3', () => {
       whole = blake3Create(),
       split = blake3Create()
     whole.update(bytes)
-    for (let i = 0; i < bytes.length; i += 137)
-      split.update(bytes.subarray(i, i + 137))
+    for (let i = 0; i < bytes.length; i += 137) split.update(bytes.subarray(i, i + 137))
     expect(split.digestHex()).toBe(whole.digestHex())
     expect(whole.digestHex()).toBe(whole.digestHex())
   })
@@ -93,8 +90,7 @@ describe('SipHash-2-4', () => {
       whole = siphash24Create(),
       split = siphash24Create()
     whole.update(bytes)
-    for (let i = 0; i < bytes.length; i += 7)
-      split.update(bytes.subarray(i, i + 7))
+    for (let i = 0; i < bytes.length; i += 7) split.update(bytes.subarray(i, i + 7))
     expect(split.digestHex()).toBe(whole.digestHex())
     expect(whole.digestHex()).toBe(whole.digestHex())
     expect(whole.digestHex()).toHaveLength(16)
@@ -149,36 +145,20 @@ describe('canonical scalar forms', () => {
       expect(canonTimestamp(text)).toBe(expected)
     expect(canonValue('2024-01-01 00:00:01+00', 'timestamptz')).toBe(expected)
     expect(canonValue('2024-01-01 00:00:01.000000', 'timestamp')).toBe(expected)
-    expect(canonValue('2024-01-01T00:00:01Z', 'timestamp with time zone')).toBe(
-      expected
-    )
+    expect(canonValue('2024-01-01T00:00:01Z', 'timestamp with time zone')).toBe(expected)
   })
 
   test('fractional microseconds are normalized', () => {
-    expect(canonTimestamp('2024-01-01 00:00:01.123456+00')).toBe(
-      '2024-01-01T00:00:01.123456Z'
-    )
-    expect(canonTimestamp('2024-01-01T00:00:01.123Z')).toBe(
-      '2024-01-01T00:00:01.123Z'
-    )
-    expect(canonTimestamp('2024-01-01 00:00:01.123000')).toBe(
-      '2024-01-01T00:00:01.123Z'
-    )
-    expect(canonTimestamp('2024-01-01 00:00:01.000000')).toBe(
-      '2024-01-01T00:00:01Z'
-    )
+    expect(canonTimestamp('2024-01-01 00:00:01.123456+00')).toBe('2024-01-01T00:00:01.123456Z')
+    expect(canonTimestamp('2024-01-01T00:00:01.123Z')).toBe('2024-01-01T00:00:01.123Z')
+    expect(canonTimestamp('2024-01-01 00:00:01.123000')).toBe('2024-01-01T00:00:01.123Z')
+    expect(canonTimestamp('2024-01-01 00:00:01.000000')).toBe('2024-01-01T00:00:01Z')
   })
 
   test('explicit offsets are applied before rendering UTC', () => {
-    expect(canonTimestamp('2024-01-01 05:30:01+05:30')).toBe(
-      '2024-01-01T00:00:01Z'
-    )
-    expect(canonTimestamp('2023-12-31 19:00:01-05')).toBe(
-      '2024-01-01T00:00:01Z'
-    )
-    expect(canonTimestamp('2024-01-01 00:00:01+00')).toBe(
-      '2024-01-01T00:00:01Z'
-    )
+    expect(canonTimestamp('2024-01-01 05:30:01+05:30')).toBe('2024-01-01T00:00:01Z')
+    expect(canonTimestamp('2023-12-31 19:00:01-05')).toBe('2024-01-01T00:00:01Z')
+    expect(canonTimestamp('2024-01-01 00:00:01+00')).toBe('2024-01-01T00:00:01Z')
   })
 
   test('preserves null and passes through non-timestamp text', () => {
@@ -210,12 +190,8 @@ describe('row framing', () => {
       { name: 'a', type: 'text' },
       { name: 'b', type: 'text' }
     ]
-    expect(frameRow(field_li, ['a\x1fb', 'c'])).not.toBe(
-      frameRow(field_li, ['a', 'b\x1fc'])
-    )
-    expect(frameRow(field_li, [null, ''])).not.toBe(
-      frameRow(field_li, ['', ''])
-    )
+    expect(frameRow(field_li, ['a\x1fb', 'c'])).not.toBe(frameRow(field_li, ['a', 'b\x1fc']))
+    expect(frameRow(field_li, [null, ''])).not.toBe(frameRow(field_li, ['', '']))
   })
 
   test('row hash normalizes numeric scale and binds the schema', () => {

@@ -23,9 +23,7 @@ export const csvRecordGen = async function* (source) {
   const decoder = new TextDecoder()
   async function* decoded() {
     for await (const chunk of source)
-      yield typeof chunk === 'string'
-        ? chunk
-        : decoder.decode(chunk, { stream: true })
+      yield typeof chunk === 'string' ? chunk : decoder.decode(chunk, { stream: true })
     const tail = decoder.decode()
     if (tail) yield tail
   }

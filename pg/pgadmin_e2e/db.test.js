@@ -15,9 +15,7 @@ import {
 
 describe('environment parsing', () => {
   test('reads KEY=VALUE, comments and quoted values', () => {
-    const env = envParse(
-      '# comment\nPG_PORT=15432\nPGADMIN_PASSWORD="p w"\n\nBAD LINE\nX=\n'
-    )
+    const env = envParse('# comment\nPG_PORT=15432\nPGADMIN_PASSWORD="p w"\n\nBAD LINE\nX=\n')
     expect(env).toEqual({
       PG_PORT: '15432',
       PGADMIN_PASSWORD: 'p w',
@@ -28,9 +26,7 @@ describe('environment parsing', () => {
 
 describe('connection strings', () => {
   test('splits keyword/value fields with quotes and backslash escapes', () => {
-    expect(
-      dsnPairParse("host='a b' port=6543 user=anydb password='p\\'w'")
-    ).toEqual([
+    expect(dsnPairParse("host='a b' port=6543 user=anydb password='p\\'w'")).toEqual([
       ['host', 'a b'],
       ['port', '6543'],
       ['user', 'anydb'],
@@ -39,11 +35,7 @@ describe('connection strings', () => {
   })
 
   test('parses keyword/value and URI DSNs into the endpoint fields', () => {
-    expect(
-      dsnParse(
-        "host=db.internal port=6543 user=alice password='p w' dbname=app"
-      )
-    ).toEqual({
+    expect(dsnParse("host=db.internal port=6543 user=alice password='p w' dbname=app")).toEqual({
       host: 'db.internal',
       port: 6543,
       user: 'alice',
@@ -71,8 +63,7 @@ describe('connection strings', () => {
 
   test('a DSN feeds the anydbd endpoint unless explicit overrides exist', () => {
     const cfg = cfgBuild({
-      ANYDB_DSN:
-        'host=db.internal port=6543 user=alice password=secret dbname=app'
+      ANYDB_DSN: 'host=db.internal port=6543 user=alice password=secret dbname=app'
     })
     expect(cfg.tikvd.host).toBe('db.internal')
     expect(cfg.tikvd.port).toBe(6543)
@@ -90,11 +81,7 @@ describe('configuration', () => {
     expect(cfg.pg_compose_file).toBe(DEFAULT_PG_COMPOSE)
     // Both paths live under compat/pg/docker, not compat/docker.
     expect(DEFAULT_ENV_FILE.endsWith(join('pg', 'docker', '.env'))).toBe(true)
-    expect(
-      DEFAULT_PG_COMPOSE.endsWith(
-        join('pg', 'docker', 'pg', 'docker-compose.yml')
-      )
-    ).toBe(true)
+    expect(DEFAULT_PG_COMPOSE.endsWith(join('pg', 'docker', 'pg', 'docker-compose.yml'))).toBe(true)
     expect(existsSync(DEFAULT_PG_COMPOSE)).toBe(true)
     expect(cfg.pg_container).toBe('anydb-pg')
     expect(cfg.pg19.kind).toBe('docker')
@@ -144,9 +131,7 @@ describe('configuration', () => {
     expect(psql_at).toBeGreaterThan(service_at)
     expect(prefix).toContain('PGPASSWORD=anydb')
     expect(prefix).toContain('-e')
-    expect(psqlPrefixLi({ kind: 'host', host: 'h', port: 1 }, 'h')).toEqual([
-      'psql'
-    ])
+    expect(psqlPrefixLi({ kind: 'host', host: 'h', port: 1 }, 'h')).toEqual(['psql'])
     expect(psqlEnv({ password: 'p', pgoptions: '-c TimeZone=UTC' })).toEqual({
       PGPASSWORD: 'p',
       PGOPTIONS: '-c TimeZone=UTC'

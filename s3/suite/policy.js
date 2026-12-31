@@ -3,13 +3,7 @@
 import assert from 'node:assert/strict'
 import { createHmac } from 'node:crypto'
 import { deriveSigningKey, formatAmzDate } from '../config.js'
-import {
-  assertS3Error,
-  encodeS3Path,
-  sleep,
-  xmlTag,
-  xmlTagAll
-} from './client.js'
+import { assertS3Error, encodeS3Path, sleep, xmlTag, xmlTagAll } from './client.js'
 
 const publicReadPolicy = (bucket) =>
   JSON.stringify({
@@ -30,8 +24,7 @@ const createLockBucket = (client, prefix = 'p-ol') =>
     'x-amz-bucket-object-lock-enabled': 'true'
   })
 
-const futureIso = (offset_ms = 3_600_000) =>
-  new Date(Date.now() + offset_ms).toISOString()
+const futureIso = (offset_ms = 3_600_000) => new Date(Date.now() + offset_ms).toISOString()
 
 const retentionXml = (mode, until_iso) =>
   `<Retention><Mode>${mode}</Mode><RetainUntilDate>${until_iso}</RetainUntilDate></Retention>`
@@ -474,15 +467,8 @@ export const policyScenarioLi = [
           ]
         },
         policy_b64 = Buffer.from(JSON.stringify(policy_obj)).toString('base64'),
-        signing_key = deriveSigningKey(
-          client.secret_key,
-          date_stamp,
-          client.region,
-          's3'
-        ),
-        signature = createHmac('sha256', signing_key)
-          .update(policy_b64)
-          .digest('hex'),
+        signing_key = deriveSigningKey(client.secret_key, date_stamp, client.region, 's3'),
+        signature = createHmac('sha256', signing_key).update(policy_b64).digest('hex'),
         res = await client.postForm(b, [
           ['key', 'uploads/expired.txt'],
           ['bucket', b],
@@ -732,12 +718,7 @@ export const policyScenarioLi = [
         body: legalHoldXml('ON')
       })
       assertS3Error(
-        await client.deleteObject(
-          b,
-          'k.txt',
-          {},
-          `versionId=${encodeURIComponent(vid)}`
-        ),
+        await client.deleteObject(b, 'k.txt', {}, `versionId=${encodeURIComponent(vid)}`),
         403,
         'AccessDenied'
       )
@@ -760,14 +741,7 @@ export const policyScenarioLi = [
         body: legalHoldXml('OFF')
       })
       assert.equal(
-        (
-          await client.deleteObject(
-            b,
-            'k.txt',
-            {},
-            `versionId=${encodeURIComponent(vid)}`
-          )
-        ).status,
+        (await client.deleteObject(b, 'k.txt', {}, `versionId=${encodeURIComponent(vid)}`)).status,
         204
       )
     }
@@ -789,12 +763,7 @@ export const policyScenarioLi = [
         body: legalHoldXml('ON')
       })
       assertS3Error(
-        await client.deleteObject(
-          b,
-          'mp.bin',
-          {},
-          `versionId=${encodeURIComponent(vid)}`
-        ),
+        await client.deleteObject(b, 'mp.bin', {}, `versionId=${encodeURIComponent(vid)}`),
         403,
         'AccessDenied'
       )
@@ -875,11 +844,7 @@ export const policyScenarioLi = [
         (
           await client.request({
             method: 'PUT',
-            path: encodeS3Path(
-              b,
-              'k.txt',
-              `retention&versionId=${encodeURIComponent(v1)}`
-            ),
+            path: encodeS3Path(b, 'k.txt', `retention&versionId=${encodeURIComponent(v1)}`),
             body: retentionXml('GOVERNANCE', futureIso())
           })
         ).status,
@@ -887,11 +852,7 @@ export const policyScenarioLi = [
       )
       const got = await client.request({
         method: 'GET',
-        path: encodeS3Path(
-          b,
-          'k.txt',
-          `retention&versionId=${encodeURIComponent(v1)}`
-        )
+        path: encodeS3Path(b, 'k.txt', `retention&versionId=${encodeURIComponent(v1)}`)
       })
       assert.equal(got.status, 200)
       assert.equal(xmlTag(got.text, 'Mode'), 'GOVERNANCE')
@@ -909,12 +870,7 @@ export const policyScenarioLi = [
         body: retentionXml('GOVERNANCE', futureIso())
       })
       assertS3Error(
-        await client.deleteObject(
-          b,
-          'k.txt',
-          {},
-          `versionId=${encodeURIComponent(vid)}`
-        ),
+        await client.deleteObject(b, 'k.txt', {}, `versionId=${encodeURIComponent(vid)}`),
         403,
         'AccessDenied'
       )
@@ -946,12 +902,7 @@ export const policyScenarioLi = [
       assert.equal(dm.status, 204)
       assert.equal(dm.headers.get('x-amz-delete-marker'), 'true')
       assertS3Error(
-        await client.deleteObject(
-          b,
-          'k.txt',
-          {},
-          `versionId=${encodeURIComponent(vid)}`
-        ),
+        await client.deleteObject(b, 'k.txt', {}, `versionId=${encodeURIComponent(vid)}`),
         403,
         'AccessDenied'
       )
@@ -973,12 +924,7 @@ export const policyScenarioLi = [
         body: retentionXml('GOVERNANCE', futureIso())
       })
       assertS3Error(
-        await client.deleteObject(
-          b,
-          'mp.bin',
-          {},
-          `versionId=${encodeURIComponent(vid)}`
-        ),
+        await client.deleteObject(b, 'mp.bin', {}, `versionId=${encodeURIComponent(vid)}`),
         403,
         'AccessDenied'
       )
@@ -1181,12 +1127,7 @@ export const policyScenarioLi = [
       })
       const vid = await latestVersionId(client, b, 'up.txt')
       assertS3Error(
-        await client.deleteObject(
-          b,
-          'up.txt',
-          {},
-          `versionId=${encodeURIComponent(vid)}`
-        ),
+        await client.deleteObject(b, 'up.txt', {}, `versionId=${encodeURIComponent(vid)}`),
         403,
         'AccessDenied'
       )

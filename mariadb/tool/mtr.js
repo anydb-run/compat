@@ -38,7 +38,7 @@ const IGNORED_DIRECTIVE = new Set([
 ])
 
 // Capability flags the runner advertises to `--require` / `--skip-if`.
-export const ENGINE_FLAG = new Set([
+const ENGINE_FLAG = new Set([
   'anydb',
   'mariadb',
   'mysql',
@@ -57,7 +57,7 @@ export const ENGINE_FLAG = new Set([
 
 // Flags that must never select a test: they gate engine internals or host
 // facilities this compatibility layer does not provide.
-export const UNSUPPORTED_FLAG = new Set([
+const UNSUPPORTED_FLAG = new Set([
   'galera',
   'binlog',
   'rpl',
@@ -155,7 +155,11 @@ export const statementSplit = (text, delimiter = ';') => {
       index += 1
       continue
     }
-    if (ch === '-' && next === '-' && (text[index + 2] === undefined || /\s/.test(text[index + 2]))) {
+    if (
+      ch === '-' &&
+      next === '-' &&
+      (text[index + 2] === undefined || /\s/.test(text[index + 2]))
+    ) {
       line_comment = true
       index += 2
       continue
@@ -196,16 +200,18 @@ const argWordLi = (arg) =>
 
 // Variable expansion inside SQL and `--let` values.
 const expandVars = (text, variables) =>
-  text.replace(/\$\{([A-Za-z_][A-Za-z0-9_]*)\}|\$([A-Za-z_][A-Za-z0-9_]*)/g, (_all, braced, bare) => {
-    const name = braced ?? bare
-    return variables.has(name) ? variables.get(name) : ''
-  })
+  text.replace(
+    /\$\{([A-Za-z_][A-Za-z0-9_]*)\}|\$([A-Za-z_][A-Za-z0-9_]*)/g,
+    (_all, braced, bare) => {
+      const name = braced ?? bare
+      return variables.has(name) ? variables.get(name) : ''
+    }
+  )
 
 // Expands one `--source` path relative to the suite roots.
-export const sourceResolve = (target, file, roots) => {
+const sourceResolve = (target, file, roots) => {
   if (target.startsWith('include/') || target.startsWith('suite/')) {
-    for (const root of roots)
-      if (existsSync(join(root, target))) return join(root, target)
+    for (const root of roots) if (existsSync(join(root, target))) return join(root, target)
   }
   const local = resolve(dirname(file), target)
   return existsSync(local) ? local : null
@@ -252,7 +258,7 @@ export const controlFlowStrip = (text) => {
   return out.join('\n')
 }
 
-export class MtrParser {
+class MtrParser {
   constructor({ roots = [], variables = new Map() } = {}) {
     this.roots = roots
     this.variables = variables
@@ -261,8 +267,7 @@ export class MtrParser {
   }
 
   parseFile(file, overrideText = null) {
-    if (this.seen_li.includes(file))
-      throw new MtrUnsupported(file, 0, 'source cycle')
+    if (this.seen_li.includes(file)) throw new MtrUnsupported(file, 0, 'source cycle')
     this.seen_li.push(file)
     const raw = overrideText ?? readFileSync(file, 'utf8')
     this.parseText(controlFlowStrip(raw), file)
@@ -299,9 +304,7 @@ export class MtrParser {
       applySkip = (directive, arg) => {
         const flag_li = argWordLi(arg)
         if (directive === 'skip-if' || directive === 'skip_if') {
-          const match = flag_li.some(
-            (flag) => ENGINE_FLAG.has(flag) || UNSUPPORTED_FLAG.has(flag)
-          )
+          const match = flag_li.some((flag) => ENGINE_FLAG.has(flag) || UNSUPPORTED_FLAG.has(flag))
           // A flag this engine advertises selects the statement. A flag known
           // to be unsupported is skipped. An unknown flag is left selected so
           // a false skip never hides a real statement.
@@ -330,7 +333,9 @@ export class MtrParser {
           const command = bare_match[1].toLowerCase(),
             command_arg = (bare_match[2] ?? '').trim()
           if (command === 'source') {
-            const target = expandVars(command_arg, this.variables).replace(/^['"]|['"]$/g, '').replace(/;\s*$/, '')
+            const target = expandVars(command_arg, this.variables)
+              .replace(/^['"]|['"]$/g, '')
+              .replace(/;\s*$/, '')
             const path = sourceResolve(target, file, this.roots)
             if (!path) throw new MtrUnsupported(file, index + 1, `source ${target}`)
             this.parseFile(path)
@@ -411,8 +416,7 @@ export class MtrParser {
         }
         if (name === 'let') {
           const match = /^\$?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$/.exec(arg)
-          if (!match)
-            throw new MtrUnsupported(file, index + 1, name)
+          if (!match) throw new MtrUnsupported(file, index + 1, name)
           if (/^`|^query_get_value\s*\(/.test(match[2]))
             throw new MtrUnsupported(file, index + 1, 'let query')
           const value = expandVars(match[2], this.variables)
@@ -422,7 +426,9 @@ export class MtrParser {
         if (name === 'source') {
           flush(statement_meta)
           statement_meta = {}
-          const target = expandVars(arg, this.variables).trim().replace(/^['"]|['"]$/g, '')
+          const target = expandVars(arg, this.variables)
+            .trim()
+            .replace(/^['"]|['"]$/g, '')
           const path = sourceResolve(target, file, this.roots)
           if (!path) throw new MtrUnsupported(file, index + 1, `source ${target}`)
           this.parseFile(path)
@@ -463,8 +469,7 @@ export class MtrParser {
         }
         if (name === 'replace_result') {
           const word_li = argWordLi(arg)
-          if (word_li.length % 2 !== 0)
-            throw new MtrUnsupported(file, index + 1, name)
+          if (word_li.length % 2 !== 0) throw new MtrUnsupported(file, index + 1, name)
           const pair_li = []
           for (let at = 0; at < word_li.length; at += 2)
             pair_li.push([word_li[at], word_li[at + 1]])

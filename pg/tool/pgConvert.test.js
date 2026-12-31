@@ -70,8 +70,7 @@ const manifestEntryLi = (manifest) => [
     ...manifest.tier2_li,
     ...manifest.excluded_li
   ],
-  entryByName = (manifest, name) =>
-    manifestEntryLi(manifest).find((item) => item.name === name)
+  entryByName = (manifest, name) => manifestEntryLi(manifest).find((item) => item.name === name)
 
 describe('manifest coverage', () => {
   test('every SQL suite is classified exactly once', () => {
@@ -97,14 +96,7 @@ describe('manifest coverage', () => {
 
   test('tier1 contains the core SQL suites', () => {
     const tier1_name_li = result.manifest.tier1_li.map((item) => item.name)
-    for (const name of [
-      'select',
-      'join',
-      'aggregates',
-      'window',
-      'with',
-      'copy'
-    ])
+    for (const name of ['select', 'join', 'aggregates', 'window', 'with', 'copy'])
       expect(tier1_name_li).toContain(name)
     expect(new Set(tier1_name_li).size).toBe(tier1_name_li.length)
   })
@@ -114,9 +106,7 @@ describe('manifest coverage', () => {
       name_li = tier2_li.map((item) => item.name),
       subsystem_li = [...new Set(tier2_li.map((item) => item.subsystem))]
     REQUIRED_TIER2_LI.forEach((name) => expect(name_li).toContain(name))
-    REQUIRED_SUBSYSTEM_LI.forEach((subsystem) =>
-      expect(subsystem_li).toContain(subsystem)
-    )
+    REQUIRED_SUBSYSTEM_LI.forEach((subsystem) => expect(subsystem_li).toContain(subsystem))
   })
 
   test('every excluded suite carries a precise reason', () => {
@@ -167,21 +157,13 @@ describe('parallel_schedule ordering', () => {
 
   test('extra and unscheduled suites are tracked', () => {
     expect(result.manifest.schedule.extra_test_li).toContain('numeric_big')
-    expect(entryByName(result.manifest, 'numeric_big').schedule.source).toBe(
-      'extra_tests'
-    )
-    expect(
-      entryByName(result.manifest, 'reindex_catalog').schedule.source
-    ).toBe('unscheduled')
-    expect(
-      entryByName(result.manifest, 'plpgsql').schedule.requires_li
-    ).toContain('test_setup')
+    expect(entryByName(result.manifest, 'numeric_big').schedule.source).toBe('extra_tests')
+    expect(entryByName(result.manifest, 'reindex_catalog').schedule.source).toBe('unscheduled')
+    expect(entryByName(result.manifest, 'plpgsql').schedule.requires_li).toContain('test_setup')
   })
 
   test('resultmap platform overrides are parsed', () => {
-    const resultmap_li = parseResultmap(
-      'float4:out:.*-.*-cygwin.*=float4-misrounded-input.out\n'
-    )
+    const resultmap_li = parseResultmap('float4:out:.*-.*-cygwin.*=float4-misrounded-input.out\n')
     expect(resultmap_li).toEqual([
       {
         test: 'float4',
@@ -222,9 +204,7 @@ COPY t FROM stdin;
   })
 
   test('keeps U& literals and strips psql backslash separators', () => {
-    const unicode_li = splitStatements(
-        "SELECT U&' \\' UESCAPE '!' AS x;\nSELECT 2;\n"
-      ),
+    const unicode_li = splitStatements("SELECT U&' \\' UESCAPE '!' AS x;\nSELECT 2;\n"),
       escape_li = splitStatements("SELECT E'a\\'b';\nSELECT 2;\n"),
       batch_li = splitStatements('SELECT 1\\; SELECT 2\\;')
     expect(unicode_li.length).toBe(2)
@@ -347,25 +327,18 @@ describe('expected output parsing', () => {
         'DETAIL:  drop cascades to table a',
         'drop cascades to table b'
       ]),
-      raw = parseExpectedResult([
-        'DROP FOREIGN DATA WRAPPER x CASCADE;',
-        'DROP LANGUAGE y;'
-      ])
+      raw = parseExpectedResult(['DROP FOREIGN DATA WRAPPER x CASCADE;', 'DROP LANGUAGE y;'])
     expect(notice.kind).toBe('notice')
     expect(notice.line_li).toContain('drop cascades to table b')
     expect(raw.kind).toBe('raw')
   })
 
   test('SQLSTATE inference handles common object errors', () => {
-    expect(
-      inferSqlstate(
-        'ERROR:  duplicate key value violates unique constraint "x"'
-      )
-    ).toBe('23505')
-    expect(inferSqlstate('ERROR:  permission denied for table t')).toBe('42501')
-    expect(inferSqlstate('ERROR:  syntax error at or near "from"')).toBe(
-      '42601'
+    expect(inferSqlstate('ERROR:  duplicate key value violates unique constraint "x"')).toBe(
+      '23505'
     )
+    expect(inferSqlstate('ERROR:  permission denied for table t')).toBe('42501')
+    expect(inferSqlstate('ERROR:  syntax error at or near "from"')).toBe('42601')
     expect(inferSqlstate('ERROR:  role "x" does not exist')).toBe('42704')
     expect(inferSqlstate('ERROR:  relation "x" already exists')).toBe('42P07')
   })
@@ -388,8 +361,7 @@ describe('expected-output pairing', () => {
   test('matches repeated short statements with trailing comments', () => {
     const sql_text = 'RESET x; -- first\nRESET x; -- second\n',
       out_text =
-        'RESET x; -- first\nERROR:  first error\n' +
-        'RESET x; -- second\nERROR:  second error\n',
+        'RESET x; -- first\nERROR:  first error\n' + 'RESET x; -- second\nERROR:  second error\n',
       unit_li = pairUnits(scanUnits(sql_text), out_text)
     expect(unit_li.map((unit) => unit.echo_matched)).toEqual([true, true])
     expect(unit_li[0].result_li.join('\n')).toContain('first error')
@@ -422,9 +394,7 @@ describe('pgbench extraction', () => {
     const account_sql = workloads.data.server_side_sql_li.find(
         (item) => item.table === 'pgbench_accounts'
       ),
-      account_ddl = workloads.ddl.create_li.find(
-        (item) => item.table === 'pgbench_accounts'
-      )
+      account_ddl = workloads.ddl.create_li.find((item) => item.table === 'pgbench_accounts')
     expect(account_sql.sql_template).toContain('generate_series(1, {count})')
     expect(account_sql.count_expr).toBe('100000 * :scale')
     expect(account_ddl.small_sql).toContain('with (fillfactor=100)')
@@ -440,9 +410,7 @@ describe('pgbench extraction', () => {
       select_only = script_li.find((item) => item.name === 'select-only'),
       aid = tpcb.step_li.find((step) => step.var === 'aid'),
       delta = tpcb.step_li.find((step) => step.var === 'delta'),
-      sql_tag_li = tpcb.step_li
-        .filter((step) => step.type === 'sql')
-        .map((step) => step.tag)
+      sql_tag_li = tpcb.step_li.filter((step) => step.type === 'sql').map((step) => step.tag)
     expect(name_li).toEqual(['tpcb-like', 'simple-update', 'select-only'])
     expect(tpcb.transaction).toBe(true)
     expect(simple.transaction).toBe(true)
@@ -498,14 +466,8 @@ describe('generated fixtures', () => {
 
   test('case totals equal the per-suite sums', () => {
     const index = result.index,
-      case_total = result.suite_li.reduce(
-        (sum, suite) => sum + suite.totals.cases,
-        0
-      ),
-      statement_total = result.suite_li.reduce(
-        (sum, suite) => sum + suite.totals.statements,
-        0
-      )
+      case_total = result.suite_li.reduce((sum, suite) => sum + suite.totals.cases, 0),
+      statement_total = result.suite_li.reduce((sum, suite) => sum + suite.totals.statements, 0)
     expect(index.case_totals.cases).toBe(case_total)
     expect(index.case_totals.statements).toBe(statement_total)
     expect(index.case_totals.cases).toBeGreaterThan(0)
@@ -546,9 +508,7 @@ describe('fixture sanity', () => {
     expect(suite.tier).toBe('excluded')
     expect(suite.case_li.length).toBeGreaterThan(0)
     expect(
-      suite.case_li.every(
-        (item) => item.supported === false && item.skip_reason === suite.reason
-      )
+      suite.case_li.every((item) => item.supported === false && item.skip_reason === suite.reason)
     ).toBe(true)
   })
 
@@ -577,9 +537,7 @@ describe('fixture sanity', () => {
 
   test('psql \\copy stdin data is preserved', () => {
     const suite = result.suite_li.find((item) => item.name === 'tsearch'),
-      copy_case = suite.case_li.find(
-        (item) => item.kind === 'meta' && item.data_li?.length
-      )
+      copy_case = suite.case_li.find((item) => item.kind === 'meta' && item.data_li?.length)
     expect(copy_case.meta.command).toBe('copy')
     expect(copy_case.data_li.length).toBe(6)
   })
@@ -598,22 +556,14 @@ describe('fixture sanity', () => {
   })
 
   test('the fixture census matches the SQL directory', () => {
-    const expected_li = readdirSync(SQL_DIR).filter((file) =>
-        file.endsWith('.sql')
-      ),
+    const expected_li = readdirSync(SQL_DIR).filter((file) => file.endsWith('.sql')),
       nameFrom = (dir, ext) =>
         readdirSync(dir)
           .filter((file) => file.endsWith(ext))
           .map((file) => file.slice(0, -ext.length))
           .sort(),
-      expected_name_li = expected_li
-        .map((file) => file.slice(0, -'.sql'.length))
-        .sort()
-    expect(nameFrom(join(FIXTURE_DIR, 'regress'), '.json')).toEqual(
-      expected_name_li
-    )
-    expect(nameFrom(join(result.out, 'regress'), '.json')).toEqual(
-      expected_name_li
-    )
+      expected_name_li = expected_li.map((file) => file.slice(0, -'.sql'.length)).sort()
+    expect(nameFrom(join(FIXTURE_DIR, 'regress'), '.json')).toEqual(expected_name_li)
+    expect(nameFrom(join(result.out, 'regress'), '.json')).toEqual(expected_name_li)
   })
 })

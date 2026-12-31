@@ -1,8 +1,8 @@
 # Official PostgreSQL 19 reference image with anydb_pgext preinstalled.
 #
-# The build context is the repository root (see docker-compose.yml) so the
-# image can copy the standalone pgext workspace and the shared core/int crate
-# it depends on. Dockerfile.dockerignore keeps the rest of the tree out.
+# The build context is this directory (see docker-compose.yml); the anydb
+# workspace is supplied via the named BuildKit context `source`.
+# Dockerfile.dockerignore keeps the rest of this directory out.
 FROM postgres:19
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
@@ -55,11 +55,17 @@ RUN if [ "$ANYDB_PGEXT_BUILD" = "1" ]; then \
     && cargo install cargo-pgrx --version "$PGRX_VERSION" --locked; \
   fi
 
-COPY docker/pg/install-pgext.sh /usr/local/bin/install-pgext
-COPY plugin/pgext/ /opt/anydb/plugin/pgext/
-# core/int inherits workspace.package and workspace.lints from this manifest.
-COPY core/int/ /opt/anydb/core/int/
-COPY Cargo.toml /opt/anydb/Cargo.toml
+COPY install-pgext.sh /usr/local/bin/install-pgext
+COPY --from=source Cargo.toml /opt/anydb/Cargo.toml
+COPY --from=source type/Cargo.toml /opt/anydb/type/Cargo.toml
+COPY --from=source type/core/int/ /opt/anydb/type/core/int/
+COPY --from=source spi/hash/ /opt/anydb/spi/hash/
+COPY --from=source alg/struct/Cargo.toml /opt/anydb/alg/struct/Cargo.toml
+COPY --from=source alg/struct/vec_dist/ /opt/anydb/alg/struct/vec_dist/
+COPY --from=source alg/hash/Cargo.toml /opt/anydb/alg/hash/Cargo.toml
+COPY --from=source alg/hash/byte_hex/ /opt/anydb/alg/hash/byte_hex/
+COPY --from=source alg/hash/crypto_base/ /opt/anydb/alg/hash/crypto_base/
+COPY --from=source plugin/pgext/ /opt/anydb/plugin/pgext/
 RUN chmod +x /usr/local/bin/install-pgext \
   && if [ "$ANYDB_PGEXT_BUILD" = "1" ]; then \
     install-pgext "$ANYDB_PGEXT_DIR"; \
@@ -67,4 +73,4 @@ RUN chmod +x /usr/local/bin/install-pgext \
 
 # The official entrypoint executes every .sql file once, before accepting
 # client connections, on a freshly initialized data directory.
-COPY docker/pg/init/ /docker-entrypoint-initdb.d/
+COPY init/ /docker-entrypoint-initdb.d/

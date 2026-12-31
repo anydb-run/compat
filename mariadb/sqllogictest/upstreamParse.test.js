@@ -4,9 +4,7 @@ import { join } from 'node:path'
 import { fileRecordLoad } from './sltRun.js'
 
 const REPO_ROOT = join(import.meta.dirname, '..', '..', '..'),
-  UPSTREAM =
-    process.env.MARIADB_SLT_UPSTREAM ??
-    join(REPO_ROOT, 'ref', 'suite', 'sqllogictest_rs'),
+  UPSTREAM = process.env.MARIADB_SLT_UPSTREAM ?? join(REPO_ROOT, 'ref', 'suite', 'sqllogictest_rs'),
   UPSTREAM_PRESENT = existsSync(join(UPSTREAM, 'tests'))
 
 // The upstream `harness!` macro only owns `slt/**/*.slt`; every other
@@ -50,36 +48,26 @@ const ENGINE_FILE_LI = [
   'sqllogictest-engines/src/postgres/postgres_extended_test.slt'
 ]
 
-const upstreamFileLi = () =>
-  [...new Bun.Glob('tests/**/*.slt').scanSync({ cwd: UPSTREAM })].sort()
+const upstreamFileLi = () => [...new Bun.Glob('tests/**/*.slt').scanSync({ cwd: UPSTREAM })].sort()
 
 describe('upstream sqllogictest parser regression', () => {
-  test.skipIf(!UPSTREAM_PRESENT)(
-    'every upstream corpus file is classified exactly once',
-    () => {
-      const seen_li = [...PARSE_FILE_LI, ...Object.keys(HARNESS_ONLY)]
-      expect(new Set(seen_li).size).toBe(seen_li.length)
-      expect(seen_li.sort()).toEqual(upstreamFileLi())
-    }
-  )
+  test.skipIf(!UPSTREAM_PRESENT)('every upstream corpus file is classified exactly once', () => {
+    const seen_li = [...PARSE_FILE_LI, ...Object.keys(HARNESS_ONLY)]
+    expect(new Set(seen_li).size).toBe(seen_li.length)
+    expect(seen_li.sort()).toEqual(upstreamFileLi())
+  })
 
-  test.skipIf(!UPSTREAM_PRESENT)(
-    'grammar-compatible upstream files parse into records',
-    () => {
-      for (const file of PARSE_FILE_LI) {
-        const record_li = fileRecordLoad(join(UPSTREAM, file))
-        expect(record_li.length).toBeGreaterThan(0)
-      }
+  test.skipIf(!UPSTREAM_PRESENT)('grammar-compatible upstream files parse into records', () => {
+    for (const file of PARSE_FILE_LI) {
+      const record_li = fileRecordLoad(join(UPSTREAM, file))
+      expect(record_li.length).toBeGreaterThan(0)
     }
-  )
+  })
 
-  test.skipIf(!UPSTREAM_PRESENT)(
-    'harness-only files are rejected by the shared grammar',
-    () => {
-      for (const file of Object.keys(HARNESS_ONLY))
-        expect(() => fileRecordLoad(join(UPSTREAM, file))).toThrow()
-    }
-  )
+  test.skipIf(!UPSTREAM_PRESENT)('harness-only files are rejected by the shared grammar', () => {
+    for (const file of Object.keys(HARNESS_ONLY))
+      expect(() => fileRecordLoad(join(UPSTREAM, file))).toThrow()
+  })
 
   test.skipIf(!UPSTREAM_PRESENT)('engine samples parse into records', () => {
     for (const file of ENGINE_FILE_LI) {

@@ -40,17 +40,11 @@ import { sqlStatementSplit, statementSummary } from './sqlSplit.js'
 const migrationDirList = (dir) => {
   if (!existsSync(dir)) throw new Error(`migration directory is missing: ${dir}`)
   const dir_li = readdirSync(dir, { withFileTypes: true })
-    .filter(
-      (entry) =>
-        entry.isDirectory() &&
-        existsSync(join(dir, entry.name, 'migration.sql'))
-    )
+    .filter((entry) => entry.isDirectory() && existsSync(join(dir, entry.name, 'migration.sql')))
     .map((entry) => entry.name)
     .sort()
   if (dir_li.length !== MIGRATION_CNT) {
-    throw new Error(
-      `expected ${MIGRATION_CNT} migrations, found ${dir_li.length} in ${dir}`
-    )
+    throw new Error(`expected ${MIGRATION_CNT} migrations, found ${dir_li.length} in ${dir}`)
   }
   return dir_li
 }
@@ -107,9 +101,7 @@ const migrationRun = async (url, dir_li, budget_ms) => {
       console.log(`[${index + 1}/${dir_li.length}] ${name} ${ms} ms`)
       if (performance.now() - started > budget_ms) {
         console.error(
-          `migration budget exceeded after ${Math.round(
-            performance.now() - started
-          )} ms`
+          `migration budget exceeded after ${Math.round(performance.now() - started)} ms`
         )
         return [1, ms]
       }
@@ -201,38 +193,21 @@ const main = async () => {
     const log_offset = daemonLogOffset(started.log_path),
       admin_url = cfg.external
         ? cfg.admin_dsn
-        : postgresUrl(
-            cfg.host,
-            cfg.port,
-            cfg.user,
-            cfg.password,
-            cfg.admin_db
-          ),
+        : postgresUrl(cfg.host, cfg.port, cfg.user, cfg.password, cfg.admin_db),
       target_url = cfg.external
         ? cfg.target_dsn
-        : postgresUrl(
-            cfg.host,
-            cfg.port,
-            cfg.user,
-            cfg.password,
-            cfg.dbname
-          )
+        : postgresUrl(cfg.host, cfg.port, cfg.user, cfg.password, cfg.dbname)
     await databaseReset(admin_url, cfg.dbname)
     console.log(`database ${cfg.dbname} recreated from an empty catalog`)
     let cli = cfg.cli
     if (cfg.no_prepare) {
       if (!existsSync(cli)) throw new Error(`Prisma CLI is missing: ${cli}`)
     } else {
-      if (!existsSync(cli) && opt['prisma-cli'])
-        throw new Error(`Prisma CLI is missing: ${cli}`)
+      if (!existsSync(cli) && opt['prisma-cli']) throw new Error(`Prisma CLI is missing: ${cli}`)
       cli = prismaPrepare(cfg.cli)
     }
     const dir_li = migrationDirList(MIGRATION_DIR),
-      [run_code, run_ms] = await migrationRun(
-        target_url,
-        dir_li,
-        MIGRATION_BUDGET_MS
-      )
+      [run_code, run_ms] = await migrationRun(target_url, dir_li, MIGRATION_BUDGET_MS)
     if (run_code !== 0) {
       await failureReport(started.log_path, log_offset)
       return run_code
@@ -243,15 +218,10 @@ const main = async () => {
       await failureReport(started.log_path, log_offset)
       return pull_code
     }
-    const upstream = readFileSync(
-        join(REF_PRISMA_DIR, 'schema.prisma'),
-        'utf8'
-      ),
+    const upstream = readFileSync(join(REF_PRISMA_DIR, 'schema.prisma'), 'utf8'),
       [model_cnt, enum_cnt, diff_li] = schemaCompare(upstream, pulled)
     if (model_cnt !== MODEL_CNT) {
-      console.error(
-        `db pull returned ${model_cnt} models, expected ${MODEL_CNT}`
-      )
+      console.error(`db pull returned ${model_cnt} models, expected ${MODEL_CNT}`)
       return 1
     }
     if (diff_li.length !== 0) {
@@ -259,9 +229,7 @@ const main = async () => {
       for (const line of diff_li) console.error(`  ${line}`)
       return 1
     }
-    console.log(
-      `schema ok: ${model_cnt} models, ${enum_cnt} enums match upstream`
-    )
+    console.log(`schema ok: ${model_cnt} models, ${enum_cnt} enums match upstream`)
     return 0
   } catch (error) {
     console.error(error.message)

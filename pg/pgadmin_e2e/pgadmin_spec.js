@@ -10,7 +10,7 @@ import { daemonLogErrorLi } from '../../lib/daemon.js'
 import { explainJsonCheck } from './explain.js'
 import { quoteLiteral, quoteQualified, viewColumnSql } from './sql.js'
 
-export const ADMIN_SCHEMA = 'public',
+const ADMIN_SCHEMA = 'public',
   ADMIN_TABLE = 'pgadmin_e2e_item',
   ADMIN_INDEX = 'pgadmin_e2e_amount_idx',
   ADMIN_VIEW = 'pgadmin_e2e_view',
@@ -18,22 +18,13 @@ export const ADMIN_SCHEMA = 'public',
   ADMIN_ENUM = 'pgadmin_e2e_mood',
   ADMIN_TRIGGER = 'pgadmin_e2e_trg',
   ADMIN_TRIGGER_FN = 'pgadmin_e2e_trg_fn',
-  ADMIN_ROLE = 'pgadmin_e2e_role',
-  ADMIN_PUB = 'pgadmin_e2e_pub',
-  ADMIN_SUB = 'pgadmin_e2e_sub',
-  ADMIN_DB = 'pgadmin_e2e_db',
-  ADMIN_COLUMN_LI = [
-    'id',
-    'vec',
-    'big',
-    'amount',
-    'label',
-    'gen',
-    'qty',
-    'created'
-  ],
-  ADMIN_RELATION = `${ADMIN_SCHEMA}.${ADMIN_TABLE}`,
-  SLOT_COLUMN_LI = [
+  ADMIN_ROLE = 'pgadmin_e2e_role'
+export const ADMIN_PUB = 'pgadmin_e2e_pub',
+  ADMIN_SUB = 'pgadmin_e2e_sub'
+const ADMIN_DB = 'pgadmin_e2e_db',
+  ADMIN_COLUMN_LI = ['id', 'vec', 'big', 'amount', 'label', 'gen', 'qty', 'created']
+export const ADMIN_RELATION = `${ADMIN_SCHEMA}.${ADMIN_TABLE}`
+const SLOT_COLUMN_LI = [
     'slot_name',
     'plugin',
     'slot_type',
@@ -41,19 +32,10 @@ export const ADMIN_SCHEMA = 'public',
     'restart_lsn',
     'confirmed_flush_lsn'
   ],
-  STAT_SUBSCRIPTION_COLUMN_LI = [
-    'subid',
-    'subname',
-    'worker_type',
-    'pid',
-    'relid',
-    'received_lsn'
-  ]
+  STAT_SUBSCRIPTION_COLUMN_LI = ['subid', 'subname', 'worker_type', 'pid', 'relid', 'received_lsn']
 
 const schemaOid = (schema) =>
-    `(SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = ${quoteLiteral(
-      schema
-    )})`,
+    `(SELECT oid FROM pg_catalog.pg_namespace WHERE nspname = ${quoteLiteral(schema)})`,
   relationOid = (relation) => `${quoteLiteral(relation)}::regclass`,
   relationSql = (relation) => quoteQualified(relation)
 
@@ -67,7 +49,7 @@ export const databaseNodeSql = () =>
   'ORDER BY datname'
 
 /** pgAdmin schemas nodes: `schemas/pg/default/sql/nodes.sql`. */
-export const schemaNodeSql = (schema = '') =>
+const schemaNodeSql = (schema = '') =>
   'SELECT nsp.oid, nsp.nspname AS name, ' +
   "pg_catalog.has_schema_privilege(nsp.oid, 'CREATE') AS can_create, " +
   "pg_catalog.has_schema_privilege(nsp.oid, 'USAGE') AS has_usage " +
@@ -76,7 +58,7 @@ export const schemaNodeSql = (schema = '') =>
   'ORDER BY nspname'
 
 /** pgAdmin tables nodes: `tables/sql/default/nodes.sql`. */
-export const tableNodeSql = (schema = ADMIN_SCHEMA) =>
+const tableNodeSql = (schema = ADMIN_SCHEMA) =>
   'SELECT rel.oid, rel.relname AS name, ' +
   '(SELECT count(*) FROM pg_catalog.pg_trigger ' +
   'WHERE tgrelid=rel.oid AND tgisinternal = FALSE) AS triggercount, ' +
@@ -108,7 +90,7 @@ export const columnNodeSql = (relation = ADMIN_RELATION) =>
   'AND att.attisdropped IS FALSE ORDER BY att.attnum'
 
 /** pgAdmin type nodes: `types/templates/types/pg/sql/default/nodes.sql`. */
-export const typeNodeSql = (schema = ADMIN_SCHEMA) =>
+const typeNodeSql = (schema = ADMIN_SCHEMA) =>
   'SELECT t.oid, t.typname AS name FROM pg_catalog.pg_type t ' +
   'LEFT OUTER JOIN pg_catalog.pg_class ct ON ct.oid=t.typrelid ' +
   "AND ct.relkind <> 'c' " +
@@ -117,7 +99,7 @@ export const typeNodeSql = (schema = ADMIN_SCHEMA) =>
   'ORDER BY t.typname'
 
 /** pgAdmin enum labels: the type node expands into `pg_enum` children. */
-export const enumLabelSql = (type) =>
+const enumLabelSql = (type) =>
   'SELECT e.enumlabel FROM pg_catalog.pg_enum e ' +
   'JOIN pg_catalog.pg_type t ON t.oid=e.enumtypid ' +
   `WHERE t.typname = ${quoteLiteral(type)} ORDER BY e.enumsortorder`
@@ -139,25 +121,25 @@ export const indexNodeSql = (relation = ADMIN_RELATION) =>
   'ORDER BY cls.relname'
 
 /** pgAdmin views nodes: `views/templates/views/pg/default/sql/nodes.sql`. */
-export const viewNodeSql = (schema = ADMIN_SCHEMA) =>
+const viewNodeSql = (schema = ADMIN_SCHEMA) =>
   'SELECT c.oid, c.relname AS name FROM pg_catalog.pg_class c ' +
   `WHERE c.relkind = 'v' AND c.relnamespace = ${schemaOid(schema)} ` +
   'ORDER BY c.relname'
 
 /** pgAdmin triggers nodes: `tables/templates/triggers/sql/pg/default/nodes.sql`. */
-export const triggerNodeSql = (relation = ADMIN_RELATION) =>
+const triggerNodeSql = (relation = ADMIN_RELATION) =>
   'SELECT t.oid, t.tgname AS name, t.tgenabled AS is_enable_trigger ' +
   'FROM pg_catalog.pg_trigger t WHERE NOT t.tgisinternal ' +
   `AND t.tgrelid = ${relationOid(relation)} ORDER BY t.tgname`
 
 /** pgAdmin sequences nodes: `sequences/templates/sequences/sql/default/nodes.sql`. */
-export const sequenceNodeSql = (schema = ADMIN_SCHEMA) =>
+const sequenceNodeSql = (schema = ADMIN_SCHEMA) =>
   'SELECT cl.oid AS oid, cl.relname AS name, cl.relnamespace AS schema ' +
   "FROM pg_catalog.pg_class cl WHERE cl.relkind = 'S' " +
   `AND cl.relnamespace = ${schemaOid(schema)} ORDER BY cl.relname`
 
 /** pgAdmin publications nodes: `publications/pg/default/sql/nodes.sql`. */
-export const publicationNodeSql = () =>
+const publicationNodeSql = () =>
   'SELECT oid, pubname AS name FROM pg_catalog.pg_publication ORDER BY pubname'
 
 /** pgAdmin publication tables: `publications/pg/15_plus/sql/get_tables.sql`. */
@@ -166,7 +148,7 @@ export const publicationTableSql = (pub) =>
   `WHERE pubname = ${quoteLiteral(pub)} ORDER BY schemaname, tablename`
 
 /** pgAdmin subscriptions nodes: `subscriptions/sql/16_plus/nodes.sql`. */
-export const subscriptionNodeSql = () =>
+const subscriptionNodeSql = () =>
   'SELECT oid, sub.subname AS name FROM pg_catalog.pg_subscription sub ' +
   'WHERE sub.subdbid = (SELECT oid FROM pg_catalog.pg_database ' +
   'WHERE datname = pg_catalog.current_database()) ORDER BY subname'
@@ -177,17 +159,17 @@ export const subscriptionPropertySql = (sub) =>
   `FROM pg_catalog.pg_subscription WHERE subname = ${quoteLiteral(sub)}`
 
 /** pgAdmin roles nodes: `roles/templates/roles/sql/default/nodes.sql`. */
-export const roleNodeSql = () =>
+const roleNodeSql = () =>
   'SELECT r.oid, r.rolname, r.rolcanlogin, r.rolsuper ' +
   'FROM pg_catalog.pg_roles r ORDER BY r.rolcanlogin, r.rolname'
 
 /** `pg_settings` is also exposed as `pg_show_all_settings()`. */
-export const settingSql = (name) =>
+const settingSql = (name) =>
   'SELECT name, setting FROM pg_catalog.pg_show_all_settings() ' +
   `WHERE name = ${quoteLiteral(name)}`
 
 /** pgAdmin primary-key index classification join. */
-export const constraintJoinSql = (relation = ADMIN_RELATION) =>
+const constraintJoinSql = (relation = ADMIN_RELATION) =>
   'SELECT count(*) FROM pg_index idx ' +
   'JOIN pg_class cls ON cls.oid = indexrelid ' +
   'LEFT JOIN pg_depend dep ON (dep.classid = cls.tableoid ' +
@@ -199,54 +181,49 @@ export const constraintJoinSql = (relation = ADMIN_RELATION) =>
   `WHERE indrelid = ${relationOid(relation)} AND contype = 'p'`
 
 /** pgAdmin constraint dependency join. */
-export const dependSql = (relation = ADMIN_RELATION) =>
+const dependSql = (relation = ADMIN_RELATION) =>
   'SELECT count(*) FROM pg_depend d ' +
   'JOIN pg_constraint c ON c.oid = d.refobjid ' +
   'JOIN pg_class i ON i.oid = d.objid ' +
   `WHERE c.conrelid = ${relationOid(relation)} AND d.deptype = 'i'`
 
 /** A system catalog row must be visible through `pg_class`. */
-export const systemClassSql = (name, oid) =>
+const systemClassSql = (name, oid) =>
   'SELECT count(*) FROM pg_catalog.pg_class ' +
   `WHERE relname = ${quoteLiteral(name)} AND oid = ${Number(oid)}`
 
 /** `pg_trigger.tgfoid` must resolve to the trigger function in `pg_proc`. */
-export const triggerProcSql = (trigger) =>
+const triggerProcSql = (trigger) =>
   'SELECT count(*) FROM pg_catalog.pg_trigger t ' +
   'JOIN pg_catalog.pg_proc p ON p.oid = t.tgfoid ' +
   `WHERE t.tgname = ${quoteLiteral(trigger)} AND NOT t.tgisinternal`
 
 /** PG 19 sequence discovery must report no replicated sequences. */
-export const sequenceDiscoverySql = (pub) =>
+const sequenceDiscoverySql = (pub) =>
   'SELECT DISTINCT P.pubname AS pubname FROM pg_publication P, ' +
   'LATERAL pg_get_publication_sequences(P.pubname) GPS ' +
   'JOIN pg_subscription_rel PS ON (GPS.relid = PS.srrelid), ' +
   'pg_class C JOIN pg_namespace N ON (N.oid = C.relnamespace) ' +
   `WHERE C.oid = GPS.relid AND P.pubname IN (${quoteLiteral(pub)})`
 
-export const statioIndexSql = (relation = ADMIN_RELATION) =>
-  'SELECT count(*) FROM pg_statio_all_indexes ' +
-  `WHERE relid = ${relationOid(relation)}`
+const statioIndexSql = (relation = ADMIN_RELATION) =>
+  'SELECT count(*) FROM pg_statio_all_indexes ' + `WHERE relid = ${relationOid(relation)}`
 
 export const EXPLAIN_JSON_SQL =
-    'EXPLAIN (FORMAT JSON) SELECT * FROM ' +
-    `${relationSql(ADMIN_RELATION)} ORDER BY id`,
+    'EXPLAIN (FORMAT JSON) SELECT * FROM ' + `${relationSql(ADMIN_RELATION)} ORDER BY id`,
   EXPLAIN_TIKV_SQL =
     'EXPLAIN (ANALYZE, TIKV, FORMAT JSON) SELECT * FROM ' +
     `${relationSql(ADMIN_RELATION)} ORDER BY id`
 
 /** Flattens the first cell of every row. */
-export const columnValueLi = (row_li) => row_li.map((row) => row[0])
+const columnValueLi = (row_li) => row_li.map((row) => row[0])
 
 /** Reports whether one column carries `name` in any row. */
-export const rowNamePresent = (row_li, name, index = 0) =>
-  row_li.some((row) => row[index] === name)
+const rowNamePresent = (row_li, name, index = 0) => row_li.some((row) => row[index] === name)
 
 /** Returns the required names missing from one result column. */
 export const missingNameLi = (row_li, required_li, index = 0) => {
-  const found = new Set(
-    row_li.map((row) => row[index]).filter((name) => Boolean(name))
-  )
+  const found = new Set(row_li.map((row) => row[index]).filter((name) => Boolean(name)))
   return required_li.filter((name) => !found.has(name))
 }
 
@@ -301,8 +278,7 @@ export const setupSqlLi = () => [
   `DROP ROLE IF EXISTS ${quoteQualified(ADMIN_ROLE)}`,
   `DROP PUBLICATION IF EXISTS ${quoteQualified(ADMIN_PUB)}`,
   `DROP DATABASE IF EXISTS ${quoteQualified(ADMIN_DB)}`,
-  `CREATE TYPE ${quoteQualified(`${ADMIN_SCHEMA}.${ADMIN_ENUM}`)} ` +
-    "AS ENUM ('low', 'high')",
+  `CREATE TYPE ${quoteQualified(`${ADMIN_SCHEMA}.${ADMIN_ENUM}`)} ` + "AS ENUM ('low', 'high')",
   `CREATE TABLE ${quoteQualified(ADMIN_RELATION)} (` +
     'id bigint PRIMARY KEY, vec vector, big u64, ' +
     'amount numeric(12,4) NOT NULL, label text NOT NULL, ' +
@@ -337,7 +313,7 @@ export const setupSqlLi = () => [
   `ANALYZE ${quoteQualified(ADMIN_RELATION)}`
 ]
 
-export const setupAdminFixture = async (target) => {
+const setupAdminFixture = async (target) => {
   for (const sql of setupSqlLi()) await target.exec(sql)
 }
 
@@ -360,11 +336,7 @@ const queryToolRun = async (target, check_li) => {
     )
   )
   await checkRun(check_li, 'query-any-array', () =>
-    scalarCheck(
-      target,
-      `SELECT 2 = ANY(ARRAY(SELECT id FROM ${relationSql(ADMIN_RELATION)}))`,
-      't'
-    )
+    scalarCheck(target, `SELECT 2 = ANY(ARRAY(SELECT id FROM ${relationSql(ADMIN_RELATION)}))`, 't')
   )
   await checkRun(check_li, 'query-all-array', () =>
     scalarCheck(
@@ -378,9 +350,7 @@ const queryToolRun = async (target, check_li) => {
   )
   await checkRun(check_li, 'query-to-hex', async () => {
     const row = (
-      await target.execRows(
-        "SELECT to_hex(255::bigint), lpad(to_hex(255::bigint), 4, '0')"
-      )
+      await target.execRows("SELECT to_hex(255::bigint), lpad(to_hex(255::bigint), 4, '0')")
     )[0]
     return {
       ok: row?.[0] === 'ff' && row?.[1] === '00ff',
@@ -421,17 +391,13 @@ const objectTreeRun = async (target, cfg, check_li) => {
   await checkRun(check_li, 'tree-schemas', () =>
     nameCheck(target, schemaNodeSql(ADMIN_SCHEMA), ADMIN_SCHEMA, 1)
   )
-  await checkRun(check_li, 'tree-tables', () =>
-    nameCheck(target, tableNodeSql(), ADMIN_TABLE, 1)
-  )
+  await checkRun(check_li, 'tree-tables', () => nameCheck(target, tableNodeSql(), ADMIN_TABLE, 1))
   await checkRun(check_li, 'tree-columns', async () => {
     const row_li = await target.execRows(columnNodeSql()),
       missing_li = missingNameLi(row_li, ADMIN_COLUMN_LI)
     return {
       ok: missing_li.length === 0,
-      detail: missing_li.length
-        ? `missing ${missing_li.join(', ')}`
-        : `${row_li.length} column(s)`
+      detail: missing_li.length ? `missing ${missing_li.join(', ')}` : `${row_li.length} column(s)`
     }
   })
   await checkRun(check_li, 'tree-column-types', async () => {
@@ -446,18 +412,12 @@ const objectTreeRun = async (target, cfg, check_li) => {
     requiredNameCheck(target, typeNodeSql(), [ADMIN_ENUM, 'vector', 'u64'], 1)
   )
   await checkRun(check_li, 'tree-enum-labels', async () => {
-    const value_li = columnValueLi(
-        await target.execRows(enumLabelSql(ADMIN_ENUM))
-      ),
+    const value_li = columnValueLi(await target.execRows(enumLabelSql(ADMIN_ENUM))),
       ok = value_li.join(',') === 'low,high'
     return { ok, detail: value_li.join(',') }
   })
-  await checkRun(check_li, 'tree-indexes', () =>
-    nameCheck(target, indexNodeSql(), ADMIN_INDEX, 1)
-  )
-  await checkRun(check_li, 'tree-views', () =>
-    nameCheck(target, viewNodeSql(), ADMIN_VIEW, 1)
-  )
+  await checkRun(check_li, 'tree-indexes', () => nameCheck(target, indexNodeSql(), ADMIN_INDEX, 1))
+  await checkRun(check_li, 'tree-views', () => nameCheck(target, viewNodeSql(), ADMIN_VIEW, 1))
   await checkRun(check_li, 'tree-triggers', () =>
     nameCheck(target, triggerNodeSql(), ADMIN_TRIGGER, 1)
   )
@@ -477,26 +437,16 @@ const objectTreeRun = async (target, cfg, check_li) => {
   await checkRun(check_li, 'tree-subscriptions', () =>
     nameCheck(target, subscriptionNodeSql(), ADMIN_SUB, 1)
   )
-  await checkRun(check_li, 'tree-roles', () =>
-    nameCheck(target, roleNodeSql(), ADMIN_ROLE, 1)
-  )
+  await checkRun(check_li, 'tree-roles', () => nameCheck(target, roleNodeSql(), ADMIN_ROLE, 1))
 }
 
 const explainRun = async (target, check_li) => {
   await checkRun(check_li, 'explain-json', async () => {
-    const result = explainJsonCheck(
-      await target.exec(EXPLAIN_JSON_SQL),
-      false,
-      false
-    )
+    const result = explainJsonCheck(await target.exec(EXPLAIN_JSON_SQL), false, false)
     return { ok: true, detail: `${result.nodeCount} plan node(s)` }
   })
   await checkRun(check_li, 'explain-tikv-json', async () => {
-    const result = explainJsonCheck(
-      await target.exec(EXPLAIN_TIKV_SQL),
-      true,
-      true
-    )
+    const result = explainJsonCheck(await target.exec(EXPLAIN_TIKV_SQL), true, true)
     return {
       ok: result.tikvMarker,
       detail: `${result.nodeCount} plan node(s), tikv=${result.tikvMarker}`
@@ -517,32 +467,22 @@ const subscriptionRun = async (target, check_li) => {
   await checkRun(check_li, 'subscription-replication-slot', () =>
     scalarCheck(
       target,
-      'SELECT count(*) FROM pg_replication_slots ' +
-        `WHERE slot_name = ${quoteLiteral(ADMIN_SUB)}`,
+      'SELECT count(*) FROM pg_replication_slots ' + `WHERE slot_name = ${quoteLiteral(ADMIN_SUB)}`,
       '0'
     )
   )
   await checkRun(check_li, 'subscription-stat-view', () =>
     scalarCheck(
       target,
-      'SELECT count(*) FROM pg_stat_subscription ' +
-        `WHERE subname = ${quoteLiteral(ADMIN_SUB)}`,
+      'SELECT count(*) FROM pg_stat_subscription ' + `WHERE subname = ${quoteLiteral(ADMIN_SUB)}`,
       '0'
     )
   )
   await checkRun(check_li, 'subscription-slot-columns', () =>
-    requiredNameCheck(
-      target,
-      viewColumnSql('pg_replication_slots'),
-      SLOT_COLUMN_LI
-    )
+    requiredNameCheck(target, viewColumnSql('pg_replication_slots'), SLOT_COLUMN_LI)
   )
   await checkRun(check_li, 'subscription-stat-columns', () =>
-    requiredNameCheck(
-      target,
-      viewColumnSql('pg_stat_subscription'),
-      STAT_SUBSCRIPTION_COLUMN_LI
-    )
+    requiredNameCheck(target, viewColumnSql('pg_stat_subscription'), STAT_SUBSCRIPTION_COLUMN_LI)
   )
 }
 
@@ -551,9 +491,7 @@ const catalogRegressionRun = async (target, cfg, check_li) => {
     const value = Number(sqlScalar(await target.execOne(statioIndexSql())))
     return { ok: value > 0, detail: `${value} index row(s)` }
   })
-  await checkRun(check_li, 'catalog-constraint-depend', () =>
-    scalarCheck(target, dependSql(), '1')
-  )
+  await checkRun(check_li, 'catalog-constraint-depend', () => scalarCheck(target, dependSql(), '1'))
   await checkRun(check_li, 'catalog-system-class', () =>
     scalarCheck(target, systemClassSql('pg_constraint', 2606), '1')
   )
@@ -577,8 +515,7 @@ const catalogRegressionRun = async (target, cfg, check_li) => {
     await target.exec(`DROP ROLE IF EXISTS ${quoteQualified(ADMIN_ROLE)}`)
     const value = sqlScalar(
       await target.execOne(
-        'SELECT count(*) FROM pg_roles ' +
-          `WHERE rolname = ${quoteLiteral(ADMIN_ROLE)}`
+        'SELECT count(*) FROM pg_roles ' + `WHERE rolname = ${quoteLiteral(ADMIN_ROLE)}`
       )
     )
     await target.exec(`CREATE ROLE ${quoteQualified(ADMIN_ROLE)} LOGIN`)
@@ -624,10 +561,9 @@ export const pgadminRun = async (cfg) => {
     report.error = error.message
   } finally {
     if (cfg.admin?.log_file) {
-      const error_li = await daemonLogErrorLi(
-        cfg.admin.log_file,
-        cfg.admin.log_offset ?? 0
-      ).catch((error) => [error.message])
+      const error_li = await daemonLogErrorLi(cfg.admin.log_file, cfg.admin.log_offset ?? 0).catch(
+        (error) => [error.message]
+      )
       check_li.push({
         id: 'admin-log-zero-errors',
         ok: error_li.length === 0,

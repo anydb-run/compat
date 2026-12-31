@@ -10,12 +10,7 @@
 import { existsSync, mkdirSync, mkdtempSync, renameSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import {
-  REPO_ROOT,
-  daemonEnsure,
-  daemonSignalBind,
-  daemonStop
-} from '../../lib/daemon.js'
+import { REPO_ROOT, daemonEnsure, daemonSignalBind, daemonStop } from '../../lib/daemon.js'
 import {
   JAR_NAME,
   JAR_SHA256,
@@ -83,10 +78,7 @@ const runInherit = async (argv, cwd, env) => {
     return downloadJar(join(dir, 'lib', JAR_NAME))
   },
   compile = (jar, out_dir) =>
-    runInherit(
-      ['javac', '-encoding', 'UTF-8', '-cp', jar, '-d', out_dir, SUITE],
-      DIR
-    )
+    runInherit(['javac', '-encoding', 'UTF-8', '-cp', jar, '-d', out_dir, SUITE], DIR)
 
 export { jarInstall, sha256Of }
 
@@ -136,14 +128,10 @@ const main = async () => {
     ).daemon
     out_dir = mkdtempSync(join(tmpdir(), 'anydb-pgjdbc-classes-'))
     if ((await compile(jar, out_dir)) !== 0) return 1
-    return await runInherit(
-      [argv.java, '-cp', out_dir + ':' + jar, SUITE_CLASS],
-      DIR,
-      {
-        ...process.env,
-        ...jdbcEnv(cfg.host, cfg.port, cfg.database, cfg.user, cfg.password)
-      }
-    )
+    return await runInherit([argv.java, '-cp', out_dir + ':' + jar, SUITE_CLASS], DIR, {
+      ...process.env,
+      ...jdbcEnv(cfg.host, cfg.port, cfg.database, cfg.user, cfg.password)
+    })
   } catch (error) {
     console.error(error.message)
     return 1

@@ -69,8 +69,7 @@ Options:
       // The local listener has no TLS, so the local DSN must disable SSL.
       dsn = cfg.external
         ? cfg.dsn
-        : dsnBuild(cfg.host, cfg.port, argv.user, cfg.password, argv.db) +
-          ' sslmode=disable'
+        : dsnBuild(cfg.host, cfg.port, argv.user, cfg.password, argv.db) + ' sslmode=disable'
     let daemon = null
     const unbind = daemonSignalBind(() => daemon)
     try {

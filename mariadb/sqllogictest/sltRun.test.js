@@ -19,9 +19,7 @@ describe('MariaDB sqllogictest configuration', () => {
   })
 
   test('--dsn selects an external MySQL endpoint', () => {
-    expect(
-      configOf(['--dsn', 'mysql://alice:pw@db.example.com:3307/check'])
-    ).toMatchObject({
+    expect(configOf(['--dsn', 'mysql://alice:pw@db.example.com:3307/check'])).toMatchObject({
       host: 'db.example.com',
       port: '3307',
       user: 'alice',
@@ -61,14 +59,7 @@ describe('MariaDB sqllogictest suite', () => {
       const record_li = fileRecordLoad(join(suite_dir, file))
       expect(record_li.length).toBeGreaterThan(0)
       for (const record of record_li)
-        expect([
-          'query',
-          'statement',
-          'halt',
-          'sleep',
-          'sortmode',
-          'hash'
-        ]).toContain(record.kind)
+        expect(['query', 'statement', 'halt', 'sleep', 'sortmode', 'hash']).toContain(record.kind)
     }
   })
 })

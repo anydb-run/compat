@@ -8,8 +8,7 @@
 
 import { bytesEqual, compareBytes, hexToBytes } from './ledger.js'
 
-const GRACEFUL_ERR_RE =
-  /usage operation timed out|panicked at|fatal runtime error|SIGSEGV|SIGABRT/i
+const GRACEFUL_ERR_RE = /usage operation timed out|panicked at|fatal runtime error|SIGSEGV|SIGABRT/i
 
 const makeViolation = (code, message, detail = {}) => ({
   code,
@@ -41,10 +40,7 @@ const normalizeMembers = (members) =>
   Array.isArray(members) ? [...members].map(String).sort().join(',') : ''
 
 // Verifies point reads, prefix scans, fenced writes, aborted leaks, and apply uniqueness.
-export const verifyLedgerSnapshot = (
-  snapshot,
-  { nodeApplySeqLi = null, requireSettled = true } = {}
-) => {
+const verifyLedgerSnapshot = (snapshot, { nodeApplySeqLi = null, requireSettled = true } = {}) => {
   const violations = [],
     seen_seq = new Set()
 
@@ -89,11 +85,10 @@ export const verifyLedgerSnapshot = (
       const seq = typeof entry === 'number' ? entry : entry?.seq
       if (applied.has(seq)) {
         violations.push(
-          makeViolation(
-            'duplicate_apply',
-            `duplicate apply detected for write seq ${seq}`,
-            { seq, source: src_idx === 0 ? 'ledger' : 'node_apply_log' }
-          )
+          makeViolation('duplicate_apply', `duplicate apply detected for write seq ${seq}`, {
+            seq,
+            source: src_idx === 0 ? 'ledger' : 'node_apply_log'
+          })
         )
       }
       applied.add(seq)
@@ -132,12 +127,8 @@ export const verifyLedgerSnapshot = (
   // 4. Check point reads and prefix scans recorded during and after handoffs.
   for (const check of snapshot.read_checks ?? []) {
     if (check.mode === 'point') {
-      const observed = check.observed_present
-          ? bytesFromHex(hexOrRaw(check.observed_value))
-          : null,
-        expected = check.expected_present
-          ? bytesFromHex(hexOrRaw(check.expected_value))
-          : null
+      const observed = check.observed_present ? bytesFromHex(hexOrRaw(check.observed_value)) : null,
+        expected = check.expected_present ? bytesFromHex(hexOrRaw(check.expected_value)) : null
 
       if (bytesEqual(observed, expected)) continue
       if (isAllowedAmbiguous(observed, expected, check.ambiguous_li)) continue
@@ -173,10 +164,7 @@ export const verifyLedgerSnapshot = (
 
       // Verify unsigned byte order of returned prefix keys.
       for (let idx = 1; idx < observed_li.length; idx += 1) {
-        if (
-          compareBytes(observed_li[idx - 1].key_bytes, observed_li[idx].key_bytes) >=
-          0
-        ) {
+        if (compareBytes(observed_li[idx - 1].key_bytes, observed_li[idx].key_bytes) >= 0) {
           violations.push(
             makeViolation(
               'prefix_order_violation',
@@ -188,19 +176,13 @@ export const verifyLedgerSnapshot = (
         }
       }
 
-      const observed_map = new Map(
-          observed_li.map((entry) => [entry.key_hex, entry.value_bytes])
-        ),
-        expected_map = new Map(
-          expected_li.map((entry) => [entry.key_hex, entry.value_bytes])
-        ),
+      const observed_map = new Map(observed_li.map((entry) => [entry.key_hex, entry.value_bytes])),
+        expected_map = new Map(expected_li.map((entry) => [entry.key_hex, entry.value_bytes])),
         ambiguous_map = check.ambiguous_map ?? {}
 
       for (const exp of expected_li) {
         if (!observed_map.has(exp.key_hex)) {
-          if (
-            isAllowedAmbiguous(null, exp.value_bytes, ambiguous_map[exp.key_hex])
-          ) {
+          if (isAllowedAmbiguous(null, exp.value_bytes, ambiguous_map[exp.key_hex])) {
             continue
           }
           violations.push(
@@ -219,11 +201,7 @@ export const verifyLedgerSnapshot = (
         const obs_val = observed_map.get(exp.key_hex)
         if (
           !bytesEqual(obs_val, exp.value_bytes) &&
-          !isAllowedAmbiguous(
-            obs_val,
-            exp.value_bytes,
-            ambiguous_map[exp.key_hex]
-          )
+          !isAllowedAmbiguous(obs_val, exp.value_bytes, ambiguous_map[exp.key_hex])
         ) {
           violations.push(
             makeViolation(
@@ -256,7 +234,7 @@ export const verifyLedgerSnapshot = (
 
 // Verifies three-party term, membership, commit watermark monotonicity, and
 // single-owner generation uniqueness.
-export const verifyConsensusTimeline = (sample_li = []) => {
+const verifyConsensusTimeline = (sample_li = []) => {
   const violations = [],
     per_node = new Map(),
     by_step = new Map(),
@@ -381,7 +359,7 @@ export const verifyConsensusTimeline = (sample_li = []) => {
 }
 
 // Verifies written object digests and byte lengths against survived/compacted reads.
-export const verifyObjectDigests = ({ expected = [], observed = [] } = {}) => {
+const verifyObjectDigests = ({ expected = [], observed = [] } = {}) => {
   const violations = [],
     obs_map = new Map()
   for (const item of observed) {
@@ -415,11 +393,7 @@ export const verifyObjectDigests = ({ expected = [], observed = [] } = {}) => {
           )
         )
       }
-      if (
-        exp.size !== undefined &&
-        hit.size !== undefined &&
-        hit.size !== exp.size
-      ) {
+      if (exp.size !== undefined && hit.size !== undefined && hit.size !== exp.size) {
         violations.push(
           makeViolation(
             'object_size_mismatch',
@@ -434,7 +408,7 @@ export const verifyObjectDigests = ({ expected = [], observed = [] } = {}) => {
 }
 
 // Verifies process exit codes and UL1_34 graceful shutdown invariants.
-export const verifyProcessExits = (exit_li = []) => {
+const verifyProcessExits = (exit_li = []) => {
   const violations = []
   for (const proc of exit_li) {
     if (proc.kind === 'graceful') {
@@ -467,10 +441,7 @@ export const verifyProcessExits = (exit_li = []) => {
 }
 
 // Verifies UL1_05 same-nodeId rejoin invariants and catchup/switchover bounds.
-export const verifyRejoins = (
-  rejoin_li = [],
-  { maxCatchupMs = null, maxSwitchoverMs = null } = {}
-) => {
+const verifyRejoins = (rejoin_li = [], { maxCatchupMs = null, maxSwitchoverMs = null } = {}) => {
   const violations = []
   for (const rec of rejoin_li) {
     if (rec.rejoinedNodeId !== rec.nodeId) {

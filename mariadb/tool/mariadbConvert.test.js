@@ -18,10 +18,7 @@ describe('MTR conversion helpers', () => {
   test('reads names and ignores comments and extensions', () => {
     const dir = mkdtempSync(join(tmpdir(), 'anydb-tier1-')),
       path = join(dir, 'tier1.txt')
-    writeFileSync(
-      path,
-      ['# comment', 'alpha.test', '', 'beta # trailing', 'gamma'].join('\n')
-    )
+    writeFileSync(path, ['# comment', 'alpha.test', '', 'beta # trailing', 'gamma'].join('\n'))
     expect(tier1Read(path)).toEqual(['alpha', 'beta', 'gamma'])
   })
 })

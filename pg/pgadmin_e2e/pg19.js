@@ -8,13 +8,7 @@ import { quoteLiteral, tablePkSql, viewColumnSql } from './sql.js'
 export const SERVER_VERSION = '19.0',
   SERVER_VERSION_NUM = '190000',
   VIEW_REQUIRED_COLUMNS = {
-    pg_stat_gssapi: [
-      'pid',
-      'gss_authenticated',
-      'principal',
-      'encrypted',
-      'credentials_delegated'
-    ],
+    pg_stat_gssapi: ['pid', 'gss_authenticated', 'principal', 'encrypted', 'credentials_delegated'],
     pg_user: [
       'usename',
       'usesysid',
@@ -76,13 +70,7 @@ export const SERVER_VERSION = '19.0',
       'idx_blks_read',
       'idx_blks_hit'
     ],
-    pg_statio_all_sequences: [
-      'relid',
-      'schemaname',
-      'relname',
-      'blks_read',
-      'blks_hit'
-    ]
+    pg_statio_all_sequences: ['relid', 'schemaname', 'relname', 'blks_read', 'blks_hit']
   }
 
 const flat = (rows) => rows.map((row) => row[0]),
@@ -126,13 +114,11 @@ const flat = (rows) => rows.map((row) => row[0]),
  */
 export const pg19CheckLi = (table = 'public.e2e_gui') => {
   const relation = quoteLiteral(table),
-    view_check_li = Object.entries(VIEW_REQUIRED_COLUMNS).map(
-      ([view, required_li]) => ({
-        id: view,
-        sql: viewColumnSql(view),
-        check: subsetCheck(required_li)
-      })
-    )
+    view_check_li = Object.entries(VIEW_REQUIRED_COLUMNS).map(([view, required_li]) => ({
+      id: view,
+      sql: viewColumnSql(view),
+      check: subsetCheck(required_li)
+    }))
   return [
     {
       id: 'server_version',

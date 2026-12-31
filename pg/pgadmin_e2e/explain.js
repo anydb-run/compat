@@ -48,8 +48,7 @@ const validatePlanNode = (node, path, error_li, analyze) => {
     error_li.push(`${path}: missing "Node Type"`)
   if (analyze) {
     const total = numberValue(node['Actual Total Time'])
-    if (total === null)
-      error_li.push(`${path}: missing numeric "Actual Total Time"`)
+    if (total === null) error_li.push(`${path}: missing numeric "Actual Total Time"`)
     else if (total < 0) error_li.push(`${path}: negative "Actual Total Time"`)
   }
   for (const [index, child] of (node.Plans ?? []).entries())
@@ -102,10 +101,8 @@ export const explainJsonCheck = (raw, analyze = true, tikv = false) => {
     validatePlanNode(plan, 'Plan', error_li, analyze)
     countNode(plan)
   } else if (!tikvMarker) error_li.push('missing "Plan"')
-  if (error_li.length)
-    throw new Error(`Invalid Explain JSON: ${error_li.join('; ')}`)
-  if (!plan)
-    return { plan: null, nodeCount: 0, tikvMarker, actualTotalTime: null }
+  if (error_li.length) throw new Error(`Invalid Explain JSON: ${error_li.join('; ')}`)
+  if (!plan) return { plan: null, nodeCount: 0, tikvMarker, actualTotalTime: null }
   return {
     plan,
     nodeCount,
@@ -163,8 +160,7 @@ const payloadCandidateLi = (node, out, depth = 0) => {
     return
   }
   if (Array.isArray(node.rows)) {
-    for (const row of node.rows)
-      for (const cell of row) payloadCandidateLi(cell, out, depth + 1)
+    for (const row of node.rows) for (const cell of row) payloadCandidateLi(cell, out, depth + 1)
     return
   }
   if (node.data !== undefined) {
@@ -202,9 +198,7 @@ export const explainAnyCheck = (text_li, analyze = true, tikv = false) => {
         error_li.push(error.message)
       }
   }
-  throw new Error(
-    `No valid Explain JSON found: ${error_li.slice(0, 3).join('; ')}`
-  )
+  throw new Error(`No valid Explain JSON found: ${error_li.slice(0, 3).join('; ')}`)
 }
 
 /**
@@ -219,14 +213,9 @@ const keyPresent = (text, key) =>
   new RegExp(`(^|[^A-Za-z])${key}([^A-Za-z]|$)`).test(text)
 
 export const explainTextCheck = (text, tikv = false) => {
-  const missing = ['Plan', 'Node Type', 'Actual Total Time'].filter(
-    (key) => !keyPresent(text, key)
-  )
-  if (missing.length)
-    throw new Error(`Explain response is missing ${missing.join(', ')}`)
+  const missing = ['Plan', 'Node Type', 'Actual Total Time'].filter((key) => !keyPresent(text, key))
+  if (missing.length) throw new Error(`Explain response is missing ${missing.join(', ')}`)
   if (tikv && !TIKV_MARKER_RE.test(text))
     throw new Error(`TIKV Explain response has no "${TIKV_MARKER}" marker`)
   return true
 }
-
-export { TIKV_MARKER }

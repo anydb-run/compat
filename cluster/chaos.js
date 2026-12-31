@@ -6,12 +6,7 @@
 // membership reconfiguration, and stateless compactor restarts, then feeds
 // all observations into `WriteLedger` and `assertClusterRun`.
 
-import {
-  WriteLedger,
-  namespaceCreate,
-  scopedKey,
-  sha256Hex
-} from './ledger.js'
+import { WriteLedger, namespaceCreate, scopedKey, sha256Hex } from './ledger.js'
 import { assertClusterRun } from './verifier.js'
 
 export const FAULT_SCENARIO_LI = [
@@ -23,7 +18,7 @@ export const FAULT_SCENARIO_LI = [
 ]
 
 // Deterministic xorshift32 PRNG for reproducible chaos sequences.
-export const createRng = (seed = 0x51a7_c0de) => {
+const createRng = (seed = 0x51a7_c0de) => {
   let state = seed >>> 0 || 1
   const nextU32 = () => {
     state ^= state << 13
@@ -48,7 +43,7 @@ const monotonicNs = (() => {
 })()
 
 // Picks a random currently running `anydbd` node for entry query routing.
-export const pickEntryNode = (driver, rng) => {
+const pickEntryNode = (driver, rng) => {
   const active = driver.runningNodes()
   if (active.length === 0) {
     throw new Error('no running anydbd nodes available for entry routing')
@@ -57,7 +52,7 @@ export const pickEntryNode = (driver, rng) => {
 }
 
 // Seeds key shapes covering prefix boundaries, trailing `\0`, and embedded `\0`.
-export const buildChaosKeyLi = (namespace) => [
+const buildChaosKeyLi = (namespace) => [
   scopedKey(namespace, new Uint8Array([0x70])),
   scopedKey(namespace, new Uint8Array([0x70, 0x00])),
   scopedKey(namespace, new Uint8Array([0x70, 0x00, 0x01])),
@@ -67,7 +62,7 @@ export const buildChaosKeyLi = (namespace) => [
 ]
 
 // Executes one write + verification read/prefix-scan step through random entry nodes.
-export const runWorkloadStep = async ({
+const runWorkloadStep = async ({
   driver,
   ledger,
   namespace,
@@ -186,12 +181,7 @@ const sameMemberSet = (left, right) => {
   return a.every((val, idx) => val === b[idx])
 }
 
-const waitForWitnessMembers = async (
-  driver,
-  nodeId,
-  expectedMembers,
-  timeoutMs = 15_000
-) => {
+const waitForWitnessMembers = async (driver, nodeId, expectedMembers, timeoutMs = 15_000) => {
   const deadline = Date.now() + timeoutMs
   for (;;) {
     const st = await driver.witnessStatus(nodeId)
@@ -229,11 +219,7 @@ const witnessBeginReconfigWithRetry = async (
 }
 
 // Polls up to 3 active peers for consensus witness membership/watermark alignment.
-export const sampleThreePartyConsensus = async (
-  driver,
-  stepIdx,
-  consensusSamples
-) => {
+export const sampleThreePartyConsensus = async (driver, stepIdx, consensusSamples) => {
   const active = driver.runningNodes().slice(0, 3)
   for (const node of active) {
     const st = await driver.witnessStatus(node.nodeId)
@@ -241,47 +227,71 @@ export const sampleThreePartyConsensus = async (
       throw new Error(`invalid witness status from node ${node.nodeId}`)
     }
     if (typeof st.self_id !== 'number' || !Number.isFinite(st.self_id)) {
-      throw new Error(
-        `invalid witness status from node ${node.nodeId}: missing numeric self_id`
-      )
+      throw new Error(`invalid witness status from node ${node.nodeId}: missing numeric self_id`)
     }
     if (st.self_id !== node.nodeId) {
-      throw new Error(
-        `witness status node mismatch on ${node.nodeId}: got self_id=${st.self_id}`
-      )
+      throw new Error(`witness status node mismatch on ${node.nodeId}: got self_id=${st.self_id}`)
     }
     if (!Array.isArray(st.member_li)) {
-      throw new Error(
-        `invalid witness status from node ${node.nodeId}: missing member_li`
-      )
+      throw new Error(`invalid witness status from node ${node.nodeId}: missing member_li`)
     }
     if (!Array.isArray(st.comm_peer_li)) {
-      throw new Error(
-        `invalid witness status from node ${node.nodeId}: missing comm_peer_li`
-      )
+      throw new Error(`invalid witness status from node ${node.nodeId}: missing comm_peer_li`)
     }
     if (typeof st.fenced !== 'boolean') {
-      throw new Error(
-        `invalid witness status from node ${node.nodeId}: missing boolean fenced`
-      )
+      throw new Error(`invalid witness status from node ${node.nodeId}: missing boolean fenced`)
     }
     if (
       st.committed_slot !== null &&
-      (typeof st.committed_slot !== 'number' ||
-        !Number.isFinite(st.committed_slot))
+      (typeof st.committed_slot !== 'number' || !Number.isFinite(st.committed_slot))
     ) {
+      throw new Error(`invalid witness status from node ${node.nodeId}: invalid committed_slot`)
+    }
+    if (typeof st.term !== 'number' || !Number.isFinite(st.term)) {
+      throw new Error(`invalid witness status from node ${node.nodeId}: missing numeric term`)
+    }
+    if (typeof st.member_epoch !== 'number' || !Number.isFinite(st.member_epoch)) {
       throw new Error(
-        `invalid witness status from node ${node.nodeId}: invalid committed_slot`
+        `invalid witness status from node ${node.nodeId}: missing numeric member_epoch`
       )
     }
+
+    // Current `/api/v1/witness/status` exposes `term`, `member_epoch`, and `committed_slot`,
+    // without global shard lease `owner_id`. Read real server lease/fence state when exposed,
+    // keeping `ownerId` null rather than fabricating client-side ownership.
+    const server_lease =
+      typeof driver.dataPlane?.readClusterLease === 'function'
+        ? await driver.dataPlane.readClusterLease({ entryNodeId: node.nodeId })
+        : null
+    const server_fence =
+      typeof driver.dataPlane?.readFenceState === 'function'
+        ? await driver.dataPlane.readFenceState({ entryNodeId: node.nodeId })
+        : null
+    const owner_id =
+      typeof st.owner_id === 'number' && Number.isFinite(st.owner_id)
+        ? st.owner_id
+        : typeof server_lease?.ownerId === 'number' && Number.isFinite(server_lease.ownerId)
+          ? server_lease.ownerId
+          : null
+    const owner_gen =
+      typeof st.owner_gen === 'number' && Number.isFinite(st.owner_gen)
+        ? st.owner_gen
+        : typeof server_lease?.ownerGen === 'number' && Number.isFinite(server_lease.ownerGen)
+          ? server_lease.ownerGen
+          : typeof server_fence?.gen === 'number' && Number.isFinite(server_fence.gen)
+            ? server_fence.gen
+            : null
+
     consensusSamples.push({
       step: stepIdx,
       groupId: 'default',
       nodeId: node.nodeId,
       selfId: st.self_id,
       localAddr: st.local_addr ?? null,
-      term: 1,
-      memberEpoch: 1,
+      term: st.term,
+      memberEpoch: st.member_epoch,
+      ownerId: owner_id,
+      ownerGen: owner_gen,
       members: [...st.member_li],
       commPeers: [...st.comm_peer_li],
       fenced: st.fenced,
@@ -292,7 +302,7 @@ export const sampleThreePartyConsensus = async (
 }
 
 // Exercises pre-commit abort vs post-ack durability when the current owner exits.
-export const injectOwnerExit = async ({
+const injectOwnerExit = async ({
   driver,
   ledger,
   keyPool,
@@ -310,20 +320,65 @@ export const injectOwnerExit = async ({
     started_switch = Date.now()
 
   if (phase === 'pre_commit') {
-    const seq = ledger.beginWrite({
-      op: 'put',
-      key: target_key,
-      value: `precommit-aborted-${ownerState.generation}`,
-      ownerId: ownerNodeId,
-      generation: ownerState.generation,
-      targetNode: ownerNodeId,
-      startedAtNs: monotonicNs()
-    })
-    await driver.stopNode(ownerNodeId, { kind: 'kill' })
-    ledger.recordAbort(seq, {
-      reason: 'owner_killed_pre_commit',
-      finishedAtNs: monotonicNs()
-    })
+    const pre_val = `precommit-inflight-${ownerState.generation}-${rng.nextU32()}`,
+      seq = ledger.beginWrite({
+        op: 'put',
+        key: target_key,
+        value: pre_val,
+        ownerId: ownerNodeId,
+        generation: ownerState.generation,
+        targetNode: ownerNodeId,
+        startedAtNs: monotonicNs()
+      }),
+      write_promise = dp.write({
+        entryNodeId: ownerNodeId,
+        op: 'put',
+        key: target_key,
+        value: pre_val,
+        ownerId: ownerNodeId,
+        generation: ownerState.generation,
+        seq
+      })
+    const [write_outcome] = await Promise.allSettled([
+      write_promise,
+      driver.stopNode(ownerNodeId, { kind: 'kill' })
+    ])
+    if (write_outcome.status === 'fulfilled') {
+      const ack = write_outcome.value
+      if (ack?.ok) {
+        ledger.commitAck(seq, {
+          generation: ack.generation ?? ownerState.generation,
+          commitWatermark: ack.commitWatermark ?? seq,
+          ackPosition: ack.ackPosition ?? seq,
+          finishedAtNs: monotonicNs()
+        })
+      } else if (ack?.ambiguous) {
+        ledger.recordAmbiguous(seq, {
+          reason: ack.reason ?? 'ambiguous_owner_killed',
+          finishedAtNs: monotonicNs()
+        })
+      } else {
+        ledger.recordAbort(seq, {
+          reason: ack?.reason ?? 'owner_killed_pre_commit',
+          fencedRejected: Boolean(ack?.fenced),
+          finishedAtNs: monotonicNs()
+        })
+      }
+    } else {
+      const err = write_outcome.reason
+      if (err?.aborted) {
+        ledger.recordAbort(seq, {
+          reason: err?.message ?? 'owner_killed_pre_commit',
+          fencedRejected: Boolean(err?.fenced),
+          finishedAtNs: monotonicNs()
+        })
+      } else {
+        ledger.recordAmbiguous(seq, {
+          reason: err?.message ?? 'owner_killed_in_flight',
+          finishedAtNs: monotonicNs()
+        })
+      }
+    }
   } else {
     const ack_val = `postack-durable-${ownerState.generation}-${rng.nextU32()}`,
       seq = ledger.beginWrite({
@@ -472,11 +527,8 @@ const executeFaultRound = async ({
       rejoins
     })
   } else if (scenario === 'kill_coordinator') {
-    const candidates = driver
-        .runningNodes()
-        .filter((n) => n.nodeId !== ownerState.ownerId),
-      victim =
-        candidates.length > 0 ? rng.pick(candidates) : pickEntryNode(driver, rng),
+    const candidates = driver.runningNodes().filter((n) => n.nodeId !== ownerState.ownerId),
+      victim = candidates.length > 0 ? rng.pick(candidates) : pickEntryNode(driver, rng),
       prior_boot = driver.bootIds.get(victim.nodeId) ?? victim.nodeId * 100
     await driver.stopNode(victim.nodeId, { kind: 'kill' })
     await runWorkloadStep({
@@ -659,12 +711,50 @@ export const runChaosDrill = async ({
     }
   }
 
+  let server_fence = null
+  if (typeof driver.dataPlane?.readFenceState === 'function') {
+    const active = driver.runningNodes()
+    if (active.length === 0) {
+      throw new Error('no running nodes available to verify server fence watermark')
+    }
+    const states = await Promise.all(
+      active.map((n) => driver.dataPlane.readFenceState({ entryNodeId: n.nodeId }))
+    )
+    server_fence = states[0]
+    if (
+      !server_fence ||
+      !Number.isFinite(server_fence.gen) ||
+      !Number.isFinite(server_fence.watermark)
+    ) {
+      throw new Error(`missing or invalid server fence state on node ${active[0].nodeId}`)
+    }
+    if (server_fence.gen < ownerState.generation) {
+      throw new Error(
+        `server fence generation ${server_fence.gen} lagged behind owner generation ${ownerState.generation}`
+      )
+    }
+    const snapshot = ledger.snapshot(),
+      max_acked_wm = snapshot.ops.reduce(
+        (acc, op) =>
+          op.state === 'acked' && typeof op.commit_watermark === 'number'
+            ? Math.max(acc, op.commit_watermark)
+            : acc,
+        0
+      )
+    if (server_fence.watermark < max_acked_wm) {
+      throw new Error(
+        `server watermark ${server_fence.watermark} lagged behind max acked commitWatermark ${max_acked_wm}`
+      )
+    }
+  }
+
   if (gracefulShutdownAtEnd) {
     await driver.stopAllGraceful()
   }
 
   const report = {
     ledger: ledger.snapshot(),
+    serverFence: server_fence,
     consensusSamples,
     objects: {
       expected: trackedObjects,
@@ -679,9 +769,6 @@ export const runChaosDrill = async ({
   }
 
   const verification = assertClusterRun(report, {
-    ledger: {
-      nodeApplySeqLi: driver.dataPlane?.appliedSeqs?.() ?? null
-    },
     rejoin: {
       maxCatchupMs,
       maxSwitchoverMs

@@ -6,11 +6,9 @@
 // the service explicit: any accidental call fails loudly instead of reaching a
 // fake table.
 
-const unavailable =
-    (name) =>
-    () => {
-      throw new Error(`ClickHouse backend is disabled; ${name} is unavailable`)
-    },
+const unavailable = (name) => () => {
+    throw new Error(`ClickHouse backend is disabled; ${name} is unavailable`)
+  },
   disabled = {
     enabled: false,
     client: undefined,

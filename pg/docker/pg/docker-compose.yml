@@ -12,9 +12,12 @@ name: anydb-pg
 services:
   postgres:
     build:
-      # Repository root: the image copies plugin/pgext/, core/int/ and Cargo.toml.
-      context: ../..
-      dockerfile: docker/pg/Dockerfile
+      # Local directory holds Dockerfile, install-pgext.sh and init/.
+      # The anydb workspace is supplied as the named BuildKit context `source`.
+      context: .
+      dockerfile: Dockerfile
+      additional_contexts:
+        source: ../../../../anydb
       args:
         APT_MIRROR: ${APT_MIRROR}
         RUSTUP_DIST_SERVER: ${RUSTUP_DIST_SERVER}

@@ -17,12 +17,7 @@ import {
   dsnParse,
   optParse
 } from '../../lib/daemon.js'
-import {
-  conditionRuns,
-  errorMatch,
-  resultCompare,
-  sltParse
-} from '../../pg/sqllogictest/slt.js'
+import { conditionRuns, errorMatch, resultCompare, sltParse } from '../../pg/sqllogictest/slt.js'
 import { sltConnect } from './wire.js'
 
 const DIR = import.meta.dirname,
@@ -31,8 +26,7 @@ const DIR = import.meta.dirname,
   ERROR_KIND_LI = ['any', 'regex', 'sqlstate', 'multiline']
 
 // A per-process, per-port log path keeps concurrent replays apart.
-export const logPathOf = (port) =>
-  join(tmpdir(), `anydb-slt-anydbd-${process.pid}-${port}.log`)
+export const logPathOf = (port) => join(tmpdir(), `anydb-slt-anydbd-${process.pid}-${port}.log`)
 
 // Resolves the endpoint, credentials and build/start intent.
 export const configResolve = (opt, env = process.env) => {
@@ -92,11 +86,8 @@ export const fileRecordLoad = (path, seen_li = []) => {
       match_li = target.includes('*')
         ? [...new Bun.Glob(pattern).scanSync({ cwd: '/' })].sort()
         : [pattern]
-    if (match_li.length === 0)
-      throw new Error(`${path}: include matched nothing: ${target}`)
-    return match_li.flatMap((next) =>
-      fileRecordLoad(next, [...seen_li, path])
-    )
+    if (match_li.length === 0) throw new Error(`${path}: include matched nothing: ${target}`)
+    return match_li.flatMap((next) => fileRecordLoad(next, [...seen_li, path]))
   })
 }
 
@@ -145,21 +136,13 @@ export const fileRun = async (conn, path, fail_fast = false) => {
       const { expect } = record
       if (expect.kind === 'ok') {
         if (out.error)
-          fail_li.push(
-            failText(path, record, `  unexpected error: ${out.error.message}`)
-          )
+          fail_li.push(failText(path, record, `  unexpected error: ${out.error.message}`))
       } else if (expect.kind === 'count') {
         if (out.error)
-          fail_li.push(
-            failText(path, record, `  unexpected error: ${out.error.message}`)
-          )
+          fail_li.push(failText(path, record, `  unexpected error: ${out.error.message}`))
         else if (out.count !== expect.value)
           fail_li.push(
-            failText(
-              path,
-              record,
-              `  expected ${expect.value} affected rows, got ${out.count}`
-            )
+            failText(path, record, `  expected ${expect.value} affected rows, got ${out.count}`)
           )
       } else if (!errorMatch(expect, out.error)) {
         fail_li.push(
@@ -190,9 +173,7 @@ export const fileRun = async (conn, path, fail_fast = false) => {
       continue
     }
     if (out.error) {
-      fail_li.push(
-        failText(path, record, `  unexpected error: ${out.error.message}`)
-      )
+      fail_li.push(failText(path, record, `  unexpected error: ${out.error.message}`))
       if (fail_fast) break
       continue
     }
@@ -213,8 +194,7 @@ export const fileRun = async (conn, path, fail_fast = false) => {
 export const suiteRun = async (cfg) => {
   const file_li = sltFileList(cfg.suite_dir, cfg.filter),
     fail_li = []
-  if (file_li.length === 0)
-    throw new Error(`no .slt files under ${cfg.suite_dir}`)
+  if (file_li.length === 0) throw new Error(`no .slt files under ${cfg.suite_dir}`)
   const conn = await sltConnect({
     host: cfg.host,
     port: cfg.port,
@@ -245,8 +225,7 @@ const main = async () => {
   const opt = parse(),
     cfg = configResolve(opt)
   if (opt.list) {
-    for (const file of sltFileList(cfg.suite_dir, cfg.filter))
-      console.log(file)
+    for (const file of sltFileList(cfg.suite_dir, cfg.filter)) console.log(file)
     return 0
   }
   let daemon = null
@@ -268,8 +247,7 @@ const main = async () => {
     const out = await suiteRun({ ...cfg, fail_fast: opt['fail-fast'] })
     for (const text of out.fail_li) console.error(`FAIL ${text}`)
     console.log(
-      `${out.file_cnt} files, ${out.record_cnt} records, ` +
-        `${out.fail_li.length} failures`
+      `${out.file_cnt} files, ${out.record_cnt} records, ` + `${out.fail_li.length} failures`
     )
     return out.fail_li.length === 0 ? 0 : 1
   } finally {

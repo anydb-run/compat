@@ -30,9 +30,7 @@ const TOOL_DIR = import.meta.dirname,
   ].filter(Boolean),
   IVORYSQL_ROOT_ = IVORYSQL_CANDIDATE_LI.find((dir) => {
     try {
-      return readFileSync(join(dir, 'meson.build'), 'utf8').includes(
-        'ivorysql_version'
-      )
+      return readFileSync(join(dir, 'meson.build'), 'utf8').includes('ivorysql_version')
     } catch {
       return false
     }
@@ -43,9 +41,7 @@ const TOOL_DIR = import.meta.dirname,
   ].filter(Boolean),
   ORAFCE_ROOT_ = ORAFCE_CANDIDATE_LI.find((dir) => {
     try {
-      return readFileSync(join(dir, 'META.json'), 'utf8').includes(
-        '"name": "orafce"'
-      )
+      return readFileSync(join(dir, 'META.json'), 'utf8').includes('"name": "orafce"')
     } catch {
       return false
     }
@@ -58,28 +54,10 @@ const TOOL_DIR = import.meta.dirname,
     join('src', 'oracle_test', 'regress'),
     join('contrib', 'ivorysql_ora')
   ],
-  ORA_SCAN_EXT_LI = [
-    '.c',
-    '.h',
-    '.y',
-    '.l',
-    '.sql',
-    '.out',
-    '.md',
-    '.asciidoc',
-    '.sgml'
-  ],
+  ORA_SCAN_EXT_LI = ['.c', '.h', '.y', '.l', '.sql', '.out', '.md', '.asciidoc', '.sgml'],
   OUTPUT_PATH = join(TOOL_DIR, 'oracle_errcodes.json'),
   ORACLE_RS_ROOT = join(REPO_ROOT, 'anydb', 'db', 'oracle'),
-  ERR_GEN_DIR = join(
-    REPO_ROOT,
-    'anydb',
-    'db',
-    'oracle',
-    'err',
-    'src',
-    'catalogue'
-  ),
+  ERR_GEN_DIR = join(REPO_ROOT, 'anydb', 'db', 'oracle', 'err', 'src', 'catalogue'),
   SHARD_SUFFIX_LI = ['a', 'b', 'c'],
   MAX_FILE_LINE = 800,
   SQLSTATE_RE = /^[0-9A-Z]{5}$/,
@@ -97,38 +75,13 @@ const TOOL_DIR = import.meta.dirname,
   // Codes referenced by IvorySQL 6 or orafce are included, so the upstream scan
   // below is a hard acceptance gate rather than a source of wording.
   CURATED_ORA_LI = [
-    [
-      1,
-      '23000',
-      'DUP_VAL_ON_INDEX',
-      'unique constraint (string.string) violated'
-    ],
+    [1, '23000', 'DUP_VAL_ON_INDEX', 'unique constraint (string.string) violated'],
     [18, '53000', '', 'maximum number of sessions exceeded'],
-    [
-      36,
-      '54001',
-      '',
-      'maximum number of recursive SQL levels (string) exceeded'
-    ],
-    [
-      51,
-      '57000',
-      'TIMEOUT_ON_RESOURCE',
-      'timeout occurred while waiting for a resource'
-    ],
-    [
-      54,
-      '42000',
-      '',
-      'resource busy and acquire with NOWAIT specified or timeout expired'
-    ],
+    [36, '54001', '', 'maximum number of recursive SQL levels (string) exceeded'],
+    [51, '57000', 'TIMEOUT_ON_RESOURCE', 'timeout occurred while waiting for a resource'],
+    [54, '42000', '', 'resource busy and acquire with NOWAIT specified or timeout expired'],
     [60, '40001', '', 'deadlock detected while waiting for resource'],
-    [
-      600,
-      'XX000',
-      '',
-      'internal error code, arguments: [string], [string], [string], [string]'
-    ],
+    [600, 'XX000', '', 'internal error code, arguments: [string], [string], [string], [string]'],
     [900, '42000', '', 'invalid SQL statement'],
     [904, '42000', '', 'string: invalid identifier'],
     [911, '42000', '', 'invalid character'],
@@ -151,94 +104,34 @@ const TOOL_DIR = import.meta.dirname,
     [1403, '02000', 'NO_DATA_FOUND', 'no data found'],
     [1405, '22004', '', 'fetched column value is NULL'],
     [1410, '22000', 'SYS_INVALID_ROWID', 'invalid ROWID'],
-    [
-      1422,
-      '21000',
-      'TOO_MANY_ROWS',
-      'exact fetch returns more than requested number of rows'
-    ],
+    [1422, '21000', 'TOO_MANY_ROWS', 'exact fetch returns more than requested number of rows'],
     [1426, '22003', '', 'numeric overflow'],
     [1427, '21000', '', 'single-row subquery returns more than one row'],
     [1428, '22023', '', "argument 'string' is out of range"],
-    [
-      1438,
-      '22003',
-      '',
-      'value larger than specified precision allowed for this column'
-    ],
-    [
-      1453,
-      '25000',
-      '',
-      'SET TRANSACTION must be first statement of transaction'
-    ],
+    [1438, '22003', '', 'value larger than specified precision allowed for this column'],
+    [1453, '25000', '', 'SET TRANSACTION must be first statement of transaction'],
     [1476, '22012', 'ZERO_DIVIDE', 'divisor is equal to zero'],
     [1482, '0A000', '', 'unsupported character set'],
     [1489, '22001', '', 'result of string concatenation is too long'],
-    [
-      1652,
-      '53100',
-      '',
-      'unable to extend temp segment by string in tablespace string'
-    ],
-    [
-      1705,
-      '42000',
-      '',
-      'an outer join cannot be specified on a correlation column'
-    ],
-    [
-      1719,
-      '42000',
-      '',
-      'outer join operator (+) not allowed in operand of OR or IN'
-    ],
+    [1652, '53100', '', 'unable to extend temp segment by string in tablespace string'],
+    [1705, '42000', '', 'an outer join cannot be specified on a correlation column'],
+    [1719, '42000', '', 'outer join operator (+) not allowed in operand of OR or IN'],
     [1722, '22018', 'INVALID_NUMBER', 'invalid number'],
     [1760, '22023', '', 'illegal argument for function'],
-    [
-      1790,
-      '42000',
-      '',
-      'expression must have same datatype as corresponding expression'
-    ],
+    [1790, '42000', '', 'expression must have same datatype as corresponding expression'],
     [1799, '42000', '', 'a column may not be outer-joined to a subquery'],
-    [
-      1830,
-      '22007',
-      '',
-      'date format picture ends before converting entire input string'
-    ],
+    [1830, '22007', '', 'date format picture ends before converting entire input string'],
     [1843, '22007', '', 'not a valid month'],
     [1861, '22007', '', 'literal does not match format string'],
     [2091, '40000', '', 'transaction rolled back'],
     [2290, '23000', '', 'check constraint (string.string) violated'],
-    [
-      2291,
-      '23000',
-      '',
-      'integrity constraint (string.string) violated - parent key not found'
-    ],
-    [
-      2292,
-      '23000',
-      '',
-      'integrity constraint (string.string) violated - child record found'
-    ],
-    [
-      2303,
-      '2BP01',
-      '',
-      'cannot drop or replace a type with type or table dependents'
-    ],
+    [2291, '23000', '', 'integrity constraint (string.string) violated - parent key not found'],
+    [2292, '23000', '', 'integrity constraint (string.string) violated - child record found'],
+    [2303, '2BP01', '', 'cannot drop or replace a type with type or table dependents'],
     [2396, '08000', '', 'exceeded maximum idle time, please connect again'],
     [3001, '0A000', '', 'unimplemented feature'],
     [3113, '08006', '', 'end-of-file on communication channel'],
-    [
-      4061,
-      '65000',
-      '',
-      'existing state of package body string has been invalidated'
-    ],
+    [4061, '65000', '', 'existing state of package body string has been invalidated'],
     [4063, '42000', '', 'string has errors'],
     [4068, '65000', '', 'existing state of packages string has been discarded'],
     [6500, '65000', 'STORAGE_ERROR', 'PL/SQL: storage error'],
@@ -250,40 +143,20 @@ const TOOL_DIR = import.meta.dirname,
       'ROWTYPE_MISMATCH',
       'PL/SQL: Return types of Result Set variables or query do not match'
     ],
-    [
-      6508,
-      '65000',
-      '',
-      'PL/SQL: could not find program unit being called: string'
-    ],
+    [6508, '65000', '', 'PL/SQL: could not find program unit being called: string'],
     [6510, 'P0001', '', 'PL/SQL: unhandled user-defined exception'],
     [6511, '24000', 'CURSOR_ALREADY_OPEN', 'PL/SQL: cursor already open'],
     [6512, '65000', '', 'at string line string'],
     [6530, '22000', 'ACCESS_INTO_NULL', 'reference to uninitialized composite'],
-    [
-      6531,
-      '22000',
-      'COLLECTION_IS_NULL',
-      'reference to uninitialized collection'
-    ],
+    [6531, '22000', 'COLLECTION_IS_NULL', 'reference to uninitialized collection'],
     [6532, '22000', 'SUBSCRIPT_OUTSIDE_LIMIT', 'subscript outside limit'],
     [6533, '22000', 'SUBSCRIPT_BEYOND_COUNT', 'subscript beyond count'],
     [6550, '65000', '', 'line string, column string:\nstring'],
     [6572, '65000', '', 'Function string has out arguments.'],
     [6578, '65000', '', 'output parameter cannot be a duplicate bind'],
-    [
-      6592,
-      '20000',
-      'CASE_NOT_FOUND',
-      'CASE not found while executing CASE expression'
-    ],
+    [6592, '20000', 'CASE_NOT_FOUND', 'CASE not found while executing CASE expression'],
     [8177, '40001', '', "can't serialize access for this transaction"],
-    [
-      12505,
-      '08001',
-      '',
-      'TNS:listener does not currently know of SID given in connect descriptor'
-    ],
+    [12505, '08001', '', 'TNS:listener does not currently know of SID given in connect descriptor'],
     [
       12514,
       '08001',
@@ -294,12 +167,7 @@ const TOOL_DIR = import.meta.dirname,
     [12560, '08006', '', 'TNS:protocol adapter error'],
     [12571, '08006', '', 'TNS:packet writer failure'],
     [12592, '08006', '', 'TNS:bad packet'],
-    [
-      12899,
-      '22001',
-      '',
-      'value too large for column string (actual: string, maximum: string)'
-    ],
+    [12899, '22001', '', 'value too large for column string (actual: string, maximum: string)'],
     [20000, GENERAL_SQLSTATE, '', 'user application error'],
     [23322, '42501', '', 'user does not have privileges for reading the pipe'],
     [28000, '28000', '', 'the account is locked'],
@@ -311,18 +179,11 @@ const TOOL_DIR = import.meta.dirname,
       'BAD_FIXED_WIDTH_CHARSET',
       'fixed-width multibyte character set not allowed for a character stream'
     ],
-    [
-      30625,
-      '22000',
-      'SELF_IS_NULL',
-      'method dispatch on NULL SELF argument is disallowed'
-    ]
+    [30625, '22000', 'SELF_IS_NULL', 'method dispatch on NULL SELF argument is disallowed']
   ]
 
-if (!IVORYSQL_ROOT_)
-  throw new Error('cannot locate IvorySQL source (set IVORYSQL_SOURCE)')
-if (!ORAFCE_ROOT_)
-  throw new Error('cannot locate orafce source (set ORAFCE_SOURCE)')
+if (!IVORYSQL_ROOT_) throw new Error('cannot locate IvorySQL source (set IVORYSQL_SOURCE)')
+if (!ORAFCE_ROOT_) throw new Error('cannot locate orafce source (set ORAFCE_SOURCE)')
 
 const cmpStr = (left, right) => (left < right ? -1 : left > right ? 1 : 0),
   cmpNum = (left, right) => left - right,
@@ -332,16 +193,12 @@ const cmpStr = (left, right) => (left < right ? -1 : left > right ? 1 : 0),
     const text = readFileSync(join(IVORYSQL_ROOT_, 'meson.build'), 'utf8'),
       ivory = /^ivorysql_version\s*=\s*'([^']+)'/m.exec(text),
       base = /^\s*version:\s*'([^']+)'/m.exec(text)
-    if (!ivory || !base)
-      throw new Error('cannot parse IvorySQL version from meson.build')
+    if (!ivory || !base) throw new Error('cannot parse IvorySQL version from meson.build')
     return [ivory[1], base[1]]
   },
   orafceVersion = () => {
-    const meta = JSON.parse(
-      readFileSync(join(ORAFCE_ROOT_, 'META.json'), 'utf8')
-    )
-    if (typeof meta.version !== 'string')
-      throw new Error('orafce META.json has no version')
+    const meta = JSON.parse(readFileSync(join(ORAFCE_ROOT_, 'META.json'), 'utf8'))
+    if (typeof meta.version !== 'string') throw new Error('orafce META.json has no version')
     return meta.version
   },
   // Parses `ora_errcodes.txt`: sqlstate / severity / macro / condition.
@@ -354,12 +211,9 @@ const cmpStr = (left, right) => (left < right ? -1 : left > right ? 1 : 0),
       if (field_li.length < 3 || field_li.length > 4)
         throw new Error(`malformed SQLSTATE line: ${line}`)
       const [sqlstate, severity, macro, condition = ''] = field_li
-      if (!SQLSTATE_RE.test(sqlstate))
-        throw new Error(`invalid SQLSTATE ${sqlstate}`)
-      if (!'WES'.includes(severity))
-        throw new Error(`invalid severity ${severity} for ${sqlstate}`)
-      if (!/^ERRCODE_[A-Z0-9_]+$/.test(macro))
-        throw new Error(`invalid errcode macro ${macro}`)
+      if (!SQLSTATE_RE.test(sqlstate)) throw new Error(`invalid SQLSTATE ${sqlstate}`)
+      if (!'WES'.includes(severity)) throw new Error(`invalid severity ${severity} for ${sqlstate}`)
+      if (!/^ERRCODE_[A-Z0-9_]+$/.test(macro)) throw new Error(`invalid errcode macro ${macro}`)
       if (condition && !/^[a-z][a-z0-9_]*$/.test(condition))
         throw new Error(`invalid condition name ${condition}`)
       entry_li.push({ sqlstate, severity, macro, condition })
@@ -369,8 +223,7 @@ const cmpStr = (left, right) => (left < right ? -1 : left > right ? 1 : 0),
   // Parses the four literals of `plisql_validate_exception_error_code`.
   pragmaParse = (text) => {
     const start = text.indexOf('plisql_validate_exception_error_code')
-    if (start < 0)
-      throw new Error('pl_exception_type.c has no validation function')
+    if (start < 0) throw new Error('pl_exception_type.c has no validation function')
     const end = text.indexOf('\n}', start),
       body = text
         .slice(start, end < 0 ? text.length : end)
@@ -378,8 +231,7 @@ const cmpStr = (left, right) => (left < right ? -1 : left > right ? 1 : 0),
         .replace(/\/\/[^\n]*/g, ''),
       literalTake = (re, label) => {
         const match = re.exec(body)
-        if (!match)
-          throw new Error(`cannot parse ${label} from pl_exception_type.c`)
+        if (!match) throw new Error(`cannot parse ${label} from pl_exception_type.c`)
         return Number.parseInt(match[1], 10)
       },
       zero = literalTake(/sqlcode == (-?\d+)/, 'zero code'),
@@ -396,8 +248,7 @@ const cmpStr = (left, right) => (left < right ? -1 : left > right ? 1 : 0),
       min_sqlcode: min
     }
   },
-  readdirRecursive = (root) =>
-    readdirSync(root, { recursive: true, withFileTypes: true }),
+  readdirRecursive = (root) => readdirSync(root, { recursive: true, withFileTypes: true }),
   scanFileLi = (root, ext_li = ORA_SCAN_EXT_LI) => {
     const file_li = []
     for (const entry of readdirRecursive(root))
@@ -416,9 +267,7 @@ const cmpStr = (left, right) => (left < right ? -1 : left > right ? 1 : 0),
   raiseOra = (raw) => {
     const ora = Number.parseInt(raw, 10)
     if (ora >= APP_ERROR_MIN && ora <= APP_ERROR_MAX) return APP_ERROR_ORA
-    throw new Error(
-      `RAISE_APPLICATION_ERROR code -${ora} is outside -20999..-20000`
-    )
+    throw new Error(`RAISE_APPLICATION_ERROR code -${ora} is outside -20999..-20000`)
   },
   runtimeOraScan = () => {
     const code_set = new Set()
@@ -429,17 +278,13 @@ const cmpStr = (left, right) => (left < right ? -1 : left > right ? 1 : 0),
       const text = readFileSync(path, 'utf8')
       for (const re of [RS_CODE_RE, RS_FROM_NATIVE_RE, RS_ERRNO_RE])
         for (const match of text.matchAll(re)) code_set.add(runtimeOra(match[1]))
-      for (const match of text.matchAll(RS_RAISE_RE))
-        code_set.add(raiseOra(match[1]))
+      for (const match of text.matchAll(RS_RAISE_RE)) code_set.add(raiseOra(match[1]))
     }
     return [...code_set].sort(cmpNum)
   },
   // Collects every `ORA-xxxxx` referenced by the upstream trees.
   oraRefScan = () => {
-    const root_li = [
-        ...ORA_SCAN_REL_LI.map((rel) => join(IVORYSQL_ROOT_, rel)),
-        ORAFCE_ROOT_
-      ],
+    const root_li = [...ORA_SCAN_REL_LI.map((rel) => join(IVORYSQL_ROOT_, rel)), ORAFCE_ROOT_],
       code_set = new Set()
     for (const root of root_li)
       for (const path of scanFileLi(root))
@@ -463,8 +308,7 @@ const cmpStr = (left, right) => (left < right ? -1 : left > right ? 1 : 0),
     const seen_ora = new Set(),
       seen_condition = new Set()
     for (const entry of ora_li) {
-      if (seen_ora.has(entry.ora))
-        throw new Error(`duplicate ORA number ${entry.ora}`)
+      if (seen_ora.has(entry.ora)) throw new Error(`duplicate ORA number ${entry.ora}`)
       seen_ora.add(entry.ora)
       if (!entry.condition) continue
       if (seen_condition.has(entry.condition))
@@ -474,8 +318,7 @@ const cmpStr = (left, right) => (left < right ? -1 : left > right ? 1 : 0),
     const missing_li = ref_ora_li.filter((ora) => !seen_ora.has(ora))
     if (missing_li.length)
       throw new Error(
-        'upstream references uncatalogued codes: ' +
-          missing_li.map(oraCode).join(', ')
+        'upstream references uncatalogued codes: ' + missing_li.map(oraCode).join(', ')
       )
     return ora_li
   },
@@ -497,9 +340,7 @@ const cmpStr = (left, right) => (left < right ? -1 : left > right ? 1 : 0),
   },
   shardSplit = (item_li) => {
     const size = Math.ceil(item_li.length / SHARD_SUFFIX_LI.length)
-    return SHARD_SUFFIX_LI.map((_, index) =>
-      item_li.slice(index * size, (index + 1) * size)
-    )
+    return SHARD_SUFFIX_LI.map((_, index) => item_li.slice(index * size, (index + 1) * size))
   },
   renderPragmaRs = (pragma) => {
     const { ansi_no_data_found, excluded_sqlcode, min_sqlcode } = pragma
@@ -530,15 +371,9 @@ const cmpStr = (left, right) => (left < right ? -1 : left > right ? 1 : 0),
     ].join('\n')
   },
   renderModRs = (_data) => {
-    const suffix_line_li = SHARD_SUFFIX_LI.map(
-        (suffix) => `include!("ora_${suffix}.rs");`
-      ),
-      sqlstate_line_li = SHARD_SUFFIX_LI.map(
-        (suffix) => `include!("sqlstate_${suffix}.rs");`
-      ),
-      condition_line_li = SHARD_SUFFIX_LI.map(
-        (suffix) => `include!("condition_${suffix}.rs");`
-      )
+    const suffix_line_li = SHARD_SUFFIX_LI.map((suffix) => `include!("ora_${suffix}.rs");`),
+      sqlstate_line_li = SHARD_SUFFIX_LI.map((suffix) => `include!("sqlstate_${suffix}.rs");`),
+      condition_line_li = SHARD_SUFFIX_LI.map((suffix) => `include!("condition_${suffix}.rs");`)
     return [
       '//! Oracle 19c/23ai `ORA-xxxxx` catalogue aligned with IvorySQL 6.',
       '//!',
@@ -652,10 +487,7 @@ const cmpStr = (left, right) => (left < right ? -1 : left > right ? 1 : 0),
     const table_shard_li = shardSplit(err_data.ora_li),
       sqlstate_li = err_data.ora_li
         .map((entry) => [entry.sqlstate, entry.ora])
-        .sort(
-          (left, right) =>
-            cmpStr(left[0], right[0]) || cmpNum(left[1], right[1])
-        ),
+        .sort((left, right) => cmpStr(left[0], right[0]) || cmpNum(left[1], right[1])),
       sqlstate_shard_li = shardSplit(sqlstate_li),
       condition_li = err_data.ora_li
         .filter((entry) => entry.condition)
@@ -681,9 +513,7 @@ const cmpStr = (left, right) => (left < right ? -1 : left > right ? 1 : 0),
           `/// SQLSTATE index shard \`${upper}\`, sorted by SQLSTATE then \`ORA\` number.`,
           '#[rustfmt::skip]',
           `const SQLSTATE_${upper}: &[(&str, u32)] = &[`,
-          ...sqlstate_shard_li[index].map(
-            ([sqlstate, ora]) => `  (${rustStr(sqlstate)}, ${ora}),`
-          ),
+          ...sqlstate_shard_li[index].map(([sqlstate, ora]) => `  (${rustStr(sqlstate)}, ${ora}),`),
           '];'
         ],
         condition_line_li = [
@@ -702,9 +532,7 @@ const cmpStr = (left, right) => (left < right ? -1 : left > right ? 1 : 0),
     for (const [name, text] of Object.entries(file_map)) {
       const line_cnt = text.trimEnd().split('\n').length
       if (line_cnt > MAX_FILE_LINE)
-        throw new Error(
-          `${name} has ${line_cnt} lines (limit ${MAX_FILE_LINE})`
-        )
+        throw new Error(`${name} has ${line_cnt} lines (limit ${MAX_FILE_LINE})`)
     }
     return file_map
   },
@@ -713,8 +541,7 @@ const cmpStr = (left, right) => (left < right ? -1 : left > right ? 1 : 0),
     for (let index = 0; index < arg_li.length; ++index) {
       const arg = arg_li[index]
       if (arg === '--write-rust') option.write_rust = true
-      else if (arg === '--out' || arg === '--rust-out')
-        option.out = arg_li[++index]
+      else if (arg === '--out' || arg === '--rust-out') option.out = arg_li[++index]
       else if (arg.startsWith('--out=')) option.out = arg.slice('--out='.length)
       else if (arg === '--help' || arg === '-h') option.help = true
     }
@@ -722,12 +549,8 @@ const cmpStr = (left, right) => (left < right ? -1 : left > right ? 1 : 0),
   },
   sync = async () => {
     const [ivorysql_version, pg_version] = ivorysqlVersion(),
-      sqlstate_li = sqlstateParse(
-        readFileSync(join(IVORYSQL_ROOT_, ERRCODES_REL), 'utf8')
-      ),
-      pragma = pragmaParse(
-        readFileSync(join(IVORYSQL_ROOT_, PRAGMA_REL), 'utf8')
-      ),
+      sqlstate_li = sqlstateParse(readFileSync(join(IVORYSQL_ROOT_, ERRCODES_REL), 'utf8')),
+      pragma = pragmaParse(readFileSync(join(IVORYSQL_ROOT_, PRAGMA_REL), 'utf8')),
       ref_ora_li = oraRefScan(),
       runtime_ora_li = runtimeOraScan(),
       ora_li = catalogueBuild(
@@ -762,9 +585,7 @@ if (import.meta.main) {
     writeFileSync(OUTPUT_PATH, JSON.stringify(err_data, null, 2) + '\n')
     let rust_note = ''
     if (option.write_rust) {
-      for (const [file_name, file_text] of Object.entries(
-        renderOraErrRs(err_data)
-      ))
+      for (const [file_name, file_text] of Object.entries(renderOraErrRs(err_data)))
         writeFileSync(join(option.out, file_name), file_text)
       rust_note = ` -> ${relative(REPO_ROOT, option.out)}/`
     }

@@ -25,8 +25,7 @@ export const USER_ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
   START_DATE = new Date('2026-03-01T00:00:00Z'),
   END_DATE = new Date('2026-03-31T23:59:59Z')
 
-export const eventId = (n) =>
-    `55555555-5555-4555-8555-${String(500 + n).padStart(12, '0')}`,
+export const eventId = (n) => `55555555-5555-4555-8555-${String(500 + n).padStart(12, '0')}`,
   EVENT1_ID = eventId(1),
   EVENT2_ID = eventId(2),
   EVENT3_ID = eventId(3),
@@ -56,15 +55,7 @@ const at = (text) => new Date(text),
     eventName,
     hostname: 'example.com'
   }),
-  performanceEvent = (
-    n,
-    websiteId,
-    sessionId,
-    visitId,
-    createdAt,
-    urlPath,
-    metric_li
-  ) => {
+  performanceEvent = (n, websiteId, sessionId, visitId, createdAt, urlPath, metric_li) => {
     const [lcp, inp, cls, fcp, ttfb] = metric_li
     return {
       id: eventId(n),
@@ -198,13 +189,15 @@ const at = (text) => new Date(text),
       pageTitle: 'Pricing'
     }),
     customEvent(3, WEBSITE_ID, SESSION_ID, VISIT1_ID, '2026-03-01T10:10:00Z', 'signup', '/pricing'),
-    performanceEvent(4, WEBSITE_ID, SESSION_ID, VISIT1_ID, '2026-03-01T10:15:00Z', '/pricing', [
-      2500,
-      200,
-      0.1,
-      1200,
-      300
-    ]),
+    performanceEvent(
+      4,
+      WEBSITE_ID,
+      SESSION_ID,
+      VISIT1_ID,
+      '2026-03-01T10:15:00Z',
+      '/pricing',
+      [2500, 200, 0.1, 1200, 300]
+    ),
     pageView(5, WEBSITE_ID, SESSION2_ID, VISIT2_ID, '2026-03-02T09:30:00Z', '/home', {
       referrerDomain: 'news.ycombinator.com',
       utmMedium: 'referral',
@@ -219,13 +212,15 @@ const at = (text) => new Date(text),
       pageTitle: 'Home'
     }),
     customEvent(8, WEBSITE_ID, SESSION3_ID, VISIT3_ID, '2026-03-03T23:40:00Z', 'purchase', '/home'),
-    performanceEvent(9, WEBSITE_ID, SESSION3_ID, VISIT3_ID, '2026-03-03T23:45:00Z', '/home', [
-      4100,
-      350,
-      0.25,
-      1800,
-      500
-    ]),
+    performanceEvent(
+      9,
+      WEBSITE_ID,
+      SESSION3_ID,
+      VISIT3_ID,
+      '2026-03-03T23:45:00Z',
+      '/home',
+      [4100, 350, 0.25, 1800, 500]
+    ),
     pageView(10, WEBSITE_ID, SESSION_ID, VISIT4_ID, '2026-03-11T08:00:00Z', '/docs', {
       hostname: 'example.com',
       pageTitle: 'Docs'
@@ -244,7 +239,15 @@ const at = (text) => new Date(text),
     dataRow(1, EVENT3_ID, 'plan', DATA_TYPE.string, 'pro'),
     dataRow(2, EVENT3_ID, 'price', DATA_TYPE.number, '99.5000', 99.5),
     dataRow(3, EVENT3_ID, 'trial', DATA_TYPE.boolean, 'true'),
-    dataRow(4, EVENT3_ID, 'started', DATA_TYPE.date, '2026-03-01T10:00:00.000Z', null, at('2026-03-01T10:00:00Z')),
+    dataRow(
+      4,
+      EVENT3_ID,
+      'started',
+      DATA_TYPE.date,
+      '2026-03-01T10:00:00.000Z',
+      null,
+      at('2026-03-01T10:00:00Z')
+    ),
     dataRow(5, EVENT3_ID, 'tags', DATA_TYPE.array, '["alpha","beta"]'),
     dataRow(6, EVENT6_ID, 'plan', DATA_TYPE.string, 'basic'),
     dataRow(7, EVENT6_ID, 'price', DATA_TYPE.number, '49.5000', 49.5),

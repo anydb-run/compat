@@ -26,9 +26,7 @@ describe('postgrest config', () => {
       expect(() => explicitBinResolve(missing, undefined)).toThrow(
         '--postgrest-bin points to a missing file'
       )
-      expect(() => explicitBinResolve(plain, undefined)).toThrow(
-        'must name an executable file'
-      )
+      expect(() => explicitBinResolve(plain, undefined)).toThrow('must name an executable file')
       expect(() => explicitBinResolve(undefined, missing)).toThrow(
         'POSTGREST_BIN points to a missing file'
       )
@@ -44,18 +42,13 @@ describe('postgrest config', () => {
   })
 
   test('connection fields follow the DSN', () => {
-    const cfg = connectionResolve(
-      { dsn: 'postgres://alice:pw@db:6000/app', db: 'ignored' },
-      {}
-    )
+    const cfg = connectionResolve({ dsn: 'postgres://alice:pw@db:6000/app', db: 'ignored' }, {})
     expect(cfg.host).toBe('db')
     expect(cfg.port).toBe('6000')
     expect(cfg.user).toBe('alice')
     expect(cfg.password).toBe('pw')
     expect(cfg.database).toBe('app')
-    expect(cfg.adminUrl).toBe(
-      'postgres://alice:pw@db:6000/app?sslmode=disable'
-    )
+    expect(cfg.adminUrl).toBe('postgres://alice:pw@db:6000/app?sslmode=disable')
   })
 
   test('keyword DSN keeps its fields', () => {

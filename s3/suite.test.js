@@ -28,24 +28,18 @@ describe('S3 XML and path helpers', () => {
       '<ListBucketResult><Name>b1</Name><Contents><Key>k1</Key></Contents><Contents><Key>k2</Key></Contents></ListBucketResult>'
     expect(xmlTag(xml, 'Name')).toBe('b1')
     expect(xmlTagAll(xml, 'Key')).toEqual(['k1', 'k2'])
-    expect(
-      parseS3Error('<Error><Code>NoSuchKey</Code><Message>missing</Message></Error>')
-    ).toEqual({ code: 'NoSuchKey', message: 'missing' })
-    expect(xmlEscape(`a&b<c>"d"'e'`)).toBe('a&amp;b&lt;c&gt;&quot;d&quot;&apos;e&apos;')
-    expect(xmlUnescape('&quot;a&amp;b&lt;c&gt;d&apos;e&apos;&quot;')).toBe(
-      `"a&b<c>d'e'"`
+    expect(parseS3Error('<Error><Code>NoSuchKey</Code><Message>missing</Message></Error>')).toEqual(
+      { code: 'NoSuchKey', message: 'missing' }
     )
+    expect(xmlEscape(`a&b<c>"d"'e'`)).toBe('a&amp;b&lt;c&gt;&quot;d&quot;&apos;e&apos;')
+    expect(xmlUnescape('&quot;a&amp;b&lt;c&gt;d&apos;e&apos;&quot;')).toBe(`"a&b<c>d'e'"`)
     expect(stripQuotes('"abc123"')).toBe('abc123')
   })
 
   test('unescapes XML entities in tag values without double escaping', () => {
     expect(xmlTag('<ETag>&quot;abc&quot;</ETag>', 'ETag')).toBe('"abc"')
-    expect(xmlEscape(xmlTag('<ETag>&quot;abc&quot;</ETag>', 'ETag'))).toBe(
-      '&quot;abc&quot;'
-    )
-    expect(xmlEscape(xmlTag('<ETag>&quot;abc&quot;</ETag>', 'ETag'))).not.toContain(
-      '&amp;quot;'
-    )
+    expect(xmlEscape(xmlTag('<ETag>&quot;abc&quot;</ETag>', 'ETag'))).toBe('&quot;abc&quot;')
+    expect(xmlEscape(xmlTag('<ETag>&quot;abc&quot;</ETag>', 'ETag'))).not.toContain('&amp;quot;')
     expect(xmlTagAll('<E>&lt;a&gt;</E><E>&amp;b</E>', 'E')).toEqual(['<a>', '&b'])
   })
 
@@ -57,18 +51,14 @@ describe('S3 XML and path helpers', () => {
     expect(obj_hdr['x-amz-server-side-encryption-customer-algorithm']).toBe('AES256')
     expect(obj_hdr['x-amz-server-side-encryption-customer-key']).toBe(key.key_b64)
     expect(obj_hdr['x-amz-server-side-encryption-customer-key-md5']).toBe(key.key_md5)
-    expect(cp_hdr['x-amz-copy-source-server-side-encryption-customer-algorithm']).toBe(
-      'AES256'
-    )
+    expect(cp_hdr['x-amz-copy-source-server-side-encryption-customer-algorithm']).toBe('AES256')
   })
 })
 
 describe('S3 scenario registry and 1-to-1 manifest reconciliation', () => {
   test('implements every non-blocked manifest case with matching group and runnable function', () => {
     const manifest = reconcileManifest(),
-      expected_li = manifest.implemented.entry_li.filter(
-        (e) => e.status === 'run'
-      ),
+      expected_li = manifest.implemented.entry_li.filter((e) => e.status === 'run'),
       all_li = suiteScenarios('all'),
       name_set = new Set(all_li.map((s) => s.name))
 
@@ -143,9 +133,7 @@ describe('S3 scenario registry and 1-to-1 manifest reconciliation', () => {
         { name: 'a.txt', content: 'hello-post' }
       )
       expect(res.status).toBe(204)
-      expect(seen_body.indexOf('name="key"')).toBeLessThan(
-        seen_body.indexOf('name="file"')
-      )
+      expect(seen_body.indexOf('name="key"')).toBeLessThan(seen_body.indexOf('name="file"'))
       expect(seen_body).toContain('hello-post')
     } finally {
       server.stop(true)

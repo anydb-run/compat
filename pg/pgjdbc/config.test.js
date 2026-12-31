@@ -7,14 +7,7 @@ import {
   adminPort,
   daemonArgv
 } from '../../lib/daemon.js'
-import {
-  JAR_NAME,
-  configResolve,
-  jdbcEnv,
-  jdbcUrl,
-  jarCandidateList,
-  parse
-} from './config.js'
+import { JAR_NAME, configResolve, jdbcEnv, jdbcUrl, jarCandidateList, parse } from './config.js'
 
 const configOf = (arg_li, env = {}) => configResolve(parse(arg_li), env)
 
@@ -53,9 +46,7 @@ describe('pgjdbc run configuration', () => {
   })
 
   test('JDBC url and environment match the selected endpoint', () => {
-    expect(jdbcUrl('db.local', '5433', 'app')).toBe(
-      'jdbc:postgresql://db.local:5433/app'
-    )
+    expect(jdbcUrl('db.local', '5433', 'app')).toBe('jdbc:postgresql://db.local:5433/app')
     expect(jdbcEnv('db.local', '5433', 'app', 'user', 'pass')).toEqual({
       ANYDB_JDBC_HOST: 'db.local',
       ANYDB_JDBC_PORT: '5433',
@@ -79,9 +70,9 @@ describe('pgjdbc run configuration', () => {
   })
 
   test('--password overrides ANYDB_PASSWORD and the default', () => {
-    expect(
-      configOf(['--password', 'flag-pw'], { ANYDB_PASSWORD: 'env-pw' }).password
-    ).toBe('flag-pw')
+    expect(configOf(['--password', 'flag-pw'], { ANYDB_PASSWORD: 'env-pw' }).password).toBe(
+      'flag-pw'
+    )
     expect(configOf([], { ANYDB_PASSWORD: 'env-pw' }).password).toBe('env-pw')
     expect(configOf([]).password).toBe(DEFAULT_PASSWORD)
   })
@@ -102,10 +93,7 @@ describe('pgjdbc run configuration', () => {
   })
 
   test('keyword DSNs expose every connection field', () => {
-    const cfg = configOf([
-      '--dsn',
-      'host=10.0.0.5 port=6432 user=bob password=pw dbname=test'
-    ])
+    const cfg = configOf(['--dsn', 'host=10.0.0.5 port=6432 user=bob password=pw dbname=test'])
     expect(cfg).toMatchObject({
       host: '10.0.0.5',
       port: '6432',
@@ -138,9 +126,7 @@ describe('pgjdbc run configuration', () => {
   })
 
   test('ANYDB_DSN fills the connection fields when no flag is given', () => {
-    expect(
-      configOf([], { ANYDB_DSN: 'postgresql://env:pw@env-host:6543/env' })
-    ).toMatchObject({
+    expect(configOf([], { ANYDB_DSN: 'postgresql://env:pw@env-host:6543/env' })).toMatchObject({
       host: 'env-host',
       port: '6543',
       user: 'env',
@@ -151,14 +137,10 @@ describe('pgjdbc run configuration', () => {
   })
 
   test('explicit jars win and the local cache precedes the reference build', () => {
-    const rel_li = jarCandidateList('/compat/pg/pgjdbc', '/repo', [
-      '/tmp/a.jar'
-    ])
+    const rel_li = jarCandidateList('/compat/pg/pgjdbc', '/repo', ['/tmp/a.jar'])
     expect(rel_li[0]).toBe('/tmp/a.jar')
     expect(rel_li[1]).toBe('/compat/pg/pgjdbc/lib/' + JAR_NAME)
-    expect(rel_li[2]).toBe(
-      '/repo/ref/eco/app/pgjdbc/pgjdbc/build/libs/' + JAR_NAME
-    )
+    expect(rel_li[2]).toBe('/repo/ref/eco/app/pgjdbc/pgjdbc/build/libs/' + JAR_NAME)
     expect(jarCandidateList('/compat/pg/pgjdbc', '/repo').length).toBe(2)
   })
 })

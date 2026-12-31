@@ -9,15 +9,9 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { REPO_ROOT } from '../lib/daemon.js'
 
-export const RUSTFS_ROOT = join(REPO_ROOT, 'ref', 'base', 'obj', 'rustfs'),
-  IMPLEMENTED_LIST_PATH = join(
-    RUSTFS_ROOT,
-    'scripts',
-    's3-tests',
-    'implemented_tests.txt'
-  ),
-  E2E_SRC_DIR = join(RUSTFS_ROOT, 'crates', 'e2e_test', 'src'),
-  GROUP_LI = ['bucket', 'object', 'multipart', 'auth', 'policy']
+const RUSTFS_ROOT = join(REPO_ROOT, 'ref', 'base', 'obj', 'rustfs'),
+  E2E_SRC_DIR = join(RUSTFS_ROOT, 'crates', 'e2e_test', 'src')
+export const GROUP_LI = ['bucket', 'object', 'multipart', 'auth', 'policy']
 
 // Parses `implemented_tests.txt`, stripping blank lines and `#` comments.
 export const parseImplementedTests = (text) => {
@@ -64,7 +58,7 @@ const TEST_ATTR_RE = /^\s*#\[(?:tokio::)?test(?:\([^\]]*\))?\]/,
   FN_DEF_RE = /^\s*(?:pub(?:\([^)]*\))?\s+)?(?:async\s+)?fn\s+([A-Za-z0-9_]+)/
 
 // Extracts every `#[test]` / `#[tokio::test]` function from `crates/e2e_test/src`.
-export const enumerateE2eTests = (src_dir = E2E_SRC_DIR) => {
+const enumerateE2eTests = (src_dir = E2E_SRC_DIR) => {
   const file_li = walkRsFiles(src_dir),
     test_li = []
   for (const file_path of file_li) {
@@ -78,8 +72,7 @@ export const enumerateE2eTests = (src_dir = E2E_SRC_DIR) => {
       }
       if (!armed) continue
       const trimmed = line.trim()
-      if (!trimmed || trimmed.startsWith('//') || ATTR_LINE_RE.test(line))
-        continue
+      if (!trimmed || trimmed.startsWith('//') || ATTR_LINE_RE.test(line)) continue
       const match = FN_DEF_RE.exec(line)
       if (match) {
         test_li.push({
@@ -173,9 +166,7 @@ export const classifyImplementedTest = (name) => {
   if (/multipart|abort_multipart|upload_part_copy/.test(name)) {
     return { name, status: 'run', group: 'multipart' }
   }
-  if (
-    /(?:auth|post_object|presigned|expires|anon|anonymous)/.test(name)
-  ) {
+  if (/(?:auth|post_object|presigned|expires|anon|anonymous)/.test(name)) {
     return { name, status: 'run', group: 'auth' }
   }
   if (
@@ -190,8 +181,7 @@ export const classifyImplementedTest = (name) => {
 
 const BLOCKED_E2E_FILE_RULES = [
   {
-    match:
-      /^(?:distributed|on_demand_migration|protocols|rpc_fault_proxy)\//,
+    match: /^(?:distributed|on_demand_migration|protocols|rpc_fault_proxy)\//,
     reason:
       'internal distributed storage, migration, fault-proxy, and non-S3 protocol harnesses are specific to RustFS internals'
   },
@@ -253,21 +243,10 @@ export const reconcileManifest = (repo_root = REPO_ROOT) => {
       's3-tests',
       'implemented_tests.txt'
     ),
-    e2e_dir = join(
-      repo_root,
-      'ref',
-      'base',
-      'obj',
-      'rustfs',
-      'crates',
-      'e2e_test',
-      'src'
-    )
+    e2e_dir = join(repo_root, 'ref', 'base', 'obj', 'rustfs', 'crates', 'e2e_test', 'src')
 
-  if (!existsSync(list_path))
-    throw new Error(`missing upstream manifest list: ${list_path}`)
-  if (!existsSync(e2e_dir))
-    throw new Error(`missing upstream e2e_test directory: ${e2e_dir}`)
+  if (!existsSync(list_path)) throw new Error(`missing upstream manifest list: ${list_path}`)
+  if (!existsSync(e2e_dir)) throw new Error(`missing upstream e2e_test directory: ${e2e_dir}`)
 
   const parsed = parseImplementedTests(readFileSync(list_path, 'utf8')),
     implemented_entry_li = parsed.unique_li.map(classifyImplementedTest),
@@ -289,9 +268,7 @@ export const reconcileManifest = (repo_root = REPO_ROOT) => {
     )
   ]
   if (unclassified_li.length > 0) {
-    throw new Error(
-      `manifest reconciliation left ${unclassified_li.length} unclassified entries`
-    )
+    throw new Error(`manifest reconciliation left ${unclassified_li.length} unclassified entries`)
   }
 
   return {

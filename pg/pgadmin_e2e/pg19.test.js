@@ -1,13 +1,7 @@
 import { describe, expect, test } from 'bun:test'
-import {
-  SERVER_VERSION,
-  SERVER_VERSION_NUM,
-  VIEW_REQUIRED_COLUMNS,
-  pg19CheckLi
-} from './pg19.js'
+import { SERVER_VERSION, SERVER_VERSION_NUM, VIEW_REQUIRED_COLUMNS, pg19CheckLi } from './pg19.js'
 
-const checkById = (id) =>
-  pg19CheckLi('public.e2e_gui').find((item) => item.id === id)
+const checkById = (id) => pg19CheckLi('public.e2e_gui').find((item) => item.id === id)
 
 describe('PG 19 metadata assertion list', () => {
   test('has the version, catalog views and generated/not-null checks', () => {
@@ -61,14 +55,8 @@ describe('PG 19 metadata assertion list', () => {
   })
 
   test('SQL is scoped to the target relation', () => {
-    expect(checkById('pg_constraint.contype=n').sql).toContain(
-      "'public.e2e_gui'::regclass"
-    )
-    expect(checkById('pg_class.relallfrozen').sql).toContain(
-      "relname = 'e2e_gui'"
-    )
-    expect(checkById('pg_attribute.attgenerated').sql).toContain(
-      "attgenerated IN ('s', 'v')"
-    )
+    expect(checkById('pg_constraint.contype=n').sql).toContain("'public.e2e_gui'::regclass")
+    expect(checkById('pg_class.relallfrozen').sql).toContain("relname = 'e2e_gui'")
+    expect(checkById('pg_attribute.attgenerated').sql).toContain("attgenerated IN ('s', 'v')")
   })
 })

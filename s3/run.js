@@ -76,8 +76,7 @@ Options:
 `)
 }
 
-export const parseRunArgs = (arg_li = Bun.argv.slice(2)) =>
-  optParse(S3_RUN_OPTION, arg_li)
+export const parseRunArgs = (arg_li = Bun.argv.slice(2)) => optParse(S3_RUN_OPTION, arg_li)
 
 // Parses a comma-separated list of S3 DSNs and fails closed on empty entries.
 export const parseDsnList = (raw) => {
@@ -98,21 +97,15 @@ export const parseDsnList = (raw) => {
 // Resolves single-node and multi-node execution targets from CLI flags and env.
 export const resolveRunPlan = (argv = {}, env = process.env) => {
   const raw_dsn_li =
-      argv['dsn-li'] !== undefined
-        ? argv['dsn-li']
-        : (env.ANYDB_S3_DSN_LI ?? env.ANYDB_DSN_LI),
+      argv['dsn-li'] !== undefined ? argv['dsn-li'] : (env.ANYDB_S3_DSN_LI ?? env.ANYDB_DSN_LI),
     dsn_li = parseDsnList(raw_dsn_li),
     has_explicit_mode = argv.mode !== undefined,
     has_single_dsn = argv.dsn !== undefined || env.ANYDB_DSN !== undefined,
-    mode =
-      argv.mode ??
-      (dsn_li.length > 0 ? (has_single_dsn ? 'both' : 'multi') : 'single'),
+    mode = argv.mode ?? (dsn_li.length > 0 ? (has_single_dsn ? 'both' : 'multi') : 'single'),
     has_batch_flags = has_explicit_mode || dsn_li.length > 0
 
   if (!MODE_LI.includes(mode)) {
-    throw new Error(
-      `unknown S3 mode "${mode}"; expected ${MODE_LI.join(', ')}`
-    )
+    throw new Error(`unknown S3 mode "${mode}"; expected ${MODE_LI.join(', ')}`)
   }
   if ((mode === 'multi' || mode === 'both') && dsn_li.length === 0) {
     throw new Error(`--mode ${mode} requires --dsn-li <uri1,uri2,...>`)
@@ -181,13 +174,10 @@ const reconcileRunSummary = (summary, expected_count, scope) => {
   if (!Number.isInteger(failed) || failed < 0)
     errors.push(`invalid failed count: ${summary?.failed}`)
   if (results.length !== passed + failed)
-    errors.push(
-      `result count ${results.length} does not match passed+failed ${passed + failed}`
-    )
+    errors.push(`result count ${results.length} does not match passed+failed ${passed + failed}`)
   if (Number(summary?.skipped ?? 0) !== 0)
     errors.push(`skipped count is ${summary.skipped}, expected 0`)
-  if (summary?.reconciled === false)
-    errors.push('suite reported unreconciled execution')
+  if (summary?.reconciled === false) errors.push('suite reported unreconciled execution')
   if (summary?.identity !== undefined && summary.identity?.anydb !== true)
     errors.push('target identity is not an AnyDB S3 gateway')
   if (summary?.expected !== undefined) {
@@ -195,13 +185,8 @@ const reconcileRunSummary = (summary, expected_count, scope) => {
     if (!Number.isInteger(expected) || expected < 0)
       errors.push(`invalid expected count: ${summary.expected}`)
     else if (results.length !== expected)
-      errors.push(
-        `executed ${results.length} cases, expected ${expected} for scope ${scope}`
-      )
-    else if (
-      expected_count !== undefined &&
-      expected_count !== expected
-    )
+      errors.push(`executed ${results.length} cases, expected ${expected} for scope ${scope}`)
+    else if (expected_count !== undefined && expected_count !== expected)
       errors.push(
         `suite expected ${expected} cases, manifest discovered ${expected_count} for scope ${scope}`
       )
@@ -216,10 +201,8 @@ const reconcileRunSummary = (summary, expected_count, scope) => {
     }
     if (seen.has(name)) errors.push(`duplicate case result: ${name}`)
     seen.add(name)
-    if (item.skipped === true || item.status === 'skipped')
-      errors.push(`case ${name} was skipped`)
-    if (item.ok !== true && item.ok !== false)
-      errors.push(`case ${name} has a non-boolean result`)
+    if (item.skipped === true || item.status === 'skipped') errors.push(`case ${name} was skipped`)
+    if (item.ok !== true && item.ok !== false) errors.push(`case ${name} has a non-boolean result`)
   }
   return errors
 }
@@ -248,21 +231,15 @@ const aggregateEnvSection = (runs) => {
     reconciliation_errors.push(...run_reconcile_errors)
     target_li.push({
       target: run.endpoint,
-      ...(run.summary?.expected !== undefined
-        ? { expected: run.summary.expected }
-        : {}),
+      ...(run.summary?.expected !== undefined ? { expected: run.summary.expected } : {}),
       executed: run_executed,
       passed: run_passed,
       failed: run_failed,
       skipped: 0,
       reconciled: run_reconcile_errors.length === 0,
-      ...(run.process_identity
-        ? { process_pid: run.process_identity.pid }
-        : {}),
+      ...(run.process_identity ? { process_pid: run.process_identity.pid } : {}),
       daemon_errors: run_errors,
-      ...(run_reconcile_errors.length > 0
-        ? { reconciliation_errors: run_reconcile_errors }
-        : {})
+      ...(run_reconcile_errors.length > 0 ? { reconciliation_errors: run_reconcile_errors } : {})
     })
     for (const item of run.summary?.results ?? []) {
       cases.push(normalizeCaseEntry(item, run.endpoint))
@@ -296,10 +273,7 @@ export const summarizeBatchResults = ({
     executed = (single?.executed ?? 0) + (multi?.executed ?? 0),
     passed = (single?.passed ?? 0) + (multi?.passed ?? 0),
     failed = (single?.failed ?? 0) + (multi?.failed ?? 0),
-    daemon_errors = [
-      ...(single?.daemon_errors ?? []),
-      ...(multi?.daemon_errors ?? [])
-    ],
+    daemon_errors = [...(single?.daemon_errors ?? []), ...(multi?.daemon_errors ?? [])],
     reconciliation_errors = [
       ...(single?.reconciliation_errors ?? []),
       ...(multi?.reconciliation_errors ?? [])
@@ -356,11 +330,7 @@ const collectDaemonErrors = async (daemon, log_offset, deps) => {
   return crash ? [`panic/crash signature: ${crash}`, ...error_li] : error_li
 }
 
-const executeSingleTarget = async (
-  cfg,
-  { quiet_suite = false, expected_count } = {},
-  deps
-) => {
+const executeSingleTarget = async (cfg, { quiet_suite = false, expected_count } = {}, deps) => {
   let daemon = null,
     process_identity = null
   const unbind = deps.daemonSignalBind(() => daemon)
@@ -381,8 +351,7 @@ const executeSingleTarget = async (
     let access_key = cfg.access_key
     if (!access_key && daemon?.log_path) {
       const log_text = await deps.daemonLogText(daemon.log_path)
-      access_key =
-        extractS3AccessKeyFromLog(log_text) ?? encodeRootS3AccessKey(1n, 5)
+      access_key = extractS3AccessKeyFromLog(log_text) ?? encodeRootS3AccessKey(1n, 5)
     } else if (!access_key && !cfg.external) {
       access_key = encodeRootS3AccessKey(1n, 5)
     }
@@ -405,11 +374,7 @@ const executeSingleTarget = async (
       summary,
       daemon_errors,
       process_identity,
-      reconciliation_errors: reconcileRunSummary(
-        summary,
-        expected_count,
-        cfg.scope
-      )
+      reconciliation_errors: reconcileRunSummary(summary, expected_count, cfg.scope)
     }
   } finally {
     unbind()
@@ -423,11 +388,7 @@ const executeBatchTarget = async (cfg, label, deps, expected_count) => {
   }
   const started = Date.now()
   try {
-    return await executeSingleTarget(
-      cfg,
-      { quiet_suite: cfg.json, expected_count },
-      deps
-    )
+    return await executeSingleTarget(cfg, { quiet_suite: cfg.json, expected_count }, deps)
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
     return {
@@ -479,14 +440,7 @@ export const runBatch = async (plan, custom_deps = {}) => {
   }
 
   const single_runs = plan.single_cfg
-      ? [
-          await executeBatchTarget(
-            plan.single_cfg,
-            'single',
-            deps,
-            expected_count
-          )
-        ]
+      ? [await executeBatchTarget(plan.single_cfg, 'single', deps, expected_count)]
       : null,
     multi_runs = plan.multi_cfg_li.length > 0 ? [] : null
 
@@ -522,15 +476,10 @@ export const runBatch = async (plan, custom_deps = {}) => {
   }
 
   if (report.daemon_errors.length > 0) {
-    console.error(
-      'anydbd errors logged during S3 run:\n' + report.daemon_errors.join('\n')
-    )
+    console.error('anydbd errors logged during S3 run:\n' + report.daemon_errors.join('\n'))
   }
   if (report.reconciliation_errors.length > 0) {
-    console.error(
-      'S3 result reconciliation failed:\n' +
-        report.reconciliation_errors.join('\n')
-    )
+    console.error('S3 result reconciliation failed:\n' + report.reconciliation_errors.join('\n'))
   }
 
   const exit_code =
@@ -542,11 +491,7 @@ export const runBatch = async (plan, custom_deps = {}) => {
   return { exit_code, report }
 }
 
-export const main = async (
-  arg_li = Bun.argv.slice(2),
-  env = process.env,
-  custom_deps = {}
-) => {
+export const main = async (arg_li = Bun.argv.slice(2), env = process.env, custom_deps = {}) => {
   const deps = { ...defaultDeps(), ...custom_deps }
   let plan
   try {
@@ -580,22 +525,17 @@ export const main = async (
   }
 
   try {
-    const {
-      summary,
-      daemon_errors,
-      reconciliation_errors
-    } = await executeSingleTarget(cfg, {}, deps)
+    const { summary, daemon_errors, reconciliation_errors } = await executeSingleTarget(
+      cfg,
+      {},
+      deps
+    )
     if (daemon_errors.length > 0) {
-      console.error(
-        'anydbd errors logged during S3 run:\n' + daemon_errors.join('\n')
-      )
+      console.error('anydbd errors logged during S3 run:\n' + daemon_errors.join('\n'))
       return 1
     }
     if (reconciliation_errors.length > 0) {
-      console.error(
-        'S3 result reconciliation failed:\n' +
-          reconciliation_errors.join('\n')
-      )
+      console.error('S3 result reconciliation failed:\n' + reconciliation_errors.join('\n'))
       return 1
     }
     return summary.failed === 0 ? 0 : 1

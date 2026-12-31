@@ -53,9 +53,7 @@ describe('pgAdmin catalog SQL', () => {
   })
 
   test('publication tables keep their schema qualifier', () => {
-    expect(publicationTableSql(ADMIN_PUB)).toContain(
-      "pubname = 'pgadmin_e2e_pub'"
-    )
+    expect(publicationTableSql(ADMIN_PUB)).toContain("pubname = 'pgadmin_e2e_pub'")
   })
 
   test('Explain SQL covers the native and TIKV forms', () => {

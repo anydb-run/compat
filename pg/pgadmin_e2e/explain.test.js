@@ -113,16 +113,12 @@ describe('explainJsonCheck', () => {
   })
 
   test('accepts a TiKV-marked root without a standard node', () => {
-    expect(
-      explainJsonCheck({ TIKV: { region: 1 } }, true, true).tikvMarker
-    ).toBe(true)
+    expect(explainJsonCheck({ TIKV: { region: 1 } }, true, true).tikvMarker).toBe(true)
   })
 
   test('detects the marker case-insensitively in keys and strings', () => {
     expect(hasTikvMarker({ Plan: { Plans: [{ tikvDag: {} }] } })).toBe(true)
-    expect(
-      hasTikvMarker({ Plan: { Plans: [{ Node: 'TiKvCoprocessorDAG' }] } })
-    ).toBe(true)
+    expect(hasTikvMarker({ Plan: { Plans: [{ Node: 'TiKvCoprocessorDAG' }] } })).toBe(true)
     expect(hasTikvMarker(PLAIN_PLAN)).toBe(false)
   })
 
@@ -163,12 +159,12 @@ describe('explainAnyCheck', () => {
   })
 
   test('rejects text without a valid plan', () => {
-    expect(() =>
-      explainAnyCheck(['Plan: Node Type: Actual Total Time'])
-    ).toThrow('No valid Explain JSON')
-    expect(() =>
-      explainAnyCheck([JSON.stringify({ data: { result: [] } })])
-    ).toThrow('No valid Explain JSON')
+    expect(() => explainAnyCheck(['Plan: Node Type: Actual Total Time'])).toThrow(
+      'No valid Explain JSON'
+    )
+    expect(() => explainAnyCheck([JSON.stringify({ data: { result: [] } })])).toThrow(
+      'No valid Explain JSON'
+    )
   })
 })
 

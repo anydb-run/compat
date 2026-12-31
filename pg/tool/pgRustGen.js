@@ -95,8 +95,7 @@ const TOOL_DIR = import.meta.dirname,
         const match = /line (\d+)/.exec(case_ref)
         return match ? Number(match[1]) : 0
       },
-      by_line = (left, right) =>
-        line_of(left[0]) - line_of(right[0]) || cmpStr(left[1], right[1])
+      by_line = (left, right) => line_of(left[0]) - line_of(right[0]) || cmpStr(left[1], right[1])
     return {
       ok_li: ok_li.sort(by_line),
       err_li: err_li.sort(by_line),
@@ -116,9 +115,7 @@ const TOOL_DIR = import.meta.dirname,
         'use anydb_parser::parse;',
         ''
       ]
-    for (const suite of [...suite_li].sort((left, right) =>
-      cmpStr(left.name, right.name)
-    )) {
+    for (const suite of [...suite_li].sort((left, right) => cmpStr(left.name, right.name))) {
       const split = parserCaseSplit(suite),
         ok_name = `${upperIdent(suite.name, 'suite')}_PARSE_OK_LI`,
         err_name = `${upperIdent(suite.name, 'suite')}_PARSE_ERR_LI`,
@@ -270,14 +267,10 @@ const TOOL_DIR = import.meta.dirname,
       if (write) writeFileSync(file.path, file.content)
       if (check) {
         if (!existsSync(file.path)) ++mismatch_cnt
-        else if (readFileSync(file.path, 'utf8') !== file.content)
-          ++mismatch_cnt
+        else if (readFileSync(file.path, 'utf8') !== file.content) ++mismatch_cnt
       }
     }
-    const case_cnt = suite_li.reduce(
-        (sum, suite) => sum + (suite.case_li?.length ?? 0),
-        0
-      ),
+    const case_cnt = suite_li.reduce((sum, suite) => sum + (suite.case_li?.length ?? 0), 0),
       parser_cnt = suite_li.reduce((sum, suite) => {
         const split = parserCaseSplit(suite)
         return sum + split.ok_li.length + split.err_li.length
@@ -306,8 +299,7 @@ const TOOL_DIR = import.meta.dirname,
       else if (arg.startsWith('--suite='))
         option.suite_name_li.push(...arg.slice('--suite='.length).split(','))
       else if (arg === '--out-dir') option.out_dir = arg_li[++i]
-      else if (arg.startsWith('--out-dir='))
-        option.out_dir = arg.slice('--out-dir='.length)
+      else if (arg.startsWith('--out-dir=')) option.out_dir = arg.slice('--out-dir='.length)
       else if (arg === '--write') option.write = true
       else if (arg === '--check') option.check = true
       else if (arg === '--parser-only') option.parser_only = true

@@ -22,17 +22,15 @@ export const S3_ENGINE = 's3',
   DEFAULT_REGION = 'us-east-1',
   DEFAULT_SCOPE = 'all',
   SCOPE_LI = ['all', 'manifest', 'bucket', 'object', 'multipart', 'auth', 'policy'],
-  EMPTY_SHA256 =
-    'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
-  UNSIGNED_PAYLOAD = 'UNSIGNED-PAYLOAD',
-  ANYDBD_BIN = 'anydbd',
-  // AnyDB S3 mints `req-<4 hex core>-<16 hex sequence>` request ids.
-  // Reference servers such as RustFS emit UUIDs, so the pattern doubles as a
-  // target identity assertion against testing the wrong process.
-  ANYDB_REQUEST_ID_RE = /^req-[0-9a-f]{4}-[0-9a-f]{16}$/
+  EMPTY_SHA256 = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'
+const UNSIGNED_PAYLOAD = 'UNSIGNED-PAYLOAD',
+  ANYDBD_BIN = 'anydbd'
+// AnyDB S3 mints `req-<4 hex core>-<16 hex sequence>` request ids.
+// Reference servers such as RustFS emit UUIDs, so the pattern doubles as a
+// target identity assertion against testing the wrong process.
+export const ANYDB_REQUEST_ID_RE = /^req-[0-9a-f]{4}-[0-9a-f]{16}$/
 
-export const isAnyDbRequestId = (value) =>
-  ANYDB_REQUEST_ID_RE.test(String(value ?? ''))
+export const isAnyDbRequestId = (value) => ANYDB_REQUEST_ID_RE.test(String(value ?? ''))
 
 // Verifies one `/proc/<pid>/cmdline` payload belongs to anydbd, never RustFS.
 export const assertAnyDBProcessCmdline = (cmdline) => {
@@ -40,34 +38,23 @@ export const assertAnyDBProcessCmdline = (cmdline) => {
       .split('\0')
       .filter((part) => part.length > 0),
     exe = argv_li[0]
-  if (!exe)
-    throw new Error('empty process cmdline; cannot verify anydbd identity')
-  if (/rustfs/i.test(exe))
-    throw new Error(`refusing reference RustFS process target: ${exe}`)
-  if (basename(exe) !== ANYDBD_BIN)
-    throw new Error(`process ${exe} is not ${ANYDBD_BIN}`)
+  if (!exe) throw new Error('empty process cmdline; cannot verify anydbd identity')
+  if (/rustfs/i.test(exe)) throw new Error(`refusing reference RustFS process target: ${exe}`)
+  if (basename(exe) !== ANYDBD_BIN) throw new Error(`process ${exe} is not ${ANYDBD_BIN}`)
   return { exe, argv0: exe, argv_li }
 }
 
 // Verifies an owned daemon child is the expected anydbd process. A daemon
 // handle without a pid (external or test double) is left to HTTP probing.
-export const assertDaemonProcessIdentity = (
-  daemon,
-  expected_bin,
-  proc_root = '/proc'
-) => {
+export const assertDaemonProcessIdentity = (daemon, expected_bin, proc_root = '/proc') => {
   const pid = daemon?.child?.pid
   if (!Number.isInteger(pid) || pid <= 0) return null
   const cmdline_path = join(proc_root, String(pid), 'cmdline')
   if (!existsSync(cmdline_path))
-    throw new Error(
-      `process ${pid} identity unavailable at ${cmdline_path}`
-    )
+    throw new Error(`process ${pid} identity unavailable at ${cmdline_path}`)
   const identity = assertAnyDBProcessCmdline(readFileSync(cmdline_path, 'utf8'))
   if (expected_bin && basename(expected_bin) !== basename(identity.exe))
-    throw new Error(
-      `process ${pid} runs ${identity.exe}, expected ${expected_bin}`
-    )
+    throw new Error(`process ${pid} runs ${identity.exe}, expected ${expected_bin}`)
   return { pid, ...identity }
 }
 
@@ -93,28 +80,22 @@ export const awsUriEncode = (value, encode_slash = true) => {
   return out
 }
 
-export const sha256Hex = (data = '') =>
-  createHash('sha256').update(data).digest('hex')
+export const sha256Hex = (data = '') => createHash('sha256').update(data).digest('hex')
 
-export const sha256Base64 = (data = '') =>
-  createHash('sha256').update(data).digest('base64')
+export const sha256Base64 = (data = '') => createHash('sha256').update(data).digest('base64')
 
-export const md5Base64 = (data = '') =>
-  createHash('md5').update(data).digest('base64')
+export const md5Base64 = (data = '') => createHash('md5').update(data).digest('base64')
 
-export const hmacSha256 = (key, data) =>
-  createHmac('sha256', key).update(data).digest()
+const hmacSha256 = (key, data) => createHmac('sha256', key).update(data).digest()
 
-export const hmacSha256Hex = (key, data) =>
-  createHmac('sha256', key).update(data).digest('hex')
+const hmacSha256Hex = (key, data) => createHmac('sha256', key).update(data).digest('hex')
 
 // Castagnoli CRC32C table used to verify self-routing S3 access keys.
 const CRC32C_TABLE = (() => {
   const table = new Uint32Array(256)
   for (let i = 0; i < 256; ++i) {
     let crc = i
-    for (let bit = 0; bit < 8; ++bit)
-      crc = (crc & 1) !== 0 ? 0x82f63b78 ^ (crc >>> 1) : crc >>> 1
+    for (let bit = 0; bit < 8; ++bit) crc = (crc & 1) !== 0 ? 0x82f63b78 ^ (crc >>> 1) : crc >>> 1
     table[i] = crc >>> 0
   }
   return table
@@ -123,8 +104,7 @@ const CRC32C_TABLE = (() => {
 export const crc32c = (input) => {
   const buf = typeof input === 'string' ? Buffer.from(input, 'utf8') : input
   let crc = 0xffffffff
-  for (let i = 0; i < buf.length; ++i)
-    crc = CRC32C_TABLE[(crc ^ buf[i]) & 0xff] ^ (crc >>> 8)
+  for (let i = 0; i < buf.length; ++i) crc = CRC32C_TABLE[(crc ^ buf[i]) & 0xff] ^ (crc >>> 8)
   return (crc ^ 0xffffffff) >>> 0
 }
 
@@ -200,8 +180,7 @@ const canonicalQuery = (raw_search = '') => {
   return pair_li.map(([k, v]) => `${k}=${v}`).join('&')
 }
 
-const normalizeHeaderValue = (value) =>
-  String(value).trim().replace(/\s+/g, ' ')
+const normalizeHeaderValue = (value) => String(value).trim().replace(/\s+/g, ' ')
 
 // Signs an S3 HTTP request using AWS Signature Version 4 Authorization header.
 export const signSigV4Headers = ({
@@ -221,9 +200,7 @@ export const signSigV4Headers = ({
   if (secret_key === undefined || secret_key === null)
     throw new Error('SigV4 signing requires secret_key')
   const target = new URL(url),
-    stamp = amz_date
-      ? { amz_date, date_stamp: amz_date.slice(0, 8) }
-      : formatAmzDate(),
+    stamp = amz_date ? { amz_date, date_stamp: amz_date.slice(0, 8) } : formatAmzDate(),
     payload_hash = unsigned_payload
       ? UNSIGNED_PAYLOAD
       : body === undefined || body === null || body.length === 0
@@ -232,19 +209,15 @@ export const signSigV4Headers = ({
     lower_hdr = new Map()
 
   for (const [k, v] of Object.entries(headers)) {
-    if (v !== undefined && v !== null)
-      lower_hdr.set(k.toLowerCase(), normalizeHeaderValue(v))
+    if (v !== undefined && v !== null) lower_hdr.set(k.toLowerCase(), normalizeHeaderValue(v))
   }
   if (!lower_hdr.has('host')) lower_hdr.set('host', target.host)
   lower_hdr.set('x-amz-date', stamp.amz_date)
-  if (!lower_hdr.has('x-amz-content-sha256'))
-    lower_hdr.set('x-amz-content-sha256', payload_hash)
+  if (!lower_hdr.has('x-amz-content-sha256')) lower_hdr.set('x-amz-content-sha256', payload_hash)
   if (session_token) lower_hdr.set('x-amz-security-token', session_token)
 
   const signed_name_li = [...lower_hdr.keys()].sort(),
-    canonical_headers = signed_name_li
-      .map((k) => `${k}:${lower_hdr.get(k)}\n`)
-      .join(''),
+    canonical_headers = signed_name_li.map((k) => `${k}:${lower_hdr.get(k)}\n`).join(''),
     signed_headers = signed_name_li.join(';'),
     canonical_request = [
       method.toUpperCase(),
@@ -255,12 +228,9 @@ export const signSigV4Headers = ({
       lower_hdr.get('x-amz-content-sha256')
     ].join('\n'),
     scope = `${stamp.date_stamp}/${region}/${service}/aws4_request`,
-    string_to_sign = [
-      'AWS4-HMAC-SHA256',
-      stamp.amz_date,
-      scope,
-      sha256Hex(canonical_request)
-    ].join('\n'),
+    string_to_sign = ['AWS4-HMAC-SHA256', stamp.amz_date, scope, sha256Hex(canonical_request)].join(
+      '\n'
+    ),
     signing_key = deriveSigningKey(secret_key, stamp.date_stamp, region, service),
     signature = hmacSha256Hex(signing_key, string_to_sign),
     out = {}
@@ -289,22 +259,17 @@ export const presignSigV4Url = ({
   if (secret_key === undefined || secret_key === null)
     throw new Error('SigV4 presigning requires secret_key')
   const target = new URL(url),
-    stamp = amz_date
-      ? { amz_date, date_stamp: amz_date.slice(0, 8) }
-      : formatAmzDate(),
+    stamp = amz_date ? { amz_date, date_stamp: amz_date.slice(0, 8) } : formatAmzDate(),
     scope = `${stamp.date_stamp}/${region}/${service}/aws4_request`,
     lower_hdr = new Map()
 
   for (const [k, v] of Object.entries(headers)) {
-    if (v !== undefined && v !== null)
-      lower_hdr.set(k.toLowerCase(), normalizeHeaderValue(v))
+    if (v !== undefined && v !== null) lower_hdr.set(k.toLowerCase(), normalizeHeaderValue(v))
   }
   if (!lower_hdr.has('host')) lower_hdr.set('host', target.host)
 
   const signed_name_li = [...lower_hdr.keys()].sort(),
-    canonical_headers = signed_name_li
-      .map((k) => `${k}:${lower_hdr.get(k)}\n`)
-      .join(''),
+    canonical_headers = signed_name_li.map((k) => `${k}:${lower_hdr.get(k)}\n`).join(''),
     signed_headers = signed_name_li.join(';'),
     params = new URLSearchParams(target.search)
 
@@ -324,12 +289,9 @@ export const presignSigV4Url = ({
       signed_headers,
       UNSIGNED_PAYLOAD
     ].join('\n'),
-    string_to_sign = [
-      'AWS4-HMAC-SHA256',
-      stamp.amz_date,
-      scope,
-      sha256Hex(canonical_request)
-    ].join('\n'),
+    string_to_sign = ['AWS4-HMAC-SHA256', stamp.amz_date, scope, sha256Hex(canonical_request)].join(
+      '\n'
+    ),
     signing_key = deriveSigningKey(secret_key, stamp.date_stamp, region, service),
     signature = hmacSha256Hex(signing_key, string_to_sign)
 
@@ -368,9 +330,7 @@ export const configResolve = (opt = {}, env = process.env) => {
         )
       : null,
     scheme =
-      cfg.external && String(cfg.dsn).toLowerCase().startsWith('https://')
-        ? 'https'
-        : 'http',
+      cfg.external && String(cfg.dsn).toLowerCase().startsWith('https://') ? 'https' : 'http',
     host = parsed?.host ?? cfg.host ?? DEFAULT_HOST,
     port = parsed?.port ?? cfg.port ?? DEFAULT_PORT,
     access_key =
@@ -422,9 +382,7 @@ export const verifyS3Endpoint = async (endpoint, timeout_ms = 3_000) => {
       server = res.headers.get('server') ?? '',
       err_code = res.headers.get('x-amz-err-code') ?? ''
     if (/rustfs/i.test(server)) {
-      throw new Error(
-        `refusing reference RustFS endpoint ${endpoint} (server: ${server})`
-      )
+      throw new Error(`refusing reference RustFS endpoint ${endpoint} (server: ${server})`)
     }
     if (!isAnyDbRequestId(req_id)) {
       throw new Error(

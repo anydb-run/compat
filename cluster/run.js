@@ -4,33 +4,30 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
+import { pgConnect } from '../pg/sqllogictest/wire.js'
+import { encodeRootS3AccessKey, signSigV4Headers } from '../s3/config.js'
 import { FAULT_SCENARIO_LI, runChaosDrill } from './chaos.js'
 import { ClusterDriver, MODE_LI } from './driver.js'
 import { hexToBytes, keyToHex, sha256Hex } from './ledger.js'
 import { createClusterTopology, validateTopologySafety } from './topology.js'
 
 const REPO_ANYDB_DIR = join(import.meta.dirname, '..', '..', 'anydb'),
-  DEFAULT_ANYDBD_BIN = join(REPO_ANYDB_DIR, 'target', 'debug', 'anydbd'),
-  DEFAULT_COMPACT_BIN = join(
-    REPO_ANYDB_DIR,
-    'app',
-    'target',
-    'debug',
-    'anydb-compactd'
-  ),
-  FALLBACK_COMPACT_BIN = join(
-    REPO_ANYDB_DIR,
-    'target',
-    'debug',
-    'anydb-compactd'
-  ),
-  DEFAULT_CLI_BIN = join(REPO_ANYDB_DIR, 'target', 'debug', 'anydb')
+  resolveDefaultBin = (name, existsFn = existsSync) => {
+    const app_bin = join(REPO_ANYDB_DIR, 'app', 'target', 'debug', name),
+      fallback_bin = join(REPO_ANYDB_DIR, 'target', 'debug', name)
+    return !existsFn(app_bin) && existsFn(fallback_bin) ? fallback_bin : app_bin
+  }
+
+// Resolves default anydbd binary path, preferring the app workspace output.
+export const resolveDefaultAnydbdBin = (existsFn = existsSync) =>
+  resolveDefaultBin('anydbd', existsFn)
 
 // Resolves default anydb-compactd binary path, preferring the app workspace output.
 export const resolveDefaultCompactBin = (existsFn = existsSync) =>
-  !existsFn(DEFAULT_COMPACT_BIN) && existsFn(FALLBACK_COMPACT_BIN)
-    ? FALLBACK_COMPACT_BIN
-    : DEFAULT_COMPACT_BIN
+  resolveDefaultBin('anydb-compactd', existsFn)
+
+// Resolves default anydb CLI binary path, preferring the app workspace output.
+export const resolveDefaultCliBin = (existsFn = existsSync) => resolveDefaultBin('anydb', existsFn)
 
 const parsePositiveInt = (name, raw) => {
   const num = Number(raw)
@@ -63,19 +60,16 @@ export const parseCliArgs = (
       compactors: { type: 'string', default: '1' },
       rounds: { type: 'string', default: '100' },
       seed: { type: 'string', default: String(0x51a7_c0de) },
-      bin: { type: 'string', default: env.ANYDBD_BIN ?? DEFAULT_ANYDBD_BIN },
+      bin: { type: 'string', default: env.ANYDBD_BIN ?? resolveDefaultAnydbdBin(existsFn) },
       'compact-bin': {
         type: 'string',
         default: env.ANYDB_COMPACTD_BIN ?? resolveDefaultCompactBin(existsFn)
       },
       'cli-bin': {
         type: 'string',
-        default: env.ANYDB_CLI_BIN ?? DEFAULT_CLI_BIN
+        default: env.ANYDB_CLI_BIN ?? resolveDefaultCliBin(existsFn)
       },
-      'admin-token': {
-        type: 'string',
-        default: env.ANYDB_ADMIN_TOKEN ?? 'cluster-chaos-admin-token'
-      },
+      'admin-token': { type: 'string' },
       'docker-image': {
         type: 'string',
         default: env.ANYDB_CHAOS_IMAGE ?? 'anydb/chaos:latest'
@@ -87,9 +81,10 @@ export const parseCliArgs = (
   })
 
   if (!MODE_LI.includes(values.mode)) {
-    throw new Error(
-      `--mode must be one of ${MODE_LI.join(', ')}, got ${values.mode}`
-    )
+    throw new Error(`--mode must be one of ${MODE_LI.join(', ')}, got ${values.mode}`)
+  }
+  if (values['admin-token'] !== undefined && !values['admin-token'].startsWith('adb1.')) {
+    throw new Error('--admin-token must be a pre-minted adb1.* token')
   }
 
   return {
@@ -101,7 +96,7 @@ export const parseCliArgs = (
     bin: values.bin,
     compactBin: values['compact-bin'],
     cliBin: values['cli-bin'],
-    adminToken: values['admin-token'],
+    adminToken: values['admin-token'] ?? null,
     dockerImage: values['docker-image'],
     requireIndependentDomains: values['require-independent-domains'],
     json: values.json,
@@ -109,138 +104,482 @@ export const parseCliArgs = (
   }
 }
 
-// SQL-over-PG-wire data plane backed by `anydb` CLI inside an isolated table,
-// preserving binary/NUL keys via canonical lowercase hex encoding.
-export const createPgCliDataPlane = (driver) => {
-  const table = `chaos_ledger_${driver.topology.keyspacePrefix}`,
-    applied = []
-  let active_gen = 1
+const formatHost = (host) => (host.includes(':') && !host.startsWith('[') ? `[${host}]` : host)
 
-  const execSql = (nodeId, sql) => {
-    const spec = driver.getSpec(nodeId),
-      res = driver.execSyncFn(
-        [
-          driver.anydbCliBin,
-          '--host',
-          spec.bindIp,
-          '--port',
-          String(spec.pgPort),
-          '--no-tls',
-          '--user',
-          'anydb',
-          '--database',
-          'anydb',
-          '--format',
-          'csv',
-          'shell',
-          '-c',
-          sql
-        ],
-        {
-          env: {
-            ...process.env,
-            PGPASSWORD:
-              driver.pgPassword ??
-              process.env.ANYDB_POSTGRESQL_PASSWORD ??
-              'secret'
-          }
-        }
-      )
-    if (res.exitCode !== 0) {
-      throw new Error(
-        `anydb CLI failed on node ${nodeId}: ${res.stderr?.toString() ?? ''}`
-      )
+const parseS3Target = (raw, { defaultAccessKey, defaultSecretKey, defaultRegion }) => {
+  const parsed = new URL(String(raw))
+  let endpoint = ''
+  if (parsed.protocol === 's3:') {
+    if (!parsed.hostname) {
+      throw new Error(`invalid S3 DSN ${JSON.stringify(raw)}`)
     }
-    return (res.stdout?.toString() ?? '').trim()
+    endpoint = `http://${parsed.hostname}${parsed.port ? `:${parsed.port}` : ''}`
+  } else if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+    endpoint = `${parsed.protocol}//${parsed.host}`
+  } else {
+    throw new Error(`unsupported S3 URI scheme ${JSON.stringify(parsed.protocol)}`)
+  }
+  const accessKey = parsed.username ? decodeURIComponent(parsed.username) : defaultAccessKey
+  const secretKey = parsed.password ? decodeURIComponent(parsed.password) : defaultSecretKey
+  if (!accessKey || secretKey === undefined || secretKey === null) {
+    throw new Error('S3 target requires valid accessKey and secretKey')
+  }
+  return {
+    endpoint: endpoint.replace(/\/+$/, ''),
+    accessKey,
+    secretKey,
+    region: defaultRegion
+  }
+}
+
+// Persistent PG-wire + S3 HTTP SigV4 data plane backed by server-side row-lock
+// fencing (`chaos_fence_<prefix>`) and isolated KV ledger (`chaos_ledger_<prefix>`).
+export const createPgCliDataPlane = (driver, options = {}) => {
+  const safePrefix = String(driver.topology.keyspacePrefix).replace(/[^A-Za-z0-9_]/g, '_'),
+    kvTable = `chaos_ledger_${safePrefix}`,
+    fenceTable = `chaos_fence_${safePrefix}`,
+    resolvedBucket = (
+      options.s3Bucket ??
+      driver.s3Bucket ??
+      process.env.ANYDB_S3_BUCKET ??
+      `chaos-${safePrefix.toLowerCase().replace(/[^a-z0-9-]/g, '-')}`
+    )
+      .slice(0, 63)
+      .replace(/^-+|-+$/g, '0'),
+    connectImpl = options.pgConnectImpl ?? driver.pgConnectFn ?? pgConnect,
+    fetchImpl = options.fetchImpl ?? driver.fetchFn ?? ((url, init) => fetch(url, init)),
+    pgUser = driver.pgLoginUser ?? 'anydb@root',
+    pgPassword =
+      driver.pgPassword ??
+      process.env.ANYDB_INIT_PASSWORD ??
+      process.env.ANYDB_POSTGRESQL_PASSWORD ??
+      'cluster-chaos-test-pw',
+    sessionsByNode = new Map(),
+    ensuredBuckets = new Set()
+
+  let schemaReady = false
+
+  const getNodePool = (nodeId) => {
+    let entry = sessionsByNode.get(nodeId)
+    if (!entry) {
+      entry = { idle: [], active: new Set() }
+      sessionsByNode.set(nodeId, entry)
+    }
+    return entry
+  }
+
+  const acquireSession = async (nodeId) => {
+    const entry = getNodePool(nodeId)
+    if (entry.idle.length > 0) {
+      const client = entry.idle.pop()
+      entry.active.add(client)
+      return client
+    }
+    const spec = driver.getSpec(nodeId)
+    if (!spec.pgPort) {
+      throw new Error(`node ${nodeId} has no pgPort configured`)
+    }
+    const client = await connectImpl({
+      host: spec.bindIp,
+      port: spec.pgPort,
+      user: pgUser,
+      password: pgPassword,
+      database: 'postgres',
+      raw_rows: true,
+      timeout_ms: options.pgTimeoutMs
+    })
+    entry.active.add(client)
+    return client
+  }
+
+  const releaseSession = (nodeId, client, broken) => {
+    const entry = sessionsByNode.get(nodeId)
+    if (!entry) {
+      try {
+        client.close()
+      } catch {
+        // Ignore close errors on already-evicted session.
+      }
+      return
+    }
+    entry.active.delete(client)
+    if (broken) {
+      try {
+        client.close()
+      } catch {
+        // Ignore close errors on broken socket.
+      }
+      return
+    }
+    entry.idle.push(client)
+  }
+
+  const invalidateNode = (nodeId) => {
+    const entry = sessionsByNode.get(nodeId)
+    if (!entry) return
+    sessionsByNode.delete(nodeId)
+    for (const client of [...entry.idle, ...entry.active]) {
+      try {
+        client.close()
+      } catch {
+        // Ignore close errors during node invalidation.
+      }
+    }
+  }
+
+  const closeAllSessions = async () => {
+    for (const nodeId of Array.from(sessionsByNode.keys())) {
+      invalidateNode(nodeId)
+    }
+  }
+
+  const withPgSession = async (nodeId, fn) => {
+    const client = await acquireSession(nodeId)
+    let broken = false
+    const runSql = async (sql) => {
+      let res
+      try {
+        res = await client.query(sql)
+      } catch (err) {
+        broken = true
+        if (err && typeof err === 'object') {
+          err.isTransportError = true
+        }
+        throw err
+      }
+      if (res?.error) {
+        const sqlstate = res.error.code ? `[${res.error.code}] ` : ''
+        throw new Error(`pg error ${sqlstate}${res.error.message || 'unknown backend error'}`)
+      }
+      return {
+        columns: res?.column_li ?? [],
+        rows: res?.row_li ?? [],
+        tag: res?.tag ?? null
+      }
+    }
+    try {
+      return await fn(runSql)
+    } finally {
+      releaseSession(nodeId, client, broken)
+    }
+  }
+
+  const resolveWritableNodeId = (preferredId = null) => {
+    if (preferredId !== null && preferredId !== undefined) return preferredId
+    const fallback = driver.runningNodes()[0] ?? driver.topology.nodes[0]
+    if (!fallback) throw new Error('no anydbd nodes configured in topology')
+    return fallback.nodeId
+  }
+
+  const ensureTables = async (nodeId) => {
+    if (schemaReady) return
+    const targetNodeId = resolveWritableNodeId(nodeId)
+    await withPgSession(targetNodeId, async (runSql) => {
+      await runSql(
+        `CREATE TABLE IF NOT EXISTS ${kvTable} (k TEXT PRIMARY KEY, v TEXT NOT NULL, gen BIGINT NOT NULL)`
+      )
+      await runSql(
+        `CREATE TABLE IF NOT EXISTS ${fenceTable} (id TEXT PRIMARY KEY, gen BIGINT NOT NULL, watermark BIGINT NOT NULL)`
+      )
+      await runSql(
+        `INSERT INTO ${fenceTable} (id, gen, watermark) VALUES ('active', 1, 0) ON CONFLICT (id) DO NOTHING`
+      )
+    })
+    schemaReady = true
+  }
+
+  const resolveS3Target = (nodeId) => {
+    const spec = driver.getSpec(nodeId)
+    if (spec.s3Enabled === false) {
+      throw new Error(`S3 gateway disabled on node ${nodeId}; refusing PG table fallback`)
+    }
+    const defaultAccessKey =
+        options.s3AccessKey ??
+        driver.s3AccessKey ??
+        process.env.AWS_ACCESS_KEY_ID ??
+        process.env.ANYDB_S3_ACCESS_KEY ??
+        encodeRootS3AccessKey(1n, 5),
+      defaultSecretKey =
+        options.s3SecretKey ??
+        driver.s3SecretKey ??
+        process.env.AWS_SECRET_ACCESS_KEY ??
+        process.env.ANYDB_S3_SECRET_KEY ??
+        pgPassword,
+      defaultRegion =
+        options.s3Region ?? driver.s3Region ?? process.env.AWS_DEFAULT_REGION ?? 'us-east-1',
+      perNodeExplicit =
+        typeof options.s3Endpoints === 'function'
+          ? options.s3Endpoints(nodeId)
+          : options.s3Endpoints?.[nodeId],
+      nodeEndpoint =
+        perNodeExplicit ??
+        spec.s3Endpoint ??
+        (Number.isInteger(spec.s3Port) && spec.s3Port > 0 && spec.bindIp
+          ? `http://${formatHost(spec.bindIp)}:${spec.s3Port}`
+          : null) ??
+        options.s3Dsn ??
+        options.s3Endpoint ??
+        driver.s3Dsn ??
+        driver.s3Endpoint ??
+        process.env.ANYDB_S3_DSN ??
+        process.env.ANYDB_S3_ENDPOINT
+
+    if (!nodeEndpoint) {
+      throw new Error(`missing S3 endpoint for node ${nodeId}; refusing PG table fallback`)
+    }
+    return parseS3Target(nodeEndpoint, {
+      defaultAccessKey,
+      defaultSecretKey,
+      defaultRegion
+    })
+  }
+
+  const ensureS3Bucket = async (target) => {
+    const cacheKey = `${target.endpoint}/${resolvedBucket}`
+    if (ensuredBuckets.has(cacheKey)) return
+    const url = `${target.endpoint}/${encodeURIComponent(resolvedBucket)}`,
+      headers = signSigV4Headers({
+        method: 'PUT',
+        url,
+        body: '',
+        access_key: target.accessKey,
+        secret_key: target.secretKey,
+        region: target.region
+      }),
+      resp = await fetchImpl(url, { method: 'PUT', headers, body: '' })
+    if (resp.status === 200 || resp.status === 204) {
+      ensuredBuckets.add(cacheKey)
+      return
+    }
+    const text = await resp.text()
+    if (
+      resp.status === 409 &&
+      (text.includes('BucketAlreadyOwnedByYou') || text.includes('BucketAlreadyExists'))
+    ) {
+      ensuredBuckets.add(cacheKey)
+      return
+    }
+    throw new Error(`S3 bucket create ${resolvedBucket} failed with HTTP ${resp.status}: ${text}`)
   }
 
   return {
     async init() {
-      const node = driver.topology.nodes[0]
-      execSql(
-        node.nodeId,
-        `CREATE TABLE IF NOT EXISTS ${table} (k TEXT PRIMARY KEY, v TEXT NOT NULL, gen BIGINT NOT NULL)`
-      )
+      await ensureTables(resolveWritableNodeId())
     },
-    async advanceOwner({ generation }) {
-      active_gen = generation
-    },
-    async write({ entryNodeId, op, key, value, expected, hasExpected, generation, seq }) {
-      if (generation < active_gen) {
-        return { ok: false, fenced: true, reason: 'fenced_stale_generation' }
+    async advanceOwner({ ownerId = null, generation } = {}) {
+      if (!Number.isInteger(generation) || generation < 1) {
+        throw new Error(`generation must be a positive integer, got ${JSON.stringify(generation)}`)
       }
-      const k_hex = keyToHex(key),
-        v_hex = value === null ? '' : keyToHex(value)
-      if (op === 'cas') {
-        if (!hasExpected || expected === null) {
-          const out = execSql(
-            entryNodeId,
-            `INSERT INTO ${table}(k, v, gen) VALUES ('${k_hex}', '${v_hex}', ${generation}) ON CONFLICT (k) DO NOTHING RETURNING k`
+      const targetNodeId = resolveWritableNodeId(ownerId)
+      await ensureTables(targetNodeId)
+      return withPgSession(targetNodeId, async (runSql) => {
+        let inTxn = false
+        try {
+          await runSql('BEGIN')
+          inTxn = true
+          await runSql(
+            `INSERT INTO ${fenceTable} (id, gen, watermark) VALUES ('active', ${generation}, 0) ` +
+              `ON CONFLICT (id) DO UPDATE SET gen = EXCLUDED.gen WHERE ${fenceTable}.gen < EXCLUDED.gen`
           )
-          if (!out.includes(k_hex)) {
-            return { ok: false, fenced: false, reason: 'cas_mismatch' }
-          }
-        } else {
-          const e_hex = keyToHex(expected),
-            out = execSql(
-              entryNodeId,
-              `UPDATE ${table} SET v='${v_hex}', gen=${generation} WHERE k='${k_hex}' AND v='${e_hex}' RETURNING k`
+          const res = await runSql(
+            `SELECT gen, watermark FROM ${fenceTable} WHERE id = 'active' FOR UPDATE`
+          )
+          const serverGen = Number(res.rows?.[0]?.[0]),
+            serverWatermark = Number(res.rows?.[0]?.[1])
+          if (!Number.isFinite(serverGen) || serverGen < generation) {
+            throw new Error(
+              `server fence generation on node ${targetNodeId} failed to advance to ${generation} (got ${serverGen})`
             )
-          if (!out.includes(k_hex)) {
-            return { ok: false, fenced: false, reason: 'cas_mismatch' }
           }
+          await runSql('COMMIT')
+          inTxn = false
+          return {
+            generation: serverGen,
+            watermark: Number.isFinite(serverWatermark) ? serverWatermark : 0
+          }
+        } catch (err) {
+          if (inTxn && !err?.isTransportError) {
+            try {
+              await runSql('ROLLBACK')
+            } catch {
+              // Ignore rollback failure on broken session.
+            }
+          }
+          throw err
         }
-      } else {
-        execSql(
-          entryNodeId,
-          `INSERT INTO ${table}(k, v, gen) VALUES ('${k_hex}', '${v_hex}', ${generation}) ON CONFLICT (k) DO UPDATE SET v=EXCLUDED.v, gen=EXCLUDED.gen`
-        )
-      }
-      applied.push(seq)
-      return { ok: true, generation, commitWatermark: seq, ackPosition: seq }
-    },
-    async readPoint({ entryNodeId, key }) {
-      const k_hex = keyToHex(key),
-        out = execSql(
-          entryNodeId,
-          `SELECT v FROM ${table} WHERE k='${k_hex}'`
-        ),
-        lines = out.split('\n').filter(Boolean)
-      if (lines.length <= 1) return { present: false, value: null }
-      return { present: true, value: hexToBytes(lines[lines.length - 1]) }
-    },
-    async scanPrefix({ entryNodeId, prefix }) {
-      const p_hex = keyToHex(prefix),
-        out = execSql(
-          entryNodeId,
-          `SELECT k, v FROM ${table} WHERE k LIKE '${p_hex}%' ORDER BY k ASC`
-        ),
-        lines = out.split('\n').filter(Boolean).slice(1)
-      return lines.map((line) => {
-        const [k_hex, v_hex] = line.split(',')
-        return { key: hexToBytes(k_hex), value: hexToBytes(v_hex) }
       })
     },
-    async putObject({ entryNodeId, id, payload }) {
-      const k_hex = `obj_${id}`,
-        v_hex = keyToHex(payload)
-      execSql(
-        entryNodeId,
-        `INSERT INTO ${table}(k, v, gen) VALUES ('${k_hex}', '${v_hex}', ${active_gen}) ON CONFLICT (k) DO UPDATE SET v=EXCLUDED.v`
+    async write({ entryNodeId, op, key, value, expected, hasExpected, generation, seq }) {
+      if (!Number.isInteger(generation) || generation < 1) {
+        throw new Error(`generation must be a positive integer, got ${JSON.stringify(generation)}`)
+      }
+      if (!Number.isInteger(seq) || seq < 1) {
+        throw new Error(`seq must be a positive integer, got ${JSON.stringify(seq)}`)
+      }
+      await ensureTables(entryNodeId)
+      const kHex = keyToHex(key),
+        vHex = value === null || value === undefined ? '' : keyToHex(value)
+      return withPgSession(entryNodeId, async (runSql) => {
+        let inTxn = false
+        try {
+          await runSql('BEGIN')
+          inTxn = true
+          const fenceRes = await runSql(
+            `SELECT gen, watermark FROM ${fenceTable} WHERE id = 'active' FOR UPDATE`
+          )
+          if (!fenceRes.rows?.length) {
+            throw new Error(`missing server fence row on node ${entryNodeId}`)
+          }
+          const serverGen = Number(fenceRes.rows[0][0]),
+            serverWatermark = Number(fenceRes.rows[0][1])
+          if (!Number.isFinite(serverGen) || !Number.isFinite(serverWatermark)) {
+            throw new Error(`invalid server fence state on node ${entryNodeId}`)
+          }
+          if (generation < serverGen) {
+            await runSql('ROLLBACK')
+            inTxn = false
+            return {
+              ok: false,
+              fenced: true,
+              reason: 'fenced_stale_generation',
+              serverGeneration: serverGen
+            }
+          }
+
+          if (op === 'delete') {
+            await runSql(`DELETE FROM ${kvTable} WHERE k = '${kHex}'`)
+          } else if (op === 'cas') {
+            if (!hasExpected || expected === null || expected === undefined) {
+              const res = await runSql(
+                `INSERT INTO ${kvTable} (k, v, gen) VALUES ('${kHex}', '${vHex}', ${generation}) ` +
+                  `ON CONFLICT (k) DO NOTHING RETURNING k`
+              )
+              if (res.rows.length === 0) {
+                await runSql('ROLLBACK')
+                inTxn = false
+                return { ok: false, fenced: false, reason: 'cas_mismatch' }
+              }
+            } else {
+              const eHex = keyToHex(expected),
+                res = await runSql(
+                  `UPDATE ${kvTable} SET v = '${vHex}', gen = ${generation} ` +
+                    `WHERE k = '${kHex}' AND v = '${eHex}' RETURNING k`
+                )
+              if (res.rows.length === 0) {
+                await runSql('ROLLBACK')
+                inTxn = false
+                return { ok: false, fenced: false, reason: 'cas_mismatch' }
+              }
+            }
+          } else {
+            await runSql(
+              `INSERT INTO ${kvTable} (k, v, gen) VALUES ('${kHex}', '${vHex}', ${generation}) ` +
+                `ON CONFLICT (k) DO UPDATE SET v = EXCLUDED.v, gen = EXCLUDED.gen`
+            )
+          }
+
+          const nextWatermark = Math.max(serverWatermark + 1, seq),
+            wmRes = await runSql(
+              `UPDATE ${fenceTable} SET watermark = ${nextWatermark} WHERE id = 'active' RETURNING watermark`
+            ),
+            committedWatermark = Number(wmRes.rows?.[0]?.[0])
+          if (!Number.isFinite(committedWatermark)) {
+            throw new Error(`invalid server RETURNING watermark on node ${entryNodeId}`)
+          }
+          await runSql('COMMIT')
+          inTxn = false
+          return { ok: true, generation, commitWatermark: committedWatermark, ackPosition: seq }
+        } catch (err) {
+          if (inTxn && !err?.isTransportError) {
+            try {
+              await runSql('ROLLBACK')
+            } catch {
+              // Ignore rollback failure on broken session.
+            }
+          }
+          throw err
+        }
+      })
+    },
+    async readPoint({ entryNodeId, key }) {
+      await ensureTables(entryNodeId)
+      const kHex = keyToHex(key),
+        res = await withPgSession(entryNodeId, (runSql) =>
+          runSql(`SELECT v FROM ${kvTable} WHERE k = '${kHex}'`)
+        )
+      if (res.rows.length === 0) return { present: false, value: null }
+      return { present: true, value: hexToBytes(res.rows[0][0]) }
+    },
+    async scanPrefix({ entryNodeId, prefix }) {
+      await ensureTables(entryNodeId)
+      const pHex = keyToHex(prefix),
+        res = await withPgSession(entryNodeId, (runSql) =>
+          runSql(`SELECT k, v FROM ${kvTable} WHERE k LIKE '${pHex}%' ORDER BY k ASC`)
+        )
+      return res.rows.map(([kHex, vHex]) => ({
+        key: hexToBytes(kHex),
+        value: hexToBytes(vHex)
+      }))
+    },
+    async readFenceState({ entryNodeId = null } = {}) {
+      const targetNodeId = resolveWritableNodeId(entryNodeId)
+      await ensureTables(targetNodeId)
+      const res = await withPgSession(targetNodeId, (runSql) =>
+        runSql(`SELECT gen, watermark FROM ${fenceTable} WHERE id = 'active'`)
       )
+      if (res.rows.length === 0) return null
+      return {
+        id: 'active',
+        gen: Number(res.rows[0][0]),
+        watermark: Number(res.rows[0][1])
+      }
+    },
+    async putObject({ entryNodeId, id, payload }) {
+      const target = resolveS3Target(entryNodeId)
+      await ensureS3Bucket(target)
+      const body = payload instanceof Uint8Array ? payload : Buffer.from(payload),
+        url = `${target.endpoint}/${encodeURIComponent(resolvedBucket)}/${encodeURIComponent(id)}`,
+        headers = signSigV4Headers({
+          method: 'PUT',
+          url,
+          body,
+          access_key: target.accessKey,
+          secret_key: target.secretKey,
+          region: target.region
+        }),
+        resp = await fetchImpl(url, { method: 'PUT', headers, body })
+      if (!resp.ok) {
+        const text = await resp.text()
+        throw new Error(
+          `S3 PUT ${resolvedBucket}/${id} on node ${entryNodeId} failed (HTTP ${resp.status}): ${text}`
+        )
+      }
+      return { id, nodeId: entryNodeId, sha256: sha256Hex(body), size: body.length }
     },
     async readObjectDigest({ entryNodeId, id }) {
-      const k_hex = `obj_${id}`,
-        out = execSql(
-          entryNodeId,
-          `SELECT v FROM ${table} WHERE k='${k_hex}'`
-        ),
-        lines = out.split('\n').filter(Boolean)
-      if (lines.length <= 1) return null
-      const bytes = hexToBytes(lines[lines.length - 1])
+      const target = resolveS3Target(entryNodeId),
+        url = `${target.endpoint}/${encodeURIComponent(resolvedBucket)}/${encodeURIComponent(id)}`,
+        headers = signSigV4Headers({
+          method: 'GET',
+          url,
+          body: '',
+          access_key: target.accessKey,
+          secret_key: target.secretKey,
+          region: target.region
+        }),
+        resp = await fetchImpl(url, { method: 'GET', headers })
+      if (resp.status === 404) return null
+      if (!resp.ok) {
+        const text = await resp.text()
+        throw new Error(
+          `S3 GET ${resolvedBucket}/${id} on node ${entryNodeId} failed (HTTP ${resp.status}): ${text}`
+        )
+      }
+      const bytes = new Uint8Array(await resp.arrayBuffer())
       return { sha256: sha256Hex(bytes), size: bytes.length }
     },
-    appliedSeqs: () => [...applied]
+    invalidateNode,
+    close: closeAllSessions
   }
 }
 
@@ -256,7 +595,7 @@ Options:
   --bin <path>                       anydbd binary path
   --compact-bin <path>               anydb-compactd binary path
   --cli-bin <path>                   anydb CLI binary path
-  --admin-token <token>              Bearer token for /api/v1/witness/*
+  --admin-token <token>              optional pre-minted adb1.* Bearer token for /api/v1/witness/*
   --docker-image <image>             chaos image in docker mode
   --require-independent-domains      fail if nodes share a physical host
   --json                             emit JSON report

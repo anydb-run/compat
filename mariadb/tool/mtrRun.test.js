@@ -18,9 +18,7 @@ describe('MTR runner configuration', () => {
   })
 
   test('--dsn selects an external endpoint', () => {
-    expect(
-      configOf(['--dsn', 'mysql://alice:pw@db.example.com:3307/check'])
-    ).toMatchObject({
+    expect(configOf(['--dsn', 'mysql://alice:pw@db.example.com:3307/check'])).toMatchObject({
       host: 'db.example.com',
       port: '3307',
       user: 'alice',

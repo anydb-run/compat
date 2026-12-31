@@ -1,11 +1,5 @@
 import { beforeAll, describe, expect, test } from 'bun:test'
-import {
-  existsSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  writeFileSync
-} from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
@@ -161,9 +155,7 @@ describe('runtime case renderer', () => {
     expect(text).toContain('pub feature_tag:')
     expect(text).toContain('feature_tag: "on_conflict_do_select"')
     expect(text).toContain('sqlstate: "42601"')
-    expect(text).toContain(
-      'Some("ON CONFLICT DO SELECT requires a RETURNING clause")'
-    )
+    expect(text).toContain('Some("ON CONFLICT DO SELECT requires a RETURNING clause")')
     expect(primaryFeatureTag(do_select)).toBe('on_conflict_do_select')
     expectHygiene(text)
   })
@@ -186,12 +178,8 @@ describe('artifact writer', () => {
       expect(result.case_cnt).toBe(353)
       expect(existsSync(join(dir, PARSER_FILE))).toBe(true)
       expect(existsSync(join(dir, CASE_FILE))).toBe(true)
-      expect(readFileSync(join(dir, PARSER_FILE), 'utf8')).toBe(
-        renderParserTestSuite([suite])
-      )
-      expect(readFileSync(join(dir, CASE_FILE), 'utf8')).toBe(
-        renderE2eCaseData([suite])
-      )
+      expect(readFileSync(join(dir, PARSER_FILE), 'utf8')).toBe(renderParserTestSuite([suite]))
+      expect(readFileSync(join(dir, CASE_FILE), 'utf8')).toBe(renderE2eCaseData([suite]))
       const checked = generate({
         suite_name_li: [SUITE_NAME],
         out_dir: dir,
@@ -212,10 +200,7 @@ describe('artifact writer', () => {
         parser_path = join(dir, PARSER_FILE),
         case_path = join(dir, CASE_FILE)
       try {
-        writeFileSync(
-          stub_path,
-          'pub fn parse(_sql: &str) -> Result<(), ()> { Ok(()) }\n'
-        )
+        writeFileSync(stub_path, 'pub fn parse(_sql: &str) -> Result<(), ()> { Ok(()) }\n')
         const stub = Bun.spawnSync([
           'rustc',
           '--edition',

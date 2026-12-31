@@ -21,9 +21,10 @@ CREATE TABLE t (a text DEFAULT 'x;y', b text DEFAULT 'it''s')`,
   })
 
   test('a backslash only escapes inside E-strings', () => {
-    expect(
-      sqlStatementSplit("INSERT INTO t VALUES ('C:\\'); SELECT 1;")
-    ).toEqual(["INSERT INTO t VALUES ('C:\\')", 'SELECT 1'])
+    expect(sqlStatementSplit("INSERT INTO t VALUES ('C:\\'); SELECT 1;")).toEqual([
+      "INSERT INTO t VALUES ('C:\\')",
+      'SELECT 1'
+    ])
     expect(sqlStatementSplit("SELECT E'C:\\\\'; SELECT 2;")).toEqual([
       "SELECT E'C:\\\\'",
       'SELECT 2'
@@ -41,9 +42,9 @@ CREATE TABLE t (a text DEFAULT 'x;y', b text DEFAULT 'it''s')`,
   })
 
   test('summaries drop comments and collapse whitespace', () => {
-    expect(
-      statementSummary('-- note\nALTER TABLE t\n  ADD COLUMN a int')
-    ).toBe('ALTER TABLE t ADD COLUMN a int')
+    expect(statementSummary('-- note\nALTER TABLE t\n  ADD COLUMN a int')).toBe(
+      'ALTER TABLE t ADD COLUMN a int'
+    )
   })
 
   test('every upstream migration splits into non-empty statements', () => {

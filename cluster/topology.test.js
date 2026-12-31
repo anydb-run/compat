@@ -45,22 +45,35 @@ describe('createClusterTopology', () => {
       expect(topo.nodes[0].kvPort).toBe(29102)
       expect(topo.nodes[0].objPort).toBe(29103)
       expect(topo.nodes[0].witnessPort).toBe(29104)
+      expect(topo.nodes[0].s3Port).toBe(29105)
 
       expect(existsSync(join(n1_conf, 'node.nt'))).toBe(true)
       expect(existsSync(join(n1_conf, 'pg.nt'))).toBe(true)
+      expect(existsSync(join(n1_conf, 's3.nt'))).toBe(true)
       expect(existsSync(join(n1_conf, 'obj.nt'))).toBe(true)
       expect(existsSync(join(n1_conf, 'compact.nt'))).toBe(true)
       expect(existsSync(join(c1_conf, 'node.nt'))).toBe(true)
       expect(existsSync(join(c1_conf, 'compact.nt'))).toBe(true)
       expect(existsSync(join(c1_conf, 'pg.nt'))).toBe(false)
+      expect(existsSync(join(c1_conf, 's3.nt'))).toBe(false)
 
       const node_nt = readFileSync(join(n1_conf, 'node.nt'), 'utf8'),
+        pg_nt = readFileSync(join(n1_conf, 'pg.nt'), 'utf8'),
+        s3_nt = readFileSync(join(n1_conf, 's3.nt'), 'utf8'),
         obj_nt = readFileSync(join(n1_conf, 'obj.nt'), 'utf8'),
         comp_node_nt = readFileSync(join(c1_conf, 'node.nt'), 'utf8'),
         compact_nt = readFileSync(join(c1_conf, 'compact.nt'), 'utf8')
 
       // `election_timeout_ms` must never be emitted for leaderless witness consensus.
       expect(node_nt).not.toContain('election_timeout_ms')
+      expect(node_nt).toContain(`admin_uds: ${join(topo.nodes[0].dataDir, 'admin.sock')}`)
+      expect(topo.nodes[0].adminUds).toBe(join(topo.nodes[0].dataDir, 'admin.sock'))
+      expect(pg_nt).toContain('enabled: true')
+      expect(pg_nt).toContain(`plain_listen: 127.0.0.1:${topo.nodes[0].pgPort}`)
+      expect(s3_nt).toContain('enabled: true')
+      expect(s3_nt).toContain(`plain_listen: 127.0.0.1:${topo.nodes[0].s3Port}`)
+      expect(topo.nodes[0].reservedPorts).toContain(topo.nodes[0].pgPort)
+      expect(topo.nodes[0].reservedPorts).toContain(topo.nodes[0].s3Port)
       expect(node_nt).toContain('kv_peer_li:\n  - 127.0.0.1:29102')
       expect(node_nt).toContain('obj_peer_li:\n  - 127.0.0.1:29103')
       expect(node_nt).toContain('witness_li:\n    - 1@127.0.0.1:29104')
@@ -69,7 +82,9 @@ describe('createClusterTopology', () => {
       expect(obj_nt).toContain('nvme_li:')
       expect(obj_nt).toContain('obj_peer_li:\n  - 127.0.0.1:29103')
       // `anydb-compactd` dials `consensus.seed_li` directly as `ObjRpcServer` (`peer_listen + 1`).
-      expect(comp_node_nt).toContain('  seed_li:\n    - 127.0.0.1:29103\n    - 127.0.0.1:29113\n    - 127.0.0.1:29123')
+      expect(comp_node_nt).toContain(
+        '  seed_li:\n    - 127.0.0.1:29103\n    - 127.0.0.1:29113\n    - 127.0.0.1:29123'
+      )
       expect(compact_nt).toContain('enabled: true')
       expect(compact_nt).toContain('lease_timeout_ms: 2000')
     } finally {
@@ -78,14 +93,57 @@ describe('createClusterTopology', () => {
     expect(existsSync(topo.rootDir)).toBe(false)
   })
 
-  test('refuses protected system directories', () => {
+  test('refuses protected system directories and duplicate pgPort allocations', () => {
     const topo = createClusterTopology({
       baseDir: '/tmp/anydb-safe-check',
       writeFiles: false
     })
     topo.nodes[0].dataDir = '/etc/anydb/bad'
-    expect(() => validateTopologySafety(topo)).toThrow(
-      'refusing protected host path'
+    expect(() => validateTopologySafety(topo)).toThrow('refusing protected host path')
+
+    const topo_uds = createClusterTopology({
+      baseDir: '/tmp/anydb-safe-check-uds',
+      writeFiles: false
+    })
+    topo_uds.nodes[0].adminUds = '/tmp/../etc/anydb/admin.sock'
+    expect(() => validateTopologySafety(topo_uds)).toThrow('refusing protected host path')
+
+    const topo_port = createClusterTopology({
+      baseDir: '/tmp/anydb-safe-check-port',
+      nodeCount: 2,
+      compactorCount: 0,
+      writeFiles: false
+    })
+    topo_port.nodes[1].pgPort = topo_port.nodes[0].pgPort
+    expect(() => validateTopologySafety(topo_port)).toThrow('duplicate endpoint port allocation')
+
+    const topo_intra = createClusterTopology({
+      baseDir: '/tmp/anydb-safe-check-intra',
+      nodeCount: 1,
+      compactorCount: 0,
+      writeFiles: false
+    })
+    topo_intra.nodes[0].pgPort = topo_intra.nodes[0].adminPort
+    expect(() => validateTopologySafety(topo_intra)).toThrow('duplicate endpoint port allocation')
+
+    const topo_s3 = createClusterTopology({
+      baseDir: '/tmp/anydb-safe-check-s3-port',
+      nodeCount: 2,
+      compactorCount: 0,
+      writeFiles: false
+    })
+    topo_s3.nodes[1].s3Port = topo_s3.nodes[0].s3Port
+    expect(() => validateTopologySafety(topo_s3)).toThrow('duplicate endpoint port allocation')
+
+    const topo_s3_intra = createClusterTopology({
+      baseDir: '/tmp/anydb-safe-check-s3-intra',
+      nodeCount: 1,
+      compactorCount: 0,
+      writeFiles: false
+    })
+    topo_s3_intra.nodes[0].s3Port = topo_s3_intra.nodes[0].adminPort
+    expect(() => validateTopologySafety(topo_s3_intra)).toThrow(
+      'duplicate endpoint port allocation'
     )
   })
 
@@ -94,9 +152,7 @@ describe('createClusterTopology', () => {
     expect(Buffer.byteLength(topo.keyspacePrefix, 'utf8')).toBeGreaterThanOrEqual(1)
     expect(Buffer.byteLength(topo.keyspacePrefix, 'utf8')).toBeLessThanOrEqual(12)
     expect(topo.keyspacePrefix).toMatch(/^[A-Za-z0-9_-]{1,12}$/)
-    expect(topo.nodes[0].files['node.nt']).toContain(
-      `keyspace_prefix: ${topo.keyspacePrefix}`
-    )
+    expect(topo.nodes[0].files['node.nt']).toContain(`keyspace_prefix: ${topo.keyspacePrefix}`)
     expect(() =>
       createClusterTopology({
         keyspacePrefix: 'iso_too_long_prefix',

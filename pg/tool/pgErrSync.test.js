@@ -47,20 +47,12 @@ describe('errcodes.txt catalogue', () => {
   test('maps every macro, severity and spec name', () => {
     expect(err_data.pg_version.startsWith('19')).toBe(true)
     expect(err_data.errcode_cnt).toBeGreaterThan(260)
-    expect(err_data.macro_to_sqlstate.ERRCODE_SUCCESSFUL_COMPLETION).toBe(
-      '00000'
-    )
+    expect(err_data.macro_to_sqlstate.ERRCODE_SUCCESSFUL_COMPLETION).toBe('00000')
     expect(err_data.macro_to_sqlstate.ERRCODE_SYNTAX_ERROR).toBe('42601')
-    expect(err_data.macro_to_sqlstate.ERRCODE_INSUFFICIENT_PRIVILEGE).toBe(
-      '42501'
-    )
+    expect(err_data.macro_to_sqlstate.ERRCODE_INSUFFICIENT_PRIVILEGE).toBe('42501')
     expect(err_data.macro_to_sqlstate.ERRCODE_WRONG_OBJECT_TYPE).toBe('42809')
-    expect(err_data.macro_to_sqlstate.ERRCODE_INVALID_COLUMN_REFERENCE).toBe(
-      '42P10'
-    )
-    expect(err_data.macro_to_sqlstate.ERRCODE_CARDINALITY_VIOLATION).toBe(
-      '21000'
-    )
+    expect(err_data.macro_to_sqlstate.ERRCODE_INVALID_COLUMN_REFERENCE).toBe('42P10')
+    expect(err_data.macro_to_sqlstate.ERRCODE_CARDINALITY_VIOLATION).toBe('21000')
     expect(err_data.macro_to_sqlstate.ERRCODE_UNIQUE_VIOLATION).toBe('23505')
     expect(err_data.macro_to_sqlstate.ERRCODE_TRANSACTION_TIMEOUT).toBe('25P04')
     expect(err_data.sqlstate_to_info['42601'].spec_name).toBe('syntax_error')
@@ -95,18 +87,10 @@ describe('backend message templates', () => {
   })
 
   test('captures PostgreSQL 19 ON CONFLICT DO SELECT messages', () => {
-    const by_template = new Map(
-      err_data.errmsg_rules.map((rule) => [rule.template, rule])
-    )
-    const returning = by_template.get(
-        'ON CONFLICT DO SELECT requires a RETURNING clause'
-      ),
-      exclusion = by_template.get(
-        '{} not supported with exclusion constraints'
-      ),
-      second_time = by_template.get(
-        '{} command cannot affect row a second time'
-      )
+    const by_template = new Map(err_data.errmsg_rules.map((rule) => [rule.template, rule]))
+    const returning = by_template.get('ON CONFLICT DO SELECT requires a RETURNING clause'),
+      exclusion = by_template.get('{} not supported with exclusion constraints'),
+      second_time = by_template.get('{} command cannot affect row a second time')
     expect(returning.sqlstate).toBe('42601')
     expect(returning.macro).toBe('ERRCODE_SYNTAX_ERROR')
     expect(exclusion.sqlstate).toBe('42809')
@@ -161,19 +145,20 @@ describe('Rust catalogue renderer', () => {
     expect(api).toContain('lookup_errmsg_sqlstate')
     expect(api).toContain('SQLSTATE_SYNTAX_ERROR')
     for (const name of [
-      'PG_ERR_TABLE', 'PgErrorDef', 'Severity', 'lookup_condition',
-      'SQLSTATE_OUT_OF_MEMORY', 'SQLSTATE_STATEMENT_TOO_COMPLEX'
-    ]) expect(api).not.toContain(name)
-    expect(file_map['constant.rs']).toContain(
-      'pub const SQLSTATE_SYNTAX_ERROR: &str = "42601";'
-    )
+      'PG_ERR_TABLE',
+      'PgErrorDef',
+      'Severity',
+      'lookup_condition',
+      'SQLSTATE_OUT_OF_MEMORY',
+      'SQLSTATE_STATEMENT_TOO_COMPLEX'
+    ])
+      expect(api).not.toContain(name)
+    expect(file_map['constant.rs']).toContain('pub const SQLSTATE_SYNTAX_ERROR: &str = "42601";')
     expect(file_map['constant.rs']).toContain(
       'pub const SQLSTATE_WRONG_OBJECT_TYPE: &str = "42809";'
     )
     expect(file_map['condition.rs']).toContain('pub fn lookup_sqlstate')
-    expect(table).toContain(
-      'pub const PG_ERR_TABLE: &[PgErrorDef]'
-    )
+    expect(table).toContain('pub const PG_ERR_TABLE: &[PgErrorDef]')
     expect(table).toContain('const fn build_class_range()')
     expect(table).toContain('static PG_ERR_CLASS_RANGE')
     expect(table).toContain('pub fn lookup_condition')
@@ -184,21 +169,15 @@ describe('Rust catalogue renderer', () => {
     expect(file_map['errmsg.rs']).toContain('fn exact_lookup')
     expect(file_map['errmsg.rs']).toContain('fn scan_rule_range')
     expect(file_map['errmsg.rs']).toContain('pub fn lookup_errmsg_sqlstate')
-    expect(file_map['errmsg.rs']).toContain(
-      'best.map(|(sqlstate, ..)| sqlstate)'
-    )
+    expect(file_map['errmsg.rs']).toContain('best.map(|(sqlstate, ..)| sqlstate)')
     expect(file_map['errmsg.rs']).not.toContain('PG_ERRMSG_RULE_LI')
     expect(file_map['errmsg.rs']).not.toContain('const PG_ERRMSG_ANY_RANGE')
     expect(file_map['errmsg_bucket.rs']).toContain('const PG_ERRMSG_ANY_RANGE')
-    expect(file_map['errmsg_bucket.rs']).toContain(
-      'const PG_ERRMSG_BUCKET_RANGE_LI'
-    )
+    expect(file_map['errmsg_bucket.rs']).toContain('const PG_ERRMSG_BUCKET_RANGE_LI')
   })
 
   test('renders deterministically', () => {
-    expect(JSON.stringify(renderPgErrRs(err_data))).toBe(
-      JSON.stringify(renderPgErrRs(err_data))
-    )
+    expect(JSON.stringify(renderPgErrRs(err_data))).toBe(JSON.stringify(renderPgErrRs(err_data)))
   })
 
   test('catalogue on disk matches the scan', () => {

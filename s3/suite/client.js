@@ -40,9 +40,7 @@ export const xmlUnescape = (text) =>
 
 // Extracts the first inner text of `<tag>...</tag>` from an S3 XML payload.
 export const xmlTag = (xml, tag) => {
-  const match = new RegExp(`<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)</${tag}>`).exec(
-    String(xml)
-  )
+  const match = new RegExp(`<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)</${tag}>`).exec(String(xml))
   return match ? xmlUnescape(match[1]) : undefined
 }
 
@@ -66,8 +64,7 @@ export const stripQuotes = (etag = '') => String(etag).replace(/^"+|"+$/g, '')
 export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 export const makeSsecKey = (fill_byte = null) => {
-  const raw =
-    fill_byte === null ? randomBytes(32) : Buffer.alloc(32, fill_byte)
+  const raw = fill_byte === null ? randomBytes(32) : Buffer.alloc(32, fill_byte)
   return {
     raw,
     key_b64: raw.toString('base64'),
@@ -224,9 +221,7 @@ export class S3Client {
         })
       }
 
-      socket.setTimeout(5_000, () =>
-        finish(new Error('rawHttp1 request timed out'))
-      )
+      socket.setTimeout(5_000, () => finish(new Error('rawHttp1 request timed out')))
       socket.on('error', (err) => finish(err))
       socket.on('connect', () => {
         socket.write(head_str)
@@ -281,11 +276,7 @@ export class S3Client {
       path: encodeS3Path(bucket),
       headers
     })
-    assert.equal(
-      res.status,
-      200,
-      `CreateBucket ${bucket} failed (${res.status}): ${res.text}`
-    )
+    assert.equal(res.status, 200, `CreateBucket ${bucket} failed (${res.status}): ${res.text}`)
     return bucket
   }
 
@@ -316,11 +307,7 @@ export class S3Client {
       headers,
       body
     })
-    assert.equal(
-      res.status,
-      200,
-      `PutObject ${bucket}/${key} failed (${res.status}): ${res.text}`
-    )
+    assert.equal(res.status, 200, `PutObject ${bucket}/${key} failed (${res.status}): ${res.text}`)
     return res
   }
 
@@ -392,11 +379,7 @@ export class S3Client {
       .join('')
     const res = await this.request({
       method: 'POST',
-      path: encodeS3Path(
-        bucket,
-        key,
-        `uploadId=${encodeURIComponent(upload_id)}`
-      ),
+      path: encodeS3Path(bucket, key, `uploadId=${encodeURIComponent(upload_id)}`),
       headers,
       body: `<CompleteMultipartUpload>${part_xml}</CompleteMultipartUpload>`
     })
@@ -440,11 +423,7 @@ export class S3Client {
           if (key && upload_id) {
             await this.request({
               method: 'DELETE',
-              path: encodeS3Path(
-                bucket,
-                key,
-                `uploadId=${encodeURIComponent(upload_id)}`
-              )
+              path: encodeS3Path(bucket, key, `uploadId=${encodeURIComponent(upload_id)}`)
             })
           }
         }
@@ -468,11 +447,7 @@ export class S3Client {
               if (del.status === 403 && tag === 'Version') {
                 await this.request({
                   method: 'PUT',
-                  path: encodeS3Path(
-                    bucket,
-                    key,
-                    query ? `${query}&legal-hold` : 'legal-hold'
-                  ),
+                  path: encodeS3Path(bucket, key, query ? `${query}&legal-hold` : 'legal-hold'),
                   body: '<LegalHold><Status>OFF</Status></LegalHold>'
                 })
                 del = await this.request({

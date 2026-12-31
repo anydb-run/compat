@@ -8,24 +8,24 @@
 import { join } from 'node:path'
 import { dsnPairParse, dsnParse as daemonDsnParse } from '../../lib/daemon.js'
 
-export const TOOL_DIR = import.meta.dirname,
+const TOOL_DIR = import.meta.dirname,
   // The compose project lives beside this harness under `pg/docker`.
-  REPO_ROOT = join(TOOL_DIR, '..'),
-  DEFAULT_ENV_FILE = join(REPO_ROOT, 'docker', '.env'),
-  DEFAULT_PG_COMPOSE = join(REPO_ROOT, 'docker', 'pg', 'docker-compose.yml'),
-  FIELD_SEP = '\x1f',
-  PSQL_BASE_LI = [
-    '-X',
-    '-q',
-    '-w',
-    '-tA',
-    '-F',
-    FIELD_SEP,
-    '-v',
-    'ON_ERROR_STOP=1',
-    '-P',
-    'pager=off'
-  ]
+  REPO_ROOT = join(TOOL_DIR, '..')
+export const DEFAULT_ENV_FILE = join(REPO_ROOT, 'docker', '.env'),
+  DEFAULT_PG_COMPOSE = join(REPO_ROOT, 'docker', 'pg', 'docker-compose.yml')
+const FIELD_SEP = '\x1f'
+export const PSQL_BASE_LI = [
+  '-X',
+  '-q',
+  '-w',
+  '-tA',
+  '-F',
+  FIELD_SEP,
+  '-v',
+  'ON_ERROR_STOP=1',
+  '-P',
+  'pager=off'
+]
 
 /** Parses the simple KEY=VALUE file used by docker/.env. */
 export const envParse = (text) => {
@@ -54,8 +54,7 @@ export const envLoad = async (file) => {
 }
 
 const envNumber = (value, fallback) => {
-  if (value === undefined || value === null || String(value).trim() === '')
-    return fallback
+  if (value === undefined || value === null || String(value).trim() === '') return fallback
   const num = Number(value)
   return Number.isFinite(num) ? num : fallback
 }
@@ -149,12 +148,8 @@ export const cfgBuild = (env = process.env) => {
       tikvd_from_pg19_host: env.ANYDBD_SUB_HOST ?? 'anydbd',
       tikvd_from_pg19_port: envNumber(env.ANYDBD_SUB_PORT, 5432),
       pg19_from_tikvd_host:
-        env.PG19_SUB_HOST ??
-        (tikvd_kind === 'docker' ? pg_container : '127.0.0.1'),
-      pg19_from_tikvd_port: envNumber(
-        env.PG19_SUB_PORT,
-        tikvd_kind === 'docker' ? 5432 : pg_port
-      )
+        env.PG19_SUB_HOST ?? (tikvd_kind === 'docker' ? pg_container : '127.0.0.1'),
+      pg19_from_tikvd_port: envNumber(env.PG19_SUB_PORT, tikvd_kind === 'docker' ? 5432 : pg_port)
     }
   }
 }
@@ -179,8 +174,7 @@ const DEFAULT_CMD_TIMEOUT_MS = 120000,
       ]),
       code = await proc.exited
     clearTimeout(timer)
-    if (timedOut)
-      return { code, stdout, stderr: `command timed out after ${timeoutMs} ms` }
+    if (timedOut) return { code, stdout, stderr: `command timed out after ${timeoutMs} ms` }
     return { code, stdout, stderr }
   }
 
@@ -189,19 +183,8 @@ export const hostRun = (cmd, env = {}) => collect(cmd, env)
 
 const dockerBaseLi = (cfg) => {
   if (!cfg.compose_file)
-    throw new Error(
-      `${cfg.label}: docker transport needs a compose file (set ANYDBD_COMPOSE_FILE)`
-    )
-  return [
-    'docker',
-    'compose',
-    '--env-file',
-    cfg.env_file,
-    '-f',
-    cfg.compose_file,
-    'exec',
-    '-T'
-  ]
+    throw new Error(`${cfg.label}: docker transport needs a compose file (set ANYDBD_COMPOSE_FILE)`)
+  return ['docker', 'compose', '--env-file', cfg.env_file, '-f', cfg.compose_file, 'exec', '-T']
 }
 
 /** Environment libpq reads for one endpoint. */
@@ -254,10 +237,7 @@ export const dbTargetCreate = (cfg, label = cfg.kind) => {
     ],
     exec = async (sql) => {
       const { code, stdout, stderr } = await collect(cmdOf(sql), env)
-      if (code !== 0)
-        throw new Error(
-          `${label} SQL failed (${code}): ${sql}\n${stderr.trim()}`
-        )
+      if (code !== 0) throw new Error(`${label} SQL failed (${code}): ${sql}\n${stderr.trim()}`)
       return stdout
     },
     execRows = async (sql) => {
@@ -296,9 +276,7 @@ export const dbTargetCreate = (cfg, label = cfg.kind) => {
       }
       if (timedOut) throw new Error(`${label} stream timed out: ${sql}`)
       if (exit_code !== 0)
-        throw new Error(
-          `${label} stream failed (${exit_code}): ${sql}\n${exit_stderr.trim()}`
-        )
+        throw new Error(`${label} stream failed (${exit_code}): ${sql}\n${exit_stderr.trim()}`)
     }
   return { ...cfg, label, exec, execRows, execOne, stream }
 }

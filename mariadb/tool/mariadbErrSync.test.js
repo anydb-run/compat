@@ -43,10 +43,8 @@ beforeAll(async () => {
   err_data = await sync()
 })
 
-const entryByName = (symbol) =>
-    err_data.err_li.find((entry) => entry.symbol === symbol),
-  rustCode = (text) =>
-    text.replace(/\/\/[^\n]*/g, '').replace(/"(?:\\.|[^"\\])*"/g, '""')
+const entryByName = (symbol) => err_data.err_li.find((entry) => entry.symbol === symbol),
+  rustCode = (text) => text.replace(/\/\/[^\n]*/g, '').replace(/"(?:\\.|[^"\\])*"/g, '""')
 
 describe('errmsg-utf8 catalogue', () => {
   test('matches MariaDB 13 numbers, SQLSTATEs and legacy states', () => {
@@ -84,9 +82,7 @@ describe('errmsg-utf8 catalogue', () => {
 
   test('rejects malformed input deterministically', () => {
     expect(() => parseErrmsg('start-error-number 1000\nER_A')).not.toThrow()
-    expect(() =>
-      parseErrmsg('start-error-number 10\nER_A\nstart-error-number 9')
-    ).toThrow()
+    expect(() => parseErrmsg('start-error-number 10\nER_A\nstart-error-number 9')).toThrow()
     expect(() => parseErrmsg('start-error-number 1000\nER_A 12')).toThrow()
     expect(() => parseErrmsg('nonsense line')).toThrow()
   })
@@ -95,17 +91,8 @@ describe('errmsg-utf8 catalogue', () => {
 describe('message template parser', () => {
   test('splits literals and conversions', () => {
     const parsed = parseTemplate("Can't create table %sQ.%sQ (errno: %iE)")
-    expect(parsed.segment_li).toEqual([
-      "Can't create table ",
-      '.',
-      ' (errno: ',
-      ')'
-    ])
-    expect(parsed.arg_li.map((arg) => arg.kind + arg.suffix)).toEqual([
-      'sQ',
-      'sQ',
-      'iE'
-    ])
+    expect(parsed.segment_li).toEqual(["Can't create table ", '.', ' (errno: ', ')'])
+    expect(parsed.arg_li.map((arg) => arg.kind + arg.suffix)).toEqual(['sQ', 'sQ', 'iE'])
     expect(parsed.placeholder_cnt).toBe(3)
   })
 
@@ -163,12 +150,8 @@ describe('Rust catalogue renderer', () => {
 
   test('renders one shard row per catalogue entry', () => {
     const file_map = renderMariaDbErrRs(err_data),
-      table_text = ['a', 'b', 'c']
-        .map((suffix) => file_map[`table_${suffix}.rs`])
-        .join('\n'),
-      symbol_text = ['a', 'b', 'c']
-        .map((suffix) => file_map[`symbol_${suffix}.rs`])
-        .join('\n')
+      table_text = ['a', 'b', 'c'].map((suffix) => file_map[`table_${suffix}.rs`]).join('\n'),
+      symbol_text = ['a', 'b', 'c'].map((suffix) => file_map[`symbol_${suffix}.rs`]).join('\n')
     expect(table_text.match(/MariaDbErr \{/g)).toHaveLength(err_data.err_cnt)
     expect(symbol_text.match(/^\s{2}\("/gm)).toHaveLength(err_data.err_cnt)
   })

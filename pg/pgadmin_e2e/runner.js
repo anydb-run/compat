@@ -59,14 +59,10 @@ Options:
  */
 export const positiveIntegerArg = (name, value) => {
   if (typeof value === 'string' && value.trim() === '')
-    throw new Error(
-      `--${name} must be a positive integer, got ${JSON.stringify(value)}`
-    )
+    throw new Error(`--${name} must be a positive integer, got ${JSON.stringify(value)}`)
   const num = typeof value === 'number' ? value : Number(String(value).trim())
   if (!Number.isFinite(num) || !Number.isInteger(num) || num < 1)
-    throw new Error(
-      `--${name} must be a positive integer, got ${JSON.stringify(value)}`
-    )
+    throw new Error(`--${name} must be a positive integer, got ${JSON.stringify(value)}`)
   return num
 }
 
@@ -133,8 +129,7 @@ export const configResolve = async (argv) => {
     ),
     external = daemon_cfg.external,
     admin_run = argv.pgadmin || argv.all || !repl_run,
-    start =
-      admin_run && !repl_run && host_kind && !argv['no-start'] && !external,
+    start = admin_run && !repl_run && host_kind && !argv['no-start'] && !external,
     port_given = argv.port ?? env.ANYDBD_PORT
   cfg.tikvd.host = daemon_cfg.host
   if (daemon_cfg.port !== undefined) cfg.tikvd.port = Number(daemon_cfg.port)
@@ -167,9 +162,7 @@ export const configResolve = async (argv) => {
 const printCheckLi = (label, check_li) => {
   console.log(`\n== ${label} ==`)
   for (const item of check_li)
-    console.log(
-      `  ${item.ok ? 'ok  ' : 'FAIL'} ${item.id}${item.detail ? ': ' + item.detail : ''}`
-    )
+    console.log(`  ${item.ok ? 'ok  ' : 'FAIL'} ${item.id}${item.detail ? ': ' + item.detail : ''}`)
 }
 
 const replReportPrint = (report) => {
@@ -177,9 +170,7 @@ const replReportPrint = (report) => {
     ...(report.session ?? []).map((item) => ({
       id: `session-${item.label}`,
       ok: item.ok,
-      detail: item.error
-        ? item.error
-        : `TimeZone=${item.timezone} DateStyle=${item.datestyle}`
+      detail: item.error ? item.error : `TimeZone=${item.timezone} DateStyle=${item.datestyle}`
     })),
     ...(report.pg19_metadata ?? []),
     ...(report.log_checks ?? []),
@@ -207,8 +198,7 @@ const main = async () => {
   }
   let chunk, dml
   try {
-    if (argv.chunk !== undefined)
-      chunk = positiveIntegerArg('chunk', argv.chunk)
+    if (argv.chunk !== undefined) chunk = positiveIntegerArg('chunk', argv.chunk)
     if (argv.dml !== undefined) dml = positiveIntegerArg('dml', argv.dml)
   } catch (error) {
     console.error(`runner: ${error.message}`)
@@ -254,17 +244,13 @@ const main = async () => {
             start: false,
             password: cfg.tikvd.password
           })
-        if (cfg.admin.log_file)
-          cfg.admin.log_offset = daemonLogOffset(cfg.admin.log_file)
+        if (cfg.admin.log_file) cfg.admin.log_offset = daemonLogOffset(cfg.admin.log_file)
       }
-      console.log(
-        `pgAdmin  : direct catalog/SQL on ${cfg.tikvd.host}:${cfg.tikvd.port}`
-      )
+      console.log(`pgAdmin  : direct catalog/SQL on ${cfg.tikvd.host}:${cfg.tikvd.port}`)
       try {
         report.pgadmin = await pgadminRun(cfg)
         printCheckLi('pgAdmin', report.pgadmin.checks)
-        if (report.pgadmin.error)
-          console.error(`pgAdmin error: ${report.pgadmin.error}`)
+        if (report.pgadmin.error) console.error(`pgAdmin error: ${report.pgadmin.error}`)
         if (!report.pgadmin.ok) failed = true
       } catch (error) {
         report.pgadmin = { ok: false, error: error.message }
@@ -274,12 +260,8 @@ const main = async () => {
     }
 
     if (repl_run) {
-      console.log(
-        `anydbd : ${cfg.tikvd.kind} ${cfg.tikvd.host}:${cfg.tikvd.port}`
-      )
-      console.log(
-        `pg19     : docker ${cfg.pg_container} (127.0.0.1:${cfg.pg19.port})`
-      )
+      console.log(`anydbd : ${cfg.tikvd.kind} ${cfg.tikvd.host}:${cfg.tikvd.port}`)
+      console.log(`pg19     : docker ${cfg.pg_container} (127.0.0.1:${cfg.pg19.port})`)
       try {
         report.repl = await replRun(cfg)
         replReportPrint(report.repl)

@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { existsSync, writeFileSync, writeSync } from 'node:fs'
+import { createServer } from 'node:net'
 import { runChaosDrill, sampleThreePartyConsensus } from './chaos.js'
 import { ClusterDriver } from './driver.js'
 import {
@@ -11,8 +12,263 @@ import {
   sha256Hex,
   toBytes
 } from './ledger.js'
-import { createPgCliDataPlane, parseCliArgs, resolveDefaultCompactBin, runCli } from './run.js'
+import {
+  createPgCliDataPlane,
+  parseCliArgs,
+  resolveDefaultAnydbdBin,
+  resolveDefaultCliBin,
+  resolveDefaultCompactBin,
+  runCli
+} from './run.js'
 import { createClusterTopology } from './topology.js'
+
+const encodePgFrame = (type, payload) => {
+  const hdr = Buffer.alloc(5)
+  hdr.write(type, 0, 'latin1')
+  hdr.writeInt32BE(payload.length + 4, 1)
+  return Buffer.concat([hdr, payload])
+}
+
+const encodePgAuth = (code) => {
+  const buf = Buffer.alloc(4)
+  buf.writeInt32BE(code, 0)
+  return encodePgFrame('R', buf)
+}
+
+const encodePgReady = (status = 'I') => encodePgFrame('Z', Buffer.from(status, 'latin1'))
+
+const encodePgRowDesc = (cols) => {
+  const parts = [Buffer.alloc(2)]
+  parts[0].writeInt16BE(cols.length, 0)
+  for (const col of cols) {
+    parts.push(Buffer.from(`${col}\0`, 'utf8'), Buffer.alloc(18))
+  }
+  return encodePgFrame('T', Buffer.concat(parts))
+}
+
+const encodePgDataRow = (vals) => {
+  const parts = [Buffer.alloc(2)]
+  parts[0].writeInt16BE(vals.length, 0)
+  for (const v of vals) {
+    if (v === null || v === undefined) {
+      const lenBuf = Buffer.alloc(4)
+      lenBuf.writeInt32BE(-1, 0)
+      parts.push(lenBuf)
+    } else {
+      const raw = Buffer.from(String(v), 'utf8'),
+        lenBuf = Buffer.alloc(4)
+      lenBuf.writeInt32BE(raw.length, 0)
+      parts.push(lenBuf, raw)
+    }
+  }
+  return encodePgFrame('D', Buffer.concat(parts))
+}
+
+const encodePgCmdComplete = (tag) => encodePgFrame('C', Buffer.from(`${tag}\0`, 'utf8'))
+
+const encodePgError = (msg) =>
+  encodePgFrame('E', Buffer.from(`SERROR\0C42000\0M${msg}\0\0`, 'utf8'))
+
+// Spins up an in-process PostgreSQL v3 TCP wire server with transactional fence/ledger state.
+const startMockPgWireServer = async ({ expectedPassword }) => {
+  const fence = { gen: 1, watermark: 0 },
+    kv = new Map(),
+    seenSql = []
+  let connectionCount = 0
+
+  const execSqlOnServer = (sql, txnState) => {
+    const trimmed = sql.trim()
+    seenSql.push(trimmed)
+    if (trimmed === 'BEGIN') {
+      txnState.active = true
+      txnState.snapshotKv = new Map(kv)
+      txnState.snapshotFence = { ...fence }
+      return { cols: [], rows: [], tag: 'BEGIN' }
+    }
+    if (trimmed === 'COMMIT') {
+      txnState.active = false
+      txnState.snapshotKv = null
+      txnState.snapshotFence = null
+      return { cols: [], rows: [], tag: 'COMMIT' }
+    }
+    if (trimmed === 'ROLLBACK') {
+      if (txnState.active && txnState.snapshotKv && txnState.snapshotFence) {
+        kv.clear()
+        for (const [k, v] of txnState.snapshotKv.entries()) kv.set(k, v)
+        fence.gen = txnState.snapshotFence.gen
+        fence.watermark = txnState.snapshotFence.watermark
+      }
+      txnState.active = false
+      txnState.snapshotKv = null
+      txnState.snapshotFence = null
+      return { cols: [], rows: [], tag: 'ROLLBACK' }
+    }
+    if (trimmed.startsWith('CREATE TABLE IF NOT EXISTS')) {
+      return { cols: [], rows: [], tag: 'CREATE TABLE' }
+    }
+    if (trimmed.includes('chaos_fence_') && trimmed.startsWith('INSERT INTO')) {
+      const m = /VALUES \('active',\s*(\d+),\s*0\)/.exec(trimmed)
+      const nextGen = m ? Number(m[1]) : 1
+      if (trimmed.includes('DO UPDATE SET gen = EXCLUDED.gen') && fence.gen < nextGen) {
+        fence.gen = nextGen
+      }
+      return { cols: [], rows: [], tag: 'INSERT 0 1' }
+    }
+    if (trimmed.includes('chaos_fence_') && trimmed.startsWith('SELECT gen, watermark')) {
+      return {
+        cols: ['gen', 'watermark'],
+        rows: [[String(fence.gen), String(fence.watermark)]],
+        tag: 'SELECT 1'
+      }
+    }
+    if (trimmed.includes('chaos_fence_') && trimmed.startsWith('UPDATE')) {
+      const m = /SET watermark = (\d+)/.exec(trimmed)
+      fence.watermark = Number(m[1])
+      return {
+        cols: ['watermark'],
+        rows: [[String(fence.watermark)]],
+        tag: 'UPDATE 1'
+      }
+    }
+    if (trimmed.includes('chaos_ledger_') && trimmed.startsWith('INSERT INTO')) {
+      const m = /VALUES \('([^']*)',\s*'([^']*)',\s*(\d+)\)/.exec(trimmed)
+      const k = m[1],
+        v = m[2],
+        g = Number(m[3])
+      if (trimmed.includes('ON CONFLICT (k) DO NOTHING')) {
+        if (kv.has(k)) {
+          return { cols: ['k'], rows: [], tag: 'INSERT 0 0' }
+        }
+        kv.set(k, { v, gen: g })
+        return { cols: ['k'], rows: [[k]], tag: 'INSERT 0 1' }
+      }
+      kv.set(k, { v, gen: g })
+      return { cols: [], rows: [], tag: 'INSERT 0 1' }
+    }
+    if (trimmed.includes('chaos_ledger_') && trimmed.startsWith('UPDATE')) {
+      const m = /SET v = '([^']*)',\s*gen = (\d+) WHERE k = '([^']*)' AND v = '([^']*)'/.exec(
+        trimmed
+      )
+      const v = m[1],
+        g = Number(m[2]),
+        k = m[3],
+        e = m[4],
+        cur = kv.get(k)
+      if (!cur || cur.v !== e) {
+        return { cols: ['k'], rows: [], tag: 'UPDATE 0' }
+      }
+      kv.set(k, { v, gen: g })
+      return { cols: ['k'], rows: [[k]], tag: 'UPDATE 1' }
+    }
+    if (trimmed.includes('chaos_ledger_') && trimmed.startsWith('DELETE FROM')) {
+      const m = /WHERE k = '([^']*)'/.exec(trimmed)
+      const existed = kv.delete(m[1])
+      return { cols: [], rows: [], tag: existed ? 'DELETE 1' : 'DELETE 0' }
+    }
+    if (trimmed.includes('chaos_ledger_') && trimmed.startsWith('SELECT v FROM')) {
+      const m = /WHERE k = '([^']*)'/.exec(trimmed)
+      const cur = kv.get(m[1])
+      return {
+        cols: ['v'],
+        rows: cur ? [[cur.v]] : [],
+        tag: cur ? 'SELECT 1' : 'SELECT 0'
+      }
+    }
+    if (trimmed.includes('chaos_ledger_') && trimmed.startsWith('SELECT k, v FROM')) {
+      const m = /WHERE k LIKE '([^']*)%'/.exec(trimmed),
+        p = m[1],
+        hits = []
+      for (const [k, row] of kv.entries()) {
+        if (k.startsWith(p)) hits.push([k, row.v])
+      }
+      hits.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))
+      return { cols: ['k', 'v'], rows: hits, tag: `SELECT ${hits.length}` }
+    }
+    throw new Error(`unsupported test SQL: ${trimmed}`)
+  }
+
+  const sockets = new Set()
+  const server = createServer((socket) => {
+    sockets.add(socket)
+    socket.on('close', () => sockets.delete(socket))
+    connectionCount += 1
+    let buf = Buffer.alloc(0),
+      authed = false
+    const txnState = { active: false, snapshotKv: null, snapshotFence: null }
+
+    socket.on('data', (chunk) => {
+      buf = Buffer.concat([buf, Buffer.from(chunk)])
+      for (;;) {
+        if (!authed) {
+          if (buf.length < 8) return
+          const len = buf.readInt32BE(0)
+          if (buf.length < len) return
+          buf = buf.subarray(len)
+          authed = 'await_pw'
+          socket.write(encodePgAuth(3))
+          continue
+        }
+        if (buf.length < 5) return
+        const msgType = String.fromCharCode(buf[0]),
+          msgLen = buf.readInt32BE(1)
+        if (buf.length < 1 + msgLen) return
+        const payload = buf.subarray(5, 1 + msgLen)
+        buf = buf.subarray(1 + msgLen)
+
+        if (authed === 'await_pw' && msgType === 'p') {
+          const pw = payload.toString('utf8').replace(/\0+$/, '')
+          if (pw !== expectedPassword) {
+            socket.write(encodePgError('password authentication failed'))
+            socket.end()
+            return
+          }
+          authed = true
+          socket.write(Buffer.concat([encodePgAuth(0), encodePgReady('I')]))
+          continue
+        }
+        if (msgType === 'X') {
+          socket.end()
+          return
+        }
+        if (msgType === 'Q') {
+          const sql = payload.toString('utf8').replace(/\0+$/, '')
+          try {
+            const res = execSqlOnServer(sql, txnState),
+              out = []
+            if (res.cols.length > 0) {
+              out.push(encodePgRowDesc(res.cols))
+              for (const r of res.rows) out.push(encodePgDataRow(r))
+            }
+            out.push(encodePgCmdComplete(res.tag))
+            out.push(encodePgReady(txnState.active ? 'T' : 'I'))
+            socket.write(Buffer.concat(out))
+          } catch (err) {
+            socket.write(
+              Buffer.concat([
+                encodePgError(err.message),
+                encodePgReady(txnState.active ? 'E' : 'I')
+              ])
+            )
+          }
+        }
+      }
+    })
+  })
+
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+  const port = server.address().port
+  return {
+    port,
+    fence,
+    kv,
+    seenSql,
+    getConnectionCount: () => connectionCount,
+    close: () => {
+      for (const s of sockets) s.destroy()
+      return new Promise((resolve) => server.close(resolve))
+    }
+  }
+}
 
 // Builds an in-memory mock cluster simulator wired into a real ClusterDriver.
 const createMockHarness = ({
@@ -31,13 +287,14 @@ const createMockHarness = ({
   // Shared mock replicated KV/Object/Witness state.
   const kv_state = new Map(),
     obj_state = new Map(),
-    applied_seqs = [],
     spawn_calls = [],
     witness_calls = [],
     mock_children = new Map()
 
   let current_gen = 1,
     commit_watermark = 0,
+    term = 1,
+    member_epoch = 1,
     members = topology.nodes.map((n) => n.nodeId),
     write_counter = 0
 
@@ -49,11 +306,7 @@ const createMockHarness = ({
     })
     const conf_dir = opts.env.ANYDB_CONF_DIR
     if (opts.env.ANYDB_READY_FILE) {
-      writeFileSync(
-        opts.env.ANYDB_READY_FILE,
-        `ready node=compact seed=mock\n`,
-        'utf8'
-      )
+      writeFileSync(opts.env.ANYDB_READY_FILE, `ready node=compact seed=mock\n`, 'utf8')
     }
     let resolve_exit
     const exited = new Promise((resolve) => {
@@ -63,8 +316,7 @@ const createMockHarness = ({
       killedWith: null,
       kill(sig) {
         this.killedWith = sig
-        const code =
-          sig === 'SIGKILL' ? 137 : gracefulExitCode
+        const code = sig === 'SIGKILL' ? 137 : gracefulExitCode
         resolve_exit(code)
       },
       exited
@@ -100,7 +352,9 @@ const createMockHarness = ({
             member_li: members,
             comm_peer_li: members,
             fenced: false,
-            committed_slot: commit_watermark === 0 ? null : commit_watermark
+            committed_slot: commit_watermark === 0 ? null : commit_watermark,
+            term,
+            member_epoch
           }),
           { status: 200, headers: { 'content-type': 'application/json' } }
         )
@@ -109,6 +363,7 @@ const createMockHarness = ({
       witness_calls.push({ path: parsed.pathname, body, nodeId: spec.nodeId })
       if (parsed.pathname === '/api/v1/witness/begin-reconfig') {
         members = [...body.voters]
+        member_epoch += 1
       }
       return new Response(JSON.stringify({ ok: true }), {
         status: 200,
@@ -118,11 +373,18 @@ const createMockHarness = ({
     return new Response('not found\n', { status: 404 })
   }
 
+  let driver = null
   const dataPlane = {
     async advanceOwner({ generation }) {
       current_gen = generation
+      term = generation
     },
-    async write({ op, key, value, expected, hasExpected, generation, seq }) {
+    async write({ entryNodeId, op, key, value, expected, hasExpected, generation, seq }) {
+      // Yield one tick so concurrent pre_commit stopNode('kill') can abort in-flight writes.
+      await Promise.resolve()
+      if (driver && entryNodeId && !driver.procs.get(entryNodeId)?.alive) {
+        return { ok: false, fenced: false, reason: 'owner_killed_pre_commit' }
+      }
       if (generation < current_gen && !acceptStaleGen) {
         return { ok: false, fenced: true, reason: 'fenced_stale_generation' }
       }
@@ -135,11 +397,12 @@ const createMockHarness = ({
           return { ok: false, fenced: false, reason: 'cas_mismatch' }
         }
       }
-      if (dropAckedWriteOnRound !== write_counter) {
+      if (op === 'delete') {
+        kv_state.delete(k_hex)
+      } else if (dropAckedWriteOnRound !== write_counter) {
         kv_state.set(k_hex, toBytes(value))
       }
-      commit_watermark = seq
-      applied_seqs.push(seq)
+      commit_watermark = Math.max(commit_watermark + 1, seq)
       return {
         ok: true,
         generation,
@@ -166,6 +429,9 @@ const createMockHarness = ({
       hits.sort((a, b) => compareBytes(a.key, b.key))
       return hits
     },
+    async readFenceState() {
+      return { id: 'active', gen: current_gen, watermark: commit_watermark }
+    },
     async putObject({ id, payload }) {
       obj_state.set(id, new Uint8Array(payload))
     },
@@ -174,11 +440,10 @@ const createMockHarness = ({
       if (!payload) return null
       return { sha256: sha256Hex(payload), size: payload.length }
     },
-    async syncNode() {},
-    appliedSeqs: () => [...applied_seqs]
+    async syncNode() {}
   }
 
-  const driver = new ClusterDriver({
+  driver = new ClusterDriver({
     topology,
     mode: 'local',
     adminToken: 'test-token',
@@ -218,19 +483,47 @@ describe('parseCliArgs', () => {
 
   test('resolves app workspace binary path by default with root target fallback', () => {
     const def = parseCliArgs([], {}, () => false)
+    expect(def.bin.endsWith('/anydb/app/target/debug/anydbd')).toBe(true)
     expect(def.compactBin.endsWith('/anydb/app/target/debug/anydb-compactd')).toBe(true)
+    expect(def.cliBin.endsWith('/anydb/app/target/debug/anydb')).toBe(true)
+    expect(def.adminToken).toBeNull()
 
-    const fallback = resolveDefaultCompactBin((p) =>
+    const fallback_anydbd = resolveDefaultAnydbdBin((p) => p.endsWith('/anydb/target/debug/anydbd'))
+    expect(fallback_anydbd.endsWith('/anydb/target/debug/anydbd')).toBe(true)
+    expect(fallback_anydbd.endsWith('/app/target/debug/anydbd')).toBe(false)
+
+    const fallback_compact = resolveDefaultCompactBin((p) =>
       p.endsWith('/anydb/target/debug/anydb-compactd')
     )
-    expect(fallback.endsWith('/anydb/target/debug/anydb-compactd')).toBe(true)
-    expect(fallback.endsWith('/app/target/debug/anydb-compactd')).toBe(false)
+    expect(fallback_compact.endsWith('/anydb/target/debug/anydb-compactd')).toBe(true)
+    expect(fallback_compact.endsWith('/app/target/debug/anydb-compactd')).toBe(false)
 
-    const both = resolveDefaultCompactBin(() => true)
-    expect(both.endsWith('/anydb/app/target/debug/anydb-compactd')).toBe(true)
+    const fallback_cli = resolveDefaultCliBin((p) => p.endsWith('/anydb/target/debug/anydb'))
+    expect(fallback_cli.endsWith('/anydb/target/debug/anydb')).toBe(true)
+    expect(fallback_cli.endsWith('/app/target/debug/anydb')).toBe(false)
 
-    const overridden = parseCliArgs([], { ANYDB_COMPACTD_BIN: '/custom/compactd' })
+    expect(resolveDefaultAnydbdBin(() => true).endsWith('/anydb/app/target/debug/anydbd')).toBe(
+      true
+    )
+    expect(
+      resolveDefaultCompactBin(() => true).endsWith('/anydb/app/target/debug/anydb-compactd')
+    ).toBe(true)
+    expect(resolveDefaultCliBin(() => true).endsWith('/anydb/app/target/debug/anydb')).toBe(true)
+
+    const overridden = parseCliArgs([], {
+      ANYDBD_BIN: '/custom/anydbd',
+      ANYDB_COMPACTD_BIN: '/custom/compactd',
+      ANYDB_CLI_BIN: '/custom/anydb',
+      ANYDB_ADMIN_TOKEN: 'ignored-static-token'
+    })
+    expect(overridden.bin).toBe('/custom/anydbd')
     expect(overridden.compactBin).toBe('/custom/compactd')
+    expect(overridden.cliBin).toBe('/custom/anydb')
+    expect(overridden.adminToken).toBeNull()
+
+    const explicit_tok = parseCliArgs(['--admin-token', 'adb1.explicit'])
+    expect(explicit_tok.adminToken).toBe('adb1.explicit')
+    expect(() => parseCliArgs(['--admin-token', 'static-token'])).toThrow('adb1.*')
   })
 })
 
@@ -250,11 +543,13 @@ describe('ClusterDriver and chaos 100-round state machine', () => {
       expect(st.self_id).toBe(1)
       expect(st.member_li).toEqual([1, 2, 3])
       expect(st.fenced).toBe(false)
-      const comp_spawn = spawn_calls.find((c) =>
-        c.cmd[0].includes('anydb-compactd')
-      )
+      const node_spawn = spawn_calls.find((c) => !c.cmd[0].includes('anydb-compactd')),
+        comp_spawn = spawn_calls.find((c) => c.cmd[0].includes('anydb-compactd'))
+      expect(node_spawn?.env?.ANYDB_ADMIN_TOKEN).toBeUndefined()
+      expect(node_spawn?.env?.ANYDB_INIT_USER).toBe('anydb')
+      expect(node_spawn?.env?.ANYDB_INIT_PASSWORD).toBe('cluster-chaos-test-pw')
       expect(comp_spawn?.env?.ANYDB_READY_FILE).toContain('ready.flag')
-      expect(comp_spawn?.env?.ANYDB_POSTGRESQL_PASSWORD).toBe('secret')
+      expect(comp_spawn?.env?.ANYDB_POSTGRESQL_PASSWORD).toBe('cluster-chaos-test-pw')
       driver.adminToken = 'wrong-token'
       await expect(driver.witnessStatus(1)).rejects.toThrow('HTTP 401')
     } finally {
@@ -263,13 +558,54 @@ describe('ClusterDriver and chaos 100-round state machine', () => {
     expect(existsSync(topology.rootDir)).toBe(false)
   })
 
-  test('passes PGPASSWORD in createPgCliDataPlane and rejects malformed WitnessStatus without fake fallback', async () => {
+  test('uses persistent PG wire + server row-lock fencing + real S3 HTTP SigV4 and fails closed without S3 endpoint', async () => {
+    const pgServer = await startMockPgWireServer({ expectedPassword: 'custom-pass' })
+    const s3Objects = new Map(),
+      s3Buckets = new Set(),
+      s3Reqs = []
+    const s3Server = Bun.serve({
+      port: 0,
+      hostname: '127.0.0.1',
+      async fetch(req) {
+        const url = new URL(req.url),
+          auth = req.headers.get('authorization') ?? '',
+          amzDate = req.headers.get('x-amz-date') ?? '',
+          contentHash = req.headers.get('x-amz-content-sha256') ?? ''
+        s3Reqs.push({ method: req.method, path: url.pathname, auth, amzDate, contentHash })
+        if (!auth.startsWith('AWS4-HMAC-SHA256 Credential=AK') || !amzDate || !contentHash) {
+          return new Response('missing sigv4', { status: 403 })
+        }
+        const parts = url.pathname.split('/').filter(Boolean)
+        if (parts.length === 1 && req.method === 'PUT') {
+          s3Buckets.add(parts[0])
+          return new Response('', { status: 200 })
+        }
+        if (parts.length === 2 && req.method === 'PUT') {
+          const key = `${parts[0]}/${parts[1]}`
+          s3Objects.set(key, new Uint8Array(await req.arrayBuffer()))
+          return new Response('', { status: 200 })
+        }
+        if (parts.length === 2 && req.method === 'GET') {
+          const key = `${parts[0]}/${parts[1]}`,
+            val = s3Objects.get(key)
+          if (!val) return new Response('not found', { status: 404 })
+          return new Response(val, { status: 200 })
+        }
+        return new Response('bad request', { status: 400 })
+      }
+    })
+
     const topology = createClusterTopology({
         nodeCount: 3,
         compactorCount: 0,
         writeFiles: true
       }),
       cli_calls = []
+    for (const node of topology.nodes) {
+      node.pgPort = pgServer.port
+      node.s3Port = s3Server.port
+    }
+
     const driver = new ClusterDriver({
       topology,
       mode: 'local',
@@ -288,31 +624,333 @@ describe('ClusterDriver and chaos 100-round state machine', () => {
           confDir: opts.env.ANYDB_CONF_DIR
         }
       },
-      execSyncFn: (cmd, opts) => {
-        cli_calls.push({ cmd, env: opts?.env })
-        return { exitCode: 0, stdout: Buffer.from('v\n'), stderr: Buffer.from('') }
+      execSyncFn: (cmd) => {
+        cli_calls.push(cmd)
+        return { exitCode: 0, stdout: Buffer.from(''), stderr: Buffer.from('') }
+      },
+      sleepFn: async () => {}
+    })
+
+    try {
+      await driver.startAll({ waitReady: false })
+      const dp = createPgCliDataPlane(driver)
+      driver.dataPlane = dp
+      await dp.init()
+
+      // Must never spawn CLI subprocesses for SQL.
+      expect(cli_calls.length).toBe(0)
+      expect(pgServer.getConnectionCount()).toBe(1)
+
+      // Write + CAS + delete + pointRead + scanPrefix reuse the persistent PG wire session.
+      const w1 = await dp.write({
+        entryNodeId: 1,
+        op: 'put',
+        key: 'k1',
+        value: 'v1',
+        generation: 1,
+        seq: 10
+      })
+      expect(w1).toEqual({ ok: true, generation: 1, commitWatermark: 10, ackPosition: 10 })
+      expect(pgServer.fence.watermark).toBe(10)
+
+      const wCasBad = await dp.write({
+        entryNodeId: 1,
+        op: 'cas',
+        key: 'k1',
+        value: 'v2',
+        expected: 'wrong',
+        hasExpected: true,
+        generation: 1,
+        seq: 11
+      })
+      expect(wCasBad).toEqual({ ok: false, fenced: false, reason: 'cas_mismatch' })
+
+      const wCasOk = await dp.write({
+        entryNodeId: 1,
+        op: 'cas',
+        key: 'k1',
+        value: 'v2',
+        expected: 'v1',
+        hasExpected: true,
+        generation: 1,
+        seq: 12
+      })
+      expect(wCasOk).toEqual({ ok: true, generation: 1, commitWatermark: 12, ackPosition: 12 })
+
+      // Advance owner generation on server fence table and verify stale write is rejected by server.
+      const adv = await dp.advanceOwner({ ownerId: 1, generation: 2 })
+      expect(adv.generation).toBe(2)
+      expect(pgServer.fence.gen).toBe(2)
+
+      const stale = await dp.write({
+        entryNodeId: 1,
+        op: 'put',
+        key: 'k1',
+        value: 'stale',
+        generation: 1,
+        seq: 13
+      })
+      expect(stale).toEqual({
+        ok: false,
+        fenced: true,
+        reason: 'fenced_stale_generation',
+        serverGeneration: 2
+      })
+
+      // Delete branch removes the key on the server.
+      const delRes = await dp.write({
+        entryNodeId: 1,
+        op: 'delete',
+        key: 'k1',
+        value: null,
+        generation: 2,
+        seq: 14
+      })
+      expect(delRes).toEqual({ ok: true, generation: 2, commitWatermark: 14, ackPosition: 14 })
+      expect(await dp.readPoint({ entryNodeId: 1, key: 'k1' })).toEqual({
+        present: false,
+        value: null
+      })
+
+      // Still only 1 persistent PG connection opened on node 1 across all queries!
+      expect(pgServer.getConnectionCount()).toBe(1)
+      // Cross-node read reuses a second persistent connection on node 2.
+      await dp.scanPrefix({ entryNodeId: 2, prefix: 'k' })
+      expect(pgServer.getConnectionCount()).toBe(2)
+      await dp.readFenceState({ entryNodeId: 2 })
+      expect(pgServer.getConnectionCount()).toBe(2)
+
+      // Real S3 HTTP SigV4 putObject & readObjectDigest (not stored in PG table).
+      const payload = new Uint8Array([1, 2, 3, 4, 5])
+      await dp.putObject({ entryNodeId: 1, id: 'obj-1', payload })
+      const digest = await dp.readObjectDigest({ entryNodeId: 2, id: 'obj-1' })
+      expect(digest).toEqual({ sha256: sha256Hex(payload), size: 5 })
+      expect(await dp.readObjectDigest({ entryNodeId: 2, id: 'missing-obj' })).toBeNull()
+      expect(s3Buckets.size).toBe(1)
+      expect(s3Reqs.length).toBeGreaterThanOrEqual(4)
+
+      // Fail closed when S3 endpoint is missing/disabled (never falls back to PG table).
+      topology.nodes[2].s3Enabled = false
+      await expect(dp.putObject({ entryNodeId: 3, id: 'obj-2', payload })).rejects.toThrow(
+        'refusing PG table fallback'
+      )
+      await expect(dp.readObjectDigest({ entryNodeId: 3, id: 'obj-1' })).rejects.toThrow(
+        'refusing PG table fallback'
+      )
+      await dp.close()
+    } finally {
+      await driver.cleanup()
+      s3Server.stop(true)
+      await pgServer.close()
+    }
+    expect(existsSync(topology.rootDir)).toBe(false)
+  })
+
+  test('sampleThreePartyConsensus enforces real WitnessStatus term and member_epoch fail-closed without fallback', async () => {
+    const topology = createClusterTopology({
+      nodeCount: 3,
+      compactorCount: 0,
+      writeFiles: true
+    })
+    let statusBody = { self_id: 1 }
+    const driver = new ClusterDriver({
+      topology,
+      mode: 'local',
+      adminToken: 'test-token',
+      spawnFn: () => {
+        let resolve_exit
+        const exited = new Promise((resolve) => {
+          resolve_exit = resolve
+        })
+        return {
+          kill() {
+            resolve_exit(0)
+          },
+          exited
+        }
       },
       fetchFn: async (url) => {
         const parsed = new URL(url)
-        if (parsed.pathname === '/healthz') {
-          return new Response('ok\n', { status: 200 })
-        }
-        return new Response(JSON.stringify({ self_id: 1 }), {
+        if (parsed.pathname === '/healthz') return new Response('ok\n', { status: 200 })
+        return new Response(JSON.stringify(statusBody), {
           status: 200,
           headers: { 'content-type': 'application/json' }
         })
       },
-      sleepFn: async () => {}
+      sleepFn: async () => {},
+      dataPlane: {
+        async readFenceState() {
+          return { id: 'active', gen: 4, watermark: 22 }
+        }
+      }
     })
     try {
       await driver.startAll({ waitReady: true })
-      const dp = createPgCliDataPlane(driver)
-      await dp.init()
-      expect(cli_calls.length).toBe(1)
-      expect(cli_calls[0].env?.PGPASSWORD).toBe('custom-pass')
+      await expect(sampleThreePartyConsensus(driver, 1, [])).rejects.toThrow('missing member_li')
+
+      statusBody = {
+        self_id: 1,
+        local_addr: '127.0.0.1:29104',
+        member_li: [1, 2, 3],
+        comm_peer_li: [1, 2, 3],
+        fenced: false,
+        committed_slot: 9
+      }
+      await expect(sampleThreePartyConsensus(driver, 1, [])).rejects.toThrow('missing numeric term')
+
+      statusBody.term = 3
       await expect(sampleThreePartyConsensus(driver, 1, [])).rejects.toThrow(
-        'missing member_li'
+        'missing numeric member_epoch'
       )
+
+      // Only node 1 running for deterministic single-node status check.
+      await driver.stopNode(2, { kind: 'kill' })
+      await driver.stopNode(3, { kind: 'kill' })
+      statusBody.member_epoch = 5
+      const samples = []
+      await sampleThreePartyConsensus(driver, 7, samples)
+      expect(samples).toEqual([
+        {
+          step: 7,
+          groupId: 'default',
+          nodeId: 1,
+          selfId: 1,
+          localAddr: '127.0.0.1:29104',
+          term: 3,
+          memberEpoch: 5,
+          ownerId: null,
+          ownerGen: 4,
+          members: [1, 2, 3],
+          commPeers: [1, 2, 3],
+          fenced: false,
+          commitWatermark: 9,
+          quorumCommitted: true
+        }
+      ])
+    } finally {
+      await driver.cleanup()
+    }
+    expect(existsSync(topology.rootDir)).toBe(false)
+  })
+
+  test('injectOwnerExit pre_commit issues concurrent in-flight write before kill and records abort or ambiguous', async () => {
+    const topology = createClusterTopology({
+      nodeCount: 3,
+      compactorCount: 0,
+      writeFiles: true
+    })
+    let writeCalls = 0,
+      failMode = 'transport_err',
+      currentGen = 1,
+      watermark = 0
+    const kv = new Map()
+    const driver = new ClusterDriver({
+      topology,
+      mode: 'local',
+      adminToken: 'test-token',
+      spawnFn: () => {
+        let resolve_exit
+        const exited = new Promise((resolve) => {
+          resolve_exit = resolve
+        })
+        return {
+          kill(sig) {
+            resolve_exit(sig === 'SIGKILL' ? 137 : 0)
+          },
+          exited
+        }
+      },
+      fetchFn: async (url) => {
+        const parsed = new URL(url)
+        if (parsed.pathname === '/healthz' || parsed.pathname === '/livez') {
+          return new Response('ok\n', { status: 200 })
+        }
+        const port = Number(parsed.port),
+          spec = topology.nodes.find((n) => n.adminPort === port)
+        return new Response(
+          JSON.stringify({
+            self_id: spec.nodeId,
+            local_addr: `${spec.bindIp}:${spec.witnessPort}`,
+            member_li: [1, 2, 3],
+            comm_peer_li: [1, 2, 3],
+            fenced: false,
+            committed_slot: watermark || null,
+            term: currentGen,
+            member_epoch: 1
+          }),
+          { status: 200, headers: { 'content-type': 'application/json' } }
+        )
+      },
+      sleepFn: async () => {},
+      dataPlane: {
+        async advanceOwner({ generation }) {
+          currentGen = generation
+        },
+        async write({ key, value, generation, seq }) {
+          writeCalls += 1
+          if (String(value).startsWith('precommit-inflight-')) {
+            await Promise.resolve()
+            if (failMode === 'transport_err') {
+              throw new Error('socket closed during SIGKILL')
+            }
+            return { ok: false, fenced: false, reason: 'precommit_aborted' }
+          }
+          if (generation < currentGen) {
+            return { ok: false, fenced: true, reason: 'fenced_stale_generation' }
+          }
+          kv.set(keyToHex(key), toBytes(value))
+          watermark = Math.max(watermark + 1, seq)
+          return { ok: true, generation, commitWatermark: watermark, ackPosition: seq }
+        },
+        async readPoint({ key }) {
+          const val = kv.get(keyToHex(key)) ?? null
+          return { present: val !== null, value: val ? new Uint8Array(val) : null }
+        },
+        async scanPrefix({ prefix }) {
+          const p_bytes = toBytes(prefix),
+            hits = []
+          for (const [k_hex, val] of kv.entries()) {
+            const k_bytes = hexToBytes(k_hex)
+            if (hasBytePrefix(k_bytes, p_bytes)) {
+              hits.push({ key: k_bytes, value: new Uint8Array(val) })
+            }
+          }
+          hits.sort((a, b) => compareBytes(a.key, b.key))
+          return hits
+        },
+        async readFenceState() {
+          return { id: 'active', gen: currentGen, watermark }
+        }
+      }
+    })
+    try {
+      await driver.startAll({ waitReady: true })
+      const { report } = await runChaosDrill({
+        driver,
+        roundsPerFault: 2,
+        scenarios: ['kill_primary'],
+        seed: 7,
+        gracefulShutdownAtEnd: false
+      })
+      expect(writeCalls).toBeGreaterThanOrEqual(6)
+      expect(report.ledger.ops.some((op) => op.state === 'ambiguous')).toBe(true)
+
+      // Also verify explicit pre-commit abort (ok: false) records state === 'aborted'.
+      failMode = 'explicit_abort'
+      currentGen = 1
+      watermark = 0
+      kv.clear()
+      const { report: abortReport } = await runChaosDrill({
+        driver,
+        roundsPerFault: 2,
+        scenarios: ['kill_primary'],
+        seed: 11
+      })
+      expect(
+        abortReport.ledger.ops.some(
+          (op) => op.state === 'aborted' && op.abort_reason === 'precommit_aborted'
+        )
+      ).toBe(true)
     } finally {
       await driver.cleanup()
     }

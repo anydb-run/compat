@@ -95,22 +95,13 @@ const main = async () => {
     })
     daemon = started.daemon
     const log_offset = daemonLogOffset(started.log_path)
-    const migrate_code = await runInherit(
-      migrateArgv(cfg, opt),
-      DIR,
-      process.env
-    )
+    const migrate_code = await runInherit(migrateArgv(cfg, opt), DIR, process.env)
     if (migrate_code !== 0) return migrate_code
     const target_url = targetUrl(cfg)
     await queryPrepare(target_url, cfg.cli, !cfg.no_prepare)
     console.log('running Umami analytics queries')
     const suite_code = await runInherit(
-      [
-        process.execPath,
-        '--tsconfig-override',
-        join(DIR, 'tsconfig.json'),
-        join(DIR, 'suite.js')
-      ],
+      [process.execPath, '--tsconfig-override', join(DIR, 'tsconfig.json'), join(DIR, 'suite.js')],
       DIR,
       { ...process.env, DATABASE_URL: target_url }
     )

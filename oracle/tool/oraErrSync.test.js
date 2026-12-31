@@ -14,15 +14,13 @@ import {
 
 const LINE_LIMIT = 800,
   DIALECT_ORA_LI = [
-    1, 18, 54, 60, 600, 900, 904, 923, 932, 933, 942, 955, 1013, 1017, 1031,
-    1400, 1403, 1422, 1426, 1453, 1476, 1722, 1830, 2091, 2290, 2291, 2292,
-    2396, 3001, 3113, 6502, 6511, 6512, 6550, 6572, 6578, 8177, 12514, 12592,
-    20000
+    1, 18, 54, 60, 600, 900, 904, 923, 932, 933, 942, 955, 1013, 1017, 1031, 1400, 1403, 1422, 1426,
+    1453, 1476, 1722, 1830, 2091, 2290, 2291, 2292, 2396, 3001, 3113, 6502, 6511, 6512, 6550, 6572,
+    6578, 8177, 12514, 12592, 20000
   ],
   UPSTREAM_ORA_LI = [
-    923, 932, 1001, 1403, 1422, 1428, 1476, 1482, 1489, 1705, 1719, 1760, 1799,
-    1830, 1843, 1861, 2303, 4063, 6502, 6510, 6512, 6572, 6578, 23322, 29262,
-    29274
+    923, 932, 1001, 1403, 1422, 1428, 1476, 1482, 1489, 1705, 1719, 1760, 1799, 1830, 1843, 1861,
+    2303, 4063, 6502, 6510, 6512, 6572, 6578, 23322, 29262, 29274
   ],
   RUST_FILE_LI = [
     'condition_a.rs',
@@ -63,8 +61,7 @@ beforeAll(async () => {
 })
 
 const entryByOra = (ora) => err_data.ora_li.find((entry) => entry.ora === ora),
-  rustCode = (text) =>
-    text.replace(/\/\/[^\n]*/g, '').replace(/"(?:\\.|[^"\\])*"/g, '""')
+  rustCode = (text) => text.replace(/\/\/[^\n]*/g, '').replace(/"(?:\\.|[^"\\])*"/g, '""')
 
 describe('IvorySQL 6 and orafce catalogue', () => {
   test('pins the upstream versions', () => {
@@ -78,12 +75,8 @@ describe('IvorySQL 6 and orafce catalogue', () => {
   test('parses every SQLSTATE definition', () => {
     expect(err_data.sqlstate_cnt).toBe(266)
     expect(err_data.sqlstate_li).toHaveLength(266)
-    const no_data = err_data.sqlstate_li.find(
-        (entry) => entry.sqlstate === '02000'
-      ),
-      condition = err_data.sqlstate_li.find(
-        (entry) => entry.condition === 'no_data_found'
-      )
+    const no_data = err_data.sqlstate_li.find((entry) => entry.sqlstate === '02000'),
+      condition = err_data.sqlstate_li.find((entry) => entry.condition === 'no_data_found')
     expect(no_data.severity).toBe('W')
     expect(no_data.condition).toBe('no_data')
     expect(condition.sqlstate).toBe('P0002')
@@ -173,9 +166,7 @@ describe('curated ORA catalogue', () => {
   })
 
   test('refuses an uncatalogued upstream code', () => {
-    expect(() =>
-      catalogueBuild(CURATED_ORA_LI, [...UPSTREAM_ORA_LI, 99999])
-    ).toThrow()
+    expect(() => catalogueBuild(CURATED_ORA_LI, [...UPSTREAM_ORA_LI, 99999])).toThrow()
     expect(() =>
       catalogueBuild(
         [
@@ -185,9 +176,7 @@ describe('curated ORA catalogue', () => {
         []
       )
     ).toThrow()
-    expect(() =>
-      catalogueBuild([[1, '2300', 'DUP_VAL_ON_INDEX', 'x']], [])
-    ).toThrow()
+    expect(() => catalogueBuild([[1, '2300', 'DUP_VAL_ON_INDEX', 'x']], [])).toThrow()
   })
 })
 
@@ -201,12 +190,8 @@ describe('Rust catalogue renderer', () => {
 
   test('renders one row per catalogue entry', () => {
     const file_map = renderOraErrRs(err_data),
-      table_text = ['a', 'b', 'c']
-        .map((suffix) => file_map[`ora_${suffix}.rs`])
-        .join('\n'),
-      sqlstate_text = ['a', 'b', 'c']
-        .map((suffix) => file_map[`sqlstate_${suffix}.rs`])
-        .join('\n'),
+      table_text = ['a', 'b', 'c'].map((suffix) => file_map[`ora_${suffix}.rs`]).join('\n'),
+      sqlstate_text = ['a', 'b', 'c'].map((suffix) => file_map[`sqlstate_${suffix}.rs`]).join('\n'),
       condition_text = ['a', 'b', 'c']
         .map((suffix) => file_map[`condition_${suffix}.rs`])
         .join('\n'),
@@ -215,12 +200,8 @@ describe('Rust catalogue renderer', () => {
     expect(sqlstate_text.match(/^\s{2}\("/gm)).toHaveLength(err_data.ora_cnt)
     expect(condition_text.match(/^\s{2}\("/gm)).toHaveLength(condition_cnt)
     expect(file_map['mod.rs']).toContain('pub fn lookup_ora(ora: u32)')
-    expect(file_map['mod.rs']).toContain(
-      'pub fn lookup_sqlstate(sqlstate: &str)'
-    )
-    expect(file_map['mod.rs']).toContain(
-      'pub fn lookup_condition(condition: &str)'
-    )
+    expect(file_map['mod.rs']).toContain('pub fn lookup_sqlstate(sqlstate: &str)')
+    expect(file_map['mod.rs']).toContain('pub fn lookup_condition(condition: &str)')
   })
 
   test('emits deterministic Rust without forbidden constructs', () => {

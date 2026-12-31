@@ -10,23 +10,14 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
-const PROTECTED_SYSTEM_PREFIX_LI = [
-  '/etc/anydb',
-  '/opt',
-  '/var/lib/anydb',
-  '/dev/anydb'
-]
+const PROTECTED_SYSTEM_PREFIX_LI = ['/etc/anydb', '/opt', '/var/lib/anydb', '/dev/anydb']
 
 const LOOPBACK_RE = /^(?:127\.\d+\.\d+\.\d+|::1|\[::1\]|localhost)$/i
 const KEYSPACE_PREFIX_RE = /^[A-Za-z0-9_-]{1,12}$/
 
 const defaultKeyspacePrefix = () => {
   const time_part = Date.now().toString(36).slice(-4).padStart(4, '0')
-  const rand_part = randomBytes(4)
-    .readUInt32BE(0)
-    .toString(36)
-    .slice(-4)
-    .padStart(4, '0')
+  const rand_part = randomBytes(4).readUInt32BE(0).toString(36).slice(-4).padStart(4, '0')
   return `iso_${time_part}${rand_part}`
 }
 
@@ -63,7 +54,7 @@ export const renderNt = (obj, indent = 0) => {
 
 // Normalizes an IP/hostname into a physical host failure-domain key.
 // Distinct loopback IPs (`127.0.0.1` vs `127.0.0.2`) collapse to `localhost`.
-export const physicalHostKey = (node) => {
+const physicalHostKey = (node) => {
   if (typeof node.hostId === 'string' && node.hostId.trim() !== '') {
     return node.hostId.trim()
   }
@@ -100,9 +91,7 @@ export const analyzeFaultDomains = (node_li = []) => {
     declared_domain_count = declared_set.size
 
   // Calculate how many physical host losses still preserve a voter quorum.
-  const sizes_desc = host_buckets
-    .map((b) => b.nodeIds.length)
-    .sort((a, b) => b - a)
+  const sizes_desc = host_buckets.map((b) => b.nodeIds.length).sort((a, b) => b - a)
   let remaining = voter_count,
     max_tolerable_host_failures = 0
   for (const size of sizes_desc) {
@@ -115,13 +104,8 @@ export const analyzeFaultDomains = (node_li = []) => {
   }
 
   const co_located_same_host = host_buckets.some((b) => b.nodeIds.length > 1),
-    domain_spoof_detected = host_buckets.some(
-      (b) => b.declaredDomains.size > 1
-    ),
-    effective_failure_domain_count = Math.min(
-      declared_domain_count,
-      effective_host_domain_count
-    )
+    domain_spoof_detected = host_buckets.some((b) => b.declaredDomains.size > 1),
+    effective_failure_domain_count = Math.min(declared_domain_count, effective_host_domain_count)
 
   return {
     voter_count,
@@ -150,13 +134,32 @@ export const validateTopologySafety = (
 ) => {
   const seen_ports = new Set()
   for (const proc of [...topology.nodes, ...topology.compactors]) {
-    const abs_conf = resolve(proc.confDir),
-      abs_data = resolve(proc.dataDir)
-    for (const prefix of PROTECTED_SYSTEM_PREFIX_LI) {
-      if (abs_conf.startsWith(prefix) || abs_data.startsWith(prefix)) {
-        throw new Error(
-          `refusing protected host path inside isolated topology: ${abs_conf} / ${abs_data}`
-        )
+    const paths_to_check = [
+      proc.confDir,
+      proc.dataDir,
+      proc.diskDir,
+      proc.compactWorkDir,
+      proc.adminUds
+    ].filter(Boolean)
+    for (const p of paths_to_check) {
+      const abs_path = resolve(p)
+      for (const prefix of PROTECTED_SYSTEM_PREFIX_LI) {
+        if (abs_path.startsWith(prefix)) {
+          throw new Error(`refusing protected host path inside isolated topology: ${abs_path}`)
+        }
+      }
+    }
+    if (proc.role !== 'compact') {
+      const node_ports = [
+        proc.pgPort,
+        proc.adminPort,
+        proc.kvPort ?? proc.peerBasePort,
+        proc.objPort,
+        proc.witnessPort,
+        proc.s3Port
+      ].filter((p) => p !== undefined && p !== null)
+      if (new Set(node_ports).size !== node_ports.length) {
+        throw new Error(`duplicate endpoint port allocation on node ${proc.nodeId}`)
       }
     }
     for (const port of proc.reservedPorts) {
@@ -166,14 +169,25 @@ export const validateTopologySafety = (
       }
       seen_ports.add(endpoint)
     }
+    for (const extra_port of [proc.pgPort, proc.s3Port]) {
+      if (
+        extra_port !== undefined &&
+        extra_port !== null &&
+        !proc.reservedPorts.includes(extra_port)
+      ) {
+        const endpoint = `${proc.bindIp}:${extra_port}`
+        if (seen_ports.has(endpoint)) {
+          throw new Error(`duplicate endpoint port allocation: ${endpoint}`)
+        }
+        seen_ports.add(endpoint)
+      }
+    }
   }
 
   const fault = topology.faultAnalysis
   if (requireIndependentDomains) {
     if (fault.co_located_same_host) {
-      throw new Error(
-        `fault-domain check failed: ${fault.correlation_warning}`
-      )
+      throw new Error(`fault-domain check failed: ${fault.correlation_warning}`)
     }
     if (fault.effective_failure_domain_count < minIndependentDomains) {
       throw new Error(
@@ -184,7 +198,7 @@ export const validateTopologySafety = (
   return fault
 }
 
-// Builds `node.nt`, `pg.nt`, `obj.nt`, and `compact.nt` payloads for one node.
+// Builds `node.nt`, `pg.nt`, `s3.nt`, `obj.nt`, and `compact.nt` payloads for one node.
 const buildNodeFiles = (spec, cluster) => {
   const consensus = {
     cluster_id: cluster.clusterId,
@@ -202,6 +216,7 @@ const buildNodeFiles = (spec, cluster) => {
     data_dir: spec.dataDir,
     keyspace_prefix: cluster.keyspacePrefix,
     admin_listen: `${spec.bindIp}:${spec.adminPort}`,
+    admin_uds: spec.adminUds,
     peer_listen: `${spec.bindIp}:${spec.peerBasePort}`,
     shutdown_grace_ms: cluster.shutdownGraceMs,
     kv_enabled: true,
@@ -214,6 +229,11 @@ const buildNodeFiles = (spec, cluster) => {
   const pg_nt = {
     enabled: spec.pgEnabled,
     plain_listen: `${spec.bindIp}:${spec.pgPort}`
+  }
+
+  const s3_nt = {
+    enabled: spec.s3Enabled ?? true,
+    plain_listen: `${spec.bindIp}:${spec.s3Port}`
   }
 
   const obj_nt = {
@@ -236,6 +256,7 @@ const buildNodeFiles = (spec, cluster) => {
   return {
     'node.nt': renderNt(node_nt) + '\n',
     'pg.nt': renderNt(pg_nt) + '\n',
+    's3.nt': renderNt(s3_nt) + '\n',
     'obj.nt': renderNt(obj_nt) + '\n',
     'compact.nt': renderNt(compact_nt) + '\n'
   }
@@ -299,9 +320,7 @@ export const createClusterTopology = ({
   }
 
   const owns_root = baseDir === null,
-    root_dir = owns_root
-      ? mkdtempSync(join(tmpdir(), 'anydb-cluster-'))
-      : resolve(baseDir),
+    root_dir = owns_root ? mkdtempSync(join(tmpdir(), 'anydb-cluster-')) : resolve(baseDir),
     prefix = keyspacePrefix ?? defaultKeyspacePrefix()
 
   if (typeof prefix !== 'string' || !KEYSPACE_PREFIX_RE.test(prefix)) {
@@ -310,8 +329,8 @@ export const createClusterTopology = ({
     )
   }
 
-  // Reserve a 10-port stride per process to guarantee pg, admin, and peer
-  // triple (+0 kv, +1 obj, +2 witness) never collide.
+  // Reserve a 10-port stride per process to guarantee pg, admin, peer
+  // triple (+0 kv, +1 obj, +2 witness), and s3 never collide.
   let next_port = basePort
   const allocNodePorts = () => {
     const start = next_port
@@ -323,7 +342,8 @@ export const createClusterTopology = ({
       kvPort: start + 2,
       objPort: start + 3,
       witnessPort: start + 4,
-      reservedPorts: [start, start + 1, start + 2, start + 3, start + 4]
+      s3Port: start + 5,
+      reservedPorts: [start, start + 1, start + 2, start + 3, start + 4, start + 5]
     }
   }
 
@@ -333,7 +353,9 @@ export const createClusterTopology = ({
       ports = allocNodePorts(),
       host_spec = hosts?.[idx] ?? {},
       bind_ip = host_spec.bindIp ?? '127.0.0.1',
-      node_dir = join(root_dir, `node-${node_id}`)
+      node_dir = join(root_dir, `node-${node_id}`),
+      conf_dir = join(node_dir, 'conf'),
+      data_dir = join(node_dir, 'data')
 
     nodes.push({
       nodeId: node_id,
@@ -342,9 +364,11 @@ export const createClusterTopology = ({
       hostId: host_spec.hostId ?? null,
       faultDomain: faultDomains?.[idx] ?? `domain-${node_id}`,
       pgEnabled: true,
+      s3Enabled: true,
       workerCoreCnt: 1,
-      confDir: join(node_dir, 'conf'),
-      dataDir: join(node_dir, 'data'),
+      confDir: conf_dir,
+      adminUds: join(data_dir, 'admin.sock'),
+      dataDir: data_dir,
       diskDir: join(node_dir, 'nvme-0'),
       compactWorkDir: join(node_dir, 'compact-work'),
       ...ports

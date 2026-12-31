@@ -1,16 +1,8 @@
 import { describe, expect, test } from 'bun:test'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import {
-  MIGRATION_CNT,
-  MODEL_CNT,
-  REF_PRISMA_DIR
-} from './config.js'
-import {
-  pslParse,
-  pulledSchemaExtract,
-  schemaCompare
-} from './schemaDiff.js'
+import { MIGRATION_CNT, MODEL_CNT, REF_PRISMA_DIR } from './config.js'
+import { pslParse, pulledSchemaExtract, schemaCompare } from './schemaDiff.js'
 
 const UPSTREAM = `generator client {
   provider = "prisma-client"
@@ -109,9 +101,7 @@ describe('db pull schema comparison', () => {
     expect(diff_li).toContain('User.age type Int != BigInt')
     expect(diff_li).toContain('User lacks @@index([name])')
     expect(diff_li).toContain('User.createdAt lacks @default(now())')
-    expect(diff_li).toContain(
-      'User.createdAt has extra @default(dbgenerated("now()"))'
-    )
+    expect(diff_li).toContain('User.createdAt has extra @default(dbgenerated("now()"))')
   })
 
   test('enum values must match in both directions', () => {
@@ -143,9 +133,7 @@ model User {
     const text =
       'Loaded Prisma config from prisma.config.ts.\n\n' +
       'generator client {\n  provider = "prisma-client"\n}\n'
-    expect(pulledSchemaExtract(text)).toBe(
-      'generator client {\n  provider = "prisma-client"\n}\n'
-    )
+    expect(pulledSchemaExtract(text)).toBe('generator client {\n  provider = "prisma-client"\n}\n')
   })
 
   test('the upstream project has the declared model and migration counts', () => {
@@ -157,8 +145,6 @@ model User {
     expect(parsed.model_map.size).toBe(MODEL_CNT)
     expect(parsed.enum_map.size).toBe(0)
     expect(migration_li.length).toBe(MIGRATION_CNT)
-    expect(existsSync(join(REF_PRISMA_DIR, 'migrations', 'migration_lock.toml'))).toBe(
-      true
-    )
+    expect(existsSync(join(REF_PRISMA_DIR, 'migrations', 'migration_lock.toml'))).toBe(true)
   })
 })

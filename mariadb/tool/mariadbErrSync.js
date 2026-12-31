@@ -33,14 +33,7 @@ const TOOL_DIR = import.meta.dirname,
   ERRMSG_REL = join('sql', 'share', 'errmsg-utf8.txt'),
   VERSION_REL = 'VERSION',
   OUTPUT_PATH = join(TOOL_DIR, 'mariadb_errcodes.json'),
-  ERR_GEN_DIR = join(
-    ANYDB_ROOT,
-    'db',
-    'mariadb',
-    'err',
-    'src',
-    'mariadb_err_gen'
-  ),
+  ERR_GEN_DIR = join(ANYDB_ROOT, 'db', 'mariadb', 'err', 'src', 'mariadb_err_gen'),
   SHARD_SUFFIX_LI = ['a', 'b', 'c'],
   MAX_FILE_LINE = 800,
   DEFAULT_SQLSTATE = 'HY000',
@@ -51,8 +44,7 @@ const TOOL_DIR = import.meta.dirname,
   SPEC_SUFFIX = { s: 'QSTB', i: 'E' },
   SPEC_LENGTH_LI = ['hh', 'll', 'h', 'l', 'j', 'z', 't', 'L']
 
-if (!MARIADB_ROOT_)
-  throw new Error('cannot locate MariaDB source (set MARIADB_SOURCE)')
+if (!MARIADB_ROOT_) throw new Error('cannot locate MariaDB source (set MARIADB_SOURCE)')
 
 const cmpStr = (left, right) => (left < right ? -1 : left > right ? 1 : 0),
   // Mirrors `parse_text_line` in `extra/comp_err.c`: octal escapes, `\n`,
@@ -71,8 +63,7 @@ const cmpStr = (left, right) => (left < right ? -1 : left > right ? 1 : 0),
       else if (next === 'n') out += '\n'
       else if (next >= '0' && next < '8') {
         let octal = next
-        while (octal.length < 3 && raw[at] >= '0' && raw[at] < '8')
-          octal += raw[at++]
+        while (octal.length < 3 && raw[at] >= '0' && raw[at] < '8') octal += raw[at++]
         out += String.fromCharCode(Number.parseInt(octal, 8))
       } else if (next !== undefined) out += next
     }
@@ -235,19 +226,14 @@ const cmpStr = (left, right) => (left < right ? -1 : left > right ? 1 : 0),
         if (!message) throw new Error(`malformed message line: ${trimmed}`)
         const language = message[1]
         if (!language_li.includes(language)) language_li.push(language)
-        if (language === 'eng' && current)
-          current.message = unescapeText(message[2])
+        if (language === 'eng' && current) current.message = unescapeText(message[2])
         continue
       }
-      match = /^([A-Z][A-Z0-9_]*)(?:[ \t]+(\S+))?(?:[ \t]+(\S+))?[ \t]*$/.exec(
-        line
-      )
+      match = /^([A-Z][A-Z0-9_]*)(?:[ \t]+(\S+))?(?:[ \t]+(\S+))?[ \t]*$/.exec(line)
       if (!match) throw new Error(`malformed error line: ${trimmed}`)
       const [, symbol, code1, code2] = match
-      if (!SYMBOL_RE.test(symbol))
-        throw new Error(`unexpected error symbol: ${symbol}`)
-      if (next_errno === null)
-        throw new Error(`error before start-error-number: ${symbol}`)
+      if (!SYMBOL_RE.test(symbol)) throw new Error(`unexpected error symbol: ${symbol}`)
+      if (next_errno === null) throw new Error(`error before start-error-number: ${symbol}`)
       if (code1 && !SQLSTATE_RE.test(code1))
         throw new Error(`invalid SQLSTATE ${code1} for ${symbol}`)
       if (code2 && !SQLSTATE_RE.test(code2))
@@ -283,9 +269,7 @@ const cmpStr = (left, right) => (left < right ? -1 : left > right ? 1 : 0),
     ].join('.')
   },
   sync = async () => {
-    const parsed = parseErrmsg(
-      readFileSync(join(MARIADB_ROOT_, ERRMSG_REL), 'utf8')
-    )
+    const parsed = parseErrmsg(readFileSync(join(MARIADB_ROOT_, ERRMSG_REL), 'utf8'))
     return {
       mariadb_version: mariadbVersion(),
       language_cnt: parsed.language_li.length,
@@ -311,9 +295,7 @@ const cmpStr = (left, right) => (left < right ? -1 : left > right ? 1 : 0),
   },
   shardSplit = (item_li) => {
     const size = Math.ceil(item_li.length / SHARD_SUFFIX_LI.length)
-    return SHARD_SUFFIX_LI.map((_, index) =>
-      item_li.slice(index * size, (index + 1) * size)
-    )
+    return SHARD_SUFFIX_LI.map((_, index) => item_li.slice(index * size, (index + 1) * size))
   },
   renderMariaDbErrRs = (err_data) => {
     if (!err_data || !Array.isArray(err_data.err_li))
@@ -403,9 +385,7 @@ const cmpStr = (left, right) => (left < right ? -1 : left > right ? 1 : 0),
           `/// Symbol index shard \`${upper}\`, sorted by upstream name.`,
           '#[rustfmt::skip]',
           `const SYMBOL_${upper}: &[(&str, u32)] = &[`,
-          ...symbol_shard_li[index].map(
-            ([symbol, errno]) => `  (${rustStr(symbol)}, ${errno}),`
-          ),
+          ...symbol_shard_li[index].map(([symbol, errno]) => `  (${rustStr(symbol)}, ${errno}),`),
           '];'
         ]
       file_map[`table_${suffix}.rs`] = table_line_li.join('\n') + '\n'
@@ -414,9 +394,7 @@ const cmpStr = (left, right) => (left < right ? -1 : left > right ? 1 : 0),
     for (const [name, text] of Object.entries(file_map)) {
       const line_cnt = text.trimEnd().split('\n').length
       if (line_cnt > MAX_FILE_LINE)
-        throw new Error(
-          `${name} has ${line_cnt} lines (limit ${MAX_FILE_LINE})`
-        )
+        throw new Error(`${name} has ${line_cnt} lines (limit ${MAX_FILE_LINE})`)
     }
     return file_map
   },
@@ -425,8 +403,7 @@ const cmpStr = (left, right) => (left < right ? -1 : left > right ? 1 : 0),
     for (let index = 0; index < arg_li.length; ++index) {
       const arg = arg_li[index]
       if (arg === '--write-rust') option.write_rust = true
-      else if (arg === '--out' || arg === '--rust-out')
-        option.out = arg_li[++index]
+      else if (arg === '--out' || arg === '--rust-out') option.out = arg_li[++index]
       else if (arg.startsWith('--out=')) option.out = arg.slice('--out='.length)
       else if (arg === '--help' || arg === '-h') option.help = true
     }
@@ -445,9 +422,7 @@ if (import.meta.main) {
     writeFileSync(OUTPUT_PATH, JSON.stringify(err_data, null, 2) + '\n')
     let rust_note = ''
     if (option.write_rust) {
-      for (const [file_name, file_text] of Object.entries(
-        renderMariaDbErrRs(err_data)
-      ))
+      for (const [file_name, file_text] of Object.entries(renderMariaDbErrRs(err_data)))
         writeFileSync(join(option.out, file_name), file_text)
       rust_note = ` -> ${relative(REPO_ROOT, option.out)}/`
     }

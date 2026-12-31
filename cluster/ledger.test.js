@@ -104,9 +104,9 @@ describe('WriteLedger', () => {
       generation: 10,
       startedAtNs: 7_500_000
     })
-    expect(() =>
-      ledger.commitAck(s6, { commitWatermark: 6, finishedAtNs: 8_000_000 })
-    ).toThrow('CAS seq')
+    expect(() => ledger.commitAck(s6, { commitWatermark: 6, finishedAtNs: 8_000_000 })).toThrow(
+      'CAS seq'
+    )
     ledger.recordAbort(s6, { reason: 'cas_mismatch', finishedAtNs: 8_000_000 })
 
     // Record prefix scan over `<ns>a\0`: only k_nul and k_nul_child match.

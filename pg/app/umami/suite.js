@@ -48,12 +48,7 @@ import {
   getErrorValues
 } from '@/queries/sql/errors/query'
 import { tryClaimAnonymousSession } from '@/queries/sql/sessions/tryClaimAnonymousSession'
-import {
-  getWebsite,
-  getWebsiteCount,
-  getWebsites,
-  getUserWebsites
-} from '@/queries/prisma/website'
+import { getWebsite, getWebsiteCount, getWebsites, getUserWebsites } from '@/queries/prisma/website'
 import {
   END_DATE,
   EVENT3_ID,
@@ -99,14 +94,10 @@ const RANGE = { startDate: START_DATE, endDate: END_DATE },
 
 const num = (value) => Number(value),
   close = (actual, want, label) =>
-    assert.ok(
-      Math.abs(num(actual) - want) <= 1e-9,
-      `${label}: ${actual} != ${want}`
-    ),
+    assert.ok(Math.abs(num(actual) - want) <= 1e-9, `${label}: ${actual} != ${want}`),
   mapBy = (row_li, key_of) => new Map(row_li.map((row) => [key_of(row), row])),
   statVerify = (row_li, pair_li) => {
-    for (const [key, value] of pair_li)
-      assert.equal(num(row_li[key]), value, key)
+    for (const [key, value] of pair_li) assert.equal(num(row_li[key]), value, key)
   },
   sqlStateOf = (error) => {
     const cause = error?.meta?.driverAdapterError?.cause,
@@ -291,7 +282,10 @@ check(
     assert.equal(day_li[2][23], 1)
     assert.equal(day_li[3][11], 1)
     assert.equal(day_li[3][8], 1)
-    assert.equal(day_li.flat().reduce((sum, value) => sum + value, 0), 5)
+    assert.equal(
+      day_li.flat().reduce((sum, value) => sum + value, 0),
+      5
+    )
   }
 )
 
@@ -304,7 +298,10 @@ check(
     assert.equal(day_li[3][7], 1)
     assert.equal(day_li[3][16], 1)
     assert.equal(day_li[3][19], 1)
-    assert.equal(day_li.flat().reduce((sum, value) => sum + value, 0), 5)
+    assert.equal(
+      day_li.flat().reduce((sum, value) => sum + value, 0),
+      5
+    )
   }
 )
 
@@ -346,8 +343,7 @@ check(
       second = chart_of[WEBSITE2_ID]
     assert.equal(first.values.length, 62)
     assert.equal(first.total, 3)
-    for (const index of [0, 2, 5, 6, 20])
-      assert.equal(first.values[index], 1, `W1 bucket ${index}`)
+    for (const index of [0, 2, 5, 6, 20]) assert.equal(first.values[index], 1, `W1 bucket ${index}`)
     assert.equal(
       first.values.reduce((sum, value) => sum + value, 0),
       5
@@ -540,12 +536,7 @@ check(
 
 check(
   'getJourney',
-  () =>
-    getJourney(
-      WEBSITE_ID,
-      { startDate: START_DATE, endDate: END_DATE, steps: 3 },
-      RANGE
-    ),
+  () => getJourney(WEBSITE_ID, { startDate: START_DATE, endDate: END_DATE, steps: 3 }, RANGE),
   (row_li) => {
     const map = mapBy(row_li, (row) => row.items.filter(Boolean).join('>'))
     assert.equal(row_li.length, 5)
@@ -654,11 +645,7 @@ check(
 check(
   'getBreakdown path only',
   () =>
-    getBreakdown(
-      WEBSITE_ID,
-      { startDate: START_DATE, endDate: END_DATE, fields: ['path'] },
-      RANGE
-    ),
+    getBreakdown(WEBSITE_ID, { startDate: START_DATE, endDate: END_DATE, fields: ['path'] }, RANGE),
   (row_li) => {
     const map = mapBy(row_li, (row) => row.path)
     const home = map.get('/home')
@@ -680,11 +667,7 @@ check(
     assert.equal(result.page, 1)
     assert.equal(result.pageSize, 10)
     assert.equal(result.data.length, 9)
-    assert.ok(
-      result.data.some(
-        (row) => row.eventId === EVENT3_ID && row.dataKey === 'plan'
-      )
-    )
+    assert.ok(result.data.some((row) => row.eventId === EVENT3_ID && row.dataKey === 'plan'))
   }
 )
 
@@ -694,11 +677,7 @@ check(
   (result) => {
     assert.equal(num(result.count), 3)
     assert.equal(result.data.length, 4)
-    assert.ok(
-      result.data.every(
-        (row) => row.eventId === EVENT8_ID || row.eventId === EVENT6_ID
-      )
-    )
+    assert.ok(result.data.every((row) => row.eventId === EVENT8_ID || row.eventId === EVENT6_ID))
   }
 )
 
@@ -910,22 +889,13 @@ check(
 
 check(
   'getEventDataNumericSeries count',
-  () =>
-    getEventDataNumericSeries(WEBSITE_ID, 'signup', 'price', 'count', RANGE),
+  () => getEventDataNumericSeries(WEBSITE_ID, 'signup', 'price', 'count', RANGE),
   (row_li) => close(row_li[0].y, 2, 'price count')
 )
 
 check(
   'getEventDataNumericSeries property filter',
-  () =>
-    getEventDataNumericSeries(
-      WEBSITE_ID,
-      'signup',
-      'price',
-      'sum',
-      RANGE,
-      EVENT_FILTER_PRO_LI
-    ),
+  () => getEventDataNumericSeries(WEBSITE_ID, 'signup', 'price', 'sum', RANGE, EVENT_FILTER_PRO_LI),
   (row_li) => {
     assert.equal(row_li.length, 1)
     close(row_li[0].y, 99.5, 'filtered price sum')
@@ -982,10 +952,7 @@ check(
 
 check(
   'getEventDataUsage relational path is unsupported',
-  () =>
-    asyncReject(() =>
-      getEventDataUsage([WEBSITE_ID], RANGE)
-    ),
+  () => asyncReject(() => getEventDataUsage([WEBSITE_ID], RANGE)),
   (error) => assert.equal(error.message, 'Not implemented.')
 )
 
@@ -1026,8 +993,7 @@ check(
 
 check(
   'getWebsites',
-  () =>
-    getWebsites({}, { page: 1, pageSize: 10, orderBy: 'name', sortDescending: false }),
+  () => getWebsites({}, { page: 1, pageSize: 10, orderBy: 'name', sortDescending: false }),
   (result) => {
     assert.equal(num(result.count), 2)
     assert.deepEqual(
@@ -1156,7 +1122,10 @@ check(
   'getErrorIssues',
   async () => {
     const issue_page = await getErrorIssues(scope, error_query)
-    return { issue_page, issue: issue_page.data.find((item) => item.title === 'TypeError: boom at 42') }
+    return {
+      issue_page,
+      issue: issue_page.data.find((item) => item.title === 'TypeError: boom at 42')
+    }
   },
   ({ issue_page, issue }) => {
     assert.equal(issue_page.count, 2)
@@ -1203,9 +1172,7 @@ check(
     assert.equal(num(stat.occurrences), 2)
     assert.equal(num(stat.visits), 2)
     assert.equal(num(stat.issues), 1)
-    assert.deepEqual(stat.series, [
-      { date: '2026-03-05', occurrences: 2 }
-    ])
+    assert.deepEqual(stat.series, [{ date: '2026-03-05', occurrences: 2 }])
   }
 )
 
@@ -1302,9 +1269,7 @@ try {
     } catch (error) {
       failed += 1
       const state = sqlStateOf(error)
-      console.error(
-        `FAIL ${name} SQLSTATE ${state || 'none'}: ${errorText(error).split('\n')[0]}`
-      )
+      console.error(`FAIL ${name} SQLSTATE ${state || 'none'}: ${errorText(error).split('\n')[0]}`)
     }
   }
 } finally {

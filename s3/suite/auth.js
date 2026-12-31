@@ -11,13 +11,10 @@ const signPostPolicy = (client, policy_obj, opts = {}) => {
     ak = opts.access_key ?? client.access_key,
     sk = opts.secret_key ?? client.secret_key,
     credential = `${ak}/${date_stamp}/${client.region}/s3/aws4_request`,
-    policy_json =
-      typeof policy_obj === 'string' ? policy_obj : JSON.stringify(policy_obj),
+    policy_json = typeof policy_obj === 'string' ? policy_obj : JSON.stringify(policy_obj),
     policy_b64 = Buffer.from(policy_json).toString('base64'),
     signing_key = deriveSigningKey(sk, date_stamp, client.region, 's3'),
-    signature = createHmac('sha256', signing_key)
-      .update(policy_b64)
-      .digest('hex')
+    signature = createHmac('sha256', signing_key).update(policy_b64).digest('hex')
   return { amz_date, credential, policy_b64, signature }
 }
 
@@ -81,10 +78,7 @@ export const authScenarioLi = [
     run: async (client) => {
       const b = await client.createBucket(client.uniqueBucket('a-put'))
       await client.putObject(b, 'auth.txt', 'authenticated-write')
-      assert.equal(
-        (await client.getObject(b, 'auth.txt')).text,
-        'authenticated-write'
-      )
+      assert.equal((await client.getObject(b, 'auth.txt')).text, 'authenticated-write')
     }
   },
   {
@@ -192,10 +186,7 @@ export const authScenarioLi = [
         }),
         res = await fetch(url)
       assert.equal(res.status, 400)
-      assert.equal(
-        xmlTag(await res.text(), 'Code'),
-        'AuthorizationHeaderMalformed'
-      )
+      assert.equal(xmlTag(await res.text(), 'Code'), 'AuthorizationHeaderMalformed')
     }
   },
   {
@@ -232,10 +223,7 @@ export const authScenarioLi = [
           headers: { origin: 'https://app.example.com' }
         })
       assert.equal(res.status, 200)
-      assert.equal(
-        res.headers.get('access-control-allow-origin'),
-        'https://app.example.com'
-      )
+      assert.equal(res.headers.get('access-control-allow-origin'), 'https://app.example.com')
       assert.equal(await res.text(), 'cors-get')
     }
   },
@@ -259,10 +247,7 @@ export const authScenarioLi = [
           body: 'cors-put'
         })
       assert.equal(res.status, 200)
-      assert.equal(
-        res.headers.get('access-control-allow-origin'),
-        'https://app.example.com'
-      )
+      assert.equal(res.headers.get('access-control-allow-origin'), 'https://app.example.com')
       assert.equal((await client.getObject(b, 'p.txt')).text, 'cors-put')
     }
   },
@@ -452,9 +437,7 @@ export const authScenarioLi = [
     name: 'test_post_object_invalid_content_length_argument',
     run: async (client) => {
       const b = await client.createBucket(client.uniqueBucket('a-posticl')),
-        policy = defaultPostPolicy(b, 'uploads/', [
-          ['content-length-range', 100, 10]
-        ]),
+        policy = defaultPostPolicy(b, 'uploads/', [['content-length-range', 100, 10]]),
         signed = signPostPolicy(client, policy),
         fields = buildPostFields(b, 'uploads/x.txt', signed),
         res = await client.postForm(b, fields)
@@ -465,9 +448,7 @@ export const authScenarioLi = [
     name: 'test_post_object_missing_content_length_argument',
     run: async (client) => {
       const b = await client.createBucket(client.uniqueBucket('a-postmcl')),
-        policy = defaultPostPolicy(b, 'uploads/', [
-          ['content-length-range', 0]
-        ]),
+        policy = defaultPostPolicy(b, 'uploads/', [['content-length-range', 0]]),
         signed = signPostPolicy(client, policy),
         fields = buildPostFields(b, 'uploads/x.txt', signed),
         res = await client.postForm(b, fields)
@@ -526,9 +507,7 @@ export const authScenarioLi = [
     name: 'test_post_object_upload_size_below_minimum',
     run: async (client) => {
       const b = await client.createBucket(client.uniqueBucket('a-postmin')),
-        policy = defaultPostPolicy(b, 'uploads/', [
-          ['content-length-range', 100, 1024]
-        ]),
+        policy = defaultPostPolicy(b, 'uploads/', [['content-length-range', 100, 1024]]),
         signed = signPostPolicy(client, policy),
         fields = buildPostFields(b, 'uploads/small.txt', signed),
         res = await client.postForm(b, fields, {
@@ -542,9 +521,7 @@ export const authScenarioLi = [
     name: 'test_post_object_upload_size_limit_exceeded',
     run: async (client) => {
       const b = await client.createBucket(client.uniqueBucket('a-postmax')),
-        policy = defaultPostPolicy(b, 'uploads/', [
-          ['content-length-range', 0, 5]
-        ]),
+        policy = defaultPostPolicy(b, 'uploads/', [['content-length-range', 0, 5]]),
         signed = signPostPolicy(client, policy),
         fields = buildPostFields(b, 'uploads/big.txt', signed),
         res = await client.postForm(b, fields, {
@@ -576,13 +553,9 @@ export const authScenarioLi = [
     name: 'test_post_object_user_specified_header',
     run: async (client) => {
       const b = await client.createBucket(client.uniqueBucket('a-postuhdr')),
-        policy = defaultPostPolicy(b, 'uploads/', [
-          ['starts-with', '$x-amz-meta-tag', '']
-        ]),
+        policy = defaultPostPolicy(b, 'uploads/', [['starts-with', '$x-amz-meta-tag', '']]),
         signed = signPostPolicy(client, policy),
-        fields = buildPostFields(b, 'uploads/meta.txt', signed, [
-          ['x-amz-meta-tag', 'custom-val']
-        ]),
+        fields = buildPostFields(b, 'uploads/meta.txt', signed, [['x-amz-meta-tag', 'custom-val']]),
         res = await client.postForm(b, fields, {
           name: 'meta.txt',
           content: 'meta-body'
@@ -596,13 +569,9 @@ export const authScenarioLi = [
     name: 'test_post_object_tags_authenticated_request',
     run: async (client) => {
       const b = await client.createBucket(client.uniqueBucket('a-posttag')),
-        policy = defaultPostPolicy(b, 'uploads/', [
-          ['starts-with', '$x-amz-tagging', '']
-        ]),
+        policy = defaultPostPolicy(b, 'uploads/', [['starts-with', '$x-amz-tagging', '']]),
         signed = signPostPolicy(client, policy),
-        fields = buildPostFields(b, 'uploads/tag.txt', signed, [
-          ['x-amz-tagging', 'env=post']
-        ]),
+        fields = buildPostFields(b, 'uploads/tag.txt', signed, [['x-amz-tagging', 'env=post']]),
         res = await client.postForm(b, fields, {
           name: 'tag.txt',
           content: 'tagged'
@@ -628,10 +597,7 @@ export const authScenarioLi = [
           content: 'filename-sub'
         })
       assert.ok([200, 201, 204].includes(res.status))
-      assert.equal(
-        (await client.getObject(b, 'uploads/from-name.txt')).text,
-        'filename-sub'
-      )
+      assert.equal((await client.getObject(b, 'uploads/from-name.txt')).text, 'filename-sub')
     }
   }
 ]

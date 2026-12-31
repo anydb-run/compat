@@ -23,9 +23,7 @@ import { expectedBuild } from './mtrResult.js'
 
 const TOOL_DIR = import.meta.dirname,
   REPO_ROOT = join(TOOL_DIR, '..', '..', '..'),
-  MARIADB_SOURCE =
-    process.env.MARIADB_SOURCE ??
-    join(REPO_ROOT, 'ref', 'protocol', 'mariadb'),
+  MARIADB_SOURCE = process.env.MARIADB_SOURCE ?? join(REPO_ROOT, 'ref', 'protocol', 'mariadb'),
   MTR_ROOT = join(MARIADB_SOURCE, 'mysql-test'),
   MAIN_DIR = join(MTR_ROOT, 'main'),
   REGRESS_DIR = join(TOOL_DIR, '..', 'regress'),
@@ -36,10 +34,19 @@ const TOOL_DIR = import.meta.dirname,
 
 // Coverage buckets keyed by test-name prefix heuristics.
 const CATEGORY_RULE_LI = [
-  ['ddl', /^(create|alter|drop|truncate|rename|comment_|check_constraint|constraints|foreign_key|index|view|trigger|procedure|function|event)/],
+  [
+    'ddl',
+    /^(create|alter|drop|truncate|rename|comment_|check_constraint|constraints|foreign_key|index|view|trigger|procedure|function|event)/
+  ],
   ['dml', /^(insert|update|delete|replace|load|bulk_replace|multi_update|multi_delete)/],
-  ['query', /^(select|join|subquery|union|group_by|order_by|having|distinct|aggregate|count|exists|cte|with)/],
-  ['type', /^(bit|bool|bigint|binary|blob|char|date|datetime|decimal|double|enum|float|int|json|numeric|real|set|smallint|text|time|timestamp|tinyint|varbinary|varchar|year|cast|type|ctype)/],
+  [
+    'query',
+    /^(select|join|subquery|union|group_by|order_by|having|distinct|aggregate|count|exists|cte|with)/
+  ],
+  [
+    'type',
+    /^(bit|bool|bigint|binary|blob|char|date|datetime|decimal|double|enum|float|int|json|numeric|real|set|smallint|text|time|timestamp|tinyint|varbinary|varchar|year|cast|type|ctype)/
+  ],
   ['func', /^(func|func_|case|compare|str|string|concat|math|numeric|cast|coalesce|if|nullif)/],
   ['privilege', /^(grant|revoke|create_user|alter_user|drop_user|privileges|auth)/],
   ['trans', /^(trans|commit|rollback|savepoint|xa|lock|isolation)/],
@@ -69,18 +76,12 @@ export const suiteConvert = (name) => {
   const test_path = join(MAIN_DIR, `${name}.test`),
     result_path = join(MAIN_DIR, `${name}.result`)
   if (!existsSync(test_path)) throw new Error(`missing MTR test: ${test_path}`)
-  if (!existsSync(result_path))
-    throw new Error(`missing MTR result: ${result_path}`)
+  if (!existsSync(result_path)) throw new Error(`missing MTR result: ${result_path}`)
   const record_li = mtrParse(test_path, {
       roots: [MTR_ROOT]
     }),
-    expected_li = expectedBuild(
-      record_li,
-      readFileSync(result_path, 'utf8'),
-      name
-    )
-  if (record_li.length === 0)
-    throw new Error(`${name}: the converted statement list is empty`)
+    expected_li = expectedBuild(record_li, readFileSync(result_path, 'utf8'), name)
+  if (record_li.length === 0) throw new Error(`${name}: the converted statement list is empty`)
   return {
     name,
     category: categoryOf(name),
@@ -89,15 +90,9 @@ export const suiteConvert = (name) => {
       line: record.line,
       sql: record.sql,
       sorted: record.sorted === true,
-      ...(record.replace_column_li
-        ? { replace_column_li: record.replace_column_li }
-        : {}),
-      ...(record.replace_regex_li
-        ? { replace_regex_li: record.replace_regex_li }
-        : {}),
-      ...(record.replace_pair_li
-        ? { replace_pair_li: record.replace_pair_li }
-        : {}),
+      ...(record.replace_column_li ? { replace_column_li: record.replace_column_li } : {}),
+      ...(record.replace_regex_li ? { replace_regex_li: record.replace_regex_li } : {}),
+      ...(record.replace_pair_li ? { replace_pair_li: record.replace_pair_li } : {}),
       expected: expected_li[index]
     }))
   }
@@ -109,27 +104,23 @@ const fixtureJson = (fixture) => {
     line: statement.line,
     sql: statement.sql,
     ...(statement.sorted ? { sorted: true } : {}),
-    ...(statement.replace_column_li
-      ? { replace_column_li: statement.replace_column_li }
-      : {}),
-    ...(statement.replace_regex_li
-      ? { replace_regex_li: statement.replace_regex_li }
-      : {}),
-    ...(statement.replace_pair_li
-      ? { replace_pair_li: statement.replace_pair_li }
-      : {})
+    ...(statement.replace_column_li ? { replace_column_li: statement.replace_column_li } : {}),
+    ...(statement.replace_regex_li ? { replace_regex_li: statement.replace_regex_li } : {}),
+    ...(statement.replace_pair_li ? { replace_pair_li: statement.replace_pair_li } : {})
   }))
-  return JSON.stringify(
-    {
-      name: fixture.name,
-      category: fixture.category,
-      source: fixture.source,
-      statement_li,
-      expected_li: fixture.statement_li.map((statement) => statement.expected)
-    },
-    null,
-    2
-  ) + '\n'
+  return (
+    JSON.stringify(
+      {
+        name: fixture.name,
+        category: fixture.category,
+        source: fixture.source,
+        statement_li,
+        expected_li: fixture.statement_li.map((statement) => statement.expected)
+      },
+      null,
+      2
+    ) + '\n'
+  )
 }
 
 // Runs one child converter and fails loudly on a non-zero exit.
@@ -150,8 +141,7 @@ const childRun = (script, arg_li = []) => {
 export const convert = ({ name_li = tier1Read(), quiet = false } = {}) => {
   mkdirSync(REGRESS_DIR, { recursive: true })
   for (const entry of existsSync(REGRESS_DIR) ? readdirSync(REGRESS_DIR) : [])
-    if (entry.endsWith('.json') && entry !== 'index.json')
-      rmSync(join(REGRESS_DIR, entry))
+    if (entry.endsWith('.json') && entry !== 'index.json') rmSync(join(REGRESS_DIR, entry))
   const fixture_li = [],
     category_cnt = {}
   for (const name of name_li) {
@@ -164,8 +154,8 @@ export const convert = ({ name_li = tier1Read(), quiet = false } = {}) => {
     statement_cnt = fixture_li.reduce(
       (sum, entry) =>
         sum +
-        JSON.parse(readFileSync(join(REGRESS_DIR, `${entry.name}.json`), 'utf8'))
-          .statement_li.length,
+        JSON.parse(readFileSync(join(REGRESS_DIR, `${entry.name}.json`), 'utf8')).statement_li
+          .length,
       0
     ),
     index = {
@@ -191,7 +181,6 @@ export const convert = ({ name_li = tier1Read(), quiet = false } = {}) => {
     )
   return index
 }
-
 
 const main = () => {
   convert()

@@ -39,12 +39,7 @@ describe('replication DDL', () => {
   })
 
   test('subscription enables the initial copy and names its slot', () => {
-    const sql = subCreateSql(
-      OUT_SUB,
-      "host='anydbd' port=5432 user='anydb'",
-      OUT_PUB,
-      OUT_SLOT
-    )
+    const sql = subCreateSql(OUT_SUB, "host='anydbd' port=5432 user='anydb'", OUT_PUB, OUT_SLOT)
     expect(sql).toContain('copy_data = true')
     expect(sql).toContain("slot_name = 'repl_e2e_out_slot'")
     expect(sql).toContain('PUBLICATION "repl_e2e_out_pub"')

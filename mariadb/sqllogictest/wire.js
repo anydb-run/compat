@@ -8,7 +8,7 @@
 import { mysqlConnect } from '../tool/mysqlWire.js'
 
 // Converts one wire result into the record-runner result shape.
-export const sltResult = (out) => {
+const sltResult = (out) => {
   if (out?.error) {
     const error = new Error(out.error.message)
     error.code = out.error.sqlstate
@@ -16,9 +16,7 @@ export const sltResult = (out) => {
     error.sqlstate = out.error.sqlstate
     return { rows: [], count: 0, columns: [], error }
   }
-  const rows = (out?.rows ?? []).map((row) =>
-    row.map((value) => (value === null ? 'NULL' : value))
-  )
+  const rows = (out?.rows ?? []).map((row) => row.map((value) => (value === null ? 'NULL' : value)))
   return {
     rows,
     count: out?.affected ?? 0,

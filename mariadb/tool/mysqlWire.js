@@ -18,8 +18,6 @@ const ORG_ATTR = Buffer.from('_org'),
   CLIENT_PLUGIN_AUTH = 0x0008_0000,
   CLIENT_PLUGIN_AUTH_LENENC = 0x0020_0000,
   CLIENT_CONNECT_ATTRS = 0x0010_0000,
-  CLIENT_LOCAL_FILES = 0x0000_0080,
-  SERVER_STATUS_WARNINGS = 0x0002,
   SERVER_MORE_RESULTS_EXISTS = 0x0008,
   EOF_HEADER = 0xfe,
   ERR_HEADER = 0xff,
@@ -31,8 +29,7 @@ const ORG_ATTR = Buffer.from('_org'),
 const sha1 = (value) => createHash('sha1').update(value).digest(),
   xorBytes = (left, right) => {
     const out = Buffer.alloc(left.length)
-    for (let index = 0; index < left.length; ++index)
-      out[index] = left[index] ^ right[index]
+    for (let index = 0; index < left.length; ++index) out[index] = left[index] ^ right[index]
     return out
   },
   // mysql_native_password response: SHA1(password) XOR
@@ -130,8 +127,7 @@ class PacketReader {
     while (this.wait_li.length) {
       if (this.buffer.length < 4) {
         if (this.error) this.wait_li.shift().reject(this.error)
-        else if (this.ended)
-          this.wait_li.shift().reject(new Error('connection closed'))
+        else if (this.ended) this.wait_li.shift().reject(new Error('connection closed'))
         return
       }
       const len = this.buffer.readUIntLE(0, 3)
@@ -152,7 +148,7 @@ class PacketReader {
 }
 
 // One live connection. `query` serializes execution on the socket.
-export class MysqlConnection {
+class MysqlConnection {
   constructor(socket, reader, state) {
     this.socket = socket
     this.reader = reader
@@ -186,19 +182,14 @@ export class MysqlConnection {
 
   async queryNow(sql) {
     if (this.closed) throw new Error('query on a closed connection')
-    const payload = Buffer.concat([
-      Buffer.from([COM_QUERY]),
-      Buffer.from(sql, 'utf8')
-    ])
+    const payload = Buffer.concat([Buffer.from([COM_QUERY]), Buffer.from(sql, 'utf8')])
     this.write(payload)
     return this.readResult()
   }
 
   // Switches the selected database without a full reconnect.
   async use(database) {
-    this.write(
-      Buffer.concat([Buffer.from([COM_INIT_DB]), Buffer.from(database, 'utf8')])
-    )
+    this.write(Buffer.concat([Buffer.from([COM_INIT_DB]), Buffer.from(database, 'utf8')]))
     const { body } = await this.packet()
     if (body[0] === ERR_HEADER) throw mysqlError(errParse(body))
     if (body[0] !== OK_HEADER)
@@ -233,15 +224,13 @@ export class MysqlConnection {
       columns.push(columnParse(column.body))
     }
     const field_end = await this.packet()
-    if (field_end.body[0] !== EOF_HEADER)
-      throw new Error('missing EOF after column definitions')
+    if (field_end.body[0] !== EOF_HEADER) throw new Error('missing EOF after column definitions')
     const rows = []
     let status = 0,
       warnings = 0
     for (;;) {
       const packet = await this.packet()
-      if (packet.body[0] === ERR_HEADER)
-        return { error: errParse(packet.body), columns, rows }
+      if (packet.body[0] === ERR_HEADER) return { error: errParse(packet.body), columns, rows }
       if (packet.body[0] === EOF_HEADER && packet.body.length < 9) {
         if (packet.body.length >= 5) {
           warnings = packet.body.readUInt16LE(1)
@@ -322,13 +311,9 @@ export const mysqlConnect = async ({
   const tail = handshake.body.subarray(at)
   const nul = tail.indexOf(0)
   const scramble2 = tail.subarray(0, nul < 0 ? tail.length : nul)
-  const plugin_raw =
-    nul < 0 ? '' : tail.subarray(nul + 1).toString('utf8')
+  const plugin_raw = nul < 0 ? '' : tail.subarray(nul + 1).toString('utf8')
   const plugin = plugin_raw.replace(/\0+$/, '') || 'mysql_native_password'
-  const scramble = Buffer.concat([scramble1, scramble2]).subarray(
-    0,
-    Math.max(auth_len - 1, 20)
-  )
+  const scramble = Buffer.concat([scramble1, scramble2]).subarray(0, Math.max(auth_len - 1, 20))
   let capability =
     CLIENT_PROTOCOL_41 |
     CLIENT_SECURE_CONNECTION |
@@ -372,9 +357,7 @@ export const mysqlConnect = async ({
     const plugin_end = reply.body.indexOf(0, offset)
     const switch_plugin = reply.body.toString('utf8', offset, plugin_end)
     offset = plugin_end + 1
-    const switch_scramble = reply.body
-      .subarray(offset)
-      .subarray(0, reply.body.length - offset - 1)
+    const switch_scramble = reply.body.subarray(offset).subarray(0, reply.body.length - offset - 1)
     let switch_token
     if (switch_plugin === 'mysql_native_password')
       switch_token = nativeToken(password, switch_scramble)
@@ -398,14 +381,9 @@ export const mysqlConnect = async ({
     else if (reply.body[1] === 0x04)
       throw new Error('caching_sha2 full authentication requires TLS')
   }
-  if (reply.body[0] === ERR_HEADER)
-    throw mysqlError(errParse(reply.body))
+  if (reply.body[0] === ERR_HEADER) throw mysqlError(errParse(reply.body))
   if (reply.body[0] !== OK_HEADER)
     throw new Error(`unexpected login reply 0x${reply.body[0].toString(16)}`)
   // Every command starts a fresh sequence; the login reply consumed 0..2.
   return new MysqlConnection(socket, reader, { seq: 0 })
 }
-
-export const mysqlClose = (conn) => conn?.close()
-
-export { COM_QUERY, CLIENT_LOCAL_FILES, SERVER_STATUS_WARNINGS }

@@ -2,12 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import {
-  MtrUnsupported,
-  controlFlowStrip,
-  mtrParse,
-  statementSplit
-} from './mtr.js'
+import { MtrUnsupported, controlFlowStrip, mtrParse, statementSplit } from './mtr.js'
 
 const suiteDir = () => {
   const dir = mkdtempSync(join(tmpdir(), 'anydb-mtr-'))
@@ -16,30 +11,17 @@ const suiteDir = () => {
 
 describe('MTR statement splitter', () => {
   test('honors quotes, comments and a custom delimiter', () => {
-    expect(statementSplit("select ';'; select 2;")).toEqual([
-      "select ';'",
-      'select 2'
-    ])
-    expect(statementSplit('select 1 /* ; */; select 2;')).toEqual([
-      'select 1 /* ; */',
-      'select 2'
-    ])
+    expect(statementSplit("select ';'; select 2;")).toEqual(["select ';'", 'select 2'])
+    expect(statementSplit('select 1 /* ; */; select 2;')).toEqual(['select 1 /* ; */', 'select 2'])
     expect(statementSplit('select 1 -- ;\n;')).toEqual(['select 1 -- ;'])
-    expect(statementSplit('select 1$$select 2$$', '$$')).toEqual([
-      'select 1',
-      'select 2'
-    ])
+    expect(statementSplit('select 1$$select 2$$', '$$')).toEqual(['select 1', 'select 2'])
   })
 })
 
 describe('MTR control flow stripping', () => {
   test('drops conditional blocks while keeping line numbers', () => {
-    const text = ['select 1;', 'if ($FLAG)', '{', 'select 2;', '}', 'select 3;'].join(
-      '\n'
-    )
-    expect(controlFlowStrip(text)).toBe(
-      ['select 1;', '', '', '', '', 'select 3;'].join('\n')
-    )
+    const text = ['select 1;', 'if ($FLAG)', '{', 'select 2;', '}', 'select 3;'].join('\n')
+    expect(controlFlowStrip(text)).toBe(['select 1;', '', '', '', '', 'select 3;'].join('\n'))
   })
 
   test('rejects an unbalanced block', () => {
@@ -65,11 +47,7 @@ describe('MTR parser', () => {
       ].join('\n')
     )
     const record_li = mtrParse(join(dir, 'case.test'), { roots: [dir] })
-    expect(record_li.map((record) => record.sql)).toEqual([
-      'select 7',
-      'select "a;b"',
-      'select 1'
-    ])
+    expect(record_li.map((record) => record.sql)).toEqual(['select 7', 'select "a;b"', 'select 1'])
     expect(record_li[1].sorted).toBe(true)
     expect(record_li[1].error_li).toEqual([1064])
   })
@@ -91,7 +69,9 @@ describe('MTR parser', () => {
       path = join(dir, 'log.test')
     writeFileSync(
       path,
-      ['--disable_query_log', 'insert into t values (1);', '--enable_query_log', 'select 1;'].join('\n')
+      ['--disable_query_log', 'insert into t values (1);', '--enable_query_log', 'select 1;'].join(
+        '\n'
+      )
     )
     const record_li = mtrParse(path)
     expect(record_li[0].echo).toBe(false)

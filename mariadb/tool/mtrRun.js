@@ -20,28 +20,27 @@ import {
   optParse
 } from '../../lib/daemon.js'
 import { mysqlConnect } from './mysqlWire.js'
-import {
-  actualFormat,
-  compareProjection,
-  expectedKind
-} from './mtrResult.js'
+import { actualFormat, compareProjection, expectedKind } from './mtrResult.js'
 
 const REGRESS_DIR = join(import.meta.dirname, '..', 'regress'),
   INDEX_PATH = join(REGRESS_DIR, 'index.json'),
   DEFAULT_DB = 'mtr',
   DEFAULT_FILTER = ''
 
-export const logPathOf = (port) =>
-  join(tmpdir(), `anydb-mtr-anydbd-${process.pid}-${port}.log`)
+export const logPathOf = (port) => join(tmpdir(), `anydb-mtr-anydbd-${process.pid}-${port}.log`)
 
 export const configResolve = (opt, env = process.env) => {
   const cfg = daemonConfigResolve(opt, env),
     parsed = cfg.external
-      ? dsnParse(cfg.dsn, {
-          user: opt.user,
-          password: cfg.password,
-          database: opt.db
-        }, cfg.engine)
+      ? dsnParse(
+          cfg.dsn,
+          {
+            user: opt.user,
+            password: cfg.password,
+            database: opt.db
+          },
+          cfg.engine
+        )
       : null
   return {
     ...cfg,

@@ -22,9 +22,7 @@ const listV1 = async (client, bucket, params = {}) => {
   return {
     res,
     keys: xmlTagAll(res.text, 'Key'),
-    prefixes: xmlTagAll(res.text, 'CommonPrefixes').map((b) =>
-      xmlTag(b, 'Prefix')
-    )
+    prefixes: xmlTagAll(res.text, 'CommonPrefixes').map((b) => xmlTag(b, 'Prefix'))
   }
 }
 
@@ -44,12 +42,7 @@ const makeDelimiterTests = (is_v2) => {
   return [
     listSpec(`${prefix_name}_delimiter_basic`, async (client) => {
       const b = await client.createBucket(client.uniqueBucket('b-dlm'))
-      await seedKeys(client, b, [
-        'foo/bar',
-        'foo/baz/xyzzy',
-        'quux/thud',
-        'asdf'
-      ])
+      await seedKeys(client, b, ['foo/bar', 'foo/baz/xyzzy', 'quux/thud', 'asdf'])
       const { res, keys, prefixes } = await listFn(client, b, {
         delimiter: '/'
       })
@@ -216,12 +209,7 @@ const makeDelimiterTests = (is_v2) => {
     }),
     listSpec(`${prefix_name}_prefix_delimiter_basic`, async (client) => {
       const b = await client.createBucket(client.uniqueBucket('b-pdb'))
-      await seedKeys(client, b, [
-        'foo/bar',
-        'foo/baz/xyzzy',
-        'quux/thud',
-        'asdf'
-      ])
+      await seedKeys(client, b, ['foo/bar', 'foo/baz/xyzzy', 'quux/thud', 'asdf'])
       const { res, keys, prefixes } = await listFn(client, b, {
         prefix: 'foo/',
         delimiter: '/'
@@ -241,48 +229,39 @@ const makeDelimiterTests = (is_v2) => {
       assert.deepEqual(keys, ['bar'])
       assert.deepEqual(prefixes, ['baza'])
     }),
-    listSpec(
-      `${prefix_name}_prefix_delimiter_delimiter_not_exist`,
-      async (client) => {
-        const b = await client.createBucket(client.uniqueBucket('b-pddne'))
-        await seedKeys(client, b, ['b/a', 'b/c', 'd/e'])
-        const { res, keys, prefixes } = await listFn(client, b, {
-          prefix: 'b/',
-          delimiter: 'z'
-        })
-        assert.equal(res.status, 200)
-        assert.deepEqual(keys, ['b/a', 'b/c'])
-        assert.deepEqual(prefixes, [])
-      }
-    ),
-    listSpec(
-      `${prefix_name}_prefix_delimiter_prefix_not_exist`,
-      async (client) => {
-        const b = await client.createBucket(client.uniqueBucket('b-pdpne'))
-        await seedKeys(client, b, ['b/a', 'b/c'])
-        const { res, keys, prefixes } = await listFn(client, b, {
-          prefix: 'missing/',
-          delimiter: '/'
-        })
-        assert.equal(res.status, 200)
-        assert.deepEqual(keys, [])
-        assert.deepEqual(prefixes, [])
-      }
-    ),
-    listSpec(
-      `${prefix_name}_prefix_delimiter_prefix_delimiter_not_exist`,
-      async (client) => {
-        const b = await client.createBucket(client.uniqueBucket('b-pdpdne'))
-        await seedKeys(client, b, ['b/a', 'b/c'])
-        const { res, keys, prefixes } = await listFn(client, b, {
-          prefix: 'missing/',
-          delimiter: 'z'
-        })
-        assert.equal(res.status, 200)
-        assert.deepEqual(keys, [])
-        assert.deepEqual(prefixes, [])
-      }
-    ),
+    listSpec(`${prefix_name}_prefix_delimiter_delimiter_not_exist`, async (client) => {
+      const b = await client.createBucket(client.uniqueBucket('b-pddne'))
+      await seedKeys(client, b, ['b/a', 'b/c', 'd/e'])
+      const { res, keys, prefixes } = await listFn(client, b, {
+        prefix: 'b/',
+        delimiter: 'z'
+      })
+      assert.equal(res.status, 200)
+      assert.deepEqual(keys, ['b/a', 'b/c'])
+      assert.deepEqual(prefixes, [])
+    }),
+    listSpec(`${prefix_name}_prefix_delimiter_prefix_not_exist`, async (client) => {
+      const b = await client.createBucket(client.uniqueBucket('b-pdpne'))
+      await seedKeys(client, b, ['b/a', 'b/c'])
+      const { res, keys, prefixes } = await listFn(client, b, {
+        prefix: 'missing/',
+        delimiter: '/'
+      })
+      assert.equal(res.status, 200)
+      assert.deepEqual(keys, [])
+      assert.deepEqual(prefixes, [])
+    }),
+    listSpec(`${prefix_name}_prefix_delimiter_prefix_delimiter_not_exist`, async (client) => {
+      const b = await client.createBucket(client.uniqueBucket('b-pdpdne'))
+      await seedKeys(client, b, ['b/a', 'b/c'])
+      const { res, keys, prefixes } = await listFn(client, b, {
+        prefix: 'missing/',
+        delimiter: 'z'
+      })
+      assert.equal(res.status, 200)
+      assert.deepEqual(keys, [])
+      assert.deepEqual(prefixes, [])
+    }),
     listSpec(`${prefix_name}_maxkeys_none`, async (client) => {
       const b = await client.createBucket(client.uniqueBucket('b-mkn'))
       await seedKeys(client, b, ['a', 'b', 'c'])
@@ -310,9 +289,7 @@ const makeDelimiterTests = (is_v2) => {
     }),
     listSpec(`${prefix_name}_many`, async (client) => {
       const b = await client.createBucket(client.uniqueBucket('b-many')),
-        expected = Array.from({ length: 25 }, (_, i) =>
-          `k-${String(i).padStart(2, '0')}`
-        )
+        expected = Array.from({ length: 25 }, (_, i) => `k-${String(i).padStart(2, '0')}`)
       await seedKeys(client, b, expected)
       const collected = []
       let cursor
@@ -460,22 +437,14 @@ export const bucketScenarioLi = [
     name: 'test_bucket_create_naming_good_contains_hyphen',
     run: async (client) => {
       const b = await client.createBucket(client.uniqueBucket('good-hyphen'))
-      assert.equal(
-        (await client.request({ method: 'HEAD', path: encodeS3Path(b) })).status,
-        200
-      )
+      assert.equal((await client.request({ method: 'HEAD', path: encodeS3Path(b) })).status, 200)
     }
   },
   {
     name: 'test_bucket_create_naming_good_contains_period',
     run: async (client) => {
-      const b = await client.createBucket(
-        `${client.uniqueBucket('good')}.period`
-      )
-      assert.equal(
-        (await client.request({ method: 'HEAD', path: encodeS3Path(b) })).status,
-        200
-      )
+      const b = await client.createBucket(`${client.uniqueBucket('good')}.period`)
+      assert.equal((await client.request({ method: 'HEAD', path: encodeS3Path(b) })).status, 200)
     }
   },
   {
@@ -554,19 +523,9 @@ export const bucketScenarioLi = [
     name: 'test_bucket_create_delete',
     run: async (client) => {
       const b = await client.createBucket(client.uniqueBucket('b-cd'))
-      assert.equal(
-        (await client.request({ method: 'HEAD', path: encodeS3Path(b) })).status,
-        200
-      )
-      assert.equal(
-        (await client.request({ method: 'DELETE', path: encodeS3Path(b) }))
-          .status,
-        204
-      )
-      assert.equal(
-        (await client.request({ method: 'HEAD', path: encodeS3Path(b) })).status,
-        404
-      )
+      assert.equal((await client.request({ method: 'HEAD', path: encodeS3Path(b) })).status, 200)
+      assert.equal((await client.request({ method: 'DELETE', path: encodeS3Path(b) })).status, 204)
+      assert.equal((await client.request({ method: 'HEAD', path: encodeS3Path(b) })).status, 404)
     }
   },
   {
@@ -775,11 +734,7 @@ export const bucketScenarioLi = [
         method: 'GET',
         path: encodeS3Path(b, undefined, 'encryption')
       })
-      assertS3Error(
-        after,
-        404,
-        'ServerSideEncryptionConfigurationNotFoundError'
-      )
+      assertS3Error(after, 404, 'ServerSideEncryptionConfigurationNotFoundError')
     }
   },
   {
@@ -848,13 +803,8 @@ export const bucketScenarioLi = [
         }
       })
       assert.ok([200, 204].includes(pre.status))
-      assert.equal(
-        pre.headers.get('access-control-allow-origin'),
-        'https://web.example.com'
-      )
-      assert.ok(
-        pre.headers.get('access-control-allow-methods')?.includes('PUT')
-      )
+      assert.equal(pre.headers.get('access-control-allow-origin'), 'https://web.example.com')
+      assert.ok(pre.headers.get('access-control-allow-methods')?.includes('PUT'))
     }
   },
 
@@ -1245,14 +1195,7 @@ export const bucketScenarioLi = [
     name: 'test_bucket_list_delimiter_not_skip_special',
     run: async (client) => {
       const b = await client.createBucket(client.uniqueBucket('b-nss'))
-      await seedKeys(client, b, [
-        '1/',
-        '1/a',
-        '2',
-        '3/b',
-        '3_extra',
-        '4'
-      ])
+      await seedKeys(client, b, ['1/', '1/a', '2', '3/b', '3_extra', '4'])
       const { res, keys, prefixes } = await listV1(client, b, {
         delimiter: '/'
       })

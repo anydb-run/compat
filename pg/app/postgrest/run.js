@@ -8,8 +8,7 @@
 //   bun pg/app/postgrest/run.js --no-start --no-build --port 5432
 //   POSTGREST_BIN=/opt/postgrest bun pg/app/postgrest/run.js
 
-import write from '@3-/write'
-import { existsSync, mkdirSync, mkdtempSync, renameSync, rmSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import {
@@ -137,30 +136,16 @@ const run = async () => {
     help()
     return 0
   }
-  const explicit = explicitBinResolve(
-      opt['postgrest-bin'],
-      process.env.POSTGREST_BIN
-    ),
+  const explicit = explicitBinResolve(opt['postgrest-bin'], process.env.POSTGREST_BIN),
     postgrest_bin = await binResolve(explicit),
     cfg = connectionResolve(opt),
     life = daemonConfigResolve(opt),
-    [server_port, admin_port] = portResolve(
-      opt['postgrest-port'],
-      opt['admin-port']
-    ),
-    config_path = join(
-      mkdtempSync(join(tmpdir(), 'postgrest-config-')),
-      'postgrest.conf'
-    ),
+    [server_port, admin_port] = portResolve(opt['postgrest-port'], opt['admin-port']),
+    config_path = join(mkdtempSync(join(tmpdir(), 'postgrest-config-')), 'postgrest.conf'),
     dsn = authenticatorDsn(cfg.host, cfg.port, cfg.database)
-  write(
+  writeFileSync(
     config_path,
-    postgrestConfigText(
-      dsn,
-      String(server_port),
-      String(admin_port),
-      opt['jwt-secret']
-    )
+    postgrestConfigText(dsn, String(server_port), String(admin_port), opt['jwt-secret'])
   )
   let daemon = null
   const unbind = daemonSignalBind(() => daemon)

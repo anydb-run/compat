@@ -1,0 +1,16 @@
+{
+  "semi": false,
+  "singleQuote": true,
+  "trailingComma": "none",
+  "ignorePatterns": [
+    "**/*.md",
+    "**/regress/**",
+    "pg/tool/pg_fixture/**",
+    "**/i18n/**",
+    "**/tool/*_errcodes.json",
+    "**/tool/*_manifest.json",
+    "valkey/module_suite/valkey_manifest.json",
+    "valkey/tool/valkey_commands.json",
+    "valkey/tool/valkey_case_skip.json"
+  ]
+}

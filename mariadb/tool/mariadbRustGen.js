@@ -66,14 +66,11 @@ export const rustStr = (text) => {
 
 // Collects name/SQL pairs from every fixture in index order.
 export const corpusLoad = (index_path = INDEX_PATH) => {
-  if (!existsSync(index_path))
-    throw new Error(`missing regress index: ${index_path}`)
+  if (!existsSync(index_path)) throw new Error(`missing regress index: ${index_path}`)
   const index = JSON.parse(readFileSync(index_path, 'utf8')),
     case_li = []
   for (const name of index.file_li) {
-    const fixture = JSON.parse(
-      readFileSync(join(REGRESS_DIR, `${name}.json`), 'utf8')
-    )
+    const fixture = JSON.parse(readFileSync(join(REGRESS_DIR, `${name}.json`), 'utf8'))
     for (const statement of fixture.statement_li) {
       const head = statement.sql.trimStart().slice(0, 16).toLowerCase()
       if (!PARSE_PREFIX_LI.some((prefix) => head.startsWith(prefix))) continue
@@ -97,9 +94,7 @@ const shardText = (index, case_li) =>
     `//! Generated MTR parser corpus shard ${index}. Do not edit by hand.`,
     '',
     'pub const CASE_LI: &[(&str, &str)] = &[',
-    ...case_li.map(
-      ([source, sql]) => `  (${rustStr(source)}, ${rustStr(sql)}),`
-    ),
+    ...case_li.map(([source, sql]) => `  (${rustStr(source)}, ${rustStr(sql)}),`),
     '];',
     ''
   ].join('\n')
@@ -107,11 +102,9 @@ const shardText = (index, case_li) =>
 // Renders the harness that drives every shard.
 const harnessText = (shard_cnt) => {
   const mod_line_li = []
-  for (let index = 0; index < shard_cnt; ++index)
-    mod_line_li.push(`mod case_${index};`)
+  for (let index = 0; index < shard_cnt; ++index) mod_line_li.push(`mod case_${index};`)
   const table_line_li = []
-  for (let index = 0; index < shard_cnt; ++index)
-    table_line_li.push(`  case_${index}::CASE_LI,`)
+  for (let index = 0; index < shard_cnt; ++index) table_line_li.push(`  case_${index}::CASE_LI,`)
   return [
     '//! Generated MTR tier-1 parser regression. Do not edit by hand.',
     '',

@@ -2,8 +2,8 @@
   "name": "@anydb/pgadmin-e2e",
   "version": "0.0.0",
   "private": true,
-  "type": "module",
   "description": "Direct pgAdmin 4 catalog/SQL and PostgreSQL 19 bidirectional logical replication E2E",
+  "type": "module",
   "scripts": {
     "test": "bun test .",
     "repl": "bun runner.js --repl",

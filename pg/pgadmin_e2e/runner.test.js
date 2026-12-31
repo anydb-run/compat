@@ -10,22 +10,8 @@ describe('CLI numeric options', () => {
   })
 
   test('rejects NaN, non-numeric strings, floats and non-positive values', () => {
-    for (const value of [
-      NaN,
-      Infinity,
-      0,
-      -1,
-      1.5,
-      '1.5',
-      '',
-      '   ',
-      'abc',
-      null,
-      undefined
-    ])
-      expect(() => positiveIntegerArg('chunk', value)).toThrow(
-        '--chunk must be a positive integer'
-      )
+    for (const value of [NaN, Infinity, 0, -1, 1.5, '1.5', '', '   ', 'abc', null, undefined])
+      expect(() => positiveIntegerArg('chunk', value)).toThrow('--chunk must be a positive integer')
   })
 
   test('names the option in the error so the CLI message is actionable', () => {

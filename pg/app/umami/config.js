@@ -18,8 +18,8 @@ import {
   optParse
 } from '../../../lib/daemon.js'
 
-export const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..'),
-  REF_PRISMA_DIR = join(REPO_ROOT, 'ref', 'eco', 'app', 'umami', 'prisma'),
+const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..')
+export const REF_PRISMA_DIR = join(REPO_ROOT, 'ref', 'eco', 'app', 'umami', 'prisma'),
   CACHE_DIR = join(REPO_ROOT, 'compat', '.cache', 'umami'),
   PRISMA_DIR = join(CACHE_DIR, 'prisma'),
   SCHEMA_PATH = join(PRISMA_DIR, 'schema.prisma'),
@@ -33,9 +33,9 @@ export const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..'),
   MODEL_CNT = 29,
   STATEMENT_TIMEOUT = '30s',
   LOCK_TIMEOUT = '5s',
-  MIGRATION_BUDGET_MS = 30 * 60 * 1000,
-  DB_NAME_RE = /^[A-Za-z_][A-Za-z0-9_]*$/,
-  PRISMA_VERSION = '7.10.1',
+  MIGRATION_BUDGET_MS = 30 * 60 * 1000
+const DB_NAME_RE = /^[A-Za-z_][A-Za-z0-9_]*$/
+export const PRISMA_VERSION = '7.10.1',
   GENERATED_DIR = join(CACHE_DIR, 'generated', 'prisma'),
   GENERATED_CLIENT_PATH = join(GENERATED_DIR, 'client.ts'),
   QUERY_STAMP_PATH = join(CACHE_DIR, 'query.stamp'),
@@ -107,11 +107,7 @@ export const dependencyStamp = (cache_dir = '') =>
 //
 // Prisma only accepts a URI in `DATABASE_URL` and Bun's SQL client needs one
 // as well, so a libpq keyword/value DSN is converted with the same fields.
-export const dsnUriBuild = (
-  dsn,
-  dbname,
-  fallback = {}
-) => {
+export const dsnUriBuild = (dsn, dbname, fallback = {}) => {
   if (dsnUriCheck(dsn)) {
     const url = new URL(dsn)
     url.pathname = '/' + encodeURIComponent(dbname)
@@ -142,9 +138,7 @@ export const configResolve = (opt, env = process.env) => {
       user: opt.user ?? DEFAULT_USER,
       password: cfg.password
     },
-    admin_dsn = cfg.external
-      ? dsnUriBuild(cfg.dsn, admin_db, fallback)
-      : undefined,
+    admin_dsn = cfg.external ? dsnUriBuild(cfg.dsn, admin_db, fallback) : undefined,
     cli = opt['prisma-cli'] ?? env.UMAMI_PRISMA_CLI ?? PRISMA_CLI_PATH
   return {
     ...cfg,
@@ -152,9 +146,7 @@ export const configResolve = (opt, env = process.env) => {
     admin_db,
     user: opt.user ?? DEFAULT_USER,
     admin_dsn,
-    target_dsn: cfg.external
-      ? dsnUriBuild(cfg.dsn, dbname, fallback)
-      : undefined,
+    target_dsn: cfg.external ? dsnUriBuild(cfg.dsn, dbname, fallback) : undefined,
     cli,
     no_prepare: opt['no-prepare'] === true
   }

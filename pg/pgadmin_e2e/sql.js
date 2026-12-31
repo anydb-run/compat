@@ -11,13 +11,10 @@ export const quoteIdent = (name) => `"${String(name).replaceAll('"', '""')}"`,
       .map((part) => quoteIdent(part))
       .join('.'),
   quoteLiteral = (value) =>
-    value === null || value === undefined
-      ? 'NULL'
-      : `'${String(value).replaceAll("'", "''")}'`,
+    value === null || value === undefined ? 'NULL' : `'${String(value).replaceAll("'", "''")}'`,
   // libpq conninfo: backslash and single quote are the only escapes inside a
   // single-quoted value.
-  quoteConninfo = (value) =>
-    `'${String(value).replaceAll('\\', '\\\\').replaceAll("'", "\\'")}'`,
+  quoteConninfo = (value) => `'${String(value).replaceAll('\\', '\\\\').replaceAll("'", "\\'")}'`,
   conninfoBuild = (cfg) => {
     const part_li = [
       `host=${quoteConninfo(cfg.host)}`,
@@ -30,29 +27,23 @@ export const quoteIdent = (name) => `"${String(name).replaceAll('"', '""')}"`,
     if (cfg.application_name)
       part_li.push(`application_name=${quoteConninfo(cfg.application_name)}`)
     return part_li.join(' ')
-  },
-  keyTuple = (item_li, render) =>
-    item_li.length === 1
-      ? render(item_li[0])
-      : `(${item_li.map(render).join(', ')})`,
-  keyLiteral = (value) => quoteLiteral(value),
-  keysetPageSql = (table, pk_li, chunk, cursor_li, column_li) => {
+  }
+const keyTuple = (item_li, render) =>
+    item_li.length === 1 ? render(item_li[0]) : `(${item_li.map(render).join(', ')})`,
+  keyLiteral = (value) => quoteLiteral(value)
+export const keysetPageSql = (table, pk_li, chunk, cursor_li, column_li) => {
     const order = pk_li.map(quoteIdent).join(', '),
       select = column_li?.length ? column_li.map(quoteIdent).join(', ') : '*'
     let sql = `SELECT ${select} FROM ${quoteQualified(table)}`
     if (cursor_li)
-      sql += ` WHERE ${keyTuple(pk_li, quoteIdent)} > ${keyTuple(
-        cursor_li,
-        keyLiteral
-      )}`
+      sql += ` WHERE ${keyTuple(pk_li, quoteIdent)} > ${keyTuple(cursor_li, keyLiteral)}`
     return `${sql} ORDER BY ${order} LIMIT ${Number(chunk)}`
   },
   orderedSelectSql = (table, column_li, pk_li) =>
     `SELECT ${column_li.map(quoteIdent).join(', ')} FROM ${quoteQualified(
       table
     )} ORDER BY ${pk_li.map(quoteIdent).join(', ')}`,
-  copyCsvSql = (select_sql) =>
-    `COPY (${select_sql}) TO STDOUT WITH (FORMAT csv)`,
+  copyCsvSql = (select_sql) => `COPY (${select_sql}) TO STDOUT WITH (FORMAT csv)`,
   tableColumnsSql = (table) => {
     const qualified = quoteQualified(table)
     return (
@@ -76,19 +67,13 @@ export const quoteIdent = (name) => `"${String(name).replaceAll('"', '""')}"`,
   },
   tablePkParse = (rows) => {
     if (!rows.length) return []
-    const order = (rows[0][2] ?? '')
-        .trim()
-        .split(/\s+/)
-        .filter(Boolean)
-        .map(Number),
+    const order = (rows[0][2] ?? '').trim().split(/\s+/).filter(Boolean).map(Number),
       name_by_attnum = new Map(rows.map((row) => [Number(row[0]), row[1]]))
     return order.map((attnum) => name_by_attnum.get(attnum)).filter(Boolean)
   },
   countSql = (table) => `SELECT count(*) FROM ${quoteQualified(table)}`,
-  dropSubscriptionSql = (name) =>
-    `DROP SUBSCRIPTION IF EXISTS ${quoteIdent(name)}`,
-  dropPublicationSql = (name) =>
-    `DROP PUBLICATION IF EXISTS ${quoteIdent(name)}`,
+  dropSubscriptionSql = (name) => `DROP SUBSCRIPTION IF EXISTS ${quoteIdent(name)}`,
+  dropPublicationSql = (name) => `DROP PUBLICATION IF EXISTS ${quoteIdent(name)}`,
   subscriptionRelStateSql = (name) =>
     'SELECT c.relname, r.srsubstate FROM pg_subscription_rel r ' +
     'JOIN pg_class c ON c.oid = r.srrelid ' +

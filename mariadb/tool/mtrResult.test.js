@@ -38,9 +38,9 @@ describe('MTR expected result projection', () => {
   })
 
   test('drops version dependent warnings and echoed comments', () => {
-    expect(
-      warningStrip(['# echo', 'v', 'Warnings:', 'Warning\t1\tmsg', 'Note\t2\tx'])
-    ).toEqual(['v'])
+    expect(warningStrip(['# echo', 'v', 'Warnings:', 'Warning\t1\tmsg', 'Note\t2\tx'])).toEqual([
+      'v'
+    ])
   })
 })
 
@@ -63,11 +63,7 @@ describe('MTR comparison helpers', () => {
       )
     ).toBeNull()
     expect(
-      compareProjection(
-        { kind: 'rows', rows: ['1'] },
-        { kind: 'rows', rows: ['2'] },
-        {}
-      )
+      compareProjection({ kind: 'rows', rows: ['1'] }, { kind: 'rows', rows: ['2'] }, {})
     ).toContain('row 1')
     expect(
       compareProjection(

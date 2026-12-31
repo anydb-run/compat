@@ -48,9 +48,7 @@ const putObjectWithTags = async (client, bucket, key, body, tags) => {
   await client.putObject(bucket, key, body)
   const tag_xml =
     '<Tagging><TagSet>' +
-    tags
-      .map(([k, v]) => `<Tag><Key>${k}</Key><Value>${v}</Value></Tag>`)
-      .join('') +
+    tags.map(([k, v]) => `<Tag><Key>${k}</Key><Value>${v}</Value></Tag>`).join('') +
     '</TagSet></Tagging>'
   const res = await client.request({
     method: 'PUT',
@@ -110,11 +108,7 @@ export const objectScenarioLi = [
     name: 'test_object_delete_key_bucket_gone',
     run: async (client) => {
       const b = await client.createBucket(client.uniqueBucket('o-delgone'))
-      assert.equal(
-        (await client.request({ method: 'DELETE', path: encodeS3Path(b) }))
-          .status,
-        204
-      )
+      assert.equal((await client.request({ method: 'DELETE', path: encodeS3Path(b) })).status, 204)
       assertS3Error(await client.deleteObject(b, 'k.txt'), 404, 'NoSuchBucket')
     }
   },
@@ -313,10 +307,7 @@ export const objectScenarioLi = [
       const good = await client.putObject(b, 'good.txt', data, {
         'x-amz-checksum-sha256': sha256Base64(data)
       })
-      assert.equal(
-        good.headers.get('x-amz-checksum-sha256'),
-        sha256Base64(data)
-      )
+      assert.equal(good.headers.get('x-amz-checksum-sha256'), sha256Base64(data))
     }
   },
   {
@@ -366,11 +357,7 @@ export const objectScenarioLi = [
       assert.ok(v1 && v2 && v1 !== v2)
       const a1 = await client.request({
         method: 'GET',
-        path: encodeS3Path(
-          b,
-          'v.txt',
-          `attributes&versionId=${encodeURIComponent(v1)}`
-        ),
+        path: encodeS3Path(b, 'v.txt', `attributes&versionId=${encodeURIComponent(v1)}`),
         headers: { 'x-amz-object-attributes': 'ObjectSize' }
       })
       assert.equal(a1.status, 200)
@@ -615,10 +602,7 @@ export const objectScenarioLi = [
       assert.equal((await client.headObject(b, 's.bin')).status, 400)
       const ok = await client.headObject(b, 's.bin', ssecHeaders(key))
       assert.equal(ok.status, 200)
-      assert.equal(
-        ok.headers.get('x-amz-server-side-encryption-customer-algorithm'),
-        'AES256'
-      )
+      assert.equal(ok.headers.get('x-amz-server-side-encryption-customer-algorithm'), 'AES256')
     }
   },
   {
@@ -628,11 +612,7 @@ export const objectScenarioLi = [
         k1 = makeSsecKey(1),
         k2 = makeSsecKey(2)
       await client.putObject(b, 's.bin', 'data', ssecHeaders(k1))
-      assertS3Error(
-        await client.getObject(b, 's.bin', ssecHeaders(k2)),
-        403,
-        'AccessDenied'
-      )
+      assertS3Error(await client.getObject(b, 's.bin', ssecHeaders(k2)), 403, 'AccessDenied')
     }
   },
   {
@@ -1033,10 +1013,7 @@ export const objectScenarioLi = [
     run: async (client) => {
       const b = await client.createBucket(client.uniqueBucket('o-mdel'))
       for (const k of ['k1', 'k2', 'k3']) await client.putObject(b, k, k)
-      const res = await postDeleteObjects(client, b, [
-        { key: 'k1' },
-        { key: 'k2' }
-      ])
+      const res = await postDeleteObjects(client, b, [{ key: 'k1' }, { key: 'k2' }])
       assert.equal(res.status, 200)
       assert.equal(xmlTagAll(res.text, 'Deleted').length, 2)
       assert.equal((await client.getObject(b, 'k1')).status, 404)
@@ -1048,10 +1025,7 @@ export const objectScenarioLi = [
     run: async (client) => {
       const b = await client.createBucket(client.uniqueBucket('o-m2del'))
       for (const k of ['a', 'b']) await client.putObject(b, k, k)
-      const res = await postDeleteObjects(client, b, [
-        { key: 'a' },
-        { key: 'missing' }
-      ])
+      const res = await postDeleteObjects(client, b, [{ key: 'a' }, { key: 'missing' }])
       assert.equal(res.status, 200)
       assert.equal(xmlTagAll(res.text, 'Deleted').length, 2)
       const list = await client.request({
@@ -1068,11 +1042,7 @@ export const objectScenarioLi = [
         items_1001 = Array.from({ length: 1001 }, (_, i) => ({
           key: `k-${i}`
         }))
-      assertS3Error(
-        await postDeleteObjects(client, b, items_1001),
-        400,
-        'MalformedXML'
-      )
+      assertS3Error(await postDeleteObjects(client, b, items_1001), 400, 'MalformedXML')
       const items_1000 = items_1001.slice(0, 1000)
       const ok = await postDeleteObjects(client, b, items_1000)
       assert.equal(ok.status, 200)
@@ -1086,11 +1056,7 @@ export const objectScenarioLi = [
         items_1001 = Array.from({ length: 1001 }, (_, i) => ({
           key: `k-${i}`
         }))
-      assertS3Error(
-        await postDeleteObjects(client, b, items_1001),
-        400,
-        'MalformedXML'
-      )
+      assertS3Error(await postDeleteObjects(client, b, items_1001), 400, 'MalformedXML')
     }
   },
 
@@ -1322,8 +1288,7 @@ export const objectScenarioLi = [
         method: 'PUT',
         path: encodeS3Path(b, 'dst.txt'),
         headers: {
-          'x-amz-copy-source':
-            encodeS3Path(b, key) + `?versionId=${encodeURIComponent(v1)}`
+          'x-amz-copy-source': encodeS3Path(b, key) + `?versionId=${encodeURIComponent(v1)}`
         }
       })
       assert.equal(cp.status, 200)
@@ -1411,10 +1376,7 @@ export const objectScenarioLi = [
         }
       })
       assert.equal(cp.status, 200)
-      assert.equal(
-        (await client.getObject(b, 'dst.bin', ssecHeaders(k2))).text,
-        'secret-copy'
-      )
+      assert.equal((await client.getObject(b, 'dst.bin', ssecHeaders(k2))).text, 'secret-copy')
     }
   },
   {
@@ -1424,11 +1386,7 @@ export const objectScenarioLi = [
         k1 = makeSsecKey(33),
         k2 = makeSsecKey(44)
       await client.putObject(b, 'src.bin', '0123456789abcdef', ssecHeaders(k1))
-      const { upload_id } = await client.createMultipartUpload(
-        b,
-        'dst-mp.bin',
-        ssecHeaders(k2)
-      )
+      const { upload_id } = await client.createMultipartUpload(b, 'dst-mp.bin', ssecHeaders(k2))
       const p1 = await client.request({
         method: 'PUT',
         path: encodeS3Path(
@@ -1446,17 +1404,11 @@ export const objectScenarioLi = [
       assert.equal(p1.status, 200)
       const etag1 = xmlTag(p1.text, 'ETag')
       assert.ok(etag1)
-      const comp = await client.completeMultipartUpload(
-        b,
-        'dst-mp.bin',
-        upload_id,
-        [{ part_number: 1, etag: etag1 }]
-      )
+      const comp = await client.completeMultipartUpload(b, 'dst-mp.bin', upload_id, [
+        { part_number: 1, etag: etag1 }
+      ])
       assert.equal(comp.status, 200)
-      assert.equal(
-        (await client.getObject(b, 'dst-mp.bin', ssecHeaders(k2))).text,
-        '456789ab'
-      )
+      assert.equal((await client.getObject(b, 'dst-mp.bin', ssecHeaders(k2))).text, '456789ab')
     }
   },
 
@@ -1485,9 +1437,7 @@ export const objectScenarioLi = [
       const b = await client.createBucket(client.uniqueBucket('o-varvid'))
       await client.enableVersioning(b)
       const puts = await Promise.all(
-        Array.from({ length: 4 }, (_, i) =>
-          client.putObject(b, 'race.txt', `v-${i}`)
-        )
+        Array.from({ length: 4 }, (_, i) => client.putObject(b, 'race.txt', `v-${i}`))
       )
       const vids = new Set(puts.map((p) => p.headers.get('x-amz-version-id')))
       assert.equal(vids.size, 4)
@@ -1506,14 +1456,7 @@ export const objectScenarioLi = [
       assert.equal(del.headers.get('x-amz-delete-marker'), 'true')
       assert.equal((await client.getObject(b, 'k.txt')).status, 404)
       assert.equal(
-        (
-          await client.getObject(
-            b,
-            'k.txt',
-            {},
-            `versionId=${encodeURIComponent(v1)}`
-          )
-        ).text,
+        (await client.getObject(b, 'k.txt', {}, `versionId=${encodeURIComponent(v1)}`)).text,
         'v1'
       )
     }
@@ -1525,22 +1468,12 @@ export const objectScenarioLi = [
       await client.enableVersioning(b)
       const p1 = await client.putObject(b, 'k.txt', 'v1'),
         v1 = p1.headers.get('x-amz-version-id')
-      assert.equal(
-        (await client.headObject(b, 'k.txt')).headers.get('x-amz-version-id'),
-        v1
-      )
+      assert.equal((await client.headObject(b, 'k.txt')).headers.get('x-amz-version-id'), v1)
       const dm = await client.deleteObject(b, 'k.txt'),
         dm_vid = dm.headers.get('x-amz-version-id')
       assert.equal((await client.headObject(b, 'k.txt')).status, 404)
       assert.equal(
-        (
-          await client.headObject(
-            b,
-            'k.txt',
-            {},
-            `versionId=${encodeURIComponent(dm_vid)}`
-          )
-        ).status,
+        (await client.headObject(b, 'k.txt', {}, `versionId=${encodeURIComponent(dm_vid)}`)).status,
         405
       )
     }
@@ -1557,21 +1490,12 @@ export const objectScenarioLi = [
         method: 'GET',
         path: encodeS3Path(b, undefined, 'versions')
       })
-      const items = [
-        ...xmlTagAll(list.text, 'Version'),
-        ...xmlTagAll(list.text, 'DeleteMarker')
-      ]
+      const items = [...xmlTagAll(list.text, 'Version'), ...xmlTagAll(list.text, 'DeleteMarker')]
       for (const block of items) {
         const vid = xmlTag(block, 'VersionId')
         assert.equal(
-          (
-            await client.deleteObject(
-              b,
-              'k.txt',
-              {},
-              `versionId=${encodeURIComponent(vid)}`
-            )
-          ).status,
+          (await client.deleteObject(b, 'k.txt', {}, `versionId=${encodeURIComponent(vid)}`))
+            .status,
           204
         )
       }
@@ -1592,14 +1516,7 @@ export const objectScenarioLi = [
         const p1 = await client.putObject(b, key, 'v1'),
           v1 = p1.headers.get('x-amz-version-id')
         assert.equal(
-          (
-            await client.deleteObject(
-              b,
-              key,
-              {},
-              `versionId=${encodeURIComponent(v1)}`
-            )
-          ).status,
+          (await client.deleteObject(b, key, {}, `versionId=${encodeURIComponent(v1)}`)).status,
           204
         )
       }
@@ -1630,11 +1547,7 @@ export const objectScenarioLi = [
         )
       })
       assert.equal(p2.status, 200)
-      assert.equal(
-        xmlTagAll(p1.text, 'Version').length +
-          xmlTagAll(p2.text, 'Version').length,
-        3
-      )
+      assert.equal(xmlTagAll(p1.text, 'Version').length + xmlTagAll(p2.text, 'Version').length, 3)
     }
   },
   {
@@ -1644,10 +1557,7 @@ export const objectScenarioLi = [
       await client.putObject(b, 'k.txt', 'plain-null')
       await client.enableVersioning(b)
       await client.putObject(b, 'k.txt', 'versioned')
-      assert.equal(
-        (await client.getObject(b, 'k.txt', {}, 'versionId=null')).text,
-        'plain-null'
-      )
+      assert.equal((await client.getObject(b, 'k.txt', {}, 'versionId=null')).text, 'plain-null')
       assert.equal((await client.getObject(b, 'k.txt')).text, 'versioned')
     }
   },
@@ -1659,10 +1569,7 @@ export const objectScenarioLi = [
       await client.enableVersioning(b)
       await client.suspendVersioning(b)
       await client.putObject(b, 'k.txt', 'null-2')
-      assert.equal(
-        (await client.getObject(b, 'k.txt', {}, 'versionId=null')).text,
-        'null-2'
-      )
+      assert.equal((await client.getObject(b, 'k.txt', {}, 'versionId=null')).text, 'null-2')
     }
   },
   {
@@ -1671,10 +1578,7 @@ export const objectScenarioLi = [
       const b = await client.createBucket(client.uniqueBucket('o-vnull3'))
       await client.putObject(b, 'k.txt', 'plain')
       await client.enableVersioning(b)
-      assert.equal(
-        (await client.deleteObject(b, 'k.txt', {}, 'versionId=null')).status,
-        204
-      )
+      assert.equal((await client.deleteObject(b, 'k.txt', {}, 'versionId=null')).status, 204)
       assert.equal((await client.getObject(b, 'k.txt')).status, 404)
     }
   },
@@ -1689,14 +1593,7 @@ export const objectScenarioLi = [
       const p2 = await client.putObject(b, 'k.txt', 'suspended-null')
       assert.equal(p2.headers.get('x-amz-version-id'), null)
       assert.equal(
-        (
-          await client.getObject(
-            b,
-            'k.txt',
-            {},
-            `versionId=${encodeURIComponent(v1)}`
-          )
-        ).text,
+        (await client.getObject(b, 'k.txt', {}, `versionId=${encodeURIComponent(v1)}`)).text,
         'v1'
       )
     }
@@ -1727,9 +1624,7 @@ export const objectScenarioLi = [
       await client.putObject(b, 'k.txt', 'v1')
       const dm = await client.deleteObject(b, 'k.txt'),
         dm_vid = dm.headers.get('x-amz-version-id')
-      const res = await postDeleteObjects(client, b, [
-        { key: 'k.txt', versionId: dm_vid }
-      ])
+      const res = await postDeleteObjects(client, b, [{ key: 'k.txt', versionId: dm_vid }])
       assert.equal(res.status, 200)
       assert.equal((await client.getObject(b, 'k.txt')).text, 'v1')
     }
@@ -1770,9 +1665,7 @@ export const objectScenarioLi = [
       await client.enableVersioning(b)
       await Promise.all(
         Array.from({ length: 6 }, (_, i) =>
-          i % 2 === 0
-            ? client.putObject(b, 'k.txt', `v-${i}`)
-            : client.deleteObject(b, 'k.txt')
+          i % 2 === 0 ? client.putObject(b, 'k.txt', `v-${i}`) : client.deleteObject(b, 'k.txt')
         )
       )
       const list = await client.request({
@@ -1972,10 +1865,7 @@ export const objectScenarioLi = [
       assert.equal(r.status, 200)
       assert.ok(checkUniformBuf(r.body, size))
       assert.ok([0x41, 0x42].includes(r.body[0]))
-      assert.equal(
-        Buffer.compare((await client.getObject(b, 'obj.bin')).body, buf2),
-        0
-      )
+      assert.equal(Buffer.compare((await client.getObject(b, 'obj.bin')).body, buf2), 0)
     }
   })),
   ...[1, 4, 8].map((mb) => ({
@@ -2052,11 +1942,7 @@ export const objectScenarioLi = [
     name: 'test_atomic_write_bucket_gone',
     run: async (client) => {
       const b = await client.createBucket(client.uniqueBucket('o-awbg'))
-      assert.equal(
-        (await client.request({ method: 'DELETE', path: encodeS3Path(b) }))
-          .status,
-        204
-      )
+      assert.equal((await client.request({ method: 'DELETE', path: encodeS3Path(b) })).status, 204)
       const res = await client.request({
         method: 'PUT',
         path: encodeS3Path(b, 'gone.bin'),

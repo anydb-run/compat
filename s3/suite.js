@@ -126,9 +126,7 @@ export const runSuite = async ({
       results.length === scenario_li.length &&
       passed + failed === scenario_li.length &&
       new Set(results.map((item) => item.name)).size === results.length &&
-      scenario_li.every((scenario) =>
-        results.some((item) => item.name === scenario.name)
-      ),
+      scenario_li.every((scenario) => results.some((item) => item.name === scenario.name)),
     results
   }
   if (json) console.log(JSON.stringify(summary, null, 2))

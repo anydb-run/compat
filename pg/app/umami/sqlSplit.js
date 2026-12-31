@@ -118,9 +118,7 @@ export const sqlStatementSplit = (text) => {
     }
   }
   stmt_li.push(buf)
-  return stmt_li
-    .map((stmt) => stmt.trim())
-    .filter((stmt) => stmt && sqlCommentStrip(stmt))
+  return stmt_li.map((stmt) => stmt.trim()).filter((stmt) => stmt && sqlCommentStrip(stmt))
 }
 
 // Removes SQL comments so a failure summary shows the executable statement.

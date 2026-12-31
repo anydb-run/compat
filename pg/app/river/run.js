@@ -66,9 +66,7 @@ Options:
       return 0
     }
     const cfg = configResolve(argv),
-      dsn =
-        cfg.dsn ??
-        dsnBuild(cfg.host, cfg.port, argv.user, cfg.password, argv.db)
+      dsn = cfg.dsn ?? dsnBuild(cfg.host, cfg.port, argv.user, cfg.password, argv.db)
     let daemon = null
     const unbind = daemonSignalBind(() => daemon)
     try {
@@ -84,11 +82,7 @@ Options:
         })
       ).daemon
       return await runInherit(
-        [
-          argv.go,
-          'run',
-          ...suiteArgv(dsn, argv.schema, argv.timeout, argv.keep)
-        ],
+        [argv.go, 'run', ...suiteArgv(dsn, argv.schema, argv.timeout, argv.keep)],
         DIR
       )
     } catch (error) {

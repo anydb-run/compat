@@ -25,22 +25,20 @@ import {
 } from './config.js'
 
 describe('S3 config resolution', () => {
-  test('defaults to loopback port 9000 and standard us-east-1 region', () => {
+  test('defaults to loopback port 9010 and standard us-east-1 region', () => {
     const cfg = configResolve(parse([]), {})
     expect(cfg.engine).toBe('s3')
     expect(cfg.host).toBe('127.0.0.1')
+    expect(DEFAULT_PORT).toBe('9010')
     expect(cfg.port).toBe(DEFAULT_PORT)
-    expect(cfg.endpoint).toBe('http://127.0.0.1:9000')
+    expect(cfg.endpoint).toBe('http://127.0.0.1:9010')
     expect(cfg.region).toBe(DEFAULT_REGION)
     expect(cfg.scope).toBe('all')
     expect(cfg.external).toBe(false)
   })
 
   test('resolves external s3:// and https:// DSNs with credentials', () => {
-    const cfg = configResolve(
-      parse(['--dsn', 's3://AK0102:my%20secret@s3.example.com:9443/']),
-      {}
-    )
+    const cfg = configResolve(parse(['--dsn', 's3://AK0102:my%20secret@s3.example.com:9443/']), {})
     expect(cfg.external).toBe(true)
     expect(cfg.host).toBe('s3.example.com')
     expect(cfg.port).toBe('9443')
@@ -48,19 +46,17 @@ describe('S3 config resolution', () => {
     expect(cfg.secret_key).toBe('my secret')
     expect(cfg.endpoint).toBe('http://s3.example.com:9443')
 
-    const https_cfg = configResolve(
-      parse(['--dsn', 'https://s3.example.com:9443']),
-      { AWS_ACCESS_KEY_ID: 'AKENV', AWS_SECRET_ACCESS_KEY: 'sk-env' }
-    )
+    const https_cfg = configResolve(parse(['--dsn', 'https://s3.example.com:9443']), {
+      AWS_ACCESS_KEY_ID: 'AKENV',
+      AWS_SECRET_ACCESS_KEY: 'sk-env'
+    })
     expect(https_cfg.endpoint).toBe('https://s3.example.com:9443')
     expect(https_cfg.access_key).toBe('AKENV')
     expect(https_cfg.secret_key).toBe('sk-env')
   })
 
   test('rejects unknown --scope values loudly', () => {
-    expect(() => configResolve(parse(['--scope', 'bogus']), {})).toThrow(
-      'unknown S3 scope'
-    )
+    expect(() => configResolve(parse(['--scope', 'bogus']), {})).toThrow('unknown S3 scope')
     expect(SCOPE_LI).toContain('manifest')
   })
 })
@@ -180,14 +176,10 @@ describe('S3 endpoint probe', () => {
       expect(ok.anydb).toBe(true)
 
       mode = 'stray'
-      await expect(verifyS3Endpoint(endpoint)).rejects.toThrow(
-        'is not an AnyDB S3 gateway'
-      )
+      await expect(verifyS3Endpoint(endpoint)).rejects.toThrow('is not an AnyDB S3 gateway')
 
       mode = 'rustfs'
-      await expect(verifyS3Endpoint(endpoint)).rejects.toThrow(
-        'reference RustFS endpoint'
-      )
+      await expect(verifyS3Endpoint(endpoint)).rejects.toThrow('reference RustFS endpoint')
     } finally {
       server.stop(true)
     }
@@ -198,33 +190,22 @@ describe('AnyDB process identity assertions', () => {
   test('recognises AnyDB S3 request ids and rejects UUID reference ids', () => {
     expect(ANYDB_REQUEST_ID_RE.test('req-0001-000000000000000f')).toBe(true)
     expect(isAnyDbRequestId('req-0000-0000000000000001')).toBe(true)
-    expect(isAnyDbRequestId('7c9e6679-7425-40de-944b-e07fc1f90ae7')).toBe(
-      false
-    )
+    expect(isAnyDbRequestId('7c9e6679-7425-40de-944b-e07fc1f90ae7')).toBe(false)
     expect(isAnyDbRequestId('req-node-0')).toBe(false)
   })
 
   test('checks /proc cmdlines for anydbd and refuses RustFS or wrappers', () => {
     const identity = assertAnyDBProcessCmdline(
-      [
-        '/root/rs/any/anydb/target/debug/anydbd',
-        '--s3-listen',
-        '127.0.0.1:9000',
-        ''
-      ].join('\0')
+      ['/root/rs/any/anydb/target/debug/anydbd', '--s3-listen', '127.0.0.1:9000', ''].join('\0')
     )
     expect(identity.exe).toBe('/root/rs/any/anydb/target/debug/anydbd')
-    expect(() => assertAnyDBProcessCmdline('')).toThrow(
-      'empty process cmdline'
-    )
+    expect(() => assertAnyDBProcessCmdline('')).toThrow('empty process cmdline')
     expect(() =>
-      assertAnyDBProcessCmdline(
-        ['/opt/rustfs/rustfs', '--volumes', '/tmp'].join('\0')
-      )
+      assertAnyDBProcessCmdline(['/opt/rustfs/rustfs', '--volumes', '/tmp'].join('\0'))
     ).toThrow('reference RustFS process target')
-    expect(() =>
-      assertAnyDBProcessCmdline(['/usr/bin/bash', '-c', 'sleep 1'].join('\0'))
-    ).toThrow('is not anydbd')
+    expect(() => assertAnyDBProcessCmdline(['/usr/bin/bash', '-c', 'sleep 1'].join('\0'))).toThrow(
+      'is not anydbd'
+    )
   })
 
   test('assertDaemonProcessIdentity verifies owned child pid and expected bin', () => {
@@ -234,12 +215,7 @@ describe('AnyDB process identity assertions', () => {
       mkdirSync(join(root, '4242'))
       writeFileSync(
         join(root, '4242', 'cmdline'),
-        [
-          '/root/rs/any/anydb/target/debug/anydbd',
-          '--s3-enabled',
-          'true',
-          ''
-        ].join('\0')
+        ['/root/rs/any/anydb/target/debug/anydbd', '--s3-enabled', 'true', ''].join('\0')
       )
       const identity = assertDaemonProcessIdentity(
         { child: { pid: 4242 } },
@@ -249,18 +225,10 @@ describe('AnyDB process identity assertions', () => {
       expect(identity.pid).toBe(4242)
       expect(identity.exe).toBe('/root/rs/any/anydb/target/debug/anydbd')
       expect(() =>
-        assertDaemonProcessIdentity(
-          { child: { pid: 4242 } },
-          '/opt/otherd',
-          root
-        )
+        assertDaemonProcessIdentity({ child: { pid: 4242 } }, '/opt/otherd', root)
       ).toThrow('expected /opt/otherd')
       expect(() =>
-        assertDaemonProcessIdentity(
-          { child: { pid: 9999 } },
-          '/x/anydbd',
-          root
-        )
+        assertDaemonProcessIdentity({ child: { pid: 9999 } }, '/x/anydbd', root)
       ).toThrow('identity unavailable')
     } finally {
       rmSync(root, { recursive: true, force: true })

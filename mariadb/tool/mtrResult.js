@@ -19,8 +19,7 @@ export const rowApply = (row_li, record) => {
       out[replacement.at - 1] = replacement.value
   }
   let text = out.join('\t')
-  for (const pair of record.replace_pair_li ?? [])
-    text = text.split(pair[0]).join(pair[1])
+  for (const pair of record.replace_pair_li ?? []) text = text.split(pair[0]).join(pair[1])
   for (const regex of record.replace_regex_li ?? []) {
     try {
       text = text.replace(new RegExp(regex.from, 'g'), regex.to)
@@ -81,15 +80,10 @@ export const expectedBuild = (record_li, result_text, source_name = '<result>') 
   for (let script_at = 0; script_at < script_li.length; ++script_at) {
     const entry = script_li[script_at],
       key = lineKey(entry.text)
-    while (
-      result_at < result_line_li.length &&
-      !lineMatch(result_line_li[result_at], key)
-    )
+    while (result_at < result_line_li.length && !lineMatch(result_line_li[result_at], key))
       ++result_at
     if (result_at >= result_line_li.length)
-      throw new Error(
-        `${source_name}:${entry.record + 1}: echoed statement not found in .result`
-      )
+      throw new Error(`${source_name}:${entry.record + 1}: echoed statement not found in .result`)
     ++result_at
     if (!entry.last) continue
     const next = script_li[script_at + 1],
@@ -102,8 +96,7 @@ export const expectedBuild = (record_li, result_text, source_name = '<result>') 
       block.push(result_line_li[result_at])
       ++result_at
     }
-    expected_li[entry.record] =
-      record_li[entry.record].compare === false ? [] : warningStrip(block)
+    expected_li[entry.record] = record_li[entry.record].compare === false ? [] : warningStrip(block)
   }
   return expected_li
 }
@@ -130,7 +123,7 @@ export const actualFormat = (result, record) => {
 }
 
 // Sorts rows like `--sorted_result`.
-export const rowSort = (row_li) => [...row_li].sort()
+const rowSort = (row_li) => [...row_li].sort()
 
 // Compares expected and actual projections; returns null on success.
 export const compareProjection = (expected, actual, record) => {
@@ -138,8 +131,7 @@ export const compareProjection = (expected, actual, record) => {
     if (actual.kind !== 'error') return `expected ${expected.line}, got no error`
     return expected.line === actual.line ? null : `expected ${expected.line}, got ${actual.line}`
   }
-  if (actual.kind === 'error')
-    return `unexpected error: ${actual.line}`
+  if (actual.kind === 'error') return `unexpected error: ${actual.line}`
   if (expected.kind === 'empty')
     return actual.kind === 'empty' ? null : `expected no rows, got ${actual.rows.length}`
   const expected_rows = record.sorted ? rowSort(expected.rows) : expected.rows,

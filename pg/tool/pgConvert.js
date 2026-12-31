@@ -15,13 +15,7 @@
 // reason. The converter never touches the PostgreSQL source tree.
 
 import read from '@1-/read'
-import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  readdirSync
-} from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, relative } from 'node:path'
 
@@ -32,11 +26,8 @@ const WORKTREE_ROOT = join(import.meta.dirname, '..'),
     join(WORKTREE_ROOT, '..', '..', '..', 'db', 'pg'),
     join(WORKTREE_ROOT, 'pg')
   ].filter(Boolean),
-  PG_ROOT_ = PG_CANDIDATE_LI.find((dir) =>
-    existsSync(join(dir, 'src/test/regress/sql'))
-  )
-if (!PG_ROOT_)
-  throw new Error('cannot locate PostgreSQL source (set PG_SOURCE)')
+  PG_ROOT_ = PG_CANDIDATE_LI.find((dir) => existsSync(join(dir, 'src/test/regress/sql')))
+if (!PG_ROOT_) throw new Error('cannot locate PostgreSQL source (set PG_SOURCE)')
 
 const REGRESS_DIR = join(PG_ROOT_, 'src/test/regress'),
   SQL_DIR = join(REGRESS_DIR, 'sql'),
@@ -481,31 +472,23 @@ const SYNCED_RULE_LI = [],
   // it safely narrows the candidate set before running the anchored regex.
   ruleAnchor_ = (rule) => {
     let best = ''
-    for (const match of (rule.template ?? '')
-      .toLowerCase()
-      .matchAll(/[a-z][a-z0-9_]{3,}/g))
+    for (const match of (rule.template ?? '').toLowerCase().matchAll(/[a-z][a-z0-9_]{3,}/g))
       if (match[0].length > best.length) best = match[0]
     return best
   },
   bodyWordSet_ = (body) => {
     const word_set = new Set()
-    for (const match of body.toLowerCase().matchAll(/[a-z][a-z0-9_]{3,}/g))
-      word_set.add(match[0])
+    for (const match of body.toLowerCase().matchAll(/[a-z][a-z0-9_]{3,}/g)) word_set.add(match[0])
     return word_set
   },
   loadSyncedRule_ = () => {
     if (!existsSync(ERRCODE_CATALOGUE_PATH)) return
     try {
-      const catalogue = JSON.parse(
-          readFileSync(ERRCODE_CATALOGUE_PATH, 'utf8')
-        ),
-        raw_li = Array.isArray(catalogue.errmsg_rules)
-          ? catalogue.errmsg_rules
-          : []
+      const catalogue = JSON.parse(readFileSync(ERRCODE_CATALOGUE_PATH, 'utf8')),
+        raw_li = Array.isArray(catalogue.errmsg_rules) ? catalogue.errmsg_rules : []
       for (const raw of raw_li) {
         if (!raw || typeof raw.regex !== 'string') continue
-        if (typeof raw.sqlstate !== 'string' || raw.sqlstate.length !== 5)
-          continue
+        if (typeof raw.sqlstate !== 'string' || raw.sqlstate.length !== 5) continue
         const literal_len = Number(raw.literal_len ?? 0)
         if (literal_len < 4) continue
         let regex
@@ -542,8 +525,7 @@ const SYNCED_RULE_LI = [],
     if (!SYNCED_RULE_LI.length) return null
     const seen = new Set(SYNCED_FALLBACK_LI),
       candidate_li = [...SYNCED_FALLBACK_LI],
-      relevance = (rule) =>
-        rule.level === prefix_level ? 0 : levelRank_(rule.level) + 1
+      relevance = (rule) => (rule.level === prefix_level ? 0 : levelRank_(rule.level) + 1)
     for (const word of bodyWordSet_(body)) {
       const li = SYNCED_ANCHOR_MAP.get(word)
       if (!li) continue
@@ -553,12 +535,8 @@ const SYNCED_RULE_LI = [],
           candidate_li.push(rule)
         }
     }
-    candidate_li.sort(
-      (left, right) =>
-        relevance(left) - relevance(right) || ruleCmp_(left, right)
-    )
-    for (const rule of candidate_li)
-      if (rule.regex.test(body)) return rule.sqlstate
+    candidate_li.sort((left, right) => relevance(left) - relevance(right) || ruleCmp_(left, right))
+    for (const rule of candidate_li) if (rule.regex.test(body)) return rule.sqlstate
     return null
   }
 
@@ -579,10 +557,7 @@ const isSpace = (c) => c === ' ' || c === '\t' || c === '\r' || c === '\n',
   // Unquoted identifiers may contain `$`, so the scanner must consume them
   // whole before probing for a dollar-quote delimiter.
   isIdentStart = (c) =>
-    (c >= 'a' && c <= 'z') ||
-    (c >= 'A' && c <= 'Z') ||
-    c === '_' ||
-    c.charCodeAt(0) >= 0x80,
+    (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c === '_' || c.charCodeAt(0) >= 0x80,
   skipToLineEnd = (text, i) => {
     const at = text.indexOf('\n', i)
     return at < 0 ? text.length : at
@@ -698,8 +673,7 @@ const isSpace = (c) => c === ' ' || c === '\t' || c === '\r' || c === '\n',
           if (atomic_depth > 0) --atomic_depth
         } else if (word === 'begin' || word === 'case') {
           if (atomic_depth > 0) ++atomic_depth
-          else if (word === 'begin' && isAtomicKeyword(text, end))
-            atomic_depth = 1
+          else if (word === 'begin' && isAtomicKeyword(text, end)) atomic_depth = 1
         }
         at_line_start = false
         j = end
@@ -716,12 +690,7 @@ const isSpace = (c) => c === ' ' || c === '\t' || c === '\r' || c === '\n',
       }
       // A psql meta command terminates the pending SQL statement. `\gset`
       // may follow the query on the same line, but `\;` stays in the SQL.
-      if (
-        c === '\\' &&
-        text[j + 1] !== ';' &&
-        (at_line_start || isSpace(text[j - 1]))
-      )
-        return j
+      if (c === '\\' && text[j + 1] !== ';' && (at_line_start || isSpace(text[j - 1]))) return j
       if (c === '(') ++paren_depth
       else if (c === ')' && paren_depth > 0) --paren_depth
       if (c === ';' && paren_depth === 0 && atomic_depth === 0) return j + 1
@@ -747,11 +716,7 @@ const isSpace = (c) => c === ' ' || c === '\t' || c === '\r' || c === '\n',
       count = 1
     while (e < text.length) {
       let p = e
-      while (
-        p < text.length &&
-        (text[p] === ' ' || text[p] === '\t' || text[p] === '\r')
-      )
-        ++p
+      while (p < text.length && (text[p] === ' ' || text[p] === '\t' || text[p] === '\r')) ++p
       if (p >= text.length || text[p] === '\n' || text[p] === '\\') break
       if (text[p] === '-' && text[p + 1] === '-') break
       if (text[p] === '/' && text[p + 1] === '*') break
@@ -829,8 +794,7 @@ const isSpace = (c) => c === ' ' || c === '\t' || c === '\r' || c === '\n',
     while (i < len) {
       const c = text[i]
       let end = -1
-      if (c === "'")
-        end = readSingleQuoted(text, i, isEscapeStringPrefix(text, i))
+      if (c === "'") end = readSingleQuoted(text, i, isEscapeStringPrefix(text, i))
       else if (c === '"') end = readDoubleQuoted(text, i)
       else if (c === '-' && text[i + 1] === '-') end = skipToLineEnd(text, i)
       else if (c === '/' && text[i + 1] === '*') end = readBlockComment(text, i)
@@ -867,11 +831,7 @@ const isSpace = (c) => c === ' ' || c === '\t' || c === '\r' || c === '\n',
     const masked = maskSql(text)
     let count = 0
     for (const statement of masked.split(';'))
-      if (
-        /\bcopy\b/i.test(statement) &&
-        /\bfrom\s+(?:stdin|stdout)\b/i.test(statement)
-      )
-        ++count
+      if (/\bcopy\b/i.test(statement) && /\bfrom\s+(?:stdin|stdout)\b/i.test(statement)) ++count
     return count
   },
   // Split a raw SQL block into individual executable statements.
@@ -957,12 +917,8 @@ const isSpace = (c) => c === ' ' || c === '\t' || c === '\r' || c === '\n',
           raw_meta = text.slice(start, end).trimEnd(),
           meta = metaSummary_(raw_meta),
           is_copy_stdin =
-            meta.command === 'copy' &&
-            meta.direction === 'from' &&
-            meta.transport === 'stdio',
-          [data_block_li, next] = is_copy_stdin
-            ? consumeCopyData(text, end, 1)
-            : [[], end],
+            meta.command === 'copy' && meta.direction === 'from' && meta.transport === 'stdio',
+          [data_block_li, next] = is_copy_stdin ? consumeCopyData(text, end, 1) : [[], end],
           data_li = data_block_li.flat()
         unit_li.push({
           type: UNIT_META,
@@ -978,8 +934,7 @@ const isSpace = (c) => c === ' ' || c === '\t' || c === '\r' || c === '\n',
       const first_end = scanStatementEnd(text, pos),
         sql_line_start = text.lastIndexOf('\n', first_end - 1) + 1,
         inline_meta =
-          text[first_end] === '\\' &&
-          text.slice(sql_line_start, first_end).trim() !== '',
+          text[first_end] === '\\' && text.slice(sql_line_start, first_end).trim() !== '',
         [end, statement_count] = inline_meta
           ? [skipToLineEnd(text, first_end), 1]
           : extendStatementBatch(text, first_end),
@@ -1027,8 +982,7 @@ const isSpace = (c) => c === ' ' || c === '\t' || c === '\r' || c === '\n',
   metaSummary_ = (text) => {
     const raw = text.trim(),
       match = /^\\([A-Za-z+]+)(?:\s+([\s\S]*))?$/.exec(raw)
-    if (!match)
-      return { command: 'unknown', modifier: '', args: '', verbose: false, raw }
+    if (!match) return { command: 'unknown', modifier: '', args: '', verbose: false, raw }
     const command = match[1],
       args = (match[2] ?? '').trim(),
       verbose = command.endsWith('+'),
@@ -1118,8 +1072,7 @@ const isSpace = (c) => c === ' ' || c === '\t' || c === '\r' || c === '\n',
       return { command: 'control', modifier: base, args, verbose, raw }
     if (base === 'o' || base === 'o+' || base === 'out')
       return { command: 'output', modifier: '', args, verbose, file: args, raw }
-    if (base === 'pset')
-      return { command: 'pset', modifier: '', args, verbose, raw }
+    if (base === 'pset') return { command: 'pset', modifier: '', args, verbose, raw }
     if (base === 'x' || base === 'a' || base === 't' || base === 'timing')
       return { command: 'toggle', modifier: base, args, verbose, raw }
     if (base === 'password')
@@ -1184,26 +1137,18 @@ const isSpace = (c) => c === ' ' || c === '\t' || c === '\r' || c === '\n',
       dependency_li = []
     for (const group of group_li)
       for (const note of group.note_li) {
-        const match =
-          /^([a-z0-9_.]+)\s+(?:also\s+)?(?:depends|relies)\s+on\s+(.+)$/i.exec(
-            note
-          )
+        const match = /^([a-z0-9_.]+)\s+(?:also\s+)?(?:depends|relies)\s+on\s+(.+)$/i.exec(note)
         if (!match || !suite_map.has(match[1])) continue
         const requires_li = match[2]
           .split(/,|\s+and\s+/i)
           .map((part) => part.trim().split(/\s+/)[0])
           .filter((name) => suite_map.has(name))
-        if (requires_li.length)
-          dependency_li.push({ suite: match[1], requires_li })
+        if (requires_li.length) dependency_li.push({ suite: match[1], requires_li })
       }
     const create_index_group = suite_map.get('create_index')?.group_index ?? -1,
       late_match = group_li
         .flatMap((group) => group.note_li)
-        .map((note) =>
-          /many of the tests in later groups depend on ([a-z0-9_.]+)/i.exec(
-            note
-          )
-        )
+        .map((note) => /many of the tests in later groups depend on ([a-z0-9_.]+)/i.exec(note))
         .find(Boolean),
       late_group_requires_li = late_match ? [late_match[1]] : []
     return {
@@ -1238,8 +1183,7 @@ const isSpace = (c) => c === ' ' || c === '\t' || c === '\r' || c === '\n',
       extra = new Set()
     for (const raw of text.split('\n')) {
       if (!raw.includes('parallel_schedule')) continue
-      for (const token of raw.split(/\s+/))
-        if (known.has(token)) extra.add(token)
+      for (const token of raw.split(/\s+/)) if (known.has(token)) extra.add(token)
     }
     return [...extra]
   },
@@ -1263,9 +1207,7 @@ const isSpace = (c) => c === ' ' || c === '\t' || c === '\r' || c === '\n',
         if (!file.startsWith(prefix) || !file.endsWith('.out')) return false
         return /^\d+$/.test(file.slice(prefix.length, -'.out'.length))
       }),
-      mapped_li = resultmap_li
-        .filter((item) => item.test === name)
-        .map((item) => item.file),
+      mapped_li = resultmap_li.filter((item) => item.test === name).map((item) => item.file),
       all_li = [...new Set([...variant_li, ...mapped_li])],
       plain_path = `expected/${plain}`
     return all_li
@@ -1283,11 +1225,7 @@ const isSpace = (c) => c === ' ' || c === '\t' || c === '\r' || c === '\n',
   isCommentEcho = (line) => {
     const t = line.trim()
     return (
-      t === '' ||
-      t.startsWith('--') ||
-      t.startsWith('/*') ||
-      t.startsWith('*') ||
-      t.endsWith('*/')
+      t === '' || t.startsWith('--') || t.startsWith('/*') || t.startsWith('*') || t.endsWith('*/')
     )
   },
   trimResult = (line_li) => {
@@ -1381,15 +1319,12 @@ const isSpace = (c) => c === ' ' || c === '\t' || c === '\r' || c === '\n',
       }
       unit.echo_matched = true
       if (prev_unit >= 0)
-        unit_li[prev_unit].result_li = trimResult(
-          out_li.slice(prev_end, hit.start)
-        )
+        unit_li[prev_unit].result_li = trimResult(out_li.slice(prev_end, hit.start))
       cursor = hit.end
       prev_end = hit.end
       prev_unit = k
     }
-    if (prev_unit >= 0)
-      unit_li[prev_unit].result_li = trimResult(out_li.slice(prev_end))
+    if (prev_unit >= 0) unit_li[prev_unit].result_li = trimResult(out_li.slice(prev_end))
     return unit_li
   },
   // -------------------------------------------------------------------------
@@ -1407,8 +1342,7 @@ const isSpace = (c) => c === ' ' || c === '\t' || c === '\r' || c === '\n',
   },
   columnBound = (sep_line) => {
     const bound_li = [0]
-    for (let i = 0; i < sep_line.length; ++i)
-      if (sep_line[i] === '+') bound_li.push(i)
+    for (let i = 0; i < sep_line.length; ++i) if (sep_line[i] === '+') bound_li.push(i)
     bound_li.push(sep_line.length)
     return bound_li
   },
@@ -1416,9 +1350,7 @@ const isSpace = (c) => c === ' ' || c === '\t' || c === '\r' || c === '\n',
     const padded = line.padEnd(bound_li.at(-1)),
       cell_li = []
     for (let i = 0; i < bound_li.length - 1; ++i)
-      cell_li.push(
-        padded.slice(i ? bound_li[i] + 1 : 0, bound_li[i + 1]).trim()
-      )
+      cell_li.push(padded.slice(i ? bound_li[i] + 1 : 0, bound_li[i + 1]).trim())
     return cell_li
   },
   zeroColumns = (line_li, start) => {
@@ -1452,9 +1384,7 @@ const isSpace = (c) => c === ' ' || c === '\t' || c === '\r' || c === '\n',
         break
       }
     const declared_row_count =
-        count_idx < 0
-          ? null
-          : Number(/^\((\d+)/.exec(line_li[count_idx].trim())[1]),
+        count_idx < 0 ? null : Number(/^\((\d+)/.exec(line_li[count_idx].trim())[1]),
       data_li = line_li.slice(sep + 1, count_idx < 0 ? undefined : count_idx),
       plain_li = data_li.map((line) => splitByBound(line, bound_li)),
       merged_li = []
@@ -1464,21 +1394,15 @@ const isSpace = (c) => c === ' ' || c === '\t' || c === '\r' || c === '\n',
       // genuine value character; prefer the plain parse when the row count fits.
       const trimmed = line.trimEnd(),
         continued = trimmed.endsWith('+'),
-        cell_li = splitByBound(
-          continued ? trimmed.slice(0, -1) : line,
-          bound_li
-        )
+        cell_li = splitByBound(continued ? trimmed.slice(0, -1) : line, bound_li)
       if (merge_prev && merged_li.length) {
         const prev = merged_li.at(-1)
-        for (let i = 0; i < cell_li.length; ++i)
-          prev[i] = (prev[i] ?? '') + '\n' + cell_li[i]
+        for (let i = 0; i < cell_li.length; ++i) prev[i] = (prev[i] ?? '') + '\n' + cell_li[i]
       } else merged_li.push(cell_li)
       merge_prev = continued
     }
     const row_li =
-      declared_row_count === null || plain_li.length === declared_row_count
-        ? plain_li
-        : merged_li
+      declared_row_count === null || plain_li.length === declared_row_count ? plain_li : merged_li
     return {
       columns: column_li,
       row_li,
@@ -1544,20 +1468,14 @@ const isSpace = (c) => c === ' ' || c === '\t' || c === '\r' || c === '\n',
         line_li: body_li,
         notice_li
       }
-    if (/^-\[ RECORD \d+ \]/.test(head))
-      return { ...parseExpandedBlock(body_li), notice_li }
+    if (/^-\[ RECORD \d+ \]/.test(head)) return { ...parseExpandedBlock(body_li), notice_li }
     const row_block = parseRowBlock(body_li, 0)
     if (row_block) return { kind: EXPECT_ROWS, ...row_block, notice_li }
     // Unprefixed continuation lines after NOTICE/DETAIL belong to the notice,
     // not to a command tag or a fresh result block.
-    if (notice_li.length)
-      return { kind: EXPECT_NOTICE, line_li: body_li, notice_li }
+    if (notice_li.length) return { kind: EXPECT_NOTICE, line_li: body_li, notice_li }
     const tag = firstWord(head.toLowerCase()).toUpperCase()
-    if (
-      body_li.length === 1 &&
-      /^[A-Z][A-Z0-9 ]*$/.test(head) &&
-      COMMAND_TAG_LI.includes(tag)
-    )
+    if (body_li.length === 1 && /^[A-Z][A-Z0-9 ]*$/.test(head) && COMMAND_TAG_LI.includes(tag))
       return { kind: EXPECT_COMMAND, tag: head, notice_li }
     return { kind: EXPECT_RAW, line_li: body_li, notice_li }
   },
@@ -1569,13 +1487,8 @@ const isSpace = (c) => c === ' ' || c === '\t' || c === '\r' || c === '\n',
     return result
   },
   inferSqlstateUncached_ = (message) => {
-    const prefix = /^(ERROR|FATAL|PANIC|WARNING|NOTICE|INFO|LOG):/.exec(
-        message
-      ),
-      body = message.replace(
-        /^(ERROR|FATAL|PANIC|WARNING|NOTICE|INFO|LOG):\s*/,
-        ''
-      ),
+    const prefix = /^(ERROR|FATAL|PANIC|WARNING|NOTICE|INFO|LOG):/.exec(message),
+      body = message.replace(/^(ERROR|FATAL|PANIC|WARNING|NOTICE|INFO|LOG):\s*/, ''),
       synced = syncedSqlstate_(body, prefix ? prefix[1] : '')
     if (synced) return synced
     if (body.includes('already exists')) {
@@ -1592,10 +1505,7 @@ const isSpace = (c) => c === ' ' || c === '\t' || c === '\r' || c === '\n',
       return '42P07'
     }
     if (body.includes('does not exist')) {
-      if (
-        /^(role|type|tablespace|language) "/.test(body) ||
-        body.startsWith('text search ')
-      )
+      if (/^(role|type|tablespace|language) "/.test(body) || body.startsWith('text search '))
         return '42704'
       if (body.startsWith('operator ')) return '42883'
       if (body.startsWith('column "')) return '42703'
@@ -1608,8 +1518,7 @@ const isSpace = (c) => c === ' ' || c === '\t' || c === '\r' || c === '\n',
       if (body.startsWith('savepoint "')) return '3B001'
       return '42704'
     }
-    for (const [needle, code] of SQLSTATE_RULE_LI)
-      if (body.includes(needle)) return code
+    for (const [needle, code] of SQLSTATE_RULE_LI) if (body.includes(needle)) return code
     return DEFAULT_SQLSTATE
   },
   // -------------------------------------------------------------------------
@@ -1617,16 +1526,14 @@ const isSpace = (c) => c === ' ' || c === '\t' || c === '\r' || c === '\n',
   // -------------------------------------------------------------------------
   classifyCase_ = (unit, tier_info) => {
     if (tier_info.tier === EXCLUDED) return [false, tier_info.reason]
-    if (unit.echo_muted)
-      return [false, 'psql echo suppressed (\\set ECHO none)']
+    if (unit.echo_muted) return [false, 'psql echo suppressed (\\set ECHO none)']
     if (unit.type === UNIT_META) return [false, 'psql metacommand']
     const flat = squash(unit.sql),
       norm = flat.replace(/^create or replace /, 'create '),
       head = firstWord(flat)
     if (norm.startsWith('create extension')) return [false, 'extension']
     if (
-      (norm.startsWith('create function') ||
-        norm.startsWith('create procedure')) &&
+      (norm.startsWith('create function') || norm.startsWith('create procedure')) &&
       flat.includes('language c')
     )
       return [false, 'C-language UDF']
@@ -1646,9 +1553,7 @@ const isSpace = (c) => c === ' ' || c === '\t' || c === '\r' || c === '\n',
     if (head === 'vacuum')
       return [
         false,
-        flat.includes('vacuum full')
-          ? 'VACUUM FULL physical rewrite'
-          : 'VACUUM maintenance'
+        flat.includes('vacuum full') ? 'VACUUM FULL physical rewrite' : 'VACUUM maintenance'
       ]
     if (head === 'reindex') return [false, 'REINDEX maintenance']
     if (head === 'cluster') return [false, 'CLUSTER physical rewrite']
@@ -1665,8 +1570,7 @@ const isSpace = (c) => c === ' ' || c === '\t' || c === '\r' || c === '\n',
   },
   buildCase = (unit, id, tier_info) => {
     const [supported, skip_reason] = classifyCase_(unit, tier_info),
-      statement_li =
-        unit.type === UNIT_META ? [] : splitStatements_(unit.sql ?? ''),
+      statement_li = unit.type === UNIT_META ? [] : splitStatements_(unit.sql ?? ''),
       expected = parseExpectedResult_(unit.result_li ?? []),
       case_item = {
         id,
@@ -1681,15 +1585,12 @@ const isSpace = (c) => c === ' ' || c === '\t' || c === '\r' || c === '\n',
         skip_reason,
         expected
       }
-    if (unit.type === UNIT_META)
-      case_item.meta = unit.meta ?? metaSummary_(unit.text)
+    if (unit.type === UNIT_META) case_item.meta = unit.meta ?? metaSummary_(unit.text)
     if (unit.data_li?.length) case_item.data_li = unit.data_li
-    if (unit.data_block_li?.length > 1)
-      case_item.data_block_li = unit.data_block_li
+    if (unit.data_block_li?.length > 1) case_item.data_block_li = unit.data_block_li
     // A psql batch can hold several result blocks; the parsed `expected` keeps
     // the first summary while this field preserves the complete raw output.
-    if (statement_li.length > 1 && unit.result_li?.length)
-      case_item.raw_result_li = unit.result_li
+    if (statement_li.length > 1 && unit.result_li?.length) case_item.raw_result_li = unit.result_li
     return case_item
   },
   // -------------------------------------------------------------------------
@@ -1759,42 +1660,18 @@ const isSpace = (c) => c === ' ' || c === '\t' || c === '\r' || c === '\n',
       masked = maskSql(sql).toLowerCase(),
       head = lexicalStmtKind_(sql),
       tag_set = new Set()
-    if (
-      [
-        'insert',
-        'update',
-        'delete',
-        'merge',
-        'select',
-        'copy',
-        'explain'
-      ].includes(head)
-    )
+    if (['insert', 'update', 'delete', 'merge', 'select', 'copy', 'explain'].includes(head))
       tag_set.add(head)
     if (
-      [
-        'create',
-        'alter',
-        'drop',
-        'truncate',
-        'comment',
-        'grant',
-        'revoke',
-        'reindex'
-      ].includes(head)
+      ['create', 'alter', 'drop', 'truncate', 'comment', 'grant', 'revoke', 'reindex'].includes(
+        head
+      )
     )
       tag_set.add('ddl')
     if (
-      [
-        'begin',
-        'start',
-        'commit',
-        'end',
-        'rollback',
-        'abort',
-        'savepoint',
-        'release'
-      ].includes(head)
+      ['begin', 'start', 'commit', 'end', 'rollback', 'abort', 'savepoint', 'release'].includes(
+        head
+      )
     )
       tag_set.add('transaction')
     if (
@@ -1826,14 +1703,10 @@ const isSpace = (c) => c === ' ' || c === '\t' || c === '\r' || c === '\n',
       if (action) {
         tag_set.add(`on_conflict_do_${action[1]}`)
         if (action[1] === 'select') {
-          const lock =
-            /\bdo\s+select\s+for\s+(update|share|no\s+key\s+update|key\s+share)\b/.exec(
-              masked
-            )
-          if (lock)
-            tag_set.add(
-              `on_conflict_do_select_for_${lock[1].replace(/\s+/g, '_')}`
-            )
+          const lock = /\bdo\s+select\s+for\s+(update|share|no\s+key\s+update|key\s+share)\b/.exec(
+            masked
+          )
+          if (lock) tag_set.add(`on_conflict_do_select_for_${lock[1].replace(/\s+/g, '_')}`)
         }
       }
     }
@@ -1885,8 +1758,7 @@ const isSpace = (c) => c === ' ' || c === '\t' || c === '\r' || c === '\n',
             case_item.ast_stmt_count = stmt_li.length
             case_item.ast_ok = stmt_li.length > 0
             case_item.ast_fallback = !case_item.ast_ok
-            case_item.stmt_kind =
-              astStmtKind_(stmt_li[0]?.stmt) ?? lexicalStmtKind_(sql)
+            case_item.stmt_kind = astStmtKind_(stmt_li[0]?.stmt) ?? lexicalStmtKind_(sql)
             case_item.ast_error = case_item.ast_ok ? null : 'empty parse tree'
           } catch (error) {
             case_item.ast_ok = false
@@ -1908,11 +1780,8 @@ const isSpace = (c) => c === ' ' || c === '\t' || c === '\r' || c === '\n',
     const expected = case_item.expected ?? { kind: EXPECT_EMPTY }
     case_item.expect_kind = expected.kind
     case_item.sqlstate =
-      expected.kind === EXPECT_ERROR
-        ? (expected.sqlstate ?? DEFAULT_SQLSTATE)
-        : '00000'
-    case_item.error_message =
-      expected.kind === EXPECT_ERROR ? (expected.message ?? '') : null
+      expected.kind === EXPECT_ERROR ? (expected.sqlstate ?? DEFAULT_SQLSTATE) : '00000'
+    case_item.error_message = expected.kind === EXPECT_ERROR ? (expected.message ?? '') : null
     case_item.error_detail = extractDiag_(expected, 'DETAIL')
     case_item.error_hint = extractDiag_(expected, 'HINT')
     return case_item
@@ -1927,21 +1796,12 @@ const isSpace = (c) => c === ' ' || c === '\t' || c === '\r' || c === '\n',
     pairUnits_(unit_li, out_text)
     const case_li = []
     for (let index = 0; index < unit_li.length; ++index)
-      case_li.push(
-        await annotateCase_(buildCase(unit_li[index], index + 1, tier_info))
-      )
+      case_li.push(await annotateCase_(buildCase(unit_li[index], index + 1, tier_info)))
     const schedule_hit = schedule.suite_map.get(name),
       variant_li = expectedVariants_(name, resultmap_li),
-      skip_reason_li = [
-        ...new Set(case_li.map((item) => item.skip_reason).filter(Boolean))
-      ],
-      statement_count = case_li.reduce(
-        (sum, item) => sum + item.statement_count,
-        0
-      ),
-      error_count = case_li.filter(
-        (item) => item.expected.kind === EXPECT_ERROR
-      ).length,
+      skip_reason_li = [...new Set(case_li.map((item) => item.skip_reason).filter(Boolean))],
+      statement_count = case_li.reduce((sum, item) => sum + item.statement_count, 0),
+      error_count = case_li.filter((item) => item.expected.kind === EXPECT_ERROR).length,
       meta_count = case_li.filter((item) => item.kind === UNIT_META).length,
       supported_count = case_li.filter((item) => item.supported).length
     return {
@@ -1982,9 +1842,7 @@ const isSpace = (c) => c === ' ' || c === '\t' || c === '\r' || c === '\n',
         .flatMap((item) => item.requires_li),
       hit = schedule.suite_map.get(name),
       late =
-        hit &&
-        hit.group_index > schedule.create_index_group &&
-        name !== 'create_index'
+        hit && hit.group_index > schedule.create_index_group && name !== 'create_index'
           ? schedule.late_group_requires_li
           : [],
       requires_li = [...new Set(['test_setup', ...explicit, ...late])]
@@ -2123,10 +1981,7 @@ const isSpace = (c) => c === ' ' || c === '\t' || c === '\r' || c === '\n',
         i += 'INT64_FORMAT'.length
         continue
       }
-      if (
-        expr.startsWith('CppAsString2', i) ||
-        expr.startsWith('CppAsString', i)
-      ) {
+      if (expr.startsWith('CppAsString2', i) || expr.startsWith('CppAsString', i)) {
         const open = expr.indexOf('(', i)
         if (open >= 0) {
           const { inner, end } = readParen(expr, open),
@@ -2161,9 +2016,7 @@ const isSpace = (c) => c === ' ' || c === '\t' || c === '\r' || c === '\n',
         ++depth
         if (depth === 2) {
           const close = readBraced(text, i),
-            field_li = splitTopLevel(close.inner, ',').map((part) =>
-              part.trim()
-            )
+            field_li = splitTopLevel(close.inner, ',').map((part) => part.trim())
           ddl_li.push({
             table: cStringExpr(field_li[0], define_map),
             small_columns: cStringExpr(field_li[1], define_map),
@@ -2262,9 +2115,7 @@ const isSpace = (c) => c === ' ' || c === '\t' || c === '\r' || c === '\n',
         ++depth
         if (depth === 1) {
           const close = readBraced(text, i),
-            field_li = splitTopLevel(close.inner, ',').map((part) =>
-              part.trim()
-            )
+            field_li = splitTopLevel(close.inner, ',').map((part) => part.trim())
           if (field_li.length >= 3)
             out_li.push({
               name: cStringExpr(field_li[0], define_map),
@@ -2335,33 +2186,15 @@ const isSpace = (c) => c === ' ' || c === '\t' || c === '\r' || c === '\n',
         naccounts: Number(define_map.get('naccounts')),
         scale_default: intDefault(text, /static int\s+scale\s*=\s*(-?\d+)/),
         scale_32bit_threshold: Number(define_map.get('SCALE_32BIT_THRESHOLD')),
-        fillfactor_default: intDefault(
-          text,
-          /static int\s+fillfactor\s*=\s*(-?\d+)/
-        )
+        fillfactor_default: intDefault(text, /static int\s+fillfactor\s*=\s*(-?\d+)/)
       },
       ddl_li = parseDdlInfo(text, define_map),
       primary_key_sql_li = parseStringArray(text, 'DDLINDEXes[]', define_map),
       foreign_key_sql_li = parseStringArray(text, 'DDLKEYs[]', define_map),
       builtin_li = parseBuiltinScripts(text, define_map),
-      branch = parseCallString(
-        text,
-        'initBranch',
-        'printfPQExpBuffer',
-        define_map
-      ),
-      teller = parseCallString(
-        text,
-        'initTeller',
-        'printfPQExpBuffer',
-        define_map
-      ),
-      account = parseCallString(
-        text,
-        'initAccount',
-        'printfPQExpBuffer',
-        define_map
-      ),
+      branch = parseCallString(text, 'initBranch', 'printfPQExpBuffer', define_map),
+      teller = parseCallString(text, 'initTeller', 'printfPQExpBuffer', define_map),
+      account = parseCallString(text, 'initAccount', 'printfPQExpBuffer', define_map),
       create_li = ddl_li.map((ddl) => ({
         table: ddl.table,
         small_columns: ddl.small_columns,
@@ -2369,14 +2202,10 @@ const isSpace = (c) => c === ' ' || c === '\t' || c === '\r' || c === '\n',
         declare_fillfactor: ddl.declare_fillfactor,
         small_sql:
           `create table ${ddl.table}(${ddl.small_columns})` +
-          (ddl.declare_fillfactor
-            ? ` with (fillfactor=${constants.fillfactor_default})`
-            : ''),
+          (ddl.declare_fillfactor ? ` with (fillfactor=${constants.fillfactor_default})` : ''),
         big_sql:
           `create table ${ddl.table}(${ddl.big_columns})` +
-          (ddl.declare_fillfactor
-            ? ` with (fillfactor=${constants.fillfactor_default})`
-            : ''),
+          (ddl.declare_fillfactor ? ` with (fillfactor=${constants.fillfactor_default})` : ''),
         id_width: ddl.small_columns === ddl.big_columns ? 'int' : 'int|bigint'
       })),
       server_side_li = [
@@ -2415,30 +2244,11 @@ const isSpace = (c) => c === ' ' || c === '\t' || c === '\r' || c === '\n',
             `from generate_series(1, ${constants.naccounts}) as aid`
         }
       ],
-      drop_sql = parseCallString(
-        text,
-        'initDropTables',
-        'executeStatement',
-        define_map
-      ),
-      truncate_sql = parseCallString(
-        text,
-        'initTruncateTables',
-        'executeStatement',
-        define_map
-      ),
-      vacuum_call_li = parseCallStringLi(
-        text,
-        'initVacuum',
-        'executeStatement',
-        define_map
-      ),
+      drop_sql = parseCallString(text, 'initDropTables', 'executeStatement', define_map),
+      truncate_sql = parseCallString(text, 'initTruncateTables', 'executeStatement', define_map),
+      vacuum_call_li = parseCallStringLi(text, 'initVacuum', 'executeStatement', define_map),
       vacuum_sql_li = vacuum_call_li.map((item) => item.format),
-      partition_method_li = parseStringArray(
-        text,
-        'PARTITION_METHOD[]',
-        define_map
-      )
+      partition_method_li = parseStringArray(text, 'PARTITION_METHOD[]', define_map)
     return {
       source: 'src/bin/pgbench/pgbench.c',
       pg_version,
@@ -2467,8 +2277,7 @@ const isSpace = (c) => c === ' ' || c === '\t' || c === '\r' || c === '\n',
           method_li: partition_method_li,
           accounts_partition_method_default: 'range',
           partitions_default: 0,
-          range_part_size_formula:
-            '(naccounts * :scale + partitions - 1) / partitions',
+          range_part_size_formula: '(naccounts * :scale + partitions - 1) / partitions',
           note:
             'pgbench_accounts is partitioned by aid when --partitions > 0; ' +
             'each partition carries with (fillfactor=<fillfactor>)'
@@ -2477,11 +2286,7 @@ const isSpace = (c) => c === ' ' || c === '\t' || c === '\r' || c === '\n',
           'create unlogged table is used for --unlogged-tables when partitions are disabled'
       },
       data: {
-        populate_order_li: [
-          'pgbench_branches',
-          'pgbench_tellers',
-          'pgbench_accounts'
-        ],
+        populate_order_li: ['pgbench_branches', 'pgbench_tellers', 'pgbench_accounts'],
         client_side: {
           copy_sql_li: [
             {
@@ -2506,8 +2311,7 @@ const isSpace = (c) => c === ' ' || c === '\t' || c === '\r' || c === '\n',
               distribution: `aid = curr + 1, bid = curr / ${constants.naccounts} + 1, abalance = 0, filler = blank padded empty string`
             }
           ],
-          freeze_note:
-            'copy ... from stdin with (freeze on) is used on server version 14+'
+          freeze_note: 'copy ... from stdin with (freeze on) is used on server version 14+'
         },
         server_side_sql_li: server_side_li,
         history_note: 'pgbench_history is not pre-populated',
@@ -2637,8 +2441,7 @@ const isSpace = (c) => c === ' ' || c === '\t' || c === '\r' || c === '\n',
       }))
     }
   },
-  writeJson = async (path, value) =>
-    Bun.write(path, JSON.stringify(value, null, 2) + '\n'),
+  writeJson = async (path, value) => Bun.write(path, JSON.stringify(value, null, 2) + '\n'),
   suiteFixture = (suite) => ({
     name: suite.name,
     tier: suite.tier,
@@ -2654,24 +2457,14 @@ const isSpace = (c) => c === ' ' || c === '\t' || c === '\r' || c === '\n',
     skip_reason_li: suite.skip_reason_li,
     case_li: suite.case_li
   }),
-  writeLayout = async (
-    out_dir,
-    manifest_path,
-    manifest,
-    index,
-    workloads,
-    suite_li
-  ) => {
+  writeLayout = async (out_dir, manifest_path, manifest, index, workloads, suite_li) => {
     const regress_dir = join(out_dir, 'regress')
     mkdirSync(regress_dir, { recursive: true })
     await writeJson(manifest_path, manifest)
     await writeJson(join(out_dir, 'index.json'), index)
     await writeJson(join(out_dir, 'pgbench_workloads.json'), workloads)
     for (let i = 0; i < suite_li.length; ++i)
-      await writeJson(
-        join(regress_dir, `${suite_li[i].name}.json`),
-        suiteFixture(suite_li[i])
-      )
+      await writeJson(join(regress_dir, `${suite_li[i].name}.json`), suiteFixture(suite_li[i]))
   },
   extract_ = async ({ out_dir, manifest_path } = {}) => {
     const target_dir = out_dir ?? mkdtempSync(join(tmpdir(), 'pg_convert_')),
@@ -2680,35 +2473,18 @@ const isSpace = (c) => c === ' ' || c === '\t' || c === '\r' || c === '\n',
       sql_name_li = listSqlSuites_(),
       schedule_text = await read(SCHEDULE_PATH),
       schedule_base = parseSchedule_(schedule_text),
-      extra_name_li = parseExtraTests(
-        await read(GNUMAKEFILE_PATH),
-        sql_name_li
-      ),
+      extra_name_li = parseExtraTests(await read(GNUMAKEFILE_PATH), sql_name_li),
       schedule = { ...schedule_base, extra_name_li },
       resultmap_li = parseResultmap_(await read(RESULTMAP_PATH)),
       suite_li = []
     for (let i = 0; i < sql_name_li.length; ++i) {
       const name = sql_name_li[i]
-      suite_li.push(
-        await convertSuite(name, suiteTier_(name), schedule, resultmap_li)
-      )
+      suite_li.push(await convertSuite(name, suiteTier_(name), schedule, resultmap_li))
     }
-    const manifest = buildManifest_(
-        suite_li,
-        schedule,
-        resultmap_li,
-        pg_version
-      ),
+    const manifest = buildManifest_(suite_li, schedule, resultmap_li, pg_version),
       workloads = await pgbenchWorkloads_(pg_version),
       index = buildIndex(manifest, suite_li, workloads)
-    await writeLayout(
-      target_dir,
-      target_manifest,
-      manifest,
-      index,
-      workloads,
-      suite_li
-    )
+    await writeLayout(target_dir, target_manifest, manifest, index, workloads, suite_li)
     return {
       manifest,
       index,

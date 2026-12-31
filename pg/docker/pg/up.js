@@ -56,9 +56,7 @@ const DIR = import.meta.dirname,
   },
   argv = yargs(hideBin(process.argv))
     .scriptName('up.js')
-    .usage(
-      'Build and start the PostgreSQL 19 reference instance.\n\nUsage: $0 [--no-build]'
-    )
+    .usage('Build and start the PostgreSQL 19 reference instance.\n\nUsage: $0 [--no-build]')
     .option('build', {
       type: 'boolean',
       default: true,
@@ -77,8 +75,7 @@ const PORT = process.env.PG_PORT
 
 if (!PORT) die(`PG_PORT is not set; define it in ${ENV_FILE}`)
 
-if ((await $`command -v docker`.nothrow().quiet()).exitCode !== 0)
-  die('docker is not installed')
+if ((await $`command -v docker`.nothrow().quiet()).exitCode !== 0) die('docker is not installed')
 if ((await $`docker compose version`.nothrow().quiet()).exitCode !== 0)
   die('the docker compose plugin is not installed')
 
@@ -86,8 +83,7 @@ await mkdir(SOCKET_DIR, { recursive: true })
 // The container runs as the postgres user; make the bind mount writable.
 await chmod(SOCKET_DIR, 0o777)
 
-if (argv.build)
-  await $`docker compose --env-file ${ENV_FILE} -f ${COMPOSE} build`
+if (argv.build) await $`docker compose --env-file ${ENV_FILE} -f ${COMPOSE} build`
 
 log(`starting PostgreSQL 19 on 127.0.0.1:${PORT}`)
 await $`docker compose --env-file ${ENV_FILE} -f ${COMPOSE} up -d --no-build`
@@ -105,9 +101,7 @@ for (let i = 0; i < WAIT_SEC; ++i) {
       if (!(await Bun.file(SOCKET_FILE).exists()))
         warn(`Unix socket ${SOCKET_FILE} is not visible on the host`)
       log(`PostgreSQL is ready with anydb_pgext ${ext_out}`)
-      console.log(
-        `  tcp         : postgres://${PG_USER}:${PG_PASSWORD}@127.0.0.1:${PORT}/${PG_DB}`
-      )
+      console.log(`  tcp         : postgres://${PG_USER}:${PG_PASSWORD}@127.0.0.1:${PORT}/${PG_DB}`)
       console.log(`  unix socket : ${SOCKET_FILE}`)
       process.exit(0)
     }

@@ -10,8 +10,7 @@ import { createHash, randomUUID } from 'node:crypto'
 const encoder = new TextEncoder(),
   decoder = new TextDecoder()
 
-export const OP_KIND_LI = ['put', 'cas', 'delete'],
-  WRITE_STATE_LI = ['pending', 'acked', 'aborted', 'ambiguous']
+const OP_KIND_LI = ['put', 'cas', 'delete']
 
 // Converts string, Uint8Array, or Buffer input into an owned Uint8Array.
 export const toBytes = (input) => {
@@ -75,8 +74,7 @@ export const hasBytePrefix = (key, prefix) => {
 }
 
 // Computes SHA-256 hex digest of arbitrary binary payloads for object checks.
-export const sha256Hex = (input) =>
-  createHash('sha256').update(toBytes(input)).digest('hex')
+export const sha256Hex = (input) => createHash('sha256').update(toBytes(input)).digest('hex')
 
 // Generates an isolated namespace prefix so chaos/handoff tests never collide
 // with pre-existing data.
@@ -99,10 +97,7 @@ export const scopedKey = (namespace, logical_key) => {
 // Computes nearest-rank percentile on a sorted numeric array.
 const percentile = (sorted, ratio) => {
   if (sorted.length === 0) return 0
-  const idx = Math.min(
-    sorted.length - 1,
-    Math.max(0, Math.ceil(sorted.length * ratio) - 1)
-  )
+  const idx = Math.min(sorted.length - 1, Math.max(0, Math.ceil(sorted.length * ratio) - 1))
   return sorted[idx]
 }
 
@@ -159,11 +154,8 @@ export class WriteLedger {
     this.next_seq += 1
 
     const val_bytes = value === null ? null : toBytes(value),
-      exp_bytes =
-        expected === undefined || expected === null ? null : toBytes(expected),
-      pre_bytes = this.truth.has(key_hex)
-        ? new Uint8Array(this.truth.get(key_hex))
-        : null
+      exp_bytes = expected === undefined || expected === null ? null : toBytes(expected),
+      pre_bytes = this.truth.has(key_hex) ? new Uint8Array(this.truth.get(key_hex)) : null
 
     if (this.window_start_ns === null || startedAtNs < this.window_start_ns) {
       if (startedAtNs > 0) this.window_start_ns = startedAtNs
@@ -198,19 +190,12 @@ export class WriteLedger {
   // Records a durable server acknowledgement and advances ground truth.
   commitAck(
     seq,
-    {
-      generation = null,
-      commitWatermark = null,
-      finishedAtNs = 0,
-      ackPosition = null
-    } = {}
+    { generation = null, commitWatermark = null, finishedAtNs = 0, ackPosition = null } = {}
   ) {
     const rec = this.ops.get(seq)
     if (!rec) throw new Error(`unknown write seq ${seq}`)
     if (rec.state !== 'pending') {
-      throw new Error(
-        `cannot ack seq ${seq}: already in state ${rec.state}`
-      )
+      throw new Error(`cannot ack seq ${seq}: already in state ${rec.state}`)
     }
     if (rec.op === 'cas') {
       const current = this.truth.get(rec.key_hex) ?? null,
@@ -259,20 +244,11 @@ export class WriteLedger {
   }
 
   // Records a failed/aborted write (pre-commit holder kill, fenced gen, or CAS reject).
-  recordAbort(
-    seq,
-    {
-      reason = 'aborted',
-      fencedRejected = false,
-      finishedAtNs = 0
-    } = {}
-  ) {
+  recordAbort(seq, { reason = 'aborted', fencedRejected = false, finishedAtNs = 0 } = {}) {
     const rec = this.ops.get(seq)
     if (!rec) throw new Error(`unknown write seq ${seq}`)
     if (rec.state !== 'pending') {
-      throw new Error(
-        `cannot abort seq ${seq}: already in state ${rec.state}`
-      )
+      throw new Error(`cannot abort seq ${seq}: already in state ${rec.state}`)
     }
     rec.state = 'aborted'
     rec.abort_reason = reason
@@ -289,9 +265,7 @@ export class WriteLedger {
     const rec = this.ops.get(seq)
     if (!rec) throw new Error(`unknown write seq ${seq}`)
     if (rec.state !== 'pending') {
-      throw new Error(
-        `cannot mark seq ${seq} ambiguous: already in state ${rec.state}`
-      )
+      throw new Error(`cannot mark seq ${seq} ambiguous: already in state ${rec.state}`)
     }
     rec.state = 'ambiguous'
     rec.abort_reason = reason
@@ -306,18 +280,10 @@ export class WriteLedger {
   }
 
   // Records a point read observation for verifier checking.
-  recordPointRead({
-    key,
-    present,
-    value = null,
-    readerNode = null,
-    atNs = 0
-  }) {
+  recordPointRead({ key, present, value = null, readerNode = null, atNs = 0 }) {
     const key_bytes = this.assertInNamespace(key),
       key_hex = keyToHex(key_bytes),
-      expected = this.truth.has(key_hex)
-        ? new Uint8Array(this.truth.get(key_hex))
-        : null,
+      expected = this.truth.has(key_hex) ? new Uint8Array(this.truth.get(key_hex)) : null,
       ambiguous_li = (this.ambiguous.get(key_hex) ?? []).map((item) => ({
         seq: item.seq,
         op: item.op,
@@ -418,8 +384,7 @@ export class WriteLedger {
         this.window_end_ns > this.window_start_ns
           ? this.window_end_ns - this.window_start_ns
           : 0,
-      throughput_ops_sec =
-        elapsed_ns > 0 ? acked / (elapsed_ns / 1_000_000_000) : 0
+      throughput_ops_sec = elapsed_ns > 0 ? acked / (elapsed_ns / 1_000_000_000) : 0
 
     return {
       total_ops: this.ops.size,

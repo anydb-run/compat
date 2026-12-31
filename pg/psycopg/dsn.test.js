@@ -20,23 +20,18 @@ describe('psycopg DSN parameter handling', () => {
   test('a URI keeps its scheme and gains an encoded query parameter', () => {
     if (!Bun.which('python3')) return
     expect(paramAdd('postgresql://alice:secret@db.example.com:6543/app')).toBe(
-      'postgresql://alice:secret@db.example.com:6543/app' +
-        '?application_name=app%20name'
+      'postgresql://alice:secret@db.example.com:6543/app' + '?application_name=app%20name'
     )
     expect(paramAdd('postgres://db.example.com/app?sslmode=require')).toBe(
-      'postgres://db.example.com/app?sslmode=require' +
-        '&application_name=app%20name'
+      'postgres://db.example.com/app?sslmode=require' + '&application_name=app%20name'
     )
   })
 
   test('a keyword/value DSN gains a quoted keyword parameter', () => {
     if (!Bun.which('python3')) return
     expect(paramAdd("host=db.example.com port=5432 dbname='app db'")).toBe(
-      "host=db.example.com port=5432 dbname='app db' " +
-        "application_name='app name'"
+      "host=db.example.com port=5432 dbname='app db' " + "application_name='app name'"
     )
-    expect(paramAdd('host=db.example.com')).toBe(
-      "host=db.example.com application_name='app name'"
-    )
+    expect(paramAdd('host=db.example.com')).toBe("host=db.example.com application_name='app name'")
   })
 })

@@ -26,23 +26,11 @@ const WORKTREE_ROOT = join(import.meta.dirname, '..'),
     join(WORKTREE_ROOT, '..', '..', '..', 'db', 'pg'),
     join(WORKTREE_ROOT, 'pg')
   ].filter(Boolean),
-  PG_ROOT_ = PG_CANDIDATE_LI.find((dir) =>
-    existsSync(join(dir, 'src/backend/utils/errcodes.txt'))
-  ),
+  PG_ROOT_ = PG_CANDIDATE_LI.find((dir) => existsSync(join(dir, 'src/backend/utils/errcodes.txt'))),
   ERRCODES_REL = 'src/backend/utils/errcodes.txt',
   BACKEND_REL = 'src/backend',
   OUTPUT_PATH = join(import.meta.dirname, 'pg_errcodes.json'),
-  PG_ERR_GEN_DIR = join(
-    WORKTREE_ROOT,
-    '..',
-    '..',
-    'anydb',
-    'db',
-    'pg',
-    'err',
-    'src',
-    'pg_err_gen'
-  ),
+  PG_ERR_GEN_DIR = join(WORKTREE_ROOT, '..', '..', 'anydb', 'db', 'pg', 'err', 'src', 'pg_err_gen'),
   PG_ERR_TABLE_PATH = join(
     WORKTREE_ROOT,
     '..',
@@ -62,10 +50,7 @@ const WORKTREE_ROOT = join(import.meta.dirname, '..'),
     'command cannot affect row a second time'
   ],
   // The shared crate owns these SQLSTATE literals.
-  BASE_SQLSTATE_LI = [
-    'SQLSTATE_OUT_OF_MEMORY',
-    'SQLSTATE_STATEMENT_TOO_COMPLEX'
-  ],
+  BASE_SQLSTATE_LI = ['SQLSTATE_OUT_OF_MEMORY', 'SQLSTATE_STATEMENT_TOO_COMPLEX'],
   // The same template can be raised at different elevels; `ERROR` is the one
   // regression output normally observes, so it wins ties.
   levelRank = (level) =>
@@ -82,8 +67,7 @@ const WORKTREE_ROOT = join(import.meta.dirname, '..'),
     /%[-+ #0']*(?:\*|\d+)?(?:\.(?:\*|\d+))?(?:hh|h|ll|l|j|z|t|L)?[diouxXfFeEgGaAcspPm]/g,
   REGEXP_SPECIAL_RE = /[.*+?^${}()|[\]\\]/g
 
-if (!PG_ROOT_)
-  throw new Error('cannot locate PostgreSQL source (set PG_SOURCE)')
+if (!PG_ROOT_) throw new Error('cannot locate PostgreSQL source (set PG_SOURCE)')
 
 const C_ESCAPE = {
     n: '\n',
@@ -140,12 +124,7 @@ const C_ESCAPE = {
         if (next === 'x') {
           let k = j + 2,
             hex = ''
-          while (
-            k < text.length &&
-            hex.length < 2 &&
-            /[0-9a-fA-F]/.test(text[k])
-          )
-            hex += text[k++]
+          while (k < text.length && hex.length < 2 && /[0-9a-fA-F]/.test(text[k])) hex += text[k++]
           if (hex) {
             out += String.fromCharCode(Number.parseInt(hex, 16))
             j = k
@@ -155,8 +134,7 @@ const C_ESCAPE = {
         if (next >= '0' && next <= '7') {
           let k = j + 1,
             oct = ''
-          while (k < text.length && oct.length < 3 && /[0-7]/.test(text[k]))
-            oct += text[k++]
+          while (k < text.length && oct.length < 3 && /[0-7]/.test(text[k])) oct += text[k++]
           out += String.fromCharCode(Number.parseInt(oct, 8))
           j = k
           continue
@@ -388,18 +366,16 @@ const C_ESCAPE = {
         { inner, end } = readBalanced(text, open),
         code_match = /\berrcode\s*\(\s*(ERRCODE_[A-Z0-9_]+)\s*\)/.exec(inner)
       if (code_match) {
-        const level_match =
-            /^\s*(ERROR|FATAL|PANIC|WARNING|NOTICE|INFO|LOG|DEBUG[1-5]?)\b/.exec(
-              inner
-            ),
+        const level_match = /^\s*(ERROR|FATAL|PANIC|WARNING|NOTICE|INFO|LOG|DEBUG[1-5]?)\b/.exec(
+            inner
+          ),
           level = level_match ? level_match[1] : '',
           msg_re = /\berrmsg(?:_plural|_internal)?\s*\(/g
         let msg
         while ((msg = msg_re.exec(inner))) {
           const arg = readBalanced(inner, msg.index + msg[0].length - 1),
             raw_li = firstCStringLi(arg.inner)
-          for (const raw of raw_li)
-            out_li.push({ macro: code_match[1], raw, level })
+          for (const raw of raw_li) out_li.push({ macro: code_match[1], raw, level })
           msg_re.lastIndex = arg.end
         }
       }
@@ -425,8 +401,7 @@ const C_ESCAPE = {
         previous.hits += 1
         const previous_better =
           levelRank(previous.level) < levelRank(pair.level) ||
-          (levelRank(previous.level) === levelRank(pair.level) &&
-            previous.macro <= pair.macro)
+          (levelRank(previous.level) === levelRank(pair.level) && previous.macro <= pair.macro)
         if (!previous_better) {
           previous.macro = pair.macro
           previous.level = pair.level ?? ''
@@ -469,21 +444,14 @@ const C_ESCAPE = {
   },
   // Stable key order keeps `git diff` empty when PostgreSQL does not change.
   sortObject = (object) =>
-    Object.fromEntries(
-      Object.entries(object).sort(([left], [right]) => cmpStr(left, right))
-    ),
+    Object.fromEntries(Object.entries(object).sort(([left], [right]) => cmpStr(left, right))),
   sync = async () => {
     const err_text = readFileSync(join(PG_ROOT_, ERRCODES_REL), 'utf8'),
-      { entry_li, macro_to_sqlstate, sqlstate_to_info } =
-        parseErrcodes(err_text),
+      { entry_li, macro_to_sqlstate, sqlstate_to_info } = parseErrcodes(err_text),
       pair_li = []
     for (const path of listSourceFile(join(PG_ROOT_, BACKEND_REL)))
       pair_li.push(...scanCFile(readFileSync(path, 'utf8')))
-    const errmsg_rules = buildErrmsgRules(
-      pair_li,
-      macro_to_sqlstate,
-      sqlstate_to_info
-    )
+    const errmsg_rules = buildErrmsgRules(pair_li, macro_to_sqlstate, sqlstate_to_info)
     return {
       pg_version: pgVersion(),
       errcode_cnt: entry_li.length,
@@ -534,10 +502,7 @@ const C_ESCAPE = {
     for (const entry of state_li) {
       if (!entry.spec_name) continue
       const previous = condition_map.get(entry.spec_name)
-      if (
-        !previous ||
-        severity_rank[entry.severity] < severity_rank[previous.severity]
-      )
+      if (!previous || severity_rank[entry.severity] < severity_rank[previous.severity])
         condition_map.set(entry.spec_name, entry)
     }
     const condition_li = [...condition_map.values()].sort((left, right) =>
@@ -601,19 +566,11 @@ const C_ESCAPE = {
     }
   },
   renderPgErrRs = (err_data) => {
-    const {
-        macro_li,
-        condition_li,
-        exact_li,
-        ordered_li,
-        bucket_range_li,
-        any_start
-      } = pgErrCatalogue(err_data),
+    const { macro_li, condition_li, exact_li, ordered_li, bucket_range_li, any_start } =
+        pgErrCatalogue(err_data),
       shard_split = (item_li) => {
         const size = Math.ceil(item_li.length / 3)
-        return [0, 1, 2].map((index) =>
-          item_li.slice(index * size, (index + 1) * size)
-        )
+        return [0, 1, 2].map((index) => item_li.slice(index * size, (index + 1) * size))
       },
       exact_shard_li = shard_split(exact_li),
       tpl_shard_li = shard_split(ordered_li),
@@ -647,9 +604,7 @@ const C_ESCAPE = {
         ? `SQLSTATE \`${entry.spec_name}\`.`
         : 'SQLSTATE without a PL/pgSQL condition name.'
       constant_line_li.push(`/// ${doc}`)
-      constant_line_li.push(
-        `pub const ${name}: &str = ${rustStr(entry.sqlstate)};`
-      )
+      constant_line_li.push(`pub const ${name}: &str = ${rustStr(entry.sqlstate)};`)
     }
     file_map['constant.rs'] = constant_line_li.join('\n') + '\n'
 
@@ -662,8 +617,7 @@ const C_ESCAPE = {
       '#[rustfmt::skip]',
       'pub(super) const PG_ERR_CONDITION_LI: &[(&str, &str)] = &[',
       ...condition_li.map(
-        (entry) =>
-          `  (${rustStr(entry.spec_name)}, ${rustStr(entry.sqlstate)}),`
+        (entry) => `  (${rustStr(entry.spec_name)}, ${rustStr(entry.sqlstate)}),`
       ),
       '];',
       '',
@@ -885,8 +839,7 @@ const C_ESCAPE = {
           `/// Catalogue shard \`${upper}\`.`,
           `const EXACT_${upper}: &[(&str, &str)] = &[`,
           ...exact_shard_li[index].map(
-            (rule) =>
-              `  (${rustStr(rule.template)}, ${rustStr(rule.sqlstate)}),`
+            (rule) => `  (${rustStr(rule.template)}, ${rustStr(rule.sqlstate)}),`
           ),
           '];'
         ],
@@ -907,10 +860,7 @@ const C_ESCAPE = {
   // Shared SQLSTATE table emitted into `core/base` so the plugin layer
   // reaches it without depending on the PostgreSQL dialect crate.
   renderPgErrTable = (err_data) => {
-    const {
-        state_li,
-        severity_name
-      } = pgErrCatalogue(err_data),
+    const { state_li, severity_name } = pgErrCatalogue(err_data),
       table_line_li = [
         '//! Sorted SQLSTATE catalogue with an O(1) class index.',
         '//!',
@@ -1032,9 +982,7 @@ const C_ESCAPE = {
   // struct stay private.
   renderPgErrApi = (err_data) => {
     const macro_li = Object.keys(err_data.macro_to_sqlstate ?? {}).sort(cmpStr)
-    const name_li = macro_li.map(
-      (macro) => `SQLSTATE_${macro.replace(/^ERRCODE_/, '')}`
-    )
+    const name_li = macro_li.map((macro) => `SQLSTATE_${macro.replace(/^ERRCODE_/, '')}`)
     const head_li = [
       '// Explicit SQLSTATE re-export surface.',
       '// Generated by `tool/pgErrSync.js`; do not edit by hand.',
@@ -1081,28 +1029,13 @@ if (import.meta.main) {
     writeFileSync(OUTPUT_PATH, JSON.stringify(err_data, null, 2) + '\n')
     let rust_note = ''
     if (option.write_rust) {
-      for (const [file_name, file_text] of Object.entries(
-        renderPgErrRs(err_data)
-      ))
+      for (const [file_name, file_text] of Object.entries(renderPgErrRs(err_data)))
         writeFileSync(join(option.out, file_name), file_text)
-      const out_dir = option.out.endsWith('/')
-          ? option.out.slice(0, -1)
-          : option.out,
+      const out_dir = option.out.endsWith('/') ? option.out.slice(0, -1) : option.out,
         api_out = out_dir + '_api.rs',
         base_table =
           option.base_table ??
-          join(
-            out_dir,
-            '..',
-            '..',
-            '..',
-            '..',
-            '..',
-            'core',
-            'base',
-            'src',
-            'pg_err_table.rs'
-          )
+          join(out_dir, '..', '..', '..', '..', '..', 'core', 'base', 'src', 'pg_err_table.rs')
       writeFileSync(api_out, renderPgErrApi(err_data))
       writeFileSync(base_table, renderPgErrTable(err_data))
       rust_note =

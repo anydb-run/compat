@@ -1,29 +1,19 @@
 import { describe, expect, test } from 'bun:test'
 import { dsnEndpoint } from '../../lib/daemon.js'
-import {
-  configResolve,
-  logPathOf,
-  oracleConfigGen,
-  parse,
-  sqlancerLogPathOf
-} from './run.js'
+import { configResolve, logPathOf, oracleConfigGen, parse, sqlancerLogPathOf } from './run.js'
 
 const configOf = (arg_li, env = {}) => configResolve(parse(arg_li), env)
 
 describe('sqlancer DSN endpoint parsing', () => {
   test('key-value DSNs expose their host and port', () => {
-    expect(
-      dsnEndpoint('host=10.0.0.5 port=6432 user=anydb dbname=anydb')
-    ).toEqual({
+    expect(dsnEndpoint('host=10.0.0.5 port=6432 user=anydb dbname=anydb')).toEqual({
       host: '10.0.0.5',
       port: '6432'
     })
   })
 
   test('URI DSNs expose their host and port', () => {
-    expect(
-      dsnEndpoint('postgresql://anydb:secret@db.example.com:6543/anydb')
-    ).toEqual({
+    expect(dsnEndpoint('postgresql://anydb:secret@db.example.com:6543/anydb')).toEqual({
       host: 'db.example.com',
       port: '6543'
     })
@@ -117,19 +107,14 @@ describe('sqlancer build and endpoint resolution', () => {
   })
 
   test('an external DSN supplies the user, password and database', () => {
-    expect(
-      configOf(['--dsn', 'postgresql://alice:p%20w@db.example.com:6543/app'])
-    ).toMatchObject({
+    expect(configOf(['--dsn', 'postgresql://alice:p%20w@db.example.com:6543/app'])).toMatchObject({
       user: 'alice',
       password: 'p w',
       db: 'app',
       external: true
     })
     expect(
-      configOf([
-        '--dsn',
-        'host=10.0.0.5 port=6432 user=bob password=pw dbname=testdb'
-      ])
+      configOf(['--dsn', 'host=10.0.0.5 port=6432 user=bob password=pw dbname=testdb'])
     ).toMatchObject({ user: 'bob', password: 'pw', db: 'testdb' })
   })
 
@@ -164,9 +149,7 @@ describe('sqlancer build and endpoint resolution', () => {
   })
 
   test('SQLANCER_JAR and --sqlancer-jar select the upstream binary', () => {
-    expect(configOf([], { SQLANCER_JAR: '/opt/sqlancer.jar' }).jar).toBe(
-      '/opt/sqlancer.jar'
-    )
+    expect(configOf([], { SQLANCER_JAR: '/opt/sqlancer.jar' }).jar).toBe('/opt/sqlancer.jar')
     expect(
       configOf(['--sqlancer-jar', '/opt/flag.jar'], {
         SQLANCER_JAR: '/opt/env.jar'
@@ -188,10 +171,7 @@ describe('sqlancer build and endpoint resolution', () => {
   })
 
   test('upstream oracle configurations stay bounded and real', () => {
-    expect(oracleConfigGen('mixed')).toEqual([
-      'PQS,NOREC',
-      'PQS,QUERY_PARTITIONING'
-    ])
+    expect(oracleConfigGen('mixed')).toEqual(['PQS,NOREC', 'PQS,QUERY_PARTITIONING'])
     expect(oracleConfigGen('norec')).toEqual(['PQS,NOREC'])
     expect(oracleConfigGen('tlp')).toEqual(['PQS,QUERY_PARTITIONING'])
     expect(oracleConfigGen('pqs')).toEqual(['PQS'])

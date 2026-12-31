@@ -27,12 +27,8 @@ describe('umami migration configuration', () => {
   test('the copied schema only changes the generator output', () => {
     const rewritten = generatorOutputRewrite(SCHEMA)
     expect(rewritten).toContain(`output   = "${GENERATOR_OUTPUT}"`)
-    expect(rewritten.replace(GENERATOR_OUTPUT, '../src/generated/prisma')).toBe(
-      SCHEMA
-    )
-    expect(() => generatorOutputRewrite('model User {}')).toThrow(
-      'generator client output'
-    )
+    expect(rewritten.replace(GENERATOR_OUTPUT, '../src/generated/prisma')).toBe(SCHEMA)
+    expect(() => generatorOutputRewrite('model User {}')).toThrow('generator client output')
   })
 
   test('database names are restricted to plain identifiers', () => {
@@ -48,21 +44,18 @@ describe('umami migration configuration', () => {
   })
 
   test('a DSN database is replaced and keyword form becomes a URI', () => {
-    expect(
-      dsnUriBuild('postgres://anydb:secret@host:5432/anydb', 'umami')
-    ).toBe('postgres://anydb:secret@host:5432/umami')
+    expect(dsnUriBuild('postgres://anydb:secret@host:5432/anydb', 'umami')).toBe(
+      'postgres://anydb:secret@host:5432/umami'
+    )
     expect(
       dsnUriBuild('host=h user=anydb password=pw dbname=anydb', 'umami', {
         host: 'h',
         port: '5432'
       })
     ).toBe('postgres://anydb:pw@h:5432/umami?sslmode=prefer')
-    expect(
-      dsnUriBuild(
-        'host=h port=6432 user=anydb password=pw sslmode=require',
-        'umami'
-      )
-    ).toBe('postgres://anydb:pw@h:6432/umami?sslmode=require')
+    expect(dsnUriBuild('host=h port=6432 user=anydb password=pw sslmode=require', 'umami')).toBe(
+      'postgres://anydb:pw@h:6432/umami?sslmode=require'
+    )
   })
 
   test('local defaults target the dedicated umami database', () => {
@@ -74,10 +67,7 @@ describe('umami migration configuration', () => {
   })
 
   test('an external DSN derives the target URL and admin database', () => {
-    const cfg = configResolve(
-      parse(['--dsn', 'postgres://anydb:secret@db:5432/anydb']),
-      {}
-    )
+    const cfg = configResolve(parse(['--dsn', 'postgres://anydb:secret@db:5432/anydb']), {})
     expect(cfg.external).toBe(true)
     expect(cfg.admin_db).toBe('postgres')
     expect(cfg.admin_dsn).toBe('postgres://anydb:secret@db:5432/postgres')
@@ -86,13 +76,8 @@ describe('umami migration configuration', () => {
 
   test('the target URL follows the local or external mode', () => {
     const local = configResolve(parse([]), {})
-    expect(targetUrl(local)).toBe(
-      'postgres://anydb:secret@127.0.0.1:5432/umami?sslmode=disable'
-    )
-    const external = configResolve(
-      parse(['--dsn', 'postgres://anydb:secret@db:5432/anydb']),
-      {}
-    )
+    expect(targetUrl(local)).toBe('postgres://anydb:secret@127.0.0.1:5432/umami?sslmode=disable')
+    const external = configResolve(parse(['--dsn', 'postgres://anydb:secret@db:5432/anydb']), {})
     expect(targetUrl(external)).toBe('postgres://anydb:secret@db:5432/umami')
   })
 
@@ -103,8 +88,6 @@ describe('umami migration configuration', () => {
     }
     expect(stamp.endsWith('/cache\n')).toBe(true)
     expect(QUERY_DEPENDENCY_LI.map(([name]) => name)).toContain('prisma')
-    expect(QUERY_DEPENDENCY_LI.map(([name]) => name)).toContain(
-      '@prisma/client'
-    )
+    expect(QUERY_DEPENDENCY_LI.map(([name]) => name)).toContain('@prisma/client')
   })
 })

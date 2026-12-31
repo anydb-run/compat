@@ -1,10 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import {
-  WriteLedger,
-  namespaceCreate,
-  scopedKey,
-  sha256Hex
-} from './ledger.js'
+import { WriteLedger, namespaceCreate, scopedKey, sha256Hex } from './ledger.js'
 import { assertClusterRun, verifyClusterRun } from './verifier.js'
 
 const buildCleanReport = () => {
@@ -157,10 +152,7 @@ describe('verifyClusterRun', () => {
 
     const res = verifyClusterRun({ ledger: ledger.snapshot() })
     expect(res.ok).toBe(false)
-    expect(res.violations.map((v) => v.code)).toEqual([
-      'missing_ack_write',
-      'missing_prefix_key'
-    ])
+    expect(res.violations.map((v) => v.code)).toEqual(['missing_ack_write', 'missing_prefix_key'])
   })
 
   test('rejects duplicate apply, stale-gen write acceptance, and aborted leak', () => {

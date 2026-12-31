@@ -22,16 +22,12 @@ import { pgadminRun } from './pgadmin_spec.js'
 export const liveRun = async ({
   host = DEFAULT_HOST,
   port = freePort(host),
-  password =
-    process.env.ANYDB_POSTGRESQL_PASSWORD ??
+  password = process.env.ANYDB_POSTGRESQL_PASSWORD ??
     process.env.ANYDB_PASSWORD ??
     DEFAULT_PASSWORD,
   build = !existsSync(DEFAULT_BIN)
 } = {}) => {
-  const log_path = join(
-      tmpdir(),
-      `anydb-pgadmin-live-${process.pid}-${port}.log`
-    ),
+  const log_path = join(tmpdir(), `anydb-pgadmin-live-${process.pid}-${port}.log`),
     ensured = await daemonEnsure({
       config: process.env.ANYDB_CONFIG,
       host,
@@ -72,9 +68,7 @@ const main = async () => {
     )
     return 1
   }
-  console.log(
-    `pgadmin live: ${report.checks.length} checks passed (${report.elapsed_ms} ms)`
-  )
+  console.log(`pgadmin live: ${report.checks.length} checks passed (${report.elapsed_ms} ms)`)
   return 0
 }
 

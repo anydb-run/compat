@@ -10,14 +10,7 @@
 // The runner fails loudly: a non-zero upstream exit, a daemon panic or an
 // unreachable endpoint is reported instead of being converted into a skip.
 
-import {
-  cpSync,
-  existsSync,
-  mkdirSync,
-  realpathSync,
-  rmSync,
-  writeFileSync
-} from 'node:fs'
+import { cpSync, existsSync, mkdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
@@ -47,8 +40,7 @@ const SQLANCER_SRC = join(REPO_ROOT, 'ref', 'suite', 'sqlancer'),
   DEFAULT_NUM_QUERIES = '200',
   DEFAULT_TIMEOUT_SECONDS = '60',
   // Per-process, per-port daemon log path.
-  logPathOf = (port) =>
-    join(tmpdir(), `anydb-sqlancer-anydbd-${process.pid}-${port}.log`),
+  logPathOf = (port) => join(tmpdir(), `anydb-sqlancer-anydbd-${process.pid}-${port}.log`),
   // One upstream log per round so a later oracle never overwrites it.
   sqlancerLogPathOf = (seed, oracle) =>
     join(
@@ -72,13 +64,11 @@ const dsnWithDb = (dsn, db) => {
   if (dsnUriCheck(dsn)) {
     const url = new URL(dsn)
     url.pathname = '/' + db
+    url.searchParams.delete('dbname')
     return url.toString()
   }
   if (/(^|\s)dbname\s*=/.test(dsn)) {
-    return dsn.replace(
-      /(^|\s)dbname\s*=\s*(?:'((?:[^'\\]|\\.)*)'|(\S+))/,
-      `$1dbname=${db}`
-    )
+    return dsn.replace(/(^|\s)dbname\s*=\s*(?:'((?:[^'\\]|\\.)*)'|(\S+))/, `$1dbname=${db}`)
   }
   return `${dsn} dbname=${db}`
 }
@@ -127,8 +117,7 @@ export const parse = (arg_li = Bun.argv.slice(2)) =>
 export const oracleConfigGen = (oracle) => ORACLE_CONFIG_MAP.get(oracle) ?? null
 
 // Connection string accepted by psql and libpq.
-const connInfo = (cfg) =>
-    cfg.dsn ?? dsnBuild(cfg.host, cfg.port, cfg.user, cfg.password, cfg.db),
+const connInfo = (cfg) => cfg.dsn ?? dsnBuild(cfg.host, cfg.port, cfg.user, cfg.password, cfg.db),
   psqlArg = (conn, sql) => [
     'psql',
     conn,
@@ -158,15 +147,11 @@ const connInfo = (cfg) =>
     const probe = await sqlRun(test_conn, 'SELECT 1', password)
     if (probe.code === 0) return
     if (!/does not exist|InvalidCatalogName|3D000/i.test(probe.stderr)) {
-      throw new Error(
-        `cannot connect to database ${test_db}: ${probe.stderr.trim()}`
-      )
+      throw new Error(`cannot connect to database ${test_db}: ${probe.stderr.trim()}`)
     }
     const created = await sqlRun(conn, `CREATE DATABASE ${test_db}`, password)
     if (created.code !== 0) {
-      throw new Error(
-        `cannot create database ${test_db}: ${created.stderr.trim()}`
-      )
+      throw new Error(`cannot create database ${test_db}: ${created.stderr.trim()}`)
     }
   },
   // Builds the upstream SQLancer jar into the untracked compat cache.
@@ -182,17 +167,12 @@ const connInfo = (cfg) =>
     mkdirSync(cache_src, { recursive: true })
     cpSync(realpathSync(SQLANCER_SRC), cache_src, {
       recursive: true,
-      filter: (src) =>
-        !src.includes('/.git') &&
-        !src.includes('/target') &&
-        !src.includes('/logs')
+      filter: (src) => !src.includes('/.git') && !src.includes('/target') && !src.includes('/logs')
     })
     // `mise` may expose an unconfigured `mvn` shim, so probe the explicit tool
     // invocation before falling back to a PATH `mvn`.
     const candidates_li = [
-      ...(Bun.which('mise')
-        ? [['mise', 'x', 'maven@3.9.16', '--', 'mvn']]
-        : []),
+      ...(Bun.which('mise') ? [['mise', 'x', 'maven@3.9.16', '--', 'mvn']] : []),
       ...(Bun.which('mvn') ? [['mvn']] : [])
     ]
     let mvn_li = null
@@ -207,9 +187,7 @@ const connInfo = (cfg) =>
       }
     }
     if (!mvn_li) {
-      throw new Error(
-        'maven is required to build ref/suite/sqlancer; install mvn or mise'
-      )
+      throw new Error('maven is required to build ref/suite/sqlancer; install mvn or mise')
     }
     const child = Bun.spawn([...mvn_li, '-B', '-DskipTests', 'package'], {
       cwd: cache_src,
@@ -217,8 +195,7 @@ const connInfo = (cfg) =>
       stderr: 'inherit'
     })
     if ((await child.exited) !== 0) throw new Error('SQLancer build failed')
-    if (!existsSync(jar))
-      throw new Error(`SQLancer build produced no ${SQLANCER_JAR_NAME}`)
+    if (!existsSync(jar)) throw new Error(`SQLancer build produced no ${SQLANCER_JAR_NAME}`)
     return jar
   },
   // Runs one upstream SQLancer configuration for one seed.
@@ -256,7 +233,7 @@ const connInfo = (cfg) =>
           '--oracle',
           oracle,
           '--connection-url',
-          `postgresql://${cfg.host}:${cfg.port}/${DEFAULT_TEST_DB}`
+          `postgresql://${cfg.host.includes(':') && !cfg.host.startsWith('[') ? `[${cfg.host}]` : cfg.host}:${cfg.port}/${DEFAULT_TEST_DB}`
         ],
         { cwd: work_dir, stdout: 'pipe', stderr: 'pipe' }
       ),
@@ -311,32 +288,19 @@ Options:
     }
     const oracle_cfg_li = oracleConfigGen(argv.oracle)
     if (oracle_cfg_li === null) {
-      console.error(
-        `unknown oracle ${argv.oracle}; expected mixed, norec, tlp or pqs`
-      )
+      console.error(`unknown oracle ${argv.oracle}; expected mixed, norec, tlp or pqs`)
       return 2
     }
     const seed = Number(argv.seed),
       seed_count = Number(argv['seed-count']),
       query_cnt = Number(argv['num-queries']),
       timeout_seconds = Number(argv['timeout-seconds'])
-    if (
-      ![seed, seed_count, query_cnt, timeout_seconds].every(Number.isInteger)
-    ) {
-      console.error(
-        'seed, seed-count, num-queries and timeout-seconds must be integers'
-      )
+    if (![seed, seed_count, query_cnt, timeout_seconds].every(Number.isInteger)) {
+      console.error('seed, seed-count, num-queries and timeout-seconds must be integers')
       return 2
     }
-    if (
-      seed_count < 1 ||
-      seed_count > 1_000 ||
-      query_cnt < 1 ||
-      timeout_seconds < 1
-    ) {
-      console.error(
-        'seed-count must be 1..1000; num-queries and timeout-seconds must be positive'
-      )
+    if (seed_count < 1 || seed_count > 1_000 || query_cnt < 1 || timeout_seconds < 1) {
+      console.error('seed-count must be 1..1000; num-queries and timeout-seconds must be positive')
       return 2
     }
     const seed_li = seedListGen(seed, seed_count)
@@ -379,6 +343,10 @@ Options:
         password,
         db: DEFAULT_TEST_DB
       })
+    if (cfg.jar !== undefined && !existsSync(cfg.jar)) {
+      console.error(`SQLancer jar not found: ${cfg.jar}`)
+      return 1
+    }
     let daemon = null
     const unbind = daemonSignalBind(() => daemon)
     try {
@@ -395,14 +363,11 @@ Options:
         })
       ).daemon
 
-      let jar_path =
-        cfg.jar ?? (argv['no-sqlancer-build'] ? null : await sqlancerJarBuild())
+      let jar_path = cfg.jar ?? (argv['no-sqlancer-build'] ? null : await sqlancerJarBuild())
       if (jar_path === null) {
         const cached = join(SQLANCER_CACHE, 'src', 'target', SQLANCER_JAR_NAME)
         if (!existsSync(cached)) {
-          console.error(
-            'no cached SQLancer jar; drop --no-sqlancer-build or pass --sqlancer-jar'
-          )
+          console.error('no cached SQLancer jar; drop --no-sqlancer-build or pass --sqlancer-jar')
           return 1
         }
         jar_path = cached
@@ -419,14 +384,7 @@ Options:
             break
           }
           console.log(`upstream seed ${item} oracle ${oracle}`)
-          const out = await upstreamRun(
-              jar_path,
-              cfg,
-              item,
-              oracle,
-              query_cnt,
-              timeout_seconds
-            ),
+          const out = await upstreamRun(jar_path, cfg, item, oracle, query_cnt, timeout_seconds),
             upstream_log = sqlancerLogPathOf(item, oracle)
           writeFileSync(upstream_log, out.stdout + out.stderr)
           if (out.code !== 0) {
@@ -439,8 +397,7 @@ Options:
           if (argv.verbose) console.log(out.stdout.trim())
         }
       }
-      if (daemon)
-        failed = failed || daemonCrashIn(await daemonLogText(log_path))
+      if (daemon) failed = failed || daemonCrashIn(await daemonLogText(log_path))
       if (failed) {
         console.error(`sqlancer replay failed: ${failed}`)
         return 1

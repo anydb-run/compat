@@ -9,17 +9,18 @@
     "test:valkey": "bun lib/testRunner.js valkey",
     "test:oracle": "bun lib/testRunner.js oracle",
     "test:s3": "bun lib/testRunner.js s3",
+    "test:cluster": "bun lib/testRunner.js cluster",
     "test:sqlancer": "bun lib/testRunner.js pg/sqlancer",
     "test:sqlsmith": "bun lib/testRunner.js pg/sqlsmith",
     "test:sqllogictest": "bun lib/testRunner.js pg/sqllogictest"
+  },
+  "dependencies": {
+    "@1-/read": "^0.1.1",
+    "zx": "^8.8.5"
   },
   "devDependencies": {
     "@1-/mdt": "^0.1.14",
     "pgsql-parser": "^18.4.9",
     "yargs": "^18.2.0"
-  },
-  "dependencies": {
-    "@1-/read": "^0.1.1",
-    "zx": "^8.8.5"
   }
 }

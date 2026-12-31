@@ -1,11 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { HASH_SIP24 } from './canonical.js'
-import {
-  chunkValidate,
-  compareTable,
-  compareTableKeyset,
-  tableMetaLoad
-} from './verify.js'
+import { chunkValidate, compareTable, compareTableKeyset, tableMetaLoad } from './verify.js'
 
 const csvCell = (value) => {
     if (value === null) return ''
@@ -24,15 +19,12 @@ const csvCell = (value) => {
     if (numericType(type)) {
       const left_num = Number(left),
         right_num = Number(right)
-      if (Number.isFinite(left_num) && Number.isFinite(right_num))
-        return left_num - right_num
+      if (Number.isFinite(left_num) && Number.isFinite(right_num)) return left_num - right_num
     }
     return left < right ? -1 : left > right ? 1 : 0
   },
   parseKeyList = (text) =>
-    [...text.matchAll(/'((?:[^']|'')*)'/g)].map((match) =>
-      match[1].replaceAll("''", "'")
-    ),
+    [...text.matchAll(/'((?:[^']|'')*)'/g)].map((match) => match[1].replaceAll("''", "'")),
   fakeTarget = (label, column_li, pk_li, row_li) => {
     const columnAt = (name) => column_li.findIndex(([col]) => col === name),
       pkValueLi = (row) => pk_li.map((name) => row[columnAt(name)]),
@@ -44,14 +36,11 @@ const csvCell = (value) => {
         }
         return 0
       },
-      sorted = [...row_li].sort((left, right) =>
-        pkCompare(pkValueLi(left), pkValueLi(right))
-      )
+      sorted = [...row_li].sort((left, right) => pkCompare(pkValueLi(left), pkValueLi(right)))
     return {
       label,
       execRows: async (sql) => {
-        if (sql.includes('format_type'))
-          return column_li.map(([name, type]) => [name, type])
+        if (sql.includes('format_type')) return column_li.map(([name, type]) => [name, type])
         if (sql.includes('pg_index')) {
           const indkey = pk_li
               .map((name) => column_li.findIndex(([col]) => col === name) + 1)
@@ -101,10 +90,7 @@ const csvCell = (value) => {
 
 describe('table metadata', () => {
   test('loads columns and the primary-key order', async () => {
-    const meta = await tableMetaLoad(
-      fakeTarget('t', COLUMNS, ['id'], []),
-      'public.t'
-    )
+    const meta = await tableMetaLoad(fakeTarget('t', COLUMNS, ['id'], []), 'public.t')
     expect(meta.column_li).toEqual([
       { name: 'id', type: 'bigint' },
       { name: 'amount', type: 'numeric(20,4)' },
@@ -114,9 +100,9 @@ describe('table metadata', () => {
   })
 
   test('rejects a table without a primary key', async () => {
-    await expect(
-      tableMetaLoad(fakeTarget('t', COLUMNS, [], []), 'public.t')
-    ).rejects.toThrow('no primary key')
+    await expect(tableMetaLoad(fakeTarget('t', COLUMNS, [], []), 'public.t')).rejects.toThrow(
+      'no primary key'
+    )
   })
 })
 
@@ -130,19 +116,17 @@ describe('chunk validation', () => {
 
   test('rejects NaN, non-numbers, floats and non-positive values', () => {
     for (const value of [NaN, Infinity, 0, -1, 1.5, '1.5', '', '  ', 'abc'])
-      expect(() => chunkValidate(value)).toThrow(
-        'chunk must be a positive integer'
-      )
+      expect(() => chunkValidate(value)).toThrow('chunk must be a positive integer')
   })
 
   test('compareTable and compareTableKeyset reject a bad chunk before SQL', async () => {
     const target = fakeTarget('src', COLUMNS, ['id'], rowLi(1))
-    await expect(
-      compareTable(target, target, 'public.t', { chunk: 0 })
-    ).rejects.toThrow('chunk must be a positive integer')
-    await expect(
-      compareTableKeyset(target, target, 'public.t', { chunk: 'abc' })
-    ).rejects.toThrow('chunk must be a positive integer')
+    await expect(compareTable(target, target, 'public.t', { chunk: 0 })).rejects.toThrow(
+      'chunk must be a positive integer'
+    )
+    await expect(compareTableKeyset(target, target, 'public.t', { chunk: 'abc' })).rejects.toThrow(
+      'chunk must be a positive integer'
+    )
   })
 })
 

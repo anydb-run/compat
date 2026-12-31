@@ -35,10 +35,8 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
   // One statement failure is fatal unless it is an idempotent fixture retry.
   fixtureIgnore = (stmt, error) => {
     const message = String(error.message ?? error)
-    if (stmt.startsWith('CREATE ROLE') && message.includes('already exists'))
-      return true
-    if (stmt.startsWith('DROP ') && message.includes('does not exist'))
-      return true
+    if (stmt.startsWith('CREATE ROLE') && message.includes('already exists')) return true
+    if (stmt.startsWith('DROP ') && message.includes('does not exist')) return true
     if (
       (stmt.startsWith('GRANT ') || stmt.startsWith('CREATE POLICY')) &&
       (message.includes('already exists') || message.includes('duplicate'))
@@ -55,9 +53,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
         await sql.unsafe(stmt)
       } catch (error) {
         if (fixtureIgnore(stmt, error)) continue
-        throw new Error(
-          `fixture statement failed: ${stmt.slice(0, 120)}\n${error.message}`
-        )
+        throw new Error(`fixture statement failed: ${stmt.slice(0, 120)}\n${error.message}`)
       }
     }
   },
@@ -84,9 +80,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
     }
   },
   tableOf = (schema, name) =>
-    schema.dbTables.find(
-      ([qi]) => qi.qiSchema === 'public' && qi.qiName === name
-    )?.[1],
+    schema.dbTables.find(([qi]) => qi.qiSchema === 'public' && qi.qiName === name)?.[1],
   relCheck = (schema, table, foreign, tag) =>
     schema.dbRelationships.some(([, rel_li]) =>
       rel_li.some((rel) => {
@@ -100,12 +94,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
     )
 
 const schemaCheck = (schema) => {
-  for (const key of [
-    'dbTables',
-    'dbRelationships',
-    'dbRoutines',
-    'dbTimezones'
-  ]) {
+  for (const key of ['dbTables', 'dbRelationships', 'dbRoutines', 'dbTimezones']) {
     assert.ok(Array.isArray(schema[key]), `${key} must be an array`)
   }
   const authors = tableOf(schema, 'authors'),
@@ -118,11 +107,7 @@ const schemaCheck = (schema) => {
   assert.equal(books.tableColumns.price.colType, 'numeric')
   assert.equal(books.tableColumns.price.colNominalType, 'numeric(10,2)')
   assert.equal(books.tableColumns.labels.colType, 'text[]')
-  assert.deepEqual(books.tableColumns.status.colEnum, [
-    'draft',
-    'published',
-    'archived'
-  ])
+  assert.deepEqual(books.tableColumns.status.colEnum, ['draft', 'published', 'archived'])
   assert.equal(view.tableIsView, true)
   assert.equal(books.tableUpdatable, true)
   assert.ok(
@@ -175,10 +160,12 @@ const httpJson = async (path, init = {}, status = 200) => {
   readyWait = async (child) => {
     const deadline = Date.now() + READY_TIMEOUT_MS
     for (;;) {
-      if (await fetch(ADMIN_BASE + READY_PATH).then(
-        (r) => r.ok,
-        () => false
-      ))
+      if (
+        await fetch(ADMIN_BASE + READY_PATH).then(
+          (r) => r.ok,
+          () => false
+        )
+      )
         return
       if (child.exitCode !== null) {
         throw new Error('postgrest exited before becoming ready')
@@ -208,14 +195,7 @@ const configPhase = async () => {
   openApiPhase = async () => {
     const spec = await httpJson('/')
     assert.ok(spec.swagger || spec.openapi, 'OpenAPI version field is missing')
-    for (const path of [
-      '/books',
-      '/authors',
-      '/tags',
-      '/notes',
-      '/rpc/echo_int',
-      '/rpc/whoami'
-    ]) {
+    for (const path of ['/books', '/authors', '/tags', '/notes', '/rpc/echo_int', '/rpc/whoami']) {
       assert.ok(spec.paths[path], `OpenAPI path ${path} is missing`)
     }
     console.log('OpenAPI ok')
@@ -265,19 +245,19 @@ const configPhase = async () => {
   crudPhase = async () => {
     const auth = bearer(roleToken(JWT_SECRET, API_ROLE, 'alice')),
       created = await httpRaw(
-      '/books',
-      {
-        method: 'POST',
-        headers: headers({ ...auth, Prefer: 'return=headers-only' }),
-        body: JSON.stringify({
-          author_id: 1,
-          title: 'Inserted Book',
-          price: 7.25,
-          status: 'draft'
-        })
-      },
-      201
-    )
+        '/books',
+        {
+          method: 'POST',
+          headers: headers({ ...auth, Prefer: 'return=headers-only' }),
+          body: JSON.stringify({
+            author_id: 1,
+            title: 'Inserted Book',
+            price: 7.25,
+            status: 'draft'
+          })
+        },
+        201
+      )
     const location = created.headers.get('location')
     assert.ok(location && location.includes('/books?id=eq.'), 'Location is missing')
     const row = (await httpJson(location.slice(location.indexOf('/books'))))[0]
@@ -420,9 +400,7 @@ const configPhase = async () => {
     const admin = sqlOpen(),
       listen = sqlOpen()
     try {
-      await admin.unsafe(
-        'CREATE TABLE IF NOT EXISTS reload_probe (id int PRIMARY KEY)'
-      )
+      await admin.unsafe('CREATE TABLE IF NOT EXISTS reload_probe (id int PRIMARY KEY)')
       await admin.unsafe('GRANT SELECT ON reload_probe TO web_anon')
       const before = await httpRaw('/reload_probe')
       assert.equal(before.status, 404)

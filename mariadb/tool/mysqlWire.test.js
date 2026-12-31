@@ -1,11 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import {
-  columnParse,
-  errParse,
-  lenencInt,
-  lenencRead,
-  okParse
-} from './mysqlWire.js'
+import { columnParse, errParse, lenencInt, lenencRead, okParse } from './mysqlWire.js'
 
 const enc = (value) => {
   const buffer = Buffer.from(value)

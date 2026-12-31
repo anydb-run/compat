@@ -51,8 +51,7 @@ export const projectCopy = () => {
     /(generator\s+client\s*\{[^}]*?output\s*=\s*)"[^"]*"/,
     `$1"${GENERATOR_OUTPUT}"`
   )
-  if (rewritten === schema)
-    throw new Error('schema.prisma has no generator client output line')
+  if (rewritten === schema) throw new Error('schema.prisma has no generator client output line')
   writeFileSync(SCHEMA_PATH, rewritten)
   writeFileSync(CONFIG_WRITE_PATH, PRISMA_CONFIG_TEXT)
   return PRISMA_CLI_PATH
@@ -60,8 +59,7 @@ export const projectCopy = () => {
 
 // Bun's global package cache, honouring the documented override.
 const bunCacheDir = () => {
-  if (process.env.BUN_INSTALL_CACHE_DIR)
-    return process.env.BUN_INSTALL_CACHE_DIR
+  if (process.env.BUN_INSTALL_CACHE_DIR) return process.env.BUN_INSTALL_CACHE_DIR
   const child = Bun.spawnSync([process.execPath, 'pm', 'cache'], {
     stdout: 'pipe',
     stderr: 'ignore'
@@ -73,9 +71,7 @@ const bunCacheDir = () => {
 // Parses a cached package version into comparable numeric fields.
 const versionParse = (text) => {
   const match = /^(\d+)\.(\d+)\.(\d+)/.exec(text)
-  return match
-    ? [Number(match[1]), Number(match[2]), Number(match[3])]
-    : null
+  return match ? [Number(match[1]), Number(match[2]), Number(match[3])] : null
 }
 
 const versionCompare = (left, right) => {
@@ -99,15 +95,12 @@ const packageDirList = (cache_dir, name) => {
     }
   } else {
     for (const entry of readdirSync(cache_dir)) {
-      if (entry === name || entry.startsWith(name + '@'))
-        dir_li.push(join(cache_dir, entry))
+      if (entry === name || entry.startsWith(name + '@')) dir_li.push(join(cache_dir, entry))
     }
   }
   return dir_li
     .map((path) => (existsSync(path) ? realpathSync(path) : ''))
-    .filter(
-      (path) => path && existsSync(join(path, 'package.json'))
-    )
+    .filter((path) => path && existsSync(join(path, 'package.json')))
 }
 
 // Picks the cached version satisfying a dependency range.
@@ -121,9 +114,7 @@ const packageSelect = (cache_dir, name, range) => {
     .filter(Boolean)
     .sort((left, right) => versionCompare(left.version, right.version))
   if (candidate_li.length === 0) return null
-  const match = /^([\^~]|>=|>|=|<|<=)?\s*v?(\d+)\.(\d+)\.(\d+)/.exec(
-    range.trim()
-  )
+  const match = /^([\^~]|>=|>|=|<|<=)?\s*v?(\d+)\.(\d+)\.(\d+)/.exec(range.trim())
   if (!match) return candidate_li.at(-1)
   const op = match[1] ?? '=',
     want = [Number(match[2]), Number(match[3]), Number(match[4])],
@@ -131,20 +122,11 @@ const packageSelect = (cache_dir, name, range) => {
       const cmp = versionCompare(item.version, want)
       if (op === '^') {
         if (want[0] > 0) return item.version[0] === want[0] && cmp >= 0
-        if (want[1] > 0)
-          return (
-            item.version[0] === 0 &&
-            item.version[1] === want[1] &&
-            cmp >= 0
-          )
+        if (want[1] > 0) return item.version[0] === 0 && item.version[1] === want[1] && cmp >= 0
         return cmp === 0
       }
       if (op === '~') {
-        return (
-          item.version[0] === want[0] &&
-          item.version[1] === want[1] &&
-          cmp >= 0
-        )
+        return item.version[0] === want[0] && item.version[1] === want[1] && cmp >= 0
       }
       if (op === '>=') return cmp >= 0
       if (op === '>') return cmp > 0
@@ -188,17 +170,11 @@ const nodeModulesBuild = (dep_li) => {
     const target = join(NODE_MODULES_DIR, name)
     mkdirSync(join(target, '..'), { recursive: true })
     cpSync(chosen.path, target, { recursive: true, symlinks: true })
-    const info = JSON.parse(
-      readFileSync(join(chosen.path, 'package.json'), 'utf8')
-    )
-    for (const [dep_name, dep_range] of Object.entries(
-      info.dependencies ?? {}
-    )) {
+    const info = JSON.parse(readFileSync(join(chosen.path, 'package.json'), 'utf8'))
+    for (const [dep_name, dep_range] of Object.entries(info.dependencies ?? {})) {
       pending_li.push([dep_name, dep_range, false])
     }
-    for (const [dep_name, dep_range] of Object.entries(
-      info.optionalDependencies ?? {}
-    )) {
+    for (const [dep_name, dep_range] of Object.entries(info.optionalDependencies ?? {})) {
       pending_li.push([dep_name, dep_range, true])
     }
   }
@@ -227,11 +203,8 @@ export const prismaEnsure = (cli = PRISMA_CLI_PATH) => {
     if (!existsSync(cli)) throw new Error(`Prisma CLI is missing: ${cli}`)
     return cli
   }
-  const stamp = existsSync(STAMP_PATH)
-    ? readFileSync(STAMP_PATH, 'utf8')
-    : ''
-  if (existsSync(PRISMA_CLI_PATH) && stamp.startsWith(PRISMA_VERSION + '\n'))
-    return PRISMA_CLI_PATH
+  const stamp = existsSync(STAMP_PATH) ? readFileSync(STAMP_PATH, 'utf8') : ''
+  if (existsSync(PRISMA_CLI_PATH) && stamp.startsWith(PRISMA_VERSION + '\n')) return PRISMA_CLI_PATH
   if (!existsSync(SCHEMA_PATH)) projectCopy()
   packageWrite([['prisma', PRISMA_VERSION]])
   nodeModulesBuild([['prisma', PRISMA_VERSION]])
@@ -257,8 +230,7 @@ const bunInstall = async () => {
     stderr: 'inherit'
   })
   const code = await child.exited
-  if (code !== 0)
-    throw new Error(`bun install failed with exit code ${code}`)
+  if (code !== 0) throw new Error(`bun install failed with exit code ${code}`)
 }
 
 // Generates the Prisma client the upstream `@/generated/prisma/client` alias
@@ -266,18 +238,14 @@ const bunInstall = async () => {
 const prismaGenerate = async (cli, url) => {
   const runtime = Bun.which('node') ?? process.execPath
   console.log('generating the Prisma client')
-  const child = Bun.spawn(
-    [runtime, cli, 'generate', '--schema', SCHEMA_PATH],
-    {
-      cwd: CACHE_DIR,
-      env: { ...process.env, DATABASE_URL: url },
-      stdout: 'inherit',
-      stderr: 'inherit'
-    }
-  )
+  const child = Bun.spawn([runtime, cli, 'generate', '--schema', SCHEMA_PATH], {
+    cwd: CACHE_DIR,
+    env: { ...process.env, DATABASE_URL: url },
+    stdout: 'inherit',
+    stderr: 'inherit'
+  })
   const code = await child.exited
-  if (code !== 0)
-    throw new Error(`prisma generate failed with exit code ${code}`)
+  if (code !== 0) throw new Error(`prisma generate failed with exit code ${code}`)
 }
 
 // Prepares the runtime closure and generated client for the query suite.
@@ -285,9 +253,7 @@ export const queryPrepare = async (url, cli = PRISMA_CLI_PATH, copy = true) => {
   mkdirSync(CACHE_DIR, { recursive: true })
   if (copy) projectCopy()
   const stamp = dependencyStamp(CACHE_DIR),
-    current = existsSync(QUERY_STAMP_PATH)
-      ? readFileSync(QUERY_STAMP_PATH, 'utf8')
-      : ''
+    current = existsSync(QUERY_STAMP_PATH) ? readFileSync(QUERY_STAMP_PATH, 'utf8') : ''
   if (current !== stamp || !existsSync(PRISMA_CLI_PATH)) {
     packageWrite(QUERY_DEPENDENCY_LI)
     try {

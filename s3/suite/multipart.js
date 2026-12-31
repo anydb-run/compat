@@ -23,11 +23,7 @@ const uploadSimpleMultipart = async (
   init_headers = {},
   part_headers = {}
 ) => {
-  const { upload_id } = await client.createMultipartUpload(
-      bucket,
-      key,
-      init_headers
-    ),
+  const { upload_id } = await client.createMultipartUpload(bucket, key, init_headers),
     parts = []
   for (let idx = 0; idx < part_bodies.length; ++idx) {
     const up = await client.uploadPart(
@@ -40,12 +36,7 @@ const uploadSimpleMultipart = async (
     )
     parts.push({ part_number: idx + 1, etag: up.headers.get('etag') })
   }
-  const comp = await client.completeMultipartUpload(
-    bucket,
-    key,
-    upload_id,
-    parts
-  )
+  const comp = await client.completeMultipartUpload(bucket, key, upload_id, parts)
   assert.equal(comp.status, 200, `complete failed: ${comp.text}`)
   return { upload_id, parts, comp }
 }
@@ -55,9 +46,7 @@ export const multipartScenarioLi = [
     name: 'test_multipart_upload_empty',
     run: async (client) => {
       const b = await client.createBucket(client.uniqueBucket('mp-empty')),
-        { comp } = await uploadSimpleMultipart(client, b, 'empty.bin', [
-          Buffer.alloc(0)
-        ])
+        { comp } = await uploadSimpleMultipart(client, b, 'empty.bin', [Buffer.alloc(0)])
       assert.ok(xmlTag(comp.text, 'ETag')?.includes('-1'))
       const got = await client.getObject(b, 'empty.bin')
       assert.equal(got.status, 200)
@@ -76,10 +65,7 @@ export const multipartScenarioLi = [
         })
       assert.ok(xmlTag(comp.text, 'ETag')?.includes('-2'))
       const head = await client.headObject(b, 'obj.bin')
-      assert.equal(
-        head.headers.get('content-length'),
-        String(p1.length + p2.length)
-      )
+      assert.equal(head.headers.get('content-length'), String(p1.length + p2.length))
       assert.equal(head.headers.get('x-amz-meta-kind'), 'mp')
       const tail = await client.getObject(b, 'obj.bin', {
         range: `bytes=${p1.length}-${p1.length + p2.length - 1}`
@@ -122,13 +108,7 @@ export const multipartScenarioLi = [
       const b = await client.createBucket(client.uniqueBucket('mp-rsnd')),
         { upload_id } = await client.createMultipartUpload(b, 'k.bin')
       await client.uploadPart(b, 'k.bin', upload_id, 1, 'wrong-first')
-      const good = await client.uploadPart(
-        b,
-        'k.bin',
-        upload_id,
-        1,
-        'replaced-part-1'
-      )
+      const good = await client.uploadPart(b, 'k.bin', upload_id, 1, 'replaced-part-1')
       const comp = await client.completeMultipartUpload(b, 'k.bin', upload_id, [
         { part_number: 1, etag: good.headers.get('etag') }
       ])
@@ -169,27 +149,14 @@ export const multipartScenarioLi = [
         p1 = await client.uploadPart(b, 'small.bin', upload_id, 1, 'part-one-'),
         p2 = await client.uploadPart(b, 'small.bin', upload_id, 2, 'part-two')
       // Empty CompleteMultipartUpload must be rejected; AnyDB permits sub-5MiB parts.
-      const empty_comp = await client.completeMultipartUpload(
-        b,
-        'small.bin',
-        upload_id,
-        []
-      )
+      const empty_comp = await client.completeMultipartUpload(b, 'small.bin', upload_id, [])
       assertS3Error(empty_comp, 400, 'MalformedXML')
-      const ok_comp = await client.completeMultipartUpload(
-        b,
-        'small.bin',
-        upload_id,
-        [
-          { part_number: 1, etag: p1.headers.get('etag') },
-          { part_number: 2, etag: p2.headers.get('etag') }
-        ]
-      )
+      const ok_comp = await client.completeMultipartUpload(b, 'small.bin', upload_id, [
+        { part_number: 1, etag: p1.headers.get('etag') },
+        { part_number: 2, etag: p2.headers.get('etag') }
+      ])
       assert.equal(ok_comp.status, 200)
-      assert.equal(
-        (await client.getObject(b, 'small.bin')).text,
-        'part-one-part-two'
-      )
+      assert.equal((await client.getObject(b, 'small.bin')).text, 'part-one-part-two')
     }
   },
   {
@@ -200,20 +167,12 @@ export const multipartScenarioLi = [
       await client.uploadPart(b, 'abt.bin', upload_id, 1, 'part-data')
       const del = await client.request({
         method: 'DELETE',
-        path: encodeS3Path(
-          b,
-          'abt.bin',
-          `uploadId=${encodeURIComponent(upload_id)}`
-        )
+        path: encodeS3Path(b, 'abt.bin', `uploadId=${encodeURIComponent(upload_id)}`)
       })
       assert.equal(del.status, 204)
       const list_p = await client.request({
         method: 'GET',
-        path: encodeS3Path(
-          b,
-          'abt.bin',
-          `uploadId=${encodeURIComponent(upload_id)}`
-        )
+        path: encodeS3Path(b, 'abt.bin', `uploadId=${encodeURIComponent(upload_id)}`)
       })
       assertS3Error(list_p, 404, 'NoSuchUpload')
     }
@@ -298,9 +257,7 @@ export const multipartScenarioLi = [
     run: async (client) => {
       const b = await client.createBucket(client.uniqueBucket('mp-ver'))
       await client.enableVersioning(b)
-      const { comp } = await uploadSimpleMultipart(client, b, 'ver.bin', [
-        Buffer.from('v1-part')
-      ])
+      const { comp } = await uploadSimpleMultipart(client, b, 'ver.bin', [Buffer.from('v1-part')])
       const vid = comp.headers.get('x-amz-version-id')
       assert.ok(vid && vid !== 'null')
     }
@@ -310,24 +267,13 @@ export const multipartScenarioLi = [
     run: async (client) => {
       const b = await client.createBucket(client.uniqueBucket('mp-vow'))
       await client.enableVersioning(b)
-      const p1 = await uploadSimpleMultipart(client, b, 'v.bin', [
-          Buffer.from('version-1')
-        ]),
-        p2 = await uploadSimpleMultipart(client, b, 'v.bin', [
-          Buffer.from('version-2')
-        ]),
+      const p1 = await uploadSimpleMultipart(client, b, 'v.bin', [Buffer.from('version-1')]),
+        p2 = await uploadSimpleMultipart(client, b, 'v.bin', [Buffer.from('version-2')]),
         v1 = p1.comp.headers.get('x-amz-version-id'),
         v2 = p2.comp.headers.get('x-amz-version-id')
       assert.ok(v1 && v2 && v1 !== v2)
       assert.equal(
-        (
-          await client.getObject(
-            b,
-            'v.bin',
-            {},
-            `versionId=${encodeURIComponent(v1)}`
-          )
-        ).text,
+        (await client.getObject(b, 'v.bin', {}, `versionId=${encodeURIComponent(v1)}`)).text,
         'version-1'
       )
       assert.equal((await client.getObject(b, 'v.bin')).text, 'version-2')
@@ -343,11 +289,7 @@ export const multipartScenarioLi = [
       const { upload_id } = await client.createMultipartUpload(b, 'dst.txt')
       const p1 = await client.request({
         method: 'PUT',
-        path: encodeS3Path(
-          b,
-          'dst.txt',
-          `partNumber=1&uploadId=${encodeURIComponent(upload_id)}`
-        ),
+        path: encodeS3Path(b, 'dst.txt', `partNumber=1&uploadId=${encodeURIComponent(upload_id)}`),
         headers: { 'x-amz-copy-source': `/${b}/src.txt` }
       })
       assert.equal(p1.status, 200)
@@ -366,11 +308,7 @@ export const multipartScenarioLi = [
       const { upload_id } = await client.createMultipartUpload(b, 'dst.txt')
       const p1 = await client.request({
         method: 'PUT',
-        path: encodeS3Path(
-          b,
-          'dst.txt',
-          `partNumber=1&uploadId=${encodeURIComponent(upload_id)}`
-        ),
+        path: encodeS3Path(b, 'dst.txt', `partNumber=1&uploadId=${encodeURIComponent(upload_id)}`),
         headers: {
           'x-amz-copy-source': `/${b}/src.txt`,
           'x-amz-copy-source-range': 'bytes=5-14'
@@ -388,10 +326,7 @@ export const multipartScenarioLi = [
     name: 'test_multipart_copy_multiple_sizes',
     run: async (client) => {
       const b = await client.createBucket(client.uniqueBucket('mp-cpmsz')),
-        src = Buffer.concat([
-          Buffer.alloc(ONE_MIB, 0x61),
-          Buffer.alloc(ONE_MIB, 0x62)
-        ])
+        src = Buffer.concat([Buffer.alloc(ONE_MIB, 0x61), Buffer.alloc(ONE_MIB, 0x62)])
       await client.putObject(b, 'src.bin', src)
       const { upload_id } = await client.createMultipartUpload(b, 'dst.bin'),
         p1 = await client.request({
@@ -439,11 +374,7 @@ export const multipartScenarioLi = [
       const { upload_id } = await client.createMultipartUpload(b, dst_key)
       const p1 = await client.request({
         method: 'PUT',
-        path: encodeS3Path(
-          b,
-          dst_key,
-          `partNumber=1&uploadId=${encodeURIComponent(upload_id)}`
-        ),
+        path: encodeS3Path(b, dst_key, `partNumber=1&uploadId=${encodeURIComponent(upload_id)}`),
         headers: { 'x-amz-copy-source': encodeS3Path(b, src_key) }
       })
       assert.equal(p1.status, 200)
@@ -451,10 +382,7 @@ export const multipartScenarioLi = [
         { part_number: 1, etag: xmlTag(p1.text, 'ETag') }
       ])
       assert.equal(comp.status, 200)
-      assert.equal(
-        (await client.getObject(b, dst_key)).text,
-        'special-multipart-copy'
-      )
+      assert.equal((await client.getObject(b, dst_key)).text, 'special-multipart-copy')
     }
   },
   {
@@ -466,11 +394,7 @@ export const multipartScenarioLi = [
       const { upload_id } = await client.createMultipartUpload(b, 'dst.txt')
       const p1 = await client.request({
         method: 'PUT',
-        path: encodeS3Path(
-          b,
-          'dst.txt',
-          `partNumber=1&uploadId=${encodeURIComponent(upload_id)}`
-        ),
+        path: encodeS3Path(b, 'dst.txt', `partNumber=1&uploadId=${encodeURIComponent(upload_id)}`),
         headers: { 'x-amz-copy-source': encodeS3Path(b, src_key) }
       })
       assert.equal(p1.status, 200)
@@ -478,10 +402,7 @@ export const multipartScenarioLi = [
         { part_number: 1, etag: xmlTag(p1.text, 'ETag') }
       ])
       assert.equal(comp.status, 200)
-      assert.equal(
-        (await client.getObject(b, 'dst.txt')).text,
-        'percent-encoded-source'
-      )
+      assert.equal((await client.getObject(b, 'dst.txt')).text, 'percent-encoded-source')
     }
   },
   {
@@ -492,11 +413,7 @@ export const multipartScenarioLi = [
       const { upload_id } = await client.createMultipartUpload(b, 'dst.txt')
       const res = await client.request({
         method: 'PUT',
-        path: encodeS3Path(
-          b,
-          'dst.txt',
-          `partNumber=1&uploadId=${encodeURIComponent(upload_id)}`
-        ),
+        path: encodeS3Path(b, 'dst.txt', `partNumber=1&uploadId=${encodeURIComponent(upload_id)}`),
         headers: {
           'x-amz-copy-source': `/${b}/src.txt`,
           'x-amz-copy-source-range': 'bytes=5-2'
@@ -513,11 +430,7 @@ export const multipartScenarioLi = [
       const { upload_id } = await client.createMultipartUpload(b, 'dst.txt')
       const res = await client.request({
         method: 'PUT',
-        path: encodeS3Path(
-          b,
-          'dst.txt',
-          `partNumber=1&uploadId=${encodeURIComponent(upload_id)}`
-        ),
+        path: encodeS3Path(b, 'dst.txt', `partNumber=1&uploadId=${encodeURIComponent(upload_id)}`),
         headers: {
           'x-amz-copy-source': `/${b}/src.txt`,
           'x-amz-copy-source-range': 'bytes=0-999'
@@ -537,11 +450,7 @@ export const multipartScenarioLi = [
       const { upload_id } = await client.createMultipartUpload(b, 'dst.txt')
       const part = await client.request({
         method: 'PUT',
-        path: encodeS3Path(
-          b,
-          'dst.txt',
-          `partNumber=1&uploadId=${encodeURIComponent(upload_id)}`
-        ),
+        path: encodeS3Path(b, 'dst.txt', `partNumber=1&uploadId=${encodeURIComponent(upload_id)}`),
         headers: {
           'x-amz-copy-source': `/${b}/src.txt?versionId=${encodeURIComponent(v1)}`
         }
@@ -583,10 +492,7 @@ export const multipartScenarioLi = [
     name: 'test_get_multipart_object_attributes',
     run: async (client) => {
       const b = await client.createBucket(client.uniqueBucket('mp-attr'))
-      await uploadSimpleMultipart(client, b, 'mp.bin', [
-        Buffer.from('aaaa'),
-        Buffer.from('bbbbbb')
-      ])
+      await uploadSimpleMultipart(client, b, 'mp.bin', [Buffer.from('aaaa'), Buffer.from('bbbbbb')])
       const res = await client.request({
         method: 'GET',
         path: encodeS3Path(b, 'mp.bin', 'attributes'),
@@ -601,9 +507,7 @@ export const multipartScenarioLi = [
     name: 'test_get_single_multipart_object_attributes',
     run: async (client) => {
       const b = await client.createBucket(client.uniqueBucket('mp-sattr'))
-      await uploadSimpleMultipart(client, b, 'mp1.bin', [
-        Buffer.from('single-part')
-      ])
+      await uploadSimpleMultipart(client, b, 'mp1.bin', [Buffer.from('single-part')])
       const res = await client.request({
         method: 'GET',
         path: encodeS3Path(b, 'mp1.bin', 'attributes'),
@@ -651,11 +555,7 @@ export const multipartScenarioLi = [
         }),
         bad = await client.request({
           method: 'PUT',
-          path: encodeS3Path(
-            b,
-            'mp.bin',
-            `partNumber=1&uploadId=${encodeURIComponent(upload_id)}`
-          ),
+          path: encodeS3Path(b, 'mp.bin', `partNumber=1&uploadId=${encodeURIComponent(upload_id)}`),
           body: p1,
           headers: { 'x-amz-checksum-sha256': sha256Base64('wrong') }
         })
@@ -664,10 +564,7 @@ export const multipartScenarioLi = [
       const good = await client.uploadPart(b, 'mp.bin', upload_id, 1, p1, {
         'x-amz-checksum-sha256': sha256Base64(p1)
       })
-      assert.equal(
-        good.headers.get('x-amz-checksum-sha256'),
-        sha256Base64(p1)
-      )
+      assert.equal(good.headers.get('x-amz-checksum-sha256'), sha256Base64(p1))
       const comp = await client.completeMultipartUpload(b, 'mp.bin', upload_id, [
         { part_number: 1, etag: good.headers.get('etag') }
       ])
@@ -678,9 +575,7 @@ export const multipartScenarioLi = [
     name: 'test_multipart_put_object_if_match',
     run: async (client) => {
       const b = await client.createBucket(client.uniqueBucket('mp-ifm')),
-        { comp } = await uploadSimpleMultipart(client, b, 'k.bin', [
-          Buffer.from('mp-initial')
-        ]),
+        { comp } = await uploadSimpleMultipart(client, b, 'k.bin', [Buffer.from('mp-initial')]),
         mp_etag = comp.headers.get('etag')
       assertS3Error(
         await client.request({
@@ -703,9 +598,7 @@ export const multipartScenarioLi = [
     run: async (client) => {
       const b = await client.createBucket(client.uniqueBucket('mp-cim'))
       await client.enableVersioning(b)
-      const { comp } = await uploadSimpleMultipart(client, b, 'k.bin', [
-          Buffer.from('mp-v1')
-        ]),
+      const { comp } = await uploadSimpleMultipart(client, b, 'k.bin', [Buffer.from('mp-v1')]),
         mp_etag = comp.headers.get('etag')
       await client.putObject(b, 'k.bin', 'single-v2', { 'if-match': mp_etag })
       assertS3Error(
@@ -821,11 +714,7 @@ export const multipartScenarioLi = [
         ssecHeaders(k1)
       )
       assertS3Error(await client.getObject(b, 'ssec.bin'), 400, 'InvalidRequest')
-      assertS3Error(
-        await client.getObject(b, 'ssec.bin', ssecHeaders(k2)),
-        403,
-        'AccessDenied'
-      )
+      assertS3Error(await client.getObject(b, 'ssec.bin', ssecHeaders(k2)), 403, 'AccessDenied')
     }
   },
   {
@@ -833,16 +722,8 @@ export const multipartScenarioLi = [
     run: async (client) => {
       const b = await client.createBucket(client.uniqueBucket('mp-ssecic1')),
         key = makeSsecKey(91),
-        { upload_id } = await client.createMultipartUpload(
-          b,
-          'ic1.bin',
-          ssecHeaders(key)
-        ),
-        path = encodeS3Path(
-          b,
-          'ic1.bin',
-          `partNumber=1&uploadId=${encodeURIComponent(upload_id)}`
-        ),
+        { upload_id } = await client.createMultipartUpload(b, 'ic1.bin', ssecHeaders(key)),
+        path = encodeS3Path(b, 'ic1.bin', `partNumber=1&uploadId=${encodeURIComponent(upload_id)}`),
         bad_chunk_body = Buffer.from('NOT_HEX;chunk-signature=00\r\nhello\r\n'),
         hdr = signSigV4Headers({
           method: 'PUT',
@@ -877,16 +758,8 @@ export const multipartScenarioLi = [
     run: async (client) => {
       const b = await client.createBucket(client.uniqueBucket('mp-ssecic2')),
         key = makeSsecKey(92),
-        { upload_id } = await client.createMultipartUpload(
-          b,
-          'ic2.bin',
-          ssecHeaders(key)
-        ),
-        path = encodeS3Path(
-          b,
-          'ic2.bin',
-          `partNumber=1&uploadId=${encodeURIComponent(upload_id)}`
-        ),
+        { upload_id } = await client.createMultipartUpload(b, 'ic2.bin', ssecHeaders(key)),
+        path = encodeS3Path(b, 'ic2.bin', `partNumber=1&uploadId=${encodeURIComponent(upload_id)}`),
         forged_sig = '0'.repeat(64),
         bad_sig_body = Buffer.from(
           `5;chunk-signature=${forged_sig}\r\nhello\r\n0;chunk-signature=${forged_sig}\r\n\r\n`
