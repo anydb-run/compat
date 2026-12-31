@@ -6,17 +6,7 @@
 // precedence table. Values are numbers, booleans or strings; arithmetic on a
 // non-numeric operand is an error, matching Tcl.
 
-import {
-  fail,
-  globMatch,
-  listFormat,
-  listParse,
-  numParse,
-  numText,
-  substText,
-  truthy,
-  valueText
-} from './tclValue.js'
+import { fail, listParse, numParse, substText, truthy, valueText } from './tclValue.js'
 
 const TOKEN_NUM = 0,
   TOKEN_STR = 1,
@@ -88,9 +78,7 @@ const TOKEN_NUM = 0,
         at = next
         continue
       }
-      const num = /^(?:0[xX][0-9a-fA-F]+|(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)/.exec(
-        text.slice(at)
-      )
+      const num = /^(?:0[xX][0-9a-fA-F]+|(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)/.exec(text.slice(at))
       if (num !== null) {
         const value = /^0[xX]/.test(num[0]) ? parseInt(num[0], 16) : Number(num[0])
         token_li.push({ kind: TOKEN_NUM, value: num[0], num: value })
@@ -130,11 +118,7 @@ const TOKEN_NUM = 0,
     const left_num = numParse(textOf(left)),
       right_num = numParse(textOf(right))
     if (left_num !== null && right_num !== null)
-      return left_num.value < right_num.value
-        ? -1
-        : left_num.value > right_num.value
-          ? 1
-          : 0
+      return left_num.value < right_num.value ? -1 : left_num.value > right_num.value ? 1 : 0
     const left_text = textOf(left),
       right_text = textOf(right)
     return left_text < right_text ? -1 : left_text > right_text ? 1 : 0
@@ -191,8 +175,7 @@ const TOKEN_NUM = 0,
         }
         if (token.kind === TOKEN_OP && token.value === '-') return -numeric(parseUnary())
         if (token.kind === TOKEN_OP && token.value === '+') return numeric(parseUnary())
-        if (token.kind === TOKEN_OP && token.value === '!')
-          return truthy(parseUnary()) ? 0 : 1
+        if (token.kind === TOKEN_OP && token.value === '!') return truthy(parseUnary()) ? 0 : 1
         if (token.kind === TOKEN_OP && token.value === '~')
           return ~Math.trunc(numeric(parseUnary()))
         if (token.kind === TOKEN_IDENT) {
@@ -228,7 +211,8 @@ const TOKEN_NUM = 0,
       },
       parseMul = () => {
         let left = parsePower()
-        while (['*', '/', '%'].includes(peek().value)) left = applyBinary(next().value, left, parsePower())
+        while (['*', '/', '%'].includes(peek().value))
+          left = applyBinary(next().value, left, parsePower())
         return left
       },
       parseAdd = () => {
@@ -238,7 +222,8 @@ const TOKEN_NUM = 0,
       },
       parseShift = () => {
         let left = parseAdd()
-        while (['<<', '>>'].includes(peek().value)) left = applyBinary(next().value, left, parseAdd())
+        while (['<<', '>>'].includes(peek().value))
+          left = applyBinary(next().value, left, parseAdd())
         return left
       },
       parseRel = () => {
@@ -249,17 +234,20 @@ const TOKEN_NUM = 0,
       },
       parseEq = () => {
         let left = parseRel()
-        while (['==', '!='].includes(peek().value)) left = applyBinary(next().value, left, parseRel())
+        while (['==', '!='].includes(peek().value))
+          left = applyBinary(next().value, left, parseRel())
         return left
       },
       parseStringEq = () => {
         let left = parseEq()
-        while (['eq', 'ne'].includes(peek().value)) left = applyBinary(next().value, left, parseEq())
+        while (['eq', 'ne'].includes(peek().value))
+          left = applyBinary(next().value, left, parseEq())
         return left
       },
       parseMembership = () => {
         let left = parseStringEq()
-        while (['in', 'ni'].includes(peek().value)) left = applyBinary(next().value, left, parseStringEq())
+        while (['in', 'ni'].includes(peek().value))
+          left = applyBinary(next().value, left, parseStringEq())
         return left
       },
       parseBitAnd = () => {
@@ -343,7 +331,6 @@ const TOKEN_NUM = 0,
     return exprParser(token_li, env)
   }
 
-export { exprEval, tokenize }
+export { exprEval }
 
 // Re-export the helpers expression callers commonly need.
-export { globMatch, listFormat, listParse, numText, substText }

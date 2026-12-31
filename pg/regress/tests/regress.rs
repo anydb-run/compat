@@ -31,11 +31,17 @@ struct Case {
   #[serde(default)]
   statement_li: Vec<String>,
   expected: Option<Expected>,
+  #[serde(default)]
+  ast_ok: Option<bool>,
+  #[serde(default)]
+  ast_error: Option<String>,
 }
 
 #[derive(Deserialize)]
 struct Expected {
   kind: String,
+  #[serde(default)]
+  sqlstate: Option<String>,
 }
 
 fn crate_root() -> PathBuf {
@@ -433,6 +439,104 @@ fn read_json<T: for<'de> Deserialize<'de>>(path: &PathBuf) -> Result<T, String> 
   from_str(&text).map_err(|error| format!("cannot parse {}: {error}", path.display()))
 }
 
+/// Returns whether `case` is the `\g`-truncated `CREATE TABLE` fragment in
+/// `errors.json` whose expected output is `syntax error at end of input`.
+fn is_errors_empty_fragment(suite_name: &str, case: &Case) -> bool {
+  suite_name == "errors"
+    && case
+      .expected
+      .as_ref()
+      .is_some_and(|expected| expected.kind == "empty")
+    && case.ast_ok == Some(false)
+    && case.ast_error.is_some()
+    && !case.statement_li.is_empty()
+    && case.statement_li.iter().all(|statement| {
+      statement.split_whitespace().count() <= 2 && !statement.trim_end().ends_with(';')
+    })
+}
+
+/// Returns whether a syntax-error statement in `errors.json` uses a statement
+/// family or empty target list that `anydb_parser` intentionally accepts via
+/// `Generic` or tolerant DDL fallback.
+fn is_tolerated_errors_syntax_case(statement: &str) -> bool {
+  let lower = statement.trim().to_ascii_lowercase();
+  lower.starts_with("select distinct from ")
+    || lower.starts_with("alter table rename;")
+    || lower == "create foo;"
+    || lower.starts_with("drop table;")
+    || lower.starts_with("drop index")
+    || lower.starts_with("drop type")
+    || lower.starts_with("drop aggregate")
+    || lower.starts_with("drop operator")
+    || lower.starts_with("drop rule")
+    || lower.starts_with("drop tuple rule")
+    || lower.starts_with("drop instance rule")
+    || lower.starts_with("drop rewrite rule")
+}
+
+/// Returns whether `case` is a grammar-level SQL syntax error in `errors.json`
+/// that `anydb_parser` strictly models and must reject with `Err`.
+fn is_strict_errors_syntax_case(suite_name: &str, case: &Case) -> bool {
+  if suite_name != "errors" {
+    return false;
+  }
+  if is_errors_empty_fragment(suite_name, case) {
+    return true;
+  }
+  let is_syntax_error = case.expected.as_ref().is_some_and(|expected| {
+    expected.kind == "error" && expected.sqlstate.as_deref() == Some("42601")
+  });
+  is_syntax_error
+    && case.ast_ok == Some(false)
+    && case.ast_error.is_some()
+    && !case.statement_li.is_empty()
+    && case
+      .statement_li
+      .iter()
+      .all(|statement| !is_tolerated_errors_syntax_case(statement))
+}
+
+/// Returns whether `case` is a runtime or semantic error on syntactically
+/// valid SQL (`ast_ok == true`, SQLSTATE other than `42601`).
+fn is_runtime_error_case(case: &Case) -> bool {
+  case.ast_ok == Some(true)
+    && case.expected.as_ref().is_some_and(|expected| {
+      expected.kind == "error"
+        && expected
+          .sqlstate
+          .as_deref()
+          .is_some_and(|code| code != "42601")
+    })
+}
+
+/// Parses one negative syntax-error statement and requires `Err` with `42601`.
+fn check_negative_syntax(suite_name: &str, statement: &str) -> Result<(), String> {
+  let clean = strip_psql(statement);
+  let clean = clean.trim();
+  let restored = restore_psql_variables(clean);
+  let sql = restored.as_ref();
+  match parse(sql) {
+    Ok(_) => Err(format!(
+      "{suite_name}: expected syntax error, but parsed ok:\n  {sql}"
+    )),
+    Err(error) => {
+      let msg = error.to_string();
+      if msg.is_empty() {
+        return Err(format!(
+          "{suite_name}: empty syntax error message:\n  {sql}"
+        ));
+      }
+      if error.sqlstate() != "42601" {
+        return Err(format!(
+          "{suite_name}: expected SQLSTATE 42601, got {} ({msg}):\n  {sql}",
+          error.sqlstate()
+        ));
+      }
+      Ok(())
+    }
+  }
+}
+
 #[test]
 fn tier1_regression_corpus_parses() -> Result<(), String> {
   let root = crate_root();
@@ -457,6 +561,7 @@ fn tier1_regression_corpus_parses() -> Result<(), String> {
   }
 
   let mut parsed = 0usize;
+  let mut rejected = 0usize;
   let mut skipped = 0usize;
   let mut psql_artifact = 0usize;
   let mut failed = 0usize;
@@ -474,24 +579,25 @@ fn tier1_regression_corpus_parses() -> Result<(), String> {
     let fixture: Fixture = read_json(&fixture_path)?;
 
     for case in &fixture.case_li {
-      // `errors.sql` ends a statement with psql's `\g`; the fixture records the
-      // truncated fragment as an empty case while `expected/errors.out` shows
-      // `ERROR: syntax error at end of input`, so it stays an intentional
-      // negative and is skipped.
-      let empty_fragment = suite.name == "errors"
-        && case
-          .expected
-          .as_ref()
-          .is_some_and(|expected| expected.kind == "empty")
-        && !case.statement_li.is_empty()
-        && case.statement_li.iter().all(|statement| {
-          statement.split_whitespace().count() <= 2 && !statement.trim_end().ends_with(';')
-        });
+      if is_strict_errors_syntax_case(&suite.name, case) {
+        for statement in &case.statement_li {
+          if let Err(line) = check_negative_syntax(&suite.name, statement) {
+            failed += 1;
+            if sample_li.len() < 60 {
+              sample_li.push(line.clone());
+            }
+            fail_li.push(line);
+          } else {
+            rejected += 1;
+          }
+        }
+        continue;
+      }
       if case
         .expected
         .as_ref()
         .is_some_and(|expected| expected.kind == "error")
-        || empty_fragment
+        || is_errors_empty_fragment(&suite.name, case)
       {
         skipped += case.statement_li.len();
         continue;
@@ -526,13 +632,75 @@ fn tier1_regression_corpus_parses() -> Result<(), String> {
   if parsed <= 10_000 {
     return Err(format!("corpus shrank unexpectedly: {parsed} statements"));
   }
+  if rejected < 17 {
+    return Err(format!(
+      "negative syntax assertions shrank unexpectedly: {rejected} statements"
+    ));
+  }
   let report = root.join("target/anydb-regress-fail.txt");
   let _ = fs::write(&report, fail_li.join("\n"));
   if failed != 0 {
     return Err(format!(
-      "{failed} statements failed ({skipped} negative statements, {psql_artifact} psql artifacts skipped):\n{}",
+      "{failed} statements failed ({rejected} syntax-rejected, {skipped} skipped, {psql_artifact} psql artifacts skipped):\n{}",
       sample_li.join("\n")
     ));
+  }
+  Ok(())
+}
+
+#[test]
+fn errors_fixture_distinguishes_syntax_from_runtime_errors() -> Result<(), String> {
+  let pg_root = crate_root().join("..");
+  let fixture: Fixture = read_json(&pg_root.join("tool/pg_fixture/regress/errors.json"))?;
+  let mut syntax_rejected = 0usize;
+  let mut runtime_parsed = 0usize;
+
+  for case in &fixture.case_li {
+    if is_strict_errors_syntax_case("errors", case) {
+      for statement in &case.statement_li {
+        check_negative_syntax("errors", statement)?;
+        syntax_rejected += 1;
+      }
+    } else if is_runtime_error_case(case) {
+      for statement in &case.statement_li {
+        parse(statement).map_err(|error| {
+          format!("runtime error SQL must parse cleanly ({error}):\n  {statement}")
+        })?;
+        runtime_parsed += 1;
+      }
+    }
+  }
+
+  if syntax_rejected != 17 {
+    return Err(format!(
+      "expected 17 strict syntax rejections in errors.json, got {syntax_rejected}"
+    ));
+  }
+  if runtime_parsed != 40 {
+    return Err(format!(
+      "expected 40 valid-SQL runtime error cases in errors.json, got {runtime_parsed}"
+    ));
+  }
+
+  for sql in [
+    "delete from;",
+    "drop function ();",
+    "drop function 314159();",
+    "xxx;",
+    "CREATE TABLE ;",
+    "CREATE TABLE",
+    "INSERT INTO foo VALUES(123) foo;",
+    "INSERT INTO 123 VALUES(123);",
+    "CREATE TABLE foo (id int NOT NUL);",
+  ] {
+    check_negative_syntax("errors-explicit", sql)?;
+  }
+  for sql in [
+    "select * from nonesuch;",
+    "select 1/0;",
+    "select null from pg_database group by datname for update;",
+  ] {
+    parse(sql).map_err(|error| format!("valid SQL runtime error failed parse ({error}): {sql}"))?;
   }
   Ok(())
 }

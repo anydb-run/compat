@@ -9,6 +9,7 @@ import {
   daemonEnsure,
   daemonSignalBind,
   daemonStop,
+  dsnParse,
   optParse
 } from '../../../lib/daemon.js'
 import { DEFAULT_PORT } from './config.js'
@@ -22,6 +23,12 @@ export const parse = (arg_li = Bun.argv.slice(2)) =>
     },
     arg_li
   )
+
+export const targetResolve = (argv, env = process.env) => {
+  const cfg = configResolve({ ...argv, engine: 'valkey' }, env),
+    conn = cfg.dsn ? dsnParse(cfg.dsn, { password: cfg.password }, 'valkey') : cfg
+  return { cfg, conn }
+}
 
 const help = () => {
     console.log(`BullMQ E2E suite
@@ -45,7 +52,7 @@ Options:
       help()
       return 0
     }
-    const cfg = configResolve(argv)
+    const { cfg, conn } = targetResolve(argv)
     const cacheDir = await cachePrepare()
     console.log(`bullmq source cache: ${cacheDir}`)
     let daemon = null
@@ -65,9 +72,9 @@ Options:
       ).daemon
       const { suiteRun } = await import('./suite.js')
       return await suiteRun({
-        host: cfg.host,
-        port: cfg.port,
-        password: cfg.password,
+        host: conn.host,
+        port: conn.port,
+        password: conn.password,
         pid: process.pid,
         scenario_li: argv.scenario
       })

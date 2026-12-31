@@ -11,10 +11,8 @@
 
 export const PART_TEXT = 1,
   PART_VAR = 2,
-  PART_CMD = 3,
-  NEWLINE = '\n',
-  SEMICOLON = ';',
-  HASH = '#',
+  PART_CMD = 3
+const HASH = '#',
   OPEN_BRACE = '{',
   CLOSE_BRACE = '}',
   OPEN_QUOTE = '"',
@@ -22,7 +20,6 @@ export const PART_TEXT = 1,
   CLOSE_BRACKET = ']',
   DOLLAR = '$',
   BACKSLASH = '\\',
-  OPEN_PAREN = '(',
   CLOSE_PAREN = ')',
   fail = (line, msg) => {
     throw new Error('tcl: line ' + line + ': ' + msg)
@@ -135,8 +132,7 @@ export const PART_TEXT = 1,
     while (!atEnd(state)) {
       const ch = peek(state)
       if (ch === stop) break
-      if (bare && (ch === ' ' || ch === '\t' || ch === '\n' || ch === ';' || ch === close_ch))
-        break
+      if (bare && (ch === ' ' || ch === '\t' || ch === '\n' || ch === ';' || ch === close_ch)) break
       if (ch === BACKSLASH) {
         text += escapeRead(state)
         continue
@@ -264,13 +260,12 @@ export const tclParse = (src) => {
 
 // Returns the decoded text of one word when it has no substitutions.
 export const wordLiteral = (word) => {
-  for (const part of word.part_li)
-    if (part.kind !== PART_TEXT) return null
+  for (const part of word.part_li) if (part.kind !== PART_TEXT) return null
   return word.part_li.map((part) => part.text).join('')
 }
 
 // Renders one AST word back into canonical Tcl source for diagnostics.
-export const wordSource = (word) => {
+const wordSource = (word) => {
   const body = word.part_li
     .map((part) => {
       if (part.kind === PART_TEXT) return part.text.replaceAll('\\', '\\\\')
@@ -289,20 +284,12 @@ export const wordSource = (word) => {
 }
 
 // Renders one AST part for diagnostics.
-export const partRender = (part) => {
+const partRender = (part) => {
   if (part.kind === PART_TEXT) return part.text
   if (part.kind === PART_VAR) return '$' + part.name
   return '[' + scriptSource(part.script) + ']'
 }
 
 // Renders one parsed script back into canonical Tcl source.
-export const scriptSource = (script) =>
-  script
-    .map((command) => command.word_li.map((word) => wordSource(word)).join(' '))
-    .join('\n')
-
-// Returns the literal command name when the first word is substitution-free.
-export const commandName = (command) => {
-  const word = command.word_li[0]
-  return word === undefined ? null : wordLiteral(word)
-}
+const scriptSource = (script) =>
+  script.map((command) => command.word_li.map((word) => wordSource(word)).join(' ')).join('\n')

@@ -7,23 +7,10 @@
 // regenerates the same `src/scripts/*.ts` modules the upstream build emits, so
 // `ref/` stays byte-for-byte untouched.
 
-import {
-  cpSync,
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  rmSync,
-  writeFileSync
-} from 'node:fs'
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import {
-  CACHE_DIR,
-  CACHE_SRC,
-  DEPENDENCY,
-  PACKAGE_NAME,
-  REF_DIR
-} from './config.js'
+import { CACHE_DIR, CACHE_SRC, DEPENDENCY, PACKAGE_NAME, REF_DIR } from './config.js'
 
 const STAMP_PATH = join(CACHE_DIR, 'deps.stamp'),
   PACKAGE_PATH = join(CACHE_DIR, 'package.json'),
@@ -77,9 +64,7 @@ const scriptModule = (name, numberOfKeys, lua) =>
 const scriptsGenerate = async () => {
   // The loader probes CommonJS `module.paths`; Bun ESM leaves it undefined.
   globalThis.module = { paths: [] }
-  const { ScriptLoader } = await import(
-      pathToFileURL(join(COMMAND_DIR, 'script-loader.ts')).href
-    ),
+  const { ScriptLoader } = await import(pathToFileURL(join(COMMAND_DIR, 'script-loader.ts')).href),
     loader = new ScriptLoader(),
     command_li = await loader.loadScripts(COMMAND_DIR)
   rmSync(SCRIPT_DIR, { recursive: true, force: true })

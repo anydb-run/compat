@@ -14,8 +14,7 @@ describe('respEncode', () => {
     const value = Buffer.from([0x00, 0xff, 0x00])
     const raw = respEncode(['SET', value, value])
     expect(raw.toString('binary')).toBe(
-      `*3${CRLF}$3${CRLF}SET${CRLF}$3${CRLF}\x00\xff\x00${CRLF}` +
-        `$3${CRLF}\x00\xff\x00${CRLF}`
+      `*3${CRLF}$3${CRLF}SET${CRLF}$3${CRLF}\x00\xff\x00${CRLF}` + `$3${CRLF}\x00\xff\x00${CRLF}`
     )
   })
 })
@@ -23,13 +22,19 @@ describe('respEncode', () => {
 describe('respRead', () => {
   test('decodes simple, error, integer, bulk and null replies', () => {
     expect(respText(respRead(Buffer.from(`+OK${CRLF}`))[0])).toBe('OK')
-    expect(() => respRead(Buffer.from(`-ERR bad${CRLF}`))).toThrow('ERR bad')
+    const [errReply, errUsed] = respRead(Buffer.from(`-ERR bad${CRLF}`))
+    expect(errReply).toBeInstanceOf(Error)
+    expect(errReply.message).toBe('RESP error reply: ERR bad')
+    expect(errUsed).toBe(`-ERR bad${CRLF}`.length)
     expect(respRead(Buffer.from(`:42${CRLF}`))[0]).toBe(42)
-    expect(respRead(Buffer.from(`$3${CRLF}abc${CRLF}`))[0].toString()).toBe(
-      'abc'
-    )
+    expect(respRead(Buffer.from(`$3${CRLF}abc${CRLF}`))[0].toString()).toBe('abc')
     expect(respRead(Buffer.from(`$-1${CRLF}`))[0]).toBeNull()
     expect(respRead(Buffer.from(`*-1${CRLF}`))[0]).toBeNull()
+  })
+
+  test('rejects negative bulk and array lengths below -1', () => {
+    expect(() => respRead(Buffer.from(`$-2${CRLF}`))).toThrow('negative RESP bulk length -2')
+    expect(() => respRead(Buffer.from(`*-2${CRLF}`))).toThrow('negative RESP array length -2')
   })
 
   test('decodes a nested array and reports the consumed width', () => {
@@ -57,14 +62,29 @@ describe('respDecoder', () => {
     expect(next()).toBe(5)
     expect(next()).toBeUndefined()
   })
+
+  test('advances past an error frame and decodes the following frame', () => {
+    const [push, next] = respDecoder()
+    push(Buffer.from(`-ERR bad`))
+    expect(next()).toBeUndefined()
+    push(Buffer.from(`${CRLF}+OK${CRLF}$3${CRLF}xyz${CRLF}`))
+    expect(() => next()).toThrow('RESP error reply: ERR bad')
+    expect(respText(next())).toBe('OK')
+    expect(respText(next())).toBe('xyz')
+    expect(next()).toBeUndefined()
+  })
+
+  test('throws on negative bulk length below -1 instead of waiting for more bytes', () => {
+    const [push, next] = respDecoder()
+    push(Buffer.from(`$-2${CRLF}`))
+    expect(() => next()).toThrow('negative RESP bulk length -2')
+  })
 })
 
 describe('infoMap', () => {
   test('parses fields and skips section headers', () => {
     const map = infoMap(
-      Buffer.from(
-        `# Replication${CRLF}role:slave${CRLF}master_link_status:up${CRLF}`
-      )
+      Buffer.from(`# Replication${CRLF}role:slave${CRLF}master_link_status:up${CRLF}`)
     )
     expect(map.get('role')).toBe('slave')
     expect(map.get('master_link_status')).toBe('up')

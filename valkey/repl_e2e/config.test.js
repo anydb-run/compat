@@ -82,23 +82,15 @@ describe('cfgResolve', () => {
   })
 
   test('an external DSN skips building a local daemon', () => {
-    const cfg = cfgResolve(
-      { dsn: 'valkey://127.0.0.1:7001/anydb' },
-      {},
-      freeSeq([7002])
-    )
+    const cfg = cfgResolve({ dsn: 'valkey://127.0.0.1:7001/anydb' }, {}, freeSeq([7002]))
     expect(cfg[CFG_EXTERNAL]).toBe(true)
     expect(cfg[CFG_DSN]).toBe('valkey://127.0.0.1:7001/anydb')
   })
 
   test('rejects two equal endpoints', () => {
-    expect(() =>
-      cfgResolve(
-        { port: '7001', 'repl-port': '7001' },
-        {},
-        freeSeq([])
-      )
-    ).toThrow('must differ')
+    expect(() => cfgResolve({ port: '7001', 'repl-port': '7001' }, {}, freeSeq([]))).toThrow(
+      'must differ'
+    )
   })
 })
 
@@ -108,9 +100,7 @@ describe('imageCheck', () => {
   })
 
   test('fails with the exact pre-pull command', () => {
-    expect(() => imageCheck(VALKEY_IMAGE, false)).toThrow(
-      `docker pull ${VALKEY_IMAGE}`
-    )
+    expect(() => imageCheck(VALKEY_IMAGE, false)).toThrow(`docker pull ${VALKEY_IMAGE}`)
   })
 })
 

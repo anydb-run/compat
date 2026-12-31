@@ -12,8 +12,7 @@ export const DEFAULT_HOST = '127.0.0.1',
   DEFAULT_TIMEOUT = '120s',
   GO_BUILD_TAG = 'web',
   // Joins the listener host and port into the address the Go suite dials.
-  endpointText = (host = DEFAULT_HOST, port = DEFAULT_PORT) =>
-    `${host}:${port}`,
+  endpointText = (host = DEFAULT_HOST, port = DEFAULT_PORT) => `${host}:${port}`,
   // Rebuilds the Tiny RDM service packages before the test binary starts.
   goVetArgv = (go = DEFAULT_GO) => [go, 'vet', '-tags', GO_BUILD_TAG, './...'],
   // Runs every Go scenario once; the Go test timeout is the overall bound.

@@ -12,13 +12,7 @@ import {
   dsnParse,
   optParse
 } from '../../../lib/daemon.js'
-import {
-  DEFAULT_PORT,
-  DEFAULT_TIMEOUT,
-  M2_DIR,
-  mavenArgv,
-  suiteEnv
-} from './config.js'
+import { DEFAULT_PORT, DEFAULT_TIMEOUT, M2_DIR, mavenArgv, suiteEnv } from './config.js'
 import { mavenEnsure } from './prepare.js'
 
 const DIR = import.meta.dirname
@@ -74,9 +68,7 @@ Options:
       ).daemon
       const env = {
           ...process.env,
-          ...Object.fromEntries(
-            suiteEnv(conn.host, conn.port, conn.password, argv.timeout)
-          )
+          ...Object.fromEntries(suiteEnv(conn.host, conn.port, conn.password, argv.timeout))
         },
         child = Bun.spawn(mavenArgv(DIR, M2_DIR, mvn, argv.timeout), {
           cwd: DIR,

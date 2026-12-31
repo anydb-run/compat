@@ -6,8 +6,8 @@
 
 import { join } from 'node:path'
 
-export const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..'),
-  REF_DIR = join(REPO_ROOT, 'ref', 'eco', 'app', 'celery'),
+const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..')
+export const REF_DIR = join(REPO_ROOT, 'ref', 'eco', 'app', 'celery'),
   CACHE_DIR = join(REPO_ROOT, 'compat', '.cache'),
   VENV_DIR = join(CACHE_DIR, 'celery_venv'),
   VENV_PYTHON = join(VENV_DIR, 'bin', 'python'),
@@ -17,17 +17,17 @@ export const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..'),
   // `celery[redis]` pulls kombu[redis], which requires redis-py >= 6.4.
   DEPENDENCY_SPEC = 'celery[redis]==5.7.0',
   PYTHON_VERSION = '3.12',
-  UV_BIN = 'uv',
-  DEFAULT_HOST = '127.0.0.1',
-  DEFAULT_PORT = '6379',
-  DEFAULT_PASSWORD = 'secret',
-  DEFAULT_TIMEOUT = '180',
-  DEFAULT_DB = 0,
-  // Environment keys the runner hands to the Python suite.
-  ENV_BROKER = 'ANYDB_CELERY_BROKER',
-  ENV_BACKEND = 'ANYDB_CELERY_BACKEND',
-  ENV_TIMEOUT = 'ANYDB_CELERY_TIMEOUT',
-  ENV_REF_DIR = 'ANYDB_CELERY_REF_DIR'
+  UV_BIN = 'uv'
+const DEFAULT_HOST = '127.0.0.1'
+export const DEFAULT_PORT = '6379'
+const DEFAULT_PASSWORD = 'secret'
+export const DEFAULT_TIMEOUT = '180'
+const DEFAULT_DB = 0
+// Environment keys the runner hands to the Python suite.
+export const ENV_BROKER = 'ANYDB_CELERY_BROKER',
+  ENV_BACKEND = 'ANYDB_CELERY_BACKEND'
+const ENV_TIMEOUT = 'ANYDB_CELERY_TIMEOUT'
+export const ENV_REF_DIR = 'ANYDB_CELERY_REF_DIR'
 
 // Builds the Redis URL Celery uses for both the broker and the result backend.
 export const redisUrl = (

@@ -22,17 +22,8 @@ const run = async (arg_li) => {
   main = async () => {
     if (!existsSync(join(VENDOR_DIR, 'valkeytests', 'valkey_test_case.py')))
       throw new Error(`vendored framework is missing under ${VENDOR_DIR}`)
-    if (!existsSync(VENV_PYTHON))
-      await run([...UV_ARGV, 'venv', VENV_DIR, '--python', '3.12'])
-    await run([
-      ...UV_ARGV,
-      'pip',
-      'install',
-      '--python',
-      VENV_PYTHON,
-      '-r',
-      REQUIREMENT_PATH
-    ])
+    if (!existsSync(VENV_PYTHON)) await run([...UV_ARGV, 'venv', VENV_DIR, '--python', '3.12'])
+    await run([...UV_ARGV, 'pip', 'install', '--python', VENV_PYTHON, '-r', REQUIREMENT_PATH])
     console.log(`module suite venv ready: ${VENV_DIR}`)
     return 0
   }

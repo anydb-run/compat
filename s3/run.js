@@ -24,9 +24,11 @@ import {
   optParse
 } from '../lib/daemon.js'
 import {
+  DEFAULT_CASE_TIMEOUT_MS,
   DEFAULT_PORT,
   DEFAULT_REGION,
-  DEFAULT_SCOPE,
+  DEFAULT_REQUEST_TIMEOUT_MS,
+  S3_BASE_OPTION,
   SCOPE_LI,
   S3_ENGINE,
   assertDaemonProcessIdentity,
@@ -40,12 +42,7 @@ import { runSuite } from './suite.js'
 export const MODE_LI = ['single', 'multi', 'both']
 
 const S3_RUN_OPTION = {
-  engine: { type: 'string', default: S3_ENGINE },
-  'access-key': { type: 'string' },
-  'secret-key': { type: 'string' },
-  region: { type: 'string', default: DEFAULT_REGION },
-  scope: { type: 'string', default: DEFAULT_SCOPE },
-  json: { type: 'boolean', default: false },
+  ...S3_BASE_OPTION,
   'dsn-li': { type: 'string' },
   mode: { type: 'string' }
 }
@@ -58,21 +55,24 @@ External instance: pass --dsn (http:// or s3://) for an already running S3 gatew
 Batch mode: pass --dsn-li <uri1,uri2,...> and --mode single|multi|both for reconciliation.
 
 Options:
-  --dsn <dsn>           S3 endpoint URI (default: local anydbd on ${DEFAULT_HOST}:${DEFAULT_PORT})
-  --dsn-li <u1,u2,...>  Comma-separated S3 endpoint URIs for multi-node batch execution
-  --mode <mode>         Execution mode: ${MODE_LI.join(', ')} (default: single, or multi/both with --dsn-li)
-  --host <host>         local listener host (default: ${DEFAULT_HOST})
-  --port <port>         local listener port (default: ${DEFAULT_PORT})
-  --access-key <ak>     S3 access key (also AWS_ACCESS_KEY_ID)
-  --secret-key <sk>     S3 secret key (also AWS_SECRET_ACCESS_KEY / ANYDB_PASSWORD)
-  --region <region>     SigV4 signing region (default: ${DEFAULT_REGION})
-  --scope <name>        one of: ${SCOPE_LI.join(', ')} (default: all)
-  --json                emit structured JSON report
-  --bin <path>          anydbd binary (default: anydb/target/debug/anydbd)
-  --config <dir>        anydbd directory containing node.nt (or ANYDB_CONFIG)
-  --no-build            skip \`cargo build -p anydb_srv\`
-  --no-start            connect to an already running local anydbd
-  --help                show this help
+  --dsn <dsn>                  S3 endpoint URI (default: local anydbd on ${DEFAULT_HOST}:${DEFAULT_PORT})
+  --dsn-li <u1,u2,...>         Comma-separated S3 endpoint URIs for multi-node batch execution
+  --mode <mode>                Execution mode: ${MODE_LI.join(', ')} (default: single, or multi/both with --dsn-li)
+  --host <host>                local listener host (default: ${DEFAULT_HOST})
+  --port <port>                local listener port (default: ${DEFAULT_PORT})
+  --access-key <ak>            S3 access key (also AWS_ACCESS_KEY_ID)
+  --secret-key <sk>            S3 secret key (also AWS_SECRET_ACCESS_KEY / ANYDB_PASSWORD)
+  --region <region>            SigV4 signing region (default: ${DEFAULT_REGION})
+  --scope <name>               one of: ${SCOPE_LI.join(', ')} (default: all)
+  --json                       emit structured JSON report
+  --progress                   emit unbuffered case progress diagnostics on stderr
+  --request-timeout-ms <ms>    per-request HTTP timeout in ms (default: ${DEFAULT_REQUEST_TIMEOUT_MS})
+  --case-timeout-ms <ms>       per-case execution/cleanup timeout in ms (default: ${DEFAULT_CASE_TIMEOUT_MS})
+  --bin <path>                 anydbd binary (default: anydb/target/debug/anydbd)
+  --config <dir>               anydbd directory containing node.nt (or ANYDB_CONFIG)
+  --no-build                   skip \`cargo build -p anydb_srv\`
+  --no-start                   connect to an already running local anydbd
+  --help                       show this help
 `)
 }
 
@@ -124,6 +124,9 @@ export const resolveRunPlan = (argv = {}, env = process.env) => {
     has_batch_flags,
     scope: base_cfg.scope,
     json: base_cfg.json,
+    progress: base_cfg.progress,
+    request_timeout_ms: base_cfg.request_timeout_ms,
+    case_timeout_ms: base_cfg.case_timeout_ms,
     single_cfg,
     multi_cfg_li
   }
@@ -321,6 +324,17 @@ const runSuiteQuietly = async (run_suite, opts) => {
   }
 }
 
+const runWithJsonSafeStdout = async (fn, { json, progress }) => {
+  if (!json) return fn()
+  const orig_log = console.log
+  console.log = progress ? (...args) => process.stderr.write(`${args.join(' ')}\n`) : () => {}
+  try {
+    return await fn()
+  } finally {
+    console.log = orig_log
+  }
+}
+
 const collectDaemonErrors = async (daemon, log_offset, deps) => {
   if (!daemon?.log_path) return []
   const log_text = await deps.daemonLogText(daemon.log_path, log_offset),
@@ -335,16 +349,20 @@ const executeSingleTarget = async (cfg, { quiet_suite = false, expected_count } 
     process_identity = null
   const unbind = deps.daemonSignalBind(() => daemon)
   try {
-    const ensured = await deps.daemonEnsure({
-      engine: S3_ENGINE,
-      config: cfg.config,
-      host: cfg.host,
-      port: cfg.port,
-      bin: cfg.bin,
-      build: cfg.build,
-      start: cfg.start,
-      password: cfg.password
-    })
+    const ensured = await runWithJsonSafeStdout(
+      () =>
+        deps.daemonEnsure({
+          engine: S3_ENGINE,
+          config: cfg.config,
+          host: cfg.host,
+          port: cfg.port,
+          bin: cfg.bin,
+          build: cfg.build,
+          start: cfg.start,
+          password: cfg.password
+        }),
+      { json: cfg.json, progress: cfg.progress }
+    )
     daemon = ensured.daemon
     process_identity = deps.assertDaemonProcessIdentity(daemon, cfg.bin)
     const log_offset = daemon ? deps.daemonLogOffset(daemon.log_path) : 0
@@ -352,7 +370,7 @@ const executeSingleTarget = async (cfg, { quiet_suite = false, expected_count } 
     if (!access_key && daemon?.log_path) {
       const log_text = await deps.daemonLogText(daemon.log_path)
       access_key = extractS3AccessKeyFromLog(log_text) ?? encodeRootS3AccessKey(1n, 5)
-    } else if (!access_key && !cfg.external) {
+    } else if (!access_key) {
       access_key = encodeRootS3AccessKey(1n, 5)
     }
 
@@ -362,7 +380,10 @@ const executeSingleTarget = async (cfg, { quiet_suite = false, expected_count } 
         secret_key: cfg.secret_key,
         region: cfg.region,
         scope: cfg.scope,
-        json: quiet_suite ? true : cfg.json
+        json: quiet_suite ? true : cfg.json,
+        progress: cfg.json ? cfg.progress : true,
+        request_timeout_ms: cfg.request_timeout_ms,
+        case_timeout_ms: cfg.case_timeout_ms
       },
       summary = quiet_suite
         ? await runSuiteQuietly(deps.runSuite, suite_opts)
@@ -385,6 +406,8 @@ const executeSingleTarget = async (cfg, { quiet_suite = false, expected_count } 
 const executeBatchTarget = async (cfg, label, deps, expected_count) => {
   if (!cfg.json) {
     console.log(`=== [${label}] ${cfg.endpoint} ===`)
+  } else if (cfg.progress) {
+    process.stderr.write(`=== [${label}] ${cfg.endpoint} ===\n`)
   }
   const started = Date.now()
   try {
@@ -525,11 +548,12 @@ export const main = async (arg_li = Bun.argv.slice(2), env = process.env, custom
   }
 
   try {
-    const { summary, daemon_errors, reconciliation_errors } = await executeSingleTarget(
-      cfg,
-      {},
-      deps
-    )
+    const expected_count = expectedCountForScope(deps.manifestSummary(), cfg.scope),
+      { summary, daemon_errors, reconciliation_errors } = await executeSingleTarget(
+        cfg,
+        { expected_count },
+        deps
+      )
     if (daemon_errors.length > 0) {
       console.error('anydbd errors logged during S3 run:\n' + daemon_errors.join('\n'))
       return 1

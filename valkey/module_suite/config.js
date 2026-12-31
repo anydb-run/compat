@@ -6,22 +6,20 @@
 
 import { join } from 'node:path'
 
-export const REPO_ROOT = join(import.meta.dirname, '..', '..', '..'),
-  SUITE_DIR = join(import.meta.dirname),
-  MANIFEST_PATH = join(SUITE_DIR, 'valkey_manifest.json'),
+const REPO_ROOT = join(import.meta.dirname, '..', '..', '..'),
+  SUITE_DIR = join(import.meta.dirname)
+export const MANIFEST_PATH = join(SUITE_DIR, 'valkey_manifest.json'),
   VENV_DIR = join(REPO_ROOT, 'compat', '.cache', 'valkey_module_venv'),
   VENV_PYTHON = join(VENV_DIR, 'bin', 'python'),
   VENDOR_DIR = join(SUITE_DIR, 'py'),
   LOG_DIR = join(REPO_ROOT, 'compat', '.cache', 'valkey_module_suite_logs'),
-  TEST_RESULT_DIR = join(REPO_ROOT, 'compat', '.cache', 'valkey_module_suite_result'),
-  PYTEST_TIMEOUT_S = 30,
-  FRAMEWORK_COMMIT = '33cc62660ea94d49bd6ab27cb8c09b345fc5d577',
-  FRAMEWORK_URL = 'https://github.com/valkey-io/valkey-test-framework',
+  TEST_RESULT_DIR = join(REPO_ROOT, 'compat', '.cache', 'valkey_module_suite_result')
+const PYTEST_TIMEOUT_S = 30,
   JSON_SUITE = 'json',
-  SEARCH_SUITE = 'search',
-  SUITE_LI = [JSON_SUITE, SEARCH_SUITE],
-  // One row per upstream suite drives cwd, manifest section and plugin mode.
-  SUITE_META = {
+  SEARCH_SUITE = 'search'
+export const SUITE_LI = [JSON_SUITE, SEARCH_SUITE]
+// One row per upstream suite drives cwd, manifest section and plugin mode.
+const SUITE_META = {
     [JSON_SUITE]: {
       label: 'valkey-json 1.1.0',
       root: join(REPO_ROOT, 'ref', 'suite', 'valkey_json'),
@@ -33,9 +31,9 @@ export const REPO_ROOT = join(import.meta.dirname, '..', '..', '..'),
       integration: join(REPO_ROOT, 'ref', 'suite', 'valkey_search', 'integration')
     }
   },
-  RUN_ACTION = 'run',
-  SKIP_ACTION = 'skip',
-  ACTION_LI = [RUN_ACTION, SKIP_ACTION],
+  RUN_ACTION = 'run'
+export const SKIP_ACTION = 'skip'
+const ACTION_LI = [RUN_ACTION, SKIP_ACTION],
   // The suite-local pytest plugin module loaded with `-p`.
   PLUGIN_NAME = 'pytest_plugin',
   COLLECT_ONLY_FLAG = '--collect-only'
@@ -43,9 +41,7 @@ export const REPO_ROOT = join(import.meta.dirname, '..', '..', '..'),
 // Returns one suite row and rejects unknown names loudly.
 export const suiteMeta = (name) => {
   if (!Object.hasOwn(SUITE_META, name))
-    throw new Error(
-      `unknown suite "${name}"; expected ${SUITE_LI.join(', ')}`
-    )
+    throw new Error(`unknown suite "${name}"; expected ${SUITE_LI.join(', ')}`)
   return SUITE_META[name]
 }
 
@@ -56,8 +52,7 @@ export const nodeParse = (nodeid) => {
 }
 
 // Normalizes one manifest test selector so a bare method name also works.
-const selectorMatch = (suffix, selector) =>
-  suffix === selector || suffix.endsWith('::' + selector)
+const selectorMatch = (suffix, selector) => suffix === selector || suffix.endsWith('::' + selector)
 
 // Validates the manifest shape before any test is collected.
 export const manifestCheck = (manifest) => {
@@ -139,8 +134,7 @@ export const manifestCover = (manifest, suite, node_li) => {
 
 // Returns the node ids of one file the run must deselect.
 export const manifestDeselect = (entry, node_li, file) => {
-  if (entry.action === SKIP_ACTION)
-    return node_li.filter((nodeid) => nodeParse(nodeid)[0] === file)
+  if (entry.action === SKIP_ACTION) return node_li.filter((nodeid) => nodeParse(nodeid)[0] === file)
   const run_li = entry.run_test_li ?? [],
     skip_li = entry.skip_test_li ?? []
   return node_li.filter((nodeid) => {
@@ -201,9 +195,3 @@ export const collectParse = (text) =>
     .map((line) => line.trim())
     .filter((line) => line.includes('::') && !line.startsWith('='))
     .map((line) => line.replace(/\s+\[\s*\d+%\]$/, ''))
-
-// Builds the absolute integration directory and relative test file of one row.
-export const suiteFile = (suite, file) => {
-  const meta = suiteMeta(suite)
-  return [meta.integration, join(meta.integration, file)]
-}

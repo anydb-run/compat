@@ -7,7 +7,7 @@
 #   ./pg/pgadmin_e2e/run_e2e.sh --all      both live suites
 #   ./pg/pgadmin_e2e/run_e2e.sh --help     this text
 #
-# The direct suite builds and starts a mock `anydbd` by default. The live
+# The direct suite builds `anydb_srv` and starts `anydbd` by default. The live
 # replication suite additionally expects `pg/docker/pg/up.js` to have started
 # `anydb-pg`; connection overrides are read from docker/.env and the
 # environment (ANYDBD_HOST, ANYDBD_PORT, ANYDB_DSN, ...).

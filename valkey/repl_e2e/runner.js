@@ -11,13 +11,7 @@
 // nothing is skipped. Every container is removed on exit, including on a signal.
 
 import { parseArgs } from 'node:util'
-import {
-  daemonEnsure,
-  daemonSignalBind,
-  daemonStop,
-  freePort,
-  sleep
-} from '../../lib/daemon.js'
+import { daemonEnsure, daemonSignalBind, daemonStop, freePort, sleep } from '../../lib/daemon.js'
 import {
   CFG_ANYDB_PORT,
   CFG_BUILD,
@@ -88,8 +82,7 @@ export const optionParse = (arg_li = Bun.argv.slice(2)) => {
 }
 
 // Emits a step trace only when the operator asks for it.
-const debugLog =
-  process.env.REPL_E2E_DEBUG === undefined ? () => {} : console.log
+const debugLog = process.env.REPL_E2E_DEBUG === undefined ? () => {} : console.log
 
 // Appends one check and returns its verdict.
 const checkAdd = (check_li, id, ok, detail = '') => {
@@ -179,9 +172,7 @@ const sampleCheck = async (primary, replica, check_li, label) => {
 // Verifies the replica reached the primary key count and every sampled value.
 const consistencyCheck = async (primary, replica, check_li, label) => {
   const expected = await dbSize(primary)
-  const reached = await waitUntil(
-    async () => (await dbSize(replica)) === expected
-  )
+  const reached = await waitUntil(async () => (await dbSize(replica)) === expected)
   checkAdd(
     check_li,
     `${label}:dbsize`,
@@ -231,11 +222,7 @@ const directionOutbound = async (cfg, check_li) => {
     anydb_port = cfg[CFG_ANYDB_PORT],
     valkey_port = cfg[CFG_VALKEY_PORT],
     password = cfg[CFG_PASSWORD]
-  const [primary_cmd, primary_close] = await connectRetry(
-    host,
-    anydb_port,
-    password
-  )
+  const [primary_cmd, primary_close] = await connectRetry(host, anydb_port, password)
   debugLog('outbound: connected anydbd')
   let replica = null
   try {
@@ -258,17 +245,10 @@ const directionOutbound = async (cfg, check_li) => {
     const [replica_cmd, replica_close] = replica
 
     const linked = await waitUntil(
-      async () =>
-        (await infoField(replica_cmd, 'replication', 'master_link_status')) ===
-        'up',
+      async () => (await infoField(replica_cmd, 'replication', 'master_link_status')) === 'up',
       LINK_TIMEOUT_MS
     )
-    checkAdd(
-      check_li,
-      'outbound:link',
-      linked,
-      linked ? '' : containerLogTail(CONTAINER_REPLICA)
-    )
+    checkAdd(check_li, 'outbound:link', linked, linked ? '' : containerLogTail(CONTAINER_REPLICA))
     // Every later check needs an online link; a down link is the root cause and
     // the remaining probes would only restate it.
     if (!linked) return
@@ -276,19 +256,13 @@ const directionOutbound = async (cfg, check_li) => {
     checkAdd(
       check_li,
       'outbound:fullresync-id',
-      repl_id !== undefined &&
-        REPL_ID_RE.test(repl_id) &&
-        !ZERO_REPL_ID.test(repl_id),
+      repl_id !== undefined && REPL_ID_RE.test(repl_id) && !ZERO_REPL_ID.test(repl_id),
       repl_id
     )
     checkAdd(
       check_li,
       'outbound:sync-done',
-      (await infoField(
-        replica_cmd,
-        'replication',
-        'master_sync_in_progress'
-      )) === '0'
+      (await infoField(replica_cmd, 'replication', 'master_sync_in_progress')) === '0'
     )
     checkAdd(
       check_li,
@@ -329,24 +303,15 @@ const directionOutbound = async (cfg, check_li) => {
     await call(primary_cmd, ['SET', 'repl:after-drop', '1'])
     await call(replica_cmd, ['REPLICAOF', host, String(anydb_port)])
     const resumed = await waitUntil(
-      async () =>
-        (await infoField(replica_cmd, 'replication', 'master_link_status')) ===
-        'up'
+      async () => (await infoField(replica_cmd, 'replication', 'master_link_status')) === 'up'
     )
     checkAdd(check_li, 'outbound:reconnect', resumed)
     checkAdd(
       check_li,
       'outbound:partial-resync',
-      containerLog(CONTAINER_REPLICA).includes(
-        'Successful partial resynchronization with primary'
-      )
+      containerLog(CONTAINER_REPLICA).includes('Successful partial resynchronization with primary')
     )
-    await consistencyCheck(
-      primary_cmd,
-      replica_cmd,
-      check_li,
-      'outbound:resume'
-    )
+    await consistencyCheck(primary_cmd, replica_cmd, check_li, 'outbound:resume')
     replica_close()
     replica = null
   } finally {
@@ -367,42 +332,20 @@ const directionInbound = async (cfg, check_li) => {
   valkeyStart(CONTAINER_PRIMARY, host, valkey_port, [])
   if (!(await waitTcp(host, valkey_port)))
     throw new Error(`valkey primary on ${host}:${valkey_port} did not start`)
-  const [primary_cmd, primary_close] = await connectRetry(
-    host,
-    valkey_port,
-    undefined
-  )
+  const [primary_cmd, primary_close] = await connectRetry(host, valkey_port, undefined)
   try {
-    const [replica_cmd, replica_close] = await connectRetry(
-      host,
-      anydb_port,
-      password
-    )
+    const [replica_cmd, replica_close] = await connectRetry(host, anydb_port, password)
     try {
       await seedData(primary_cmd)
       // Reset the local org before attaching the upstream link.
       await call(replica_cmd, ['FLUSHALL'])
-      const accepted = await call(replica_cmd, [
-        'REPLICAOF',
-        host,
-        String(valkey_port)
-      ])
+      const accepted = await call(replica_cmd, ['REPLICAOF', host, String(valkey_port)])
       checkAdd(check_li, 'inbound:fullresync', respText(accepted) === 'OK')
       const linked = await waitUntil(
-        async () =>
-          (await infoField(
-            replica_cmd,
-            'replication',
-            'master_link_status'
-          )) === 'up',
+        async () => (await infoField(replica_cmd, 'replication', 'master_link_status')) === 'up',
         LINK_TIMEOUT_MS
       )
-      checkAdd(
-        check_li,
-        'inbound:link',
-        linked,
-        linked ? '' : containerLogTail(CONTAINER_PRIMARY)
-      )
+      checkAdd(check_li, 'inbound:link', linked, linked ? '' : containerLogTail(CONTAINER_PRIMARY))
       if (!linked) return
       checkAdd(
         check_li,
@@ -426,27 +369,15 @@ const directionInbound = async (cfg, check_li) => {
       await call(primary_cmd, ['SET', 'repl:after-drop', '2'])
       await call(replica_cmd, ['REPLICAOF', host, String(valkey_port)])
       const resumed = await waitUntil(
-        async () =>
-          (await infoField(
-            replica_cmd,
-            'replication',
-            'master_link_status'
-          )) === 'up'
+        async () => (await infoField(replica_cmd, 'replication', 'master_link_status')) === 'up'
       )
       checkAdd(check_li, 'inbound:reconnect', resumed)
       checkAdd(
         check_li,
         'inbound:partial-resync',
-        containerLog(CONTAINER_PRIMARY).includes(
-          'Partial resynchronization request'
-        )
+        containerLog(CONTAINER_PRIMARY).includes('Partial resynchronization request')
       )
-      await consistencyCheck(
-        primary_cmd,
-        replica_cmd,
-        check_li,
-        'inbound:resume'
-      )
+      await consistencyCheck(primary_cmd, replica_cmd, check_li, 'inbound:resume')
 
       // Anti-loop: the applied replica rows must not echo a second key.
       const primary_size = await dbSize(primary_cmd)
@@ -496,9 +427,7 @@ const containerSignalBind = (name_li) => {
 // Prints every check in a stable order.
 const checkPrint = (check_li) => {
   for (const [id, ok, detail] of check_li)
-    console.log(
-      `  ${ok ? 'ok  ' : 'FAIL'} ${id}${detail === '' ? '' : ': ' + detail}`
-    )
+    console.log(`  ${ok ? 'ok  ' : 'FAIL'} ${id}${detail === '' ? '' : ': ' + detail}`)
 }
 
 const main = async () => {

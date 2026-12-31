@@ -58,7 +58,7 @@ test('covers every upstream file and emits a runnable suite', async () => {
   const manifest = JSON.parse(readFileSync(MANIFEST_PATH, 'utf8')),
     file_map = new Map(manifest.file_li.map((record) => [record.path, record])),
     census_li = upstreamCensus()
-  expect(manifest.file_cnt).toBe(188)
+  expect(manifest.file_cnt).toBe(191)
   expect(manifest.file_cnt).toBe(census_li.length)
   expect(manifest.unlisted_file_cnt).toBe(0)
   expect(manifest.run_file_cnt).toBeGreaterThan(0)
@@ -73,7 +73,8 @@ test('covers every upstream file and emits a runnable suite', async () => {
   }
   for (const rel of census_li)
     if (rel.startsWith('cluster/')) expect(file_map.get(rel).reason).toBe('requires cluster mode')
-    else if (rel.startsWith('moduleapi/')) expect(file_map.get(rel).reason).toBe('requires C module API')
+    else if (rel.startsWith('moduleapi/'))
+      expect(file_map.get(rel).reason).toBe('requires C module API')
   for (const rel of RUN_FILE_LI) expect(file_map.get(rel).status).toBe('run')
   const suite_text = readFileSync(SUITE_PATH, 'utf8'),
     case_file_li = readdirSync(CASE_DIR).filter((file) => file.endsWith('.json'))

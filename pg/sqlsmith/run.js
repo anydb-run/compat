@@ -21,13 +21,13 @@ import {
   DEFAULT_HOST,
   DEFAULT_PORT,
   DEFAULT_USER,
-  configResolve,
+  configResolve as daemonConfigResolve,
   daemonCrashIn,
   daemonEnsure,
   daemonLogText,
   daemonSignalBind,
   daemonStop,
-  dsnBuild,
+  dsnParse,
   optParse
 } from '../../lib/daemon.js'
 import {
@@ -42,6 +42,25 @@ import {
 // each other's daemon output.
 export const logPathOf = (port) =>
   join(tmpdir(), `anydb-sqlsmith-anydbd-${process.pid}-${port}.log`)
+
+export const configResolve = (opt, env = process.env) => {
+  const cfg = daemonConfigResolve(opt, env),
+    // The caller already resolved the fallbacks, so hand them to dsnParse
+    // instead of letting its own defaults shadow --user/--password/--db.
+    parsed = cfg.external
+      ? dsnParse(cfg.dsn, {
+          user: opt.user,
+          password: cfg.password,
+          database: opt.db
+        })
+      : null
+  return {
+    ...cfg,
+    user: parsed?.user ?? opt.user ?? DEFAULT_USER,
+    password: parsed?.password ?? cfg.password,
+    db: parsed?.database ?? opt.db ?? DEFAULT_DB
+  }
+}
 
 export const parse = (arg_li = Bun.argv.slice(2)) =>
   optParse(
@@ -71,6 +90,52 @@ export const psqlArgv = (conn, on_error_stop) => [
   '-'
 ]
 
+const dsnValueQuote = (value) => {
+  const text = String(value)
+  if (text !== '' && !/[\s'\\]/.test(text)) return text
+  return `'${text.replaceAll('\\', '\\\\').replaceAll("'", "\\'")}'`
+}
+
+// Connection string accepted by psql and libpq without any embedded password;
+// credentials are passed strictly via PGPASSWORD in the child environment.
+export const connInfo = (cfg) =>
+  [
+    ['host', cfg.host],
+    ['port', cfg.port],
+    ['user', cfg.user],
+    ['dbname', cfg.db ?? cfg.database]
+  ]
+    .map(([key, value]) => `${key}=${dsnValueQuote(value)}`)
+    .join(' ')
+
+export const psqlSpawnSpec = (conn, on_error_stop, password, env = process.env) => ({
+  argv: psqlArgv(conn, on_error_stop),
+  env: { ...env, PGPASSWORD: password }
+})
+
+export const upstreamArgv = (bin, conn, seed, count) => [
+  bin,
+  `--seed=${seed}`,
+  `--max-queries=${count}`,
+  `--target=${conn}`
+]
+
+export const upstreamSpawnSpec = (bin, conn, seed, count, password, env = process.env) => ({
+  argv: upstreamArgv(bin, conn, seed, count),
+  env: {
+    ...env,
+    PGPASSWORD: password,
+    PGOPTIONS: '-c search_path=sqlsmith'
+  }
+})
+
+// Redacts URI or keyword/value passwords before any error text is logged.
+export const secretRedact = (text) =>
+  String(text)
+    .replaceAll(/([A-Za-z][A-Za-z0-9+.-]*:\/\/[^:/@\s]+):[^@/\s]+@/g, '$1:***@')
+    .replaceAll(/\bpassword\s*=\s*(?:'(?:\\.|[^'])*'|\S+)/gi, 'password=***')
+    .replaceAll(/\bPGPASSWORD\s*=\s*\S+/g, 'PGPASSWORD=***')
+
 // Detects a replay that failed outside the ordinary SQL-error path. A broken
 // connection and any other non-zero exit both abort the run.
 export const seedFailureDetect = (out, seed) =>
@@ -78,14 +143,15 @@ export const seedFailureDetect = (out, seed) =>
     ? ''
     : /connection|server closed|terminating connection/i.test(out.stderr)
       ? `connection lost during seed ${seed}`
-      : `seed ${seed} exited with code ${out.code}: ${out.stderr.trim()}`
+      : `seed ${seed} exited with code ${out.code}: ${secretRedact(out.stderr.trim())}`
 
 const psqlScript = async (conn, sql, on_error_stop, password) => {
-    const child = Bun.spawn(psqlArgv(conn, on_error_stop), {
+    const spec = psqlSpawnSpec(conn, on_error_stop, password),
+      child = Bun.spawn(spec.argv, {
         stdin: 'pipe',
         stdout: 'ignore',
         stderr: 'pipe',
-        env: { ...process.env, PGPASSWORD: password }
+        env: spec.env
       }),
       stderr = new Response(child.stderr).text()
     child.stdin.write(sql)
@@ -93,9 +159,6 @@ const psqlScript = async (conn, sql, on_error_stop, password) => {
     const code = await child.exited
     return { code, stderr: await stderr }
   },
-  // Connection string accepted by psql and libpq.
-  connInfo = (cfg) =>
-    cfg.dsn ?? dsnBuild(cfg.host, cfg.port, cfg.user, cfg.password, cfg.db),
   // Replays one seed with the bundled deterministic generator.
   runBuiltin = async (conn, seed, count, depth, password) => {
     const query_li = queryGen(seed, count, depth),
@@ -105,18 +168,12 @@ const psqlScript = async (conn, sql, on_error_stop, password) => {
   },
   // Replays one seed with the upstream SQLsmith binary when it is available.
   runUpstream = async (bin, conn, seed, count, password) => {
-    const child = Bun.spawn(
-        [bin, `--seed=${seed}`, `--max-queries=${count}`, `--target=${conn}`],
-        {
-          stdout: 'ignore',
-          stderr: 'pipe',
-          env: {
-            ...process.env,
-            PGPASSWORD: password,
-            PGOPTIONS: '-c search_path=sqlsmith'
-          }
-        }
-      ),
+    const spec = upstreamSpawnSpec(bin, conn, seed, count, password),
+      child = Bun.spawn(spec.argv, {
+        stdout: 'ignore',
+        stderr: 'pipe',
+        env: spec.env
+      }),
       stderr = await new Response(child.stderr).text()
     return { query_cnt: count, code: await child.exited, stderr }
   },
@@ -160,15 +217,11 @@ Options:
       max_queries = Number(argv['max-queries']),
       max_depth = Number(argv['max-depth'])
     if (![seed, seed_count, max_queries, max_depth].every(Number.isInteger)) {
-      console.error(
-        'seed, seed-count, max-queries and max-depth must be integers'
-      )
+      console.error('seed, seed-count, max-queries and max-depth must be integers')
       return 2
     }
     const seed_li = seedListGen(seed, seed_count),
-      query_li = seed_li.flatMap((item) =>
-        queryGen(item, max_queries, max_depth)
-      )
+      query_li = seed_li.flatMap((item) => queryGen(item, max_queries, max_depth))
     if (argv['dry-run']) {
       console.log(query_li.join('\n'))
       return 0
@@ -179,14 +232,7 @@ Options:
     }
     const cfg = configResolve(argv),
       password = cfg.password,
-      conn = connInfo({
-        dsn: cfg.dsn,
-        host: cfg.host,
-        port: cfg.port,
-        user: argv.user,
-        password,
-        db: argv.db
-      }),
+      conn = connInfo(cfg),
       upstream = argv['sqlsmith-bin'] ?? process.env.SQLSMITH_BIN,
       log_path = logPathOf(cfg.port)
     let daemon = null
@@ -207,7 +253,7 @@ Options:
 
       const setup = await psqlScript(conn, `${SCHEMA_SQL}\n`, true, password)
       if (setup.code !== 0) {
-        console.error(`schema setup failed:\n${setup.stderr}`)
+        console.error(`schema setup failed:\n${secretRedact(setup.stderr)}`)
         return 1
       }
 
@@ -216,9 +262,7 @@ Options:
         const out = upstream
           ? await runUpstream(upstream, conn, item, max_queries, password)
           : await runBuiltin(conn, item, max_queries, max_depth, password)
-        console.log(
-          `seed ${item}: ${out.query_cnt} statements, exit ${out.code}`
-        )
+        console.log(`seed ${item}: ${out.query_cnt} statements, exit ${out.code}`)
         if (daemon && daemon.child.exitCode !== null) {
           crash = `anydbd exited during seed ${item}`
           break
@@ -235,12 +279,10 @@ Options:
         console.error(`fuzz replay failed: ${crash}`)
         return 1
       }
-      console.log(
-        `sqlsmith replay passed: ${seed_li.length} seeds x ${max_queries} statements`
-      )
+      console.log(`sqlsmith replay passed: ${seed_li.length} seeds x ${max_queries} statements`)
       return 0
     } catch (error) {
-      console.error(error.message)
+      console.error(secretRedact(error.message))
       return 1
     } finally {
       unbind()

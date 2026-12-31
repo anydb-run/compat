@@ -153,11 +153,12 @@ export const policyScenarioLi = [
       const b1 = await client.createBucket(client.uniqueBucket('p-ab1')),
         b2 = await client.createBucket(client.uniqueBucket('p-ab2'))
       await client.putObject(b2, 'secret.txt', 'hidden')
-      await client.request({
+      const put_pol = await client.request({
         method: 'PUT',
         path: encodeS3Path(b1, undefined, 'policy'),
         body: publicReadPolicy(b2)
       })
+      assert.equal(put_pol.status, 204)
       assertS3Error(
         await client.request({
           method: 'GET',
@@ -184,11 +185,12 @@ export const policyScenarioLi = [
       const b1 = await client.createBucket(client.uniqueBucket('p-ab21')),
         b2 = await client.createBucket(client.uniqueBucket('p-ab22'))
       await client.putObject(b2, 'secret.txt', 'hidden')
-      await client.request({
+      const put_pol = await client.request({
         method: 'PUT',
         path: encodeS3Path(b1, undefined, 'policy'),
         body: publicReadPolicy(b2)
       })
+      assert.equal(put_pol.status, 204)
       assertS3Error(
         await client.request({
           method: 'GET',
@@ -212,11 +214,12 @@ export const policyScenarioLi = [
         404,
         'NoSuchBucketPolicy'
       )
-      await client.request({
+      const put_pol = await client.request({
         method: 'PUT',
         path: encodeS3Path(b, undefined, 'policy'),
         body: publicReadPolicy(b)
       })
+      assert.equal(put_pol.status, 204)
       const st = await client.request({
         method: 'GET',
         path: encodeS3Path(b, undefined, 'policyStatus')
@@ -240,11 +243,12 @@ export const policyScenarioLi = [
             }
           ]
         })
-      await client.request({
+      const put_pol = await client.request({
         method: 'PUT',
         path: encodeS3Path(b, undefined, 'policy'),
         body: non_public
       })
+      assert.equal(put_pol.status, 204)
       const st = await client.request({
         method: 'GET',
         path: encodeS3Path(b, undefined, 'policyStatus')
@@ -384,11 +388,12 @@ export const policyScenarioLi = [
     name: 'test_block_public_policy',
     run: async (client) => {
       const b = await client.createBucket(client.uniqueBucket('p-bpp'))
-      await client.request({
+      const put_pab = await client.request({
         method: 'PUT',
         path: encodeS3Path(b, undefined, 'publicAccessBlock'),
         body: '<PublicAccessBlockConfiguration><BlockPublicPolicy>true</BlockPublicPolicy></PublicAccessBlockConfiguration>'
       })
+      assert.equal(put_pab.status, 200)
       const res = await client.request({
         method: 'PUT',
         path: encodeS3Path(b, undefined, 'policy'),
@@ -401,11 +406,12 @@ export const policyScenarioLi = [
     name: 'test_block_public_policy_with_principal',
     run: async (client) => {
       const b = await client.createBucket(client.uniqueBucket('p-bppp'))
-      await client.request({
+      const put_pab = await client.request({
         method: 'PUT',
         path: encodeS3Path(b, undefined, 'publicAccessBlock'),
         body: '<PublicAccessBlockConfiguration><BlockPublicPolicy>true</BlockPublicPolicy></PublicAccessBlockConfiguration>'
       })
+      assert.equal(put_pab.status, 200)
       const res = await client.request({
         method: 'PUT',
         path: encodeS3Path(b, undefined, 'policy'),
@@ -429,11 +435,12 @@ export const policyScenarioLi = [
     run: async (client) => {
       const b = await client.createBucket(client.uniqueBucket('p-gpbd'))
       await client.putObject(b, 'k.txt', 'data')
-      await client.request({
+      const put_pol = await client.request({
         method: 'PUT',
         path: encodeS3Path(b, undefined, 'policy'),
         body: publicReadPolicy(b)
       })
+      assert.equal(put_pol.status, 204)
       await client.request({
         method: 'PUT',
         path: encodeS3Path(b, undefined, 'publicAccessBlock'),
@@ -960,6 +967,7 @@ export const policyScenarioLi = [
       // Generate the short window right before the retention PUT so cluster
       // round-trip latency does not consume the compliance window.
       const short_until = futureIso(5_000)
+      let retention_set = false
       try {
         assert.equal(
           (
@@ -971,6 +979,7 @@ export const policyScenarioLi = [
           ).status,
           200
         )
+        retention_set = true
         const downgrade = await client.request({
           method: 'PUT',
           path: encodeS3Path(b, 'k.txt', 'retention'),
@@ -980,7 +989,10 @@ export const policyScenarioLi = [
         assertS3Error(downgrade, 403, 'AccessDenied')
       } finally {
         // Wait for the short COMPLIANCE window to expire so cleanup deletes cleanly.
-        await sleep(5_200)
+        if (retention_set) {
+          const wait_ms = Math.max(0, Date.parse(short_until) - Date.now() + 300)
+          if (wait_ms > 0) await sleep(wait_ms)
+        }
       }
     }
   },

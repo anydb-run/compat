@@ -13,13 +13,7 @@ import {
   dsnParse,
   optParse
 } from '../../../lib/daemon.js'
-import {
-  DEFAULT_PORT,
-  DEFAULT_TIMEOUT,
-  redisUrl,
-  suiteArgv,
-  suiteEnv
-} from './config.js'
+import { DEFAULT_PORT, DEFAULT_TIMEOUT, redisUrl, suiteArgv, suiteEnv } from './config.js'
 import { cachePrepare } from './prepare.js'
 
 const DIR = import.meta.dirname,
@@ -83,13 +77,7 @@ Options:
         env = {
           ...process.env,
           ...Object.fromEntries(
-            suiteEnv(
-              broker,
-              broker,
-              undefined,
-              argv.timeout,
-              process.env.PYTHONPATH ?? ''
-            )
+            suiteEnv(broker, broker, undefined, argv.timeout, process.env.PYTHONPATH ?? '')
           )
         },
         child = Bun.spawn([python, ...suiteArgv(SUITE)], {

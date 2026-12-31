@@ -17,14 +17,29 @@ import {
   optParse
 } from '../lib/daemon.js'
 
+const DEFAULT_SCOPE = 'all',
+  UNSIGNED_PAYLOAD = 'UNSIGNED-PAYLOAD',
+  ANYDBD_BIN = 'anydbd'
+
 export const S3_ENGINE = 's3',
   DEFAULT_PORT = engineMeta(S3_ENGINE).port,
   DEFAULT_REGION = 'us-east-1',
-  DEFAULT_SCOPE = 'all',
+  DEFAULT_REQUEST_TIMEOUT_MS = 30_000,
+  DEFAULT_CASE_TIMEOUT_MS = 60_000,
+  MAX_TIMER_MS = 2_147_483_647,
   SCOPE_LI = ['all', 'manifest', 'bucket', 'object', 'multipart', 'auth', 'policy'],
-  EMPTY_SHA256 = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'
-const UNSIGNED_PAYLOAD = 'UNSIGNED-PAYLOAD',
-  ANYDBD_BIN = 'anydbd'
+  EMPTY_SHA256 = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+  S3_BASE_OPTION = {
+    engine: { type: 'string', default: S3_ENGINE },
+    'access-key': { type: 'string' },
+    'secret-key': { type: 'string' },
+    region: { type: 'string', default: DEFAULT_REGION },
+    scope: { type: 'string', default: DEFAULT_SCOPE },
+    json: { type: 'boolean', default: false },
+    progress: { type: 'boolean', default: false },
+    'request-timeout-ms': { type: 'string' },
+    'case-timeout-ms': { type: 'string' }
+  }
 // AnyDB S3 mints `req-<4 hex core>-<16 hex sequence>` request ids.
 // Reference servers such as RustFS emit UUIDs, so the pattern doubles as a
 // target identity assertion against testing the wrong process.
@@ -299,18 +314,28 @@ export const presignSigV4Url = ({
   return target.toString()
 }
 
-export const parse = (arg_li = Bun.argv.slice(2)) =>
-  optParse(
-    {
-      engine: { type: 'string', default: S3_ENGINE },
-      'access-key': { type: 'string' },
-      'secret-key': { type: 'string' },
-      region: { type: 'string', default: DEFAULT_REGION },
-      scope: { type: 'string', default: DEFAULT_SCOPE },
-      json: { type: 'boolean', default: false }
-    },
-    arg_li
-  )
+export const assertTimeoutMs = (value, label = 'timeout_ms') => {
+  if (typeof value !== 'number' || !Number.isInteger(value) || value <= 0 || value > MAX_TIMER_MS) {
+    throw new Error(
+      `${label} must be a positive integer <= ${MAX_TIMER_MS} (got ${typeof value === 'number' ? String(value) : JSON.stringify(value)})`
+    )
+  }
+  return value
+}
+
+const parseTimeoutMs = (raw, fallback, flag_name) => {
+  if (raw === undefined || raw === null || String(raw).trim() === '') return fallback
+  const num = Number(raw)
+  return assertTimeoutMs(num, flag_name)
+}
+
+const parseEnvFlag = (raw) => {
+  if (raw === undefined) return false
+  const text = String(raw).trim().toLowerCase()
+  return text === '1' || text === 'true' || text === 'yes'
+}
+
+export const parse = (arg_li = Bun.argv.slice(2)) => optParse(S3_BASE_OPTION, arg_li)
 
 // Resolves S3 endpoint, credentials, region, and execution scope.
 export const configResolve = (opt = {}, env = process.env) => {
@@ -348,6 +373,18 @@ export const configResolve = (opt = {}, env = process.env) => {
       DEFAULT_PASSWORD,
     region = opt.region ?? env.AWS_DEFAULT_REGION ?? env.AWS_REGION ?? DEFAULT_REGION,
     scope = opt.scope ?? DEFAULT_SCOPE,
+    json = Boolean(opt.json),
+    progress = Boolean(opt.progress) || parseEnvFlag(env.ANYDB_S3_PROGRESS),
+    request_timeout_ms = parseTimeoutMs(
+      opt['request-timeout-ms'] ?? env.ANYDB_S3_REQUEST_TIMEOUT_MS,
+      DEFAULT_REQUEST_TIMEOUT_MS,
+      '--request-timeout-ms'
+    ),
+    case_timeout_ms = parseTimeoutMs(
+      opt['case-timeout-ms'] ?? env.ANYDB_S3_CASE_TIMEOUT_MS,
+      DEFAULT_CASE_TIMEOUT_MS,
+      '--case-timeout-ms'
+    ),
     endpoint = `${scheme}://${host.includes(':') && !host.startsWith('[') ? `[${host}]` : host}:${port}`
 
   if (!SCOPE_LI.includes(scope))
@@ -363,7 +400,10 @@ export const configResolve = (opt = {}, env = process.env) => {
     secret_key,
     region,
     scope,
-    json: Boolean(opt.json),
+    json,
+    progress,
+    request_timeout_ms,
+    case_timeout_ms,
     dsn: cfg.dsn ?? dsnBuild(host, port, access_key, secret_key, '', S3_ENGINE)
   }
 }
@@ -371,6 +411,7 @@ export const configResolve = (opt = {}, env = process.env) => {
 // Verifies that the target HTTP endpoint is an AnyDB S3 gateway (not a stray
 // service or the read-only RustFS reference server) before any wire test runs.
 export const verifyS3Endpoint = async (endpoint, timeout_ms = 3_000) => {
+  assertTimeoutMs(timeout_ms, 'timeout_ms')
   const controller = new AbortController(),
     timer = setTimeout(() => controller.abort(), timeout_ms)
   try {

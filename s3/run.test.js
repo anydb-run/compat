@@ -548,4 +548,114 @@ describe('S3 batch report aggregation and fail-closed execution', () => {
     )
     expect(err_text).toContain('refusing reference RustFS process target')
   })
+
+  test('keeps --dsn http://127.0.0.1:9010 --no-build --no-start runnable with default root access key', async () => {
+    const { encodeRootS3AccessKey } = await import('./config.js')
+    let seen_opts = null
+    const code = await main(
+      [
+        '--dsn',
+        'http://127.0.0.1:9010',
+        '--no-build',
+        '--no-start',
+        '--scope',
+        'auth',
+        '--request-timeout-ms',
+        '15000',
+        '--case-timeout-ms',
+        '45000'
+      ],
+      {},
+      {
+        daemonEnsure: async (opts) => {
+          expect(opts.build).toBe(false)
+          expect(opts.start).toBe(false)
+          return { daemon: null }
+        },
+        daemonStop: async () => {},
+        daemonSignalBind: () => () => {},
+        runSuite: async (opts) => {
+          seen_opts = opts
+          return {
+            scope: opts.scope,
+            endpoint: opts.endpoint,
+            passed: 38,
+            failed: 0,
+            expected: 38,
+            executed: 38,
+            skipped: 0,
+            reconciled: true,
+            identity: { anydb: true, request_id: 'req-0000-0000000000000001' },
+            results: Array.from({ length: 38 }, (_, i) => ({
+              group: 'auth',
+              name: `auth_case_${i}`,
+              ok: true,
+              ms: 1
+            }))
+          }
+        }
+      }
+    )
+
+    expect(code).toBe(0)
+    expect(seen_opts.endpoint).toBe('http://127.0.0.1:9010')
+    expect(seen_opts.access_key).toBe(encodeRootS3AccessKey(1n, 5))
+    expect(seen_opts.secret_key).toBe('secret')
+    expect(seen_opts.progress).toBe(true)
+    expect(seen_opts.request_timeout_ms).toBe(15000)
+    expect(seen_opts.case_timeout_ms).toBe(45000)
+  })
+
+  test('keeps --json stdout valid single JSON even when daemonEnsure logs and --progress writes stderr', async () => {
+    const stderr_lines = [],
+      orig_stderr_write = process.stderr.write.bind(process.stderr)
+    process.stderr.write = (chunk) => {
+      stderr_lines.push(String(chunk))
+      return true
+    }
+    try {
+      const { res: code, text } = await captureStdout(() =>
+        main(
+          ['--mode', 'single', '--json', '--progress'],
+          {},
+          {
+            daemonEnsure: async () => {
+              console.log('building anydbd')
+              console.log('starting anydbd on 127.0.0.1:9010')
+              return { daemon: { log_path: '/tmp/fake-s3-json.log' } }
+            },
+            daemonStop: async () => {},
+            daemonLogOffset: () => 0,
+            daemonLogText: async () => 'INFO s3=AK000000000000000100000005AABBCCDD\n',
+            daemonCrashIn: () => '',
+            daemonLogErrorLi: async () => [],
+            daemonSignalBind: () => () => {},
+            manifestSummary: () => ({
+              implemented: { total: 458, run: 381, blocked: 77, by_group: {} }
+            }),
+            runSuite: async ({ endpoint, progress }) => {
+              expect(progress).toBe(true)
+              return {
+                scope: 'all',
+                endpoint,
+                passed: 1,
+                failed: 0,
+                results: [{ group: 'bucket', name: 'list_buckets', ok: true, ms: 2 }]
+              }
+            }
+          }
+        )
+      )
+
+      expect(code).toBe(0)
+      const parsed = JSON.parse(text)
+      expect(parsed.mode).toBe('single')
+      expect(parsed.passed).toBe(1)
+      const err_joined = stderr_lines.join('')
+      expect(err_joined).toContain('=== [single] http://127.0.0.1:9010 ===')
+      expect(err_joined).toContain('building anydbd')
+    } finally {
+      process.stderr.write = orig_stderr_write
+    }
+  })
 })

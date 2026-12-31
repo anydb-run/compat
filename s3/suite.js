@@ -7,7 +7,12 @@ import { S3Client } from './suite/client.js'
 import { multipartScenarioLi } from './suite/multipart.js'
 import { objectScenarioLi } from './suite/object.js'
 import { policyScenarioLi } from './suite/policy.js'
-import { verifyS3Endpoint } from './config.js'
+import {
+  DEFAULT_CASE_TIMEOUT_MS,
+  DEFAULT_REQUEST_TIMEOUT_MS,
+  assertTimeoutMs,
+  verifyS3Endpoint
+} from './config.js'
 
 export const SCENARIO_GROUP_MAP = {
   bucket: bucketScenarioLi,
@@ -31,14 +36,41 @@ export const suiteScenarios = (scope = 'all') => {
   return li.map((item) => ({ group: scope, ...item }))
 }
 
+const formatError = (error) =>
+  error instanceof Error ? error.stack || error.message : String(error)
+
+const runWithTimeout = async (promise, timeout_ms, label) => {
+  assertTimeoutMs(timeout_ms, `${label} timeout_ms`)
+  let timer = null
+  try {
+    return await Promise.race([
+      promise,
+      new Promise((_, reject) => {
+        timer = setTimeout(() => {
+          reject(new Error(`${label} timed out after ${timeout_ms}ms`))
+        }, timeout_ms)
+      })
+    ])
+  } finally {
+    if (timer !== null) clearTimeout(timer)
+  }
+}
+
 export const runSuite = async ({
   endpoint,
   access_key,
   secret_key,
   region = 'us-east-1',
   scope = 'all',
-  json = false
+  json = false,
+  progress,
+  request_timeout_ms = DEFAULT_REQUEST_TIMEOUT_MS,
+  case_timeout_ms = DEFAULT_CASE_TIMEOUT_MS,
+  progress_write,
+  scenarios
 }) => {
+  assertTimeoutMs(request_timeout_ms, 'request_timeout_ms')
+  assertTimeoutMs(case_timeout_ms, 'case_timeout_ms')
   const manifest = reconcileManifest()
   if (scope === 'manifest') {
     const summary = {
@@ -71,43 +103,92 @@ export const runSuite = async ({
     )
   }
 
-  const scenario_li = suiteScenarios(scope),
-    identity = await verifyS3Endpoint(endpoint),
-    client = new S3Client({ endpoint, access_key, secret_key, region }),
+  const scenario_li = scenarios ?? suiteScenarios(scope),
+    emit_progress = progress ?? !json,
+    writeProgress = progress_write ?? ((line) => process.stderr.write(`${line}\n`)),
+    identity = await verifyS3Endpoint(endpoint, Math.min(request_timeout_ms, 5_000)),
+    client = new S3Client({
+      endpoint,
+      access_key,
+      secret_key,
+      region,
+      request_timeout_ms
+    }),
     results = []
 
   let passed = 0,
     failed = 0
 
-  for (const scenario of scenario_li) {
-    const started = Date.now()
+  for (let idx = 0; idx < scenario_li.length; ++idx) {
+    const scenario = scenario_li[idx],
+      started = Date.now(),
+      tag = `[${idx + 1}/${scenario_li.length}]`
+    if (emit_progress) {
+      writeProgress(`${tag} START [${scenario.group}] ${scenario.name}`)
+    }
+
+    let primary_error = null,
+      cleanup_error = null
+
     try {
-      await scenario.run(client)
+      await runWithTimeout(
+        scenario.run(client),
+        case_timeout_ms,
+        `case [${scenario.group}] ${scenario.name}`
+      )
+    } catch (error) {
+      primary_error = error
+    }
+
+    try {
+      await runWithTimeout(
+        client.cleanupAll(),
+        case_timeout_ms,
+        `cleanup [${scenario.group}] ${scenario.name}`
+      )
+    } catch (error) {
+      cleanup_error = error
+    }
+
+    const elapsed_ms = Date.now() - started
+    if (primary_error === null && cleanup_error === null) {
       passed += 1
       results.push({
         group: scenario.group,
         name: scenario.name,
         ok: true,
-        ms: Date.now() - started
+        ms: elapsed_ms
       })
       if (!json) {
-        console.log(`PASS [${scenario.group}] ${scenario.name} (${Date.now() - started}ms)`)
+        console.log(`PASS [${scenario.group}] ${scenario.name} (${elapsed_ms}ms)`)
+      } else if (emit_progress) {
+        writeProgress(`${tag} PASS [${scenario.group}] ${scenario.name} (${elapsed_ms}ms)`)
       }
-    } catch (error) {
+    } else {
       failed += 1
-      const message = error instanceof Error ? error.stack || error.message : String(error)
+      let message
+      if (primary_error !== null && cleanup_error !== null) {
+        message = `${formatError(primary_error)}\n[cleanup error] ${formatError(cleanup_error)}`
+      } else if (primary_error !== null) {
+        message = formatError(primary_error)
+      } else {
+        message = `cleanup failed: ${formatError(cleanup_error)}`
+      }
       results.push({
         group: scenario.group,
         name: scenario.name,
         ok: false,
-        ms: Date.now() - started,
+        ms: elapsed_ms,
         error: message
       })
       if (!json) {
         console.error(`FAIL [${scenario.group}] ${scenario.name}: ${message}`)
+      } else if (emit_progress) {
+        const first_line = message.split('\n', 1)[0]
+        writeProgress(
+          `${tag} FAIL [${scenario.group}] ${scenario.name} (${elapsed_ms}ms): ${first_line}`
+        )
       }
-    } finally {
-      await client.cleanupAll()
     }
   }
 

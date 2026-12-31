@@ -83,20 +83,16 @@ scenario('queue-roundtrip', async (bull, ctx) => {
   events.on('completed', ({ jobId, returnvalue }) =>
     seen_li.push(['completed', jobId, returnvalue])
   )
-  const worker = new bull.Worker(
-    name,
-    async (job) => ({ doubled: job.data.n * 2 }),
-    { connection, prefix }
-  )
+  const worker = new bull.Worker(name, async (job) => ({ doubled: job.data.n * 2 }), {
+    connection,
+    prefix
+  })
   await worker.waitUntilReady()
   const job = await queue.add('double', { n: 21 }, { jobId: `${name}-1` }),
     [completed] = await eventWaitN(worker, 'completed', 1, 'queue-roundtrip')
   assert.deepEqual(completed[1], { doubled: 42 })
   await waitUntil(() => seen_li.length === 2, 'queue events')
-  assert.deepEqual(seen_li.map(([kind]) => kind).sort(), [
-    'active',
-    'completed'
-  ])
+  assert.deepEqual(seen_li.map(([kind]) => kind).sort(), ['active', 'completed'])
   const completedEvent = seen_li.find(([kind]) => kind === 'completed')
   assert.deepEqual(completedEvent[2], { doubled: 42 })
   assert.equal(completedEvent[1], job.id)
@@ -231,14 +227,7 @@ scenario('rate-limit', async (bull, ctx) => {
       limiter: { max: 2, duration: 700 }
     }
   )
-  const completed = eventWaitN(
-    worker,
-    'completed',
-    6,
-    'rate-limit',
-    undefined,
-    30_000
-  )
+  const completed = eventWaitN(worker, 'completed', 6, 'rate-limit', undefined, 30_000)
   await worker.waitUntilReady()
   await queue.addBulk(
     Array.from({ length: 6 }, (_, idx) => ({
@@ -251,14 +240,8 @@ scenario('rate-limit', async (bull, ctx) => {
   assert.equal(start_li.length, 6)
   // The limiter admits two jobs per 700ms window, so the third and fifth start
   // land in later windows instead of bursting past `max`.
-  assert.ok(
-    start_li[2] - start_li[0] >= 500,
-    `third start after ${start_li[2] - start_li[0]}ms`
-  )
-  assert.ok(
-    start_li[4] - start_li[2] >= 500,
-    `fifth start after ${start_li[4] - start_li[2]}ms`
-  )
+  assert.ok(start_li[2] - start_li[0] >= 500, `third start after ${start_li[2] - start_li[0]}ms`)
+  assert.ok(start_li[4] - start_li[2] >= 500, `fifth start after ${start_li[4] - start_li[2]}ms`)
   await worker.close()
   await queueDrop(queue)
   await queue.close()
@@ -285,14 +268,7 @@ scenario('lock-renewal', async (bull, ctx) => {
     }
   )
   worker.on('stalled', (jobId) => stalled_li.push(jobId))
-  const completedWait = eventWaitN(
-    worker,
-    'completed',
-    1,
-    'lock-renewal',
-    undefined,
-    30_000
-  )
+  const completedWait = eventWaitN(worker, 'completed', 1, 'lock-renewal', undefined, 30_000)
   await worker.waitUntilReady()
   const job = await queue.add('long', { hold: true }),
     [completed] = await completedWait
@@ -320,14 +296,7 @@ scenario('retry-backoff', async (bull, ctx) => {
     { connection, prefix }
   )
   const failed = eventWaitN(worker, 'failed', 2, 'retry-backoff'),
-    completed = eventWaitN(
-      worker,
-      'completed',
-      1,
-      'retry-backoff',
-      undefined,
-      30_000
-    )
+    completed = eventWaitN(worker, 'completed', 1, 'retry-backoff', undefined, 30_000)
   await worker.waitUntilReady()
   const job = await queue.add(
     'flaky',
@@ -380,11 +349,7 @@ scenario('binary-payload', async (bull, ctx) => {
   await raw.send('SET', [binKey, Buffer.from([0x00, 0xff, 0x41])])
   assert.equal(await raw.send('STRLEN', [binKey]), 3)
   const byteAt = async (idx) =>
-    raw.send('EVAL', [
-      `return string.byte(redis.call('GET', KEYS[1]), ${idx})`,
-      '1',
-      binKey
-    ])
+    raw.send('EVAL', [`return string.byte(redis.call('GET', KEYS[1]), ${idx})`, '1', binKey])
   assert.equal(await byteAt(1), 0)
   assert.equal(await byteAt(2), 255)
   await raw.send('DEL', [binKey])
@@ -472,11 +437,10 @@ scenario('resp3-bun-client', async (bull, ctx) => {
   const info = await client.sendCommand('CLIENT', ['INFO'])
   assert.match(info, /resp=3/)
   const queue = new bull.Queue(name, { connection: client, prefix }),
-    worker = new bull.Worker(
-      name,
-      async (job) => ({ doubled: job.data.n * 2 }),
-      { connection: client, prefix }
-    )
+    worker = new bull.Worker(name, async (job) => ({ doubled: job.data.n * 2 }), {
+      connection: client,
+      prefix
+    })
   const completedWait = eventWaitN(worker, 'completed', 1, 'resp3-bun-client')
   await worker.waitUntilReady()
   await queue.add('double', { n: 7 })

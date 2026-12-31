@@ -12,13 +12,7 @@ import {
   dsnParse,
   optParse
 } from '../../../lib/daemon.js'
-import {
-  DEFAULT_GO,
-  DEFAULT_PORT,
-  DEFAULT_TIMEOUT,
-  goAddr,
-  suiteArgv
-} from './config.js'
+import { DEFAULT_GO, DEFAULT_PORT, DEFAULT_TIMEOUT, goAddr, suiteArgv } from './config.js'
 
 const DIR = import.meta.dirname
 

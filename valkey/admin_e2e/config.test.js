@@ -22,13 +22,7 @@ describe('endpointText', () => {
 
 describe('goVetArgv', () => {
   test('builds the web-tagged vet command', () => {
-    expect(goVetArgv()).toEqual([
-      DEFAULT_GO,
-      'vet',
-      '-tags',
-      GO_BUILD_TAG,
-      './...'
-    ])
+    expect(goVetArgv()).toEqual([DEFAULT_GO, 'vet', '-tags', GO_BUILD_TAG, './...'])
   })
 
   test('honours an explicit Go toolchain', () => {

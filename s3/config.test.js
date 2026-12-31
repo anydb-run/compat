@@ -4,12 +4,16 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
   ANYDB_REQUEST_ID_RE,
+  DEFAULT_CASE_TIMEOUT_MS,
   DEFAULT_PORT,
   DEFAULT_REGION,
+  DEFAULT_REQUEST_TIMEOUT_MS,
   EMPTY_SHA256,
+  MAX_TIMER_MS,
   SCOPE_LI,
   assertAnyDBProcessCmdline,
   assertDaemonProcessIdentity,
+  assertTimeoutMs,
   awsUriEncode,
   configResolve,
   crc32c,
@@ -59,6 +63,60 @@ describe('S3 config resolution', () => {
     expect(() => configResolve(parse(['--scope', 'bogus']), {})).toThrow('unknown S3 scope')
     expect(SCOPE_LI).toContain('manifest')
   })
+
+  test('resolves --dsn http://127.0.0.1:9010 --no-build --no-start with progress and timeout options', () => {
+    const cfg = configResolve(
+      parse([
+        '--dsn',
+        'http://127.0.0.1:9010',
+        '--no-build',
+        '--no-start',
+        '--progress',
+        '--request-timeout-ms',
+        '15000',
+        '--case-timeout-ms',
+        '45000'
+      ]),
+      {}
+    )
+    expect(cfg.external).toBe(true)
+    expect(cfg.start).toBe(false)
+    expect(cfg.build).toBe(false)
+    expect(cfg.endpoint).toBe('http://127.0.0.1:9010')
+    expect(cfg.secret_key).toBe('secret')
+    expect(cfg.progress).toBe(true)
+    expect(cfg.request_timeout_ms).toBe(15000)
+    expect(cfg.case_timeout_ms).toBe(45000)
+
+    const env_cfg = configResolve(parse([]), {
+      ANYDB_S3_PROGRESS: '1',
+      ANYDB_S3_REQUEST_TIMEOUT_MS: '12000',
+      ANYDB_S3_CASE_TIMEOUT_MS: '30000'
+    })
+    expect(env_cfg.progress).toBe(true)
+    expect(env_cfg.request_timeout_ms).toBe(12000)
+    expect(env_cfg.case_timeout_ms).toBe(30000)
+
+    const default_cfg = configResolve(parse([]), {})
+    expect(default_cfg.progress).toBe(false)
+    expect(default_cfg.request_timeout_ms).toBe(DEFAULT_REQUEST_TIMEOUT_MS)
+    expect(default_cfg.case_timeout_ms).toBe(DEFAULT_CASE_TIMEOUT_MS)
+
+    expect(() => configResolve(parse(['--request-timeout-ms', '0']), {})).toThrow(
+      '--request-timeout-ms must be a positive integer'
+    )
+    expect(() => configResolve(parse(['--case-timeout-ms', 'abc']), {})).toThrow(
+      '--case-timeout-ms must be a positive integer'
+    )
+    expect(() =>
+      configResolve(parse(['--request-timeout-ms', String(MAX_TIMER_MS + 1)]), {})
+    ).toThrow(`<= ${MAX_TIMER_MS}`)
+    expect(() => assertTimeoutMs(0)).toThrow(`<= ${MAX_TIMER_MS}`)
+    expect(() => assertTimeoutMs(-5)).toThrow(`<= ${MAX_TIMER_MS}`)
+    expect(() => assertTimeoutMs(Number.POSITIVE_INFINITY)).toThrow(`<= ${MAX_TIMER_MS}`)
+    expect(() => assertTimeoutMs(Number.NaN)).toThrow(`<= ${MAX_TIMER_MS}`)
+    expect(() => assertTimeoutMs(MAX_TIMER_MS + 1)).toThrow(`<= ${MAX_TIMER_MS}`)
+  })
 })
 
 describe('AnyDB S3 access-key helpers', () => {
@@ -90,7 +148,7 @@ describe('AWS SigV4 signing', () => {
   test('signs standard GET and PUT headers with deterministic AWS4-HMAC-SHA256 output', () => {
     const hdr = signSigV4Headers({
       method: 'GET',
-      url: 'http://127.0.0.1:9000/test-bucket?list-type=2&prefix=a%2Fb',
+      url: 'http://127.0.0.1:9010/test-bucket?list-type=2&prefix=a%2Fb',
       access_key: 'AKTESTKEY',
       secret_key: 'test-secret',
       region: 'us-east-1',
@@ -107,7 +165,7 @@ describe('AWS SigV4 signing', () => {
 
     const put_hdr = signSigV4Headers({
       method: 'PUT',
-      url: 'http://127.0.0.1:9000/test-bucket/hello.txt',
+      url: 'http://127.0.0.1:9010/test-bucket/hello.txt',
       body: 'hello world',
       access_key: 'AKTESTKEY',
       secret_key: 'test-secret',
@@ -120,7 +178,7 @@ describe('AWS SigV4 signing', () => {
   test('presignSigV4Url emits canonical query auth parameters', () => {
     const signed = presignSigV4Url({
       method: 'GET',
-      url: 'http://127.0.0.1:9000/bucket/key.txt?partNumber=1',
+      url: 'http://127.0.0.1:9010/bucket/key.txt?partNumber=1',
       expires_sec: 120,
       access_key: 'AKTESTKEY',
       secret_key: 'test-secret',
@@ -180,6 +238,10 @@ describe('S3 endpoint probe', () => {
 
       mode = 'rustfs'
       await expect(verifyS3Endpoint(endpoint)).rejects.toThrow('reference RustFS endpoint')
+
+      for (const bad_timeout of [0, -1, Number.NaN, Number.POSITIVE_INFINITY, MAX_TIMER_MS + 1]) {
+        await expect(verifyS3Endpoint(endpoint, bad_timeout)).rejects.toThrow(`<= ${MAX_TIMER_MS}`)
+      }
     } finally {
       server.stop(true)
     }
@@ -196,7 +258,7 @@ describe('AnyDB process identity assertions', () => {
 
   test('checks /proc cmdlines for anydbd and refuses RustFS or wrappers', () => {
     const identity = assertAnyDBProcessCmdline(
-      ['/root/rs/any/anydb/target/debug/anydbd', '--s3-listen', '127.0.0.1:9000', ''].join('\0')
+      ['/root/rs/any/anydb/target/debug/anydbd', '--s3-listen', '127.0.0.1:9010', ''].join('\0')
     )
     expect(identity.exe).toBe('/root/rs/any/anydb/target/debug/anydbd')
     expect(() => assertAnyDBProcessCmdline('')).toThrow('empty process cmdline')

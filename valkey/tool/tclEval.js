@@ -19,9 +19,7 @@ import {
   valueText
 } from './tclValue.js'
 
-export const SKIP_UNSUPPORTED = 0,
-  SKIP_TAG = 1,
-  SKIP_SERVER = 2,
+const SKIP_SERVER = 2,
   SKIP_COMMAND = 3,
   MAX_LOOP = 10_000,
   ARG_LIST = 'args',
@@ -126,9 +124,7 @@ export const SKIP_UNSUPPORTED = 0,
   },
   envNew = (file, case_li = []) => ({
     file,
-    scope_li: [
-      new Map(DEFAULT_VAR_MAP)
-    ],
+    scope_li: [new Map(DEFAULT_VAR_MAP)],
     global_set: new Set(),
     proc_map: new Map(),
     case_li,
@@ -162,10 +158,12 @@ export const SKIP_UNSUPPORTED = 0,
     }
     const key = index ?? array_index
     if (value instanceof Map) {
-      if (key === null) throw evalError(FLOW_ERROR, 'can\'t read "' + raw_name + '": variable is array')
+      if (key === null)
+        throw evalError(FLOW_ERROR, 'can\'t read "' + raw_name + '": variable is array')
       return value.get(key) ?? ''
     }
-    if (key !== null) throw evalError(FLOW_ERROR, 'can\'t read "' + raw_name + '": variable isn\'t array')
+    if (key !== null)
+      throw evalError(FLOW_ERROR, 'can\'t read "' + raw_name + '": variable isn\'t array')
     return value
   },
   varSet = (env, raw_name, value) => {
@@ -198,17 +196,13 @@ export const SKIP_UNSUPPORTED = 0,
     if (part.kind === PART_TEXT) return part.text
     if (part.kind === PART_VAR) {
       const index =
-        part.index === null
-          ? null
-          : part.index.map((inner) => partValue(inner, env)).join('')
+        part.index === null ? null : part.index.map((inner) => partValue(inner, env)).join('')
       return varGet(env, part.name, index)
     }
     return evalScript(part.script, env)
   },
   wordValue = (word, env) =>
-    word.braced
-      ? word.part_li[0].text
-      : word.part_li.map((part) => partValue(part, env)).join(''),
+    word.braced ? word.part_li[0].text : word.part_li.map((part) => partValue(part, env)).join(''),
   wordScript = (word, env) => tclParse(wordValue(word, env)),
   // Evaluates one script and flattens control-flow markers into its result.
   evalScript = (script, env) => {
@@ -228,20 +222,12 @@ export const SKIP_UNSUPPORTED = 0,
       return [FLOW_OK, evalScript(body, env)]
     } catch (error) {
       if (error.flow !== undefined) {
-        if (
-          process.env.TCL_DEBUG !== undefined &&
-          error.flow === FLOW_ERROR &&
-          error.value === ''
-        )
+        if (process.env.TCL_DEBUG !== undefined && error.flow === FLOW_ERROR && error.value === '')
           console.error('EMPTY-FLOW', error.stack)
         return [error.flow, error.value, error.line]
       }
       throw error
     }
-  },
-  condEval = (word, env) => {
-    const text = wordValue(word, env)
-    return exprEval(text, envCallbacks(env))
   },
   envCallbacks = (env) => ({
     var: (name, index) => varGet(env, name, index),
@@ -276,10 +262,7 @@ export const SKIP_UNSUPPORTED = 0,
     try {
       const outcome = evalBody(proc.body, env)
       if (outcome[0] === FLOW_ERROR)
-        throw evalError(
-          FLOW_ERROR,
-          'proc ' + proc.name + ' line ' + outcome[2] + ': ' + outcome[1]
-        )
+        throw evalError(FLOW_ERROR, 'proc ' + proc.name + ' line ' + outcome[2] + ': ' + outcome[1])
       return outcome[0] === FLOW_RETURN ? outcome[1] : outcome[1]
     } finally {
       env.scope_li = outer
@@ -361,7 +344,10 @@ export const SKIP_UNSUPPORTED = 0,
     return value
   },
   cmdLappend = (env, arg_li) => {
-    const value = arg_li.length === 1 ? varGet(env, arg_li[0], null) : listFormat([...listValue(varGet(env, arg_li[0], null)), ...arg_li.slice(1)])
+    const value =
+      arg_li.length === 1
+        ? varGet(env, arg_li[0], null)
+        : listFormat([...listValue(varGet(env, arg_li[0], null)), ...arg_li.slice(1)])
     varSet(env, arg_li[0], value)
     return value
   },
@@ -421,7 +407,7 @@ export const SKIP_UNSUPPORTED = 0,
       index_at = opt_li.indexOf('-index'),
       index = index_at < 0 ? null : opt_li[index_at + 1],
       keyOf = (item) =>
-        index === null ? item : listValue(item)[indexParse(index, listValue(item).length)] ?? '',
+        index === null ? item : (listValue(item)[indexParse(index, listValue(item).length)] ?? ''),
       compare = (left, right) => {
         const left_key = keyOf(left),
           right_key = keyOf(right)
@@ -437,7 +423,11 @@ export const SKIP_UNSUPPORTED = 0,
       }
     item_li.sort(compare)
     const sorted_li = decreasing ? item_li.reverse() : item_li
-    return listFormat(unique ? sorted_li.filter((item, pos) => pos === 0 || compare(sorted_li[pos - 1], item) !== 0) : sorted_li)
+    return listFormat(
+      unique
+        ? sorted_li.filter((item, pos) => pos === 0 || compare(sorted_li[pos - 1], item) !== 0)
+        : sorted_li
+    )
   },
   cmdString = (env, arg_li) => {
     const sub = arg_li[0]
@@ -448,7 +438,8 @@ export const SKIP_UNSUPPORTED = 0,
         last = indexParse(arg_li[3], text.length)
       return text.slice(first, last + 1)
     }
-    if (sub === 'index') return valueText(arg_li[1])[indexParse(arg_li[2], valueText(arg_li[1]).length)] ?? ''
+    if (sub === 'index')
+      return valueText(arg_li[1])[indexParse(arg_li[2], valueText(arg_li[1]).length)] ?? ''
     if (sub === 'tolower') return valueText(arg_li[1]).toLowerCase()
     if (sub === 'toupper') return valueText(arg_li[1]).toUpperCase()
     if (sub === 'repeat') return valueText(arg_li[1]).repeat(intParse(arg_li[2]))
@@ -474,14 +465,20 @@ export const SKIP_UNSUPPORTED = 0,
       const nocase = arg_li.includes('-nocase'),
         pattern = valueText(arg_li[arg_li.length - 2]),
         value = valueText(arg_li[arg_li.length - 1])
-      return globMatch(nocase ? pattern.toLowerCase() : pattern, nocase ? value.toLowerCase() : value) ? '1' : '0'
+      return globMatch(
+        nocase ? pattern.toLowerCase() : pattern,
+        nocase ? value.toLowerCase() : value
+      )
+        ? '1'
+        : '0'
     }
     if (sub === 'first') return String(valueText(arg_li[2]).indexOf(valueText(arg_li[1])))
     if (sub === 'last') return String(valueText(arg_li[2]).lastIndexOf(valueText(arg_li[1])))
     if (sub === 'map') {
       const mapping = listValue(arg_li[1])
       let out = valueText(arg_li[2])
-      for (let idx = 0; idx + 1 < mapping.length; idx += 2) out = out.replaceAll(mapping[idx], mapping[idx + 1])
+      for (let idx = 0; idx + 1 < mapping.length; idx += 2)
+        out = out.replaceAll(mapping[idx], mapping[idx + 1])
       return out
     }
     if (sub === 'is') {
@@ -500,7 +497,8 @@ export const SKIP_UNSUPPORTED = 0,
       name = arg_li[1]
     if (sub === 'set') {
       const pair_li = listValue(arg_li[2])
-      for (let idx = 0; idx + 1 < pair_li.length; idx += 2) varSet(env, name + '(' + pair_li[idx] + ')', pair_li[idx + 1])
+      for (let idx = 0; idx + 1 < pair_li.length; idx += 2)
+        varSet(env, name + '(' + pair_li[idx] + ')', pair_li[idx + 1])
       return ''
     }
     if (sub === 'get') {
@@ -571,8 +569,10 @@ export const SKIP_UNSUPPORTED = 0,
   },
   cmdInfo = (env, arg_li) => {
     const sub = arg_li[0]
-    if (sub === 'exists') return scopeOf(env, arg_li[1]).has(arg_li[1].replace(/^::/, '')) ? '1' : '0'
-    if (sub === 'commands') return listFormat([...BUILTIN_MAP.keys(), ...env.proc_map.keys()].sort())
+    if (sub === 'exists')
+      return scopeOf(env, arg_li[1]).has(arg_li[1].replace(/^::/, '')) ? '1' : '0'
+    if (sub === 'commands')
+      return listFormat([...BUILTIN_MAP.keys(), ...env.proc_map.keys()].sort())
     if (sub === 'procs') return listFormat([...env.proc_map.keys()].sort())
     if (sub === 'args') {
       const proc = env.proc_map.get(arg_li[1])
@@ -669,7 +669,10 @@ export const SKIP_UNSUPPORTED = 0,
       pattern_li = listParse(wordValue(word_li[at + 1], env))
     for (let idx = 0; idx + 1 < pattern_li.length; idx += 2) {
       const pattern = pattern_li[idx]
-      if (pattern === 'default' || (mode === 'exact' ? pattern === value : globMatch(pattern, value)))
+      if (
+        pattern === 'default' ||
+        (mode === 'exact' ? pattern === value : globMatch(pattern, value))
+      )
         return evalScript(tclParse(pattern_li[idx + 1]), env)
     }
     return ''
@@ -756,8 +759,7 @@ export const SKIP_UNSUPPORTED = 0,
   },
   varSnapshot = (env) => {
     const name_map = new Map()
-    for (const scope of env.scope_li)
-      for (const [name, value] of scope) name_map.set(name, value)
+    for (const scope of env.scope_li) for (const [name, value] of scope) name_map.set(name, value)
     const item_li = []
     for (const [name, value] of name_map) {
       if (typeof value === 'string' && DEFAULT_VAR_MAP.get(name) === value) continue
@@ -773,8 +775,7 @@ export const SKIP_UNSUPPORTED = 0,
     const name = arg_li[0],
       body_word = word_li[1]
     if (body_word === undefined) throw unsupported('test without body: ' + name)
-    const
-      expected = arg_li[2] === undefined ? null : arg_li[2],
+    const expected = arg_li[2] === undefined ? null : arg_li[2],
       tag_li = arg_li[3] === undefined ? [] : listParse(arg_li[3]),
       body = body_word === undefined ? [] : wordScript(body_word, env)
     env.case_li.push({
@@ -802,7 +803,8 @@ export const SKIP_UNSUPPORTED = 0,
     const options = arg_li[0] ?? '',
       pair_li = listParse(options),
       opt_map = new Map()
-    for (let idx = 0; idx + 1 < pair_li.length; idx += 2) opt_map.set(pair_li[idx], pair_li[idx + 1])
+    for (let idx = 0; idx + 1 < pair_li.length; idx += 2)
+      opt_map.set(pair_li[idx], pair_li[idx + 1])
     const tag_li = opt_map.has('tags') ? listParse(opt_map.get('tags')) : [],
       override_li = opt_map.has('overrides') ? listParse(opt_map.get('overrides')) : [],
       saved_tag = env.tag_li,
@@ -906,14 +908,15 @@ export const SKIP_UNSUPPORTED = 0,
     throw unsupported('file ' + sub)
   },
   cmdRandomInt = (env, arg_li) => String(Math.floor(Math.random() * intParse(arg_li[0]))),
-  cmdRandomRange = (env, arg_li) => String(intParse(arg_li[0]) + Math.floor(Math.random() * (intParse(arg_li[1]) - intParse(arg_li[0]) + 1))),
+  cmdRandomRange = (env, arg_li) =>
+    String(
+      intParse(arg_li[0]) +
+        Math.floor(Math.random() * (intParse(arg_li[1]) - intParse(arg_li[0]) + 1))
+    ),
   cmdRoundFloat = (env, arg_li) => formatText('%.10g', arg_li),
   cmdTmpdir = (env, arg_li) => '/tmp/anydb-valkey-' + (arg_li[0] ?? 'tmp'),
   cmdTmpfile = (env, arg_li) => '/tmp/anydb-valkey-' + (arg_li[0] ?? 'tmp'),
   cmdGenerateLarge = () => listFormat(['listpack', 'hello', 'quicklist', 'x'.repeat(8192)]),
-  cmdUnsupported = (name) => (_env, _arg_li) => {
-    throw unsupported('requires ' + name.toUpperCase())
-  },
   builtinLi = [
     ['set', cmdSet],
     ['unset', cmdUnset],
@@ -927,9 +930,17 @@ export const SKIP_UNSUPPORTED = 0,
     ['lsort', cmdLsort],
     ['llength', (env, arg_li) => String(listValue(arg_li[0]).length)],
     ['list', (env, arg_li) => listFormat(arg_li)],
-    ['lrepeat', (env, arg_li) => listFormat(Array.from({ length: intParse(arg_li[0]) }, () => arg_li.slice(1)).flat())],
+    [
+      'lrepeat',
+      (env, arg_li) =>
+        listFormat(Array.from({ length: intParse(arg_li[0]) }, () => arg_li.slice(1)).flat())
+    ],
     ['concat', (env, arg_li) => listFormat(arg_li.flatMap((item) => listValue(item)))],
-    ['split', (env, arg_li) => listFormat(arg_li[1] === undefined ? [...arg_li[0]] : splitText(arg_li[0], arg_li[1]))],
+    [
+      'split',
+      (env, arg_li) =>
+        listFormat(arg_li[1] === undefined ? [...arg_li[0]] : splitText(arg_li[0], arg_li[1]))
+    ],
     ['join', (env, arg_li) => listValue(arg_li[0]).join(arg_li[1] ?? ' ')],
     ['string', cmdString],
     ['format', cmdFormat],
@@ -979,12 +990,15 @@ export const SKIP_UNSUPPORTED = 0,
     ['s', cmdS],
     ['config_get_set', cmdConfigGetSet],
     ['config_set', cmdConfigSet],
-    ['randstring', (env, arg_li) => {
-      const min = intParse(arg_li[0] ?? '0'),
-        max = intParse(arg_li[1] ?? String(min)),
-        len = min + Math.floor(Math.random() * (max - min + 1))
-      return 'x'.repeat(len)
-    }],
+    [
+      'randstring',
+      (env, arg_li) => {
+        const min = intParse(arg_li[0] ?? '0'),
+          max = intParse(arg_li[1] ?? String(min)),
+          len = min + Math.floor(Math.random() * (max - min + 1))
+        return 'x'.repeat(len)
+      }
+    ],
     // File-scope setup commands never change a captured case body; the case
     // capability analysis marks the blocks that truly need them.
     ['r', cmdR],
@@ -1002,9 +1016,12 @@ export const SKIP_UNSUPPORTED = 0,
     ['eof', () => '0'],
     ['glob', () => ''],
     ['socket', () => ''],
-    ['exit', () => {
-      throw unsupported('requires process exit')
-    }]
+    [
+      'exit',
+      () => {
+        throw unsupported('requires process exit')
+      }
+    ]
   ],
   splitText = (text, split_chars) => {
     if (split_chars === '') return [...text]
@@ -1025,8 +1042,7 @@ export const SKIP_UNSUPPORTED = 0,
     if (word_li.length === 0) return ''
     const name = wordValue(word_li[0], env),
       arg_word_li = word_li.slice(1)
-    if (process.env.TCL_DEBUG !== undefined)
-      console.error('tcl-cmd', command.line, name)
+    if (process.env.TCL_DEBUG !== undefined) console.error('tcl-cmd', command.line, name)
     const arg_li = []
     for (let idx = 0; idx < arg_word_li.length; ++idx) {
       const word = arg_word_li[idx]
@@ -1038,8 +1054,7 @@ export const SKIP_UNSUPPORTED = 0,
       }
       arg_li.push(wordValue(word, env))
     }
-    const
-      proc = env.proc_map.get(name)
+    const proc = env.proc_map.get(name)
     if (proc !== undefined) return procCall(proc, arg_li, env)
     const builtin = BUILTIN_MAP.get(name)
     if (builtin !== undefined) return builtin(env, arg_li, arg_word_li)
@@ -1049,13 +1064,6 @@ export const SKIP_UNSUPPORTED = 0,
     throw unsupported('requires command ' + name)
   }
 
-export const evalScriptTree = evalScript,
-  evalCommandTree = evalCommand,
-  envNewEval = envNew,
-  varGetEval = varGet,
-  varSetEval = varSet,
-  wordValueEval = wordValue
-
 // Collects every case from one parsed file and annotates server/tag skips.
 export const caseCollect = (script, file) => {
   const env = envNew(file),
@@ -1064,7 +1072,8 @@ export const caseCollect = (script, file) => {
     evalScript(script, env)
   } catch (error) {
     if (process.env.TCL_DEBUG !== undefined && error.stack !== undefined) console.error(error.stack)
-    if (process.env.TCL_DEBUG !== undefined && error.flow !== undefined) console.error('flow', error.flow, JSON.stringify(error.value))
+    if (process.env.TCL_DEBUG !== undefined && error.flow !== undefined)
+      console.error('flow', error.flow, JSON.stringify(error.value))
     const line = error.line === undefined ? '' : 'line ' + error.line + ': '
     if (error.unsupported !== undefined) error_li.push(line + error.unsupported)
     else if (error.flow === FLOW_ERROR) error_li.push(line + error.value)

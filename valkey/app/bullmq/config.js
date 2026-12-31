@@ -6,21 +6,21 @@
 
 import { join } from 'node:path'
 
-export const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..'),
-  REF_DIR = join(REPO_ROOT, 'ref', 'eco', 'app', 'bullmq'),
+const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..')
+export const REF_DIR = join(REPO_ROOT, 'ref', 'eco', 'app', 'bullmq'),
   CACHE_DIR = join(REPO_ROOT, 'compat', '.cache', 'bullmq'),
   CACHE_SRC = join(CACHE_DIR, 'src'),
   CACHE_ENTRY = join(CACHE_SRC, 'classes', 'index.ts'),
   // The checkout is a git tag without a built `dist`, so the suite runs the
   // TypeScript sources after preparing the generated script modules.
-  REF_TAG = 'v6.7.13',
-  DEFAULT_HOST = '127.0.0.1',
-  DEFAULT_PORT = '6379',
-  DEFAULT_PASSWORD = 'secret',
-  DEFAULT_PREFIX = 'bullmq-e2e',
-  // BullMQ's Lua batch limit: `moveStalledJobsToWait` and legacy `resume` pass
-  // up to 7,000 arguments to `unpack`, so the fixture below must exceed it.
-  BATCH_ARG_CNT = 7_000,
+  REF_TAG = 'v6.7.13'
+const DEFAULT_HOST = '127.0.0.1'
+export const DEFAULT_PORT = '6379'
+const DEFAULT_PASSWORD = 'secret',
+  DEFAULT_PREFIX = 'bullmq-e2e'
+// BullMQ's Lua batch limit: `moveStalledJobsToWait` and legacy `resume` pass
+// up to 7,000 arguments to `unpack`, so the fixture below must exceed it.
+export const BATCH_ARG_CNT = 7_000,
   // Runtime dependencies of the upstream source plus the ioredis peer driver.
   // The Lua loader imports minimatch and fast-glob dynamically.
   DEPENDENCY = {
@@ -36,11 +36,8 @@ export const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..'),
   PACKAGE_NAME = '@anydb/compat-valkey-bullmq'
 
 // Builds the Redis URI used by raw fixture clients.
-export const redisUrl = (
-  host = DEFAULT_HOST,
-  port = DEFAULT_PORT,
-  password = DEFAULT_PASSWORD
-) => `redis://:${encodeURIComponent(password)}@${host}:${port}`
+export const redisUrl = (host = DEFAULT_HOST, port = DEFAULT_PORT, password = DEFAULT_PASSWORD) =>
+  `redis://:${encodeURIComponent(password)}@${host}:${port}`
 
 // Builds the ioredis option object BullMQ accepts as a connection.
 export const connectionOf = (
@@ -56,8 +53,7 @@ export const connectionOf = (
 
 // Names one queue for one scenario and one process, keeping concurrent runs
 // isolated while leaving the prefix stable enough to scan during cleanup.
-export const queueNameOf = (scenario, pid = process.pid) =>
-  `${DEFAULT_PREFIX}-${scenario}-${pid}`
+export const queueNameOf = (scenario, pid = process.pid) => `${DEFAULT_PREFIX}-${scenario}-${pid}`
 
 // Key prefix BullMQ prepends to every queue key.
 export const keyPrefixOf = (scenario) => `${DEFAULT_PREFIX}-${scenario}`

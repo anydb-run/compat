@@ -9,7 +9,7 @@ import { existsSync } from 'node:fs'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
-export const MAX_FILE_LINE = 800,
+const MAX_FILE_LINE = 800,
   GROUP_CNT = 12,
   fail = (msg) => {
     throw new Error('valkeyRustGen: ' + msg)
@@ -42,25 +42,24 @@ export const MAX_FILE_LINE = 800,
     ]
     if (line_li.length > MAX_FILE_LINE) fail('suite.rs exceeds ' + MAX_FILE_LINE + ' lines')
     return line_li.join('\n')
-  },
-  generate = async (case_file_li, out_dir, case_dir) => {
-    if (!existsSync(case_dir)) fail('missing case directory ' + case_dir)
-    const tests_dir = join(out_dir, 'tests')
-    await mkdir(tests_dir, { recursive: true })
-    const text = suiteSource(case_file_li)
-    await writeFile(join(tests_dir, 'suite.rs'), text)
-    const child = Bun.spawn(
-        ['cargo', '+nightly', 'fmt', '--manifest-path', join(out_dir, 'Cargo.toml')],
-        { cwd: out_dir, stdout: 'pipe', stderr: 'pipe' }
-      ),
-      [out, err] = await Promise.all([
-        new Response(child.stdout).text(),
-        new Response(child.stderr).text()
-      ]),
-      code = await child.exited
-    if (code !== 0) fail('rustfmt failed: ' + (err.trim() || out.trim()))
-    return text
   }
-
+export const generate = async (case_file_li, out_dir, case_dir) => {
+  if (!existsSync(case_dir)) fail('missing case directory ' + case_dir)
+  const tests_dir = join(out_dir, 'tests')
+  await mkdir(tests_dir, { recursive: true })
+  const text = suiteSource(case_file_li)
+  await writeFile(join(tests_dir, 'suite.rs'), text)
+  const child = Bun.spawn(
+      ['cargo', '+nightly', 'fmt', '--manifest-path', join(out_dir, 'Cargo.toml')],
+      { cwd: out_dir, stdout: 'pipe', stderr: 'pipe' }
+    ),
+    [out, err] = await Promise.all([
+      new Response(child.stdout).text(),
+      new Response(child.stderr).text()
+    ]),
+    code = await child.exited
+  if (code !== 0) fail('rustfmt failed: ' + (err.trim() || out.trim()))
+  return text
+}
 
 if (import.meta.main) fail('valkeyRustGen.js is an internal module of valkeyConvert.js')

@@ -1,11 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { daemonArgv } from '../../../lib/daemon.js'
-import {
-  ASYNQ_MODULE,
-  REF_TAG,
-  goAddr,
-  suiteArgv
-} from './config.js'
+import { ASYNQ_MODULE, REF_TAG, goAddr, suiteArgv } from './config.js'
 
 describe('asynq e2e config', () => {
   test('address joins the listener host and port', () => {
@@ -30,9 +25,7 @@ describe('asynq e2e config', () => {
   })
 
   test('valkey daemon argv enables only the queue listener', () => {
-    expect(
-      daemonArgv('/bin/anydbd', '127.0.0.1', '6379', 'valkey')
-    ).toEqual([
+    expect(daemonArgv('/bin/anydbd', '127.0.0.1', '6379', 'valkey')).toEqual([
       '/bin/anydbd',
       '--valkey-plain-listen',
       '127.0.0.1:6379',

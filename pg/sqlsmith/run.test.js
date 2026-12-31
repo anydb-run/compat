@@ -1,6 +1,16 @@
 import { describe, expect, test } from 'bun:test'
-import { configResolve, dsnEndpoint } from '../../lib/daemon.js'
-import { logPathOf, parse, psqlArgv, seedFailureDetect } from './run.js'
+import { dsnEndpoint } from '../../lib/daemon.js'
+import {
+  configResolve,
+  connInfo,
+  logPathOf,
+  parse,
+  psqlArgv,
+  psqlSpawnSpec,
+  secretRedact,
+  seedFailureDetect,
+  upstreamSpawnSpec
+} from './run.js'
 
 const configOf = (arg_li, env = {}) => configResolve(parse(arg_li), env)
 
@@ -14,14 +24,24 @@ describe('sqlsmith setup and replay failures', () => {
   })
 
   test('setup failure detection aborts on any non-zero exit', () => {
+    expect(seedFailureDetect({ code: 2, stderr: 'connection to server failed' }, 7)).toBe(
+      'connection lost during seed 7'
+    )
+    expect(seedFailureDetect({ code: 139, stderr: 'segmentation fault' }, 7)).toBe(
+      'seed 7 exited with code 139: segmentation fault'
+    )
+    expect(seedFailureDetect({ code: 0, stderr: 'ERROR: expected' }, 7)).toBe('')
+  })
+
+  test('error redaction strips embedded DSN passwords', () => {
     expect(
-      seedFailureDetect({ code: 2, stderr: 'connection to server failed' }, 7)
-    ).toBe('connection lost during seed 7')
-    expect(
-      seedFailureDetect({ code: 139, stderr: 'segmentation fault' }, 7)
-    ).toBe('seed 7 exited with code 139: segmentation fault')
-    expect(seedFailureDetect({ code: 0, stderr: 'ERROR: expected' }, 7)).toBe(
-      ''
+      seedFailureDetect(
+        { code: 1, stderr: 'failed on postgresql://alice:s3cr3t@db.example.com:6543/app' },
+        3
+      )
+    ).toBe('seed 3 exited with code 1: failed on postgresql://alice:***@db.example.com:6543/app')
+    expect(secretRedact("host=h password='p w' PGPASSWORD=s3cr3t")).toBe(
+      'host=h password=*** PGPASSWORD=***'
     )
   })
 
@@ -34,27 +54,23 @@ describe('sqlsmith setup and replay failures', () => {
   })
 
   test('--password resolves before ANYDB_PASSWORD', () => {
-    expect(
-      configOf(['--password', 'flag-pw'], { ANYDB_PASSWORD: 'env-pw' }).password
-    ).toBe('flag-pw')
+    expect(configOf(['--password', 'flag-pw'], { ANYDB_PASSWORD: 'env-pw' }).password).toBe(
+      'flag-pw'
+    )
     expect(configOf([], { ANYDB_PASSWORD: 'env-pw' }).password).toBe('env-pw')
   })
 })
 
 describe('sqlsmith DSN endpoint parsing', () => {
   test('key-value DSNs expose their host and port', () => {
-    expect(
-      dsnEndpoint('host=10.0.0.5 port=6432 user=anydb dbname=anydb')
-    ).toEqual({
+    expect(dsnEndpoint('host=10.0.0.5 port=6432 user=anydb dbname=anydb')).toEqual({
       host: '10.0.0.5',
       port: '6432'
     })
   })
 
   test('URI DSNs expose their host and port', () => {
-    expect(
-      dsnEndpoint('postgresql://anydb:secret@db.example.com:6543/anydb')
-    ).toEqual({
+    expect(dsnEndpoint('postgresql://anydb:secret@db.example.com:6543/anydb')).toEqual({
       host: 'db.example.com',
       port: '6543'
     })
@@ -126,9 +142,7 @@ describe('sqlsmith build and endpoint resolution', () => {
   })
 
   test('a URI --dsn also drives the probe endpoint', () => {
-    expect(
-      configOf(['--dsn', 'postgresql://anydb@db.example.com:6543/anydb'])
-    ).toMatchObject({
+    expect(configOf(['--dsn', 'postgresql://anydb@db.example.com:6543/anydb'])).toMatchObject({
       host: 'db.example.com',
       port: '6543',
       external: true,
@@ -164,9 +178,9 @@ describe('sqlsmith build and endpoint resolution', () => {
 
   test('ANYDBD_BIN is used when --bin is absent', () => {
     expect(configOf([], { ANYDBD_BIN: '/opt/anydbd' }).bin).toBe('/opt/anydbd')
-    expect(
-      configOf(['--bin', '/opt/flag-anydbd'], { ANYDBD_BIN: '/opt/anydbd' }).bin
-    ).toBe('/opt/flag-anydbd')
+    expect(configOf(['--bin', '/opt/flag-anydbd'], { ANYDBD_BIN: '/opt/anydbd' }).bin).toBe(
+      '/opt/flag-anydbd'
+    )
   })
 
   test('--help parses without touching runtime state', () => {
@@ -175,5 +189,86 @@ describe('sqlsmith build and endpoint resolution', () => {
 
   test('unknown options are rejected', () => {
     expect(() => parse(['--bogus'])).toThrow()
+  })
+})
+
+describe('sqlsmith password isolation in CLI argv', () => {
+  test('non-DSN invocations strip passwords from psql argv and --target while passing PGPASSWORD', () => {
+    const cfg = configOf([
+        '--host',
+        '10.0.0.9',
+        '--port',
+        '6432',
+        '--user',
+        'alice',
+        '--password',
+        'top-secret-pw',
+        '--db',
+        'fuzzdb'
+      ]),
+      conn = connInfo(cfg),
+      psql = psqlSpawnSpec(conn, true, cfg.password, {}),
+      upstream = upstreamSpawnSpec('/usr/local/bin/sqlsmith', conn, 1, 25, cfg.password, {})
+
+    expect(conn).toBe('host=10.0.0.9 port=6432 user=alice dbname=fuzzdb')
+    expect(conn).not.toContain('top-secret-pw')
+    expect(conn).not.toContain('password')
+    expect(psql.argv.join(' ')).not.toContain('top-secret-pw')
+    expect(psql.argv.join(' ')).not.toContain('password')
+    expect(psql.env.PGPASSWORD).toBe('top-secret-pw')
+    expect(upstream.argv).toContain(`--target=${conn}`)
+    expect(upstream.argv.join(' ')).not.toContain('top-secret-pw')
+    expect(upstream.argv.join(' ')).not.toContain('password')
+    expect(upstream.env.PGPASSWORD).toBe('top-secret-pw')
+  })
+
+  test('URI --dsn strips embedded passwords from psql argv and --target while passing PGPASSWORD', () => {
+    const cfg = configOf(['--dsn', 'postgres://alice:uri-secret@db.example.com:6543/fuzzdb']),
+      conn = connInfo(cfg),
+      psql = psqlSpawnSpec(conn, false, cfg.password, {}),
+      upstream = upstreamSpawnSpec('/usr/local/bin/sqlsmith', conn, 2, 50, cfg.password, {})
+
+    expect(cfg).toMatchObject({
+      host: 'db.example.com',
+      port: '6543',
+      user: 'alice',
+      password: 'uri-secret',
+      db: 'fuzzdb',
+      external: true
+    })
+    expect(conn).toBe('host=db.example.com port=6543 user=alice dbname=fuzzdb')
+    expect(conn).not.toContain('uri-secret')
+    expect(conn).not.toContain('password')
+    expect(psql.argv.join(' ')).not.toContain('uri-secret')
+    expect(psql.env.PGPASSWORD).toBe('uri-secret')
+    expect(upstream.argv).toContain(`--target=${conn}`)
+    expect(upstream.argv.join(' ')).not.toContain('uri-secret')
+    expect(upstream.env.PGPASSWORD).toBe('uri-secret')
+  })
+
+  test('keyword-value --dsn strips embedded passwords from psql argv and --target while passing PGPASSWORD', () => {
+    const cfg = configOf([
+        '--dsn',
+        "host=db.internal port=7432 user=bob password='kv secret' dbname=appdb"
+      ]),
+      conn = connInfo(cfg),
+      psql = psqlSpawnSpec(conn, false, cfg.password, {}),
+      upstream = upstreamSpawnSpec('/usr/local/bin/sqlsmith', conn, 3, 10, cfg.password, {})
+
+    expect(cfg).toMatchObject({
+      host: 'db.internal',
+      port: '7432',
+      user: 'bob',
+      password: 'kv secret',
+      db: 'appdb',
+      external: true
+    })
+    expect(conn).toBe('host=db.internal port=7432 user=bob dbname=appdb')
+    expect(conn).not.toContain('kv secret')
+    expect(conn).not.toContain('password')
+    expect(psql.argv.join(' ')).not.toContain('kv secret')
+    expect(psql.env.PGPASSWORD).toBe('kv secret')
+    expect(upstream.argv.join(' ')).not.toContain('kv secret')
+    expect(upstream.env.PGPASSWORD).toBe('kv secret')
   })
 })

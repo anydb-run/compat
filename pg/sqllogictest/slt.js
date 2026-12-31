@@ -7,23 +7,26 @@
 
 import { createHash } from 'node:crypto'
 
-export const SORT_NONE = 'nosort',
-  SORT_ROW = 'rowsort',
-  SORT_VALUE = 'valuesort',
+const SORT_NONE = 'nosort'
+export const SORT_ROW = 'rowsort'
+const SORT_VALUE = 'valuesort',
   DELIMITER = '----',
   ENGINE_LABEL = 'anydb'
 
 const TZ_STAMP_RE =
     /(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}:\d{2}(?:\.\d+)?)([+-])(\d{2})(?::?(\d{2}))?/g,
-  WHOLE_FLOAT_RE = /(?<![\w.])-?\d+\.0+(?![\w.])/g,
+  WHOLE_FLOAT_RE = /^-?(?:0|[1-9]\d*)\.0+$/,
   FLOAT_TYPE_CHAR = 'R',
   sortModeOf = (token) =>
-    token === SORT_ROW || token === SORT_VALUE || token === SORT_NONE
-      ? token
-      : null,
-  // Collapses ASCII whitespace exactly like the reference normalizer.
-  normalizeValue = (value) =>
-    value.trim().split(/\s+/).filter(Boolean).join(' '),
+    token === SORT_ROW || token === SORT_VALUE || token === SORT_NONE ? token : null,
+  // Collapses horizontal ASCII whitespace (`' '` and `'\t'`) like the
+  // reference normalizer, while preserving newlines, non-ASCII whitespace, and
+  // whitespace-only cells so unexpected blank lines or character differences
+  // are never masked.
+  normalizeValue = (value) => {
+    if (value === '' || /^[ \t]+$/.test(value)) return value
+    return value.replace(/^[ \t]+|[ \t]+$/g, '').replace(/[ \t]+/g, ' ')
+  },
   // Rewrites `timestamptz` text in any numeric offset to the same instant in
   // UTC. The upstream corpus was recorded under a non-UTC session, so the
   // offset is a presentation detail rather than a value difference. The
@@ -32,8 +35,7 @@ const TZ_STAMP_RE =
     value.replace(TZ_STAMP_RE, (match, date, time, sign, hour, minute) => {
       const stamp = Date.parse(`${date}T${time}Z`)
       if (Number.isNaN(stamp)) return match
-      const offset =
-          (sign === '-' ? -1 : 1) * (Number(hour) * 60 + Number(minute ?? 0)),
+      const offset = (sign === '-' ? -1 : 1) * (Number(hour) * 60 + Number(minute ?? 0)),
         iso = new Date(stamp - offset * 60_000).toISOString(),
         fraction_at = time.indexOf('.'),
         fraction = fraction_at < 0 ? '' : time.slice(fraction_at)
@@ -41,10 +43,10 @@ const TZ_STAMP_RE =
     }),
   // A whole-number float prints as `1` in PostgreSQL and as `1.0` in this
   // engine's float formatter; compare the numeric value instead of the tail.
-  // Only a column declared with the `R` type is a float: applying this to
-  // numeric or text cells would turn a real difference into a false pass.
-  floatNormalize = (value) =>
-    value.replace(WHOLE_FLOAT_RE, (match) => match.replace(/\.0*$/, '')),
+  // Only a standalone canonical float cell declared with the `R` type is
+  // normalized: applying this to substrings, leading-zero strings, or
+  // numeric/text cells would turn a real format difference into a false pass.
+  floatNormalize = (value) => (WHOLE_FLOAT_RE.test(value) ? value.replace(/\.0+$/, '') : value),
   cellNormalize = (value, type = '') =>
     type === FLOAT_TYPE_CHAR
       ? floatNormalize(timestampNormalize(normalizeValue(value)))
@@ -54,20 +56,14 @@ const TZ_STAMP_RE =
   columnTypeLi = (type_li, column_cnt) => {
     if (column_cnt === 0 || type_li.length === 0) return []
     if (type_li.length === 1) return Array(column_cnt).fill(type_li[0])
-    return Array.from(
-      { length: column_cnt },
-      (_, index) => type_li[index] ?? type_li[type_li.length - 1]
-    )
+    return Array.from({ length: column_cnt }, (_, index) => type_li[index] ?? '')
   },
   // Normalizes an expected line when its token count matches the column count;
   // otherwise only whitespace and timezone presentation are normalized.
   expectedLineNormalize = (line, type_li, column_cnt) => {
     const value_li = normalizeValue(line).split(' ').filter(Boolean)
-    if (column_cnt === 0 || value_li.length !== column_cnt)
-      return cellNormalize(line)
-    return value_li
-      .map((value, index) => cellNormalize(value, type_li[index]))
-      .join(' ')
+    if (column_cnt === 0 || value_li.length !== column_cnt) return cellNormalize(line)
+    return value_li.map((value, index) => cellNormalize(value, type_li[index])).join(' ')
   },
   // Parses one error expectation token list into a matcher descriptor.
   errorParse = (token_li) => {
@@ -86,7 +82,7 @@ const TZ_STAMP_RE =
 
 // Parses one `.slt` script into records. `includeLoad` resolves include paths.
 export const sltParse = (text, name = '<inline>', includeLoad = null) => {
-  const line_li = text.split('\n'),
+  const line_li = text.replaceAll('\r\n', '\n').split('\n'),
     record_li = []
   let conditions = [],
     index = 0
@@ -152,8 +148,7 @@ export const sltParse = (text, name = '<inline>', includeLoad = null) => {
       index++
       const body = bodyParse(line_no)
       if (body.delimiter) {
-        if (expect.kind === 'any')
-          expect = { kind: 'multiline', value: resultParse().join('\n') }
+        if (expect.kind === 'any') expect = { kind: 'multiline', value: resultParse().join('\n') }
         else if (expect.kind === 'ok' || expect.kind === 'count')
           fail(line_no, 'statement result block requires an error expectation')
         else fail(line_no, 'duplicated error message')
@@ -188,13 +183,8 @@ export const sltParse = (text, name = '<inline>', includeLoad = null) => {
       if (body.delimiter) {
         const result_li = resultParse()
         if (expect.kind === 'results') expect.result_li = result_li
-        else if (expect.kind === 'any')
-          expect = { kind: 'multiline', value: result_li.join('\n') }
-        else
-          fail(
-            line_no,
-            'inline error pattern cannot be followed by a result block'
-          )
+        else if (expect.kind === 'any') expect = { kind: 'multiline', value: result_li.join('\n') }
+        else fail(line_no, 'inline error pattern cannot be followed by a result block')
       }
       record_li.push({
         kind: 'query',
@@ -207,8 +197,7 @@ export const sltParse = (text, name = '<inline>', includeLoad = null) => {
       })
       conditions = []
     } else if (directive === 'hash-threshold') {
-      if (!/^\d+$/.test(token_li[1] ?? ''))
-        fail(index + 1, `invalid hash-threshold: ${line}`)
+      if (!/^\d+$/.test(token_li[1] ?? '')) fail(index + 1, `invalid hash-threshold: ${line}`)
       record_li.push({
         kind: 'hash',
         line: index + 1,
@@ -236,8 +225,7 @@ export const sltParse = (text, name = '<inline>', includeLoad = null) => {
       index++
     } else if (directive === 'include') {
       const target = token_li[1]
-      if (!target || !includeLoad)
-        fail(index + 1, `unsupported include: ${line}`)
+      if (!target || !includeLoad) fail(index + 1, `unsupported include: ${line}`)
       record_li.push(...includeLoad(target))
       index++
     } else if (directive === 'connection') {
@@ -274,7 +262,7 @@ const rowCompare = (left, right) => {
 }
 
 // Sorts rows in place-copy according to the record's sort mode.
-export const sortRows = (row_li, sort_mode) => {
+const sortRows = (row_li, sort_mode) => {
   if (sort_mode === SORT_ROW) return [...row_li].sort(rowCompare)
   if (sort_mode === SORT_VALUE)
     return row_li.flatMap((row) => row.map((value) => [value])).sort(rowCompare)
@@ -282,7 +270,7 @@ export const sortRows = (row_li, sort_mode) => {
 }
 
 // Hashes the flattened value stream the way `sqllogictest-rs` does.
-export const hashRows = (row_li) => {
+const hashRows = (row_li) => {
   const hash = createHash('md5')
   let value_cnt = 0
   for (const row of row_li) {
@@ -297,29 +285,19 @@ export const hashRows = (row_li) => {
 
 // Applies sorting and hash-threshold collapsing, then compares against the
 // expected result lines.
-export const resultCompare = (
-  row_li,
-  sort_mode,
-  hash_threshold,
-  expected_li,
-  type_li = []
-) => {
+export const resultCompare = (row_li, sort_mode, hash_threshold, expected_li, type_li = []) => {
   let rows = sortRows(row_li, sort_mode)
   const column_cnt = rows[0]?.length ?? 0,
-    value_cnt =
-      sort_mode === SORT_VALUE ? rows.length : rows.length * column_cnt,
+    value_cnt = sort_mode === SORT_VALUE ? rows.length : rows.length * column_cnt,
     // `valuesort` flattens every column into one stream, so the original
     // column type is no longer known and float normalization is skipped.
-    type_by_col_li =
-      sort_mode === SORT_VALUE ? [] : columnTypeLi(type_li, column_cnt)
+    type_by_col_li = sort_mode === SORT_VALUE ? [] : columnTypeLi(type_li, column_cnt)
   if (hash_threshold > 0 && value_cnt > hash_threshold) {
     const { value_cnt: total, hash } = hashRows(rows)
     rows = [[`${total} values hashing to ${hash}`]]
   }
   const actual_li = rows.map((row) =>
-      row
-        .map((value, index) => cellNormalize(value, type_by_col_li[index]))
-        .join(' ')
+      row.map((value, index) => cellNormalize(value, type_by_col_li[index])).join(' ')
     ),
     expected_norm_li = expected_li.map((line) =>
       expectedLineNormalize(line, type_by_col_li, column_cnt)
@@ -335,7 +313,7 @@ export const resultCompare = (
 
 // Builds a regular expression from an `expected error` pattern, including the
 // Rust regex inline `(?i)` flag spelling.
-export const errorRegex = (pattern) => {
+const errorRegex = (pattern) => {
   if (pattern.startsWith('(?i)')) return new RegExp(pattern.slice(4), 'i')
   return new RegExp(pattern)
 }
@@ -345,7 +323,6 @@ export const errorMatch = (expect, error) => {
   if (!error) return false
   if (expect.kind === 'any') return true
   if (expect.kind === 'sqlstate') return error.code === expect.value
-  if (expect.kind === 'multiline')
-    return error.message.trim() === expect.value.trim()
+  if (expect.kind === 'multiline') return error.message.trim() === expect.value.trim()
   return errorRegex(expect.value).test(error.message)
 }

@@ -114,8 +114,8 @@ public final class PgjdbcSuite {
   }
 
   /**
-   * Whether a metadata call reached the one documented engine gap: the mock
-   * does not implement field selection over `_pg_expandarray`, which the
+   * Whether a metadata call reached the one documented engine gap: `anydbd`
+   * does not yet implement field selection over `_pg_expandarray`, which the
    * driver uses for primary-key and index introspection. Any other error is a
    * real failure.
    */
@@ -489,6 +489,8 @@ public final class PgjdbcSuite {
         }
         assertEquals(1, key_cnt, "primary key count");
       } catch (SQLException err) {
+        // Skip only the documented `_pg_expandarray` field-selection gap in
+        // `anydbd`; any other SQLSTATE or error fails the suite.
         assertTrue(catalogUnsupported(err), "primary keys: " + err);
       }
       try (ResultSet rs = md.getIndexInfo(null, "public", name, false, false)) {
@@ -507,6 +509,8 @@ public final class PgjdbcSuite {
         assertTrue(index_cnt > 0, "index rows");
         assertTrue(pk_index, "primary key index");
       } catch (SQLException err) {
+        // Skip only the documented `_pg_expandarray` field-selection gap in
+        // `anydbd`; any other SQLSTATE or error fails the suite.
         assertTrue(catalogUnsupported(err), "index info: " + err);
       }
       cleanup(conn, name);

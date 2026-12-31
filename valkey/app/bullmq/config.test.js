@@ -10,12 +10,11 @@ import {
   redisUrl,
   scenarioIncluded
 } from './config.js'
+import { parse, targetResolve } from './run.js'
 
 describe('bullmq e2e config', () => {
   test('redis url carries the password verbatim', () => {
-    expect(redisUrl('127.0.0.1', '6379', 'p@ss word')).toBe(
-      'redis://:p%40ss%20word@127.0.0.1:6379'
-    )
+    expect(redisUrl('127.0.0.1', '6379', 'p@ss word')).toBe('redis://:p%40ss%20word@127.0.0.1:6379')
   })
 
   test('connection keeps a numeric port and disables retry limits', () => {
@@ -52,9 +51,7 @@ describe('bullmq e2e config', () => {
   })
 
   test('valkey daemon argv enables only the queue listener', () => {
-    expect(
-      daemonArgv('/bin/anydbd', '127.0.0.1', '6379', 'valkey')
-    ).toEqual([
+    expect(daemonArgv('/bin/anydbd', '127.0.0.1', '6379', 'valkey')).toEqual([
       '/bin/anydbd',
       '--valkey-plain-listen',
       '127.0.0.1:6379',
@@ -71,5 +68,35 @@ describe('bullmq e2e config', () => {
       '--s3-enabled',
       'false'
     ])
+  })
+
+  test('resolves valkey and redis DSNs with embedded credentials and env fallback', () => {
+    const valkeyRun = targetResolve(parse(['--dsn', 'valkey://:dsn-pass@10.0.0.9:6380']), {})
+    expect(valkeyRun.cfg.engine).toBe('valkey')
+    expect(valkeyRun.cfg.external).toBe(true)
+    expect(valkeyRun.cfg.start).toBe(false)
+    expect(valkeyRun.cfg.build).toBe(false)
+    expect(valkeyRun.conn.host).toBe('10.0.0.9')
+    expect(valkeyRun.conn.port).toBe('6380')
+    expect(valkeyRun.conn.password).toBe('dsn-pass')
+
+    const redisRun = targetResolve(parse(['--dsn', 'redis://user:rpass@10.0.0.9:6381']), {})
+    expect(redisRun.conn.host).toBe('10.0.0.9')
+    expect(redisRun.conn.port).toBe('6381')
+    expect(redisRun.conn.password).toBe('rpass')
+
+    const dsnWithEnv = targetResolve(parse(['--dsn', 'valkey://10.0.0.9:6382']), {
+      ANYDB_VALKEY_PASSWORD: 'env-valkey-pass'
+    })
+    expect(dsnWithEnv.conn.host).toBe('10.0.0.9')
+    expect(dsnWithEnv.conn.port).toBe('6382')
+    expect(dsnWithEnv.conn.password).toBe('env-valkey-pass')
+
+    const localWithEnv = targetResolve(parse([]), {
+      ANYDB_VALKEY_PASSWORD: 'env-valkey-pass'
+    })
+    expect(localWithEnv.cfg.engine).toBe('valkey')
+    expect(localWithEnv.cfg.start).toBe(true)
+    expect(localWithEnv.conn.password).toBe('env-valkey-pass')
   })
 })

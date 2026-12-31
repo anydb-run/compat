@@ -6,19 +6,17 @@
 // needs raw bytes. Lists, expressions, glob matching and `format` follow the
 // subset the upstream unit tests rely on.
 
-export const NUM_RE = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/,
-  INT_RE = /^[+-]?\d+$/,
-  fail = (msg) => {
-    throw new Error('tclValue: ' + msg)
-  },
-  codeChar = (ch) => ch,
-  isSpace = (ch) => ch === ' ' || ch === '\t' || ch === '\n' || ch === '\r',
+const NUM_RE = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/,
+  INT_RE = /^[+-]?\d+$/
+export const fail = (msg) => {
+  throw new Error('tclValue: ' + msg)
+}
+const isSpace = (ch) => ch === ' ' || ch === '\t' || ch === '\n' || ch === '\r',
   // Decodes one backslash escape of a list or substitution source.
   backslashRead = (text, at) => {
     const ch = text[at + 1]
     if (ch === undefined) return ['\\', at + 1]
-    if (ch === '\n')
-      return [' ', text[at + 2] === ' ' || text[at + 2] === '\t' ? at + 3 : at + 2]
+    if (ch === '\n') return [' ', text[at + 2] === ' ' || text[at + 2] === '\t' ? at + 3 : at + 2]
     if (ch === 'n') return ['\n', at + 2]
     if (ch === 'r') return ['\r', at + 2]
     if (ch === 't') return ['\t', at + 2]
@@ -39,71 +37,70 @@ export const NUM_RE = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/,
       return [String.fromCharCode(parseInt(match[0], 8) & 0xff), at + 1 + match[0].length]
     }
     return [ch, at + 2]
-  },
-  // Parses one Tcl list into its element strings.
-  listParse = (text) => {
-    const item_li = []
-    let at = 0
-    for (;;) {
-      while (at < text.length && isSpace(text[at])) ++at
-      if (at >= text.length) break
-      let item = ''
-      if (text[at] === '{') {
-        let depth = 1
+  }
+// Parses one Tcl list into its element strings.
+export const listParse = (text) => {
+  const item_li = []
+  let at = 0
+  for (;;) {
+    while (at < text.length && isSpace(text[at])) ++at
+    if (at >= text.length) break
+    let item = ''
+    if (text[at] === '{') {
+      let depth = 1
+      ++at
+      while (at < text.length && depth > 0) {
+        const ch = text[at]
+        if (ch === '\\' && text[at + 1] === '\n') {
+          const [value, next] = backslashRead(text, at)
+          item += value
+          at = next
+          continue
+        }
+        if (ch === '{') ++depth
+        else if (ch === '}') {
+          --depth
+          if (depth === 0) {
+            ++at
+            break
+          }
+        }
+        item += ch
         ++at
-        while (at < text.length && depth > 0) {
-          const ch = text[at]
-          if (ch === '\\' && text[at + 1] === '\n') {
-            const [value, next] = backslashRead(text, at)
-            item += value
-            at = next
-            continue
-          }
-          if (ch === '{') ++depth
-          else if (ch === '}') {
-            --depth
-            if (depth === 0) {
-              ++at
-              break
-            }
-          }
-          item += ch
+      }
+      if (depth > 0) fail('unbalanced braces in list ' + text)
+    } else if (text[at] === '"') {
+      ++at
+      while (at < text.length && text[at] !== '"') {
+        if (text[at] === '\\') {
+          const [value, next] = backslashRead(text, at)
+          item += value
+          at = next
+        } else {
+          item += text[at]
           ++at
         }
-        if (depth > 0) fail('unbalanced braces in list ' + text)
-      } else if (text[at] === '"') {
-        ++at
-        while (at < text.length && text[at] !== '"') {
-          if (text[at] === '\\') {
-            const [value, next] = backslashRead(text, at)
-            item += value
-            at = next
-          } else {
-            item += text[at]
-            ++at
-          }
-        }
-        if (at >= text.length) fail('unbalanced quote in list ' + text)
-        ++at
-      } else {
-        while (at < text.length && !isSpace(text[at])) {
-          if (text[at] === '\\') {
-            const [value, next] = backslashRead(text, at)
-            item += value
-            at = next
-          } else {
-            item += text[at]
-            ++at
-          }
+      }
+      if (at >= text.length) fail('unbalanced quote in list ' + text)
+      ++at
+    } else {
+      while (at < text.length && !isSpace(text[at])) {
+        if (text[at] === '\\') {
+          const [value, next] = backslashRead(text, at)
+          item += value
+          at = next
+        } else {
+          item += text[at]
+          ++at
         }
       }
-      item_li.push(item)
-      if (at < text.length && !isSpace(text[at]))
-        fail('trailing characters in list ' + text)
     }
-    return item_li
-  },
-  braceBalanced = (text) => {
+    item_li.push(item)
+    if (at < text.length && !isSpace(text[at])) fail('trailing characters in list ' + text)
+  }
+  return item_li
+}
+const braceBalanced = (text) => {
     let depth = 0,
       escaped = false
     for (const ch of text) {
@@ -128,12 +125,7 @@ export const NUM_RE = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/,
   listItemFormat = (item) => {
     if (item === '') return '{}'
     if (BARE_RE.test(item) && !item.startsWith('#')) return item
-    if (
-      braceBalanced(item) &&
-      !item.endsWith('\\') &&
-      !item.includes('\n') &&
-      !item.includes('\r')
-    )
+    if (braceBalanced(item) && !item.endsWith('\\') && !item.includes('\n') && !item.includes('\r'))
       return '{' + item + '}'
     let out = ''
     for (const ch of item) {
@@ -142,8 +134,8 @@ export const NUM_RE = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/,
       else out += ch
     }
     return out
-  },
-  listFormat = (item_li) => item_li.map(listItemFormat).join(' '),
+  }
+export const listFormat = (item_li) => item_li.map(listItemFormat).join(' '),
   // Tcl numeric parse: integers and doubles only, never boolean words.
   numParse = (text) => {
     const value = text.trim()
@@ -154,15 +146,15 @@ export const NUM_RE = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/,
     }
     if (NUM_RE.test(value)) return { kind: 1, value: Number(value) }
     return null
-  },
-  numText = (num) => {
-    if (Number.isInteger(num)) return String(num)
-    if (Number.isNaN(num)) return 'NaN'
-    if (num === Infinity) return 'Inf'
-    if (num === -Infinity) return '-Inf'
-    return String(num)
-  },
-  truthy = (value) => {
+  }
+const numText = (num) => {
+  if (Number.isInteger(num)) return String(num)
+  if (Number.isNaN(num)) return 'NaN'
+  if (num === Infinity) return 'Inf'
+  if (num === -Infinity) return '-Inf'
+  return String(num)
+}
+export const truthy = (value) => {
     if (typeof value === 'number') return value !== 0
     const parsed = numParse(value)
     if (parsed !== null) return parsed.value !== 0
@@ -171,91 +163,97 @@ export const NUM_RE = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/,
     fail('expected boolean value, got ' + JSON.stringify(value))
   },
   valueText = (value) =>
-    typeof value === 'string' ? value : typeof value === 'number' ? numText(value) : value === true ? '1' : '0',
-  // Substitutes `$`, `[script]` and backslashes in one flat string.
-  quoteText = (text) => '"' + text.replaceAll('\\', '\\\\').replaceAll('"', '\\"') + '"',
-  substText = (text, env, quote = false) => {
-    let out = '',
-      at = 0
-    while (at < text.length) {
-      const ch = text[at]
-      if (ch === '\\') {
-        const [value, next] = backslashRead(text, at)
-        out += value
-        at = next
-        continue
-      }
-      if (ch === '$') {
-        let name = ''
-        if (text[at + 1] === '{') {
-          const end = text.indexOf('}', at + 2)
-          if (end < 0) fail('unterminated ${ in ' + text)
-          name = text.slice(at + 2, end)
-          at = end + 1
-        } else {
-          let idx = at + 1
-          for (;;) {
-            if (idx < text.length && /[A-Za-z0-9_]/.test(text[idx])) {
-              ++idx
-              continue
-            }
-            if (text[idx] === ':' && text[idx + 1] === ':') {
-              idx += 2
-              continue
-            }
-            break
+    typeof value === 'string'
+      ? value
+      : typeof value === 'number'
+        ? numText(value)
+        : value === true
+          ? '1'
+          : '0'
+// Substitutes `$`, `[script]` and backslashes in one flat string.
+const quoteText = (text) => '"' + text.replaceAll('\\', '\\\\').replaceAll('"', '\\"') + '"'
+export const substText = (text, env, quote = false) => {
+  let out = '',
+    at = 0
+  while (at < text.length) {
+    const ch = text[at]
+    if (ch === '\\') {
+      const [value, next] = backslashRead(text, at)
+      out += value
+      at = next
+      continue
+    }
+    if (ch === '$') {
+      let name = ''
+      if (text[at + 1] === '{') {
+        const end = text.indexOf('}', at + 2)
+        if (end < 0) fail('unterminated ${ in ' + text)
+        name = text.slice(at + 2, end)
+        at = end + 1
+      } else {
+        let idx = at + 1
+        for (;;) {
+          if (idx < text.length && /[A-Za-z0-9_]/.test(text[idx])) {
+            ++idx
+            continue
           }
-          name = text.slice(at + 1, idx)
-          at = idx
+          if (text[idx] === ':' && text[idx + 1] === ':') {
+            idx += 2
+            continue
+          }
+          break
         }
-        if (name === '') {
-          out += '$'
-          continue
-        }
-        if (text[at] === '(') {
-          const end = text.indexOf(')', at + 1)
-          if (end < 0) fail('unterminated array index in ' + text)
-          const value = env.var(name, substText(text.slice(at + 1, end), env))
-          out += quote ? quoteText(value) : value
-          at = end + 1
-        } else {
-          const value = env.var(name, null)
-          out += quote ? quoteText(value) : value
-        }
-        continue
-      }
-      if (ch === '[') {
-        let depth = 1,
-          idx = at + 1
-        while (idx < text.length && depth > 0) {
-          if (text[idx] === '[') ++depth
-          else if (text[idx] === ']') --depth
-          ++idx
-        }
-        if (depth > 0) fail('unterminated bracket in ' + text)
-        const value = env.cmd(text.slice(at + 1, idx - 1))
-        out += quote ? quoteText(value) : value
+        name = text.slice(at + 1, idx)
         at = idx
+      }
+      if (name === '') {
+        out += '$'
         continue
       }
-      out += ch
-      ++at
+      if (text[at] === '(') {
+        const end = text.indexOf(')', at + 1)
+        if (end < 0) fail('unterminated array index in ' + text)
+        const value = env.var(name, substText(text.slice(at + 1, end), env))
+        out += quote ? quoteText(value) : value
+        at = end + 1
+      } else {
+        const value = env.var(name, null)
+        out += quote ? quoteText(value) : value
+      }
+      continue
     }
-    return out
-  },
-  globToRegExp = (pattern) => {
-    let out = '^'
-    for (const ch of pattern) {
-      if (ch === '*') out += '.*'
-      else if (ch === '?') out += '.'
-      else if (ch === '[') out += '['
-      else if (ch === ']') out += ']'
-      else if (ch === '\\') out += '\\\\'
-      else out += ch.replace(/[.+^${}()|]/g, '\\$&')
+    if (ch === '[') {
+      let depth = 1,
+        idx = at + 1
+      while (idx < text.length && depth > 0) {
+        if (text[idx] === '[') ++depth
+        else if (text[idx] === ']') --depth
+        ++idx
+      }
+      if (depth > 0) fail('unterminated bracket in ' + text)
+      const value = env.cmd(text.slice(at + 1, idx - 1))
+      out += quote ? quoteText(value) : value
+      at = idx
+      continue
     }
-    return new RegExp(out + '$', 's')
-  },
-  globMatch = (pattern, value) => globToRegExp(pattern).test(value),
+    out += ch
+    ++at
+  }
+  return out
+}
+const globToRegExp = (pattern) => {
+  let out = '^'
+  for (const ch of pattern) {
+    if (ch === '*') out += '.*'
+    else if (ch === '?') out += '.'
+    else if (ch === '[') out += '['
+    else if (ch === ']') out += ']'
+    else if (ch === '\\') out += '\\\\'
+    else out += ch.replace(/[.+^${}()|]/g, '\\$&')
+  }
+  return new RegExp(out + '$', 's')
+}
+export const globMatch = (pattern, value) => globToRegExp(pattern).test(value),
   // Tcl `format`: only the conversions the test suite uses.
   formatText = (fmt, arg_li) => {
     let out = '',

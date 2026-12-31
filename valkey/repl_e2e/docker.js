@@ -7,39 +7,30 @@
 import { sleep } from '../../lib/daemon.js'
 import { imageCheck } from './config.js'
 
-export const RUN_CODE = 0,
-  RUN_OUT = 1,
-  RUN_ERR = 2,
+const RUN_CODE = 0,
   READY_STEP_MS = 100
 
 // Runs one process synchronously and returns its exit code, stdout and stderr.
-export const cmdRun = (arg_li) => {
+const cmdRun = (arg_li) => {
   const child = Bun.spawnSync({
     cmd: arg_li,
     stdout: 'pipe',
     stderr: 'pipe'
   })
-  return [
-    child.exitCode ?? 1,
-    child.stdout?.toString() ?? '',
-    child.stderr?.toString() ?? ''
-  ]
+  return [child.exitCode ?? 1, child.stdout?.toString() ?? '', child.stderr?.toString() ?? '']
 }
 
 // Whether the Docker daemon answers.
-export const dockerOk = () =>
-  cmdRun(['docker', 'version', '--format', '{{.Server.Version}}'])[RUN_CODE] ===
-  0
+const dockerOk = () =>
+  cmdRun(['docker', 'version', '--format', '{{.Server.Version}}'])[RUN_CODE] === 0
 
 // Whether one image is already cached locally.
-export const imagePresent = (image) =>
-  cmdRun(['docker', 'image', 'inspect', image])[RUN_CODE] === 0
+const imagePresent = (image) => cmdRun(['docker', 'image', 'inspect', image])[RUN_CODE] === 0
 
 // Fails loudly when Docker or the pinned image is unavailable. The suite never
 // pulls at run time, so a network failure can never turn into a skip.
 export const prerequisiteCheck = (image) => {
-  if (!dockerOk())
-    throw new Error('docker daemon is not reachable; start Docker first')
+  if (!dockerOk()) throw new Error('docker daemon is not reachable; start Docker first')
   imageCheck(image, imagePresent(image))
 }
 
@@ -62,10 +53,7 @@ export const containerStart = (name, image, arg_li) => {
     image,
     ...arg_li
   ])
-  if (code !== 0)
-    throw new Error(
-      `docker run ${name} failed with ${code}: ${(err || out).trim()}`
-    )
+  if (code !== 0) throw new Error(`docker run ${name} failed with ${code}: ${(err || out).trim()}`)
   return out.trim()
 }
 

@@ -29,18 +29,14 @@ export const fileSha512 = async (path) => {
 
 // Downloads the archive once and rejects a digest mismatch before extraction.
 const archiveEnsure = async () => {
-  if (existsSync(ARCHIVE) && (await fileSha512(ARCHIVE)) === MAVEN_SHA512)
-    return ARCHIVE
+  if (existsSync(ARCHIVE) && (await fileSha512(ARCHIVE)) === MAVEN_SHA512) return ARCHIVE
   mkdirSync(DOWNLOAD_DIR, { recursive: true })
   const response = await fetch(MAVEN_URL)
-  if (!response.ok)
-    throw new Error(`${MAVEN_URL} returned HTTP ${response.status}`)
+  if (!response.ok) throw new Error(`${MAVEN_URL} returned HTTP ${response.status}`)
   await Bun.write(ARCHIVE, response)
   const digest = await fileSha512(ARCHIVE)
   if (digest !== MAVEN_SHA512)
-    throw new Error(
-      `apache-maven-${MAVEN_VERSION} checksum mismatch: ${digest}`
-    )
+    throw new Error(`apache-maven-${MAVEN_VERSION} checksum mismatch: ${digest}`)
   return ARCHIVE
 }
 
@@ -49,13 +45,12 @@ const archiveExtract = async (archive) => {
   rmSync(INSTALL_DIR, { recursive: true, force: true })
   rmSync(MAVEN_HOME, { recursive: true, force: true })
   mkdirSync(INSTALL_DIR, { recursive: true })
-  const child = Bun.spawn(
-      ['tar', '-xzf', archive, '-C', INSTALL_DIR, '--strip-components=1'],
-      { stdout: 'inherit', stderr: 'inherit' }
-    ),
+  const child = Bun.spawn(['tar', '-xzf', archive, '-C', INSTALL_DIR, '--strip-components=1'], {
+      stdout: 'inherit',
+      stderr: 'inherit'
+    }),
     code = await child.exited
-  if (code !== 0)
-    throw new Error(`tar exited with ${code} while extracting Maven`)
+  if (code !== 0) throw new Error(`tar exited with ${code} while extracting Maven`)
   renameSync(INSTALL_DIR, MAVEN_HOME)
 }
 

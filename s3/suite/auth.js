@@ -141,9 +141,9 @@ export const authScenarioLi = [
           path: encodeS3Path(b, 'raw.txt'),
           expires_sec: 120
         }),
-        res = await fetch(url)
+        res = await client.fetchWithTimeout(url)
       assert.equal(res.status, 200)
-      assert.equal(await res.text(), 'raw-content')
+      assert.equal(res.text, 'raw-content')
     }
   },
   {
@@ -155,9 +155,8 @@ export const authScenarioLi = [
           path: encodeS3Path(b, 'raw.txt'),
           expires_sec: 120
         }),
-        res = await fetch(url)
-      assert.equal(res.status, 404)
-      assert.equal(xmlTag(await res.text(), 'Code'), 'NoSuchBucket')
+        res = await client.fetchWithTimeout(url)
+      assertS3Error(res, 404, 'NoSuchBucket')
     }
   },
   {
@@ -169,9 +168,8 @@ export const authScenarioLi = [
           path: encodeS3Path(b, 'missing.txt'),
           expires_sec: 120
         }),
-        res = await fetch(url)
-      assert.equal(res.status, 404)
-      assert.equal(xmlTag(await res.text(), 'Code'), 'NoSuchKey')
+        res = await client.fetchWithTimeout(url)
+      assertS3Error(res, 404, 'NoSuchKey')
     }
   },
   {
@@ -184,9 +182,8 @@ export const authScenarioLi = [
           path: encodeS3Path(b, 'k.txt'),
           expires_sec: 0
         }),
-        res = await fetch(url)
-      assert.equal(res.status, 400)
-      assert.equal(xmlTag(await res.text(), 'Code'), 'AuthorizationHeaderMalformed')
+        res = await client.fetchWithTimeout(url)
+      assertS3Error(res, 400, 'AuthorizationHeaderMalformed')
     }
   },
   {
@@ -199,9 +196,9 @@ export const authScenarioLi = [
           path: encodeS3Path(b, 'k.txt'),
           expires_sec: 60
         }),
-        res = await fetch(url)
+        res = await client.fetchWithTimeout(url)
       assert.equal(res.status, 200)
-      assert.equal(await res.text(), 'still-valid')
+      assert.equal(res.text, 'still-valid')
     }
   },
   {
@@ -209,39 +206,41 @@ export const authScenarioLi = [
     run: async (client) => {
       const b = await client.createBucket(client.uniqueBucket('a-corsg'))
       await client.putObject(b, 'c.txt', 'cors-get')
-      await client.request({
+      const cors = await client.request({
         method: 'PUT',
         path: encodeS3Path(b, undefined, 'cors'),
         body: '<CORSConfiguration><CORSRule><AllowedOrigin>https://app.example.com</AllowedOrigin><AllowedMethod>GET</AllowedMethod><AllowedHeader>*</AllowedHeader></CORSRule></CORSConfiguration>'
       })
+      assert.equal(cors.status, 200)
       const url = client.presign({
           method: 'GET',
           path: encodeS3Path(b, 'c.txt'),
           expires_sec: 120
         }),
-        res = await fetch(url, {
+        res = await client.fetchWithTimeout(url, {
           headers: { origin: 'https://app.example.com' }
         })
       assert.equal(res.status, 200)
       assert.equal(res.headers.get('access-control-allow-origin'), 'https://app.example.com')
-      assert.equal(await res.text(), 'cors-get')
+      assert.equal(res.text, 'cors-get')
     }
   },
   {
     name: 'test_cors_presigned_put_object',
     run: async (client) => {
       const b = await client.createBucket(client.uniqueBucket('a-corsp'))
-      await client.request({
+      const cors = await client.request({
         method: 'PUT',
         path: encodeS3Path(b, undefined, 'cors'),
         body: '<CORSConfiguration><CORSRule><AllowedOrigin>https://app.example.com</AllowedOrigin><AllowedMethod>PUT</AllowedMethod><AllowedHeader>*</AllowedHeader></CORSRule></CORSConfiguration>'
       })
+      assert.equal(cors.status, 200)
       const url = client.presign({
           method: 'PUT',
           path: encodeS3Path(b, 'p.txt'),
           expires_sec: 120
         }),
-        res = await fetch(url, {
+        res = await client.fetchWithTimeout(url, {
           method: 'PUT',
           headers: { origin: 'https://app.example.com' },
           body: 'cors-put'

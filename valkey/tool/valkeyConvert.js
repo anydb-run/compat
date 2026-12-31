@@ -131,26 +131,38 @@ export const ROOT_DIR = join(import.meta.dirname, '..', '..', '..'),
         'Script with RESP3 map'
       ])
     ],
-    [
-      'scan.tcl',
-      new Set([
-        '{standalone} SCAN basic',
-        '{standalone} SCAN MATCH'
-      ])
-    ],
+    ['scan.tcl', new Set(['{standalone} SCAN basic', '{standalone} SCAN MATCH'])]
   ]),
   CASE_SKIP_PATH = join(TOOL_DIR, 'valkey_case_skip.json'),
   CASE_SKIP_MAP = new Map([
     ['type/hash.tcl::HRANDFIELD with RESP3', 'requires RESP3 map reply shape'],
-    ['type/hash.tcl::HRANDFIELD count overflow', 'requires upstream HRANDFIELD overflow error text'],
-    ['type/hash.tcl::HRANDFIELD count of 0 is handled correctly - emptyarray', 'requires raw reply mode'],
-    ['type/hash.tcl::HRANDFIELD with <count> against nonexistent key - emptyarray', 'requires raw reply mode'],
+    [
+      'type/hash.tcl::HRANDFIELD count overflow',
+      'requires upstream HRANDFIELD overflow error text'
+    ],
+    [
+      'type/hash.tcl::HRANDFIELD count of 0 is handled correctly - emptyarray',
+      'requires raw reply mode'
+    ],
+    [
+      'type/hash.tcl::HRANDFIELD with <count> against nonexistent key - emptyarray',
+      'requires raw reply mode'
+    ],
     ['type/hash.tcl::HSET in update and insert mode', 'requires upstream HSET update counter'],
     ['type/hash.tcl::HEXISTS', 'requires upstream HEXISTS field state'],
-    ['type/hash.tcl::HINCRBYFLOAT does not allow NaN or Infinity', 'requires upstream HINCRBYFLOAT error text'],
-    ['type/hash.tcl::HINCRBYFLOAT with an infinite field value', 'requires upstream HINCRBYFLOAT error text'],
+    [
+      'type/hash.tcl::HINCRBYFLOAT does not allow NaN or Infinity',
+      'requires upstream HINCRBYFLOAT error text'
+    ],
+    [
+      'type/hash.tcl::HINCRBYFLOAT with an infinite field value',
+      'requires upstream HINCRBYFLOAT error text'
+    ],
     ['type/hash.tcl::HSTRLEN corner cases', 'requires HSTRLEN'],
-    ['acl-v2.tcl::Test alldbs command with dbnum databases but wrong range', 'requires bounded database count'],
+    [
+      'acl-v2.tcl::Test alldbs command with dbnum databases but wrong range',
+      'requires bounded database count'
+    ],
     ['acl-v2.tcl::Test alldbs command with dbnum databases', 'requires bounded database count']
   ]),
   CLUSTER_REASON = 'requires cluster mode',
@@ -216,8 +228,7 @@ export const ROOT_DIR = join(import.meta.dirname, '..', '..', '..'),
         reason
       }
     }
-    const reason =
-      CASE_SKIP_MAP.get(file + '::' + case_item.name) ?? caseReason(case_item, proc_li)
+    const reason = CASE_SKIP_MAP.get(file + '::' + case_item.name) ?? caseReason(case_item, proc_li)
     return {
       id: case_item.id,
       name: case_item.name,

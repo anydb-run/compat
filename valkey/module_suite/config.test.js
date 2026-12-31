@@ -132,15 +132,10 @@ describe('pytestArgv', () => {
   })
 
   test('carries the exact deselect list in the environment', () => {
-    const env = pytestEnv(
-      {},
-      { host: '127.0.0.1', port: '6379', password: 'secret' },
-      'json',
-      ['test_basic.py::TestBasic::test_two']
-    )
-    expect(JSON.parse(env.MODULE_SUITE_DESELECT)).toEqual([
+    const env = pytestEnv({}, { host: '127.0.0.1', port: '6379', password: 'secret' }, 'json', [
       'test_basic.py::TestBasic::test_two'
     ])
+    expect(JSON.parse(env.MODULE_SUITE_DESELECT)).toEqual(['test_basic.py::TestBasic::test_two'])
   })
 })
 

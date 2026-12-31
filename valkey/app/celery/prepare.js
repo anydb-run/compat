@@ -35,22 +35,8 @@ export const cachePrepare = async () => {
   if (current === stamp && existsSync(VENV_PYTHON)) return VENV_PYTHON
   mkdirSync(CACHE_DIR, { recursive: true })
   console.log(`creating celery venv: ${VENV_DIR}`)
-  await childRun([
-    UV_BIN,
-    'venv',
-    '--python',
-    PYTHON_VERSION,
-    '--clear',
-    VENV_DIR
-  ])
-  await childRun([
-    UV_BIN,
-    'pip',
-    'install',
-    '--python',
-    VENV_PYTHON,
-    DEPENDENCY_SPEC
-  ])
+  await childRun([UV_BIN, 'venv', '--python', PYTHON_VERSION, '--clear', VENV_DIR])
+  await childRun([UV_BIN, 'pip', 'install', '--python', VENV_PYTHON, DEPENDENCY_SPEC])
   writeFileSync(STAMP_PATH, stamp)
   return VENV_PYTHON
 }

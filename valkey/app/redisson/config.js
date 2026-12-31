@@ -6,10 +6,10 @@
 
 import { join } from 'node:path'
 
-export const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..'),
-  REF_DIR = join(REPO_ROOT, 'ref', 'eco', 'app', 'redisson'),
-  CACHE_DIR = join(REPO_ROOT, 'compat', '.cache'),
-  MAVEN_HOME = join(CACHE_DIR, 'maven'),
+const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..')
+export const REF_DIR = join(REPO_ROOT, 'ref', 'eco', 'app', 'redisson')
+const CACHE_DIR = join(REPO_ROOT, 'compat', '.cache')
+export const MAVEN_HOME = join(CACHE_DIR, 'maven'),
   MAVEN_BIN = join(MAVEN_HOME, 'bin', 'mvn'),
   M2_DIR = join(CACHE_DIR, 'm2'),
   DOWNLOAD_DIR = join(CACHE_DIR, 'download'),
@@ -22,20 +22,19 @@ export const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..'),
     'https://archive.apache.org/dist/maven/maven-3/3.9.11/binaries/apache-maven-3.9.11-bin.tar.gz',
   MAVEN_SHA512 =
     'bcfe4fe305c962ace56ac7b5fc7a08b87d5abd8b7e89027ab251069faebee516' +
-    'b0ded8961445d6d91ec1985dfe30f8153268843c89aa392733d1a3ec956c9978',
-  DEFAULT_HOST = '127.0.0.1',
-  DEFAULT_PORT = '6379',
-  DEFAULT_PASSWORD = 'secret',
-  DEFAULT_TIMEOUT = '300',
-  // Environment keys the runner hands to the Java suite.
-  ENV_HOST = 'ANYDB_REDISSON_HOST',
+    'b0ded8961445d6d91ec1985dfe30f8153268843c89aa392733d1a3ec956c9978'
+const DEFAULT_HOST = '127.0.0.1'
+export const DEFAULT_PORT = '6379'
+const DEFAULT_PASSWORD = 'secret'
+export const DEFAULT_TIMEOUT = '300'
+// Environment keys the runner hands to the Java suite.
+const ENV_HOST = 'ANYDB_REDISSON_HOST',
   ENV_PORT = 'ANYDB_REDISSON_PORT',
   ENV_PASSWORD = 'ANYDB_REDISSON_PASSWORD',
   ENV_TIMEOUT = 'ANYDB_REDISSON_TIMEOUT'
 
 // Builds the Redis address Redisson dials for one listener.
-export const redisAddress = (host = DEFAULT_HOST, port = DEFAULT_PORT) =>
-  `redis://${host}:${port}`
+export const redisAddress = (host = DEFAULT_HOST, port = DEFAULT_PORT) => `redis://${host}:${port}`
 
 // Serializes the pinned toolchain so prepare can skip a redundant install.
 export const dependencyStamp = () =>

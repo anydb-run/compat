@@ -1,13 +1,32 @@
 // Disabled Redis adapter for the PostgreSQL-only Umami query suite.
 //
-// Redis backs the ClickHouse session-claim path only. Without a PostgreSQL
-// caller that needs it, the suite keeps `enabled` false and leaves `client`
-// unset so a mistaken access fails during development rather than silently
-// returning empty results.
+// Redis is an optional cache and ClickHouse session-claim backend, not part of
+// the PostgreSQL query path. Keeping `enabled` false makes the absence
+// explicit, and any accidental client call fails closed instead of silently
+// returning fake results.
 
-const disabled = {
-  enabled: false,
-  client: undefined
-}
+const unavailable = (name) => () => {
+    throw new Error(`Redis backend is disabled; ${name} is unavailable`)
+  },
+  disabled = {
+    enabled: false,
+    client: {
+      isConnected: false,
+      connect: unavailable('client.connect'),
+      get: unavailable('client.get'),
+      set: unavailable('client.set'),
+      del: unavailable('client.del'),
+      incr: unavailable('client.incr'),
+      expire: unavailable('client.expire'),
+      rateLimit: unavailable('client.rateLimit'),
+      fetch: unavailable('client.fetch'),
+      remove: unavailable('client.remove'),
+      client: {
+        get: unavailable('client.client.get'),
+        set: unavailable('client.client.set'),
+        del: unavailable('client.client.del')
+      }
+    }
+  }
 
 export default disabled

@@ -45,9 +45,7 @@ describe('celery e2e config', () => {
       PYTHONPATH: '/ref/celery:/existing'
     })
     expect(DEFAULT_TIMEOUT).toBe('180')
-    expect(VENV_PYTHON.endsWith(join('celery_venv', 'bin', 'python'))).toBe(
-      true
-    )
+    expect(VENV_PYTHON.endsWith(join('celery_venv', 'bin', 'python'))).toBe(true)
   })
 
   test('dependency stamp pins celery, its redis extra and python', () => {
@@ -60,9 +58,7 @@ describe('celery e2e config', () => {
   })
 
   test('valkey daemon argv enables only the queue listener', () => {
-    expect(
-      daemonArgv('/bin/anydbd', '127.0.0.1', '6379', 'valkey')
-    ).toEqual([
+    expect(daemonArgv('/bin/anydbd', '127.0.0.1', '6379', 'valkey')).toEqual([
       '/bin/anydbd',
       '--valkey-plain-listen',
       '127.0.0.1:6379',

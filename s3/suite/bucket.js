@@ -305,6 +305,7 @@ const makeDelimiterTests = (is_v2) => {
         cursor = is_v2
           ? xmlTag(cur.res.text, 'NextContinuationToken')
           : xmlTag(cur.res.text, 'NextMarker') || cur.keys.at(-1)
+        assert.ok(cursor, 'missing pagination cursor when IsTruncated is true')
       }
       assert.deepEqual(collected, expected)
     }),

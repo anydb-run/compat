@@ -4,7 +4,13 @@ import assert from 'node:assert/strict'
 import { randomBytes } from 'node:crypto'
 import net from 'node:net'
 import tls from 'node:tls'
-import { md5Base64, presignSigV4Url, signSigV4Headers } from '../config.js'
+import {
+  DEFAULT_REQUEST_TIMEOUT_MS,
+  assertTimeoutMs,
+  md5Base64,
+  presignSigV4Url,
+  signSigV4Headers
+} from '../config.js'
 
 export const encodeS3Path = (bucket, key, query) => {
   const b = bucket ? `/${encodeURIComponent(bucket)}` : '/',
@@ -84,11 +90,18 @@ export const ssecHeaders = (key_spec, copy_source = false) => {
 }
 
 export class S3Client {
-  constructor({ endpoint, access_key, secret_key, region = 'us-east-1' }) {
+  constructor({
+    endpoint,
+    access_key,
+    secret_key,
+    region = 'us-east-1',
+    request_timeout_ms = DEFAULT_REQUEST_TIMEOUT_MS
+  }) {
     this.endpoint = endpoint.replace(/\/+$/, '')
     this.access_key = access_key
     this.secret_key = secret_key
     this.region = region
+    this.request_timeout_ms = assertTimeoutMs(request_timeout_ms, 'request_timeout_ms')
     this.bucket_li = []
     this.seq = 0
   }
@@ -106,6 +119,43 @@ export class S3Client {
     return bucket
   }
 
+  async fetchWithTimeout(url, init = {}, timeout_ms = this.request_timeout_ms) {
+    assertTimeoutMs(timeout_ms, 'timeout_ms')
+    const controller = new AbortController(),
+      signal = init?.signal ? AbortSignal.any([controller.signal, init.signal]) : controller.signal,
+      method = String(init.method ?? 'GET').toUpperCase(),
+      target = new URL(url),
+      label = `${method} ${target.pathname}${target.search}`
+    let timed_out = false
+    const timer = setTimeout(() => {
+      timed_out = true
+      controller.abort()
+    }, timeout_ms)
+
+    try {
+      const res = await fetch(url, {
+        ...init,
+        signal
+      })
+      const buf = Buffer.from(await res.arrayBuffer()),
+        text = buf.toString('utf8')
+      return {
+        status: res.status,
+        headers: res.headers,
+        body: buf,
+        text,
+        error: res.status >= 400 ? parseS3Error(text) : null
+      }
+    } catch (error) {
+      if (timed_out) {
+        throw new Error(`S3 request ${label} timed out after ${timeout_ms}ms`, { cause: error })
+      }
+      throw error
+    } finally {
+      clearTimeout(timer)
+    }
+  }
+
   async request({
     method = 'GET',
     path = '/',
@@ -116,7 +166,8 @@ export class S3Client {
     amz_date,
     access_key = this.access_key,
     secret_key = this.secret_key,
-    region = this.region
+    region = this.region,
+    timeout_ms = this.request_timeout_ms
   }) {
     const url = `${this.endpoint}${path.startsWith('/') ? path : `/${path}`}`,
       raw_body = body === undefined ? undefined : body,
@@ -134,27 +185,23 @@ export class S3Client {
           })
         : { ...headers }
 
-    const res = await fetch(url, {
-      method,
-      headers: hdr,
-      body: method === 'GET' || method === 'HEAD' ? undefined : raw_body
-    })
-    const buf = Buffer.from(await res.arrayBuffer()),
-      text = buf.toString('utf8')
-    return {
-      status: res.status,
-      headers: res.headers,
-      body: buf,
-      text,
-      error: res.status >= 400 ? parseS3Error(text) : null
-    }
+    return this.fetchWithTimeout(
+      url,
+      {
+        method,
+        headers: hdr,
+        body: method === 'GET' || method === 'HEAD' ? undefined : raw_body
+      },
+      timeout_ms
+    )
   }
 
   async postForm(
     bucket,
     fields = [],
     file = { name: 'file.txt', content: 'hello', type: 'text/plain' },
-    headers = {}
+    headers = {},
+    timeout_ms = this.request_timeout_ms
   ) {
     const form = new FormData()
     for (const [k, v] of fields) form.append(k, v)
@@ -165,25 +212,26 @@ export class S3Client {
           : new Blob([file.content], { type: file.type ?? 'text/plain' })
       form.append(file.field ?? 'file', blob, file.name ?? 'file.txt')
     }
-    const res = await fetch(`${this.endpoint}${encodeS3Path(bucket)}`, {
-      method: 'POST',
-      headers,
-      body: form,
-      redirect: 'manual'
-    })
-    const buf = Buffer.from(await res.arrayBuffer()),
-      text = buf.toString('utf8')
-    return {
-      status: res.status,
-      headers: res.headers,
-      body: buf,
-      text,
-      error: res.status >= 400 ? parseS3Error(text) : null
-    }
+    return this.fetchWithTimeout(
+      `${this.endpoint}${encodeS3Path(bucket)}`,
+      {
+        method: 'POST',
+        headers,
+        body: form,
+        redirect: 'manual'
+      },
+      timeout_ms
+    )
   }
 
   // Opens a raw TCP/TLS HTTP/1.1 connection for Expect: 100-continue and chunked framing tests.
-  async rawHttp1(head_str, body_buf = null, wait_continue = false) {
+  async rawHttp1(
+    head_str,
+    body_buf = null,
+    wait_continue = false,
+    timeout_ms = Math.min(this.request_timeout_ms, 5_000)
+  ) {
+    assertTimeoutMs(timeout_ms, 'timeout_ms')
     const target = new URL(this.endpoint),
       is_tls = target.protocol === 'https:',
       port = Number(target.port || (is_tls ? 443 : 80))
@@ -194,11 +242,15 @@ export class S3Client {
         : net.connect({ host: target.hostname, port })
       const chunks = []
       let body_sent = !wait_continue || !body_buf,
-        settled = false
+        settled = false,
+        deadline = null
 
       const finish = (err, resp_buf) => {
         if (settled) return
         settled = true
+        if (deadline) clearTimeout(deadline)
+        socket.setTimeout(0)
+        socket.removeAllListeners()
         socket.destroy()
         if (err) {
           reject(err)
@@ -221,8 +273,18 @@ export class S3Client {
         })
       }
 
-      socket.setTimeout(5_000, () => finish(new Error('rawHttp1 request timed out')))
+      deadline = setTimeout(() => finish(new Error('rawHttp1 request timed out')), timeout_ms)
+      socket.setTimeout(timeout_ms, () => finish(new Error('rawHttp1 request timed out')))
       socket.on('error', (err) => finish(err))
+      socket.on('close', (had_error) => {
+        if (had_error) {
+          finish(new Error('rawHttp1 socket closed with error'))
+        } else if (chunks.length > 0) {
+          finish(null, Buffer.concat(chunks))
+        } else {
+          finish(new Error('rawHttp1 socket closed before response'))
+        }
+      })
       socket.on('connect', () => {
         socket.write(head_str)
         if (!wait_continue && body_buf && body_buf.length > 0) {
@@ -387,69 +449,134 @@ export class S3Client {
   }
 
   // Force-cleans all tracked buckets, aborting open uploads and purging
-  // versioned objects or governance locks where possible.
+  // versioned objects or governance locks where possible. Fails loudly on
+  // unexpected teardown errors so leaked buckets never go unreported.
   async cleanupAll() {
-    for (const bucket of [...this.bucket_li].reverse()) {
-      await this.purgeBucket(bucket)
-    }
+    const bucket_li = [...this.bucket_li].reverse()
     this.bucket_li.length = 0
+    const error_li = []
+    for (const bucket of bucket_li) {
+      try {
+        await this.purgeBucket(bucket)
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error)
+        error_li.push(`${bucket}: ${message}`)
+      }
+    }
+    if (error_li.length > 0) {
+      throw new Error(`S3 cleanup failed for ${error_li.length} bucket(s): ${error_li.join('; ')}`)
+    }
   }
 
   async purgeBucket(bucket) {
-    try {
-      const fast_del = await this.request({
-        method: 'DELETE',
-        path: encodeS3Path(bucket)
-      })
-      if (fast_del.status === 204 || fast_del.status === 404) return
+    const fast_del = await this.request({
+      method: 'DELETE',
+      path: encodeS3Path(bucket)
+    })
+    if (fast_del.status === 204 || fast_del.status === 404) return
 
-      await this.request({
-        method: 'DELETE',
-        path: encodeS3Path(bucket, undefined, 'policy')
-      })
-      await this.request({
-        method: 'DELETE',
-        path: encodeS3Path(bucket, undefined, 'publicAccessBlock')
-      })
+    const del_pol = await this.request({
+      method: 'DELETE',
+      path: encodeS3Path(bucket, undefined, 'policy')
+    })
+    if (del_pol.status === 404 && del_pol.error?.code === 'NoSuchBucket') return
+    if (del_pol.status !== 204 && del_pol.status !== 404) {
+      throw new Error(
+        `DELETE ${bucket}?policy failed during cleanup (${del_pol.status}): ${del_pol.text}`
+      )
+    }
+
+    const del_pab = await this.request({
+      method: 'DELETE',
+      path: encodeS3Path(bucket, undefined, 'publicAccessBlock')
+    })
+    if (del_pab.status === 404 && del_pab.error?.code === 'NoSuchBucket') return
+    if (del_pab.status !== 204 && del_pab.status !== 404) {
+      throw new Error(
+        `DELETE ${bucket}?publicAccessBlock failed during cleanup (${del_pab.status}): ${del_pab.text}`
+      )
+    }
+
+    let upload_key_marker, upload_id_marker
+    for (let page = 0; page < 100; ++page) {
+      const qs = ['uploads']
+      if (upload_key_marker) qs.push(`key-marker=${encodeURIComponent(upload_key_marker)}`)
+      if (upload_id_marker) qs.push(`upload-id-marker=${encodeURIComponent(upload_id_marker)}`)
       const uploads = await this.request({
         method: 'GET',
-        path: encodeS3Path(bucket, undefined, 'uploads')
+        path: encodeS3Path(bucket, undefined, qs.join('&'))
       })
-      if (uploads.status === 200) {
-        const block_li = xmlTagAll(uploads.text, 'Upload')
-        for (const block of block_li) {
-          const key = xmlTag(block, 'Key'),
-            upload_id = xmlTag(block, 'UploadId')
-          if (key && upload_id) {
-            await this.request({
-              method: 'DELETE',
-              path: encodeS3Path(bucket, key, `uploadId=${encodeURIComponent(upload_id)}`)
-            })
+      if (uploads.status === 404) return
+      if (uploads.status !== 200) {
+        throw new Error(
+          `GET ${bucket}?uploads failed during cleanup (${uploads.status}): ${uploads.text}`
+        )
+      }
+      const block_li = xmlTagAll(uploads.text, 'Upload')
+      for (const block of block_li) {
+        const key = xmlTag(block, 'Key'),
+          upload_id = xmlTag(block, 'UploadId')
+        if (key && upload_id) {
+          const abort = await this.request({
+            method: 'DELETE',
+            path: encodeS3Path(bucket, key, `uploadId=${encodeURIComponent(upload_id)}`)
+          })
+          if (abort.status !== 204 && abort.status !== 404) {
+            throw new Error(
+              `AbortMultipartUpload ${bucket}/${key} failed during cleanup (${abort.status}): ${abort.text}`
+            )
           }
         }
       }
+      if (xmlTag(uploads.text, 'IsTruncated') !== 'true') break
+      const next_km = xmlTag(uploads.text, 'NextKeyMarker') || xmlTag(block_li.at(-1) ?? '', 'Key'),
+        next_uim =
+          xmlTag(uploads.text, 'NextUploadIdMarker') || xmlTag(block_li.at(-1) ?? '', 'UploadId')
+      if (!next_km || (next_km === upload_key_marker && next_uim === upload_id_marker)) {
+        throw new Error(`GET ${bucket}?uploads pagination stalled during cleanup`)
+      }
+      upload_key_marker = next_km
+      upload_id_marker = next_uim
+    }
+
+    let ver_key_marker, ver_id_marker
+    for (let page = 0; page < 100; ++page) {
+      const qs = ['versions']
+      if (ver_key_marker) qs.push(`key-marker=${encodeURIComponent(ver_key_marker)}`)
+      if (ver_id_marker) qs.push(`version-id-marker=${encodeURIComponent(ver_id_marker)}`)
       const versions = await this.request({
         method: 'GET',
-        path: encodeS3Path(bucket, undefined, 'versions')
+        path: encodeS3Path(bucket, undefined, qs.join('&'))
       })
-      if (versions.status === 200) {
-        for (const tag of ['Version', 'DeleteMarker']) {
-          for (const block of xmlTagAll(versions.text, tag)) {
-            const key = xmlTag(block, 'Key'),
-              ver = xmlTag(block, 'VersionId')
-            if (key) {
-              const query = ver ? `versionId=${encodeURIComponent(ver)}` : ''
-              let del = await this.request({
-                method: 'DELETE',
-                path: encodeS3Path(bucket, key, query),
-                headers: { 'x-amz-bypass-governance-retention': 'true' }
+      if (versions.status === 404) return
+      if (versions.status !== 200) {
+        throw new Error(
+          `GET ${bucket}?versions failed during cleanup (${versions.status}): ${versions.text}`
+        )
+      }
+      const ver_blocks = xmlTagAll(versions.text, 'Version'),
+        dm_blocks = xmlTagAll(versions.text, 'DeleteMarker')
+      for (const [tag, blocks] of [
+        ['Version', ver_blocks],
+        ['DeleteMarker', dm_blocks]
+      ]) {
+        for (const block of blocks) {
+          const key = xmlTag(block, 'Key'),
+            ver = xmlTag(block, 'VersionId')
+          if (key) {
+            const query = ver ? `versionId=${encodeURIComponent(ver)}` : ''
+            let del = await this.request({
+              method: 'DELETE',
+              path: encodeS3Path(bucket, key, query),
+              headers: { 'x-amz-bypass-governance-retention': 'true' }
+            })
+            if (del.status === 403 && tag === 'Version') {
+              const lh = await this.request({
+                method: 'PUT',
+                path: encodeS3Path(bucket, key, query ? `${query}&legal-hold` : 'legal-hold'),
+                body: '<LegalHold><Status>OFF</Status></LegalHold>'
               })
-              if (del.status === 403 && tag === 'Version') {
-                await this.request({
-                  method: 'PUT',
-                  path: encodeS3Path(bucket, key, query ? `${query}&legal-hold` : 'legal-hold'),
-                  body: '<LegalHold><Status>OFF</Status></LegalHold>'
-                })
+              if (lh.status === 200 || lh.status === 404) {
                 del = await this.request({
                   method: 'DELETE',
                   path: encodeS3Path(bucket, key, query),
@@ -457,15 +584,32 @@ export class S3Client {
                 })
               }
             }
+            if (del.status !== 204 && del.status !== 404) {
+              throw new Error(
+                `DELETE ${bucket}/${key} (${tag}) failed during cleanup (${del.status}): ${del.text}`
+              )
+            }
           }
         }
       }
-      await this.request({
-        method: 'DELETE',
-        path: encodeS3Path(bucket)
-      })
-    } catch {
-      // Best-effort cleanup so primary assertion failures surface cleanly.
+      if (xmlTag(versions.text, 'IsTruncated') !== 'true') break
+      const next_km = xmlTag(versions.text, 'NextKeyMarker'),
+        next_vm = xmlTag(versions.text, 'NextVersionIdMarker')
+      if (!next_km || (next_km === ver_key_marker && next_vm === ver_id_marker)) {
+        throw new Error(`GET ${bucket}?versions pagination stalled during cleanup`)
+      }
+      ver_key_marker = next_km
+      ver_id_marker = next_vm
+    }
+
+    const final_del = await this.request({
+      method: 'DELETE',
+      path: encodeS3Path(bucket)
+    })
+    if (final_del.status !== 204 && final_del.status !== 404) {
+      throw new Error(
+        `DELETE ${bucket} failed during cleanup (${final_del.status}): ${final_del.text}`
+      )
     }
   }
 }

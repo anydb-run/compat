@@ -95,13 +95,9 @@ const cfgResolve = (value, env = process.env) => {
       ? dsnEndpoint(dsn, 'valkey')
       : { host: '', port: undefined },
     host = value.host ?? env.ANYDBD_HOST ?? (dsn_host || '127.0.0.1'),
-    port =
-      value.port ??
-      dsn_port ??
-      (value['no-start'] === true ? undefined : freePort(host)),
+    port = value.port ?? dsn_port ?? (value['no-start'] === true ? undefined : freePort(host)),
     timeout_s = value.timeout === undefined ? undefined : Number(value.timeout)
-  if (port === undefined)
-    throw new Error('--no-start needs an explicit --port')
+  if (port === undefined) throw new Error('--no-start needs an explicit --port')
   if (!Number.isInteger(Number(port)) || Number(port) < 1)
     throw new Error(`--port must be a TCP port, got ${port}`)
   if (timeout_s !== undefined && (!Number.isInteger(timeout_s) || timeout_s <= 0))
@@ -145,8 +141,7 @@ const collect = async (suite, cfg) => {
       new Response(child.stderr).text(),
       child.exited
     ])
-  if (code !== 0)
-    throw new Error(`pytest --collect-only failed for ${suite}:\n${err || out}`)
+  if (code !== 0) throw new Error(`pytest --collect-only failed for ${suite}:\n${err || out}`)
   return collectParse(out)
 }
 
@@ -162,8 +157,7 @@ const suiteRun = async (suite, manifest, cfg) => {
     )
   if (unknown_li.length)
     throw new Error(
-      `manifest lists ${unknown_li.length} unknown ${suite} selector(s):\n` +
-        unknown_li.join('\n')
+      `manifest lists ${unknown_li.length} unknown ${suite} selector(s):\n` + unknown_li.join('\n')
     )
   const meta = suiteMeta(suite)
   let deselect_cnt = 0,
@@ -177,8 +171,7 @@ const suiteRun = async (suite, manifest, cfg) => {
     deselect_cnt += deselect_li.length
     file_cnt += 1
     console.log(
-      `  run  ${file}` +
-        (deselect_li.length ? ` (${deselect_li.length} deselected)` : '')
+      `  run  ${file}` + (deselect_li.length ? ` (${deselect_li.length} deselected)` : '')
     )
     const code = await spawnRun(
       pytestArgv({ file, deselect_li, timeout_s: cfg.timeout_s }),

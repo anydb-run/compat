@@ -5,11 +5,10 @@
 // verify it without a daemon.
 
 export const REF_TAG = 'v0.26.0',
-  ASYNQ_MODULE = 'github.com/hibiken/asynq',
-  DEFAULT_HOST = '127.0.0.1',
-  DEFAULT_PORT = '6379',
-  DEFAULT_PASSWORD = 'secret',
-  DEFAULT_TIMEOUT = '3m',
+  ASYNQ_MODULE = 'github.com/hibiken/asynq'
+const DEFAULT_HOST = '127.0.0.1'
+export const DEFAULT_PORT = '6379'
+export const DEFAULT_TIMEOUT = '3m',
   DEFAULT_GO = 'go',
   // Joins the listener host and port into the address the Go suite dials.
   goAddr = (host = DEFAULT_HOST, port = DEFAULT_PORT) => `${host}:${port}`,

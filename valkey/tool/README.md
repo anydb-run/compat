@@ -22,7 +22,7 @@ bun valkey/tool/valkeyConvert.js
 ## valkeyConvert.js
 
 - 单次线性扫描每个 Tcl 文件，解析花括号、引号、变量、命令替换与 `{*}` 展开。
-- 逐文件在 `valkey_manifest.json` 中标记 `run` 或 `skip`，覆盖全部 188 个上游文件。
+- 逐文件在 `valkey_manifest.json` 中标记 `run` 或 `skip`，覆盖全部 191 个上游文件。
 - `valkey_case_skip.json` 记录用例级跳过原因。
 - 生成 `valkey/regress/cases/*.json` 与 `valkey/regress/tests/suite.rs`。
 - `valkeyRustGen.js` 仅作为内部模块，不进入 `ref/manifest.nt`。

@@ -6,14 +6,14 @@
 
 export const VALKEY_IMAGE = 'valkey/valkey:9.2.1',
   CONTAINER_PRIMARY = 'anydb-repl-e2e-primary',
-  CONTAINER_REPLICA = 'anydb-repl-e2e-replica',
-  DEFAULT_HOST = '127.0.0.1',
+  CONTAINER_REPLICA = 'anydb-repl-e2e-replica'
+const DEFAULT_HOST = '127.0.0.1',
   DEFAULT_PASSWORD = 'secret',
   MAX_PORT = 65535,
-  CONTAINER_RE = /^[A-Za-z0-9][A-Za-z0-9_.-]*$/,
-  // Parsed configuration slots. Callers destructure by name, never by literal
-  // position, so adding a field never shifts an existing one.
-  CFG_HOST = 0,
+  CONTAINER_RE = /^[A-Za-z0-9][A-Za-z0-9_.-]*$/
+// Parsed configuration slots. Callers destructure by name, never by literal
+// position, so adding a field never shifts an existing one.
+export const CFG_HOST = 0,
   CFG_ANYDB_PORT = 1,
   CFG_VALKEY_PORT = 2,
   CFG_CONFIG = 3,
@@ -27,27 +27,22 @@ export const VALKEY_IMAGE = 'valkey/valkey:9.2.1',
 // values before any socket is opened.
 export const portParse = (name, raw) => {
   const text = typeof raw === 'number' ? String(raw) : String(raw ?? '').trim()
-  if (text === '')
-    throw new Error(`--${name} must be a TCP port, got an empty value`)
+  if (text === '') throw new Error(`--${name} must be a TCP port, got an empty value`)
   const port = Number(text)
   if (!Number.isInteger(port) || port < 1 || port > MAX_PORT)
-    throw new Error(
-      `--${name} must be an integer in 1..${MAX_PORT}, got ${text}`
-    )
+    throw new Error(`--${name} must be an integer in 1..${MAX_PORT}, got ${text}`)
   return port
 }
 
 // Validates one Docker container name used for idempotent cleanup.
 export const containerCheck = (name) => {
-  if (!CONTAINER_RE.test(name))
-    throw new Error(`invalid container name ${JSON.stringify(name)}`)
+  if (!CONTAINER_RE.test(name)) throw new Error(`invalid container name ${JSON.stringify(name)}`)
   return name
 }
 
 // Returns the first non-blank text, matching how the daemon treats empty flags.
 const textPick = (...text_li) => {
-  for (const text of text_li)
-    if (typeof text === 'string' && text.trim() !== '') return text.trim()
+  for (const text of text_li) if (typeof text === 'string' && text.trim() !== '') return text.trim()
   return undefined
 }
 
@@ -55,16 +50,12 @@ const textPick = (...text_li) => {
 //
 // Only the fields the E2E needs are extracted; a missing port stays undefined
 // so the caller can demand an explicit `--port`.
-export const dsnTargetParse = (dsn) => {
-  const match =
-    /^[A-Za-z][A-Za-z0-9+.-]*:\/\/(?:[^@/]*@)?(\[[^\]]+\]|[^:/,]+)(?::(\d+))?/.exec(
-      String(dsn ?? '')
-    )
+const dsnTargetParse = (dsn) => {
+  const match = /^[A-Za-z][A-Za-z0-9+.-]*:\/\/(?:[^@/]*@)?(\[[^\]]+\]|[^:/,]+)(?::(\d+))?/.exec(
+    String(dsn ?? '')
+  )
   if (match === null) throw new Error(`invalid DSN ${JSON.stringify(dsn)}`)
-  return [
-    match[1].replace(/^\[|\]$/g, ''),
-    match[2] === undefined ? undefined : Number(match[2])
-  ]
+  return [match[1].replace(/^\[|\]$/g, ''), match[2] === undefined ? undefined : Number(match[2])]
 }
 
 // Resolves the endpoint, credentials and lifecycle intent of one run.
@@ -75,12 +66,9 @@ export const dsnTargetParse = (dsn) => {
 export const cfgResolve = (value = {}, env = {}, free_port) => {
   const dsn = textPick(value.dsn, env.ANYDB_DSN),
     external = dsn !== undefined,
-    [dsn_host, dsn_port] = external
-      ? dsnTargetParse(dsn)
-      : [undefined, undefined],
+    [dsn_host, dsn_port] = external ? dsnTargetParse(dsn) : [undefined, undefined],
     host = textPick(value.host, env.ANYDBD_HOST) ?? dsn_host ?? DEFAULT_HOST,
-    password =
-      textPick(value.password, env.ANYDB_VALKEY_PASSWORD) ?? DEFAULT_PASSWORD,
+    password = textPick(value.password, env.ANYDB_VALKEY_PASSWORD) ?? DEFAULT_PASSWORD,
     config = textPick(value.config, env.ANYDB_CONFIG),
     anydb_port =
       value.port !== undefined
@@ -116,9 +104,7 @@ export const cfgResolve = (value = {}, env = {}, free_port) => {
 // test or a single-node success.
 export const imageCheck = (image, present) => {
   if (!present)
-    throw new Error(
-      `docker image ${image} is not present; pre-pull it with: docker pull ${image}`
-    )
+    throw new Error(`docker image ${image} is not present; pre-pull it with: docker pull ${image}`)
   return image
 }
 
