@@ -989,6 +989,7 @@ export class ClusterDriver {
     dockerImage = 'anydb/chaos:latest',
     dockerProject = null,
     sshTargets = {},
+    compactorSshTargets = {},
     spawnFn = null,
     execSyncFn = null,
     fetchFn = null,
@@ -1018,7 +1019,8 @@ export class ClusterDriver {
       DEFAULT_INIT_PASSWORD
     this.dockerImage = dockerImage
     this.dockerProject = dockerProject ?? `anydb-chaos-${topology.keyspacePrefix}`
-    this.sshTargets = sshTargets
+    this.sshTargets = sshTargets ?? {}
+    this.compactorSshTargets = compactorSshTargets ?? {}
     this.spawnFn = spawnFn ?? ((cmd, opts) => Bun.spawn(cmd, opts))
     this.execSyncFn = execSyncFn ?? ((cmd, opts) => Bun.spawnSync(cmd, opts))
     this.fetchFn = fetchFn ?? ((url, init) => fetch(url, init))
@@ -1039,6 +1041,12 @@ export class ClusterDriver {
   }
 
   _sshTarget(spec) {
+    if (spec.role === 'compact') {
+      const compactorTarget =
+        (spec.hostId ? this.compactorSshTargets[spec.hostId] : undefined) ??
+        this.compactorSshTargets[spec.bindIp]
+      if (compactorTarget !== undefined) return compactorTarget
+    }
     return (
       (spec.hostId ? this.sshTargets[spec.hostId] : undefined) ??
       this.sshTargets[spec.bindIp] ??

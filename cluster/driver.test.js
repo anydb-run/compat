@@ -393,6 +393,84 @@ describe('ClusterDriver SSH quoting', () => {
       }
     }
   })
+
+  test('routes role=compact SSH commands to compactorSshTargets before falling back to sshTargets', async () => {
+    const topology = createClusterTopology({
+        nodeCount: 2,
+        compactorCount: 2,
+        hosts: [
+          { hostId: 'c1', bindIp: '10.0.1.11' },
+          { hostId: 'c2', bindIp: '10.0.1.12' }
+        ],
+        compactorHosts: [
+          { hostId: 'n1', bindIp: '10.0.9.10' },
+          { hostId: null, bindIp: '10.0.9.11' }
+        ],
+        writeFiles: true
+      }),
+      node1 = topology.nodes[0],
+      comp1 = topology.compactors[0],
+      comp2 = topology.compactors[1],
+      sshCalls = []
+
+    const driver = new ClusterDriver({
+      topology,
+      mode: 'ssh',
+      sshTargets: { c1: 'ops@c1', c2: 'ops@c2', '10.0.9.11': 'ops@fallback-c2' },
+      compactorSshTargets: { n1: 'ops@n1' },
+      execSyncFn: (cmd) => {
+        sshCalls.push(cmd)
+        if (cmd[0] === 'tar') {
+          return { exitCode: 0, stdout: Buffer.from('tar'), stderr: Buffer.from('') }
+        }
+        if (cmd[0] === 'ssh' && cmd.at(-1).includes('kill -0')) {
+          return exitWith(1)
+        }
+        return ok()
+      },
+      sleepFn: async () => {}
+    })
+
+    try {
+      await driver.startNode(node1.nodeId, { waitReady: false })
+      await driver.startNode(comp1.nodeId, { waitReady: false })
+      await driver.startNode(comp2.nodeId, { waitReady: false })
+      await driver.waitReady(comp1.nodeId, 500)
+      await driver.stopNode(comp1.nodeId, { kind: 'graceful', timeoutMs: 500 })
+
+      const n1Start = sshCalls.filter(
+        (c) => c[0] === 'ssh' && c[5] === 'ops@n1' && c.at(-1).includes(comp1.confDir)
+      )
+      expect(n1Start.length).toBeGreaterThanOrEqual(3)
+      // Must route to ops@n1, never to hosts[0] (ops@c1).
+      expect(
+        sshCalls.some(
+          (c) => c[0] === 'ssh' && c[5] === 'ops@c1' && c.at(-1).includes(comp1.confDir)
+        )
+      ).toBe(false)
+      expect(
+        sshCalls.some(
+          (c) => c[0] === 'ssh' && c[3] === 'ops@n1' && c.at(-1).startsWith('test -s ')
+        )
+      ).toBe(true)
+      // compactor 2 has no entry in compactorSshTargets, so it falls back to sshTargets[bindIp].
+      expect(
+        sshCalls.some(
+          (c) => c[0] === 'ssh' && c[5] === 'ops@fallback-c2' && c.at(-1).includes(comp2.confDir)
+        )
+      ).toBe(true)
+
+      await driver.cleanup()
+      const rmN1 = sshCalls.find(
+        (c) => c[0] === 'ssh' && c[5] === 'ops@n1' && c.at(-1).startsWith('rm -rf -- ')
+      )
+      expect(rmN1).toBeTruthy()
+      expect(rmN1.at(-1)).toContain(shellQuote(comp1.confDir))
+    } finally {
+      await driver.cleanup()
+      topology.cleanup()
+    }
+  })
 })
 
 describe('ClusterDriver real adb1 auth, path normalization, and Docker mounts', () => {

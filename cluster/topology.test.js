@@ -160,6 +160,63 @@ describe('createClusterTopology', () => {
       })
     ).toThrow('keyspacePrefix must be 1..=12')
   })
+
+  test('supports optional compactorHosts for heterogeneous compactors while keeping fallback defaults when omitted', () => {
+    const hosts = [
+      { hostId: 'c1', bindIp: '10.0.1.11' },
+      { hostId: 'c2', bindIp: '10.0.1.12' },
+      { hostId: 'c3', bindIp: '10.0.1.13' }
+    ]
+    const faultDomains = ['az-1', 'az-2', 'az-3']
+
+    const legacyTopo = createClusterTopology({
+      nodeCount: 3,
+      compactorCount: 1,
+      hosts,
+      faultDomains,
+      writeFiles: false
+    })
+    try {
+      expect(legacyTopo.compactors[0].bindIp).toBe('127.0.0.1')
+      expect(legacyTopo.compactors[0].hostId).toBe('c1')
+      expect(legacyTopo.compactors[0].faultDomain).toBe('az-1')
+    } finally {
+      legacyTopo.cleanup()
+    }
+
+    const heteroTopo = createClusterTopology({
+      nodeCount: 3,
+      compactorCount: 2,
+      hosts,
+      compactorHosts: [
+        { hostId: 'n1', bindIp: '10.0.9.10', faultDomain: 'arm-n1' },
+        { hostId: null, bindIp: '10.0.9.11' }
+      ],
+      faultDomains,
+      writeFiles: false
+    })
+    try {
+      expect(heteroTopo.compactors[0].bindIp).toBe('10.0.9.10')
+      expect(heteroTopo.compactors[0].hostId).toBe('n1')
+      expect(heteroTopo.compactors[0].faultDomain).toBe('arm-n1')
+      expect(heteroTopo.compactors[0].files['node.nt']).toContain(
+        `admin_listen: 10.0.9.10:${heteroTopo.compactors[0].adminPort}`
+      )
+      expect(heteroTopo.compactors[0].files['node.nt']).toContain(
+        `peer_listen: 10.0.9.10:${heteroTopo.compactors[0].peerBasePort}`
+      )
+      expect(heteroTopo.compactors[0].files['node.nt']).toContain(
+        `10.0.1.11:${heteroTopo.nodes[0].objPort}`
+      )
+      // Explicit compactor host entry with hostId: null must not inherit hosts[0].hostId.
+      expect(heteroTopo.compactors[1].bindIp).toBe('10.0.9.11')
+      expect(heteroTopo.compactors[1].hostId).toBeNull()
+      expect(heteroTopo.compactors[1].faultDomain).toBe('az-1')
+      expect(heteroTopo.faultAnalysis.effective_host_domain_count).toBe(3)
+    } finally {
+      heteroTopo.cleanup()
+    }
+  })
 })
 
 describe('analyzeFaultDomains', () => {

@@ -309,6 +309,7 @@ export const createClusterTopology = ({
   ecSpec = '1+0',
   keyspacePrefix = null,
   hosts = null,
+  compactorHosts = null,
   faultDomains = null,
   writeFiles = false
 } = {}) => {
@@ -379,13 +380,16 @@ export const createClusterTopology = ({
   for (let idx = 0; idx < compactorCount; idx += 1) {
     const cid = 100 + idx + 1,
       ports = allocNodePorts(),
+      comp_host = compactorHosts?.[idx] ?? null,
       c_dir = join(root_dir, `compact-${idx + 1}`)
     compactors.push({
       nodeId: cid,
       role: 'compact',
-      bindIp: '127.0.0.1',
-      hostId: hosts?.[0]?.hostId ?? null,
-      faultDomain: faultDomains?.[0] ?? 'domain-1',
+      bindIp: comp_host ? (comp_host.bindIp ?? '127.0.0.1') : '127.0.0.1',
+      hostId: comp_host ? (comp_host.hostId ?? null) : (hosts?.[0]?.hostId ?? null),
+      faultDomain: comp_host
+        ? (comp_host.faultDomain ?? faultDomains?.[0] ?? 'domain-1')
+        : (faultDomains?.[0] ?? 'domain-1'),
       confDir: join(c_dir, 'conf'),
       dataDir: join(c_dir, 'data'),
       compactWorkDir: join(c_dir, 'compact-work'),

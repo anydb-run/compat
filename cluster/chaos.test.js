@@ -612,6 +612,55 @@ describe('parseCliArgs', () => {
       )
     ).toThrow('cannot mix')
   })
+
+  test('parses --compactor-hosts and --compactor-ssh-targets with env fallbacks and validation', () => {
+    const omitted = parseCliArgs([], {})
+    expect(omitted.compactorHosts).toBeNull()
+    expect(omitted.compactorSshTargets).toEqual({})
+
+    const cliPos = parseCliArgs(
+      [
+        '--mode',
+        'ssh',
+        '--nodes',
+        '3',
+        '--compactors',
+        '1',
+        '--hosts',
+        'c1=10.0.1.11,c2=10.0.1.12,c3=10.0.1.13',
+        '--ssh-targets',
+        'ops@c1,ops@c2,ops@c3',
+        '--compactor-hosts',
+        'n1=10.0.9.10',
+        '--compactor-ssh-targets',
+        'ops@n1'
+      ],
+      {}
+    )
+    expect(cliPos.compactorHosts).toEqual([{ hostId: 'n1', bindIp: '10.0.9.10' }])
+    expect(cliPos.compactorSshTargets).toEqual({ n1: 'ops@n1' })
+
+    const envKeyed = parseCliArgs([], {
+      ANYDB_COMPACTOR_HOSTS: 'n1=10.0.9.10',
+      ANYDB_COMPACTOR_SSH_TARGETS: 'n1=root@n1'
+    })
+    expect(envKeyed.compactorHosts).toEqual([{ hostId: 'n1', bindIp: '10.0.9.10' }])
+    expect(envKeyed.compactorSshTargets).toEqual({ n1: 'root@n1' })
+
+    const defaultSinglePos = parseCliArgs(['--compactor-ssh-targets', 'ops@n1'], {})
+    expect(defaultSinglePos.compactorHosts).toBeNull()
+    expect(defaultSinglePos.compactorSshTargets).toEqual({ '127.0.0.1': 'ops@n1' })
+
+    expect(() =>
+      parseCliArgs(['--compactors', '0', '--compactor-hosts', 'n1=10.0.9.10'], {})
+    ).toThrow('--compactor-hosts cannot be set when --compactors is 0')
+    expect(() =>
+      parseCliArgs(['--compactors', '2', '--compactor-hosts', 'n1=10.0.9.10'], {})
+    ).toThrow('--compactor-hosts count (1) must match --compactors (2)')
+    expect(() =>
+      parseCliArgs(['--compactors', '2', '--compactor-ssh-targets', 'ops@n1,ops@n2'], {})
+    ).toThrow('requires --compactor-hosts')
+  })
 })
 
 describe('ClusterDriver and chaos 100-round state machine', () => {
@@ -924,6 +973,218 @@ describe('ClusterDriver and chaos 100-round state machine', () => {
     expect(existsSync(topology.rootDir)).toBe(false)
   })
 
+  test('readClusterLease and sampleThreePartyConsensus resolve paired lease fields without mixing fenced_epoch', async () => {
+    const topology = createClusterTopology({
+      nodeCount: 2,
+      compactorCount: 0,
+      writeFiles: true
+    })
+    let statusByNode = new Map()
+    let udsMode = false
+    const udsServer = await startMockAdminUdsServer(
+      topology.nodes[0],
+      {
+        members: [1, 2],
+        term: 5,
+        memberEpoch: 2,
+        watermark: 10,
+        statusOverrideByNode: new Map([
+          [
+            1,
+            {
+              self_id: 1,
+              local_addr: '127.0.0.1:29104',
+              member_li: [1, 2],
+              comm_peer_li: [1, 2],
+              fenced: false,
+              committed_slot: 10,
+              term: 5,
+              member_epoch: 2,
+              owner_id: 1,
+              owner_gen: 7
+            }
+          ]
+        ])
+      },
+      null
+    )
+    // Start with UDS removed unless udsMode=true.
+    rmSync(udsServer.sockPath, { force: true })
+
+    const driver = new ClusterDriver({
+      topology,
+      mode: 'local',
+      adminToken: 'test-token',
+      spawnFn: () => {
+        let resolve_exit
+        const exited = new Promise((resolve) => {
+          resolve_exit = resolve
+        })
+        return {
+          kill() {
+            resolve_exit(0)
+          },
+          exited
+        }
+      },
+      fetchFn: async (url) => {
+        const parsed = new URL(url)
+        if (parsed.pathname === '/healthz') return new Response('ok\n', { status: 200 })
+        const spec = topology.nodes.find((n) => n.adminPort === Number(parsed.port))
+        return new Response(JSON.stringify(statusByNode.get(spec.nodeId)), {
+          status: 200,
+          headers: { 'content-type': 'application/json' }
+        })
+      },
+      sleepFn: async () => {}
+    })
+
+    try {
+      await driver.startAll({ waitReady: true })
+      await driver.stopNode(2, { kind: 'kill' })
+
+      const dp = createPgCliDataPlane(driver)
+
+      // 1. Paired finite integers -> returns { ownerId, ownerGen }.
+      statusByNode.set(1, {
+        self_id: 1,
+        local_addr: '127.0.0.1:29104',
+        member_li: [1, 2],
+        comm_peer_li: [1, 2],
+        fenced: false,
+        committed_slot: 10,
+        term: 5,
+        member_epoch: 2,
+        owner_id: 1,
+        owner_gen: 8
+      })
+      expect(await dp.readClusterLease({ entryNodeId: 1 })).toEqual({ ownerId: 1, ownerGen: 8 })
+
+      // 2. Missing owner_id or owner_gen (even with fenced_epoch present) -> returns null.
+      for (const incomplete of [
+        { owner_id: 1, fenced_epoch: 99 },
+        { owner_gen: 8, fenced_epoch: 99 },
+        { owner_id: '1', owner_gen: 8 },
+        { owner_id: 1, owner_gen: 8.5 },
+        { fenced_epoch: 99 }
+      ]) {
+        statusByNode.set(1, {
+          self_id: 1,
+          local_addr: '127.0.0.1:29104',
+          member_li: [1, 2],
+          comm_peer_li: [1, 2],
+          fenced: false,
+          committed_slot: 10,
+          term: 5,
+          member_epoch: 2,
+          ...incomplete
+        })
+        expect(await dp.readClusterLease({ entryNodeId: 1 })).toBeNull()
+      }
+
+      // 3. sampleThreePartyConsensus adopts st.(owner_id, owner_gen) directly without calling readClusterLease.
+      let readLeaseCalls = 0
+      driver.dataPlane = {
+        async readClusterLease() {
+          readLeaseCalls += 1
+          return { ownerId: 99, ownerGen: 99 }
+        },
+        async readFenceState() {
+          return { id: 'active', gen: 44, watermark: 10 }
+        }
+      }
+      statusByNode.set(1, {
+        self_id: 1,
+        local_addr: '127.0.0.1:29104',
+        member_li: [1, 2],
+        comm_peer_li: [1, 2],
+        fenced: false,
+        committed_slot: 10,
+        term: 5,
+        member_epoch: 2,
+        owner_id: 1,
+        owner_gen: 12
+      })
+      const pairedSamples = []
+      await sampleThreePartyConsensus(driver, 1, pairedSamples)
+      expect(readLeaseCalls).toBe(0)
+      expect(pairedSamples[0].ownerId).toBe(1)
+      expect(pairedSamples[0].ownerGen).toBe(12)
+
+      // 4. When st misses owner_gen (even with owner_id + fenced_epoch), never mix st.owner_id with fenced_epoch/server_fence.
+      statusByNode.set(1, {
+        self_id: 1,
+        local_addr: '127.0.0.1:29104',
+        member_li: [1, 2],
+        comm_peer_li: [1, 2],
+        fenced: false,
+        committed_slot: 10,
+        term: 5,
+        member_epoch: 2,
+        owner_id: 1,
+        fenced_epoch: 99
+      })
+      driver.dataPlane = { readClusterLease: dp.readClusterLease }
+      const unmixedSamples = []
+      await sampleThreePartyConsensus(driver, 2, unmixedSamples)
+      expect(unmixedSamples[0].ownerId).toBeNull()
+      expect(unmixedSamples[0].ownerGen).toBeNull()
+
+      // 5. Fallback readFenceState gen never pairs with partial st.owner_id.
+      driver.dataPlane = {
+        readClusterLease: dp.readClusterLease,
+        async readFenceState() {
+          return { id: 'active', gen: 44, watermark: 10 }
+        }
+      }
+      const fenceFallbackSamples = []
+      await sampleThreePartyConsensus(driver, 3, fenceFallbackSamples)
+      expect(fenceFallbackSamples[0].ownerId).toBeNull()
+      expect(fenceFallbackSamples[0].ownerGen).toBe(44)
+
+      // 6. When 0600 Admin UDS exists in local mode, readClusterLease uses UDS channel.
+      const udsServerLive = await startMockAdminUdsServer(
+        topology.nodes[0],
+        {
+          members: [1, 2],
+          term: 5,
+          memberEpoch: 2,
+          watermark: 10,
+          statusOverrideByNode: new Map([
+            [
+              1,
+              {
+                self_id: 1,
+                local_addr: '127.0.0.1:29104',
+                member_li: [1, 2],
+                comm_peer_li: [1, 2],
+                fenced: false,
+                committed_slot: 10,
+                term: 5,
+                member_epoch: 2,
+                owner_id: 1,
+                owner_gen: 77
+              }
+            ]
+          ])
+        },
+        () => {
+          udsMode = true
+        }
+      )
+      try {
+        expect(await dp.readClusterLease({ entryNodeId: 1 })).toEqual({ ownerId: 1, ownerGen: 77 })
+        expect(udsMode).toBe(true)
+      } finally {
+        await udsServerLive.close()
+      }
+    } finally {
+      await udsServer.close()
+      await driver.cleanup()
+    }
+    expect(existsSync(topology.rootDir)).toBe(false)
+  })
+
   test('injectOwnerExit pre_commit issues concurrent in-flight write before kill and records abort or ambiguous', async () => {
     const topology = createClusterTopology({
       nodeCount: 3,
@@ -1160,6 +1421,142 @@ describe('ClusterDriver and chaos 100-round state machine', () => {
     expect(seenTopology.nodes.map((n) => n.bindIp)).toEqual(['10.0.1.11', '10.0.1.12', '10.0.1.13'])
     expect(seenTopology.faultAnalysis.effective_host_domain_count).toBe(3)
     expect(sshCalls[0][5]).toBe('ops@10.0.1.11')
+    expect(existsSync(seenTopology.rootDir)).toBe(false)
+  })
+
+  test('runCli routes heterogeneous compactor to n1 via --compactor-hosts and --compactor-ssh-targets without touching hosts[0]', async () => {
+    let seenTopology = null
+    const sshCalls = []
+    await expect(
+      runCli(
+        [
+          '--mode',
+          'ssh',
+          '--nodes',
+          '3',
+          '--compactors',
+          '1',
+          '--hosts',
+          'c1=10.0.1.11,c2=10.0.1.12,c3=10.0.1.13',
+          '--ssh-targets',
+          'ops@c1,ops@c2,ops@c3',
+          '--compactor-hosts',
+          'n1=10.0.9.10',
+          '--compactor-ssh-targets',
+          'ops@n1',
+          '--require-independent-domains'
+        ],
+        {
+          onTopology(topology) {
+            seenTopology = topology
+          },
+          driverOptions: {
+            execSyncFn(cmd) {
+              sshCalls.push(cmd)
+              if (cmd[0] === 'tar') {
+                return { exitCode: 0, stdout: Buffer.from('tar'), stderr: Buffer.from('') }
+              }
+              if (cmd[0] === 'ssh' && cmd.at(-1).includes('kill -0')) {
+                return { exitCode: 1, stdout: Buffer.from(''), stderr: Buffer.from('') }
+              }
+              if (cmd[0] === 'ssh' && cmd.at(-1).startsWith('test -s ')) {
+                return { exitCode: 1, stdout: Buffer.from(''), stderr: Buffer.from('') }
+              }
+              return { exitCode: 0, stdout: Buffer.from(''), stderr: Buffer.from('') }
+            },
+            fetchFn: async (url) => {
+              if (new URL(url).pathname === '/healthz') {
+                return new Response('ok\n', { status: 200 })
+              }
+              return new Response('not found', { status: 404 })
+            },
+            sleepFn: async () => {
+              throw new Error('stop waitReady loop after compactor probe')
+            }
+          }
+        }
+      )
+    ).rejects.toThrow('stop waitReady loop after compactor probe')
+
+    expect(seenTopology.compactors).toHaveLength(1)
+    expect(seenTopology.compactors[0].bindIp).toBe('10.0.9.10')
+    expect(seenTopology.compactors[0].hostId).toBe('n1')
+    const compConfDir = seenTopology.compactors[0].confDir
+    expect(
+      sshCalls.some(
+        (c) => c[0] === 'ssh' && c[5] === 'ops@n1' && c.at(-1).includes(compConfDir)
+      )
+    ).toBe(true)
+    expect(
+      sshCalls.some(
+        (c) => c[0] === 'ssh' && c[5] === 'ops@c1' && c.at(-1).includes(compConfDir)
+      )
+    ).toBe(false)
+    expect(existsSync(seenTopology.rootDir)).toBe(false)
+  })
+
+  test('runCli preserves legacy compactor routing to hosts[0] when --compactor-hosts and --compactor-ssh-targets are omitted', async () => {
+    let seenTopology = null
+    let seenCreateOpts = null
+    const sshCalls = []
+    await expect(
+      runCli(
+        [
+          '--mode',
+          'ssh',
+          '--nodes',
+          '3',
+          '--compactors',
+          '1',
+          '--hosts',
+          'c1=10.0.1.11,c2=10.0.1.12,c3=10.0.1.13',
+          '--ssh-targets',
+          'ops@c1,ops@c2,ops@c3',
+          '--require-independent-domains'
+        ],
+        {
+          createTopology(opts) {
+            seenCreateOpts = opts
+            seenTopology = createClusterTopology(opts)
+            return seenTopology
+          },
+          driverOptions: {
+            execSyncFn(cmd) {
+              sshCalls.push(cmd)
+              if (cmd[0] === 'tar') {
+                return { exitCode: 0, stdout: Buffer.from('tar'), stderr: Buffer.from('') }
+              }
+              if (cmd[0] === 'ssh' && cmd.at(-1).includes('kill -0')) {
+                return { exitCode: 1, stdout: Buffer.from(''), stderr: Buffer.from('') }
+              }
+              if (cmd[0] === 'ssh' && cmd.at(-1).startsWith('test -s ')) {
+                return { exitCode: 1, stdout: Buffer.from(''), stderr: Buffer.from('') }
+              }
+              return { exitCode: 0, stdout: Buffer.from(''), stderr: Buffer.from('') }
+            },
+            fetchFn: async (url) => {
+              if (new URL(url).pathname === '/healthz') {
+                return new Response('ok\n', { status: 200 })
+              }
+              return new Response('not found', { status: 404 })
+            },
+            sleepFn: async () => {
+              throw new Error('stop waitReady loop after legacy compactor probe')
+            }
+          }
+        }
+      )
+    ).rejects.toThrow('stop waitReady loop after legacy compactor probe')
+
+    expect('compactorHosts' in seenCreateOpts).toBe(false)
+    expect(seenTopology.compactors[0].bindIp).toBe('127.0.0.1')
+    expect(seenTopology.compactors[0].hostId).toBe('c1')
+    const compConfDir = seenTopology.compactors[0].confDir
+    expect(
+      sshCalls.some(
+        (c) => c[0] === 'ssh' && c[5] === 'ops@c1' && c.at(-1).includes(compConfDir)
+      )
+    ).toBe(true)
     expect(existsSync(seenTopology.rootDir)).toBe(false)
   })
 

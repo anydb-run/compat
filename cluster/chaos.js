@@ -313,30 +313,34 @@ export const sampleThreePartyConsensus = async (driver, stepIdx, consensusSample
     }
 
     // Current `/api/v1/witness/status` exposes `term`, `member_epoch`, and `committed_slot`,
-    // without global shard lease `owner_id`. Read real server lease/fence state when exposed,
-    // keeping `ownerId` null rather than fabricating client-side ownership.
-    const server_lease =
-      typeof driver.dataPlane?.readClusterLease === 'function'
-        ? await driver.dataPlane.readClusterLease({ entryNodeId: node.nodeId })
-        : null
-    const server_fence =
-      typeof driver.dataPlane?.readFenceState === 'function'
-        ? await driver.dataPlane.readFenceState({ entryNodeId: node.nodeId })
-        : null
-    const owner_id =
-      typeof st.owner_id === 'number' && Number.isFinite(st.owner_id)
-        ? st.owner_id
-        : typeof server_lease?.ownerId === 'number' && Number.isFinite(server_lease.ownerId)
-          ? server_lease.ownerId
+    // without global shard lease `owner_id`. Adopt `(owner_id, owner_gen)` strictly as a pair
+    // from WitnessStatus, falling back to `readClusterLease` only when missing, and otherwise
+    // keeping `ownerId: null` rather than mixing fields across sources.
+    let owner_id = null,
+      owner_gen = null
+    if (Number.isInteger(st.owner_id) && Number.isInteger(st.owner_gen)) {
+      owner_id = st.owner_id
+      owner_gen = st.owner_gen
+    } else {
+      const server_lease =
+        typeof driver.dataPlane?.readClusterLease === 'function'
+          ? await driver.dataPlane.readClusterLease({ entryNodeId: node.nodeId })
           : null
-    const owner_gen =
-      typeof st.owner_gen === 'number' && Number.isFinite(st.owner_gen)
-        ? st.owner_gen
-        : typeof server_lease?.ownerGen === 'number' && Number.isFinite(server_lease.ownerGen)
-          ? server_lease.ownerGen
-          : typeof server_fence?.gen === 'number' && Number.isFinite(server_fence.gen)
+      if (Number.isInteger(server_lease?.ownerId) && Number.isInteger(server_lease?.ownerGen)) {
+        owner_id = server_lease.ownerId
+        owner_gen = server_lease.ownerGen
+      } else {
+        const server_fence =
+          typeof driver.dataPlane?.readFenceState === 'function'
+            ? await driver.dataPlane.readFenceState({ entryNodeId: node.nodeId })
+            : null
+        owner_id = null
+        owner_gen =
+          typeof server_fence?.gen === 'number' && Number.isFinite(server_fence.gen)
             ? server_fence.gen
             : null
+      }
+    }
 
     consensusSamples.push({
       step: stepIdx,

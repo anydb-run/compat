@@ -1,7 +1,7 @@
 #!/usr/bin/env -S bun --no-env-file
 // Multi-process / Docker / SSH chaos & handoff runner for P05 and UL1_05.
 
-import { existsSync } from 'node:fs'
+import { existsSync, lstatSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { pgConnect } from '../pg/sqllogictest/wire.js'
@@ -64,11 +64,14 @@ const parseCsvItems = (name, raw) => {
   return items
 }
 
-const parseHostsArg = (raw, nodes) => {
+const parseHostsArg = (raw, count, { flagName = 'hosts', countFlagName = 'nodes' } = {}) => {
   if (raw === undefined) return null
-  const items = parseCsvItems('hosts', raw)
-  if (items.length !== nodes) {
-    throw new Error(`--hosts count (${items.length}) must match --nodes (${nodes})`)
+  if (count === 0) {
+    throw new Error(`--${flagName} cannot be set when --${countFlagName} is 0`)
+  }
+  const items = parseCsvItems(flagName, raw)
+  if (items.length !== count) {
+    throw new Error(`--${flagName} count (${items.length}) must match --${countFlagName} (${count})`)
   }
   return items.map((item) => {
     const eq = item.indexOf('=')
@@ -76,19 +79,24 @@ const parseHostsArg = (raw, nodes) => {
     const hostId = item.slice(0, eq).trim(),
       bindIp = item.slice(eq + 1).trim()
     if (!hostId || !bindIp) {
-      throw new Error(`--hosts entry ${JSON.stringify(item)} must be hostId=bindIp`)
+      throw new Error(`--${flagName} entry ${JSON.stringify(item)} must be hostId=bindIp`)
     }
     return { hostId, bindIp }
   })
 }
 
-const parseSshTargetsArg = (raw, hosts, nodes) => {
+const parseSshTargetsArg = (
+  raw,
+  hosts,
+  count,
+  { flagName = 'ssh-targets', hostsFlagName = 'hosts', countFlagName = 'nodes' } = {}
+) => {
   if (raw === undefined) return {}
-  const items = parseCsvItems('ssh-targets', raw),
+  const items = parseCsvItems(flagName, raw),
     has_keyed = items.some((item) => item.includes('=')),
     has_positional = items.some((item) => !item.includes('='))
   if (has_keyed && has_positional) {
-    throw new Error('--ssh-targets cannot mix key=target entries with positional targets')
+    throw new Error(`--${flagName} cannot mix key=target entries with positional targets`)
   }
   const out = {}
   if (has_keyed) {
@@ -97,15 +105,17 @@ const parseSshTargetsArg = (raw, hosts, nodes) => {
         key = item.slice(0, eq).trim(),
         target = item.slice(eq + 1).trim()
       if (!key || !target) {
-        throw new Error(`--ssh-targets entry ${JSON.stringify(item)} must be host=user@target`)
+        throw new Error(`--${flagName} entry ${JSON.stringify(item)} must be host=user@target`)
       }
       out[key] = target
     }
     return out
   }
   if (hosts) {
-    if (items.length !== nodes) {
-      throw new Error(`--ssh-targets count (${items.length}) must match --nodes (${nodes})`)
+    if (items.length !== count) {
+      throw new Error(
+        `--${flagName} count (${items.length}) must match --${countFlagName} (${count})`
+      )
     }
     for (let idx = 0; idx < items.length; ++idx) {
       const spec = hosts[idx]
@@ -113,12 +123,12 @@ const parseSshTargetsArg = (raw, hosts, nodes) => {
     }
     return out
   }
-  if (nodes === 1 && items.length === 1) {
+  if (count === 1 && items.length === 1) {
     out['127.0.0.1'] = items[0]
     return out
   }
   throw new Error(
-    '--ssh-targets positional list requires --hosts (or use host=user@target mapping)'
+    `--${flagName} positional list requires --${hostsFlagName} (or use host=user@target mapping)`
   )
 }
 
@@ -153,6 +163,8 @@ export const parseCliArgs = (
       },
       hosts: { type: 'string' },
       'ssh-targets': { type: 'string' },
+      'compactor-hosts': { type: 'string' },
+      'compactor-ssh-targets': { type: 'string' },
       'require-independent-domains': { type: 'boolean', default: false },
       json: { type: 'boolean', default: false },
       help: { type: 'boolean', default: false }
@@ -170,7 +182,22 @@ export const parseCliArgs = (
     compactors = parseNonNegativeInt('compactors', values.compactors),
     rounds = parsePositiveInt('rounds', values.rounds),
     hosts = parseHostsArg(values.hosts ?? env.ANYDB_CLUSTER_HOSTS, nodes),
-    sshTargets = parseSshTargetsArg(values['ssh-targets'] ?? env.ANYDB_SSH_TARGETS, hosts, nodes)
+    sshTargets = parseSshTargetsArg(values['ssh-targets'] ?? env.ANYDB_SSH_TARGETS, hosts, nodes),
+    compactorHosts = parseHostsArg(
+      values['compactor-hosts'] ?? env.ANYDB_COMPACTOR_HOSTS,
+      compactors,
+      { flagName: 'compactor-hosts', countFlagName: 'compactors' }
+    ),
+    compactorSshTargets = parseSshTargetsArg(
+      values['compactor-ssh-targets'] ?? env.ANYDB_COMPACTOR_SSH_TARGETS,
+      compactorHosts,
+      compactors,
+      {
+        flagName: 'compactor-ssh-targets',
+        hostsFlagName: 'compactor-hosts',
+        countFlagName: 'compactors'
+      }
+    )
 
   return {
     mode: values.mode,
@@ -185,6 +212,8 @@ export const parseCliArgs = (
     dockerImage: values['docker-image'],
     hosts,
     sshTargets,
+    compactorHosts,
+    compactorSshTargets,
     requireIndependentDomains: values['require-independent-domains'],
     json: values.json,
     help: values.help
@@ -216,6 +245,22 @@ const parseS3Target = (raw, { defaultAccessKey, defaultSecretKey, defaultRegion 
     accessKey,
     secretKey,
     region: defaultRegion
+  }
+}
+
+const isLocalAdminUdsAvailable = (driver, nodeId) => {
+  if (driver?.mode !== 'local') return false
+  if (typeof driver?.adminUdsWitnessStatus !== 'function') return false
+  const spec = typeof driver.getSpec === 'function' ? driver.getSpec(nodeId) : null
+  if (!spec?.adminUds) return false
+  try {
+    lstatSync(spec.adminUds)
+    return true
+  } catch (err) {
+    if (err?.code === 'ENOENT' || err?.code === 'ENOTDIR') {
+      return false
+    }
+    throw err
   }
 }
 
@@ -671,6 +716,21 @@ export const createPgCliDataPlane = (driver, options = {}) => {
         watermark: Number(res.rows[0][1])
       }
     },
+    async readClusterLease({ entryNodeId = null } = {}) {
+      const targetId = resolveWritableNodeId(entryNodeId)
+      const st = isLocalAdminUdsAvailable(driver, targetId)
+        ? await driver.adminUdsWitnessStatus(targetId)
+        : await driver.witnessStatus(targetId)
+      if (
+        st &&
+        typeof st === 'object' &&
+        Number.isInteger(st.owner_id) &&
+        Number.isInteger(st.owner_gen)
+      ) {
+        return { ownerId: st.owner_id, ownerGen: st.owner_gen }
+      }
+      return null
+    },
     async putObject({ entryNodeId, id, payload }) {
       const target = resolveS3Target(entryNodeId)
       await ensureS3Verified(entryNodeId, target)
@@ -738,6 +798,8 @@ Options:
   --docker-image <image>             chaos image in docker mode
   --hosts <h1,h2,...>                node bind hosts (bindIp or hostId=bindIp; count must match --nodes)
   --ssh-targets <t1,t2,...>          SSH targets in ssh mode (positional matching --hosts, or host=user@target)
+  --compactor-hosts <h1,...>         compactor bind hosts (bindIp or hostId=bindIp; count must match --compactors)
+  --compactor-ssh-targets <t1,...>   compactor SSH targets in ssh mode (positional matching --compactor-hosts, or host=user@target)
   --require-independent-domains      fail if nodes share a physical host
   --json                             emit JSON report
   --help                             show this help
@@ -757,6 +819,7 @@ export const runCli = async (argv = Bun.argv.slice(2), deps = {}) => {
     nodeCount: cfg.nodes,
     compactorCount: cfg.compactors,
     ...(cfg.hosts ? { hosts: cfg.hosts } : {}),
+    ...(cfg.compactorHosts?.length ? { compactorHosts: cfg.compactorHosts } : {}),
     writeFiles: true
   })
   deps.onTopology?.(topology)
@@ -776,6 +839,7 @@ export const runCli = async (argv = Bun.argv.slice(2), deps = {}) => {
       adminToken: cfg.adminToken,
       dockerImage: cfg.dockerImage,
       sshTargets: cfg.sshTargets,
+      compactorSshTargets: cfg.compactorSshTargets,
       ...deps.driverOptions
     })
     const dp = (deps.createDataPlane ?? createPgCliDataPlane)(driver)
