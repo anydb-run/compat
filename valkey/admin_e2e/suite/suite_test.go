@@ -79,7 +79,7 @@ func profileCheck(t *testing.T, f *fixtureState) {
 	if data["lastDB"].(int) != dbMain || data["view"].(int) != 0 {
 		t.Fatalf("OpenConnection lastDB/view %v/%v", data["lastDB"], data["view"])
 	}
-	if data["version"].(string) != "9.2.1" {
+	if data["version"].(string) != "9.2.2" {
 		t.Fatalf("OpenConnection version %v", data["version"])
 	}
 }
@@ -94,11 +94,11 @@ func serverInfoCheck(t *testing.T, f *fixtureState) {
 		t.Fatalf("ServerInfo data has type %T", resp.Data)
 	}
 	server := info["Server"]
-	if server["redis_version"] != "9.2.1" || server["valkey_version"] != "9.2.1" {
+	if server["redis_version"] != "9.2.2" || server["valkey_version"] != "9.2.2" {
 		t.Fatalf("INFO server version %v", server)
 	}
-	if server["resp"] != "2" {
-		t.Fatalf("INFO server resp %q, want 2", server["resp"])
+	if server["resp_version"] != "2" {
+		t.Fatalf("INFO server resp_version %q, want 2", server["resp_version"])
 	}
 	memory := info["Memory"]
 	if memory["maxmemory"] != "0" || memory["maxmemory_policy"] != "noeviction" {
