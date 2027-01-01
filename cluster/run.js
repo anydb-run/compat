@@ -5,7 +5,12 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { pgConnect } from '../pg/sqllogictest/wire.js'
-import { encodeRootS3AccessKey, signSigV4Headers } from '../s3/config.js'
+import {
+  encodeRootS3AccessKey,
+  isAnyDbRequestId,
+  signSigV4Headers,
+  verifyS3Endpoint
+} from '../s3/config.js'
 import { FAULT_SCENARIO_LI, runChaosDrill } from './chaos.js'
 import { ClusterDriver, MODE_LI } from './driver.js'
 import { hexToBytes, keyToHex, sha256Hex } from './ledger.js'
@@ -237,7 +242,9 @@ export const createPgCliDataPlane = (driver, options = {}) => {
       process.env.ANYDB_POSTGRESQL_PASSWORD ??
       'cluster-chaos-test-pw',
     sessionsByNode = new Map(),
-    ensuredBuckets = new Set()
+    ensuredBuckets = new Set(),
+    verifiedS3Endpoints = new Set(),
+    verifyS3Opt = options.verifyS3Endpoint ?? driver.verifyS3Endpoint ?? true
 
   let schemaReady = false
 
@@ -250,12 +257,12 @@ export const createPgCliDataPlane = (driver, options = {}) => {
     return entry
   }
 
-  const acquireSession = async (nodeId) => {
+  const acquireSession = async (nodeId, { allowPool = true } = {}) => {
     const entry = getNodePool(nodeId)
-    if (entry.idle.length > 0) {
+    if (allowPool && entry.idle.length > 0) {
       const client = entry.idle.pop()
       entry.active.add(client)
-      return client
+      return { client, fromPool: true }
     }
     const spec = driver.getSpec(nodeId)
     if (!spec.pgPort) {
@@ -271,7 +278,7 @@ export const createPgCliDataPlane = (driver, options = {}) => {
       timeout_ms: options.pgTimeoutMs
     })
     entry.active.add(client)
-    return client
+    return { client, fromPool: false }
   }
 
   const releaseSession = (nodeId, client, broken) => {
@@ -297,6 +304,11 @@ export const createPgCliDataPlane = (driver, options = {}) => {
   }
 
   const invalidateNode = (nodeId) => {
+    for (const key of verifiedS3Endpoints) {
+      if (key.startsWith(`${nodeId}:`)) {
+        verifiedS3Endpoints.delete(key)
+      }
+    }
     const entry = sessionsByNode.get(nodeId)
     if (!entry) return
     sessionsByNode.delete(nodeId)
@@ -316,19 +328,33 @@ export const createPgCliDataPlane = (driver, options = {}) => {
   }
 
   const withPgSession = async (nodeId, fn) => {
-    const client = await acquireSession(nodeId)
+    let { client, fromPool } = await acquireSession(nodeId)
     let broken = false
+    let queryCount = 0
     const runSql = async (sql) => {
       let res
-      try {
-        res = await client.query(sql)
-      } catch (err) {
-        broken = true
-        if (err && typeof err === 'object') {
-          err.isTransportError = true
+      for (;;) {
+        try {
+          res = await client.query(sql)
+          break
+        } catch (err) {
+          // Only reconnect once on the first packet of a pooled idle socket
+          // (before any SQL/transaction begins); never retry mid-transaction.
+          if (fromPool && queryCount === 0) {
+            releaseSession(nodeId, client, true)
+            broken = true
+            ;({ client, fromPool } = await acquireSession(nodeId, { allowPool: false }))
+            broken = false
+            continue
+          }
+          broken = true
+          if (err && typeof err === 'object') {
+            err.isTransportError = true
+          }
+          throw err
         }
-        throw err
       }
+      queryCount += 1
       if (res?.error) {
         const sqlstate = res.error.code ? `[${res.error.code}] ` : ''
         throw new Error(`pg error ${sqlstate}${res.error.message || 'unknown backend error'}`)
@@ -414,6 +440,31 @@ export const createPgCliDataPlane = (driver, options = {}) => {
       defaultSecretKey,
       defaultRegion
     })
+  }
+
+  const ensureS3Verified = async (nodeId, target) => {
+    if (verifyS3Opt === false) return
+    const cacheKey = `${nodeId}:${target.endpoint}`
+    if (verifiedS3Endpoints.has(cacheKey)) return
+    if (typeof verifyS3Opt === 'function') {
+      await verifyS3Opt(target.endpoint)
+    } else if (!options.fetchImpl && !driver.fetchFn) {
+      await verifyS3Endpoint(target.endpoint)
+    } else {
+      const res = await fetchImpl(`${target.endpoint}/`, { method: 'HEAD' }),
+        reqId = res.headers.get('x-amz-request-id') ?? '',
+        server = res.headers.get('server') ?? ''
+      if (/rustfs/i.test(server)) {
+        throw new Error(`refusing reference RustFS endpoint ${target.endpoint} (server: ${server})`)
+      }
+      if (!isAnyDbRequestId(reqId)) {
+        throw new Error(
+          `endpoint ${target.endpoint} is not an AnyDB S3 gateway ` +
+            `(status ${res.status}, x-amz-request-id ${JSON.stringify(reqId)})`
+        )
+      }
+    }
+    verifiedS3Endpoints.add(cacheKey)
   }
 
   const ensureS3Bucket = async (target) => {
@@ -622,6 +673,7 @@ export const createPgCliDataPlane = (driver, options = {}) => {
     },
     async putObject({ entryNodeId, id, payload }) {
       const target = resolveS3Target(entryNodeId)
+      await ensureS3Verified(entryNodeId, target)
       await ensureS3Bucket(target)
       const body = payload instanceof Uint8Array ? payload : Buffer.from(payload),
         url = `${target.endpoint}/${encodeURIComponent(resolvedBucket)}/${encodeURIComponent(id)}`,
@@ -643,8 +695,9 @@ export const createPgCliDataPlane = (driver, options = {}) => {
       return { id, nodeId: entryNodeId, sha256: sha256Hex(body), size: body.length }
     },
     async readObjectDigest({ entryNodeId, id }) {
-      const target = resolveS3Target(entryNodeId),
-        url = `${target.endpoint}/${encodeURIComponent(resolvedBucket)}/${encodeURIComponent(id)}`,
+      const target = resolveS3Target(entryNodeId)
+      await ensureS3Verified(entryNodeId, target)
+      const url = `${target.endpoint}/${encodeURIComponent(resolvedBucket)}/${encodeURIComponent(id)}`,
         headers = signSigV4Headers({
           method: 'GET',
           url,

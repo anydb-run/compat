@@ -80,12 +80,13 @@ const runWorkloadStep = async ({
   const entry = pickEntryNode(driver, rng),
     key = rng.pick(keyPool),
     existing = ledger.expectedValue(key),
-    use_cas = stepIdx % 3 === 0,
-    val = `val-${stepIdx}-${rng.nextU32().toString(16)}`,
+    op = existing !== null && stepIdx % 7 === 0 ? 'delete' : stepIdx % 3 === 0 ? 'cas' : 'put',
+    use_cas = op === 'cas',
+    val = op === 'delete' ? null : `val-${stepIdx}-${rng.nextU32().toString(16)}`,
     started = monotonicNs()
 
   const seq = ledger.beginWrite({
-    op: use_cas ? 'cas' : 'put',
+    op,
     key,
     value: val,
     expected: use_cas ? existing : undefined,
@@ -99,7 +100,7 @@ const runWorkloadStep = async ({
   try {
     const ack = await dp.write({
       entryNodeId: entry.nodeId,
-      op: use_cas ? 'cas' : 'put',
+      op,
       key,
       value: val,
       expected: use_cas ? existing : undefined,
@@ -756,22 +757,9 @@ export const runChaosDrill = async ({
       throw new Error('no running nodes available to verify server fence watermark')
     }
     const states = await Promise.all(
-      active.map((n) => driver.dataPlane.readFenceState({ entryNodeId: n.nodeId }))
-    )
-    server_fence = states[0]
-    if (
-      !server_fence ||
-      !Number.isFinite(server_fence.gen) ||
-      !Number.isFinite(server_fence.watermark)
-    ) {
-      throw new Error(`missing or invalid server fence state on node ${active[0].nodeId}`)
-    }
-    if (server_fence.gen < ownerState.generation) {
-      throw new Error(
-        `server fence generation ${server_fence.gen} lagged behind owner generation ${ownerState.generation}`
-      )
-    }
-    const snapshot = ledger.snapshot(),
+        active.map((n) => driver.dataPlane.readFenceState({ entryNodeId: n.nodeId }))
+      ),
+      snapshot = ledger.snapshot(),
       max_acked_wm = snapshot.ops.reduce(
         (acc, op) =>
           op.state === 'acked' && typeof op.commit_watermark === 'number'
@@ -779,11 +767,24 @@ export const runChaosDrill = async ({
             : acc,
         0
       )
-    if (server_fence.watermark < max_acked_wm) {
-      throw new Error(
-        `server watermark ${server_fence.watermark} lagged behind max acked commitWatermark ${max_acked_wm}`
-      )
+    for (let idx = 0; idx < active.length; idx += 1) {
+      const node_id = active[idx].nodeId,
+        st = states[idx]
+      if (!st || !Number.isFinite(st.gen) || !Number.isFinite(st.watermark)) {
+        throw new Error(`missing or invalid server fence state on node ${node_id}`)
+      }
+      if (st.gen < ownerState.generation) {
+        throw new Error(
+          `server fence generation ${st.gen} on node ${node_id} lagged behind owner generation ${ownerState.generation}`
+        )
+      }
+      if (st.watermark < max_acked_wm) {
+        throw new Error(
+          `server watermark ${st.watermark} on node ${node_id} lagged behind max acked commitWatermark ${max_acked_wm}`
+        )
+      }
     }
+    server_fence = states[0]
   }
 
   if (gracefulShutdownAtEnd) {

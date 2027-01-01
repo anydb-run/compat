@@ -648,28 +648,32 @@ describe('ClusterDriver and chaos 100-round state machine', () => {
         const url = new URL(req.url),
           auth = req.headers.get('authorization') ?? '',
           amzDate = req.headers.get('x-amz-date') ?? '',
-          contentHash = req.headers.get('x-amz-content-sha256') ?? ''
+          contentHash = req.headers.get('x-amz-content-sha256') ?? '',
+          anydbHdrs = { 'x-amz-request-id': 'req-0001-0000000000000001' }
         s3Reqs.push({ method: req.method, path: url.pathname, auth, amzDate, contentHash })
+        if (req.method === 'HEAD' && url.pathname === '/') {
+          return new Response('', { status: 200, headers: anydbHdrs })
+        }
         if (!auth.startsWith('AWS4-HMAC-SHA256 Credential=AK') || !amzDate || !contentHash) {
-          return new Response('missing sigv4', { status: 403 })
+          return new Response('missing sigv4', { status: 403, headers: anydbHdrs })
         }
         const parts = url.pathname.split('/').filter(Boolean)
         if (parts.length === 1 && req.method === 'PUT') {
           s3Buckets.add(parts[0])
-          return new Response('', { status: 200 })
+          return new Response('', { status: 200, headers: anydbHdrs })
         }
         if (parts.length === 2 && req.method === 'PUT') {
           const key = `${parts[0]}/${parts[1]}`
           s3Objects.set(key, new Uint8Array(await req.arrayBuffer()))
-          return new Response('', { status: 200 })
+          return new Response('', { status: 200, headers: anydbHdrs })
         }
         if (parts.length === 2 && req.method === 'GET') {
           const key = `${parts[0]}/${parts[1]}`,
             val = s3Objects.get(key)
-          if (!val) return new Response('not found', { status: 404 })
-          return new Response(val, { status: 200 })
+          if (!val) return new Response('not found', { status: 404, headers: anydbHdrs })
+          return new Response(val, { status: 200, headers: anydbHdrs })
         }
-        return new Response('bad request', { status: 400 })
+        return new Response('bad request', { status: 400, headers: anydbHdrs })
       }
     })
 
@@ -964,7 +968,7 @@ describe('ClusterDriver and chaos 100-round state machine', () => {
         async advanceOwner({ generation }) {
           currentGen = generation
         },
-        async write({ key, value, generation, seq }) {
+        async write({ op, key, value, generation, seq }) {
           writeCalls += 1
           if (String(value).startsWith('precommit-inflight-')) {
             await Promise.resolve()
@@ -976,7 +980,11 @@ describe('ClusterDriver and chaos 100-round state machine', () => {
           if (generation < currentGen) {
             return { ok: false, fenced: true, reason: 'fenced_stale_generation' }
           }
-          kv.set(keyToHex(key), toBytes(value))
+          if (op === 'delete') {
+            kv.delete(keyToHex(key))
+          } else {
+            kv.set(keyToHex(key), toBytes(value))
+          }
           watermark = Math.max(watermark + 1, seq)
           return { ok: true, generation, commitWatermark: watermark, ackPosition: seq }
         },
@@ -1056,6 +1064,7 @@ describe('ClusterDriver and chaos 100-round state machine', () => {
         compact_restart: 100
       })
       expect(report.ledger.stats.acked_ops).toBeGreaterThan(500)
+      expect(report.ledger.ops.some((op) => op.op === 'delete' && op.state === 'acked')).toBe(true)
       expect(report.rejoins.length).toBe(301)
       expect(witness_calls.length).toBe(300)
     } finally {
@@ -1335,8 +1344,12 @@ describe('chaos witness channel routing (local Admin UDS vs HTTP Bearer)', () =>
         async advanceOwner({ generation }) {
           currentGen = generation
         },
-        async write({ key, value, generation, seq }) {
-          kv.set(keyToHex(key), toBytes(value))
+        async write({ op, key, value, generation, seq }) {
+          if (op === 'delete') {
+            kv.delete(keyToHex(key))
+          } else {
+            kv.set(keyToHex(key), toBytes(value))
+          }
           state.watermark = Math.max(state.watermark + 1, seq)
           return { ok: true, generation, commitWatermark: state.watermark, ackPosition: seq }
         },
@@ -1497,8 +1510,12 @@ describe('chaos witness channel routing (local Admin UDS vs HTTP Bearer)', () =>
         async advanceOwner({ generation }) {
           currentGen = generation
         },
-        async write({ key, value, generation, seq }) {
-          kv.set(keyToHex(key), toBytes(value))
+        async write({ op, key, value, generation, seq }) {
+          if (op === 'delete') {
+            kv.delete(keyToHex(key))
+          } else {
+            kv.set(keyToHex(key), toBytes(value))
+          }
           state.watermark = Math.max(state.watermark + 1, seq)
           return { ok: true, generation, commitWatermark: state.watermark, ackPosition: seq }
         },
@@ -1597,5 +1614,199 @@ describe('chaos witness channel routing (local Admin UDS vs HTTP Bearer)', () =>
       await driver.cleanup()
     }
     expect(existsSync(topology.rootDir)).toBe(false)
+  })
+
+  test('verifyS3Endpoint rejects stray or RustFS gateways before S3 put/get and supports opt-out', async () => {
+    const strayReqs = []
+    let mode = 'stray'
+    const mockS3 = Bun.serve({
+      port: 0,
+      hostname: '127.0.0.1',
+      fetch(req) {
+        strayReqs.push({ method: req.method, url: new URL(req.url).pathname })
+        if (mode === 'rustfs') {
+          return new Response('', {
+            status: 403,
+            headers: {
+              server: 'RustFS',
+              'x-amz-request-id': '00000000-0000-0000-0000-000000000001'
+            }
+          })
+        }
+        return new Response('', { status: 200 })
+      }
+    })
+    const topology = createClusterTopology({
+      nodeCount: 1,
+      compactorCount: 0,
+      writeFiles: true
+    })
+    topology.nodes[0].s3Port = mockS3.port
+    const driver = new ClusterDriver({
+      topology,
+      mode: 'local',
+      adminToken: 'test-token',
+      sleepFn: async () => {}
+    })
+    try {
+      const dpStrict = createPgCliDataPlane(driver)
+      await expect(
+        dpStrict.putObject({ entryNodeId: 1, id: 'obj-stray', payload: new Uint8Array([1, 2]) })
+      ).rejects.toThrow('is not an AnyDB S3 gateway')
+      await expect(dpStrict.readObjectDigest({ entryNodeId: 1, id: 'obj-stray' })).rejects.toThrow(
+        'is not an AnyDB S3 gateway'
+      )
+      expect(strayReqs).toEqual([
+        { method: 'HEAD', url: '/' },
+        { method: 'HEAD', url: '/' }
+      ])
+
+      mode = 'rustfs'
+      await expect(
+        dpStrict.putObject({ entryNodeId: 1, id: 'obj-rustfs', payload: new Uint8Array([1, 2]) })
+      ).rejects.toThrow('refusing reference RustFS endpoint')
+
+      // Explicit verifyS3Endpoint: false skips the HEAD probe when opted out.
+      strayReqs.length = 0
+      mode = 'stray'
+      const dpOptOut = createPgCliDataPlane(driver, { verifyS3Endpoint: false })
+      await dpOptOut.putObject({
+        entryNodeId: 1,
+        id: 'obj-optout',
+        payload: new Uint8Array([1, 2])
+      })
+      expect(strayReqs.some((r) => r.method === 'HEAD')).toBe(false)
+      expect(strayReqs.some((r) => r.method === 'PUT')).toBe(true)
+    } finally {
+      mockS3.stop(true)
+      await driver.cleanup()
+    }
+    expect(existsSync(topology.rootDir)).toBe(false)
+  })
+
+  test('reconnects once on stale idle PG socket before BEGIN but never retries mid-transaction transport errors', async () => {
+    const topology = createClusterTopology({
+      nodeCount: 1,
+      compactorCount: 0,
+      writeFiles: true
+    })
+    const driver = new ClusterDriver({
+      topology,
+      mode: 'local',
+      adminToken: 'test-token',
+      sleepFn: async () => {}
+    })
+
+    let connSeq = 0
+    let failMode = 'none'
+    const queryLog = []
+    const dp = createPgCliDataPlane(driver, {
+      pgConnectImpl: async () => {
+        connSeq += 1
+        const cid = connSeq
+        return {
+          async query(sql) {
+            const trimmed = sql.trim()
+            queryLog.push({ cid, sql: trimmed })
+            if (failMode === 'idle_first_packet' && cid === 1 && trimmed === 'BEGIN') {
+              failMode = 'none'
+              throw new Error('ECONNRESET on stale idle socket')
+            }
+            if (failMode === 'mid_txn_insert' && trimmed.startsWith('INSERT INTO chaos_ledger_')) {
+              throw new Error('ECONNRESET mid-txn')
+            }
+            if (trimmed.startsWith('SELECT gen, watermark')) {
+              return { column_li: ['gen', 'watermark'], row_li: [['1', '0']], tag: 'SELECT 1' }
+            }
+            if (trimmed.includes('RETURNING watermark')) {
+              return { column_li: ['watermark'], row_li: [['10']], tag: 'UPDATE 1' }
+            }
+            return { column_li: [], row_li: [], tag: 'OK' }
+          },
+          close() {}
+        }
+      }
+    })
+
+    try {
+      await dp.init()
+      expect(connSeq).toBe(1)
+
+      // Pooled idle connection #1 breaks on BEGIN -> reconnects once to #2 and succeeds.
+      failMode = 'idle_first_packet'
+      const okRes = await dp.write({
+        entryNodeId: 1,
+        op: 'put',
+        key: 'k-idle',
+        value: 'v1',
+        generation: 1,
+        seq: 10
+      })
+      expect(okRes).toEqual({ ok: true, generation: 1, commitWatermark: 10, ackPosition: 10 })
+      expect(connSeq).toBe(2)
+
+      // Mid-transaction error after BEGIN must NOT retry (prevents duplicate/non-idempotent writes).
+      failMode = 'mid_txn_insert'
+      await expect(
+        dp.write({
+          entryNodeId: 1,
+          op: 'put',
+          key: 'k-mid',
+          value: 'v2',
+          generation: 1,
+          seq: 11
+        })
+      ).rejects.toThrow('ECONNRESET mid-txn')
+      expect(connSeq).toBe(2)
+      await dp.close()
+    } finally {
+      await driver.cleanup()
+    }
+    expect(existsSync(topology.rootDir)).toBe(false)
+  })
+
+  test('runChaosDrill checks readFenceState on every active node and rejects non-first node lag or null state', async () => {
+    const cases = [
+      {
+        label: 'null on node 2',
+        override: () => null,
+        err: /missing or invalid server fence state on node 2/
+      },
+      {
+        label: 'lagging gen on node 2',
+        override: ({ watermark }) => ({ id: 'active', gen: 0, watermark }),
+        err: /server fence generation 0 on node 2 lagged/
+      },
+      {
+        label: 'lagging watermark on node 2',
+        override: ({ gen }) => ({ id: 'active', gen, watermark: 0 }),
+        err: /server watermark 0 on node 2 lagged/
+      }
+    ]
+
+    for (const tc of cases) {
+      const { topology, driver } = createMockHarness({ nodeCount: 3, compactorCount: 0 })
+      const origReadFence = driver.dataPlane.readFenceState.bind(driver.dataPlane)
+      driver.dataPlane.readFenceState = async ({ entryNodeId } = {}) => {
+        const base = await origReadFence({ entryNodeId })
+        if (entryNodeId === 2) return tc.override(base)
+        return base
+      }
+      try {
+        await driver.startAll({ waitReady: true })
+        await expect(
+          runChaosDrill({
+            driver,
+            roundsPerFault: 1,
+            scenarios: ['compact_restart'],
+            seed: 17,
+            gracefulShutdownAtEnd: false
+          })
+        ).rejects.toThrow(tc.err)
+      } finally {
+        await driver.cleanup()
+      }
+      expect(existsSync(topology.rootDir)).toBe(false)
+    }
   })
 })
