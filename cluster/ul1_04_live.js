@@ -29,13 +29,13 @@ const DEFAULT_TIMEOUT_MS = 10_000,
   PG_DENIED_STATES = new Set(['42501', '42P01']),
   PG_DUP_STATES = new Set(['23505'])
 
-export const createRunId = (randBytesFn = randomBytes) => {
+const createRunId = (randBytesFn = randomBytes) => {
   const ts = Date.now().toString(36),
     rand = Buffer.from(randBytesFn(4)).toString('hex')
   return `ul104_${ts}_${rand}`
 }
 
-export const createReqId = (runId, protocol, randBytesFn = randomBytes) =>
+const createReqId = (runId, protocol, randBytesFn = randomBytes) =>
   `${runId}-${protocol}-${Buffer.from(randBytesFn(4)).toString('hex')}`
 
 const assertSafeSqlIdent = (ident, label = 'identifier') => {
@@ -224,7 +224,7 @@ const collectSecrets = (config) => {
   return [...new Set(out)].sort((a, b) => b.length - a.length)
 }
 
-export const redactSecretText = (text, secrets = []) => {
+const redactSecretText = (text, secrets = []) => {
   let out = String(text ?? '')
   for (const secret of secrets) {
     if (secret) out = out.replaceAll(secret, '[REDACTED]')

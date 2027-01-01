@@ -800,7 +800,7 @@ const summarizeGroupOutcome = (mode, outcome) => {
 }
 
 // Builds a side-by-side comparison structure for baseline vs fault-injection runs.
-export const buildBaselineFaultComparison = (baselineOutcome, faultOutcome) => {
+const buildBaselineFaultComparison = (baselineOutcome, faultOutcome) => {
   const baselineGroup = baselineOutcome ? summarizeGroupOutcome('baseline', baselineOutcome) : null,
     faultGroup = summarizeGroupOutcome('fault', faultOutcome),
     bStats = baselineGroup?.summary ?? null,
@@ -831,7 +831,7 @@ export const buildBaselineFaultComparison = (baselineOutcome, faultOutcome) => {
 }
 
 // Runs a fault-free baseline continuous-write + consensus-sampling drill.
-export const runBaselineDrill = async ({
+const runBaselineDrill = async ({
   driver,
   rounds = 100,
   seed = 0x51a7_c0de,

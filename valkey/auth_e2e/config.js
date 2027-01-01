@@ -50,7 +50,7 @@ const cleanText = (raw) => {
 const uriHost = (host) => (host.includes(':') && !host.startsWith('[') ? `[${host}]` : host)
 
 // Parses a non-negative integer port string or number.
-export const portCheck = (label, raw) => {
+const portCheck = (label, raw) => {
   const num = Number(raw)
   if (!Number.isInteger(num) || num < 1 || num > 65_535)
     throw new Error(`--${label} must be a TCP port in 1..65535, got ${raw}`)
@@ -58,7 +58,7 @@ export const portCheck = (label, raw) => {
 }
 
 // Parses a non-negative millisecond timeout (0 skips the live-connection refresh poll).
-export const nonNegativeMs = (label, raw) => {
+const nonNegativeMs = (label, raw) => {
   const num = Number(raw)
   if (!Number.isSafeInteger(num) || num < 0)
     throw new Error(`--${label} must be a non-negative integer, got ${raw}`)

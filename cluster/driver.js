@@ -966,7 +966,7 @@ const readLogTail = (logPath, maxBytes = EXIT_LOG_TAIL_BYTES, maxLines = EXIT_LO
 }
 
 // Guards against unsafe paths or host system services.
-export const assertSafePath = (path) => {
+const assertSafePath = (path) => {
   if (typeof path !== 'string' || path.trim() === '') {
     throw new Error(`refusing operation on empty path: ${String(path)}`)
   }
