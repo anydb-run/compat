@@ -12,6 +12,7 @@ import {
   pytestEnv,
   suiteMeta
 } from './config.js'
+import { cfgResolve } from './runner.js'
 
 const NODE_LI = [
     'test_basic.py::TestBasic::test_one',
@@ -151,5 +152,27 @@ describe('collectParse', () => {
       'test_basic.py::TestBasic::test_one',
       'test_basic.py::TestBasic::test_two[param]'
     ])
+  })
+})
+
+describe('module_suite cfgResolve', () => {
+  test('preserves password from --dsn and honors --password override', () => {
+    const from_dsn = cfgResolve({ dsn: 'redis://:dsn-pass@10.0.0.5:6379' }, {})
+    expect(from_dsn.external).toBe(true)
+    expect(from_dsn.host).toBe('10.0.0.5')
+    expect(from_dsn.port).toBe('6379')
+    expect(from_dsn.password).toBe('dsn-pass')
+
+    const overridden = cfgResolve(
+      { dsn: 'redis://:dsn-pass@10.0.0.5:6379', password: 'cli-pass' },
+      { ANYDB_VALKEY_PASSWORD: 'env-pass' }
+    )
+    expect(overridden.password).toBe('cli-pass')
+
+    const env_fallback = cfgResolve(
+      { dsn: 'valkey://10.0.0.5:6379' },
+      { ANYDB_VALKEY_PASSWORD: 'env-pass' }
+    )
+    expect(env_fallback.password).toBe('env-pass')
   })
 })

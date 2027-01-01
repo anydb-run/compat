@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { positiveIntegerArg } from './runner.js'
+import { configResolve, parse, positiveIntegerArg } from './runner.js'
 
 describe('CLI numeric options', () => {
   test('accepts positive integers as numbers or numeric strings', () => {
@@ -16,5 +16,25 @@ describe('CLI numeric options', () => {
 
   test('names the option in the error so the CLI message is actionable', () => {
     expect(() => positiveIntegerArg('dml', 'abc')).toThrow('--dml')
+  })
+
+  test('supports --host, --pg19-sub-host, --anydbd-sub-host and ANYDB_PG_PASSWORD overrides', async () => {
+    const { cfg } = await configResolve(
+      parse([
+        '--repl',
+        '--host',
+        '10.0.1.11',
+        '--pg19-host',
+        '10.0.1.12',
+        '--pg19-sub-host',
+        '10.0.1.12',
+        '--anydbd-sub-host',
+        '10.0.1.11'
+      ])
+    )
+    expect(cfg.tikvd.host).toBe('10.0.1.11')
+    expect(cfg.pg19.host).toBe('10.0.1.12')
+    expect(cfg.repl.pg19_from_tikvd_host).toBe('10.0.1.12')
+    expect(cfg.repl.tikvd_from_pg19_host).toBe('10.0.1.11')
   })
 })

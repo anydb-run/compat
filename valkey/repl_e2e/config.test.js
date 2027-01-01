@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import {
+  CFG_ANNOUNCE_HOST,
   CFG_ANYDB_PORT,
   CFG_BUILD,
   CFG_CONFIG,
@@ -8,6 +9,7 @@ import {
   CFG_HOST,
   CFG_JSON,
   CFG_PASSWORD,
+  CFG_REPLICA_PEER_HOST,
   CFG_VALKEY_PORT,
   CONTAINER_PRIMARY,
   CONTAINER_REPLICA,
@@ -81,10 +83,23 @@ describe('cfgResolve', () => {
     expect(cfg[CFG_CONFIG]).toBe('./test-conf')
   })
 
-  test('an external DSN skips building a local daemon', () => {
-    const cfg = cfgResolve({ dsn: 'valkey://127.0.0.1:7001/anydb' }, {}, freeSeq([7002]))
+  test('an external DSN skips building a local daemon and preserves password and peer hosts', () => {
+    expect(VALKEY_IMAGE).toBe('valkey/valkey:9.2.2')
+    const cfg = cfgResolve(
+      {
+        dsn: 'valkey://:dsn-pw@10.0.1.11:7001/anydb',
+        'announce-host': '10.0.1.12',
+        'replica-peer-host': '10.0.1.13'
+      },
+      {},
+      freeSeq([7002])
+    )
     expect(cfg[CFG_EXTERNAL]).toBe(true)
-    expect(cfg[CFG_DSN]).toBe('valkey://127.0.0.1:7001/anydb')
+    expect(cfg[CFG_DSN]).toBe('valkey://:dsn-pw@10.0.1.11:7001/anydb')
+    expect(cfg[CFG_HOST]).toBe('10.0.1.11')
+    expect(cfg[CFG_PASSWORD]).toBe('dsn-pw')
+    expect(cfg[CFG_ANNOUNCE_HOST]).toBe('10.0.1.12')
+    expect(cfg[CFG_REPLICA_PEER_HOST]).toBe('10.0.1.13')
   })
 
   test('rejects two equal endpoints', () => {

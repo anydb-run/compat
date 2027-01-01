@@ -10,13 +10,7 @@
 
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { parseArgs } from 'node:util'
-import {
-  daemonEnsure,
-  daemonSignalBind,
-  daemonStop,
-  dsnEndpoint,
-  freePort
-} from '../../lib/daemon.js'
+import { daemonEnsure, daemonSignalBind, daemonStop, dsnParse, freePort } from '../../lib/daemon.js'
 import {
   MANIFEST_PATH,
   LOG_DIR,
@@ -88,14 +82,17 @@ const suiteList = (name) => {
 }
 
 // Resolves the endpoint and lifecycle intent of one run.
-const cfgResolve = (value, env = process.env) => {
+export const cfgResolve = (value, env = process.env) => {
   const dsn = value.dsn ?? env.ANYDB_DSN,
     external = dsn !== undefined,
-    { host: dsn_host, port: dsn_port } = external
-      ? dsnEndpoint(dsn, 'valkey')
-      : { host: '', port: undefined },
+    fallback_password =
+      value.password ?? env.ANYDB_VALKEY_PASSWORD ?? env.ANYDB_PASSWORD ?? 'secret',
+    parsed = external ? dsnParse(dsn, { password: fallback_password }, 'valkey') : null,
+    dsn_host = parsed?.host ?? '',
+    dsn_port = parsed?.port,
     host = value.host ?? env.ANYDBD_HOST ?? (dsn_host || '127.0.0.1'),
     port = value.port ?? dsn_port ?? (value['no-start'] === true ? undefined : freePort(host)),
+    password = value.password ?? parsed?.password ?? fallback_password,
     timeout_s = value.timeout === undefined ? undefined : Number(value.timeout)
   if (port === undefined) throw new Error('--no-start needs an explicit --port')
   if (!Number.isInteger(Number(port)) || Number(port) < 1)
@@ -105,7 +102,7 @@ const cfgResolve = (value, env = process.env) => {
   const cfg = {
     host,
     port: String(port),
-    password: value.password ?? env.ANYDB_VALKEY_PASSWORD ?? 'secret',
+    password,
     dsn,
     external,
     start: value['no-start'] !== true && !external,

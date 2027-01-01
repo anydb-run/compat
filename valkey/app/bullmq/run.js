@@ -26,7 +26,11 @@ export const parse = (arg_li = Bun.argv.slice(2)) =>
 
 export const targetResolve = (argv, env = process.env) => {
   const cfg = configResolve({ ...argv, engine: 'valkey' }, env),
-    conn = cfg.dsn ? dsnParse(cfg.dsn, { password: cfg.password }, 'valkey') : cfg
+    parsed = cfg.dsn ? dsnParse(cfg.dsn, { password: cfg.password }, 'valkey') : cfg,
+    conn = {
+      ...parsed,
+      password: argv.password ?? parsed.password
+    }
   return { cfg, conn }
 }
 

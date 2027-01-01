@@ -15,6 +15,9 @@ import {
   daemonSignalBind,
   daemonStop,
   dsnBuild,
+  dsnPairParse,
+  dsnParse,
+  dsnUriCheck,
   optParse
 } from '../../../lib/daemon.js'
 import { DEFAULT_SCHEMA, DEFAULT_TIMEOUT, suiteArgv } from './config.js'
@@ -33,6 +36,54 @@ export const parse = (arg_li = Bun.argv.slice(2)) =>
     },
     arg_li
   )
+
+export const targetResolve = (argv, env = process.env) => {
+  const cfg = configResolve(argv, env),
+    fallback_password =
+      argv.password ??
+      env.ANYDB_PG_PASSWORD ??
+      env.ANYDB_POSTGRESQL_PASSWORD ??
+      env.ANYDB_PASSWORD ??
+      cfg.password,
+    parsed = cfg.external
+      ? dsnParse(cfg.dsn, {
+          host: cfg.host,
+          port: cfg.port,
+          user: argv.user,
+          password: fallback_password,
+          database: argv.db
+        })
+      : null,
+    password = argv.password ?? parsed?.password ?? fallback_password,
+    user = parsed?.user ?? argv.user,
+    database = parsed?.database ?? argv.db
+  let dsn
+  if (cfg.external) {
+    const raw_has_password = dsnUriCheck(cfg.dsn)
+      ? Boolean(new URL(cfg.dsn).password)
+      : dsnPairParse(cfg.dsn).some(([k]) => k === 'password')
+    if (argv.password !== undefined || !raw_has_password) {
+      if (dsnUriCheck(cfg.dsn)) {
+        const url = new URL(cfg.dsn)
+        url.password = password
+        dsn = url.toString()
+      } else {
+        const sslmode = /(^|\s)sslmode\s*=\s*'?([A-Za-z0-9_-]+)'?/.exec(cfg.dsn)?.[2]
+        dsn =
+          dsnBuild(parsed.host, parsed.port, user, password, database) +
+          (sslmode ? ` sslmode=${sslmode}` : '')
+      }
+    } else {
+      dsn = cfg.dsn
+    }
+  } else {
+    dsn = dsnBuild(cfg.host, cfg.port, user, password, database)
+  }
+  return {
+    cfg: { ...cfg, password, user, database },
+    dsn
+  }
+}
 
 const runInherit = async (argv, cwd) => {
     const child = Bun.spawn(argv, { cwd, stdout: 'inherit', stderr: 'inherit' })
@@ -65,8 +116,7 @@ Options:
       help()
       return 0
     }
-    const cfg = configResolve(argv),
-      dsn = cfg.dsn ?? dsnBuild(cfg.host, cfg.port, argv.user, cfg.password, argv.db)
+    const { cfg, dsn } = targetResolve(argv)
     let daemon = null
     const unbind = daemonSignalBind(() => daemon)
     try {

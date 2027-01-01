@@ -2,7 +2,7 @@
 // Headless bidirectional PSYNC2 replication E2E.
 //
 // The suite starts a standalone `anydbd` and a stock
-// `valkey/valkey:9.2.1` container, then drives both directions:
+// `valkey/valkey:9.2.2` container, then drives both directions:
 //
 //   outbound: anydbd primary -> valkey-server replica
 //   inbound : valkey-server primary -> anydbd replica (REPLICAOF)
@@ -13,6 +13,7 @@
 import { parseArgs } from 'node:util'
 import { daemonEnsure, daemonSignalBind, daemonStop, freePort, sleep } from '../../lib/daemon.js'
 import {
+  CFG_ANNOUNCE_HOST,
   CFG_ANYDB_PORT,
   CFG_BUILD,
   CFG_CONFIG,
@@ -21,6 +22,7 @@ import {
   CFG_HOST,
   CFG_JSON,
   CFG_PASSWORD,
+  CFG_REPLICA_PEER_HOST,
   CFG_VALKEY_PORT,
   CONTAINER_PRIMARY,
   CONTAINER_REPLICA,
@@ -48,16 +50,18 @@ const CONTAINER_LI = [CONTAINER_PRIMARY, CONTAINER_REPLICA],
   HELP = `anydb bidirectional PSYNC2 replication E2E
 
 Options:
-  --host <host>             anydbd and valkey-server host (default 127.0.0.1)
-  --port <port>             anydbd valkey listener port (default a free port)
-  --repl-port <port>        valkey-server port (default a free port)
-  --config <dir>            anydbd directory containing node.nt (or ANYDB_CONFIG)
-  --dsn <dsn>               external anydbd; skips build and start
-  --password <pass>         anydbd valkey password
-  --bin <path>              anydbd binary
-  --no-build                reuse the existing anydbd binary
-  --json                    print the report as JSON
-  --help                    show this text
+  --host <host>               anydbd host (default 127.0.0.1)
+  --port <port>               anydbd valkey listener port (default a free port)
+  --repl-port <port>          valkey-server port (default a free port)
+  --announce-host <host>      host/IP remote anydbd uses to reach valkey-server (default --host)
+  --replica-peer-host <host>  host/IP valkey-server replica uses to reach anydbd (default --host)
+  --config <dir>              anydbd directory containing node.nt (or ANYDB_CONFIG)
+  --dsn <dsn>                 external anydbd; skips build and start
+  --password <pass>           anydbd valkey password
+  --bin <path>                anydbd binary
+  --no-build                  reuse the existing anydbd binary
+  --json                      print the report as JSON
+  --help                      show this text
 `
 
 // Parses the command line before any Docker probe runs.
@@ -68,6 +72,8 @@ export const optionParse = (arg_li = Bun.argv.slice(2)) => {
       host: { type: 'string' },
       port: { type: 'string' },
       'repl-port': { type: 'string' },
+      'announce-host': { type: 'string' },
+      'replica-peer-host': { type: 'string' },
       config: { type: 'string' },
       dsn: { type: 'string' },
       password: { type: 'string' },
@@ -199,12 +205,12 @@ const containerLogTail = (name, line_cnt = 3) =>
   containerLog(name).split('\n').filter(Boolean).slice(-line_cnt).join(' | ')
 
 // Starts one valkey-server container with host networking and no persistence.
-const valkeyStart = (name, host, port, extra_arg_li) =>
+const valkeyStart = (name, bind_host, port, extra_arg_li) =>
   containerStart(name, VALKEY_IMAGE, [
     '--port',
     String(port),
     '--bind',
-    host,
+    bind_host,
     '--protected-mode',
     'no',
     '--save',
@@ -216,12 +222,29 @@ const valkeyStart = (name, host, port, extra_arg_li) =>
     ...extra_arg_li
   ])
 
+// Resolves local bind vs remote peer addresses for single-host and cross-host runs.
+const peerHosts = (cfg) => {
+  const host = cfg[CFG_HOST],
+    announce_host = cfg[CFG_ANNOUNCE_HOST] ?? host,
+    replica_peer_host = cfg[CFG_REPLICA_PEER_HOST] ?? host,
+    cross_host = announce_host !== host || replica_peer_host !== host
+  return {
+    host,
+    announce_host,
+    replica_peer_host,
+    cross_host,
+    valkey_bind: cross_host ? '0.0.0.0' : host,
+    valkey_connect: cross_host ? announce_host : host
+  }
+}
+
 // Direction one: anydbd primary -> stock valkey-server replica.
 const directionOutbound = async (cfg, check_li) => {
-  const host = cfg[CFG_HOST],
-    anydb_port = cfg[CFG_ANYDB_PORT],
+  const anydb_port = cfg[CFG_ANYDB_PORT],
     valkey_port = cfg[CFG_VALKEY_PORT],
-    password = cfg[CFG_PASSWORD]
+    password = cfg[CFG_PASSWORD],
+    { host, announce_host, replica_peer_host, cross_host, valkey_bind, valkey_connect } =
+      peerHosts(cfg)
   const [primary_cmd, primary_close] = await connectRetry(host, anydb_port, password)
   debugLog('outbound: connected anydbd')
   let replica = null
@@ -232,16 +255,19 @@ const directionOutbound = async (cfg, check_li) => {
     checkAdd(check_li, 'outbound:seed', seeded > 0, `DBSIZE=${seeded}`)
 
     debugLog('outbound: start valkey replica')
-    valkeyStart(CONTAINER_REPLICA, host, valkey_port, [
+    valkeyStart(CONTAINER_REPLICA, valkey_bind, valkey_port, [
       '--replicaof',
-      host,
+      replica_peer_host,
       String(anydb_port),
       '--primaryauth',
-      password
+      password,
+      ...(cross_host
+        ? ['--replica-announce-ip', announce_host, '--replica-announce-port', String(valkey_port)]
+        : [])
     ])
-    if (!(await waitTcp(host, valkey_port)))
-      throw new Error(`valkey replica on ${host}:${valkey_port} did not start`)
-    replica = await connectRetry(host, valkey_port, undefined)
+    if (!(await waitTcp(valkey_connect, valkey_port)))
+      throw new Error(`valkey replica on ${valkey_connect}:${valkey_port} did not start`)
+    replica = await connectRetry(valkey_connect, valkey_port, undefined)
     const [replica_cmd, replica_close] = replica
 
     const linked = await waitUntil(
@@ -301,7 +327,7 @@ const directionOutbound = async (cfg, check_li) => {
     // Reconnect: a partial resync resumes from the cached offset.
     await call(replica_cmd, ['REPLICAOF', 'NO', 'ONE'])
     await call(primary_cmd, ['SET', 'repl:after-drop', '1'])
-    await call(replica_cmd, ['REPLICAOF', host, String(anydb_port)])
+    await call(replica_cmd, ['REPLICAOF', replica_peer_host, String(anydb_port)])
     const resumed = await waitUntil(
       async () => (await infoField(replica_cmd, 'replication', 'master_link_status')) === 'up'
     )
@@ -325,21 +351,21 @@ const directionOutbound = async (cfg, check_li) => {
 
 // Direction two: stock valkey-server primary -> anydbd REPLICAOF replica.
 const directionInbound = async (cfg, check_li) => {
-  const host = cfg[CFG_HOST],
-    anydb_port = cfg[CFG_ANYDB_PORT],
+  const anydb_port = cfg[CFG_ANYDB_PORT],
     valkey_port = cfg[CFG_VALKEY_PORT],
-    password = cfg[CFG_PASSWORD]
-  valkeyStart(CONTAINER_PRIMARY, host, valkey_port, [])
-  if (!(await waitTcp(host, valkey_port)))
-    throw new Error(`valkey primary on ${host}:${valkey_port} did not start`)
-  const [primary_cmd, primary_close] = await connectRetry(host, valkey_port, undefined)
+    password = cfg[CFG_PASSWORD],
+    { host, announce_host, valkey_bind, valkey_connect } = peerHosts(cfg)
+  valkeyStart(CONTAINER_PRIMARY, valkey_bind, valkey_port, [])
+  if (!(await waitTcp(valkey_connect, valkey_port)))
+    throw new Error(`valkey primary on ${valkey_connect}:${valkey_port} did not start`)
+  const [primary_cmd, primary_close] = await connectRetry(valkey_connect, valkey_port, undefined)
   try {
     const [replica_cmd, replica_close] = await connectRetry(host, anydb_port, password)
     try {
       await seedData(primary_cmd)
       // Reset the local org before attaching the upstream link.
       await call(replica_cmd, ['FLUSHALL'])
-      const accepted = await call(replica_cmd, ['REPLICAOF', host, String(valkey_port)])
+      const accepted = await call(replica_cmd, ['REPLICAOF', announce_host, String(valkey_port)])
       checkAdd(check_li, 'inbound:fullresync', respText(accepted) === 'OK')
       const linked = await waitUntil(
         async () => (await infoField(replica_cmd, 'replication', 'master_link_status')) === 'up',
@@ -367,7 +393,7 @@ const directionInbound = async (cfg, check_li) => {
       // Reconnect: the cached checkpoint drives a partial resync.
       await call(replica_cmd, ['REPLICAOF', 'NO', 'ONE'])
       await call(primary_cmd, ['SET', 'repl:after-drop', '2'])
-      await call(replica_cmd, ['REPLICAOF', host, String(valkey_port)])
+      await call(replica_cmd, ['REPLICAOF', announce_host, String(valkey_port)])
       const resumed = await waitUntil(
         async () => (await infoField(replica_cmd, 'replication', 'master_link_status')) === 'up'
       )
@@ -494,7 +520,9 @@ const main = async () => {
       daemon = ensured.daemon
     }
     console.log(`anydbd   : ${host}:${anydb_port}`)
-    console.log(`valkey   : ${host}:${valkey_port} (${VALKEY_IMAGE})`)
+    console.log(
+      `valkey   : ${peerHosts(cfg).valkey_connect}:${valkey_port} (${VALKEY_IMAGE}, announce=${cfg[CFG_ANNOUNCE_HOST]})`
+    )
     for (const [label, direction] of [
       ['outbound', directionOutbound],
       ['inbound', directionInbound]

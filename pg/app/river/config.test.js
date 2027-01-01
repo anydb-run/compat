@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { adminPort, daemonArgv, dsnBuild } from '../../../lib/daemon.js'
 import { suiteArgv } from './config.js'
+import { parse, targetResolve } from './run.js'
 
 describe('river e2e config', () => {
   test('admin port avoids the PostgreSQL port', () => {
@@ -51,5 +52,21 @@ describe('river e2e config', () => {
       '30s',
       '--keep'
     ])
+  })
+
+  test('targetResolve applies --password > --dsn > ANYDB_PG_PASSWORD > default', () => {
+    const dsn_only = targetResolve(
+      parse(['--dsn', 'host=10.0.0.5 port=5432 user=anydb dbname=anydb']),
+      { ANYDB_PG_PASSWORD: 'pg-env-pw' }
+    )
+    expect(dsn_only.cfg.password).toBe('pg-env-pw')
+    expect(dsn_only.dsn).toContain('password=pg-env-pw')
+
+    const cli_wins = targetResolve(
+      parse(['--dsn', 'postgres://anydb:dsn-pw@10.0.0.5:5432/anydb', '--password', 'cli-pw']),
+      { ANYDB_PG_PASSWORD: 'pg-env-pw' }
+    )
+    expect(cli_wins.cfg.password).toBe('cli-pw')
+    expect(cli_wins.dsn).toBe('postgres://anydb:cli-pw@10.0.0.5:5432/anydb')
   })
 })

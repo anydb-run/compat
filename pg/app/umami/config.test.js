@@ -90,4 +90,19 @@ describe('umami migration configuration', () => {
     expect(QUERY_DEPENDENCY_LI.map(([name]) => name)).toContain('prisma')
     expect(QUERY_DEPENDENCY_LI.map(([name]) => name)).toContain('@prisma/client')
   })
+
+  test('resolves password precedence and injects missing password into URI DSN', () => {
+    const env_filled = configResolve(parse(['--dsn', 'postgres://anydb@db:5432/anydb']), {
+      ANYDB_PG_PASSWORD: 'pg-env-pw'
+    })
+    expect(env_filled.password).toBe('pg-env-pw')
+    expect(env_filled.target_dsn).toBe('postgres://anydb:pg-env-pw@db:5432/umami')
+
+    const cli_override = configResolve(
+      parse(['--dsn', 'postgres://anydb:dsn-pw@db:5432/anydb', '--password', 'cli-pw']),
+      { ANYDB_PG_PASSWORD: 'pg-env-pw' }
+    )
+    expect(cli_override.password).toBe('cli-pw')
+    expect(cli_override.target_dsn).toBe('postgres://anydb:cli-pw@db:5432/umami')
+  })
 })

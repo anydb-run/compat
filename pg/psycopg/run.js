@@ -28,6 +28,7 @@ import {
   daemonStop,
   dsnBuild,
   dsnParse,
+  dsnUriCheck,
   optParse
 } from '../../lib/daemon.js'
 
@@ -38,17 +39,23 @@ const DIR = import.meta.dirname,
 // An external DSN carries its own user, password and database.
 export const configResolve = (opt, env = process.env) => {
   const cfg = daemonConfigResolve(opt, env),
+    fallback_password =
+      opt.password ??
+      env.ANYDB_PG_PASSWORD ??
+      env.ANYDB_POSTGRESQL_PASSWORD ??
+      env.ANYDB_PASSWORD ??
+      cfg.password,
     // The caller already resolved the fallbacks, so hand them to dsnParse
     // instead of letting its own defaults shadow --user/--password/--db.
     parsed = cfg.external
       ? dsnParse(cfg.dsn, {
           user: opt.user,
-          password: cfg.password,
+          password: fallback_password,
           database: opt.db
         })
       : null,
     user = parsed?.user ?? opt.user ?? DEFAULT_USER,
-    password = parsed?.password ?? cfg.password,
+    password = opt.password ?? parsed?.password ?? fallback_password,
     database = parsed?.database ?? opt.db ?? DEFAULT_DB
   return {
     ...cfg,
@@ -58,6 +65,20 @@ export const configResolve = (opt, env = process.env) => {
     dsn: cfg.dsn ?? dsnBuild(cfg.host, cfg.port, user, password, database),
     python: opt.python ?? env.PSYCOPG_PYTHON ?? 'python3'
   }
+}
+
+export const suiteDsn = (cfg, explicit_password) => {
+  if (!cfg.external || explicit_password === undefined) return cfg.dsn
+  if (dsnUriCheck(cfg.dsn)) {
+    const url = new URL(cfg.dsn)
+    url.password = cfg.password
+    return url.toString()
+  }
+  const sslmode = /(^|\s)sslmode\s*=\s*'?([A-Za-z0-9_-]+)'?/.exec(cfg.dsn)?.[2]
+  return (
+    dsnBuild(cfg.host, cfg.port, cfg.user, cfg.password, cfg.database) +
+    (sslmode ? ` sslmode=${sslmode}` : '')
+  )
 }
 
 export const parse = (arg_li = Bun.argv.slice(2)) =>
@@ -135,7 +156,7 @@ const main = async () => {
         cwd: DIR,
         env: {
           ...process.env,
-          ANYDB_DSN: cfg.dsn,
+          ANYDB_DSN: suiteDsn(cfg, argv.password),
           PGPASSWORD: cfg.password,
           PYTHONPATH: existing ? `${py_path}:${existing}` : py_path
         },

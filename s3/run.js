@@ -12,6 +12,7 @@
 // - Manifest check only: `bun s3/run.js --scope manifest` verifies upstream
 //   manifest coverage without starting a daemon.
 
+import { resolve } from 'node:path'
 import {
   DEFAULT_HOST,
   daemonCrashIn,
@@ -34,8 +35,10 @@ import {
   assertDaemonProcessIdentity,
   configResolve,
   encodeRootS3AccessKey,
-  extractS3AccessKeyFromLog
+  extractS3AccessKeyFromLog,
+  verifyS3Endpoint
 } from './config.js'
+import { CLIENT_LI, DEFAULT_ECO_TIMEOUT_MS, parseClientList, runEcoClients } from './eco_clients.js'
 import * as manifestMod from './manifest.js'
 import { runSuite } from './suite.js'
 
@@ -44,7 +47,10 @@ export const MODE_LI = ['single', 'multi', 'both']
 const S3_RUN_OPTION = {
   ...S3_BASE_OPTION,
   'dsn-li': { type: 'string' },
-  mode: { type: 'string' }
+  mode: { type: 'string' },
+  eco: { type: 'boolean', default: false },
+  'eco-clients': { type: 'string' },
+  'eco-out': { type: 'string' }
 }
 
 export const help = () => {
@@ -64,6 +70,9 @@ Options:
   --secret-key <sk>            S3 secret key (also AWS_SECRET_ACCESS_KEY / ANYDB_PASSWORD)
   --region <region>            SigV4 signing region (default: ${DEFAULT_REGION})
   --scope <name>               one of: ${SCOPE_LI.join(', ')} (default: all)
+  --eco                        also run real ecosystem clients (rclone/restic/aws) when --scope all
+  --eco-clients <c1,c2,...>    subset of ecosystem clients (${CLIENT_LI.join(', ')})
+  --eco-out <path>             write sanitized JSON ecosystem report to file
   --json                       emit structured JSON report
   --progress                   emit unbuffered case progress diagnostics on stderr
   --request-timeout-ms <ms>    per-request HTTP timeout in ms (default: ${DEFAULT_REQUEST_TIMEOUT_MS})
@@ -111,12 +120,28 @@ export const resolveRunPlan = (argv = {}, env = process.env) => {
     throw new Error(`--mode ${mode} requires --dsn-li <uri1,uri2,...>`)
   }
 
-  const base_opt = { ...argv, 'dsn-li': undefined, mode: undefined },
-    base_cfg = configResolve(base_opt, env),
+  const base_opt = {
+      ...argv,
+      'dsn-li': undefined,
+      mode: undefined,
+      eco: undefined,
+      'eco-clients': undefined,
+      'eco-out': undefined
+    },
+    eco_enabled = Boolean(argv.eco) || env.ANYDB_S3_ECO === '1',
+    eco_clients = parseClientList(argv['eco-clients']),
+    eco_out = argv['eco-out'] ? resolve(String(argv['eco-out'])) : null,
+    attachEco = (cfg) => ({
+      ...cfg,
+      eco_enabled,
+      eco_clients,
+      eco_out
+    }),
+    base_cfg = attachEco(configResolve(base_opt, env)),
     single_cfg = mode === 'single' || mode === 'both' ? base_cfg : null,
     multi_cfg_li =
       mode === 'multi' || mode === 'both'
-        ? dsn_li.map((dsn) => configResolve({ ...base_opt, dsn }, env))
+        ? dsn_li.map((dsn) => attachEco(configResolve({ ...base_opt, dsn }, env)))
         : []
 
   return {
@@ -160,7 +185,7 @@ const normalizeCaseEntry = (item, target) => ({
 
 // Resolves the expected case count for one scope from manifest totals.
 export const expectedCountForScope = (totals, scope) => {
-  if (scope === 'manifest') return 0
+  if (scope === 'manifest' || scope === 'eco') return 0
   if (scope === 'all') return Number(totals?.implemented?.run ?? 0)
   return Number(totals?.implemented?.by_group?.[scope] ?? 0)
 }
@@ -311,6 +336,8 @@ const defaultDeps = () => ({
   daemonSignalBind,
   assertDaemonProcessIdentity,
   runSuite,
+  runEcoClients,
+  verifyS3Endpoint,
   manifestSummary
 })
 
@@ -374,7 +401,56 @@ const executeSingleTarget = async (cfg, { quiet_suite = false, expected_count } 
       access_key = encodeRootS3AccessKey(1n, 5)
     }
 
-    const suite_opts = {
+    const ecoRun = async () =>
+        deps.runEcoClients({
+          endpoint: cfg.endpoint,
+          access_key,
+          secret_key: cfg.secret_key,
+          region: cfg.region,
+          out: cfg.eco_out ?? null,
+          clients: cfg.eco_clients ?? [...CLIENT_LI],
+          timeout_ms: Math.max(cfg.case_timeout_ms, DEFAULT_ECO_TIMEOUT_MS),
+          json: quiet_suite ? true : cfg.json
+        }),
+      toEcoResults = (eco_report) =>
+        eco_report.results.map((item) => ({
+          group: 'eco',
+          name: `eco_${item.client}`,
+          ok: item.ok,
+          ms: item.ms,
+          ...(item.error ? { error: item.error } : {})
+        }))
+
+    let summary,
+      effective_expected = expected_count
+
+    if (cfg.scope === 'eco') {
+      const identity = await deps.verifyS3Endpoint(
+          cfg.endpoint,
+          Math.min(cfg.request_timeout_ms, 5_000)
+        ),
+        eco_report = await ecoRun(),
+        eco_results = toEcoResults(eco_report)
+      summary = {
+        scope: 'eco',
+        endpoint: cfg.endpoint,
+        identity,
+        expected: eco_results.length,
+        executed: eco_results.length,
+        passed: eco_report.passed,
+        failed: eco_report.failed,
+        skipped: 0,
+        reconciled: true,
+        eco: eco_report,
+        results: eco_results
+      }
+      effective_expected = eco_results.length
+      if (!quiet_suite) {
+        if (cfg.json) console.log(JSON.stringify(summary, null, 2))
+        else console.log(`s3 eco summary: ${summary.passed} passed, ${summary.failed} failed`)
+      }
+    } else {
+      const suite_opts = {
         endpoint: cfg.endpoint,
         access_key,
         secret_key: cfg.secret_key,
@@ -384,18 +460,36 @@ const executeSingleTarget = async (cfg, { quiet_suite = false, expected_count } 
         progress: cfg.json ? cfg.progress : true,
         request_timeout_ms: cfg.request_timeout_ms,
         case_timeout_ms: cfg.case_timeout_ms
-      },
+      }
       summary = quiet_suite
         ? await runSuiteQuietly(deps.runSuite, suite_opts)
-        : await deps.runSuite(suite_opts),
-      daemon_errors = await collectDaemonErrors(daemon, log_offset, deps)
+        : await deps.runSuite(suite_opts)
+
+      if (cfg.scope === 'all' && cfg.eco_enabled) {
+        const eco_report = await ecoRun(),
+          eco_results = toEcoResults(eco_report)
+        summary = {
+          ...summary,
+          expected: Number(summary.expected ?? 0) + eco_results.length,
+          executed: Number(summary.executed ?? 0) + eco_results.length,
+          passed: Number(summary.passed ?? 0) + eco_report.passed,
+          failed: Number(summary.failed ?? 0) + eco_report.failed,
+          eco: eco_report,
+          results: [...(summary.results ?? []), ...eco_results]
+        }
+        effective_expected =
+          expected_count === undefined ? undefined : expected_count + eco_results.length
+      }
+    }
+
+    const daemon_errors = await collectDaemonErrors(daemon, log_offset, deps)
 
     return {
       endpoint: cfg.endpoint,
       summary,
       daemon_errors,
       process_identity,
-      reconciliation_errors: reconcileRunSummary(summary, expected_count, cfg.scope)
+      reconciliation_errors: reconcileRunSummary(summary, effective_expected, cfg.scope)
     }
   } finally {
     unbind()

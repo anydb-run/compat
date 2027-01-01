@@ -105,7 +105,12 @@ export const cfgBuild = (env = process.env) => {
       host: env.ANYDBD_HOST ?? dsn_cfg.host,
       port: envNumber(env.ANYDBD_PORT, dsn_cfg.port),
       user: env.ANYDBD_USER ?? dsn_cfg.user,
-      password: env.ANYDBD_PASSWORD ?? dsn_cfg.password,
+      password:
+        env.ANYDB_PG_PASSWORD ??
+        env.ANYDB_POSTGRESQL_PASSWORD ??
+        env.ANYDBD_PASSWORD ??
+        env.ANYDB_PASSWORD ??
+        dsn_cfg.password,
       dbname: env.ANYDBD_DB ?? dsn_cfg.dbname,
       container: env.ANYDBD_CONTAINER ?? '',
       compose_file: env.ANYDBD_COMPOSE_FILE ?? '',
@@ -145,10 +150,10 @@ export const cfgBuild = (env = process.env) => {
       timeout: envNumber(env.PG_REPL_TIMEOUT, 180),
       reconnect: (env.PG_REPL_RECONNECT ?? '1') !== '0',
       // Host names as seen from the *other* container / process.
-      tikvd_from_pg19_host: env.ANYDBD_SUB_HOST ?? 'anydbd',
+      tikvd_from_pg19_host: env.ANYDBD_SUB_HOST || 'anydbd',
       tikvd_from_pg19_port: envNumber(env.ANYDBD_SUB_PORT, 5432),
       pg19_from_tikvd_host:
-        env.PG19_SUB_HOST ?? (tikvd_kind === 'docker' ? pg_container : '127.0.0.1'),
+        env.PG19_SUB_HOST || (tikvd_kind === 'docker' ? pg_container : '127.0.0.1'),
       pg19_from_tikvd_port: envNumber(env.PG19_SUB_PORT, tikvd_kind === 'docker' ? 5432 : pg_port)
     }
   }

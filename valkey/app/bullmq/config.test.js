@@ -98,5 +98,11 @@ describe('bullmq e2e config', () => {
     expect(localWithEnv.cfg.engine).toBe('valkey')
     expect(localWithEnv.cfg.start).toBe(true)
     expect(localWithEnv.conn.password).toBe('env-valkey-pass')
+
+    const flagOverDsn = targetResolve(
+      parse(['--dsn', 'valkey://:dsn-pass@10.0.0.9:6380', '--password', 'cli-pass']),
+      { ANYDB_VALKEY_PASSWORD: 'env-valkey-pass' }
+    )
+    expect(flagOverDsn.conn.password).toBe('cli-pass')
   })
 })

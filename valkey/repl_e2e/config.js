@@ -4,7 +4,9 @@
 // argument space without Docker, a daemon or a network. The runner supplies the
 // free-port allocator and the process environment.
 
-export const VALKEY_IMAGE = 'valkey/valkey:9.2.1',
+import { dsnParse } from '../../lib/daemon.js'
+
+export const VALKEY_IMAGE = 'valkey/valkey:9.2.2',
   CONTAINER_PRIMARY = 'anydb-repl-e2e-primary',
   CONTAINER_REPLICA = 'anydb-repl-e2e-replica'
 const DEFAULT_HOST = '127.0.0.1',
@@ -21,7 +23,9 @@ export const CFG_HOST = 0,
   CFG_BUILD = 5,
   CFG_JSON = 6,
   CFG_EXTERNAL = 7,
-  CFG_DSN = 8
+  CFG_DSN = 8,
+  CFG_ANNOUNCE_HOST = 9,
+  CFG_REPLICA_PEER_HOST = 10
 
 // Parses one TCP port argument, rejecting empty, fractional and out-of-range
 // values before any socket is opened.
@@ -68,8 +72,13 @@ export const cfgResolve = (value = {}, env = {}, free_port) => {
     external = dsn !== undefined,
     [dsn_host, dsn_port] = external ? dsnTargetParse(dsn) : [undefined, undefined],
     host = textPick(value.host, env.ANYDBD_HOST) ?? dsn_host ?? DEFAULT_HOST,
-    password = textPick(value.password, env.ANYDB_VALKEY_PASSWORD) ?? DEFAULT_PASSWORD,
+    fallback_password =
+      textPick(value.password, env.ANYDB_VALKEY_PASSWORD, env.ANYDB_PASSWORD) ?? DEFAULT_PASSWORD,
+    parsed = external ? dsnParse(dsn, { password: fallback_password }, 'valkey') : null,
+    password = textPick(value.password) ?? parsed?.password ?? fallback_password,
     config = textPick(value.config, env.ANYDB_CONFIG),
+    announce_host = textPick(value['announce-host'], env.ANYDB_REPL_ANNOUNCE_HOST) ?? host,
+    replica_peer_host = textPick(value['replica-peer-host'], env.ANYDB_REPLICA_PEER_HOST) ?? host,
     anydb_port =
       value.port !== undefined
         ? portParse('port', value.port)
@@ -93,7 +102,9 @@ export const cfgResolve = (value = {}, env = {}, free_port) => {
     value['no-build'] !== true,
     value.json === true,
     external,
-    dsn
+    dsn,
+    announce_host,
+    replica_peer_host
   ]
 }
 

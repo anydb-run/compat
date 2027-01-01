@@ -38,10 +38,16 @@ Options:
   --dml <n>         mixed DML operation budget (default 50000)
   --no-reconnect    skip the stop/start checkpoint recovery step
   --env <file>      environment file (default ../docker/.env)
-  --dsn <dsn>       external anydbd connection string; skips build and start
-  --host <host>     anydbd host (default ANYDBD_HOST or 127.0.0.1)
-  --port <port>     anydbd port (default ANYDBD_PORT or a free port)
-  --password <pass> login password (also ANYDB_PASSWORD / ANYDBD_PASSWORD)
+  --dsn <dsn>               external anydbd connection string; skips build and start
+  --host <host>             anydbd host (default ANYDBD_HOST or 127.0.0.1)
+  --port <port>             anydbd port (default ANYDBD_PORT or a free port)
+  --password <pass>         login password (also ANYDB_PG_PASSWORD / ANYDB_PASSWORD)
+  --pg19-host <host>        PostgreSQL 19 container host (default PG19_HOST or 127.0.0.1)
+  --pg19-port <port>        PostgreSQL 19 container port (default PG19_PORT or 15432)
+  --pg19-sub-host <host>    host anydbd uses to subscribe to pg19 (default PG19_SUB_HOST)
+  --pg19-sub-port <port>    port anydbd uses to subscribe to pg19 (default PG19_SUB_PORT)
+  --anydbd-sub-host <host>  host pg19 uses to subscribe to anydbd (default ANYDBD_SUB_HOST)
+  --anydbd-sub-port <port>  port pg19 uses to subscribe to anydbd (default ANYDBD_SUB_PORT)
   --bin <path>      anydbd binary (default anydb/target/debug/anydbd)
   --log <file>      anydbd log file for the zero-ERROR scan
   --config <dir>           anydbd directory containing node.nt (or ANYDB_CONFIG)
@@ -82,7 +88,13 @@ export const parse = (arg_li = Bun.argv.slice(2)) =>
       // A live E2E must not claim the default 5432 listener by accident, so
       // the shared default port is replaced with a free-port default below.
       host: { type: 'string' },
-      port: { type: 'string' }
+      port: { type: 'string' },
+      'pg19-host': { type: 'string' },
+      'pg19-port': { type: 'string' },
+      'pg19-sub-host': { type: 'string' },
+      'pg19-sub-port': { type: 'string' },
+      'anydbd-sub-host': { type: 'string' },
+      'anydbd-sub-port': { type: 'string' }
     },
     arg_li
   )
@@ -105,11 +117,18 @@ export const configResolve = async (argv) => {
   if (argv.dsn !== undefined) env.ANYDB_DSN = argv.dsn
   if (argv.host !== undefined) env.ANYDBD_HOST = argv.host
   if (argv.port !== undefined) env.ANYDBD_PORT = argv.port
+  if (argv['pg19-host'] !== undefined) env.PG19_HOST = argv['pg19-host']
+  if (argv['pg19-port'] !== undefined) env.PG19_PORT = argv['pg19-port']
+  if (argv['pg19-sub-host'] !== undefined) env.PG19_SUB_HOST = argv['pg19-sub-host']
+  if (argv['pg19-sub-port'] !== undefined) env.PG19_SUB_PORT = argv['pg19-sub-port']
+  if (argv['anydbd-sub-host'] !== undefined) env.ANYDBD_SUB_HOST = argv['anydbd-sub-host']
+  if (argv['anydbd-sub-port'] !== undefined) env.ANYDBD_SUB_PORT = argv['anydbd-sub-port']
   if (argv.log !== undefined) env.ANYDBD_LOG_FILE = argv.log
-  // --password beats ANYDB_POSTGRESQL_PASSWORD / ANYDB_PASSWORD, which beats
-  // ANYDBD_PASSWORD and the shared default; the daemon and every client DSN below share this value.
+  // --password beats ANYDB_PG_PASSWORD / ANYDB_POSTGRESQL_PASSWORD / ANYDB_PASSWORD,
+  // which beats ANYDBD_PASSWORD and the shared default.
   const password =
       argv.password ??
+      env.ANYDB_PG_PASSWORD ??
       env.ANYDB_POSTGRESQL_PASSWORD ??
       env.ANYDB_PASSWORD ??
       env.ANYDBD_PASSWORD ??
@@ -142,6 +161,7 @@ export const configResolve = async (argv) => {
   if (
     !external ||
     argv.password !== undefined ||
+    env.ANYDB_PG_PASSWORD !== undefined ||
     env.ANYDB_POSTGRESQL_PASSWORD !== undefined ||
     env.ANYDB_PASSWORD !== undefined
   )
@@ -261,7 +281,7 @@ const main = async () => {
 
     if (repl_run) {
       console.log(`anydbd : ${cfg.tikvd.kind} ${cfg.tikvd.host}:${cfg.tikvd.port}`)
-      console.log(`pg19     : docker ${cfg.pg_container} (127.0.0.1:${cfg.pg19.port})`)
+      console.log(`pg19     : docker ${cfg.pg_container} (${cfg.pg19.host}:${cfg.pg19.port})`)
       try {
         report.repl = await replRun(cfg)
         replReportPrint(report.repl)

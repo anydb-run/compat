@@ -658,4 +658,90 @@ describe('S3 batch report aggregation and fail-closed execution', () => {
       process.stderr.write = orig_stderr_write
     }
   })
+
+  test('executes --scope eco standalone and --scope all --eco via eco_clients runner', async () => {
+    let seen_eco_cfg = null,
+      suite_called = 0
+    const { res: eco_code, text: eco_text } = await captureStdout(() =>
+      main(
+        [
+          '--dsn',
+          's3://AKMOCK:SKMOCK@127.0.0.1:9010',
+          '--scope',
+          'eco',
+          '--eco-clients',
+          'rclone,aws',
+          '--json'
+        ],
+        {},
+        {
+          daemonEnsure: async () => ({ daemon: null }),
+          daemonStop: async () => {},
+          daemonSignalBind: () => () => {},
+          verifyS3Endpoint: async () => ({
+            status: 403,
+            request_id: 'req-0000-0000000000000001',
+            anydb: true
+          }),
+          runEcoClients: async (cfg) => {
+            seen_eco_cfg = cfg
+            return {
+              ok: true,
+              endpoint: cfg.endpoint,
+              clients: cfg.clients,
+              passed: 2,
+              failed: 0,
+              results: [
+                { client: 'rclone', ok: true, ms: 5, steps: ['mkdir', 'purge'] },
+                { client: 'aws', ok: true, ms: 6, steps: ['mb', 'rb'] }
+              ]
+            }
+          },
+          runSuite: async () => {
+            suite_called += 1
+            return {}
+          }
+        }
+      )
+    )
+    expect(eco_code).toBe(0)
+    expect(suite_called).toBe(0)
+    expect(seen_eco_cfg.clients).toEqual(['rclone', 'aws'])
+    const eco_summary = JSON.parse(eco_text)
+    expect(eco_summary.scope).toBe('eco')
+    expect(eco_summary.passed).toBe(2)
+    expect(eco_summary.failed).toBe(0)
+
+    const all_code = await main(
+      ['--dsn', 's3://AKMOCK:SKMOCK@127.0.0.1:9010', '--scope', 'all', '--eco', '--json'],
+      {},
+      {
+        daemonEnsure: async () => ({ daemon: null }),
+        daemonStop: async () => {},
+        daemonSignalBind: () => () => {},
+        manifestSummary: () => ({
+          implemented: { total: 458, run: 1, blocked: 0, by_group: {} }
+        }),
+        runSuite: async ({ endpoint }) => ({
+          scope: 'all',
+          endpoint,
+          expected: 1,
+          executed: 1,
+          passed: 1,
+          failed: 0,
+          skipped: 0,
+          reconciled: true,
+          identity: { anydb: true },
+          results: [{ group: 'bucket', name: 'list_buckets', ok: true, ms: 1 }]
+        }),
+        runEcoClients: async () => ({
+          ok: true,
+          passed: 1,
+          failed: 0,
+          results: [{ client: 'rclone', ok: true, ms: 2, steps: ['mkdir'] }]
+        })
+      }
+    )
+    expect(all_code).toBe(0)
+  })
 })

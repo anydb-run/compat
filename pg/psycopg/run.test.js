@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { dsnBuild, dsnEndpoint } from '../../lib/daemon.js'
-import { configResolve, parse, psycopgDir } from './run.js'
+import { configResolve, parse, psycopgDir, suiteDsn } from './run.js'
 
 const configOf = (arg_li, env = {}) => configResolve(parse(arg_li), env)
 
@@ -72,9 +72,18 @@ describe('psycopg runner arguments', () => {
     })
   })
 
-  test('--password overrides ANYDB_PASSWORD and the default', () => {
+  test('--password overrides --dsn, ANYDB_PG_PASSWORD, and ANYDB_PASSWORD', () => {
     expect(configOf(['--password', 'flag-pw'], { ANYDB_PASSWORD: 'env-pw' }).password).toBe(
       'flag-pw'
+    )
+    expect(configOf([], { ANYDB_PG_PASSWORD: 'pg-env-pw' }).password).toBe('pg-env-pw')
+    const overridden = configOf(
+      ['--dsn', 'postgresql://alice:dsn-pw@db.example.com:6543/app', '--password', 'flag-pw'],
+      { ANYDB_PG_PASSWORD: 'pg-env-pw' }
+    )
+    expect(overridden.password).toBe('flag-pw')
+    expect(suiteDsn(overridden, 'flag-pw')).toBe(
+      'postgresql://alice:flag-pw@db.example.com:6543/app'
     )
     expect(configOf([], { ANYDB_PASSWORD: 'env-pw' }).password).toBe('env-pw')
   })

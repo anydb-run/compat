@@ -111,6 +111,11 @@ export const dsnUriBuild = (dsn, dbname, fallback = {}) => {
   if (dsnUriCheck(dsn)) {
     const url = new URL(dsn)
     url.pathname = '/' + encodeURIComponent(dbname)
+    if (fallback.override_password !== undefined) {
+      url.password = fallback.override_password
+    } else if (!url.password && fallback.password !== undefined) {
+      url.password = fallback.password
+    }
     return url.toString()
   }
   const field = dsnParse(dsn, {
@@ -119,10 +124,11 @@ export const dsnUriBuild = (dsn, dbname, fallback = {}) => {
       user: fallback.user ?? DEFAULT_USER,
       password: fallback.password ?? DEFAULT_PASSWORD
     }),
+    password = fallback.override_password ?? field.password,
     sslmode = /(^|\s)sslmode\s*=\s*'?([A-Za-z0-9_-]+)'?/.exec(dsn)?.[2]
   return (
     `postgres://${encodeURIComponent(field.user)}:` +
-    `${encodeURIComponent(field.password)}@${field.host}:${field.port}/` +
+    `${encodeURIComponent(password)}@${field.host}:${field.port}/` +
     `${encodeURIComponent(dbname)}?sslmode=${sslmode ?? 'prefer'}`
   )
 }
@@ -132,19 +138,37 @@ export const configResolve = (opt, env = process.env) => {
   const cfg = daemonConfigResolve(opt, env),
     dbname = dbNameCheck(opt.dbname ?? DEFAULT_DB_NAME),
     admin_db = opt.db ?? (cfg.external ? 'postgres' : DEFAULT_DB),
+    fallback_password =
+      opt.password ??
+      env.ANYDB_PG_PASSWORD ??
+      env.ANYDB_POSTGRESQL_PASSWORD ??
+      env.ANYDB_PASSWORD ??
+      cfg.password,
+    parsed = cfg.external
+      ? dsnParse(cfg.dsn, {
+          host: cfg.host,
+          port: cfg.port,
+          user: opt.user ?? DEFAULT_USER,
+          password: fallback_password
+        })
+      : null,
+    user = parsed?.user ?? opt.user ?? DEFAULT_USER,
+    password = opt.password ?? parsed?.password ?? fallback_password,
     fallback = {
       host: cfg.host,
       port: cfg.port,
-      user: opt.user ?? DEFAULT_USER,
-      password: cfg.password
+      user,
+      password: fallback_password,
+      ...(opt.password !== undefined ? { override_password: opt.password } : {})
     },
     admin_dsn = cfg.external ? dsnUriBuild(cfg.dsn, admin_db, fallback) : undefined,
     cli = opt['prisma-cli'] ?? env.UMAMI_PRISMA_CLI ?? PRISMA_CLI_PATH
   return {
     ...cfg,
+    password,
     dbname,
     admin_db,
-    user: opt.user ?? DEFAULT_USER,
+    user,
     admin_dsn,
     target_dsn: cfg.external ? dsnUriBuild(cfg.dsn, dbname, fallback) : undefined,
     cli,

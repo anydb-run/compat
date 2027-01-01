@@ -69,10 +69,17 @@ describe('pgjdbc run configuration', () => {
     })
   })
 
-  test('--password overrides ANYDB_PASSWORD and the default', () => {
+  test('--password overrides --dsn and ANYDB_PG_PASSWORD / ANYDB_PASSWORD', () => {
     expect(configOf(['--password', 'flag-pw'], { ANYDB_PASSWORD: 'env-pw' }).password).toBe(
       'flag-pw'
     )
+    expect(configOf([], { ANYDB_PG_PASSWORD: 'pg-env-pw' }).password).toBe('pg-env-pw')
+    expect(
+      configOf(
+        ['--dsn', 'postgresql://alice:dsn-pw@db.example.com:6543/app', '--password', 'flag-pw'],
+        { ANYDB_PG_PASSWORD: 'pg-env-pw' }
+      ).password
+    ).toBe('flag-pw')
     expect(configOf([], { ANYDB_PASSWORD: 'env-pw' }).password).toBe('env-pw')
     expect(configOf([]).password).toBe(DEFAULT_PASSWORD)
   })

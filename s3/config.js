@@ -27,7 +27,7 @@ export const S3_ENGINE = 's3',
   DEFAULT_REQUEST_TIMEOUT_MS = 30_000,
   DEFAULT_CASE_TIMEOUT_MS = 60_000,
   MAX_TIMER_MS = 2_147_483_647,
-  SCOPE_LI = ['all', 'manifest', 'bucket', 'object', 'multipart', 'auth', 'policy'],
+  SCOPE_LI = ['all', 'manifest', 'eco', 'bucket', 'object', 'multipart', 'auth', 'policy'],
   EMPTY_SHA256 = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
   S3_BASE_OPTION = {
     engine: { type: 'string', default: S3_ENGINE },
