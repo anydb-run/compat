@@ -6,6 +6,7 @@
 // membership reconfiguration, and stateless compactor restarts, then feeds
 // all observations into `WriteLedger` and `assertClusterRun`.
 
+import { lstatSync } from 'node:fs'
 import { WriteLedger, namespaceCreate, scopedKey, sha256Hex } from './ledger.js'
 import { assertClusterRun } from './verifier.js'
 
@@ -181,10 +182,44 @@ const sameMemberSet = (left, right) => {
   return a.every((val, idx) => val === b[idx])
 }
 
+const hasLocalAdminUds = (driver, nodeId, methodName) => {
+  if (driver?.mode !== 'local') return false
+  if (typeof driver?.[methodName] !== 'function') return false
+  const spec = typeof driver.getSpec === 'function' ? driver.getSpec(nodeId) : null
+  if (!spec?.adminUds) return false
+  try {
+    lstatSync(spec.adminUds)
+    return true
+  } catch (err) {
+    if (err?.code === 'ENOENT' || err?.code === 'ENOTDIR') {
+      return false
+    }
+    throw err
+  }
+}
+
+const readWitnessStatus = (driver, nodeId) =>
+  hasLocalAdminUds(driver, nodeId, 'adminUdsWitnessStatus')
+    ? driver.adminUdsWitnessStatus(nodeId)
+    : driver.witnessStatus(nodeId)
+
+const addWitnessCandidate = (driver, nodeId, candidateId, addr) =>
+  hasLocalAdminUds(driver, nodeId, 'adminUdsWitnessAddCandidate')
+    ? driver.adminUdsWitnessAddCandidate(nodeId, candidateId, addr)
+    : driver.witnessAddCandidate(nodeId, candidateId, addr)
+
+const isRetryableReconfigErr = (err, usedUds) => {
+  const msg = err?.message ?? ''
+  if (usedUds) {
+    return msg.includes('witness begin_reconfig')
+  }
+  return msg.includes('HTTP 400')
+}
+
 const waitForWitnessMembers = async (driver, nodeId, expectedMembers, timeoutMs = 15_000) => {
   const deadline = Date.now() + timeoutMs
   for (;;) {
-    const st = await driver.witnessStatus(nodeId)
+    const st = await readWitnessStatus(driver, nodeId)
     if (Array.isArray(st?.member_li) && sameMemberSet(st.member_li, expectedMembers)) {
       return st
     }
@@ -206,11 +241,13 @@ const witnessBeginReconfigWithRetry = async (
 ) => {
   const deadline = Date.now() + timeoutMs
   for (;;) {
+    const useUds = hasLocalAdminUds(driver, nodeId, 'adminUdsWitnessBeginReconfig')
     try {
-      return await driver.witnessBeginReconfig(nodeId, voters, candidates)
+      return useUds
+        ? await driver.adminUdsWitnessBeginReconfig(nodeId, voters, candidates)
+        : await driver.witnessBeginReconfig(nodeId, voters, candidates)
     } catch (err) {
-      const msg = err?.message ?? ''
-      if (Date.now() >= deadline || !msg.includes('HTTP 400')) {
+      if (Date.now() >= deadline || !isRetryableReconfigErr(err, useUds)) {
         throw err
       }
       await driver.sleepFn(100)
@@ -222,7 +259,7 @@ const witnessBeginReconfigWithRetry = async (
 export const sampleThreePartyConsensus = async (driver, stepIdx, consensusSamples) => {
   const active = driver.runningNodes().slice(0, 3)
   for (const node of active) {
-    const st = await driver.witnessStatus(node.nodeId)
+    const st = await readWitnessStatus(driver, node.nodeId)
     if (!st || typeof st !== 'object') {
       throw new Error(`invalid witness status from node ${node.nodeId}`)
     }
@@ -587,7 +624,8 @@ const executeFaultRound = async ({
         reduced = all_ids.slice(0, all_ids.length - 1)
       await witnessBeginReconfigWithRetry(driver, leader.nodeId, reduced, [])
       await waitForWitnessMembers(driver, leader.nodeId, reduced)
-      await driver.witnessAddCandidate(
+      await addWitnessCandidate(
+        driver,
         leader.nodeId,
         candidate.nodeId,
         `${candidate.bindIp}:${candidate.witnessPort}`

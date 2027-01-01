@@ -1,8 +1,18 @@
 import { describe, expect, test } from 'bun:test'
-import { existsSync, writeFileSync, writeSync } from 'node:fs'
+import { randomBytes } from 'node:crypto'
+import { chmodSync, existsSync, rmSync, writeFileSync, writeSync } from 'node:fs'
 import { createServer } from 'node:net'
 import { runChaosDrill, sampleThreePartyConsensus } from './chaos.js'
-import { ClusterDriver } from './driver.js'
+import {
+  ADMIN_CHALLENGE_NONCE_LEN,
+  ClusterDriver,
+  UDS_FRAME_LEN_PREFIX_BYTE,
+  decodeAdminUdsRequest,
+  decodeUdsFrameLen,
+  encodeAdminUdsChallenge,
+  encodeAdminUdsResponse,
+  encodeUdsFrame
+} from './driver.js'
 import {
   bytesEqual,
   compareBytes,
@@ -1181,5 +1191,407 @@ describe('ClusterDriver and chaos 100-round state machine', () => {
     } finally {
       await driver.cleanup()
     }
+  })
+})
+
+const startMockAdminUdsServer = async (spec, state, onRequest) => {
+  const sockPath = spec.adminUds,
+    sockets = new Set()
+  rmSync(sockPath, { force: true })
+  const server = createServer((conn) => {
+    sockets.add(conn)
+    conn.on('close', () => sockets.delete(conn))
+    const nonce = randomBytes(ADMIN_CHALLENGE_NONCE_LEN),
+      tsMs = BigInt(Date.now())
+    conn.write(encodeUdsFrame(encodeAdminUdsChallenge({ nonce, ts_ms: tsMs })))
+
+    let buf = Buffer.alloc(0)
+    conn.on('data', (chunk) => {
+      buf = Buffer.concat([buf, Buffer.from(chunk)])
+      if (buf.length < UDS_FRAME_LEN_PREFIX_BYTE) return
+      const len = decodeUdsFrameLen(buf.subarray(0, UDS_FRAME_LEN_PREFIX_BYTE))
+      if (buf.length < UDS_FRAME_LEN_PREFIX_BYTE + len) return
+      const req = decodeAdminUdsRequest(
+        buf.subarray(UDS_FRAME_LEN_PREFIX_BYTE, UDS_FRAME_LEN_PREFIX_BYTE + len)
+      )
+      onRequest?.(spec.nodeId, req)
+
+      let reply
+      if (req.kind === 'WitnessStatus') {
+        const override = state.statusOverrideByNode?.get(spec.nodeId)
+        reply = {
+          ok: true,
+          message: JSON.stringify(
+            override ?? {
+              self_id: spec.nodeId,
+              local_addr: `${spec.bindIp}:${spec.witnessPort}`,
+              member_li: state.members,
+              comm_peer_li: state.members,
+              fenced: false,
+              committed_slot: state.watermark === 0 ? null : state.watermark,
+              term: state.term,
+              member_epoch: state.memberEpoch
+            }
+          ),
+          api_token: null
+        }
+      } else if (req.kind === 'WitnessAddCandidate') {
+        reply = { ok: true, message: 'candidate added', api_token: null }
+      } else if (req.kind === 'WitnessBeginReconfig') {
+        if (state.failFirstBeginReconfig && !state.retriedOnce) {
+          state.retriedOnce = true
+          reply = {
+            ok: false,
+            message: 'witness begin_reconfig failed: waiting for candidate catchup',
+            api_token: null
+          }
+        } else {
+          state.members = [...req.voters]
+          state.memberEpoch += 1
+          reply = { ok: true, message: 'reconfiguration started', api_token: null }
+        }
+      } else {
+        reply = { ok: false, message: `unsupported ${req.kind}`, api_token: null }
+      }
+      conn.write(encodeUdsFrame(encodeAdminUdsResponse(reply)))
+      conn.end()
+    })
+  })
+  await new Promise((resolve) => server.listen(sockPath, resolve))
+  chmodSync(sockPath, 0o600)
+  let closed = false
+  return {
+    sockPath,
+    close: () => {
+      if (closed) return Promise.resolve()
+      closed = true
+      for (const s of sockets) s.destroy()
+      return new Promise((resolve) => {
+        server.close(() => {
+          rmSync(sockPath, { force: true })
+          resolve()
+        })
+      })
+    }
+  }
+}
+
+describe('chaos witness channel routing (local Admin UDS vs HTTP Bearer)', () => {
+  test('local mode prefers 0600 Admin UDS for consensus sampling and scale_out_in without HTTP fallback', async () => {
+    const topology = createClusterTopology({
+      nodeCount: 3,
+      compactorCount: 0,
+      writeFiles: true
+    })
+    const state = {
+      members: [1, 2, 3],
+      term: 3,
+      memberEpoch: 1,
+      watermark: 12,
+      failFirstBeginReconfig: true,
+      retriedOnce: false,
+      statusOverrideByNode: new Map()
+    }
+    const udsReqs = [],
+      httpWitnessCalls = [],
+      kv = new Map()
+    let currentGen = 1
+    const servers = await Promise.all(
+      topology.nodes.map((spec) =>
+        startMockAdminUdsServer(spec, state, (nodeId, req) => {
+          udsReqs.push({ nodeId, kind: req.kind })
+        })
+      )
+    )
+
+    const driver = new ClusterDriver({
+      topology,
+      mode: 'local',
+      spawnFn: () => {
+        let resolve_exit
+        const exited = new Promise((resolve) => {
+          resolve_exit = resolve
+        })
+        return {
+          kill() {
+            resolve_exit(0)
+          },
+          exited
+        }
+      },
+      pgQueryFn: async () => {
+        throw new Error('PG token minting must not be called when local Admin UDS is active')
+      },
+      fetchFn: async (url) => {
+        const parsed = new URL(url)
+        if (parsed.pathname === '/healthz' || parsed.pathname === '/livez') {
+          return new Response('ok\n', { status: 200 })
+        }
+        httpWitnessCalls.push(parsed.pathname)
+        throw new Error(`unexpected HTTP call ${parsed.pathname} in local Admin UDS mode`)
+      },
+      sleepFn: async () => {},
+      dataPlane: {
+        async advanceOwner({ generation }) {
+          currentGen = generation
+        },
+        async write({ key, value, generation, seq }) {
+          kv.set(keyToHex(key), toBytes(value))
+          state.watermark = Math.max(state.watermark + 1, seq)
+          return { ok: true, generation, commitWatermark: state.watermark, ackPosition: seq }
+        },
+        async readPoint({ key }) {
+          const val = kv.get(keyToHex(key)) ?? null
+          return { present: val !== null, value: val ? new Uint8Array(val) : null }
+        },
+        async scanPrefix({ prefix }) {
+          const p_bytes = toBytes(prefix),
+            hits = []
+          for (const [k_hex, val] of kv.entries()) {
+            const k_bytes = hexToBytes(k_hex)
+            if (hasBytePrefix(k_bytes, p_bytes)) {
+              hits.push({ key: k_bytes, value: new Uint8Array(val) })
+            }
+          }
+          hits.sort((a, b) => compareBytes(a.key, b.key))
+          return hits
+        },
+        async readFenceState() {
+          return { id: 'active', gen: currentGen, watermark: state.watermark }
+        }
+      }
+    })
+
+    try {
+      await driver.startAll({ waitReady: true })
+
+      // Consensus sampling uses 0600 Admin UDS directly on all 3 nodes.
+      const samples = []
+      await sampleThreePartyConsensus(driver, 1, samples)
+      expect(samples).toHaveLength(3)
+      expect(samples.map((s) => s.nodeId)).toEqual([1, 2, 3])
+      expect(samples[0].term).toBe(3)
+      expect(samples[0].memberEpoch).toBe(1)
+      expect(samples[0].ownerGen).toBe(1)
+      expect(httpWitnessCalls).toEqual([])
+      expect(udsReqs.map((r) => r.kind)).toEqual(['WitnessStatus', 'WitnessStatus', 'WitnessStatus'])
+
+      // Full scale_out_in round exercises UDS reconfig retry, add-candidate, and consensus sampling.
+      udsReqs.length = 0
+      const { report, verification } = await runChaosDrill({
+        driver,
+        roundsPerFault: 1,
+        scenarios: ['scale_out_in'],
+        seed: 5
+      })
+      expect(verification.ok).toBe(true)
+      expect(httpWitnessCalls).toEqual([])
+      expect(state.retriedOnce).toBe(true)
+      expect(state.memberEpoch).toBe(3)
+      expect(report.consensusSamples.at(-1).memberEpoch).toBe(3)
+      expect(udsReqs.some((r) => r.kind === 'WitnessBeginReconfig')).toBe(true)
+      expect(udsReqs.some((r) => r.kind === 'WitnessAddCandidate')).toBe(true)
+
+      // Fail-closed: missing required `term` over Admin UDS rejects instead of fabricating defaults.
+      await driver.startAll({ waitReady: true })
+      state.statusOverrideByNode.set(1, {
+        self_id: 1,
+        local_addr: '127.0.0.1:29104',
+        member_li: [1, 2, 3],
+        comm_peer_li: [1, 2, 3],
+        fenced: false,
+        committed_slot: 1,
+        member_epoch: 3
+      })
+      await expect(sampleThreePartyConsensus(driver, 2, [])).rejects.toThrow('missing numeric term')
+      state.statusOverrideByNode.delete(1)
+
+      // Fail-closed: relaxed 0644 socket mode must error rather than falling back to HTTP.
+      chmodSync(topology.nodes[0].adminUds, 0o644)
+      await expect(sampleThreePartyConsensus(driver, 3, [])).rejects.toThrow(
+        'must keep 0600 permissions'
+      )
+      expect(httpWitnessCalls).toEqual([])
+    } finally {
+      await Promise.all(servers.map((s) => s.close()))
+      await driver.cleanup()
+    }
+    expect(existsSync(topology.rootDir)).toBe(false)
+  })
+
+  test('non-local docker mode and local without UDS use HTTP Bearer witness plane and fail closed without endpoints', async () => {
+    const topology = createClusterTopology({
+      nodeCount: 3,
+      compactorCount: 0,
+      writeFiles: true
+    })
+    const state = {
+      members: [1, 2, 3],
+      term: 4,
+      memberEpoch: 2,
+      watermark: 20,
+      failFirstBeginReconfig: false,
+      retriedOnce: false
+    }
+    const udsReqs = [],
+      httpWitnessCalls = [],
+      kv = new Map()
+    let currentGen = 1
+    const servers = await Promise.all(
+      topology.nodes.map((spec) =>
+        startMockAdminUdsServer(spec, state, (nodeId, req) => {
+          udsReqs.push({ nodeId, kind: req.kind })
+        })
+      )
+    )
+
+    const driver = new ClusterDriver({
+      topology,
+      mode: 'docker',
+      adminToken: 'adb1.docker-bearer',
+      execSyncFn: () => ({ exitCode: 0, stdout: Buffer.from(''), stderr: Buffer.from('') }),
+      fetchFn: async (url, init = {}) => {
+        const parsed = new URL(url)
+        if (parsed.pathname === '/healthz' || parsed.pathname === '/livez') {
+          return new Response('ok\n', { status: 200 })
+        }
+        if (init.headers?.authorization !== 'Bearer adb1.docker-bearer') {
+          return new Response(JSON.stringify({ error: 'unauthorized' }), {
+            status: 401,
+            headers: { 'content-type': 'application/json' }
+          })
+        }
+        const spec = topology.nodes.find((n) => n.adminPort === Number(parsed.port))
+        httpWitnessCalls.push(parsed.pathname)
+        if (parsed.pathname === '/api/v1/witness/status') {
+          return new Response(
+            JSON.stringify({
+              self_id: spec.nodeId,
+              local_addr: `${spec.bindIp}:${spec.witnessPort}`,
+              member_li: state.members,
+              comm_peer_li: state.members,
+              fenced: false,
+              committed_slot: state.watermark,
+              term: state.term,
+              member_epoch: state.memberEpoch
+            }),
+            { status: 200, headers: { 'content-type': 'application/json' } }
+          )
+        }
+        const body = JSON.parse(init.body ?? '{}')
+        if (parsed.pathname === '/api/v1/witness/begin-reconfig') {
+          state.members = [...body.voters]
+          state.memberEpoch += 1
+        }
+        return new Response(JSON.stringify({ ok: true }), {
+          status: 200,
+          headers: { 'content-type': 'application/json' }
+        })
+      },
+      sleepFn: async () => {},
+      dataPlane: {
+        async advanceOwner({ generation }) {
+          currentGen = generation
+        },
+        async write({ key, value, generation, seq }) {
+          kv.set(keyToHex(key), toBytes(value))
+          state.watermark = Math.max(state.watermark + 1, seq)
+          return { ok: true, generation, commitWatermark: state.watermark, ackPosition: seq }
+        },
+        async readPoint({ key }) {
+          const val = kv.get(keyToHex(key)) ?? null
+          return { present: val !== null, value: val ? new Uint8Array(val) : null }
+        },
+        async scanPrefix({ prefix }) {
+          const p_bytes = toBytes(prefix),
+            hits = []
+          for (const [k_hex, val] of kv.entries()) {
+            const k_bytes = hexToBytes(k_hex)
+            if (hasBytePrefix(k_bytes, p_bytes)) {
+              hits.push({ key: k_bytes, value: new Uint8Array(val) })
+            }
+          }
+          hits.sort((a, b) => compareBytes(a.key, b.key))
+          return hits
+        },
+        async readFenceState() {
+          return { id: 'active', gen: currentGen, watermark: state.watermark }
+        }
+      }
+    })
+
+    try {
+      await driver.startAll({ waitReady: true })
+
+      // Even with 0600 UDS sockets present on host, docker mode stays on HTTP Bearer.
+      const { report, verification } = await runChaosDrill({
+        driver,
+        roundsPerFault: 1,
+        scenarios: ['scale_out_in'],
+        seed: 9
+      })
+      expect(verification.ok).toBe(true)
+      expect(udsReqs).toEqual([])
+      expect(httpWitnessCalls).toContain('/api/v1/witness/begin-reconfig')
+      expect(httpWitnessCalls).toContain('/api/v1/witness/add-candidate')
+      expect(httpWitnessCalls).toContain('/api/v1/witness/status')
+      expect(report.consensusSamples.at(-1).memberEpoch).toBe(4)
+
+      // Local mode without UDS sockets uses explicit HTTP Bearer when configured,
+      // and fails closed if neither UDS nor HTTP/PG endpoint is reachable.
+      await Promise.all(servers.map((s) => s.close()))
+      const makeMockSpawn = () => () => {
+        let resolve_exit
+        const exited = new Promise((resolve) => {
+          resolve_exit = resolve
+        })
+        return {
+          kill() {
+            resolve_exit(0)
+          },
+          exited
+        }
+      }
+      const localHttpOnly = new ClusterDriver({
+        topology,
+        mode: 'local',
+        adminToken: 'adb1.docker-bearer',
+        spawnFn: makeMockSpawn(),
+        fetchFn: driver.fetchFn,
+        sleepFn: async () => {}
+      })
+      try {
+        await localHttpOnly.startNode(1, { waitReady: true })
+        const localSamples = []
+        await sampleThreePartyConsensus(localHttpOnly, 1, localSamples)
+        expect(localSamples).toHaveLength(1)
+        expect(localSamples[0].term).toBe(4)
+      } finally {
+        await localHttpOnly.stopAllGraceful()
+      }
+
+      const unconfiguredDriver = new ClusterDriver({
+        topology,
+        mode: 'local',
+        spawnFn: makeMockSpawn(),
+        fetchFn: async () => new Response('ok\n', { status: 200 }),
+        pgQueryFn: async () => {
+          throw new Error('PG unreachable')
+        },
+        sleepFn: async () => {}
+      })
+      try {
+        await unconfiguredDriver.startNode(1, { waitReady: true })
+        await expect(sampleThreePartyConsensus(unconfiguredDriver, 1, [])).rejects.toThrow(
+          'PG unreachable'
+        )
+      } finally {
+        await unconfiguredDriver.stopAllGraceful()
+      }
+    } finally {
+      await Promise.all(servers.map((s) => s.close()))
+      await driver.cleanup()
+    }
+    expect(existsSync(topology.rootDir)).toBe(false)
   })
 })
