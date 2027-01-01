@@ -1374,7 +1374,11 @@ describe('chaos witness channel routing (local Admin UDS vs HTTP Bearer)', () =>
       expect(samples[0].memberEpoch).toBe(1)
       expect(samples[0].ownerGen).toBe(1)
       expect(httpWitnessCalls).toEqual([])
-      expect(udsReqs.map((r) => r.kind)).toEqual(['WitnessStatus', 'WitnessStatus', 'WitnessStatus'])
+      expect(udsReqs.map((r) => r.kind)).toEqual([
+        'WitnessStatus',
+        'WitnessStatus',
+        'WitnessStatus'
+      ])
 
       // Full scale_out_in round exercises UDS reconfig retry, add-candidate, and consensus sampling.
       udsReqs.length = 0
