@@ -323,6 +323,218 @@ describe('S3 client timeouts, cleanup pagination, and suite failure diagnostics'
     }
   })
 
+  test('purgeBucket skips ?policy and ?publicAccessBlock unless tracked, and clears tracking on 204/404 delete', async () => {
+    const req_li = [],
+      emptied = new Set()
+
+    const server = Bun.serve({
+      hostname: '127.0.0.1',
+      port: 0,
+      fetch(req) {
+        const url = new URL(req.url),
+          bucket = url.pathname.split('/')[1]
+        req_li.push(`${req.method} ${url.pathname}${url.search}`)
+
+        if (req.method === 'PUT' && url.pathname === `/${bucket}`) {
+          if (url.searchParams.has('policy')) return new Response('', { status: 204 })
+          return new Response('', { status: 200 })
+        }
+        if (req.method === 'GET' && url.searchParams.has('uploads')) {
+          return new Response(
+            '<ListMultipartUploadsResult><IsTruncated>false</IsTruncated></ListMultipartUploadsResult>',
+            { status: 200 }
+          )
+        }
+        if (req.method === 'GET' && url.searchParams.has('versions')) {
+          emptied.add(bucket)
+          return new Response(
+            '<ListVersionsResult><IsTruncated>false</IsTruncated></ListVersionsResult>',
+            { status: 200 }
+          )
+        }
+        if (req.method === 'DELETE' && url.pathname === `/${bucket}`) {
+          if (url.searchParams.has('policy') || url.searchParams.has('publicAccessBlock')) {
+            return new Response('', { status: 204 })
+          }
+          if (!emptied.has(bucket) && bucket !== 'bkt-404') {
+            return new Response('<Error><Code>BucketNotEmpty</Code></Error>', { status: 409 })
+          }
+          return new Response('', { status: bucket === 'bkt-404' ? 404 : 204 })
+        }
+        return new Response('', { status: 200 })
+      }
+    })
+
+    try {
+      const client = new S3Client({
+        endpoint: `http://127.0.0.1:${server.port}`,
+        access_key: 'AKTEST',
+        secret_key: 'SKTEST'
+      })
+
+      // Non-mutating reads, unrelated subresources, and object keys must not mark buckets.
+      await client.request({ method: 'GET', path: encodeS3Path('bkt-plain', undefined, 'policy') })
+      await client.request({
+        method: 'GET',
+        path: encodeS3Path('bkt-plain', undefined, 'publicAccessBlock')
+      })
+      await client.request({
+        method: 'PUT',
+        path: encodeS3Path('bkt-plain', undefined, 'policyStatus'),
+        body: '{}'
+      })
+      await client.request({
+        method: 'PUT',
+        path: encodeS3Path('bkt-plain', 'obj.txt', 'policy'),
+        body: '{}'
+      })
+      expect(client.policyBuckets.has('bkt-plain')).toBe(false)
+      expect(client.pabBuckets.has('bkt-plain')).toBe(false)
+
+      req_li.length = 0
+      await client.purgeBucket('bkt-plain')
+      expect(req_li).toEqual([
+        'DELETE /bkt-plain',
+        'GET /bkt-plain?uploads',
+        'GET /bkt-plain?versions',
+        'DELETE /bkt-plain'
+      ])
+
+      // Bucket with ?policy deletes only ?policy and clears tracking after final delete.
+      await client.request({
+        method: 'PUT',
+        path: encodeS3Path('bkt-pol', undefined, 'policy'),
+        body: '{}'
+      })
+      expect(client.policyBuckets.has('bkt-pol')).toBe(true)
+      expect(client.pabBuckets.has('bkt-pol')).toBe(false)
+      req_li.length = 0
+      await client.purgeBucket('bkt-pol')
+      expect(req_li).toEqual([
+        'DELETE /bkt-pol',
+        'DELETE /bkt-pol?policy',
+        'GET /bkt-pol?uploads',
+        'GET /bkt-pol?versions',
+        'DELETE /bkt-pol'
+      ])
+      expect(client.policyBuckets.has('bkt-pol')).toBe(false)
+
+      // Bucket with ?publicAccessBlock deletes only ?publicAccessBlock and clears tracking.
+      await client.request({
+        method: 'PUT',
+        path: encodeS3Path('bkt-pab', undefined, 'publicAccessBlock'),
+        body: '<PublicAccessBlockConfiguration/>'
+      })
+      expect(client.pabBuckets.has('bkt-pab')).toBe(true)
+      req_li.length = 0
+      await client.purgeBucket('bkt-pab')
+      expect(req_li).toEqual([
+        'DELETE /bkt-pab',
+        'DELETE /bkt-pab?publicAccessBlock',
+        'GET /bkt-pab?uploads',
+        'GET /bkt-pab?versions',
+        'DELETE /bkt-pab'
+      ])
+      expect(client.pabBuckets.has('bkt-pab')).toBe(false)
+
+      // Fast 404 bucket delete also clears both tracking sets.
+      await client.request({
+        method: 'PUT',
+        path: encodeS3Path('bkt-404', undefined, 'policy'),
+        body: '{}'
+      })
+      await client.request({
+        method: 'PUT',
+        path: encodeS3Path('bkt-404', undefined, 'publicAccessBlock'),
+        body: '<PublicAccessBlockConfiguration/>'
+      })
+      await client.purgeBucket('bkt-404')
+      expect(client.policyBuckets.has('bkt-404')).toBe(false)
+      expect(client.pabBuckets.has('bkt-404')).toBe(false)
+    } finally {
+      server.stop(true)
+    }
+  })
+
+  test('purgeBucket falls back to deleting ?policy and ?publicAccessBlock once when final DELETE returns 403', async () => {
+    const req_li = [],
+      cleared_pol = new Set(),
+      cleared_pab = new Set()
+
+    const server = Bun.serve({
+      hostname: '127.0.0.1',
+      port: 0,
+      fetch(req) {
+        const url = new URL(req.url),
+          bucket = url.pathname.split('/')[1]
+        req_li.push(`${req.method} ${url.pathname}${url.search}`)
+
+        if (req.method === 'GET' && url.searchParams.has('uploads')) {
+          return new Response(
+            '<ListMultipartUploadsResult><IsTruncated>false</IsTruncated></ListMultipartUploadsResult>',
+            { status: 200 }
+          )
+        }
+        if (req.method === 'GET' && url.searchParams.has('versions')) {
+          return new Response(
+            '<ListVersionsResult><IsTruncated>false</IsTruncated></ListVersionsResult>',
+            { status: 200 }
+          )
+        }
+        if (req.method === 'DELETE' && url.pathname === `/${bucket}`) {
+          if (url.searchParams.has('policy')) {
+            cleared_pol.add(bucket)
+            return new Response('', { status: 204 })
+          }
+          if (url.searchParams.has('publicAccessBlock')) {
+            cleared_pab.add(bucket)
+            return new Response('', { status: 204 })
+          }
+          if (bucket === 'bkt-403-recover' && cleared_pol.has(bucket) && cleared_pab.has(bucket)) {
+            return new Response('', { status: 204 })
+          }
+          return new Response('<Error><Code>AccessDenied</Code></Error>', { status: 403 })
+        }
+        return new Response('', { status: 404 })
+      }
+    })
+
+    try {
+      const client = new S3Client({
+        endpoint: `http://127.0.0.1:${server.port}`,
+        access_key: 'AKTEST',
+        secret_key: 'SKTEST'
+      })
+
+      await client.purgeBucket('bkt-403-recover')
+      expect(req_li).toEqual([
+        'DELETE /bkt-403-recover',
+        'GET /bkt-403-recover?uploads',
+        'GET /bkt-403-recover?versions',
+        'DELETE /bkt-403-recover',
+        'DELETE /bkt-403-recover?policy',
+        'DELETE /bkt-403-recover?publicAccessBlock',
+        'DELETE /bkt-403-recover'
+      ])
+
+      req_li.length = 0
+      await expect(client.purgeBucket('bkt-403-stuck')).rejects.toThrow(
+        'DELETE bkt-403-stuck failed during cleanup (403)'
+      )
+      expect(req_li).toEqual([
+        'DELETE /bkt-403-stuck',
+        'GET /bkt-403-stuck?uploads',
+        'GET /bkt-403-stuck?versions',
+        'DELETE /bkt-403-stuck',
+        'DELETE /bkt-403-stuck?policy',
+        'DELETE /bkt-403-stuck?publicAccessBlock',
+        'DELETE /bkt-403-stuck'
+      ])
+    } finally {
+      server.stop(true)
+    }
+  })
+
   test('runSuite isolates case timeouts/cleanup failures and writes stderr progress separately from --json stdout', async () => {
     const server = Bun.serve({
       hostname: '127.0.0.1',

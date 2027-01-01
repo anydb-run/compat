@@ -67,6 +67,22 @@ export const parseS3Error = (text) => ({
 
 export const stripQuotes = (etag = '') => String(etag).replace(/^"+|"+$/g, '')
 
+const parseBucketTarget = (path) => {
+  const normalized = path.startsWith('/') ? path : `/${path}`
+  try {
+    const parsed = new URL(normalized, 'http://localhost'),
+      trimmed = parsed.pathname.slice(1)
+    if (!trimmed || trimmed.includes('/')) return null
+    return {
+      bucket: decodeURIComponent(trimmed),
+      params: parsed.searchParams,
+      has_query: parsed.search.length > 0
+    }
+  } catch {
+    return null
+  }
+}
+
 export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 export const makeSsecKey = (fill_byte = null) => {
@@ -103,6 +119,8 @@ export class S3Client {
     this.region = region
     this.request_timeout_ms = assertTimeoutMs(request_timeout_ms, 'request_timeout_ms')
     this.bucket_li = []
+    this.policyBuckets = new Set()
+    this.pabBuckets = new Set()
     this.seq = 0
   }
 
@@ -169,6 +187,13 @@ export class S3Client {
     region = this.region,
     timeout_ms = this.request_timeout_ms
   }) {
+    const upper_method = String(method).toUpperCase(),
+      target = parseBucketTarget(path)
+    if (target && (upper_method === 'PUT' || upper_method === 'POST')) {
+      if (target.params.has('policy')) this.policyBuckets.add(target.bucket)
+      if (target.params.has('publicAccessBlock')) this.pabBuckets.add(target.bucket)
+    }
+
     const url = `${this.endpoint}${path.startsWith('/') ? path : `/${path}`}`,
       raw_body = body === undefined ? undefined : body,
       hdr = signed
@@ -185,15 +210,27 @@ export class S3Client {
           })
         : { ...headers }
 
-    return this.fetchWithTimeout(
+    const res = await this.fetchWithTimeout(
       url,
       {
         method,
         headers: hdr,
-        body: method === 'GET' || method === 'HEAD' ? undefined : raw_body
+        body: upper_method === 'GET' || upper_method === 'HEAD' ? undefined : raw_body
       },
       timeout_ms
     )
+
+    if (target && upper_method === 'DELETE' && (res.status === 204 || res.status === 404)) {
+      if (!target.has_query || (res.status === 404 && res.error?.code === 'NoSuchBucket')) {
+        this.policyBuckets.delete(target.bucket)
+        this.pabBuckets.delete(target.bucket)
+      } else {
+        if (target.params.has('policy')) this.policyBuckets.delete(target.bucket)
+        if (target.params.has('publicAccessBlock')) this.pabBuckets.delete(target.bucket)
+      }
+    }
+
+    return res
   }
 
   async postForm(
@@ -468,6 +505,20 @@ export class S3Client {
     }
   }
 
+  async #deleteBucketSubresource(bucket, subresource) {
+    const res = await this.request({
+      method: 'DELETE',
+      path: encodeS3Path(bucket, undefined, subresource)
+    })
+    if (res.status === 404 && res.error?.code === 'NoSuchBucket') return false
+    if (res.status !== 204 && res.status !== 404) {
+      throw new Error(
+        `DELETE ${bucket}?${subresource} failed during cleanup (${res.status}): ${res.text}`
+      )
+    }
+    return true
+  }
+
   async purgeBucket(bucket) {
     const fast_del = await this.request({
       method: 'DELETE',
@@ -475,26 +526,12 @@ export class S3Client {
     })
     if (fast_del.status === 204 || fast_del.status === 404) return
 
-    const del_pol = await this.request({
-      method: 'DELETE',
-      path: encodeS3Path(bucket, undefined, 'policy')
-    })
-    if (del_pol.status === 404 && del_pol.error?.code === 'NoSuchBucket') return
-    if (del_pol.status !== 204 && del_pol.status !== 404) {
-      throw new Error(
-        `DELETE ${bucket}?policy failed during cleanup (${del_pol.status}): ${del_pol.text}`
-      )
+    if (this.policyBuckets.has(bucket)) {
+      if (!(await this.#deleteBucketSubresource(bucket, 'policy'))) return
     }
 
-    const del_pab = await this.request({
-      method: 'DELETE',
-      path: encodeS3Path(bucket, undefined, 'publicAccessBlock')
-    })
-    if (del_pab.status === 404 && del_pab.error?.code === 'NoSuchBucket') return
-    if (del_pab.status !== 204 && del_pab.status !== 404) {
-      throw new Error(
-        `DELETE ${bucket}?publicAccessBlock failed during cleanup (${del_pab.status}): ${del_pab.text}`
-      )
+    if (this.pabBuckets.has(bucket)) {
+      if (!(await this.#deleteBucketSubresource(bucket, 'publicAccessBlock'))) return
     }
 
     let upload_key_marker, upload_id_marker
@@ -602,10 +639,19 @@ export class S3Client {
       ver_id_marker = next_vm
     }
 
-    const final_del = await this.request({
+    let final_del = await this.request({
       method: 'DELETE',
       path: encodeS3Path(bucket)
     })
+    // Safety fallback for buckets with untracked policy/PublicAccessBlock blocking delete.
+    if (final_del.status === 403 || final_del.error?.code === 'AccessDenied') {
+      if (!(await this.#deleteBucketSubresource(bucket, 'policy'))) return
+      if (!(await this.#deleteBucketSubresource(bucket, 'publicAccessBlock'))) return
+      final_del = await this.request({
+        method: 'DELETE',
+        path: encodeS3Path(bucket)
+      })
+    }
     if (final_del.status !== 204 && final_del.status !== 404) {
       throw new Error(
         `DELETE ${bucket} failed during cleanup (${final_del.status}): ${final_del.text}`
