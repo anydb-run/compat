@@ -1483,14 +1483,10 @@ describe('ClusterDriver and chaos 100-round state machine', () => {
     expect(seenTopology.compactors[0].hostId).toBe('n1')
     const compConfDir = seenTopology.compactors[0].confDir
     expect(
-      sshCalls.some(
-        (c) => c[0] === 'ssh' && c[5] === 'ops@n1' && c.at(-1).includes(compConfDir)
-      )
+      sshCalls.some((c) => c[0] === 'ssh' && c[5] === 'ops@n1' && c.at(-1).includes(compConfDir))
     ).toBe(true)
     expect(
-      sshCalls.some(
-        (c) => c[0] === 'ssh' && c[5] === 'ops@c1' && c.at(-1).includes(compConfDir)
-      )
+      sshCalls.some((c) => c[0] === 'ssh' && c[5] === 'ops@c1' && c.at(-1).includes(compConfDir))
     ).toBe(false)
     expect(existsSync(seenTopology.rootDir)).toBe(false)
   })
@@ -1553,9 +1549,7 @@ describe('ClusterDriver and chaos 100-round state machine', () => {
     expect(seenTopology.compactors[0].hostId).toBe('c1')
     const compConfDir = seenTopology.compactors[0].confDir
     expect(
-      sshCalls.some(
-        (c) => c[0] === 'ssh' && c[5] === 'ops@c1' && c.at(-1).includes(compConfDir)
-      )
+      sshCalls.some((c) => c[0] === 'ssh' && c[5] === 'ops@c1' && c.at(-1).includes(compConfDir))
     ).toBe(true)
     expect(existsSync(seenTopology.rootDir)).toBe(false)
   })

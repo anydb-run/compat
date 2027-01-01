@@ -71,7 +71,9 @@ const parseHostsArg = (raw, count, { flagName = 'hosts', countFlagName = 'nodes'
   }
   const items = parseCsvItems(flagName, raw)
   if (items.length !== count) {
-    throw new Error(`--${flagName} count (${items.length}) must match --${countFlagName} (${count})`)
+    throw new Error(
+      `--${flagName} count (${items.length}) must match --${countFlagName} (${count})`
+    )
   }
   return items.map((item) => {
     const eq = item.indexOf('=')

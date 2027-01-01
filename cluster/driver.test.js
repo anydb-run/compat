@@ -449,9 +449,7 @@ describe('ClusterDriver SSH quoting', () => {
         )
       ).toBe(false)
       expect(
-        sshCalls.some(
-          (c) => c[0] === 'ssh' && c[3] === 'ops@n1' && c.at(-1).startsWith('test -s ')
-        )
+        sshCalls.some((c) => c[0] === 'ssh' && c[3] === 'ops@n1' && c.at(-1).startsWith('test -s '))
       ).toBe(true)
       // compactor 2 has no entry in compactorSshTargets, so it falls back to sshTargets[bindIp].
       expect(

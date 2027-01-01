@@ -482,10 +482,13 @@ const injectOwnerExit = async ({
   ownerState.ownerId = next_owner.nodeId
   ownerState.generation += 1
   if (dp.advanceOwner) {
-    await dp.advanceOwner({
+    const adv = await dp.advanceOwner({
       ownerId: ownerState.ownerId,
       generation: ownerState.generation
     })
+    if (adv && Number.isFinite(adv.generation) && adv.generation > ownerState.generation) {
+      ownerState.generation = adv.generation
+    }
   }
 
   // Probe stale-generation write rejection after failover.
