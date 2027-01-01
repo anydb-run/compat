@@ -452,7 +452,10 @@ describe('ClusterDriver real adb1 auth, path normalization, and Docker mounts', 
             member_li: [1, 2],
             comm_peer_li: [1, 2],
             fenced: false,
-            committed_slot: 1
+            committed_slot: 1,
+            term: 1,
+            member_epoch: 1,
+            local_addr_li: ['127.0.0.1:29104']
           }),
           { status: 200, headers: { 'content-type': 'application/json' } }
         )
@@ -470,6 +473,9 @@ describe('ClusterDriver real adb1 auth, path normalization, and Docker mounts', 
 
       const st1 = await driver.witnessStatus(1)
       expect(st1.self_id).toBe(1)
+      expect(st1.term).toBe(1)
+      expect(st1.member_epoch).toBe(1)
+      expect(st1.local_addr_li).toEqual(['127.0.0.1:29104'])
       expect(pg_calls.length).toBe(1)
       expect(pg_calls[0]).toEqual({
         nodeId: 1,
@@ -483,13 +489,19 @@ describe('ClusterDriver real adb1 auth, path normalization, and Docker mounts', 
       expect(driver._mintedToken).toBe('adb1.minted_1')
 
       // Second call uses cached token without re-querying PG.
-      await driver.witnessStatus(1)
+      const st2 = await driver.witnessStatus(1)
+      expect(st2.term).toBe(1)
+      expect(st2.member_epoch).toBe(1)
+      expect(st2.local_addr_li).toEqual(['127.0.0.1:29104'])
       expect(pg_calls.length).toBe(1)
 
       // Simulate token revocation / 401: driver invalidates cache, re-mints, and retries.
       active_valid_token = 'adb1.force_refresh'
       const st3 = await driver.witnessStatus(1)
       expect(st3.self_id).toBe(1)
+      expect(st3.term).toBe(1)
+      expect(st3.member_epoch).toBe(1)
+      expect(st3.local_addr_li).toEqual(['127.0.0.1:29104'])
       expect(pg_calls.length).toBe(2)
       expect(driver._mintedToken).toBe('adb1.minted_2')
       expect(http_calls.filter((c) => c.path === '/api/v1/witness/status').length).toBe(4)
@@ -734,7 +746,8 @@ describe('adminUds challenge-response protocol and client', () => {
               fenced: false,
               committed_slot: 7,
               term: 2,
-              member_epoch: memberEpoch
+              member_epoch: memberEpoch,
+              local_addr_li: [`${spec.bindIp}:${spec.witnessPort}`]
             }),
             api_token: null
           }
@@ -788,7 +801,8 @@ describe('adminUds challenge-response protocol and client', () => {
               fenced: false,
               committed_slot: 7,
               term: 2,
-              member_epoch: memberEpoch
+              member_epoch: memberEpoch,
+              local_addr_li: [`${spec.bindIp}:${spec.witnessPort}`]
             }),
             { status: 200, headers: { 'content-type': 'application/json' } }
           )
@@ -802,6 +816,7 @@ describe('adminUds challenge-response protocol and client', () => {
       expect(stUds.self_id).toBe(1)
       expect(stUds.term).toBe(2)
       expect(stUds.member_epoch).toBe(1)
+      expect(stUds.local_addr_li).toEqual([`${spec.bindIp}:${spec.witnessPort}`])
 
       await driver.adminUdsWitnessAddCandidate(1, 4, '127.0.0.1:29199')
       await driver.adminUdsWitnessBeginReconfig(1, [1, 2, 4], [[4, '127.0.0.1:29199']])
@@ -810,6 +825,7 @@ describe('adminUds challenge-response protocol and client', () => {
       const stHttp = await driver.witnessStatus(1)
       expect(stHttp.member_li).toEqual([1, 2, 4])
       expect(stHttp.member_epoch).toBe(2)
+      expect(stHttp.local_addr_li).toEqual([`${spec.bindIp}:${spec.witnessPort}`])
 
       const initResp = await driver.adminUdsInit(1)
       expect(initResp.api_token).toBe('adb1.uds_init')
