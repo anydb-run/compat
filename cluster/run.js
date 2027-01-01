@@ -482,7 +482,11 @@ export const createPgCliDataPlane = (driver, options = {}) => {
             wmRes = await runSql(
               `UPDATE ${fenceTable} SET watermark = ${nextWatermark} WHERE id = 'active' RETURNING watermark`
             ),
-            committedWatermark = Number(wmRes.rows?.[0]?.[0])
+            rawWatermark = wmRes.rows?.[0]?.[0],
+            committedWatermark =
+              rawWatermark === undefined || rawWatermark === null || rawWatermark === ''
+                ? NaN
+                : Number(rawWatermark)
           if (!Number.isFinite(committedWatermark)) {
             throw new Error(`invalid server RETURNING watermark on node ${entryNodeId}`)
           }
