@@ -2,7 +2,13 @@ import { describe, expect, test } from 'bun:test'
 import { randomBytes } from 'node:crypto'
 import { chmodSync, existsSync, rmSync, writeFileSync, writeSync } from 'node:fs'
 import { createServer } from 'node:net'
-import { runChaosDrill, sampleThreePartyConsensus } from './chaos.js'
+import {
+  createMonotonicClock,
+  executeFaultRound,
+  runChaosDrill,
+  runChaosMatrix,
+  sampleThreePartyConsensus
+} from './chaos.js'
 import {
   ADMIN_CHALLENGE_NONCE_LEN,
   ClusterDriver,
@@ -14,11 +20,14 @@ import {
   encodeUdsFrame
 } from './driver.js'
 import {
+  WriteLedger,
   bytesEqual,
   compareBytes,
   hasBytePrefix,
   hexToBytes,
   keyToHex,
+  namespaceCreate,
+  scopedKey,
   sha256Hex,
   toBytes
 } from './ledger.js'
@@ -1808,5 +1817,188 @@ describe('chaos witness channel routing (local Admin UDS vs HTTP Bearer)', () =>
       }
       expect(existsSync(topology.rootDir)).toBe(false)
     }
+  })
+
+  test('scale_out_in never selects candidate.nodeId as reconfig control leader and fails closed without non-candidate', async () => {
+    const { topology, driver, witness_calls } = createMockHarness({
+      nodeCount: 3,
+      compactorCount: 0
+    })
+    const candidateId = topology.nodes[topology.nodes.length - 1].nodeId
+    const reducedPollNodes = []
+    const origWitnessStatus = driver.witnessStatus.bind(driver)
+    driver.witnessStatus = async (nodeId) => {
+      const st = await origWitnessStatus(nodeId)
+      if (st.member_li.length < 3) {
+        reducedPollNodes.push(nodeId)
+      }
+      return st
+    }
+
+    try {
+      await driver.startAll({ waitReady: true })
+      await runChaosDrill({
+        driver,
+        roundsPerFault: 30,
+        scenarios: ['scale_out_in'],
+        seed: 2027,
+        gracefulShutdownAtEnd: false
+      })
+      expect(witness_calls.length).toBe(90)
+      for (const call of witness_calls) {
+        expect(call.nodeId).not.toBe(candidateId)
+      }
+      expect(reducedPollNodes.length).toBe(30)
+      for (const polledId of reducedPollNodes) {
+        expect(polledId).not.toBe(candidateId)
+      }
+
+      // Fail closed when only the candidate node is left running.
+      await driver.stopNode(1, { kind: 'kill' })
+      await driver.stopNode(2, { kind: 'kill' })
+      const ns = namespaceCreate('scale-guard')
+      await expect(
+        executeFaultRound({
+          scenario: 'scale_out_in',
+          roundIdx: 1,
+          driver,
+          ledger: new WriteLedger({ namespace: ns }),
+          namespace: ns,
+          keyPool: [scopedKey(ns, 'k')],
+          trackedObjects: [],
+          ownerState: { ownerId: 3, generation: 1 },
+          rng: { nextU32: () => 1, pick: (arr) => arr[0] },
+          rejoins: [],
+          nowNs: createMonotonicClock()
+        })
+      ).rejects.toThrow('no running non-candidate anydbd node available for scale_out_in control')
+    } finally {
+      await driver.cleanup()
+    }
+    expect(existsSync(topology.rootDir)).toBe(false)
+  })
+
+  test('uses real monotonic clock by default and supports deterministic opts.nowNs injection', async () => {
+    // 1. Default clock uses process.hrtime.bigint() relative to origin with exact Number precision.
+    const realClock = createMonotonicClock()
+    const t0 = realClock()
+    await new Promise((resolve) => setTimeout(resolve, 2))
+    const t1 = realClock()
+    expect(t0).toBe(1)
+    expect(t1).toBeGreaterThan(1_000_000)
+    expect(Number.isSafeInteger(t1)).toBe(true)
+
+    // Real clock inside runChaosDrill measures genuine async write latency & throughput.
+    const realHarness = createMockHarness({ nodeCount: 3, compactorCount: 0 })
+    const origWrite = realHarness.driver.dataPlane.write.bind(realHarness.driver.dataPlane)
+    realHarness.driver.dataPlane.write = async (args) => {
+      await new Promise((resolve) => setTimeout(resolve, 1))
+      return origWrite(args)
+    }
+    try {
+      await realHarness.driver.startAll({ waitReady: true })
+      const { report } = await runChaosDrill({
+        driver: realHarness.driver,
+        roundsPerFault: 2,
+        scenarios: ['compact_restart'],
+        seed: 13
+      })
+      expect(report.ledger.stats.latency_ns.p50).toBeGreaterThan(0)
+      expect(report.ledger.stats.latency_ns.p99).toBeGreaterThanOrEqual(
+        report.ledger.stats.latency_ns.p50
+      )
+      expect(report.ledger.stats.throughput_ops_sec).toBeGreaterThan(0)
+    } finally {
+      await realHarness.driver.cleanup()
+    }
+
+    // 2. Injected opts.nowNs clock produces deterministic latency percentiles and throughput.
+    const mockHarness = createMockHarness({ nodeCount: 3, compactorCount: 0 })
+    let tickNs = 10_000_000_000n
+    const injectedNowNs = () => {
+      tickNs += 500_000n
+      return tickNs
+    }
+    try {
+      await mockHarness.driver.startAll({ waitReady: true })
+      const { report } = await runChaosDrill({
+        driver: mockHarness.driver,
+        roundsPerFault: 3,
+        scenarios: ['compact_restart'],
+        seed: 19,
+        nowNs: injectedNowNs
+      })
+      // Each write takes exactly 1 clock step (500_000 ns) between beginWrite and commitAck.
+      expect(report.ledger.stats.latency_ns.min).toBe(500_000)
+      expect(report.ledger.stats.latency_ns.p50).toBe(500_000)
+      expect(report.ledger.stats.latency_ns.p95).toBe(500_000)
+      expect(report.ledger.stats.latency_ns.p99).toBe(500_000)
+      expect(report.ledger.stats.latency_ns.max).toBe(500_000)
+      expect(report.ledger.stats.throughput_ops_sec).toBeGreaterThan(0)
+    } finally {
+      await mockHarness.driver.cleanup()
+    }
+    expect(existsSync(mockHarness.topology.rootDir)).toBe(false)
+  })
+
+  test('runChaosMatrix and runChaosDrill({ baseline: true }) emit baselineGroup + faultGroup comparison structure', async () => {
+    const { topology, driver } = createMockHarness({ nodeCount: 3, compactorCount: 1 })
+    let tickNs = 0n
+    const nowNs = () => {
+      tickNs += 250_000n
+      return tickNs
+    }
+    try {
+      await driver.startAll({ waitReady: true })
+      const matrix = await runChaosMatrix({
+        driver,
+        baseline: true,
+        baselineRounds: 5,
+        roundsPerFault: 2,
+        scenarios: ['kill_primary', 'scale_out_in'],
+        seed: 31,
+        gracefulShutdownAtEnd: false,
+        nowNs
+      })
+
+      expect(matrix.baselineGroup.mode).toBe('baseline')
+      expect(matrix.baselineGroup.ok).toBe(true)
+      expect(matrix.baselineGroup.report.rejoins).toEqual([])
+      expect(matrix.baselineGroup.report.processExits).toEqual([])
+      expect(matrix.baselineGroup.summary.ackedOps).toBeGreaterThanOrEqual(5)
+
+      expect(matrix.faultGroup.mode).toBe('fault')
+      expect(matrix.faultGroup.ok).toBe(true)
+      expect(matrix.faultGroup.report.faultSummary.scenarioCounts).toEqual({
+        kill_primary: 2,
+        scale_out_in: 2
+      })
+      expect(matrix.faultGroup.report.rejoins.length).toBeGreaterThan(0)
+
+      expect(matrix.comparison.zeroSyncAckLoss).toBe(true)
+      expect(matrix.comparison.baselineAckedOps).toBe(matrix.baselineGroup.summary.ackedOps)
+      expect(matrix.comparison.faultAckedOps).toBe(matrix.faultGroup.summary.ackedOps)
+      expect(matrix.comparison.throughputRatio).toBeGreaterThan(0)
+      expect(matrix.comparison.latencyNs.p99Ratio).toBeGreaterThan(0)
+      expect(matrix.comparison.rejoinCount).toBe(matrix.faultGroup.report.rejoins.length)
+      expect(matrix.report).toBe(matrix.faultGroup.report)
+
+      // Also verify runChaosDrill({ baseline: true }) returns the same matrix structure.
+      const viaDrill = await runChaosDrill({
+        driver,
+        baseline: true,
+        baselineRounds: 3,
+        roundsPerFault: 1,
+        scenarios: ['compact_restart'],
+        seed: 37,
+        nowNs
+      })
+      expect(viaDrill.baselineGroup.mode).toBe('baseline')
+      expect(viaDrill.faultGroup.mode).toBe('fault')
+      expect(viaDrill.comparison.zeroSyncAckLoss).toBe(true)
+    } finally {
+      await driver.cleanup()
+    }
+    expect(existsSync(topology.rootDir)).toBe(false)
   })
 })

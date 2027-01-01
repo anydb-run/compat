@@ -35,13 +35,27 @@ const createRng = (seed = 0x51a7_c0de) => {
   }
 }
 
-const monotonicNs = (() => {
-  let cursor = 1_000_000
+// Creates a monotonic nanosecond clock relative to its first reading so
+// `Number` values preserve exact integer precision over multi-day runs.
+export const createMonotonicClock = (nowNs = null) => {
+  const reader = typeof nowNs === 'function' ? nowNs : () => process.hrtime.bigint()
+  let origin = null
+  let last = 0
   return () => {
-    cursor += 250_000
-    return cursor
+    const rawVal = reader()
+    const raw = typeof rawVal === 'bigint' ? rawVal : BigInt(Math.trunc(rawVal))
+    if (origin === null) {
+      origin = raw - 1n
+    }
+    const rel = Number(raw - origin)
+    if (!Number.isFinite(rel) || rel <= last) {
+      last = Math.max(1, last)
+      return last
+    }
+    last = rel
+    return rel
   }
-})()
+}
 
 // Picks a random currently running `anydbd` node for entry query routing.
 const pickEntryNode = (driver, rng) => {
@@ -71,19 +85,22 @@ const runWorkloadStep = async ({
   trackedObjects,
   ownerState,
   rng,
-  stepIdx
+  stepIdx,
+  nowNs = null,
+  objectTag = ''
 }) => {
   const dp = driver.dataPlane
   if (!dp) {
     throw new Error('driver.dataPlane is required for chaos workload execution')
   }
-  const entry = pickEntryNode(driver, rng),
+  const clock = nowNs ?? createMonotonicClock(),
+    entry = pickEntryNode(driver, rng),
     key = rng.pick(keyPool),
     existing = ledger.expectedValue(key),
     op = existing !== null && stepIdx % 7 === 0 ? 'delete' : stepIdx % 3 === 0 ? 'cas' : 'put',
     use_cas = op === 'cas',
     val = op === 'delete' ? null : `val-${stepIdx}-${rng.nextU32().toString(16)}`,
-    started = monotonicNs()
+    started = clock()
 
   const seq = ledger.beginWrite({
     op,
@@ -114,19 +131,19 @@ const runWorkloadStep = async ({
         generation: ack.generation ?? ownerState.generation,
         commitWatermark: ack.commitWatermark ?? seq,
         ackPosition: ack.ackPosition ?? seq,
-        finishedAtNs: monotonicNs()
+        finishedAtNs: clock()
       })
     } else {
       ledger.recordAbort(seq, {
         reason: ack.reason ?? 'rejected',
         fencedRejected: Boolean(ack.fenced),
-        finishedAtNs: monotonicNs()
+        finishedAtNs: clock()
       })
     }
   } catch (err) {
     ledger.recordAmbiguous(seq, {
       reason: err?.message ?? 'transport_error',
-      finishedAtNs: monotonicNs()
+      finishedAtNs: clock()
     })
   }
 
@@ -138,7 +155,7 @@ const runWorkloadStep = async ({
     present: point_res.present,
     value: point_res.value ?? null,
     readerNode: reader.nodeId,
-    atNs: monotonicNs()
+    atNs: clock()
   })
 
   // Periodic byte-prefix scan verification covering `\0` keys (`UR7_01`).
@@ -153,14 +170,15 @@ const runWorkloadStep = async ({
       prefix,
       entries,
       readerNode: scan_reader.nodeId,
-      atNs: monotonicNs()
+      atNs: clock()
     })
   }
 
   // Periodic immutable object write for compaction/digest validation.
   if (stepIdx % 5 === 0 && dp.putObject) {
     const obj_entry = pickEntryNode(driver, rng),
-      obj_id = `${driver.topology.keyspacePrefix}-obj-${stepIdx}`,
+      tag_part = objectTag ? `${objectTag}-` : '',
+      obj_id = `${driver.topology.keyspacePrefix}-${tag_part}obj-${stepIdx}`,
       payload = new Uint8Array(64).fill((stepIdx + 17) & 0xff)
     await dp.putObject({
       entryNodeId: obj_entry.nodeId,
@@ -348,9 +366,11 @@ const injectOwnerExit = async ({
   ownerNodeId,
   ownerState,
   rng,
-  rejoins
+  rejoins,
+  nowNs = null
 }) => {
-  const dp = driver.dataPlane,
+  const clock = nowNs ?? createMonotonicClock(),
+    dp = driver.dataPlane,
     target_key = rng.pick(keyPool),
     prior_boot = driver.bootIds.get(ownerNodeId) ?? ownerNodeId * 100,
     stale_gen = ownerState.generation,
@@ -366,7 +386,7 @@ const injectOwnerExit = async ({
         ownerId: ownerNodeId,
         generation: ownerState.generation,
         targetNode: ownerNodeId,
-        startedAtNs: monotonicNs()
+        startedAtNs: clock()
       }),
       write_promise = dp.write({
         entryNodeId: ownerNodeId,
@@ -388,18 +408,18 @@ const injectOwnerExit = async ({
           generation: ack.generation ?? ownerState.generation,
           commitWatermark: ack.commitWatermark ?? seq,
           ackPosition: ack.ackPosition ?? seq,
-          finishedAtNs: monotonicNs()
+          finishedAtNs: clock()
         })
       } else if (ack?.ambiguous) {
         ledger.recordAmbiguous(seq, {
           reason: ack.reason ?? 'ambiguous_owner_killed',
-          finishedAtNs: monotonicNs()
+          finishedAtNs: clock()
         })
       } else {
         ledger.recordAbort(seq, {
           reason: ack?.reason ?? 'owner_killed_pre_commit',
           fencedRejected: Boolean(ack?.fenced),
-          finishedAtNs: monotonicNs()
+          finishedAtNs: clock()
         })
       }
     } else {
@@ -408,12 +428,12 @@ const injectOwnerExit = async ({
         ledger.recordAbort(seq, {
           reason: err?.message ?? 'owner_killed_pre_commit',
           fencedRejected: Boolean(err?.fenced),
-          finishedAtNs: monotonicNs()
+          finishedAtNs: clock()
         })
       } else {
         ledger.recordAmbiguous(seq, {
           reason: err?.message ?? 'owner_killed_in_flight',
-          finishedAtNs: monotonicNs()
+          finishedAtNs: clock()
         })
       }
     }
@@ -426,7 +446,7 @@ const injectOwnerExit = async ({
         ownerId: ownerNodeId,
         generation: ownerState.generation,
         targetNode: ownerNodeId,
-        startedAtNs: monotonicNs()
+        startedAtNs: clock()
       }),
       ack = await dp.write({
         entryNodeId: ownerNodeId,
@@ -444,7 +464,7 @@ const injectOwnerExit = async ({
       generation: ack.generation ?? ownerState.generation,
       commitWatermark: ack.commitWatermark ?? seq,
       ackPosition: ack.ackPosition ?? seq,
-      finishedAtNs: monotonicNs()
+      finishedAtNs: clock()
     })
     await driver.stopNode(ownerNodeId, { kind: 'kill' })
   }
@@ -473,7 +493,7 @@ const injectOwnerExit = async ({
       generation: stale_gen,
       targetNode: next_owner.nodeId,
       expectFenced: true,
-      startedAtNs: monotonicNs()
+      startedAtNs: clock()
     }),
     fenced_res = await dp.write({
       entryNodeId: next_owner.nodeId,
@@ -487,13 +507,13 @@ const injectOwnerExit = async ({
   if (fenced_res.ok) {
     ledger.commitAck(fenced_seq, {
       generation: stale_gen,
-      finishedAtNs: monotonicNs()
+      finishedAtNs: clock()
     })
   } else {
     ledger.recordAbort(fenced_seq, {
       reason: fenced_res.reason ?? 'fenced_stale_generation',
       fencedRejected: Boolean(fenced_res.fenced),
-      finishedAtNs: monotonicNs()
+      finishedAtNs: clock()
     })
   }
 
@@ -508,7 +528,7 @@ const injectOwnerExit = async ({
     present: verify_read.present,
     value: verify_read.value ?? null,
     readerNode: reader.nodeId,
-    atNs: monotonicNs()
+    atNs: clock()
   })
 
   const switchover_ms = Date.now() - started_switch,
@@ -528,7 +548,7 @@ const injectOwnerExit = async ({
 }
 
 // Executes one round of the requested fault scenario while keeping writes alive.
-const executeFaultRound = async ({
+export const executeFaultRound = async ({
   scenario,
   roundIdx,
   driver,
@@ -538,7 +558,8 @@ const executeFaultRound = async ({
   trackedObjects,
   ownerState,
   rng,
-  rejoins
+  rejoins,
+  nowNs
 }) => {
   await runWorkloadStep({
     driver,
@@ -548,7 +569,8 @@ const executeFaultRound = async ({
     trackedObjects,
     ownerState,
     rng,
-    stepIdx: roundIdx
+    stepIdx: roundIdx,
+    nowNs
   })
 
   const dp = driver.dataPlane
@@ -562,7 +584,8 @@ const executeFaultRound = async ({
       ownerNodeId: ownerState.ownerId,
       ownerState,
       rng,
-      rejoins
+      rejoins,
+      nowNs
     })
   } else if (scenario === 'kill_coordinator') {
     const candidates = driver.runningNodes().filter((n) => n.nodeId !== ownerState.ownerId),
@@ -577,7 +600,8 @@ const executeFaultRound = async ({
       trackedObjects,
       ownerState,
       rng,
-      stepIdx: roundIdx + 10_000
+      stepIdx: roundIdx + 10_000,
+      nowNs
     })
     const t0 = Date.now(),
       restarted = await driver.startNode(victim.nodeId, { waitReady: true })
@@ -603,7 +627,8 @@ const executeFaultRound = async ({
       trackedObjects,
       ownerState,
       rng,
-      stepIdx: roundIdx + 20_000
+      stepIdx: roundIdx + 20_000,
+      nowNs
     })
     await driver.reattachDisk(victim.nodeId)
     const t0 = Date.now(),
@@ -618,11 +643,15 @@ const executeFaultRound = async ({
       switchoverMs: 0
     })
   } else if (scenario === 'scale_out_in') {
-    const leader = pickEntryNode(driver, rng),
-      all_ids = driver.topology.nodes.map((n) => n.nodeId)
+    const all_ids = driver.topology.nodes.map((n) => n.nodeId)
     if (all_ids.length >= 3) {
       const candidate = driver.topology.nodes[all_ids.length - 1],
-        reduced = all_ids.slice(0, all_ids.length - 1)
+        reduced = all_ids.slice(0, all_ids.length - 1),
+        control_pool = driver.runningNodes().filter((n) => n.nodeId !== candidate.nodeId)
+      if (control_pool.length === 0) {
+        throw new Error('no running non-candidate anydbd node available for scale_out_in control')
+      }
+      const leader = rng.pick(control_pool)
       await witnessBeginReconfigWithRetry(driver, leader.nodeId, reduced, [])
       await waitForWitnessMembers(driver, leader.nodeId, reduced)
       await addWitnessCandidate(
@@ -649,86 +678,20 @@ const executeFaultRound = async ({
   }
 }
 
-// Runs the complete P05 + UL1_05 continuous-write handoff and chaos drill.
-export const runChaosDrill = async ({
+const finalizeClusterDrill = async ({
   driver,
-  roundsPerFault = 100,
-  scenarios = FAULT_SCENARIO_LI,
-  seed = 0x51a7_c0de,
-  namespace = null,
+  ledger,
+  trackedObjects,
+  consensusSamples,
+  rejoins,
+  ownerState,
+  rng,
+  faultSummary,
+  processExitStartIdx = 0,
   maxCatchupMs = null,
   maxSwitchoverMs = null,
   gracefulShutdownAtEnd = true
 }) => {
-  const rng = createRng(seed),
-    ns = namespace ?? namespaceCreate(driver.topology.keyspacePrefix),
-    ledger = new WriteLedger({ namespace: ns }),
-    keyPool = buildChaosKeyLi(ns),
-    trackedObjects = [],
-    consensusSamples = [],
-    rejoins = [],
-    scenario_counts = Object.fromEntries(scenarios.map((s) => [s, 0])),
-    ownerState = {
-      ownerId: driver.topology.nodes[0].nodeId,
-      generation: 1
-    }
-
-  if (driver.dataPlane?.advanceOwner) {
-    await driver.dataPlane.advanceOwner(ownerState)
-  }
-
-  // Initial graceful UL1_05 rejoin check on the highest-id node before loops.
-  const rejoin_target = driver.topology.nodes[driver.topology.nodes.length - 1],
-    prior_boot = driver.bootIds.get(rejoin_target.nodeId) ?? rejoin_target.nodeId * 100
-  await driver.stopNode(rejoin_target.nodeId, { kind: 'graceful' })
-  await runWorkloadStep({
-    driver,
-    ledger,
-    namespace: ns,
-    keyPool,
-    trackedObjects,
-    ownerState,
-    rng,
-    stepIdx: 0
-  })
-  const t_rejoin = Date.now(),
-    restarted_init = await driver.startNode(rejoin_target.nodeId, {
-      waitReady: true
-    })
-  if (driver.dataPlane?.syncNode) {
-    await driver.dataPlane.syncNode(rejoin_target.nodeId)
-  }
-  rejoins.push({
-    nodeId: rejoin_target.nodeId,
-    rejoinedNodeId: rejoin_target.nodeId,
-    priorBootId: prior_boot,
-    newBootId: restarted_init.bootId,
-    catchupMs: Date.now() - t_rejoin,
-    switchoverMs: 0
-  })
-
-  // Execute `roundsPerFault` rounds across every requested fault scenario.
-  let global_round = 1
-  for (let round = 0; round < roundsPerFault; round += 1) {
-    for (const scenario of scenarios) {
-      await executeFaultRound({
-        scenario,
-        roundIdx: global_round,
-        driver,
-        ledger,
-        namespace: ns,
-        keyPool,
-        trackedObjects,
-        ownerState,
-        rng,
-        rejoins
-      })
-      scenario_counts[scenario] += 1
-      await sampleThreePartyConsensus(driver, global_round, consensusSamples)
-      global_round += 1
-    }
-  }
-
   // Verify every tracked object digest from surviving/rejoined storage nodes.
   const observed_objects = []
   if (driver.dataPlane?.readObjectDigest) {
@@ -799,12 +762,9 @@ export const runChaosDrill = async ({
       expected: trackedObjects,
       observed: observed_objects
     },
-    processExits: driver.processExits,
+    processExits: driver.processExits.slice(processExitStartIdx),
     rejoins,
-    faultSummary: {
-      roundsPerFault,
-      scenarioCounts: scenario_counts
-    }
+    faultSummary
   }
 
   const verification = assertClusterRun(report, {
@@ -817,5 +777,301 @@ export const runChaosDrill = async ({
   return {
     report,
     verification
+  }
+}
+
+const summarizeGroupOutcome = (mode, outcome) => {
+  const stats = outcome.report.ledger.stats
+  return {
+    mode,
+    ok: outcome.verification.ok,
+    report: outcome.report,
+    verification: outcome.verification,
+    summary: {
+      ackedOps: stats.acked_ops,
+      abortedOps: stats.aborted_ops,
+      ambiguousOps: stats.ambiguous_ops,
+      throughputOpsSec: stats.throughput_ops_sec,
+      latencyNs: { ...stats.latency_ns },
+      rejoins: outcome.report.rejoins.length,
+      gracefulExits: outcome.report.processExits.filter((e) => e.kind === 'graceful').length
+    }
+  }
+}
+
+// Builds a side-by-side comparison structure for baseline vs fault-injection runs.
+export const buildBaselineFaultComparison = (baselineOutcome, faultOutcome) => {
+  const baselineGroup = baselineOutcome ? summarizeGroupOutcome('baseline', baselineOutcome) : null,
+    faultGroup = summarizeGroupOutcome('fault', faultOutcome),
+    bStats = baselineGroup?.summary ?? null,
+    fStats = faultGroup.summary
+
+  const comparison = bStats
+    ? {
+        baselineAckedOps: bStats.ackedOps,
+        faultAckedOps: fStats.ackedOps,
+        baselineThroughputOpsSec: bStats.throughputOpsSec,
+        faultThroughputOpsSec: fStats.throughputOpsSec,
+        throughputRatio:
+          bStats.throughputOpsSec > 0 ? fStats.throughputOpsSec / bStats.throughputOpsSec : null,
+        latencyNs: {
+          baseline: { ...bStats.latencyNs },
+          fault: { ...fStats.latencyNs },
+          p50DeltaNs: fStats.latencyNs.p50 - bStats.latencyNs.p50,
+          p95DeltaNs: fStats.latencyNs.p95 - bStats.latencyNs.p95,
+          p99DeltaNs: fStats.latencyNs.p99 - bStats.latencyNs.p99,
+          p99Ratio: bStats.latencyNs.p99 > 0 ? fStats.latencyNs.p99 / bStats.latencyNs.p99 : null
+        },
+        zeroSyncAckLoss: baselineGroup.ok && faultGroup.ok,
+        rejoinCount: fStats.rejoins
+      }
+    : null
+
+  return { baselineGroup, faultGroup, comparison }
+}
+
+// Runs a fault-free baseline continuous-write + consensus-sampling drill.
+export const runBaselineDrill = async ({
+  driver,
+  rounds = 100,
+  seed = 0x51a7_c0de,
+  namespace = null,
+  gracefulShutdownAtEnd = false,
+  nowNs = null
+}) => {
+  const rng = createRng(seed),
+    clock = createMonotonicClock(nowNs),
+    ns = namespace ?? namespaceCreate(`${driver.topology.keyspacePrefix}-base`),
+    ledger = new WriteLedger({ namespace: ns }),
+    keyPool = buildChaosKeyLi(ns),
+    trackedObjects = [],
+    consensusSamples = [],
+    processExitStartIdx = driver.processExits.length,
+    ownerState = {
+      ownerId: driver.topology.nodes[0].nodeId,
+      generation: 1
+    }
+
+  if (driver.dataPlane?.advanceOwner) {
+    const adv = await driver.dataPlane.advanceOwner(ownerState)
+    if (adv && Number.isFinite(adv.generation) && adv.generation > ownerState.generation) {
+      ownerState.generation = adv.generation
+    }
+  }
+
+  for (let round = 1; round <= rounds; round += 1) {
+    await runWorkloadStep({
+      driver,
+      ledger,
+      namespace: ns,
+      keyPool,
+      trackedObjects,
+      ownerState,
+      rng,
+      stepIdx: round,
+      nowNs: clock,
+      objectTag: 'base'
+    })
+    await sampleThreePartyConsensus(driver, round, consensusSamples)
+  }
+
+  return finalizeClusterDrill({
+    driver,
+    ledger,
+    trackedObjects,
+    consensusSamples,
+    rejoins: [],
+    ownerState,
+    rng,
+    faultSummary: {
+      mode: 'baseline',
+      baselineRounds: rounds,
+      roundsPerFault: 0,
+      scenarioCounts: {}
+    },
+    processExitStartIdx,
+    gracefulShutdownAtEnd
+  })
+}
+
+// Runs the complete P05 + UL1_05 continuous-write handoff and chaos drill.
+export const runChaosDrill = async ({
+  driver,
+  roundsPerFault = 100,
+  scenarios = FAULT_SCENARIO_LI,
+  seed = 0x51a7_c0de,
+  namespace = null,
+  maxCatchupMs = null,
+  maxSwitchoverMs = null,
+  gracefulShutdownAtEnd = true,
+  nowNs = null,
+  baseline = false,
+  baselineRounds = null
+}) => {
+  if (baseline) {
+    return runChaosMatrix({
+      driver,
+      baseline: true,
+      baselineRounds: baselineRounds ?? roundsPerFault,
+      roundsPerFault,
+      scenarios,
+      seed,
+      namespace,
+      maxCatchupMs,
+      maxSwitchoverMs,
+      gracefulShutdownAtEnd,
+      nowNs
+    })
+  }
+
+  const rng = createRng(seed),
+    clock = createMonotonicClock(nowNs),
+    ns = namespace ?? namespaceCreate(driver.topology.keyspacePrefix),
+    ledger = new WriteLedger({ namespace: ns }),
+    keyPool = buildChaosKeyLi(ns),
+    trackedObjects = [],
+    consensusSamples = [],
+    rejoins = [],
+    processExitStartIdx = driver.processExits.length,
+    scenario_counts = Object.fromEntries(scenarios.map((s) => [s, 0])),
+    ownerState = {
+      ownerId: driver.topology.nodes[0].nodeId,
+      generation: 1
+    }
+
+  if (driver.dataPlane?.advanceOwner) {
+    const adv = await driver.dataPlane.advanceOwner(ownerState)
+    if (adv && Number.isFinite(adv.generation) && adv.generation > ownerState.generation) {
+      ownerState.generation = adv.generation
+    }
+  }
+
+  // Initial graceful UL1_05 rejoin check on the highest-id node before loops.
+  const rejoin_target = driver.topology.nodes[driver.topology.nodes.length - 1],
+    prior_boot = driver.bootIds.get(rejoin_target.nodeId) ?? rejoin_target.nodeId * 100
+  await driver.stopNode(rejoin_target.nodeId, { kind: 'graceful' })
+  await runWorkloadStep({
+    driver,
+    ledger,
+    namespace: ns,
+    keyPool,
+    trackedObjects,
+    ownerState,
+    rng,
+    stepIdx: 0,
+    nowNs: clock
+  })
+  const t_rejoin = Date.now(),
+    restarted_init = await driver.startNode(rejoin_target.nodeId, {
+      waitReady: true
+    })
+  if (driver.dataPlane?.syncNode) {
+    await driver.dataPlane.syncNode(rejoin_target.nodeId)
+  }
+  rejoins.push({
+    nodeId: rejoin_target.nodeId,
+    rejoinedNodeId: rejoin_target.nodeId,
+    priorBootId: prior_boot,
+    newBootId: restarted_init.bootId,
+    catchupMs: Date.now() - t_rejoin,
+    switchoverMs: 0
+  })
+
+  // Execute `roundsPerFault` rounds across every requested fault scenario.
+  let global_round = 1
+  for (let round = 0; round < roundsPerFault; round += 1) {
+    for (const scenario of scenarios) {
+      await executeFaultRound({
+        scenario,
+        roundIdx: global_round,
+        driver,
+        ledger,
+        namespace: ns,
+        keyPool,
+        trackedObjects,
+        ownerState,
+        rng,
+        rejoins,
+        nowNs: clock
+      })
+      scenario_counts[scenario] += 1
+      await sampleThreePartyConsensus(driver, global_round, consensusSamples)
+      global_round += 1
+    }
+  }
+
+  return finalizeClusterDrill({
+    driver,
+    ledger,
+    trackedObjects,
+    consensusSamples,
+    rejoins,
+    ownerState,
+    rng,
+    faultSummary: {
+      roundsPerFault,
+      scenarioCounts: scenario_counts
+    },
+    processExitStartIdx,
+    maxCatchupMs,
+    maxSwitchoverMs,
+    gracefulShutdownAtEnd
+  })
+}
+
+// Runs baseline (fault-free) and fault-injection groups and returns a comparison matrix.
+export const runChaosMatrix = async ({
+  driver,
+  baseline = true,
+  baselineRounds = null,
+  roundsPerFault = 100,
+  scenarios = FAULT_SCENARIO_LI,
+  seed = 0x51a7_c0de,
+  namespace = null,
+  maxCatchupMs = null,
+  maxSwitchoverMs = null,
+  gracefulShutdownAtEnd = true,
+  nowNs = null
+}) => {
+  const effectiveBaselineRounds = baselineRounds ?? roundsPerFault,
+    baselineOutcome = baseline
+      ? await runBaselineDrill({
+          driver,
+          rounds: effectiveBaselineRounds,
+          seed,
+          namespace: namespace
+            ? scopedKey(namespace, 'baseline\0')
+            : namespaceCreate(`${driver.topology.keyspacePrefix}-base`),
+          gracefulShutdownAtEnd: false,
+          nowNs
+        })
+      : null
+
+  const faultOutcome = await runChaosDrill({
+    driver,
+    roundsPerFault,
+    scenarios,
+    seed,
+    namespace: namespace
+      ? scopedKey(namespace, 'fault\0')
+      : namespaceCreate(`${driver.topology.keyspacePrefix}-fault`),
+    maxCatchupMs,
+    maxSwitchoverMs,
+    gracefulShutdownAtEnd,
+    nowNs,
+    baseline: false
+  })
+
+  const { baselineGroup, faultGroup, comparison } = buildBaselineFaultComparison(
+    baselineOutcome,
+    faultOutcome
+  )
+
+  return {
+    baselineGroup,
+    faultGroup,
+    comparison,
+    report: faultGroup.report,
+    verification: faultGroup.verification
   }
 }

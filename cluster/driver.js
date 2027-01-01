@@ -966,9 +966,12 @@ const readLogTail = (logPath, maxBytes = EXIT_LOG_TAIL_BYTES, maxLines = EXIT_LO
 }
 
 // Guards against unsafe paths or host system services.
-const assertSafePath = (path) => {
+export const assertSafePath = (path) => {
+  if (typeof path !== 'string' || path.trim() === '') {
+    throw new Error(`refusing operation on empty path: ${String(path)}`)
+  }
   const abs = resolve(path)
-  if (PROTECTED_PATH_RE.test(abs)) {
+  if (abs === '/' || PROTECTED_PATH_RE.test(abs)) {
     throw new Error(`refusing operation on protected host path: ${path}`)
   }
 }
@@ -1030,8 +1033,47 @@ export class ClusterDriver {
     this.detachedDisks = new Map()
     this.ownedContainers = new Set()
     this.remotePids = new Map()
+    this.remoteWorkDirs = new Map()
     this.cleaned = false
     this.logDir = join(topology.rootDir, 'logs')
+  }
+
+  _sshTarget(spec) {
+    return (
+      (spec.hostId ? this.sshTargets[spec.hostId] : undefined) ??
+      this.sshTargets[spec.bindIp] ??
+      spec.bindIp
+    )
+  }
+
+  _trackRemoteDir(target, dir) {
+    if (!dir) return
+    assertSafePath(dir)
+    let set = this.remoteWorkDirs.get(target)
+    if (!set) {
+      set = new Set()
+      this.remoteWorkDirs.set(target, set)
+    }
+    set.add(dir)
+  }
+
+  _cleanupSshRemoteDirs() {
+    for (const [target, dirSet] of this.remoteWorkDirs.entries()) {
+      const dirs = [...dirSet]
+      if (dirs.length === 0) continue
+      for (const dir of dirs) {
+        assertSafePath(dir)
+      }
+      this.execSyncFn([
+        'ssh',
+        '-o',
+        'BatchMode=yes',
+        '-o',
+        'ConnectTimeout=5',
+        target,
+        `rm -rf -- ${dirs.map(shellQuote).join(' ')}`
+      ])
+    }
   }
 
   // Returns the descriptor for a node or compactor id.
@@ -1225,12 +1267,69 @@ export class ClusterDriver {
   }
 
   _spawnSsh(spec, log_path, boot_id) {
-    const target = this.sshTargets[spec.hostId ?? spec.bindIp] ?? spec.bindIp,
+    const target = this._sshTarget(spec),
       bin = spec.role === 'compact' ? this.compactBin : this.bin,
       pid_file = join(spec.dataDir, `${spec.role}-${spec.nodeId}.pid`),
       ready_file = spec.role === 'compact' ? join(spec.dataDir, 'ready.flag') : null,
-      ready_prefix = ready_file
-        ? `rm -f ${shellQuote(ready_file)} && ANYDB_READY_FILE=${shellQuote(ready_file)} `
+      remote_dirs = [
+        ...new Set(
+          [spec.confDir, spec.dataDir, spec.diskDir, spec.compactWorkDir, this.logDir].filter(
+            Boolean
+          )
+        )
+      ]
+
+    assertSafePath(log_path)
+    for (const dir of remote_dirs) {
+      this._trackRemoteDir(target, dir)
+    }
+    if (this.topology.rootDir) {
+      this._trackRemoteDir(target, this.topology.rootDir)
+    }
+
+    const mkdir_res = this.execSyncFn([
+      'ssh',
+      '-o',
+      'BatchMode=yes',
+      '-o',
+      'ConnectTimeout=5',
+      target,
+      `mkdir -p ${remote_dirs.map(shellQuote).join(' ')}`
+    ])
+    if (mkdir_res.exitCode !== 0) {
+      throw new Error(
+        `ssh start on ${target} failed during remote mkdir (${mkdir_res.exitCode}): ${mkdir_res.stderr?.toString() ?? ''}`
+      )
+    }
+
+    if (existsSync(spec.confDir)) {
+      const tar_res = this.execSyncFn(['tar', '-cf', '-', '-C', spec.confDir, '.'])
+      if (tar_res.exitCode !== 0) {
+        throw new Error(
+          `ssh start on ${target} failed packing confDir ${spec.confDir} (${tar_res.exitCode}): ${tar_res.stderr?.toString() ?? ''}`
+        )
+      }
+      const sync_res = this.execSyncFn(
+        [
+          'ssh',
+          '-o',
+          'BatchMode=yes',
+          '-o',
+          'ConnectTimeout=5',
+          target,
+          `tar -xf - -C ${shellQuote(spec.confDir)}`
+        ],
+        { stdin: tar_res.stdout }
+      )
+      if (sync_res.exitCode !== 0) {
+        throw new Error(
+          `ssh start on ${target} failed syncing confDir ${spec.confDir} (${sync_res.exitCode}): ${sync_res.stderr?.toString() ?? ''}`
+        )
+      }
+    }
+
+    const ready_prefix = ready_file
+        ? `rm -f ${shellQuote(ready_file)}; ANYDB_READY_FILE=${shellQuote(ready_file)} `
         : '',
       init_prefix =
         spec.role !== 'compact'
@@ -1309,7 +1408,9 @@ export class ClusterDriver {
           this.execSyncFn(['ssh', '-o', 'BatchMode=yes', handle.target, cmd]),
         quoted_pid_file = shellQuote(handle.pidFile),
         send_signal = (sig) =>
-          run_remote(`kill -s ${sig} "$(cat ${quoted_pid_file})" 2>/dev/null || true`),
+          run_remote(
+            `kill -s ${sig.replace(/^SIG/, '')} "$(cat ${quoted_pid_file})" 2>/dev/null || true`
+          ),
         alive_cmd = `kill -0 "$(cat ${quoted_pid_file})" 2>/dev/null`,
         wait_remote_exit = async (limit_ms) => {
           const started = Date.now()
@@ -1375,10 +1476,41 @@ export class ClusterDriver {
     }
     assertSafePath(spec.diskDir)
     const detached_path = `${spec.diskDir}.detached`
+    assertSafePath(detached_path)
+    if (this.mode === 'ssh') {
+      const target = this._sshTarget(spec),
+        qDisk = shellQuote(spec.diskDir),
+        qDetached = shellQuote(detached_path),
+        remote_cmd = `if [ -e ${qDisk} ] && [ ! -e ${qDetached} ]; then mv ${qDisk} ${qDetached}; fi`
+      this._trackRemoteDir(target, spec.diskDir)
+      this._trackRemoteDir(target, detached_path)
+      const res = this.execSyncFn([
+        'ssh',
+        '-o',
+        'BatchMode=yes',
+        '-o',
+        'ConnectTimeout=5',
+        target,
+        remote_cmd
+      ])
+      if (res.exitCode !== 0) {
+        throw new Error(
+          `ssh detachDisk on ${target} failed (${res.exitCode}): ${res.stderr?.toString() ?? ''}`
+        )
+      }
+      this.detachedDisks.set(nodeId, {
+        mode: 'ssh',
+        target,
+        diskDir: spec.diskDir,
+        detachedPath: detached_path
+      })
+      return detached_path
+    }
     if (existsSync(spec.diskDir)) {
       renameSync(spec.diskDir, detached_path)
     }
     this.detachedDisks.set(nodeId, {
+      mode: this.mode,
       diskDir: spec.diskDir,
       detachedPath: detached_path
     })
@@ -1389,6 +1521,30 @@ export class ClusterDriver {
   async reattachDisk(nodeId) {
     const entry = this.detachedDisks.get(nodeId)
     if (!entry) return false
+    assertSafePath(entry.diskDir)
+    assertSafePath(entry.detachedPath)
+    if (this.mode === 'ssh' || entry.mode === 'ssh') {
+      const target = entry.target ?? this._sshTarget(this.getSpec(nodeId)),
+        qDisk = shellQuote(entry.diskDir),
+        qDetached = shellQuote(entry.detachedPath),
+        remote_cmd = `if [ -e ${qDetached} ] && [ ! -e ${qDisk} ]; then mv ${qDetached} ${qDisk}; fi`
+      const res = this.execSyncFn([
+        'ssh',
+        '-o',
+        'BatchMode=yes',
+        '-o',
+        'ConnectTimeout=5',
+        target,
+        remote_cmd
+      ])
+      if (res.exitCode !== 0) {
+        throw new Error(
+          `ssh reattachDisk on ${target} failed (${res.exitCode}): ${res.stderr?.toString() ?? ''}`
+        )
+      }
+      this.detachedDisks.delete(nodeId)
+      return true
+    }
     if (existsSync(entry.detachedPath) && !existsSync(entry.diskDir)) {
       renameSync(entry.detachedPath, entry.diskDir)
     }
@@ -1744,24 +1900,36 @@ export class ClusterDriver {
       try {
         await this.stopAllGraceful()
       } finally {
-        for (const nodeId of Array.from(this.detachedDisks.keys())) {
-          await this.reattachDisk(nodeId)
-        }
-        for (const container of this.ownedContainers) {
-          this.execSyncFn(['docker', 'rm', '-f', container])
-        }
-        this.ownedContainers.clear()
-        for (const spec of [...this.topology.nodes, ...this.topology.compactors]) {
-          assertSafePath(spec.confDir)
-          assertSafePath(spec.dataDir)
-          if (spec.diskDir) assertSafePath(spec.diskDir)
-          if (spec.compactWorkDir) assertSafePath(spec.compactWorkDir)
-        }
-        if (this.topology.cleanup) {
-          this.topology.cleanup()
-        } else if (this.topology.rootDir && existsSync(this.topology.rootDir)) {
-          assertSafePath(this.topology.rootDir)
-          rmSync(this.topology.rootDir, { recursive: true, force: true })
+        try {
+          for (const nodeId of Array.from(this.detachedDisks.keys())) {
+            try {
+              await this.reattachDisk(nodeId)
+            } catch {
+              // Best-effort reattach on teardown; protected paths still fail below.
+            }
+          }
+          for (const container of this.ownedContainers) {
+            this.execSyncFn(['docker', 'rm', '-f', container])
+          }
+          this.ownedContainers.clear()
+          for (const spec of [...this.topology.nodes, ...this.topology.compactors]) {
+            assertSafePath(spec.confDir)
+            assertSafePath(spec.dataDir)
+            if (spec.diskDir) assertSafePath(spec.diskDir)
+            if (spec.compactWorkDir) assertSafePath(spec.compactWorkDir)
+          }
+          if (this.logDir) assertSafePath(this.logDir)
+          if (this.topology.rootDir) assertSafePath(this.topology.rootDir)
+          if (this.mode === 'ssh') {
+            this._cleanupSshRemoteDirs()
+          }
+        } finally {
+          if (this.topology.cleanup) {
+            this.topology.cleanup()
+          } else if (this.topology.rootDir && existsSync(this.topology.rootDir)) {
+            assertSafePath(this.topology.rootDir)
+            rmSync(this.topology.rootDir, { recursive: true, force: true })
+          }
         }
       }
     }

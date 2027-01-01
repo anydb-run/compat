@@ -95,12 +95,21 @@ describe('ClusterDriver SSH quoting', () => {
       await driver.startNode(comp.nodeId, { waitReady: false })
       await driver.waitReady(comp.nodeId, 500)
 
-      const node_remote = calls[0].at(-1),
-        comp_remote = calls[1].at(-1),
-        ready_remote = calls[2].at(-1),
+      const mkdir_calls = calls.filter((c) => c.at(-1).startsWith('mkdir -p ')),
+        nohup_calls = calls.filter((c) => c.at(-1).includes('nohup ')),
+        ready_calls = calls.filter((c) => c.at(-1).startsWith('test -s ')),
+        node_remote = nohup_calls[0].at(-1),
+        comp_remote = nohup_calls[1].at(-1),
+        ready_remote = ready_calls[0].at(-1),
         pid_file = join(node.dataDir, 'anydbd-1.pid'),
         ready_file = join(comp.dataDir, 'ready.flag')
 
+      expect(mkdir_calls.length).toBe(2)
+      expect(mkdir_calls[0].at(-1)).toContain(shellQuote(node.confDir))
+      expect(mkdir_calls[0].at(-1)).toContain(shellQuote(node.dataDir))
+      expect(mkdir_calls[0].at(-1)).toContain(shellQuote(node.diskDir))
+      expect(mkdir_calls[0].at(-1)).toContain(shellQuote(node.compactWorkDir))
+      expect(mkdir_calls[0].at(-1)).toContain(shellQuote(driver.logDir))
       expect(calls[0].slice(0, 5)).toEqual(['ssh', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=5'])
       expect(calls[0][5]).toBe('root@node-a')
       expect(node_remote).not.toContain('ANYDB_ADMIN_TOKEN')
@@ -114,7 +123,7 @@ describe('ClusterDriver SSH quoting', () => {
       expect(node_remote).not.toContain(`'${pg_password}'`)
 
       expect(comp_remote).toContain(
-        `rm -f ${shellQuote(ready_file)} && ANYDB_READY_FILE=${shellQuote(ready_file)} `
+        `rm -f ${shellQuote(ready_file)}; ANYDB_READY_FILE=${shellQuote(ready_file)} `
       )
       expect(comp_remote).not.toContain('ANYDB_ADMIN_TOKEN')
       expect(comp_remote).not.toContain('ANYDB_INIT_USER')
@@ -146,8 +155,8 @@ describe('ClusterDriver SSH quoting', () => {
         execSyncFn: (cmd) => {
           const remote = cmd.at(-1)
           remote_cmds.push(remote)
-          if (remote.includes('kill -s SIGTERM')) return ok()
-          if (remote.includes('kill -s SIGKILL')) {
+          if (remote.includes('kill -s TERM')) return ok()
+          if (remote.includes('kill -s KILL')) {
             remote_alive = false
             return ok()
           }
@@ -179,10 +188,10 @@ describe('ClusterDriver SSH quoting', () => {
       expect(handle.alive).toBe(false)
       expect(driver.runningNodes()).toEqual([])
       expect(remote_cmds).toContain(
-        `kill -s SIGTERM "$(cat ${shellQuote(pid_file)})" 2>/dev/null || true`
+        `kill -s TERM "$(cat ${shellQuote(pid_file)})" 2>/dev/null || true`
       )
       expect(remote_cmds).toContain(`kill -0 "$(cat ${shellQuote(pid_file)})" 2>/dev/null`)
-      expect(remote_cmds.some((cmd) => cmd.includes('kill -s SIGKILL'))).toBe(false)
+      expect(remote_cmds.some((cmd) => cmd.includes('kill -s KILL'))).toBe(false)
     } finally {
       await driver.cleanup()
       topology.cleanup()
@@ -206,12 +215,12 @@ describe('ClusterDriver SSH quoting', () => {
       sshTargets: { '127.0.0.1': 'root@node-a' },
       execSyncFn: (cmd) => {
         const remote = cmd.at(-1)
-        if (remote.includes('kill -s SIGTERM')) {
-          signals.push('SIGTERM')
+        if (remote.includes('kill -s TERM')) {
+          signals.push('TERM')
           return ok()
         }
-        if (remote.includes('kill -s SIGKILL')) {
-          signals.push('SIGKILL')
+        if (remote.includes('kill -s KILL')) {
+          signals.push('KILL')
           remote_alive = false
           return ok()
         }
@@ -223,7 +232,7 @@ describe('ClusterDriver SSH quoting', () => {
       },
       sleepFn: async () => {
         expect(handle.alive).toBe(true)
-        expect(signals).not.toContain('SIGKILL')
+        expect(signals).not.toContain('KILL')
       }
     })
 
@@ -235,7 +244,7 @@ describe('ClusterDriver SSH quoting', () => {
       })
 
       expect(probes).toBeGreaterThanOrEqual(4)
-      expect(signals).toEqual(['SIGTERM', 'SIGKILL'])
+      expect(signals).toEqual(['TERM', 'KILL'])
       expect(record.exitCode).toBe(137)
       expect(record.signal).toBe('SIGTERM')
       expect(record.stderr).toContain('escalated to SIGKILL')
@@ -243,6 +252,145 @@ describe('ClusterDriver SSH quoting', () => {
     } finally {
       await driver.cleanup()
       topology.cleanup()
+    }
+  })
+
+  test('SSH lifecycle constructs remote mkdir, tar conf sync, remote mv disk pull/reattach, and safe remote rm -rf cleanup', async () => {
+    const topology = createClusterTopology({
+        nodeCount: 2,
+        compactorCount: 1,
+        hosts: [
+          { hostId: 'c1', bindIp: '10.0.1.11' },
+          { hostId: 'c2', bindIp: '10.0.1.12' }
+        ],
+        writeFiles: true
+      }),
+      node1 = topology.nodes[0],
+      node2 = topology.nodes[1],
+      comp = topology.compactors[0],
+      recorded = []
+
+    const driver = new ClusterDriver({
+      topology,
+      mode: 'ssh',
+      sshTargets: { c1: 'ops@c1', c2: 'ops@c2' },
+      execSyncFn: (cmd, opts) => {
+        recorded.push({ cmd, stdin: opts?.stdin ?? null })
+        if (cmd[0] === 'tar') {
+          return {
+            exitCode: 0,
+            stdout: Buffer.from(`tar-bytes:${cmd[4]}`),
+            stderr: Buffer.from('')
+          }
+        }
+        if (cmd[0] === 'ssh' && cmd.at(-1).includes('kill -0')) {
+          return exitWith(1)
+        }
+        return ok()
+      },
+      sleepFn: async () => {}
+    })
+
+    try {
+      await driver.startNode(node1.nodeId, { waitReady: false })
+      await driver.startNode(node2.nodeId, { waitReady: false })
+      await driver.startNode(comp.nodeId, { waitReady: false })
+
+      const node1Calls = recorded.filter(
+        (r) => r.cmd[0] === 'ssh' && r.cmd[5] === 'ops@c1' && r.cmd.at(-1).includes(node1.confDir)
+      )
+      // Order for node1: mkdir -p -> tar -xf sync -> nohup start.
+      expect(node1Calls[0].cmd.at(-1)).toBe(
+        `mkdir -p ${[node1.confDir, node1.dataDir, node1.diskDir, node1.compactWorkDir, driver.logDir].map(shellQuote).join(' ')}`
+      )
+      expect(node1Calls[1].cmd.at(-1)).toBe(`tar -xf - -C ${shellQuote(node1.confDir)}`)
+      expect(Buffer.from(node1Calls[1].stdin).toString()).toBe(`tar-bytes:${node1.confDir}`)
+      expect(node1Calls[2].cmd.at(-1)).toContain(
+        `nohup ${shellQuote(driver.bin)} --conf-dir ${shellQuote(node1.confDir)}`
+      )
+
+      // Compactor uses hostId c1 -> ops@c1 and creates its own compactWorkDir/confDir/dataDir/logDir.
+      const compCalls = recorded.filter(
+        (r) => r.cmd[0] === 'ssh' && r.cmd[5] === 'ops@c1' && r.cmd.at(-1).includes(comp.confDir)
+      )
+      expect(compCalls[0].cmd.at(-1)).toBe(
+        `mkdir -p ${[comp.confDir, comp.dataDir, comp.compactWorkDir, driver.logDir].map(shellQuote).join(' ')}`
+      )
+      expect(compCalls[1].cmd.at(-1)).toBe(`tar -xf - -C ${shellQuote(comp.confDir)}`)
+
+      // Remote detachDisk / reattachDisk run ssh mv on remote target (not local renameSync).
+      rmSync(node2.diskDir, { recursive: true, force: true })
+      const detached = await driver.detachDisk(node2.nodeId)
+      expect(detached).toBe(`${node2.diskDir}.detached`)
+      const detachCall = recorded.find(
+        (r) => r.cmd[0] === 'ssh' && r.cmd[5] === 'ops@c2' && r.cmd.at(-1).includes('mv ')
+      )
+      expect(detachCall.cmd.at(-1)).toBe(
+        `if [ -e ${shellQuote(node2.diskDir)} ] && [ ! -e ${shellQuote(detached)} ]; then mv ${shellQuote(node2.diskDir)} ${shellQuote(detached)}; fi`
+      )
+
+      expect(await driver.reattachDisk(node2.nodeId)).toBe(true)
+      const reattachCall = recorded.findLast(
+        (r) => r.cmd[0] === 'ssh' && r.cmd[5] === 'ops@c2' && r.cmd.at(-1).includes('mv ')
+      )
+      expect(reattachCall.cmd.at(-1)).toBe(
+        `if [ -e ${shellQuote(detached)} ] && [ ! -e ${shellQuote(node2.diskDir)} ]; then mv ${shellQuote(detached)} ${shellQuote(node2.diskDir)}; fi`
+      )
+
+      // cleanup() removes remote temp directories on every contacted target.
+      await driver.cleanup()
+      const rmCalls = recorded.filter(
+        (r) => r.cmd[0] === 'ssh' && r.cmd.at(-1).startsWith('rm -rf -- ')
+      )
+      expect(rmCalls.map((r) => r.cmd[5]).sort()).toEqual(['ops@c1', 'ops@c2'])
+      const c1Rm = rmCalls.find((r) => r.cmd[5] === 'ops@c1').cmd.at(-1),
+        c2Rm = rmCalls.find((r) => r.cmd[5] === 'ops@c2').cmd.at(-1)
+      expect(c1Rm).toContain(shellQuote(node1.confDir))
+      expect(c1Rm).toContain(shellQuote(comp.confDir))
+      expect(c1Rm).toContain(shellQuote(topology.rootDir))
+      expect(c2Rm).toContain(shellQuote(node2.diskDir))
+      expect(c2Rm).toContain(shellQuote(detached))
+    } finally {
+      await driver.cleanup()
+      topology.cleanup()
+    }
+  })
+
+  test('SSH cleanup refuses protected host paths before issuing remote rm -rf', async () => {
+    for (const protectedPath of [
+      '/etc/anydb/node-1',
+      '/opt/anydb',
+      '/var/lib/anydb/data',
+      '/dev/anydb/nvme0',
+      '/tmp/../etc/anydb/escape'
+    ]) {
+      const topology = createClusterTopology({
+          nodeCount: 1,
+          compactorCount: 0,
+          writeFiles: false
+        }),
+        sshCalls = []
+      const driver = new ClusterDriver({
+        topology,
+        mode: 'ssh',
+        sshTargets: { '127.0.0.1': 'ops@node-a' },
+        execSyncFn: (cmd) => {
+          sshCalls.push(cmd)
+          return ok()
+        },
+        sleepFn: async () => {}
+      })
+      const savedConf = topology.nodes[0].confDir
+      try {
+        await driver.startNode(1, { waitReady: false })
+        sshCalls.length = 0
+        topology.nodes[0].confDir = protectedPath
+        await expect(driver.cleanup()).rejects.toThrow('refusing operation on protected host path')
+        expect(sshCalls.some((c) => String(c.at(-1)).includes('rm -rf'))).toBe(false)
+      } finally {
+        topology.nodes[0].confDir = savedConf
+        topology.cleanup()
+      }
     }
   })
 })
