@@ -96,13 +96,15 @@ export const postgresUrl = (
 // Resolves the admin and authenticated connection fields.
 export const connectionResolve = (opt, env = process.env) => {
   const dsn = opt.dsn ?? env.ANYDB_DSN,
+    password =
+      opt.password ?? env.ANYDB_POSTGRESQL_PASSWORD ?? env.ANYDB_PASSWORD ?? DEFAULT_PASSWORD,
     field = dsn
-      ? dsnParse(dsn, { database: opt.db }, 'pg')
+      ? dsnParse(dsn, { database: opt.db, password }, 'pg')
       : {
           host: opt.host ?? DEFAULT_HOST,
           port: opt.port ?? DEFAULT_PORT,
           user: opt.user ?? DEFAULT_USER,
-          password: opt.password ?? env.ANYDB_PASSWORD ?? DEFAULT_PASSWORD,
+          password,
           database: opt.db ?? DEFAULT_DB
         }
   return {

@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { daemonArgv } from '../../../lib/daemon.js'
 import { ASYNQ_MODULE, REF_TAG, goAddr, suiteArgv } from './config.js'
+import { parse, targetResolve } from './run.js'
 
 describe('asynq e2e config', () => {
   test('address joins the listener host and port', () => {
@@ -42,5 +43,26 @@ describe('asynq e2e config', () => {
       '--s3-enabled',
       'false'
     ])
+  })
+
+  test('resolves valkey and redis DSNs with embedded credentials and password fallback', () => {
+    const explicit = targetResolve(
+      parse(['--dsn', 'valkey://:dsn-pass@10.0.0.9:6380', '--password', 'cli-pass']),
+      { ANYDB_VALKEY_PASSWORD: 'env-valkey-pass' }
+    )
+    expect(explicit.conn.host).toBe('10.0.0.9')
+    expect(explicit.conn.port).toBe('6380')
+    expect(explicit.conn.password).toBe('dsn-pass')
+
+    const dsnWithEnv = targetResolve(parse(['--dsn', 'valkey://10.0.0.9:6382']), {
+      ANYDB_VALKEY_PASSWORD: 'env-valkey-pass'
+    })
+    expect(dsnWithEnv.conn.password).toBe('env-valkey-pass')
+
+    const dsnWithCli = targetResolve(
+      parse(['--dsn', 'redis://10.0.0.9:6383', '--password', 'cli-pass']),
+      {}
+    )
+    expect(dsnWithCli.conn.password).toBe('cli-pass')
   })
 })

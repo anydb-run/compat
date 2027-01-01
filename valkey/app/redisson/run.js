@@ -26,6 +26,12 @@ export const parse = (arg_li = Bun.argv.slice(2)) =>
     arg_li
   )
 
+export const targetResolve = (argv, env = process.env) => {
+  const cfg = configResolve({ ...argv, engine: 'valkey' }, env),
+    conn = cfg.dsn ? dsnParse(cfg.dsn, { password: cfg.password }, 'valkey') : cfg
+  return { cfg, conn }
+}
+
 const help = () => {
     console.log(`Redisson E2E suite
 
@@ -48,8 +54,7 @@ Options:
       help()
       return 0
     }
-    const cfg = configResolve({ ...argv, engine: 'valkey' }),
-      conn = cfg.dsn ? dsnParse(cfg.dsn, {}, 'valkey') : cfg,
+    const { cfg, conn } = targetResolve(argv),
       mvn = await mavenEnsure()
     let daemon = null
     const unbind = daemonSignalBind(() => daemon)

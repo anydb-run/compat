@@ -100,4 +100,33 @@ describe('postgrest config', () => {
       'postgres://a%3Ab:p%40ss@h:1/d%20b?sslmode=disable'
     )
   })
+
+  test('password resolution aligns with daemon env fallback and respects embedded DSN credentials', () => {
+    const pgEnv = connectionResolve(
+      {},
+      { ANYDB_POSTGRESQL_PASSWORD: 'pg-env-pass', ANYDB_PASSWORD: 'legacy-pass' }
+    )
+    expect(pgEnv.password).toBe('pg-env-pass')
+
+    const legacyEnv = connectionResolve({}, { ANYDB_PASSWORD: 'legacy-pass' })
+    expect(legacyEnv.password).toBe('legacy-pass')
+
+    const cliOverridesEnv = connectionResolve(
+      { password: 'cli-pass' },
+      { ANYDB_POSTGRESQL_PASSWORD: 'pg-env-pass' }
+    )
+    expect(cliOverridesEnv.password).toBe('cli-pass')
+
+    const dsnWithoutPass = connectionResolve(
+      { dsn: 'postgres://alice@db:6000/app' },
+      { ANYDB_POSTGRESQL_PASSWORD: 'pg-env-pass' }
+    )
+    expect(dsnWithoutPass.password).toBe('pg-env-pass')
+
+    const dsnWithPass = connectionResolve(
+      { dsn: 'postgres://alice:dsn-pass@db:6000/app', password: 'cli-pass' },
+      { ANYDB_POSTGRESQL_PASSWORD: 'pg-env-pass' }
+    )
+    expect(dsnWithPass.password).toBe('dsn-pass')
+  })
 })
