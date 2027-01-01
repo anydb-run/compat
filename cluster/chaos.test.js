@@ -525,6 +525,74 @@ describe('parseCliArgs', () => {
     expect(explicit_tok.adminToken).toBe('adb1.explicit')
     expect(() => parseCliArgs(['--admin-token', 'static-token'])).toThrow('adb1.*')
   })
+
+  test('parses --hosts and --ssh-targets for ssh mode while preserving local defaults', () => {
+    const local_def = parseCliArgs([], {})
+    expect(local_def.mode).toBe('local')
+    expect(local_def.hosts).toBeNull()
+    expect(local_def.sshTargets).toEqual({})
+
+    const pos = parseCliArgs(
+      [
+        '--mode',
+        'ssh',
+        '--nodes',
+        '3',
+        '--hosts',
+        '10.0.1.11,10.0.1.12,10.0.1.13',
+        '--ssh-targets',
+        'ops@10.0.1.11,ops@10.0.1.12,ops@10.0.1.13',
+        '--require-independent-domains'
+      ],
+      {}
+    )
+    expect(pos.mode).toBe('ssh')
+    expect(pos.hosts).toEqual([
+      { bindIp: '10.0.1.11', hostId: null },
+      { bindIp: '10.0.1.12', hostId: null },
+      { bindIp: '10.0.1.13', hostId: null }
+    ])
+    expect(pos.sshTargets).toEqual({
+      '10.0.1.11': 'ops@10.0.1.11',
+      '10.0.1.12': 'ops@10.0.1.12',
+      '10.0.1.13': 'ops@10.0.1.13'
+    })
+
+    const keyed = parseCliArgs([], {
+      ANYDB_CLUSTER_HOSTS: 'c1=10.0.2.11,c2=10.0.2.12,c3=10.0.2.13',
+      ANYDB_SSH_TARGETS: 'c1=root@c1,c2=root@c2,c3=root@c3'
+    })
+    expect(keyed.hosts).toEqual([
+      { hostId: 'c1', bindIp: '10.0.2.11' },
+      { hostId: 'c2', bindIp: '10.0.2.12' },
+      { hostId: 'c3', bindIp: '10.0.2.13' }
+    ])
+    expect(keyed.sshTargets).toEqual({
+      c1: 'root@c1',
+      c2: 'root@c2',
+      c3: 'root@c3'
+    })
+
+    expect(() => parseCliArgs(['--nodes', '3', '--hosts', '10.0.1.11,10.0.1.12'], {})).toThrow(
+      '--hosts count (2) must match --nodes (3)'
+    )
+    expect(() =>
+      parseCliArgs(['--nodes', '3', '--ssh-targets', 'ops@10.0.1.11,ops@10.0.1.12'], {})
+    ).toThrow('requires --hosts')
+    expect(() =>
+      parseCliArgs(
+        [
+          '--nodes',
+          '2',
+          '--hosts',
+          '10.0.1.11,10.0.1.12',
+          '--ssh-targets',
+          '10.0.1.11=ops@10.0.1.11,ops@10.0.1.12'
+        ],
+        {}
+      )
+    ).toThrow('cannot mix')
+  })
 })
 
 describe('ClusterDriver and chaos 100-round state machine', () => {
@@ -1027,6 +1095,44 @@ describe('ClusterDriver and chaos 100-round state machine', () => {
     expect(existedBeforeReject).toBe(true)
     expect(observedRoot).toBeTruthy()
     expect(existsSync(observedRoot)).toBe(false)
+  })
+
+  test('runCli wires --hosts and --ssh-targets into topology and ssh driver without breaking local cleanup', async () => {
+    let seenTopology = null
+    const sshCalls = []
+    await expect(
+      runCli(
+        [
+          '--mode',
+          'ssh',
+          '--nodes',
+          '3',
+          '--compactors',
+          '0',
+          '--hosts',
+          '10.0.1.11,10.0.1.12,10.0.1.13',
+          '--ssh-targets',
+          'ops@10.0.1.11,ops@10.0.1.12,ops@10.0.1.13',
+          '--require-independent-domains'
+        ],
+        {
+          onTopology(topology) {
+            seenTopology = topology
+          },
+          driverOptions: {
+            execSyncFn(cmd) {
+              sshCalls.push(cmd)
+              return { exitCode: 1, stdout: Buffer.from(''), stderr: Buffer.from('mock ssh stop') }
+            }
+          }
+        }
+      )
+    ).rejects.toThrow(/ssh start on ops@10\.0\.1\.11 failed/)
+
+    expect(seenTopology.nodes.map((n) => n.bindIp)).toEqual(['10.0.1.11', '10.0.1.12', '10.0.1.13'])
+    expect(seenTopology.faultAnalysis.effective_host_domain_count).toBe(3)
+    expect(sshCalls[0][5]).toBe('ops@10.0.1.11')
+    expect(existsSync(seenTopology.rootDir)).toBe(false)
   })
 
   test('waitReady includes bounded log tail when node exits early and tolerates missing logs', async () => {

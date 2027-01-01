@@ -45,6 +45,78 @@ const parseNonNegativeInt = (name, raw) => {
   return num
 }
 
+const parseCsvItems = (name, raw) => {
+  const text = String(raw).trim()
+  if (!text) {
+    throw new Error(`--${name} must be a non-empty comma-separated list`)
+  }
+  const items = String(raw)
+    .split(',')
+    .map((item) => item.trim())
+  if (items.some((item) => item.length === 0)) {
+    throw new Error(`--${name} contains an empty entry`)
+  }
+  return items
+}
+
+const parseHostsArg = (raw, nodes) => {
+  if (raw === undefined) return null
+  const items = parseCsvItems('hosts', raw)
+  if (items.length !== nodes) {
+    throw new Error(`--hosts count (${items.length}) must match --nodes (${nodes})`)
+  }
+  return items.map((item) => {
+    const eq = item.indexOf('=')
+    if (eq < 0) return { bindIp: item, hostId: null }
+    const hostId = item.slice(0, eq).trim(),
+      bindIp = item.slice(eq + 1).trim()
+    if (!hostId || !bindIp) {
+      throw new Error(`--hosts entry ${JSON.stringify(item)} must be hostId=bindIp`)
+    }
+    return { hostId, bindIp }
+  })
+}
+
+const parseSshTargetsArg = (raw, hosts, nodes) => {
+  if (raw === undefined) return {}
+  const items = parseCsvItems('ssh-targets', raw),
+    has_keyed = items.some((item) => item.includes('=')),
+    has_positional = items.some((item) => !item.includes('='))
+  if (has_keyed && has_positional) {
+    throw new Error('--ssh-targets cannot mix key=target entries with positional targets')
+  }
+  const out = {}
+  if (has_keyed) {
+    for (const item of items) {
+      const eq = item.indexOf('='),
+        key = item.slice(0, eq).trim(),
+        target = item.slice(eq + 1).trim()
+      if (!key || !target) {
+        throw new Error(`--ssh-targets entry ${JSON.stringify(item)} must be host=user@target`)
+      }
+      out[key] = target
+    }
+    return out
+  }
+  if (hosts) {
+    if (items.length !== nodes) {
+      throw new Error(`--ssh-targets count (${items.length}) must match --nodes (${nodes})`)
+    }
+    for (let idx = 0; idx < items.length; ++idx) {
+      const spec = hosts[idx]
+      out[spec.hostId ?? spec.bindIp] = items[idx]
+    }
+    return out
+  }
+  if (nodes === 1 && items.length === 1) {
+    out['127.0.0.1'] = items[0]
+    return out
+  }
+  throw new Error(
+    '--ssh-targets positional list requires --hosts (or use host=user@target mapping)'
+  )
+}
+
 // Parses CLI flags and environment defaults without side effects.
 export const parseCliArgs = (
   argv = Bun.argv.slice(2),
@@ -74,6 +146,8 @@ export const parseCliArgs = (
         type: 'string',
         default: env.ANYDB_CHAOS_IMAGE ?? 'anydb/chaos:latest'
       },
+      hosts: { type: 'string' },
+      'ssh-targets': { type: 'string' },
       'require-independent-domains': { type: 'boolean', default: false },
       json: { type: 'boolean', default: false },
       help: { type: 'boolean', default: false }
@@ -87,17 +161,25 @@ export const parseCliArgs = (
     throw new Error('--admin-token must be a pre-minted adb1.* token')
   }
 
+  const nodes = parsePositiveInt('nodes', values.nodes),
+    compactors = parseNonNegativeInt('compactors', values.compactors),
+    rounds = parsePositiveInt('rounds', values.rounds),
+    hosts = parseHostsArg(values.hosts ?? env.ANYDB_CLUSTER_HOSTS, nodes),
+    sshTargets = parseSshTargetsArg(values['ssh-targets'] ?? env.ANYDB_SSH_TARGETS, hosts, nodes)
+
   return {
     mode: values.mode,
-    nodes: parsePositiveInt('nodes', values.nodes),
-    compactors: parseNonNegativeInt('compactors', values.compactors),
-    rounds: parsePositiveInt('rounds', values.rounds),
+    nodes,
+    compactors,
+    rounds,
     seed: Number(values.seed) >>> 0,
     bin: values.bin,
     compactBin: values['compact-bin'],
     cliBin: values['cli-bin'],
     adminToken: values['admin-token'] ?? null,
     dockerImage: values['docker-image'],
+    hosts,
+    sshTargets,
     requireIndependentDomains: values['require-independent-domains'],
     json: values.json,
     help: values.help
@@ -601,6 +683,8 @@ Options:
   --cli-bin <path>                   anydb CLI binary path
   --admin-token <token>              optional pre-minted adb1.* Bearer token for /api/v1/witness/*
   --docker-image <image>             chaos image in docker mode
+  --hosts <h1,h2,...>                node bind hosts (bindIp or hostId=bindIp; count must match --nodes)
+  --ssh-targets <t1,t2,...>          SSH targets in ssh mode (positional matching --hosts, or host=user@target)
   --require-independent-domains      fail if nodes share a physical host
   --json                             emit JSON report
   --help                             show this help
@@ -619,6 +703,7 @@ export const runCli = async (argv = Bun.argv.slice(2), deps = {}) => {
   const topology = (deps.createTopology ?? createClusterTopology)({
     nodeCount: cfg.nodes,
     compactorCount: cfg.compactors,
+    ...(cfg.hosts ? { hosts: cfg.hosts } : {}),
     writeFiles: true
   })
   deps.onTopology?.(topology)
@@ -637,6 +722,7 @@ export const runCli = async (argv = Bun.argv.slice(2), deps = {}) => {
       anydbCliBin: cfg.cliBin,
       adminToken: cfg.adminToken,
       dockerImage: cfg.dockerImage,
+      sshTargets: cfg.sshTargets,
       ...deps.driverOptions
     })
     const dp = (deps.createDataPlane ?? createPgCliDataPlane)(driver)
