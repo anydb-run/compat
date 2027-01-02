@@ -77,8 +77,11 @@ const buildChaosKeyLi = (namespace) => [
   scopedKey(namespace, 'cas-counter')
 ]
 
-// Validates server-returned commitWatermark and ackPosition on successful writes.
-const resolveServerWriteAck = (ack, defaultGeneration) => {
+// Validates server-returned generation, commitWatermark, and ackPosition on successful writes.
+const resolveServerWriteAck = (ack) => {
+  if (typeof ack?.generation !== 'number' || !Number.isFinite(ack.generation)) {
+    throw new Error('dataPlane.write ack missing finite generation')
+  }
   if (typeof ack?.commitWatermark !== 'number' || !Number.isFinite(ack.commitWatermark)) {
     throw new Error('dataPlane.write ack missing finite commitWatermark')
   }
@@ -86,10 +89,7 @@ const resolveServerWriteAck = (ack, defaultGeneration) => {
     throw new Error('dataPlane.write ack missing finite ackPosition')
   }
   return {
-    generation:
-      typeof ack.generation === 'number' && Number.isFinite(ack.generation)
-        ? ack.generation
-        : defaultGeneration,
+    generation: ack.generation,
     commitWatermark: ack.commitWatermark,
     ackPosition: ack.ackPosition
   }
@@ -148,7 +148,11 @@ const runWorkloadStep = async ({
       seq
     })
   } catch (err) {
-    transportErr = err
+    if (err?.isTransportError === true) {
+      transportErr = err
+    } else {
+      throw err
+    }
   }
 
   if (transportErr) {
@@ -157,7 +161,7 @@ const runWorkloadStep = async ({
       finishedAtNs: clock()
     })
   } else if (ack?.ok) {
-    const resolvedAck = resolveServerWriteAck(ack, ownerState.generation)
+    const resolvedAck = resolveServerWriteAck(ack)
     ledger.commitAck(seq, {
       ...resolvedAck,
       finishedAtNs: clock()
@@ -410,7 +414,7 @@ const injectOwnerExit = async ({
     if (write_outcome.status === 'fulfilled') {
       const ack = write_outcome.value
       if (ack?.ok) {
-        const resolvedAck = resolveServerWriteAck(ack, ownerState.generation)
+        const resolvedAck = resolveServerWriteAck(ack)
         ledger.commitAck(seq, {
           ...resolvedAck,
           finishedAtNs: clock()
@@ -465,7 +469,7 @@ const injectOwnerExit = async ({
     if (!ack.ok) {
       throw new Error(`post-ack drill write unexpectedly failed: ${ack.reason}`)
     }
-    const resolvedAck = resolveServerWriteAck(ack, ownerState.generation)
+    const resolvedAck = resolveServerWriteAck(ack)
     ledger.commitAck(seq, {
       ...resolvedAck,
       finishedAtNs: clock()

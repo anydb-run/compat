@@ -191,10 +191,27 @@ const startMockPgWireServer = async ({ expectedPassword }) => {
       const m = /WHERE k = '([^']*)'(?:\s+AND gen <= (\d+))?/.exec(trimmed)
       const cur = kv.get(m[1])
       if (cur && m[2] !== undefined && cur.gen > Number(m[2])) {
-        return { cols: [], rows: [], tag: 'DELETE 0' }
+        return {
+          cols: trimmed.includes('RETURNING k') ? ['k'] : [],
+          rows: [],
+          tag: 'DELETE 0'
+        }
       }
       const existed = kv.delete(m[1])
-      return { cols: [], rows: [], tag: existed ? 'DELETE 1' : 'DELETE 0' }
+      return {
+        cols: trimmed.includes('RETURNING k') ? ['k'] : [],
+        rows: existed && trimmed.includes('RETURNING k') ? [[m[1]]] : [],
+        tag: existed ? 'DELETE 1' : 'DELETE 0'
+      }
+    }
+    if (trimmed.includes('chaos_ledger_') && trimmed.startsWith('SELECT gen FROM')) {
+      const m = /WHERE k = '([^']*)'/.exec(trimmed)
+      const cur = kv.get(m[1])
+      return {
+        cols: ['gen'],
+        rows: cur ? [[String(cur.gen)]] : [],
+        tag: cur ? 'SELECT 1' : 'SELECT 0'
+      }
     }
     if (trimmed.includes('chaos_ledger_') && trimmed.startsWith('SELECT v FROM')) {
       const m = /WHERE k = '([^']*)'/.exec(trimmed)
@@ -897,6 +914,31 @@ describe('ClusterDriver and chaos 100-round state machine', () => {
       })
       expect(guardedPut).toEqual({ ok: false, fenced: true, reason: 'fenced_stale_generation' })
       expect(pgServer.kv.get(keyToHex('k-row-guard')).v).toBe(keyToHex('newer-val'))
+
+      // Defense-in-depth: delete on a higher-gen row rolls back and returns fenced_stale_generation,
+      // while delete on an absent key advances watermark normally.
+      const guardedDel = await dp.write({
+        entryNodeId: 1,
+        op: 'delete',
+        key: 'k-row-guard',
+        value: null,
+        generation: 2,
+        seq: 17
+      })
+      expect(guardedDel).toEqual({ ok: false, fenced: true, reason: 'fenced_stale_generation' })
+      expect(pgServer.kv.get(keyToHex('k-row-guard')).v).toBe(keyToHex('newer-val'))
+      expect(pgServer.fence.watermark).toBe(15)
+
+      const absentDel = await dp.write({
+        entryNodeId: 1,
+        op: 'delete',
+        key: 'k-absent-del',
+        value: null,
+        generation: 2,
+        seq: 18
+      })
+      expect(absentDel).toEqual({ ok: true, generation: 2, commitWatermark: 18, ackPosition: 18 })
+      expect(pgServer.fence.watermark).toBe(18)
 
       // Still only 1 persistent PG connection opened on node 1 across all queries!
       expect(pgServer.getConnectionCount()).toBe(1)
@@ -2538,8 +2580,8 @@ describe('chaos witness channel routing (local Admin UDS vs HTTP Bearer)', () =>
     expect(existsSync(topology.rootDir)).toBe(false)
   })
 
-  test('runChaosDrill fails closed when dataPlane.write omits server commitWatermark or ackPosition', async () => {
-    for (const missingField of ['commitWatermark', 'ackPosition']) {
+  test('runChaosDrill fails closed when dataPlane.write omits server generation, commitWatermark, or ackPosition', async () => {
+    for (const missingField of ['generation', 'commitWatermark', 'ackPosition']) {
       const { topology, driver } = createMockHarness({ nodeCount: 3, compactorCount: 0 })
       const origWrite = driver.dataPlane.write.bind(driver.dataPlane)
       driver.dataPlane.write = async (args) => {
@@ -2567,5 +2609,63 @@ describe('chaos witness channel routing (local Admin UDS vs HTTP Bearer)', () =>
       }
       expect(existsSync(topology.rootDir)).toBe(false)
     }
+  })
+
+  test('runWorkloadStep only classifies isTransportError as ambiguous and rethrows PG/contract errors directly', async () => {
+    // 1. Non-transport server/contract error (e.g. `pg error ...` or invalid fence state) throws immediately.
+    const contractHarness = createMockHarness({ nodeCount: 3, compactorCount: 0 })
+    contractHarness.driver.dataPlane.write = async () => {
+      throw new Error('pg error [42000] missing server fence row on node 1')
+    }
+    try {
+      await contractHarness.driver.startAll({ waitReady: true })
+      await expect(
+        runChaosDrill({
+          driver: contractHarness.driver,
+          roundsPerFault: 1,
+          scenarios: ['compact_restart'],
+          seed: 43,
+          gracefulShutdownAtEnd: false
+        })
+      ).rejects.toThrow('pg error [42000] missing server fence row on node 1')
+    } finally {
+      await contractHarness.driver.cleanup()
+    }
+    expect(existsSync(contractHarness.topology.rootDir)).toBe(false)
+
+    // 2. Explicit transport error (isTransportError === true) is recorded as ambiguous without throwing.
+    const transportHarness = createMockHarness({ nodeCount: 3, compactorCount: 0 })
+    const origTransportWrite = transportHarness.driver.dataPlane.write.bind(
+      transportHarness.driver.dataPlane
+    )
+    let injectedTransportErr = false
+    transportHarness.driver.dataPlane.write = async (args) => {
+      if (!injectedTransportErr) {
+        injectedTransportErr = true
+        const err = new Error('socket closed mid-write')
+        err.isTransportError = true
+        throw err
+      }
+      return origTransportWrite(args)
+    }
+    try {
+      await transportHarness.driver.startAll({ waitReady: true })
+      const { report, verification } = await runChaosDrill({
+        driver: transportHarness.driver,
+        roundsPerFault: 1,
+        scenarios: ['compact_restart'],
+        seed: 47,
+        gracefulShutdownAtEnd: false
+      })
+      expect(verification.ok).toBe(true)
+      expect(
+        report.ledger.ops.some(
+          (op) => op.state === 'ambiguous' && op.abort_reason === 'socket closed mid-write'
+        )
+      ).toBe(true)
+    } finally {
+      await transportHarness.driver.cleanup()
+    }
+    expect(existsSync(transportHarness.topology.rootDir)).toBe(false)
   })
 })

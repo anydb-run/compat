@@ -649,7 +649,25 @@ export const createPgCliDataPlane = (driver, options = {}) => {
           }
 
           if (op === 'delete') {
-            await runSql(`DELETE FROM ${kvTable} WHERE k = '${kHex}' AND gen <= ${generation}`)
+            const delRes = await runSql(
+              `DELETE FROM ${kvTable} WHERE k = '${kHex}' AND gen <= ${generation} RETURNING k`
+            )
+            if (delRes.rows.length === 0) {
+              const rowGenRes = await runSql(
+                `SELECT gen FROM ${kvTable} WHERE k = '${kHex}' FOR UPDATE`
+              )
+              if (rowGenRes.rows.length > 0) {
+                const rowGen = parseFiniteFenceNum(rowGenRes.rows[0][0])
+                if (!Number.isFinite(rowGen)) {
+                  throw new Error(`invalid server row generation on node ${entryNodeId}`)
+                }
+                if (rowGen > generation) {
+                  await runSql('ROLLBACK')
+                  inTxn = false
+                  return { ok: false, fenced: true, reason: 'fenced_stale_generation' }
+                }
+              }
+            }
           } else if (op === 'cas') {
             if (!hasExpected || expected === null || expected === undefined) {
               const res = await runSql(
