@@ -74,6 +74,17 @@ describe('createClusterTopology', () => {
       expect(s3_nt).toContain(`plain_listen: 127.0.0.1:${topo.nodes[0].s3Port}`)
       expect(topo.nodes[0].reservedPorts).toContain(topo.nodes[0].pgPort)
       expect(topo.nodes[0].reservedPorts).toContain(topo.nodes[0].s3Port)
+      expect(topo.nodes[0].s3Endpoint).toBe(`http://127.0.0.1:${topo.nodes[0].s3Port}`)
+      topo.nodes[0].s3Port = 39105
+      expect(topo.nodes[0].s3Endpoint).toBe('http://127.0.0.1:39105')
+      topo.nodes[0].s3Port = 29105
+      topo.nodes[0].s3Endpoint = 'http://10.0.0.5:9010'
+      expect(topo.nodes[0].s3Endpoint).toBe('http://10.0.0.5:9010')
+      topo.nodes[0].s3Endpoint = undefined
+      expect(topo.nodes[0].s3Endpoint).toBe('http://127.0.0.1:29105')
+      topo.nodes[0].s3Enabled = false
+      expect(topo.nodes[0].s3Endpoint).toBeNull()
+      topo.nodes[0].s3Enabled = true
       expect(node_nt).toContain('kv_peer_li:\n  - 127.0.0.1:29102')
       expect(node_nt).toContain('obj_peer_li:\n  - 127.0.0.1:29103')
       expect(node_nt).toContain('witness_li:\n    - 1@127.0.0.1:29104')

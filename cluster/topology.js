@@ -14,6 +14,7 @@ const PROTECTED_SYSTEM_PREFIX_LI = ['/etc/anydb', '/opt', '/var/lib/anydb', '/de
 
 const LOOPBACK_RE = /^(?:127\.\d+\.\d+\.\d+|::1|\[::1\]|localhost)$/i
 const KEYSPACE_PREFIX_RE = /^[A-Za-z0-9_-]{1,12}$/
+const formatHost = (host) => (host.includes(':') && !host.startsWith('[') ? `[${host}]` : host)
 
 const defaultKeyspacePrefix = () => {
   const time_part = Date.now().toString(36).slice(-4).padStart(4, '0')
@@ -210,14 +211,16 @@ const buildNodeFiles = (spec, cluster) => {
     heartbeat_ms: cluster.heartbeatMs
   }
 
+  const bindHost = formatHost(spec.bindIp)
+
   const node_nt = {
     node_id: spec.nodeId,
     worker_core_cnt: spec.workerCoreCnt,
     data_dir: spec.dataDir,
     keyspace_prefix: cluster.keyspacePrefix,
-    admin_listen: `${spec.bindIp}:${spec.adminPort}`,
+    admin_listen: `${bindHost}:${spec.adminPort}`,
     admin_uds: spec.adminUds,
-    peer_listen: `${spec.bindIp}:${spec.peerBasePort}`,
+    peer_listen: `${bindHost}:${spec.peerBasePort}`,
     shutdown_grace_ms: cluster.shutdownGraceMs,
     kv_enabled: true,
     consensus_enabled: true,
@@ -228,12 +231,12 @@ const buildNodeFiles = (spec, cluster) => {
 
   const pg_nt = {
     enabled: spec.pgEnabled,
-    plain_listen: `${spec.bindIp}:${spec.pgPort}`
+    plain_listen: `${bindHost}:${spec.pgPort}`
   }
 
   const s3_nt = {
     enabled: spec.s3Enabled ?? true,
-    plain_listen: `${spec.bindIp}:${spec.s3Port}`
+    plain_listen: `${bindHost}:${spec.s3Port}`
   }
 
   const obj_nt = {
@@ -266,13 +269,14 @@ const buildNodeFiles = (spec, cluster) => {
 // `app/compact/src/config.rs` requires `consensus.cluster_id > 0`,
 // non-empty `consensus.seed_li`, and all numeric timing fields in `compact.nt`.
 const buildCompactorFiles = (spec, cluster) => {
+  const bindHost = formatHost(spec.bindIp)
   const node_nt = {
     node_id: spec.nodeId,
     worker_core_cnt: 1,
     data_dir: spec.dataDir,
     keyspace_prefix: cluster.keyspacePrefix,
-    admin_listen: `${spec.bindIp}:${spec.adminPort}`,
-    peer_listen: `${spec.bindIp}:${spec.peerBasePort}`,
+    admin_listen: `${bindHost}:${spec.adminPort}`,
+    peer_listen: `${bindHost}:${spec.peerBasePort}`,
     shutdown_grace_ms: cluster.shutdownGraceMs,
     consensus: {
       cluster_id: cluster.clusterId,
@@ -358,6 +362,7 @@ export const createClusterTopology = ({
       conf_dir = join(node_dir, 'conf'),
       data_dir = join(node_dir, 'data')
 
+    let customS3Endpoint
     nodes.push({
       nodeId: node_id,
       role: 'anydbd',
@@ -372,7 +377,22 @@ export const createClusterTopology = ({
       dataDir: data_dir,
       diskDir: join(node_dir, 'nvme-0'),
       compactWorkDir: join(node_dir, 'compact-work'),
-      ...ports
+      ...ports,
+      get s3Endpoint() {
+        if (customS3Endpoint !== undefined) return customS3Endpoint
+        if (
+          this.s3Enabled === false ||
+          !Number.isInteger(this.s3Port) ||
+          this.s3Port <= 0 ||
+          !this.bindIp
+        ) {
+          return null
+        }
+        return `http://${formatHost(this.bindIp)}:${this.s3Port}`
+      },
+      set s3Endpoint(val) {
+        customS3Endpoint = val
+      }
     })
   }
 
@@ -414,10 +434,10 @@ export const createClusterTopology = ({
     compactGcGraceMs: 1_000,
     compactMaxJobCnt: 2,
     compactBottommostLevel: 6,
-    seedLi: nodes.map((n) => `${n.bindIp}:${n.peerBasePort}`),
-    kvPeerLi: nodes.map((n) => `${n.bindIp}:${n.kvPort}`),
-    objPeerLi: nodes.map((n) => `${n.bindIp}:${n.objPort}`),
-    witnessLi: nodes.map((n) => `${n.nodeId}@${n.bindIp}:${n.witnessPort}`)
+    seedLi: nodes.map((n) => `${formatHost(n.bindIp)}:${n.peerBasePort}`),
+    kvPeerLi: nodes.map((n) => `${formatHost(n.bindIp)}:${n.kvPort}`),
+    objPeerLi: nodes.map((n) => `${formatHost(n.bindIp)}:${n.objPort}`),
+    witnessLi: nodes.map((n) => `${n.nodeId}@${formatHost(n.bindIp)}:${n.witnessPort}`)
   }
 
   for (const node of nodes) {

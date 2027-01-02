@@ -176,15 +176,17 @@ const startMockPgWireServer = async ({ expectedPassword }) => {
       return { cols: [], rows: [], tag: 'INSERT 0 1' }
     }
     if (trimmed.includes('chaos_ledger_') && trimmed.startsWith('UPDATE')) {
-      const m = /SET v = '([^']*)',\s*gen = (\d+) WHERE k = '([^']*)' AND v = '([^']*)'/.exec(
-        trimmed
-      )
+      const m =
+        /SET v = '([^']*)',\s*gen = (\d+) WHERE k = '([^']*)' AND v = '([^']*)'(?:\s+AND gen <= (\d+))?/.exec(
+          trimmed
+        )
       const v = m[1],
         g = Number(m[2]),
         k = m[3],
         e = m[4],
+        maxGen = m[5] !== undefined ? Number(m[5]) : null,
         cur = kv.get(k)
-      if (!cur || cur.v !== e) {
+      if (!cur || cur.v !== e || (maxGen !== null && cur.gen > maxGen)) {
         return { cols: ['k'], rows: [], tag: 'UPDATE 0' }
       }
       kv.set(k, { v, gen: g })
@@ -922,6 +924,20 @@ describe('ClusterDriver and chaos 100-round state machine', () => {
       expect(guardedPut).toEqual({ ok: false, fenced: true, reason: 'fenced_stale_generation' })
       expect(pgServer.kv.get(keyToHex('k-row-guard')).v).toBe(keyToHex('newer-val'))
 
+      // Defense-in-depth: cas on a higher-gen row returns fenced_stale_generation rather than cas_mismatch.
+      const guardedCas = await dp.write({
+        entryNodeId: 1,
+        op: 'cas',
+        key: 'k-row-guard',
+        value: 'stale-cas-val',
+        expected: 'newer-val',
+        hasExpected: true,
+        generation: 2,
+        seq: 16
+      })
+      expect(guardedCas).toEqual({ ok: false, fenced: true, reason: 'fenced_stale_generation' })
+      expect(pgServer.kv.get(keyToHex('k-row-guard')).v).toBe(keyToHex('newer-val'))
+
       // Defense-in-depth: delete on a higher-gen row rolls back and returns fenced_stale_generation,
       // while delete on an absent key advances watermark normally.
       const guardedDel = await dp.write({
@@ -986,6 +1002,20 @@ describe('ClusterDriver and chaos 100-round state machine', () => {
       await expect(dp.readObjectDigest({ entryNodeId: 3, id: 'obj-1' })).rejects.toThrow(
         'missing S3 endpoint for node 3; refusing PG table fallback'
       )
+      topology.nodes[2].s3Port = s3Server.port
+      topology.nodes[2].s3Endpoint = null
+      await expect(dp.putObject({ entryNodeId: 3, id: 'obj-2', payload })).rejects.toThrow(
+        'missing S3 endpoint for node 3; refusing PG table fallback'
+      )
+      topology.nodes[2].s3Endpoint = undefined
+      const emptySecretDp = createPgCliDataPlane(driver, {
+        verifyS3Endpoint: false,
+        s3SecretKey: ''
+      })
+      await expect(
+        emptySecretDp.putObject({ entryNodeId: 1, id: 'obj-empty-sk', payload })
+      ).rejects.toThrow('S3 target requires valid accessKey and secretKey')
+      await emptySecretDp.close()
 
       // Fail closed when S3 returns 404 NoSuchBucket or PG returns blank/non-numeric/non-primitive fence row.
       let mockFenceRow = ['   ', '0']

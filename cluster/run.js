@@ -256,7 +256,7 @@ const parseS3Target = (raw, { defaultAccessKey, defaultSecretKey, defaultRegion 
   }
   const accessKey = parsed.username ? decodeURIComponent(parsed.username) : defaultAccessKey
   const secretKey = parsed.password ? decodeURIComponent(parsed.password) : defaultSecretKey
-  if (!accessKey || secretKey === undefined || secretKey === null) {
+  if (!accessKey || secretKey === undefined || secretKey === null || secretKey === '') {
     throw new Error('S3 target requires valid accessKey and secretKey')
   }
   return {
@@ -485,10 +485,11 @@ export const createPgCliDataPlane = (driver, options = {}) => {
           : options.s3Endpoints?.[nodeId],
       nodeEndpoint =
         perNodeExplicit ??
-        spec.s3Endpoint ??
-        (Number.isInteger(spec.s3Port) && spec.s3Port > 0 && spec.bindIp
-          ? `http://${formatHost(spec.bindIp)}:${spec.s3Port}`
-          : null) ??
+        (spec.s3Endpoint !== undefined
+          ? spec.s3Endpoint
+          : Number.isInteger(spec.s3Port) && spec.s3Port > 0 && spec.bindIp
+            ? `http://${formatHost(spec.bindIp)}:${spec.s3Port}`
+            : null) ??
         options.s3Dsn ??
         options.s3Endpoint ??
         driver.s3Dsn ??
@@ -683,9 +684,23 @@ export const createPgCliDataPlane = (driver, options = {}) => {
               const eHex = keyToHex(expected),
                 res = await runSql(
                   `UPDATE ${kvTable} SET v = '${vHex}', gen = ${generation} ` +
-                    `WHERE k = '${kHex}' AND v = '${eHex}' RETURNING k`
+                    `WHERE k = '${kHex}' AND v = '${eHex}' AND gen <= ${generation} RETURNING k`
                 )
               if (res.rows.length === 0) {
+                const rowGenRes = await runSql(
+                  `SELECT gen FROM ${kvTable} WHERE k = '${kHex}' FOR UPDATE`
+                )
+                if (rowGenRes.rows.length > 0) {
+                  const rowGen = parseFiniteFenceNum(rowGenRes.rows[0][0])
+                  if (!Number.isFinite(rowGen)) {
+                    throw new Error(`invalid server row generation on node ${entryNodeId}`)
+                  }
+                  if (rowGen > generation) {
+                    await runSql('ROLLBACK')
+                    inTxn = false
+                    return { ok: false, fenced: true, reason: 'fenced_stale_generation' }
+                  }
+                }
                 await runSql('ROLLBACK')
                 inTxn = false
                 return { ok: false, fenced: false, reason: 'cas_mismatch' }
