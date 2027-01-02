@@ -1079,4 +1079,30 @@ describe('adminUds challenge-response protocol and client', () => {
       topology.cleanup()
     }
   })
+
+  test('adminRequest brackets bare IPv6 bindIp literals into valid URLs', async () => {
+    const topology = createClusterTopology({
+      nodeCount: 1,
+      compactorCount: 0,
+      hosts: [{ bindIp: '::1' }],
+      writeFiles: false
+    })
+    const seenUrls = []
+    const driver = new ClusterDriver({
+      topology,
+      mode: 'local',
+      adminToken: 'adb1.ipv6',
+      fetchFn: async (url) => {
+        seenUrls.push(url)
+        return new Response('ok\n', { status: 200 })
+      }
+    })
+    try {
+      const probe = await driver.probeHealthz(1)
+      expect(probe.ok).toBe(true)
+      expect(seenUrls).toEqual([`http://[::1]:${topology.nodes[0].adminPort}/healthz`])
+    } finally {
+      topology.cleanup()
+    }
+  })
 })

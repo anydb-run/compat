@@ -923,6 +923,8 @@ const extractMintedToken = (raw) => {
   return trimmed
 }
 
+const formatHost = (host) => (host.includes(':') && !host.startsWith('[') ? `[${host}]` : host)
+
 const PROTECTED_PATH_RE = /^\/(?:etc\/anydb|opt|var\/lib\/anydb|dev\/anydb)(?:\/|$)/,
   EXIT_LOG_TAIL_BYTES = 2048,
   EXIT_LOG_TAIL_LINES = 30
@@ -1703,7 +1705,7 @@ export class ClusterDriver {
   // Sends an HTTP request to one node's admin endpoint with Bearer auth.
   async adminRequest(nodeId, method, path, body = null) {
     const spec = this.getSpec(nodeId),
-      url = `http://${spec.bindIp}:${spec.adminPort}${path}`,
+      url = `http://${formatHost(spec.bindIp)}:${spec.adminPort}${path}`,
       has_explicit_token = typeof this.adminToken === 'string' && this.adminToken.length > 0,
       needs_auth = path !== '/healthz' && path !== '/livez',
       sendOnce = async (token) => {

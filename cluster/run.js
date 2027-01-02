@@ -332,15 +332,23 @@ export const createPgCliDataPlane = (driver, options = {}) => {
     if (!spec.pgPort) {
       throw new Error(`node ${nodeId} has no pgPort configured`)
     }
-    const client = await connectImpl({
-      host: spec.bindIp,
-      port: spec.pgPort,
-      user: pgUser,
-      password: pgPassword,
-      database: 'postgres',
-      raw_rows: true,
-      timeout_ms: options.pgTimeoutMs
-    })
+    let client
+    try {
+      client = await connectImpl({
+        host: spec.bindIp,
+        port: spec.pgPort,
+        user: pgUser,
+        password: pgPassword,
+        database: 'postgres',
+        raw_rows: true,
+        timeout_ms: options.pgTimeoutMs
+      })
+    } catch (err) {
+      if (err && typeof err === 'object') {
+        err.isTransportError = true
+      }
+      throw err
+    }
     entry.active.add(client)
     return { client, fromPool: false }
   }
@@ -482,20 +490,26 @@ export const createPgCliDataPlane = (driver, options = {}) => {
       perNodeExplicit =
         typeof options.s3Endpoints === 'function'
           ? options.s3Endpoints(nodeId)
-          : options.s3Endpoints?.[nodeId],
-      nodeEndpoint =
-        perNodeExplicit ??
-        (spec.s3Endpoint !== undefined
-          ? spec.s3Endpoint
-          : Number.isInteger(spec.s3Port) && spec.s3Port > 0 && spec.bindIp
-            ? `http://${formatHost(spec.bindIp)}:${spec.s3Port}`
-            : null) ??
-        options.s3Dsn ??
-        options.s3Endpoint ??
-        driver.s3Dsn ??
-        driver.s3Endpoint ??
-        process.env.ANYDB_S3_DSN ??
-        process.env.ANYDB_S3_ENDPOINT
+          : options.s3Endpoints?.[nodeId]
+    if (perNodeExplicit === null || perNodeExplicit === '') {
+      throw new Error(`missing S3 endpoint for node ${nodeId}; refusing PG table fallback`)
+    }
+    if (perNodeExplicit === undefined && (spec.s3Endpoint === null || spec.s3Endpoint === '')) {
+      throw new Error(`missing S3 endpoint for node ${nodeId}; refusing PG table fallback`)
+    }
+    const nodeEndpoint =
+      perNodeExplicit ??
+      (spec.s3Endpoint !== undefined
+        ? spec.s3Endpoint
+        : Number.isInteger(spec.s3Port) && spec.s3Port > 0 && spec.bindIp
+          ? `http://${formatHost(spec.bindIp)}:${spec.s3Port}`
+          : null) ??
+      options.s3Dsn ??
+      options.s3Endpoint ??
+      driver.s3Dsn ??
+      driver.s3Endpoint ??
+      process.env.ANYDB_S3_DSN ??
+      process.env.ANYDB_S3_ENDPOINT
 
     if (!nodeEndpoint) {
       throw new Error(`missing S3 endpoint for node ${nodeId}; refusing PG table fallback`)
@@ -670,41 +684,34 @@ export const createPgCliDataPlane = (driver, options = {}) => {
               }
             }
           } else if (op === 'cas') {
-            if (!hasExpected || expected === null || expected === undefined) {
-              const res = await runSql(
-                `INSERT INTO ${kvTable} (k, v, gen) VALUES ('${kHex}', '${vHex}', ${generation}) ` +
-                  `ON CONFLICT (k) DO NOTHING RETURNING k`
+            const casRes =
+              !hasExpected || expected === null || expected === undefined
+                ? await runSql(
+                    `INSERT INTO ${kvTable} (k, v, gen) VALUES ('${kHex}', '${vHex}', ${generation}) ` +
+                      `ON CONFLICT (k) DO NOTHING RETURNING k`
+                  )
+                : await runSql(
+                    `UPDATE ${kvTable} SET v = '${vHex}', gen = ${generation} ` +
+                      `WHERE k = '${kHex}' AND v = '${keyToHex(expected)}' AND gen <= ${generation} RETURNING k`
+                  )
+            if (casRes.rows.length === 0) {
+              const rowGenRes = await runSql(
+                `SELECT gen FROM ${kvTable} WHERE k = '${kHex}' FOR UPDATE`
               )
-              if (res.rows.length === 0) {
-                await runSql('ROLLBACK')
-                inTxn = false
-                return { ok: false, fenced: false, reason: 'cas_mismatch' }
-              }
-            } else {
-              const eHex = keyToHex(expected),
-                res = await runSql(
-                  `UPDATE ${kvTable} SET v = '${vHex}', gen = ${generation} ` +
-                    `WHERE k = '${kHex}' AND v = '${eHex}' AND gen <= ${generation} RETURNING k`
-                )
-              if (res.rows.length === 0) {
-                const rowGenRes = await runSql(
-                  `SELECT gen FROM ${kvTable} WHERE k = '${kHex}' FOR UPDATE`
-                )
-                if (rowGenRes.rows.length > 0) {
-                  const rowGen = parseFiniteFenceNum(rowGenRes.rows[0][0])
-                  if (!Number.isFinite(rowGen)) {
-                    throw new Error(`invalid server row generation on node ${entryNodeId}`)
-                  }
-                  if (rowGen > generation) {
-                    await runSql('ROLLBACK')
-                    inTxn = false
-                    return { ok: false, fenced: true, reason: 'fenced_stale_generation' }
-                  }
+              if (rowGenRes.rows.length > 0) {
+                const rowGen = parseFiniteFenceNum(rowGenRes.rows[0][0])
+                if (!Number.isFinite(rowGen)) {
+                  throw new Error(`invalid server row generation on node ${entryNodeId}`)
                 }
-                await runSql('ROLLBACK')
-                inTxn = false
-                return { ok: false, fenced: false, reason: 'cas_mismatch' }
+                if (rowGen > generation) {
+                  await runSql('ROLLBACK')
+                  inTxn = false
+                  return { ok: false, fenced: true, reason: 'fenced_stale_generation' }
+                }
               }
+              await runSql('ROLLBACK')
+              inTxn = false
+              return { ok: false, fenced: false, reason: 'cas_mismatch' }
             }
           } else {
             const putRes = await runSql(

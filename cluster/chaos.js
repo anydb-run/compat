@@ -220,6 +220,8 @@ const runWorkloadStep = async ({
   }
 }
 
+const formatHost = (host) => (host.includes(':') && !host.startsWith('[') ? `[${host}]` : host)
+
 const sameMemberSet = (left, right) => {
   if (!Array.isArray(left) || !Array.isArray(right)) return false
   if (left.length !== right.length) return false
@@ -669,12 +671,12 @@ export const executeFaultRound = async ({
         driver,
         leader.nodeId,
         candidate.nodeId,
-        `${candidate.bindIp}:${candidate.witnessPort}`
+        `${formatHost(candidate.bindIp)}:${candidate.witnessPort}`
       )
       await witnessBeginReconfigWithRetry(driver, leader.nodeId, all_ids, [
         {
           node_id: candidate.nodeId,
-          addr: `${candidate.bindIp}:${candidate.witnessPort}`
+          addr: `${formatHost(candidate.bindIp)}:${candidate.witnessPort}`
         }
       ])
       await waitForWitnessMembers(driver, leader.nodeId, all_ids)

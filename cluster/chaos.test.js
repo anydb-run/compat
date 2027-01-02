@@ -924,7 +924,8 @@ describe('ClusterDriver and chaos 100-round state machine', () => {
       expect(guardedPut).toEqual({ ok: false, fenced: true, reason: 'fenced_stale_generation' })
       expect(pgServer.kv.get(keyToHex('k-row-guard')).v).toBe(keyToHex('newer-val'))
 
-      // Defense-in-depth: cas on a higher-gen row returns fenced_stale_generation rather than cas_mismatch.
+      // Defense-in-depth: cas on a higher-gen row returns fenced_stale_generation rather than cas_mismatch,
+      // both with an explicit expected value and with absent expected (`!hasExpected || expected == null`).
       const guardedCas = await dp.write({
         entryNodeId: 1,
         op: 'cas',
@@ -937,6 +938,35 @@ describe('ClusterDriver and chaos 100-round state machine', () => {
       })
       expect(guardedCas).toEqual({ ok: false, fenced: true, reason: 'fenced_stale_generation' })
       expect(pgServer.kv.get(keyToHex('k-row-guard')).v).toBe(keyToHex('newer-val'))
+
+      const guardedCasAbsentExpected = await dp.write({
+        entryNodeId: 1,
+        op: 'cas',
+        key: 'k-row-guard',
+        value: 'stale-cas-absent-val',
+        expected: null,
+        hasExpected: false,
+        generation: 2,
+        seq: 16
+      })
+      expect(guardedCasAbsentExpected).toEqual({
+        ok: false,
+        fenced: true,
+        reason: 'fenced_stale_generation'
+      })
+      expect(pgServer.kv.get(keyToHex('k-row-guard')).v).toBe(keyToHex('newer-val'))
+
+      const normalCasAbsentMismatch = await dp.write({
+        entryNodeId: 1,
+        op: 'cas',
+        key: 'k-wm-ahead',
+        value: 'should-not-overwrite',
+        expected: null,
+        hasExpected: false,
+        generation: 2,
+        seq: 16
+      })
+      expect(normalCasAbsentMismatch).toEqual({ ok: false, fenced: false, reason: 'cas_mismatch' })
 
       // Defense-in-depth: delete on a higher-gen row rolls back and returns fenced_stale_generation,
       // while delete on an absent key advances watermark normally.
@@ -1004,9 +1034,24 @@ describe('ClusterDriver and chaos 100-round state machine', () => {
       )
       topology.nodes[2].s3Port = s3Server.port
       topology.nodes[2].s3Endpoint = null
-      await expect(dp.putObject({ entryNodeId: 3, id: 'obj-2', payload })).rejects.toThrow(
-        'missing S3 endpoint for node 3; refusing PG table fallback'
-      )
+      const prevEnvS3Dsn = process.env.ANYDB_S3_DSN
+      process.env.ANYDB_S3_DSN = `http://127.0.0.1:${s3Server.port}`
+      try {
+        await expect(dp.putObject({ entryNodeId: 3, id: 'obj-2', payload })).rejects.toThrow(
+          'missing S3 endpoint for node 3; refusing PG table fallback'
+        )
+        const dsnFallbackDp = createPgCliDataPlane(driver, {
+          verifyS3Endpoint: false,
+          s3Dsn: `http://127.0.0.1:${s3Server.port}`
+        })
+        await expect(
+          dsnFallbackDp.putObject({ entryNodeId: 3, id: 'obj-2', payload })
+        ).rejects.toThrow('missing S3 endpoint for node 3; refusing PG table fallback')
+        await dsnFallbackDp.close()
+      } finally {
+        if (prevEnvS3Dsn === undefined) delete process.env.ANYDB_S3_DSN
+        else process.env.ANYDB_S3_DSN = prevEnvS3Dsn
+      }
       topology.nodes[2].s3Endpoint = undefined
       const emptySecretDp = createPgCliDataPlane(driver, {
         verifyS3Endpoint: false,
@@ -2710,5 +2755,127 @@ describe('chaos witness channel routing (local Admin UDS vs HTTP Bearer)', () =>
       await transportHarness.driver.cleanup()
     }
     expect(existsSync(transportHarness.topology.rootDir)).toBe(false)
+  })
+
+  test('acquireSession marks pgConnect failures as isTransportError and scale_out_in brackets IPv6 bindIp', async () => {
+    const topo = createClusterTopology({
+      nodeCount: 3,
+      compactorCount: 0,
+      hosts: [{ bindIp: '::1' }, { bindIp: '::1' }, { bindIp: '::1' }],
+      writeFiles: false
+    })
+    const seenAddrs = []
+    let members = [1, 2, 3]
+    const driver = new ClusterDriver({
+      topology: topo,
+      mode: 'local',
+      adminToken: 'adb1.ipv6-test',
+      spawnFn: () => {
+        let resolveExit
+        const exited = new Promise((resolve) => {
+          resolveExit = resolve
+        })
+        return {
+          kill() {
+            resolveExit(0)
+          },
+          exited
+        }
+      },
+      fetchFn: async (url, init = {}) => {
+        const parsed = new URL(url)
+        if (parsed.pathname === '/healthz' || parsed.pathname === '/livez') {
+          return new Response('ok\n', { status: 200 })
+        }
+        const spec = topo.nodes.find((n) => n.adminPort === Number(parsed.port))
+        if (parsed.pathname === '/api/v1/witness/status') {
+          return new Response(
+            JSON.stringify({
+              self_id: spec.nodeId,
+              local_addr: `[::1]:${spec.witnessPort}`,
+              local_addr_li: [`[::1]:${spec.witnessPort}`],
+              member_li: members,
+              comm_peer_li: members,
+              fenced: false,
+              committed_slot: 1,
+              term: 1,
+              member_epoch: 1
+            }),
+            { status: 200, headers: { 'content-type': 'application/json' } }
+          )
+        }
+        if (parsed.pathname === '/api/v1/witness/add-candidate') {
+          seenAddrs.push(JSON.parse(init.body).addr)
+        } else if (parsed.pathname === '/api/v1/witness/begin-reconfig') {
+          const body = JSON.parse(init.body)
+          members = [...body.voters]
+          const cands = body.candidates ?? []
+          for (const c of cands) seenAddrs.push(c.addr)
+        }
+        return new Response(JSON.stringify({ ok: true }), {
+          status: 200,
+          headers: { 'content-type': 'application/json' }
+        })
+      },
+      sleepFn: async () => {}
+    })
+
+    const dp = createPgCliDataPlane(driver, {
+      pgConnectImpl: async () => {
+        throw new Error('connect ECONNREFUSED ::1')
+      }
+    })
+    driver.dataPlane = dp
+
+    try {
+      await expect(dp.init()).rejects.toMatchObject({
+        message: 'connect ECONNREFUSED ::1',
+        isTransportError: true
+      })
+
+      await driver.startAll({ waitReady: true })
+      const ledger = new WriteLedger({ namespace: namespaceCreate('ipv6-scale') })
+      await executeFaultRound({
+        scenario: 'scale_out_in',
+        roundIdx: 1,
+        driver: {
+          ...driver,
+          runningNodes: () => driver.runningNodes(),
+          runningCompactors: () => [],
+          getSpec: (id) => driver.getSpec(id),
+          witnessStatus: (id) => driver.witnessStatus(id),
+          witnessAddCandidate: (id, cid, addr) => driver.witnessAddCandidate(id, cid, addr),
+          witnessBeginReconfig: (id, v, c) => driver.witnessBeginReconfig(id, v, c),
+          sleepFn: driver.sleepFn,
+          dataPlane: {
+            async write({ seq }) {
+              return { ok: true, generation: 1, commitWatermark: seq, ackPosition: seq }
+            },
+            async readPoint() {
+              return { present: false, value: null }
+            },
+            async scanPrefix() {
+              return []
+            }
+          }
+        },
+        ledger,
+        namespace: ledger.namespace,
+        keyPool: [scopedKey(ledger.namespace, 'k')],
+        trackedObjects: [],
+        ownerState: { ownerId: 1, generation: 1 },
+        rng: { nextU32: () => 1, pick: (arr) => arr[0] },
+        rejoins: [],
+        nowNs: createMonotonicClock()
+      })
+      expect(seenAddrs).toEqual([
+        `[::1]:${topo.nodes[2].witnessPort}`,
+        `[::1]:${topo.nodes[2].witnessPort}`
+      ])
+    } finally {
+      await dp.close()
+      await driver.cleanup()
+    }
+    expect(existsSync(topo.rootDir)).toBe(false)
   })
 })
