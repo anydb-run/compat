@@ -501,6 +501,7 @@ export const createPgCliDataPlane = (driver, options = {}) => {
       const res = await fetchImpl(`${target.endpoint}/`, { method: 'HEAD' }),
         reqId = res.headers.get('x-amz-request-id') ?? '',
         server = res.headers.get('server') ?? ''
+      await res.body?.cancel?.().catch(() => {})
       if (/rustfs/i.test(server)) {
         throw new Error(`refusing reference RustFS endpoint ${target.endpoint} (server: ${server})`)
       }
@@ -528,6 +529,7 @@ export const createPgCliDataPlane = (driver, options = {}) => {
       }),
       resp = await fetchImpl(url, { method: 'PUT', headers, body: '' })
     if (resp.status === 200 || resp.status === 204) {
+      await resp.body?.cancel?.().catch(() => {})
       ensuredBuckets.add(cacheKey)
       return
     }
@@ -712,10 +714,20 @@ export const createPgCliDataPlane = (driver, options = {}) => {
         runSql(`SELECT gen, watermark FROM ${fenceTable} WHERE id = 'active'`)
       )
       if (res.rows.length === 0) return null
+      const rawGen = res.rows[0][0],
+        rawWatermark = res.rows[0][1],
+        gen = rawGen === undefined || rawGen === null || rawGen === '' ? NaN : Number(rawGen),
+        watermark =
+          rawWatermark === undefined || rawWatermark === null || rawWatermark === ''
+            ? NaN
+            : Number(rawWatermark)
+      if (!Number.isFinite(gen) || !Number.isFinite(watermark)) {
+        throw new Error(`invalid server fence state on node ${targetNodeId}`)
+      }
       return {
         id: 'active',
-        gen: Number(res.rows[0][0]),
-        watermark: Number(res.rows[0][1])
+        gen,
+        watermark
       }
     },
     async readClusterLease({ entryNodeId = null } = {}) {
@@ -754,6 +766,7 @@ export const createPgCliDataPlane = (driver, options = {}) => {
           `S3 PUT ${resolvedBucket}/${id} on node ${entryNodeId} failed (HTTP ${resp.status}): ${text}`
         )
       }
+      await resp.body?.cancel?.().catch(() => {})
       return { id, nodeId: entryNodeId, sha256: sha256Hex(body), size: body.length }
     },
     async readObjectDigest({ entryNodeId, id }) {
@@ -769,7 +782,15 @@ export const createPgCliDataPlane = (driver, options = {}) => {
           region: target.region
         }),
         resp = await fetchImpl(url, { method: 'GET', headers })
-      if (resp.status === 404) return null
+      if (resp.status === 404) {
+        const errText = await resp.text()
+        if (errText.includes('NoSuchBucket')) {
+          throw new Error(
+            `S3 GET ${resolvedBucket}/${id} on node ${entryNodeId} failed (HTTP 404 NoSuchBucket): ${errText}`
+          )
+        }
+        return null
+      }
       if (!resp.ok) {
         const text = await resp.text()
         throw new Error(

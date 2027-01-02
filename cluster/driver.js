@@ -976,6 +976,58 @@ const assertSafePath = (path) => {
   }
 }
 
+// Validates the full 9-field WitnessStatus contract shared by HTTP `/api/v1/witness/status`
+// and local `0600` admin UDS `WitnessStatus` (`anydb/app/srv/src/server/node_witness/relay.rs`).
+export const assertWitnessStatus = (st, nodeId = null) => {
+  if (!st || typeof st !== 'object' || Array.isArray(st)) {
+    throw new Error(`invalid witness status from node ${nodeId}`)
+  }
+  if (typeof st.self_id !== 'number' || !Number.isFinite(st.self_id)) {
+    throw new Error(`invalid witness status from node ${nodeId}: missing numeric self_id`)
+  }
+  if (nodeId !== null && nodeId !== undefined && st.self_id !== nodeId) {
+    throw new Error(`witness status node mismatch on ${nodeId}: got self_id=${st.self_id}`)
+  }
+  if (
+    !Array.isArray(st.member_li) ||
+    st.member_li.some((id) => typeof id !== 'number' || !Number.isFinite(id))
+  ) {
+    throw new Error(`invalid witness status from node ${nodeId}: missing member_li`)
+  }
+  if (
+    !Array.isArray(st.comm_peer_li) ||
+    st.comm_peer_li.some((id) => typeof id !== 'number' || !Number.isFinite(id))
+  ) {
+    throw new Error(`invalid witness status from node ${nodeId}: missing comm_peer_li`)
+  }
+  if (typeof st.fenced !== 'boolean') {
+    throw new Error(`invalid witness status from node ${nodeId}: missing boolean fenced`)
+  }
+  if (
+    st.committed_slot !== null &&
+    (typeof st.committed_slot !== 'number' || !Number.isFinite(st.committed_slot))
+  ) {
+    throw new Error(`invalid witness status from node ${nodeId}: invalid committed_slot`)
+  }
+  if (typeof st.term !== 'number' || !Number.isFinite(st.term)) {
+    throw new Error(`invalid witness status from node ${nodeId}: missing numeric term`)
+  }
+  if (typeof st.member_epoch !== 'number' || !Number.isFinite(st.member_epoch)) {
+    throw new Error(`invalid witness status from node ${nodeId}: missing numeric member_epoch`)
+  }
+  if (typeof st.local_addr !== 'string' || st.local_addr.trim() === '') {
+    throw new Error(`invalid witness status from node ${nodeId}: missing local_addr`)
+  }
+  if (
+    !Array.isArray(st.local_addr_li) ||
+    st.local_addr_li.length === 0 ||
+    st.local_addr_li.some((addr) => typeof addr !== 'string' || addr.trim() === '')
+  ) {
+    throw new Error(`invalid witness status from node ${nodeId}: missing local_addr_li`)
+  }
+  return st
+}
+
 export class ClusterDriver {
   constructor({
     topology,
@@ -1757,7 +1809,7 @@ export class ClusterDriver {
     if (res.status !== 200) {
       throw new Error(`witness status failed on node ${nodeId}: HTTP ${res.status} ${res.text}`)
     }
-    return res.json
+    return assertWitnessStatus(res.json, nodeId)
   }
 
   async witnessAddCandidate(nodeId, candidateId, addr) {
@@ -1765,7 +1817,7 @@ export class ClusterDriver {
       node_id: candidateId,
       addr
     })
-    if (res.status !== 200) {
+    if (res.status !== 200 || res.json?.ok !== true) {
       throw new Error(
         `witness add-candidate failed on node ${nodeId}: HTTP ${res.status} ${res.text}`
       )
@@ -1778,7 +1830,7 @@ export class ClusterDriver {
       voters,
       candidates
     })
-    if (res.status !== 200) {
+    if (res.status !== 200 || res.json?.ok !== true) {
       throw new Error(
         `witness begin-reconfig failed on node ${nodeId}: HTTP ${res.status} ${res.text}`
       )
@@ -1809,7 +1861,7 @@ export class ClusterDriver {
     if (!resp.ok) {
       throw new Error(`adminUds witness status failed on node ${nodeId}: ${resp.message}`)
     }
-    return JSON.parse(resp.message)
+    return assertWitnessStatus(JSON.parse(resp.message), nodeId)
   }
 
   async adminUdsWitnessAddCandidate(nodeId, candidateId, addr, options = {}) {

@@ -7,6 +7,7 @@
 // all observations into `WriteLedger` and `assertClusterRun`.
 
 import { lstatSync } from 'node:fs'
+import { assertWitnessStatus } from './driver.js'
 import { WriteLedger, namespaceCreate, scopedKey, sha256Hex } from './ledger.js'
 import { assertClusterRun } from './verifier.js'
 
@@ -278,39 +279,7 @@ const witnessBeginReconfigWithRetry = async (
 export const sampleThreePartyConsensus = async (driver, stepIdx, consensusSamples) => {
   const active = driver.runningNodes().slice(0, 3)
   for (const node of active) {
-    const st = await readWitnessStatus(driver, node.nodeId)
-    if (!st || typeof st !== 'object') {
-      throw new Error(`invalid witness status from node ${node.nodeId}`)
-    }
-    if (typeof st.self_id !== 'number' || !Number.isFinite(st.self_id)) {
-      throw new Error(`invalid witness status from node ${node.nodeId}: missing numeric self_id`)
-    }
-    if (st.self_id !== node.nodeId) {
-      throw new Error(`witness status node mismatch on ${node.nodeId}: got self_id=${st.self_id}`)
-    }
-    if (!Array.isArray(st.member_li)) {
-      throw new Error(`invalid witness status from node ${node.nodeId}: missing member_li`)
-    }
-    if (!Array.isArray(st.comm_peer_li)) {
-      throw new Error(`invalid witness status from node ${node.nodeId}: missing comm_peer_li`)
-    }
-    if (typeof st.fenced !== 'boolean') {
-      throw new Error(`invalid witness status from node ${node.nodeId}: missing boolean fenced`)
-    }
-    if (
-      st.committed_slot !== null &&
-      (typeof st.committed_slot !== 'number' || !Number.isFinite(st.committed_slot))
-    ) {
-      throw new Error(`invalid witness status from node ${node.nodeId}: invalid committed_slot`)
-    }
-    if (typeof st.term !== 'number' || !Number.isFinite(st.term)) {
-      throw new Error(`invalid witness status from node ${node.nodeId}: missing numeric term`)
-    }
-    if (typeof st.member_epoch !== 'number' || !Number.isFinite(st.member_epoch)) {
-      throw new Error(
-        `invalid witness status from node ${node.nodeId}: missing numeric member_epoch`
-      )
-    }
+    const st = assertWitnessStatus(await readWitnessStatus(driver, node.nodeId), node.nodeId)
 
     // Current `/api/v1/witness/status` exposes `term`, `member_epoch`, and `committed_slot`,
     // without global shard lease `owner_id`. Adopt `(owner_id, owner_gen)` strictly as a pair
@@ -347,7 +316,8 @@ export const sampleThreePartyConsensus = async (driver, stepIdx, consensusSample
       groupId: 'default',
       nodeId: node.nodeId,
       selfId: st.self_id,
-      localAddr: st.local_addr ?? null,
+      localAddr: st.local_addr,
+      localAddrLi: [...st.local_addr_li],
       term: st.term,
       memberEpoch: st.member_epoch,
       ownerId: owner_id,
@@ -703,6 +673,9 @@ const finalizeClusterDrill = async ({
   const observed_objects = []
   if (driver.dataPlane?.readObjectDigest) {
     const active = driver.runningNodes()
+    if (trackedObjects.length > 0 && active.length === 0) {
+      throw new Error('no running nodes available to verify object digests')
+    }
     for (const obj of trackedObjects) {
       const target = rng.pick(active),
         got = await driver.dataPlane.readObjectDigest({

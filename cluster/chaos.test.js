@@ -368,6 +368,7 @@ const createMockHarness = ({
           JSON.stringify({
             self_id: spec.nodeId,
             local_addr: `${spec.bindIp}:${spec.witnessPort}`,
+            local_addr_li: [`${spec.bindIp}:${spec.witnessPort}`],
             member_li: members,
             comm_peer_li: members,
             fenced: false,
@@ -877,6 +878,29 @@ describe('ClusterDriver and chaos 100-round state machine', () => {
       await expect(dp.readObjectDigest({ entryNodeId: 3, id: 'obj-1' })).rejects.toThrow(
         'refusing PG table fallback'
       )
+
+      // Fail closed when S3 returns 404 NoSuchBucket or PG returns non-numeric fence row.
+      const strictDp = createPgCliDataPlane(driver, {
+        verifyS3Endpoint: false,
+        fetchImpl: async () =>
+          new Response('<Error><Code>NoSuchBucket</Code></Error>', { status: 404 }),
+        pgConnectImpl: async () => ({
+          async query(sql) {
+            if (sql.includes('SELECT gen, watermark')) {
+              return { column_li: ['gen', 'watermark'], row_li: [['', '0']], tag: 'SELECT 1' }
+            }
+            return { column_li: [], row_li: [], tag: 'OK' }
+          },
+          close() {}
+        })
+      })
+      await expect(strictDp.readObjectDigest({ entryNodeId: 1, id: 'obj-1' })).rejects.toThrow(
+        'NoSuchBucket'
+      )
+      await expect(strictDp.readFenceState({ entryNodeId: 1 })).rejects.toThrow(
+        'invalid server fence state on node 1'
+      )
+      await strictDp.close()
       await dp.close()
     } finally {
       await driver.cleanup()
@@ -931,6 +955,7 @@ describe('ClusterDriver and chaos 100-round state machine', () => {
       statusBody = {
         self_id: 1,
         local_addr: '127.0.0.1:29104',
+        local_addr_li: ['127.0.0.1:29104'],
         member_li: [1, 2, 3],
         comm_peer_li: [1, 2, 3],
         fenced: false,
@@ -943,10 +968,20 @@ describe('ClusterDriver and chaos 100-round state machine', () => {
         'missing numeric member_epoch'
       )
 
+      statusBody.member_epoch = 5
+      statusBody.local_addr = ''
+      await expect(sampleThreePartyConsensus(driver, 1, [])).rejects.toThrow('missing local_addr')
+
+      statusBody.local_addr = '127.0.0.1:29104'
+      statusBody.local_addr_li = []
+      await expect(sampleThreePartyConsensus(driver, 1, [])).rejects.toThrow(
+        'missing local_addr_li'
+      )
+
       // Only node 1 running for deterministic single-node status check.
       await driver.stopNode(2, { kind: 'kill' })
       await driver.stopNode(3, { kind: 'kill' })
-      statusBody.member_epoch = 5
+      statusBody.local_addr_li = ['127.0.0.1:29104']
       const samples = []
       await sampleThreePartyConsensus(driver, 7, samples)
       expect(samples).toEqual([
@@ -956,6 +991,7 @@ describe('ClusterDriver and chaos 100-round state machine', () => {
           nodeId: 1,
           selfId: 1,
           localAddr: '127.0.0.1:29104',
+          localAddrLi: ['127.0.0.1:29104'],
           term: 3,
           memberEpoch: 5,
           ownerId: null,
@@ -994,6 +1030,7 @@ describe('ClusterDriver and chaos 100-round state machine', () => {
             {
               self_id: 1,
               local_addr: '127.0.0.1:29104',
+              local_addr_li: ['127.0.0.1:29104'],
               member_li: [1, 2],
               comm_peer_li: [1, 2],
               fenced: false,
@@ -1049,6 +1086,7 @@ describe('ClusterDriver and chaos 100-round state machine', () => {
       statusByNode.set(1, {
         self_id: 1,
         local_addr: '127.0.0.1:29104',
+        local_addr_li: ['127.0.0.1:29104'],
         member_li: [1, 2],
         comm_peer_li: [1, 2],
         fenced: false,
@@ -1071,6 +1109,7 @@ describe('ClusterDriver and chaos 100-round state machine', () => {
         statusByNode.set(1, {
           self_id: 1,
           local_addr: '127.0.0.1:29104',
+          local_addr_li: ['127.0.0.1:29104'],
           member_li: [1, 2],
           comm_peer_li: [1, 2],
           fenced: false,
@@ -1096,6 +1135,7 @@ describe('ClusterDriver and chaos 100-round state machine', () => {
       statusByNode.set(1, {
         self_id: 1,
         local_addr: '127.0.0.1:29104',
+        local_addr_li: ['127.0.0.1:29104'],
         member_li: [1, 2],
         comm_peer_li: [1, 2],
         fenced: false,
@@ -1115,6 +1155,7 @@ describe('ClusterDriver and chaos 100-round state machine', () => {
       statusByNode.set(1, {
         self_id: 1,
         local_addr: '127.0.0.1:29104',
+        local_addr_li: ['127.0.0.1:29104'],
         member_li: [1, 2],
         comm_peer_li: [1, 2],
         fenced: false,
@@ -1156,6 +1197,7 @@ describe('ClusterDriver and chaos 100-round state machine', () => {
               {
                 self_id: 1,
                 local_addr: '127.0.0.1:29104',
+                local_addr_li: ['127.0.0.1:29104'],
                 member_li: [1, 2],
                 comm_peer_li: [1, 2],
                 fenced: false,
@@ -1223,6 +1265,7 @@ describe('ClusterDriver and chaos 100-round state machine', () => {
           JSON.stringify({
             self_id: spec.nodeId,
             local_addr: `${spec.bindIp}:${spec.witnessPort}`,
+            local_addr_li: [`${spec.bindIp}:${spec.witnessPort}`],
             member_li: [1, 2, 3],
             comm_peer_li: [1, 2, 3],
             fenced: false,
@@ -1634,6 +1677,7 @@ const startMockAdminUdsServer = async (spec, state, onRequest) => {
             override ?? {
               self_id: spec.nodeId,
               local_addr: `${spec.bindIp}:${spec.witnessPort}`,
+              local_addr_li: [`${spec.bindIp}:${spec.witnessPort}`],
               member_li: state.members,
               comm_peer_li: state.members,
               fenced: false,
@@ -1814,6 +1858,7 @@ describe('chaos witness channel routing (local Admin UDS vs HTTP Bearer)', () =>
       state.statusOverrideByNode.set(1, {
         self_id: 1,
         local_addr: '127.0.0.1:29104',
+        local_addr_li: ['127.0.0.1:29104'],
         member_li: [1, 2, 3],
         comm_peer_li: [1, 2, 3],
         fenced: false,
@@ -1885,6 +1930,7 @@ describe('chaos witness channel routing (local Admin UDS vs HTTP Bearer)', () =>
             JSON.stringify({
               self_id: spec.nodeId,
               local_addr: `${spec.bindIp}:${spec.witnessPort}`,
+              local_addr_li: [`${spec.bindIp}:${spec.witnessPort}`],
               member_li: state.members,
               comm_peer_li: state.members,
               fenced: false,

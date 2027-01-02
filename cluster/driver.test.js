@@ -929,4 +929,103 @@ describe('adminUds challenge-response protocol and client', () => {
       topology.cleanup()
     }
   })
+
+  test('witnessStatus, adminUdsWitnessStatus, and reconfig endpoints enforce strict contract', async () => {
+    const topology = createClusterTopology({
+        nodeCount: 1,
+        compactorCount: 0,
+        writeFiles: true
+      }),
+      spec = topology.nodes[0],
+      sockPath = spec.adminUds
+
+    let httpHandler = () => new Response('not found', { status: 404 }),
+      udsStatusPayload = null
+
+    const server = createServer((conn) => {
+      const nonce = randomBytes(ADMIN_CHALLENGE_NONCE_LEN),
+        tsMs = BigInt(Date.now())
+      conn.write(encodeUdsFrame(encodeAdminUdsChallenge({ nonce, ts_ms: tsMs })))
+      let buf = Buffer.alloc(0)
+      conn.on('data', (chunk) => {
+        buf = Buffer.concat([buf, Buffer.from(chunk)])
+        if (buf.length < UDS_FRAME_LEN_PREFIX_BYTE) return
+        const len = decodeUdsFrameLen(buf.subarray(0, UDS_FRAME_LEN_PREFIX_BYTE))
+        if (buf.length < UDS_FRAME_LEN_PREFIX_BYTE + len) return
+        decodeAdminUdsRequest(
+          buf.subarray(UDS_FRAME_LEN_PREFIX_BYTE, UDS_FRAME_LEN_PREFIX_BYTE + len)
+        )
+        conn.write(
+          encodeUdsFrame(
+            encodeAdminUdsResponse({
+              ok: true,
+              message: JSON.stringify(udsStatusPayload),
+              api_token: null
+            })
+          )
+        )
+        conn.end()
+      })
+    })
+    await new Promise((resolve) => server.listen(sockPath, resolve))
+    chmodSync(sockPath, 0o600)
+
+    const driver = new ClusterDriver({
+      topology,
+      mode: 'local',
+      adminToken: 'test-bearer-token',
+      fetchFn: async (url, init) => httpHandler(new URL(url).pathname, init)
+    })
+
+    try {
+      httpHandler = () => new Response('plain-text', { status: 200 })
+      await expect(driver.witnessStatus(1)).rejects.toThrow('invalid witness status from node 1')
+
+      httpHandler = () =>
+        new Response(
+          JSON.stringify({
+            self_id: 1,
+            local_addr: '127.0.0.1:29104',
+            member_li: [1],
+            comm_peer_li: [1],
+            fenced: false,
+            committed_slot: null,
+            term: 1,
+            member_epoch: 1
+          }),
+          { status: 200, headers: { 'content-type': 'application/json' } }
+        )
+      await expect(driver.witnessStatus(1)).rejects.toThrow('missing local_addr_li')
+
+      udsStatusPayload = {
+        self_id: 1,
+        local_addr: '',
+        local_addr_li: ['127.0.0.1:29104'],
+        member_li: [1],
+        comm_peer_li: [1],
+        fenced: false,
+        committed_slot: null,
+        term: 1,
+        member_epoch: 1
+      }
+      await expect(driver.adminUdsWitnessStatus(1)).rejects.toThrow('missing local_addr')
+
+      httpHandler = () =>
+        new Response(JSON.stringify({ ok: false }), {
+          status: 200,
+          headers: { 'content-type': 'application/json' }
+        })
+      await expect(driver.witnessAddCandidate(1, 2, '127.0.0.1:29114')).rejects.toThrow(
+        'witness add-candidate failed'
+      )
+      await expect(driver.witnessBeginReconfig(1, [1, 2], [])).rejects.toThrow(
+        'witness begin-reconfig failed'
+      )
+    } finally {
+      server.close()
+      rmSync(sockPath, { force: true })
+      await driver.cleanup()
+      topology.cleanup()
+    }
+  })
 })
