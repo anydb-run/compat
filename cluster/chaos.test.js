@@ -879,7 +879,9 @@ describe('ClusterDriver and chaos 100-round state machine', () => {
         'refusing PG table fallback'
       )
 
-      // Fail closed when S3 returns 404 NoSuchBucket or PG returns non-numeric fence row.
+      // Fail closed when S3 returns 404 NoSuchBucket or PG returns blank/non-numeric fence row.
+      let mockFenceRow = ['   ', '0']
+      let mockReturningRow = [['1']]
       const strictDp = createPgCliDataPlane(driver, {
         verifyS3Endpoint: false,
         fetchImpl: async () =>
@@ -887,19 +889,49 @@ describe('ClusterDriver and chaos 100-round state machine', () => {
         pgConnectImpl: async () => ({
           async query(sql) {
             if (sql.includes('SELECT gen, watermark')) {
-              return { column_li: ['gen', 'watermark'], row_li: [['', '0']], tag: 'SELECT 1' }
+              return { column_li: ['gen', 'watermark'], row_li: [mockFenceRow], tag: 'SELECT 1' }
+            }
+            if (sql.includes('RETURNING watermark')) {
+              return { column_li: ['watermark'], row_li: mockReturningRow, tag: 'UPDATE 1' }
             }
             return { column_li: [], row_li: [], tag: 'OK' }
           },
           close() {}
         })
       })
+      await strictDp.init()
       await expect(strictDp.readObjectDigest({ entryNodeId: 1, id: 'obj-1' })).rejects.toThrow(
         'NoSuchBucket'
       )
       await expect(strictDp.readFenceState({ entryNodeId: 1 })).rejects.toThrow(
         'invalid server fence state on node 1'
       )
+      await expect(
+        strictDp.write({
+          entryNodeId: 1,
+          op: 'put',
+          key: 'k-bad',
+          value: 'v-bad',
+          generation: 1,
+          seq: 1
+        })
+      ).rejects.toThrow('invalid server fence state on node 1')
+      mockFenceRow = ['2', '   ']
+      await expect(strictDp.advanceOwner({ ownerId: 1, generation: 2 })).rejects.toThrow(
+        'invalid server fence state on node 1'
+      )
+      mockFenceRow = ['2', '5']
+      mockReturningRow = [['   ']]
+      await expect(
+        strictDp.write({
+          entryNodeId: 1,
+          op: 'put',
+          key: 'k-bad-wm',
+          value: 'v-bad-wm',
+          generation: 2,
+          seq: 6
+        })
+      ).rejects.toThrow('invalid server RETURNING watermark on node 1')
       await strictDp.close()
       await dp.close()
     } finally {

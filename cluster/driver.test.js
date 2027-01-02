@@ -1011,6 +1011,57 @@ describe('adminUds challenge-response protocol and client', () => {
       await expect(driver.adminUdsWitnessStatus(1)).rejects.toThrow('missing local_addr')
 
       httpHandler = () =>
+        new Response(
+          JSON.stringify({
+            self_id: 1,
+            local_addr: '127.0.0.1:29104',
+            local_addr_li: ['127.0.0.1:29104'],
+            member_li: [],
+            comm_peer_li: [1],
+            fenced: false,
+            committed_slot: null,
+            term: 1,
+            member_epoch: 1
+          }),
+          { status: 200, headers: { 'content-type': 'application/json' } }
+        )
+      await expect(driver.witnessStatus(1)).rejects.toThrow('missing member_li')
+
+      httpHandler = () =>
+        new Response(
+          JSON.stringify({
+            self_id: 1,
+            local_addr: '127.0.0.1:29104',
+            local_addr_li: ['127.0.0.1:29104'],
+            member_li: [1],
+            comm_peer_li: [1],
+            fenced: false,
+            committed_slot: 1.5,
+            term: 1,
+            member_epoch: 1
+          }),
+          { status: 200, headers: { 'content-type': 'application/json' } }
+        )
+      await expect(driver.witnessStatus(1)).rejects.toThrow('invalid committed_slot')
+
+      httpHandler = () =>
+        new Response(
+          JSON.stringify({
+            self_id: 1,
+            local_addr: '127.0.0.1:29104',
+            local_addr_li: ['127.0.0.1:29104'],
+            member_li: [1],
+            comm_peer_li: [1],
+            fenced: false,
+            committed_slot: null,
+            term: -1,
+            member_epoch: 1
+          }),
+          { status: 200, headers: { 'content-type': 'application/json' } }
+        )
+      await expect(driver.witnessStatus(1)).rejects.toThrow('missing numeric term')
+
+      httpHandler = () =>
         new Response(JSON.stringify({ ok: false }), {
           status: 200,
           headers: { 'content-type': 'application/json' }

@@ -224,6 +224,13 @@ export const parseCliArgs = (
 
 const formatHost = (host) => (host.includes(':') && !host.startsWith('[') ? `[${host}]` : host)
 
+const parseFiniteFenceNum = (raw) => {
+  if (raw === undefined || raw === null) return NaN
+  if (typeof raw === 'string' && raw.trim() === '') return NaN
+  const num = Number(raw)
+  return Number.isFinite(num) ? num : NaN
+}
+
 const parseS3Target = (raw, { defaultAccessKey, defaultSecretKey, defaultRegion }) => {
   const parsed = new URL(String(raw))
   let endpoint = ''
@@ -566,18 +573,21 @@ export const createPgCliDataPlane = (driver, options = {}) => {
           const res = await runSql(
             `SELECT gen, watermark FROM ${fenceTable} WHERE id = 'active' FOR UPDATE`
           )
-          const serverGen = Number(res.rows?.[0]?.[0]),
-            serverWatermark = Number(res.rows?.[0]?.[1])
+          const serverGen = parseFiniteFenceNum(res.rows?.[0]?.[0]),
+            serverWatermark = parseFiniteFenceNum(res.rows?.[0]?.[1])
           if (!Number.isFinite(serverGen) || serverGen < generation) {
             throw new Error(
               `server fence generation on node ${targetNodeId} failed to advance to ${generation} (got ${serverGen})`
             )
           }
+          if (!Number.isFinite(serverWatermark)) {
+            throw new Error(`invalid server fence state on node ${targetNodeId}`)
+          }
           await runSql('COMMIT')
           inTxn = false
           return {
             generation: serverGen,
-            watermark: Number.isFinite(serverWatermark) ? serverWatermark : 0
+            watermark: serverWatermark
           }
         } catch (err) {
           if (inTxn && !err?.isTransportError) {
@@ -612,8 +622,8 @@ export const createPgCliDataPlane = (driver, options = {}) => {
           if (!fenceRes.rows?.length) {
             throw new Error(`missing server fence row on node ${entryNodeId}`)
           }
-          const serverGen = Number(fenceRes.rows[0][0]),
-            serverWatermark = Number(fenceRes.rows[0][1])
+          const serverGen = parseFiniteFenceNum(fenceRes.rows[0][0]),
+            serverWatermark = parseFiniteFenceNum(fenceRes.rows[0][1])
           if (!Number.isFinite(serverGen) || !Number.isFinite(serverWatermark)) {
             throw new Error(`invalid server fence state on node ${entryNodeId}`)
           }
@@ -664,11 +674,7 @@ export const createPgCliDataPlane = (driver, options = {}) => {
             wmRes = await runSql(
               `UPDATE ${fenceTable} SET watermark = ${nextWatermark} WHERE id = 'active' RETURNING watermark`
             ),
-            rawWatermark = wmRes.rows?.[0]?.[0],
-            committedWatermark =
-              rawWatermark === undefined || rawWatermark === null || rawWatermark === ''
-                ? NaN
-                : Number(rawWatermark)
+            committedWatermark = parseFiniteFenceNum(wmRes.rows?.[0]?.[0])
           if (!Number.isFinite(committedWatermark)) {
             throw new Error(`invalid server RETURNING watermark on node ${entryNodeId}`)
           }
@@ -714,13 +720,8 @@ export const createPgCliDataPlane = (driver, options = {}) => {
         runSql(`SELECT gen, watermark FROM ${fenceTable} WHERE id = 'active'`)
       )
       if (res.rows.length === 0) return null
-      const rawGen = res.rows[0][0],
-        rawWatermark = res.rows[0][1],
-        gen = rawGen === undefined || rawGen === null || rawGen === '' ? NaN : Number(rawGen),
-        watermark =
-          rawWatermark === undefined || rawWatermark === null || rawWatermark === ''
-            ? NaN
-            : Number(rawWatermark)
+      const gen = parseFiniteFenceNum(res.rows[0][0]),
+        watermark = parseFiniteFenceNum(res.rows[0][1])
       if (!Number.isFinite(gen) || !Number.isFinite(watermark)) {
         throw new Error(`invalid server fence state on node ${targetNodeId}`)
       }

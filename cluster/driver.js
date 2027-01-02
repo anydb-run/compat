@@ -982,7 +982,7 @@ export const assertWitnessStatus = (st, nodeId = null) => {
   if (!st || typeof st !== 'object' || Array.isArray(st)) {
     throw new Error(`invalid witness status from node ${nodeId}`)
   }
-  if (typeof st.self_id !== 'number' || !Number.isFinite(st.self_id)) {
+  if (typeof st.self_id !== 'number' || !Number.isInteger(st.self_id) || st.self_id < 1) {
     throw new Error(`invalid witness status from node ${nodeId}: missing numeric self_id`)
   }
   if (nodeId !== null && nodeId !== undefined && st.self_id !== nodeId) {
@@ -990,13 +990,14 @@ export const assertWitnessStatus = (st, nodeId = null) => {
   }
   if (
     !Array.isArray(st.member_li) ||
-    st.member_li.some((id) => typeof id !== 'number' || !Number.isFinite(id))
+    st.member_li.length === 0 ||
+    st.member_li.some((id) => typeof id !== 'number' || !Number.isInteger(id) || id < 1)
   ) {
     throw new Error(`invalid witness status from node ${nodeId}: missing member_li`)
   }
   if (
     !Array.isArray(st.comm_peer_li) ||
-    st.comm_peer_li.some((id) => typeof id !== 'number' || !Number.isFinite(id))
+    st.comm_peer_li.some((id) => typeof id !== 'number' || !Number.isInteger(id) || id < 1)
   ) {
     throw new Error(`invalid witness status from node ${nodeId}: missing comm_peer_li`)
   }
@@ -1005,14 +1006,20 @@ export const assertWitnessStatus = (st, nodeId = null) => {
   }
   if (
     st.committed_slot !== null &&
-    (typeof st.committed_slot !== 'number' || !Number.isFinite(st.committed_slot))
+    (typeof st.committed_slot !== 'number' ||
+      !Number.isInteger(st.committed_slot) ||
+      st.committed_slot < 0)
   ) {
     throw new Error(`invalid witness status from node ${nodeId}: invalid committed_slot`)
   }
-  if (typeof st.term !== 'number' || !Number.isFinite(st.term)) {
+  if (typeof st.term !== 'number' || !Number.isInteger(st.term) || st.term < 0) {
     throw new Error(`invalid witness status from node ${nodeId}: missing numeric term`)
   }
-  if (typeof st.member_epoch !== 'number' || !Number.isFinite(st.member_epoch)) {
+  if (
+    typeof st.member_epoch !== 'number' ||
+    !Number.isInteger(st.member_epoch) ||
+    st.member_epoch < 0
+  ) {
     throw new Error(`invalid witness status from node ${nodeId}: missing numeric member_epoch`)
   }
   if (typeof st.local_addr !== 'string' || st.local_addr.trim() === '') {
