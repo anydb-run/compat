@@ -358,6 +358,7 @@ Options:
           bin: cfg.bin,
           build: cfg.build,
           start: cfg.start,
+          user: cfg.user,
           password,
           log_path
         })

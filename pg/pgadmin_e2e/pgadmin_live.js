@@ -9,8 +9,10 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
   DEFAULT_BIN,
+  DEFAULT_DB,
   DEFAULT_HOST,
   DEFAULT_PASSWORD,
+  DEFAULT_USER,
   daemonEnsure,
   daemonStop,
   freePort
@@ -22,9 +24,13 @@ import { pgadminRun } from './pgadmin_spec.js'
 export const liveRun = async ({
   host = DEFAULT_HOST,
   port = freePort(host),
-  password = process.env.ANYDB_POSTGRESQL_PASSWORD ??
+  user = process.env.ANYDB_INIT_USER ?? DEFAULT_USER,
+  password = process.env.ANYDB_PG_PASSWORD ??
+    process.env.ANYDB_POSTGRESQL_PASSWORD ??
+    process.env.ANYDB_INIT_PASSWORD ??
     process.env.ANYDB_PASSWORD ??
     DEFAULT_PASSWORD,
+  database = process.env.ANYDBD_DB ?? DEFAULT_DB,
   build = !existsSync(DEFAULT_BIN)
 } = {}) => {
   const log_path = join(tmpdir(), `anydb-pgadmin-live-${process.pid}-${port}.log`),
@@ -34,6 +40,7 @@ export const liveRun = async ({
       port,
       build,
       start: true,
+      user,
       password,
       log_path
     })
@@ -44,9 +51,9 @@ export const liveRun = async ({
       ANYDBD_KIND: 'host',
       ANYDBD_HOST: host,
       ANYDBD_PORT: String(port),
-      ANYDBD_USER: 'anydb',
+      ANYDBD_USER: user,
       ANYDBD_PASSWORD: password,
-      ANYDBD_DB: 'anydb'
+      ANYDBD_DB: database
     })
     cfg.admin.log_file = ensured.log_path
     cfg.admin.log_offset = 0

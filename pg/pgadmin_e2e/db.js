@@ -6,7 +6,15 @@
 // exec/stream surface so the verifier never cares which side it is reading.
 
 import { join } from 'node:path'
-import { dsnPairParse, dsnParse as daemonDsnParse } from '../../lib/daemon.js'
+import {
+  DEFAULT_DB,
+  DEFAULT_HOST,
+  DEFAULT_PASSWORD,
+  DEFAULT_PORT,
+  DEFAULT_USER,
+  dsnPairParse,
+  dsnParse as daemonDsnParse
+} from '../../lib/daemon.js'
 
 const TOOL_DIR = import.meta.dirname,
   // The compose project lives beside this harness under `pg/docker`.
@@ -60,11 +68,11 @@ const envNumber = (value, fallback) => {
 }
 
 const DSN_DEFAULT = {
-  host: '127.0.0.1',
-  port: 5432,
-  user: 'anydb',
-  password: 'secret',
-  database: 'anydb',
+  host: DEFAULT_HOST,
+  port: Number(DEFAULT_PORT),
+  user: DEFAULT_USER,
+  password: DEFAULT_PASSWORD,
+  database: DEFAULT_DB,
   sslmode: 'prefer'
 }
 
@@ -104,11 +112,12 @@ export const cfgBuild = (env = process.env) => {
       kind: tikvd_kind,
       host: env.ANYDBD_HOST ?? dsn_cfg.host,
       port: envNumber(env.ANYDBD_PORT, dsn_cfg.port),
-      user: env.ANYDBD_USER ?? dsn_cfg.user,
+      user: env.ANYDBD_USER ?? env.ANYDB_INIT_USER ?? dsn_cfg.user,
       password:
         env.ANYDB_PG_PASSWORD ??
         env.ANYDB_POSTGRESQL_PASSWORD ??
         env.ANYDBD_PASSWORD ??
+        env.ANYDB_INIT_PASSWORD ??
         env.ANYDB_PASSWORD ??
         dsn_cfg.password,
       dbname: env.ANYDBD_DB ?? dsn_cfg.dbname,

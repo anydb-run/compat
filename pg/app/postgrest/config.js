@@ -97,7 +97,12 @@ export const postgresUrl = (
 export const connectionResolve = (opt, env = process.env) => {
   const dsn = opt.dsn ?? env.ANYDB_DSN,
     password =
-      opt.password ?? env.ANYDB_POSTGRESQL_PASSWORD ?? env.ANYDB_PASSWORD ?? DEFAULT_PASSWORD,
+      opt.password ??
+      env.ANYDB_PG_PASSWORD ??
+      env.ANYDB_POSTGRESQL_PASSWORD ??
+      env.ANYDB_INIT_PASSWORD ??
+      env.ANYDB_PASSWORD ??
+      DEFAULT_PASSWORD,
     field = dsn
       ? dsnParse(dsn, { database: opt.db, password }, 'pg')
       : {

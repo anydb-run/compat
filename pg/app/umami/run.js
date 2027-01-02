@@ -91,6 +91,7 @@ const main = async () => {
       bin: cfg.bin,
       build: cfg.build,
       start: cfg.start,
+      user: cfg.user,
       password: cfg.password
     })
     daemon = started.daemon

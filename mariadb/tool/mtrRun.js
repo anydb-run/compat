@@ -163,6 +163,7 @@ const main = async () => {
         bin: cfg.bin,
         build: cfg.build,
         start: cfg.start,
+        user: cfg.user,
         password: cfg.password,
         engine: 'mariadb',
         log_path: logPathOf(cfg.port)

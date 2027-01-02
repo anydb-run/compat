@@ -4,6 +4,7 @@
 import { existsSync, lstatSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
+import { ANYDB_DIR } from '../lib/daemon.js'
 import { pgConnect } from '../pg/sqllogictest/wire.js'
 import {
   encodeRootS3AccessKey,
@@ -16,12 +17,11 @@ import { ClusterDriver, MODE_LI } from './driver.js'
 import { hexToBytes, keyToHex, sha256Hex } from './ledger.js'
 import { createClusterTopology, validateTopologySafety } from './topology.js'
 
-const REPO_ANYDB_DIR = join(import.meta.dirname, '..', '..', 'anydb'),
-  resolveDefaultBin = (name, existsFn = existsSync) => {
-    const app_bin = join(REPO_ANYDB_DIR, 'app', 'target', 'debug', name),
-      fallback_bin = join(REPO_ANYDB_DIR, 'target', 'debug', name)
-    return !existsFn(app_bin) && existsFn(fallback_bin) ? fallback_bin : app_bin
-  }
+const resolveDefaultBin = (name, existsFn = existsSync) => {
+  const app_bin = join(ANYDB_DIR, 'app', 'target', 'debug', name),
+    fallback_bin = join(ANYDB_DIR, 'target', 'debug', name)
+  return !existsFn(app_bin) && existsFn(fallback_bin) ? fallback_bin : app_bin
+}
 
 // Resolves default anydbd binary path, preferring the app workspace output.
 export const resolveDefaultAnydbdBin = (existsFn = existsSync) =>

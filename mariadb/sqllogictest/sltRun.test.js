@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { join } from 'node:path'
+import { DEFAULT_USER } from '../../lib/daemon.js'
 import { sltFileList, configResolve, parse, fileRecordLoad } from './sltRun.js'
 
 const configOf = (arg_li, env = {}) => configResolve(parse(arg_li), env)
@@ -10,7 +11,7 @@ describe('MariaDB sqllogictest configuration', () => {
       engine: 'mariadb',
       host: '127.0.0.1',
       port: '3306',
-      user: 'anydb',
+      user: DEFAULT_USER,
       database: 'sqllogictest',
       external: false,
       start: true,

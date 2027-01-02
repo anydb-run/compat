@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test'
+import { DEFAULT_USER } from '../../lib/daemon.js'
 import { configResolve, fixtureList, parse } from './mtrRun.js'
 
 const configOf = (arg_li, env = {}) => configResolve(parse(arg_li), env)
@@ -9,7 +10,7 @@ describe('MTR runner configuration', () => {
       engine: 'mariadb',
       host: '127.0.0.1',
       port: '3306',
-      user: 'anydb',
+      user: DEFAULT_USER,
       database: 'mtr',
       external: false,
       start: true,

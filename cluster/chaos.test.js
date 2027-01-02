@@ -39,7 +39,10 @@ import {
   resolveDefaultCompactBin,
   runCli
 } from './run.js'
+import { encodeRootS3AccessKey } from '../s3/config.js'
 import { createClusterTopology } from './topology.js'
+
+const EXPECTED_AK2_CRED = encodeRootS3AccessKey(1n, 5)
 
 const encodePgFrame = (type, payload) => {
   const hdr = Buffer.alloc(5)
@@ -749,7 +752,11 @@ describe('ClusterDriver and chaos 100-round state machine', () => {
         if (req.method === 'HEAD' && url.pathname === '/') {
           return new Response('', { status: 200, headers: anydbHdrs })
         }
-        if (!auth.startsWith('AWS4-HMAC-SHA256 Credential=AK') || !amzDate || !contentHash) {
+        if (
+          !auth.startsWith(`AWS4-HMAC-SHA256 Credential=${EXPECTED_AK2_CRED}/`) ||
+          !amzDate ||
+          !contentHash
+        ) {
           return new Response('missing sigv4', { status: 403, headers: anydbHdrs })
         }
         const parts = url.pathname.split('/').filter(Boolean)
@@ -956,6 +963,12 @@ describe('ClusterDriver and chaos 100-round state machine', () => {
       expect(await dp.readObjectDigest({ entryNodeId: 2, id: 'missing-obj' })).toBeNull()
       expect(s3Buckets.size).toBe(1)
       expect(s3Reqs.length).toBeGreaterThanOrEqual(4)
+      expect(EXPECTED_AK2_CRED).toMatch(/^AK2[0-9A-F]{48}$/)
+      expect(
+        s3Reqs
+          .filter((r) => r.method !== 'HEAD')
+          .every((r) => r.auth.startsWith(`AWS4-HMAC-SHA256 Credential=${EXPECTED_AK2_CRED}/`))
+      ).toBe(true)
 
       // Fail closed when S3 endpoint is disabled or missing s3Port (never falls back to PG table).
       topology.nodes[2].s3Enabled = false

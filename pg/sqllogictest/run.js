@@ -773,6 +773,7 @@ Options:
           bin: cfg.bin,
           build: cfg.build,
           start: cfg.start,
+          user: cfg.user,
           password: cfg.password,
           log_path
         })

@@ -43,6 +43,7 @@ export const configResolve = (opt, env = process.env) => {
       opt.password ??
       env.ANYDB_PG_PASSWORD ??
       env.ANYDB_POSTGRESQL_PASSWORD ??
+      env.ANYDB_INIT_PASSWORD ??
       env.ANYDB_PASSWORD ??
       cfg.password,
     // The caller already resolved the fallbacks, so hand them to dsnParse
@@ -147,6 +148,7 @@ const main = async () => {
         bin: cfg.bin,
         build: cfg.build,
         start: cfg.start,
+        user: cfg.user,
         password: cfg.password
       })
     ).daemon

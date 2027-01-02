@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
-import { dsnPairParse } from '../../lib/daemon.js'
+import { DEFAULT_DB, DEFAULT_USER, dsnPairParse } from '../../lib/daemon.js'
 import {
   DEFAULT_ENV_FILE,
   DEFAULT_PG_COMPOSE,
@@ -54,9 +54,9 @@ describe('connection strings', () => {
     expect(dsnParse('')).toEqual({
       host: '127.0.0.1',
       port: 5432,
-      user: 'anydb',
+      user: DEFAULT_USER,
       password: 'secret',
-      dbname: 'anydb',
+      dbname: DEFAULT_DB,
       sslmode: 'prefer'
     })
   })

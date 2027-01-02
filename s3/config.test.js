@@ -16,7 +16,7 @@ import {
   assertTimeoutMs,
   awsUriEncode,
   configResolve,
-  crc32c,
+  decodeS3AccessKey,
   deriveSigningKey,
   encodeRootS3AccessKey,
   extractS3AccessKeyFromLog,
@@ -120,21 +120,38 @@ describe('S3 config resolution', () => {
 })
 
 describe('AnyDB S3 access-key helpers', () => {
-  test('crc32c matches the standard Castagnoli check value', () => {
-    expect(crc32c('123456789')).toBe(0xe3069283)
-  })
-
-  test('encodeRootS3AccessKey builds AK + 32 uppercase hex chars', () => {
+  test('encodeRootS3AccessKey builds AK2 + 48 uppercase hex chars and decodes cleanly', () => {
     const ak = encodeRootS3AccessKey(1n, 5)
-    expect(ak).toMatch(/^AK[0-9A-F]{32}$/)
-    expect(ak.slice(2, 18)).toBe('0000000000000001')
-    expect(ak.slice(18, 26)).toBe('00000005')
+    expect(ak).toMatch(/^AK2[0-9A-F]{48}$/)
+    expect(ak.slice(3, 5)).toBe('02')
+    expect(ak.slice(5, 21)).toBe('0000000000000001')
+    expect(ak.slice(21, 37)).toBe('0000000000000005')
+    expect(decodeS3AccessKey(ak)).toEqual({ tenant_id: 1n, cred_id: 5n })
+    expect(decodeS3AccessKey(ak.toLowerCase())).toEqual({ tenant_id: 1n, cred_id: 5n })
+
+    const high_ak = encodeRootS3AccessKey(0x0123_4567_89ab_cdefn, 0xfedc_ba98_7654_3210n)
+    expect(high_ak).toMatch(/^AK2[0-9A-F]{48}$/)
+    expect(decodeS3AccessKey(high_ak)).toEqual({
+      tenant_id: 0x0123_4567_89ab_cdefn,
+      cred_id: 0xfedc_ba98_7654_3210n
+    })
+
+    const last = high_ak.slice(-1) === '0' ? '1' : '0'
+    expect(decodeS3AccessKey(high_ak.slice(0, -1) + last)).toBeNull()
+    expect(decodeS3AccessKey('AK000000000000000100000005AABBCCDD')).toBeNull()
+    expect(decodeS3AccessKey('AK20000')).toBeNull()
+    expect(() => encodeRootS3AccessKey(0n, 5n)).toThrow('invalid tenant_id')
   })
 
-  test('extractS3AccessKeyFromLog parses issued credential lines', () => {
+  test('extractS3AccessKeyFromLog parses AK2 credential lines and ignores legacy AK1', () => {
     const ak = encodeRootS3AccessKey(1n, 5)
     const log = `INFO initialized root admin \`root\` with credentials pg=root, s3=${ak}\n`
     expect(extractS3AccessKeyFromLog(log)).toBe(ak)
+    expect(
+      extractS3AccessKeyFromLog(
+        'INFO initialized root admin `root` with credentials pg=root, s3=AK000000000000000100000005AABBCCDD\n'
+      )
+    ).toBeUndefined()
     expect(extractS3AccessKeyFromLog('no credentials here')).toBeUndefined()
   })
 })

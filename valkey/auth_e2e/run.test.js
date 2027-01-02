@@ -8,7 +8,7 @@ import {
   jsonCellParse,
   parse
 } from './config.js'
-import { help, main } from './run.js'
+import { dualDaemonEnv, help, main } from './run.js'
 import { byteaTextDecode, runAuthRevokeSuite } from './suite.js'
 
 const pgMsg = (type, payload = Buffer.alloc(0)) => {
@@ -272,7 +272,32 @@ describe('valkey auth_e2e config', () => {
     expect(cfg.valkey.port).toBe('17001')
     expect(cfg.pg.host).toBe('127.0.0.1')
     expect(cfg.pg.port).toBe('17002')
+    expect(cfg.pg.user).toBe('root')
+    expect(cfg.pg.database).toBe('postgres')
     expect(cfg.refresh_timeout_ms).toBe(18_000)
+  })
+
+  test('injects ANYDB_INIT_USER and ANYDB_INIT_PASSWORD into dual-listener daemon env', () => {
+    let port = 17100
+    const cfg = configResolve(
+      parse([]),
+      {
+        ANYDB_INIT_USER: 'init_admin',
+        ANYDB_INIT_PASSWORD: 'init-secret-password'
+      },
+      () => ++port
+    )
+    expect(cfg.pg.user).toBe('init_admin')
+    expect(cfg.pg.password).toBe('init-secret-password')
+    expect(cfg.valkey.password).toBe('init-secret-password')
+    const env = dualDaemonEnv(cfg, {})
+    expect(env).toEqual({
+      ANYDB_INIT_USER: 'init_admin',
+      ANYDB_INIT_PASSWORD: 'init-secret-password',
+      ANYDB_PASSWORD: 'init-secret-password',
+      ANYDB_POSTGRESQL_PASSWORD: 'init-secret-password',
+      ANYDB_VALKEY_PASSWORD: 'init-secret-password'
+    })
   })
 
   test('resolves external DSNs and password precedence without spawning daemon', () => {

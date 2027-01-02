@@ -157,6 +157,7 @@ const run = async () => {
       bin: life.bin,
       build: life.build,
       start: life.start,
+      user: cfg.user,
       password: cfg.password
     })
     daemon = started.daemon

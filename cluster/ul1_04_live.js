@@ -13,7 +13,7 @@ import { createConnection } from 'node:net'
 import { dirname, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { pgConnect } from '../pg/sqllogictest/wire.js'
-import { isAnyDbRequestId, signSigV4Headers } from '../s3/config.js'
+import { encodeRootS3AccessKey, isAnyDbRequestId, signSigV4Headers } from '../s3/config.js'
 import { respConnect, respText } from '../valkey/repl_e2e/resp.js'
 
 export const UL104_PROTOCOLS = ['pg', 's3', 'worker', 'cron', 'dns', 'mail']
@@ -553,7 +553,7 @@ const normalizeTenants = (opts, runId, allowSynthetic) => {
     org: `${runId}_${tag}`,
     pgUser: `${runId}_${tag}@${runId}_${tag}`,
     pgPassword: `${runId}_pw_${tag}`,
-    s3AccessKey: `AK${randomBytes(8).toString('hex').toUpperCase()}`,
+    s3AccessKey: encodeRootS3AccessKey(BigInt(idNum), 1n),
     s3SecretKey: `${runId}_sk_${tag}`,
     bearerToken: `${runId}_tok_${tag}`,
     mailFrom: `${tag}@${runId}.test`,

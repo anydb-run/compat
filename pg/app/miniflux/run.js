@@ -42,6 +42,7 @@ export const targetResolve = (argv, env = process.env) => {
       argv.password ??
       env.ANYDB_PG_PASSWORD ??
       env.ANYDB_POSTGRESQL_PASSWORD ??
+      env.ANYDB_INIT_PASSWORD ??
       env.ANYDB_PASSWORD ??
       cfg.password,
     parsed = cfg.external
@@ -127,6 +128,7 @@ Options:
           bin: cfg.bin,
           build: cfg.build,
           start: cfg.start,
+          user: cfg.user,
           password: cfg.password
         })
       ).daemon

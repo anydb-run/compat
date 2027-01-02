@@ -3,7 +3,7 @@ import { createHash, createHmac, pbkdf2Sync } from 'node:crypto'
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { dsnParse } from '../../lib/daemon.js'
+import { DEFAULT_DB, DEFAULT_USER, dsnParse } from '../../lib/daemon.js'
 import {
   bindEncode,
   closeEncode,
@@ -46,8 +46,8 @@ describe('sqllogictest DSN parsing', () => {
     expect(dsnParse('postgres://db.example.com')).toMatchObject({
       host: 'db.example.com',
       port: '5432',
-      user: 'anydb',
-      database: 'anydb'
+      user: DEFAULT_USER,
+      database: DEFAULT_DB
     })
   })
 })
@@ -57,8 +57,8 @@ describe('sqllogictest run configuration', () => {
     expect(configOf([])).toMatchObject({
       host: '127.0.0.1',
       port: '5432',
-      user: 'anydb',
-      database: 'anydb',
+      user: DEFAULT_USER,
+      database: DEFAULT_DB,
       external: false,
       start: true,
       build: true,

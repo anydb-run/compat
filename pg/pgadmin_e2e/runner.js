@@ -130,6 +130,7 @@ export const configResolve = async (argv) => {
       argv.password ??
       env.ANYDB_PG_PASSWORD ??
       env.ANYDB_POSTGRESQL_PASSWORD ??
+      env.ANYDB_INIT_PASSWORD ??
       env.ANYDB_PASSWORD ??
       env.ANYDBD_PASSWORD ??
       DEFAULT_PASSWORD,
@@ -248,6 +249,7 @@ const main = async () => {
           bin,
           build,
           start,
+          user: cfg.tikvd.user,
           password: cfg.tikvd.password,
           log_path: resolved.log_path || undefined
         })

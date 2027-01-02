@@ -4,7 +4,7 @@
 // resolution, SigV4 signatures, presigned URLs, and root access-key encoding
 // without starting `anydbd` or opening a network socket.
 
-import { createHash, createHmac } from 'node:crypto'
+import { createHash, createHmac, timingSafeEqual } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import {
@@ -105,36 +105,54 @@ const hmacSha256 = (key, data) => createHmac('sha256', key).update(data).digest(
 
 const hmacSha256Hex = (key, data) => createHmac('sha256', key).update(data).digest('hex')
 
-// Castagnoli CRC32C table used to verify self-routing S3 access keys.
-const CRC32C_TABLE = (() => {
-  const table = new Uint32Array(256)
-  for (let i = 0; i < 256; ++i) {
-    let crc = i
-    for (let bit = 0; bit < 8; ++bit) crc = (crc & 1) !== 0 ? 0x82f63b78 ^ (crc >>> 1) : crc >>> 1
-    table[i] = crc >>> 0
+const AK2_PREFIX = 'AK2',
+  AK2_VERSION = 2,
+  AK2_TAG_LEN = 7,
+  AK2_RAW_LEN = 1 + 8 + 8 + AK2_TAG_LEN,
+  AK2_DOMAIN = Buffer.from('anydb-s3-ak2-v1', 'utf8')
+
+const ak2Tag = (payload) =>
+  createHash('sha256').update(AK2_DOMAIN).update(payload).digest().subarray(0, AK2_TAG_LEN)
+
+// Encodes AnyDB's self-routing `AK2` S3 access key (`AK2` + 48 uppercase hex chars).
+export const encodeRootS3AccessKey = (tenant_id = 1n, cred_id = 5n) => {
+  const tid = BigInt(tenant_id),
+    cid = BigInt(cred_id)
+  if (tid <= 0n || tid > 0xffff_ffff_ffff_ffffn) {
+    throw new RangeError(`invalid tenant_id for AK2 access key: ${tenant_id}`)
   }
-  return table
-})()
-
-export const crc32c = (input) => {
-  const buf = typeof input === 'string' ? Buffer.from(input, 'utf8') : input
-  let crc = 0xffffffff
-  for (let i = 0; i < buf.length; ++i) crc = CRC32C_TABLE[(crc ^ buf[i]) & 0xff] ^ (crc >>> 8)
-  return (crc ^ 0xffffffff) >>> 0
+  if (cid < 0n || cid > 0xffff_ffff_ffff_ffffn) {
+    throw new RangeError(`invalid cred_id for AK2 access key: ${cred_id}`)
+  }
+  const payload = Buffer.alloc(17)
+  payload[0] = AK2_VERSION
+  payload.writeBigUInt64BE(tid, 1)
+  payload.writeBigUInt64BE(cid, 9)
+  const tag = ak2Tag(payload)
+  return AK2_PREFIX + Buffer.concat([payload, tag]).toString('hex').toUpperCase()
 }
 
-// Encodes AnyDB's self-routing S3 access key (`AK` + 16-byte payload/CRC32C).
-export const encodeRootS3AccessKey = (tenant_id = 1n, seq = 5) => {
-  const raw = Buffer.alloc(16)
-  raw.writeBigUInt64BE(BigInt(tenant_id), 0)
-  raw.writeUInt32BE(Number(seq) >>> 0, 8)
-  raw.writeUInt32BE(crc32c(raw.subarray(0, 12)), 12)
-  return 'AK' + raw.toString('hex').toUpperCase()
+// Decodes and integrity-verifies a self-routing `AK2` S3 access key (`AK2<48hex>`).
+export const decodeS3AccessKey = (raw) => {
+  if (typeof raw !== 'string') return null
+  if (!raw.startsWith('AK2') && !raw.startsWith('ak2')) return null
+  const hex_part = raw.slice(3)
+  if (hex_part.length !== AK2_RAW_LEN * 2 || !/^[0-9A-Fa-f]{48}$/.test(hex_part)) return null
+  const bytes = Buffer.from(hex_part, 'hex')
+  if (bytes[0] !== AK2_VERSION) return null
+  const expected_tag = ak2Tag(bytes.subarray(0, 17))
+  if (!timingSafeEqual(bytes.subarray(17), expected_tag)) return null
+  const tenant_id = bytes.readBigUInt64BE(1)
+  if (tenant_id === 0n) return null
+  return {
+    tenant_id,
+    cred_id: bytes.readBigUInt64BE(9)
+  }
 }
 
-// Extracts the issued S3 access key (`s3=AK...`) from an `anydbd` startup log.
+// Extracts the issued `AK2` S3 access key (`s3=AK2...`) from an `anydbd` startup log.
 export const extractS3AccessKeyFromLog = (text = '') => {
-  const match = /\bs3=(AK[0-9A-Fa-f]{32})\b/.exec(String(text))
+  const match = /\bs3=(AK2[0-9A-Fa-f]{48})\b/.exec(String(text))
   return match ? match[1] : undefined
 }
 

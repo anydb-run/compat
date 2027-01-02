@@ -238,6 +238,7 @@ const main = async () => {
           engine: cfg.engine,
           host: cfg.host,
           port: cfg.port,
+          user: cfg.user,
           password: cfg.password,
           build: cfg.build,
           start: cfg.start,

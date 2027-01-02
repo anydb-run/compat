@@ -61,9 +61,9 @@ describe('umami migration configuration', () => {
   test('local defaults target the dedicated umami database', () => {
     const cfg = configResolve(parse([]), {})
     expect(cfg.dbname).toBe(DEFAULT_DB_NAME)
-    expect(cfg.admin_db).toBe('anydb')
+    expect(cfg.admin_db).toBe('postgres')
     expect(cfg.external).toBe(false)
-    expect(cfg.user).toBe('anydb')
+    expect(cfg.user).toBe('root')
   })
 
   test('an external DSN derives the target URL and admin database', () => {
@@ -76,7 +76,7 @@ describe('umami migration configuration', () => {
 
   test('the target URL follows the local or external mode', () => {
     const local = configResolve(parse([]), {})
-    expect(targetUrl(local)).toBe('postgres://anydb:secret@127.0.0.1:5432/umami?sslmode=disable')
+    expect(targetUrl(local)).toBe('postgres://root:secret@127.0.0.1:5432/umami?sslmode=disable')
     const external = configResolve(parse(['--dsn', 'postgres://anydb:secret@db:5432/anydb']), {})
     expect(targetUrl(external)).toBe('postgres://anydb:secret@db:5432/umami')
   })

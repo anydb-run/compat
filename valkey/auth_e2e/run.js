@@ -54,6 +54,15 @@ Options:
 `)
 }
 
+export const dualDaemonEnv = (cfg, base_env = process.env) => ({
+  ...base_env,
+  ANYDB_INIT_USER: cfg.pg.user,
+  ANYDB_INIT_PASSWORD: cfg.pg.password,
+  ANYDB_PASSWORD: cfg.pg.password,
+  ANYDB_POSTGRESQL_PASSWORD: cfg.pg.password,
+  ANYDB_VALKEY_PASSWORD: cfg.valkey.password
+})
+
 const dualDaemonStart = async (cfg) => {
   const vkBusy = await listening(cfg.valkey.host, cfg.valkey.port),
     pgBusy = await listening(cfg.pg.host, cfg.pg.port)
@@ -73,12 +82,7 @@ const dualDaemonStart = async (cfg) => {
   try {
     child = Bun.spawn(arg_li, {
       cwd: ANYDB_DIR,
-      env: {
-        ...process.env,
-        ANYDB_PASSWORD: cfg.pg.password,
-        ANYDB_POSTGRESQL_PASSWORD: cfg.pg.password,
-        ANYDB_VALKEY_PASSWORD: cfg.valkey.password
-      },
+      env: dualDaemonEnv(cfg),
       stdout: log_fd,
       stderr: log_fd
     })

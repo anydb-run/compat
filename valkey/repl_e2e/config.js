@@ -73,7 +73,12 @@ export const cfgResolve = (value = {}, env = {}, free_port) => {
     [dsn_host, dsn_port] = external ? dsnTargetParse(dsn) : [undefined, undefined],
     host = textPick(value.host, env.ANYDBD_HOST) ?? dsn_host ?? DEFAULT_HOST,
     fallback_password =
-      textPick(value.password, env.ANYDB_VALKEY_PASSWORD, env.ANYDB_PASSWORD) ?? DEFAULT_PASSWORD,
+      textPick(
+        value.password,
+        env.ANYDB_VALKEY_PASSWORD,
+        env.ANYDB_INIT_PASSWORD,
+        env.ANYDB_PASSWORD
+      ) ?? DEFAULT_PASSWORD,
     parsed = external ? dsnParse(dsn, { password: fallback_password }, 'valkey') : null,
     password = textPick(value.password) ?? parsed?.password ?? fallback_password,
     config = textPick(value.config, env.ANYDB_CONFIG),

@@ -10,7 +10,14 @@
 import { existsSync, mkdirSync, mkdtempSync, renameSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { REPO_ROOT, daemonEnsure, daemonSignalBind, daemonStop } from '../../lib/daemon.js'
+import {
+  DEFAULT_DB,
+  DEFAULT_USER,
+  REPO_ROOT,
+  daemonEnsure,
+  daemonSignalBind,
+  daemonStop
+} from '../../lib/daemon.js'
 import {
   JAR_NAME,
   JAR_SHA256,
@@ -89,8 +96,8 @@ Options:
   --dsn <dsn>          external connection string; skips build and start
   --host <host>        anydbd address (default: 127.0.0.1)
   --port <port>        PostgreSQL port (default: 5432)
-  --db <db>            database name (default: anydb)
-  --user <user>        login role (default: anydb)
+  --db <db>            database name (default: ${DEFAULT_DB})
+  --user <user>        login role (default: ${DEFAULT_USER})
   --password <pass>    login password (default: secret)
   --bin <path>         anydbd binary (default: anydb/target/debug/anydbd)
   --jar <path>         pgjdbc driver jar (default: cached ${JAR_NAME})
@@ -123,6 +130,7 @@ const main = async () => {
         bin: cfg.bin,
         build: cfg.build,
         start: cfg.start,
+        user: cfg.user,
         password: cfg.password
       })
     ).daemon

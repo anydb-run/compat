@@ -88,6 +88,7 @@ export const configResolve = (opt = {}, env = process.env, freePortFn = freePort
   const valkey_default_pw =
       opt.password ??
       cleanText(env.ANYDB_VALKEY_PASSWORD) ??
+      cleanText(env.ANYDB_INIT_PASSWORD) ??
       cleanText(env.ANYDB_PASSWORD) ??
       DEFAULT_PASSWORD,
     valkey_parsed = valkey_dsn
@@ -111,6 +112,7 @@ export const configResolve = (opt = {}, env = process.env, freePortFn = freePort
       opt['pg-password'] ??
       cleanText(env.ANYDB_POSTGRESQL_PASSWORD) ??
       cleanText(env.ANYDB_PG_PASSWORD) ??
+      cleanText(env.ANYDB_INIT_PASSWORD) ??
       cleanText(env.ANYDB_PASSWORD) ??
       DEFAULT_PASSWORD,
     pg_parsed = pg_dsn
@@ -154,6 +156,7 @@ export const configResolve = (opt = {}, env = process.env, freePortFn = freePort
       cleanText(opt['pg-user']) ??
       pg_parsed?.user ??
       cleanText(env.ANYDB_PG_USER) ??
+      cleanText(env.ANYDB_INIT_USER) ??
       cleanText(env.ANYDB_USER) ??
       DEFAULT_USER,
     pg_password = opt['pg-password'] ?? pg_parsed?.password ?? pg_default_pw,

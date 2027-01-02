@@ -137,11 +137,12 @@ export const dsnUriBuild = (dsn, dbname, fallback = {}) => {
 export const configResolve = (opt, env = process.env) => {
   const cfg = daemonConfigResolve(opt, env),
     dbname = dbNameCheck(opt.dbname ?? DEFAULT_DB_NAME),
-    admin_db = opt.db ?? (cfg.external ? 'postgres' : DEFAULT_DB),
+    admin_db = opt.db ?? DEFAULT_DB,
     fallback_password =
       opt.password ??
       env.ANYDB_PG_PASSWORD ??
       env.ANYDB_POSTGRESQL_PASSWORD ??
+      env.ANYDB_INIT_PASSWORD ??
       env.ANYDB_PASSWORD ??
       cfg.password,
     parsed = cfg.external

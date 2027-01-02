@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test'
+import { encodeRootS3AccessKey } from './config.js'
 import {
   MODE_LI,
   main,
@@ -9,6 +10,8 @@ import {
   runBatch,
   summarizeBatchResults
 } from './run.js'
+
+const SAMPLE_AK2 = encodeRootS3AccessKey(1n, 99n)
 
 const captureStdout = async (fn) => {
   const orig = console.log,
@@ -243,7 +246,7 @@ describe('S3 batch report aggregation and fail-closed execution', () => {
         if (daemon) stopped += 1
       },
       daemonLogOffset: () => 0,
-      daemonLogText: async () => 'INFO s3=AK000000000000000100000005AABBCCDD\n',
+      daemonLogText: async () => `INFO s3=${SAMPLE_AK2}\n`,
       daemonCrashIn: () => '',
       daemonLogErrorLi: async () => [],
       daemonSignalBind: () => () => {},
@@ -373,14 +376,14 @@ describe('S3 batch report aggregation and fail-closed execution', () => {
         }),
         daemonStop: async () => {},
         daemonLogOffset: () => 0,
-        daemonLogText: async () => 'INFO s3=AK000000000000000100000005AABBCCDD\n',
+        daemonLogText: async () => `INFO s3=${SAMPLE_AK2}\n`,
         daemonCrashIn: () => '',
         daemonLogErrorLi: async () => [],
         daemonSignalBind: () => () => {},
         runSuite: async ({ endpoint, access_key }) => {
           suite_calls += 1
           expect(endpoint).toBe('http://127.0.0.1:9010')
-          expect(access_key).toBe('AK000000000000000100000005AABBCCDD')
+          expect(access_key).toBe(SAMPLE_AK2)
           return {
             passed: 1,
             failed: 0,
@@ -391,6 +394,34 @@ describe('S3 batch report aggregation and fail-closed execution', () => {
     )
     expect(code).toBe(0)
     expect(suite_calls).toBe(1)
+
+    // Legacy AK1 lines in daemon logs are ignored and fall back to AK2 root encoding.
+    let seen_ak = ''
+    const ak1_code = await main(
+      [],
+      {},
+      {
+        daemonEnsure: async () => ({
+          daemon: { log_path: '/tmp/legacy-ak1.log' }
+        }),
+        daemonStop: async () => {},
+        daemonLogOffset: () => 0,
+        daemonLogText: async () => 'INFO s3=AK000000000000000100000005AABBCCDD\n',
+        daemonCrashIn: () => '',
+        daemonLogErrorLi: async () => [],
+        daemonSignalBind: () => () => {},
+        runSuite: async ({ access_key }) => {
+          seen_ak = access_key
+          return {
+            passed: 1,
+            failed: 0,
+            results: [{ group: 'bucket', name: 'list_buckets', ok: true, ms: 1 }]
+          }
+        }
+      }
+    )
+    expect(ak1_code).toBe(0)
+    expect(seen_ak).toBe(encodeRootS3AccessKey(1n, 5))
   })
 
   test('executes external 4-node --dsn-li wiring over real TCP without spawning anydbd', async () => {
@@ -418,7 +449,7 @@ describe('S3 batch report aggregation and fail-closed execution', () => {
 
     try {
       const dsn_li = server_li
-        .map((s, idx) => `s3://AK000000000000000100000005AABBCCDD:secret${idx}@127.0.0.1:${s.port}`)
+        .map((s, idx) => `s3://${SAMPLE_AK2}:secret${idx}@127.0.0.1:${s.port}`)
         .join(',')
       const seen_targets = []
       const { res: code, text } = await captureStdout(() =>
@@ -626,7 +657,7 @@ describe('S3 batch report aggregation and fail-closed execution', () => {
             },
             daemonStop: async () => {},
             daemonLogOffset: () => 0,
-            daemonLogText: async () => 'INFO s3=AK000000000000000100000005AABBCCDD\n',
+            daemonLogText: async () => `INFO s3=${SAMPLE_AK2}\n`,
             daemonCrashIn: () => '',
             daemonLogErrorLi: async () => [],
             daemonSignalBind: () => () => {},

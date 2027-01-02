@@ -3,7 +3,7 @@
 
 import assert from 'node:assert/strict'
 import { createHmac } from 'node:crypto'
-import { deriveSigningKey, formatAmzDate } from '../config.js'
+import { deriveSigningKey, encodeRootS3AccessKey, formatAmzDate } from '../config.js'
 import { assertS3Error, encodeS3Path, xmlTag } from './client.js'
 
 const signPostPolicy = (client, policy_obj, opts = {}) => {
@@ -68,7 +68,7 @@ export const authScenarioLi = [
       const res = await client.request({
         method: 'GET',
         path: '/',
-        access_key: 'AK00000000000000000000000000000000'
+        access_key: encodeRootS3AccessKey(999_999n, 1n)
       })
       assertS3Error(res, 403, 'InvalidAccessKeyId')
     }
@@ -286,7 +286,7 @@ export const authScenarioLi = [
     run: async (client) => {
       const b = await client.createBucket(client.uniqueBucket('a-postbak')),
         signed = signPostPolicy(client, defaultPostPolicy(b), {
-          access_key: 'AK00000000000000000000000000000000'
+          access_key: encodeRootS3AccessKey(999_999n, 1n)
         }),
         fields = buildPostFields(b, 'uploads/x.txt', signed),
         res = await client.postForm(b, fields)
