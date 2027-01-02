@@ -499,6 +499,13 @@ describe('parseCliArgs', () => {
     expect(cfg.bin).toBe('/tmp/anydbd')
     expect(cfg.compactBin).toBe('/tmp/anydb-compactd')
     expect(() => parseCliArgs(['--mode', 'invalid'])).toThrow('--mode')
+    expect(() => parseCliArgs(['--nodes', ''])).toThrow('--nodes')
+    expect(() => parseCliArgs(['--compactors', ''])).toThrow('--compactors')
+    expect(() => parseCliArgs(['--compactors', '   '])).toThrow('--compactors')
+    expect(() => parseCliArgs(['--seed', ''])).toThrow('--seed')
+    expect(() => parseCliArgs(['--seed', '   '])).toThrow('--seed')
+    expect(() => parseCliArgs(['--seed', '-1'])).toThrow('--seed')
+    expect(() => parseCliArgs(['--seed', '1.5'])).toThrow('--seed')
   })
 
   test('resolves app workspace binary path by default with root target fallback', () => {
@@ -879,7 +886,7 @@ describe('ClusterDriver and chaos 100-round state machine', () => {
         'refusing PG table fallback'
       )
 
-      // Fail closed when S3 returns 404 NoSuchBucket or PG returns blank/non-numeric fence row.
+      // Fail closed when S3 returns 404 NoSuchBucket or PG returns blank/non-numeric/non-primitive fence row.
       let mockFenceRow = ['   ', '0']
       let mockReturningRow = [['1']]
       const strictDp = createPgCliDataPlane(driver, {
@@ -906,6 +913,11 @@ describe('ClusterDriver and chaos 100-round state machine', () => {
       await expect(strictDp.readFenceState({ entryNodeId: 1 })).rejects.toThrow(
         'invalid server fence state on node 1'
       )
+      mockFenceRow = [false, []]
+      await expect(strictDp.readFenceState({ entryNodeId: 1 })).rejects.toThrow(
+        'invalid server fence state on node 1'
+      )
+      mockFenceRow = ['   ', '0']
       await expect(
         strictDp.write({
           entryNodeId: 1,
@@ -1130,12 +1142,15 @@ describe('ClusterDriver and chaos 100-round state machine', () => {
       })
       expect(await dp.readClusterLease({ entryNodeId: 1 })).toEqual({ ownerId: 1, ownerGen: 8 })
 
-      // 2. Missing owner_id or owner_gen (even with fenced_epoch present) -> returns null.
+      // 2. Missing, non-integer, or < 1 owner_id / owner_gen (even with fenced_epoch present) -> returns null.
       for (const incomplete of [
         { owner_id: 1, fenced_epoch: 99 },
         { owner_gen: 8, fenced_epoch: 99 },
         { owner_id: '1', owner_gen: 8 },
         { owner_id: 1, owner_gen: 8.5 },
+        { owner_id: 0, owner_gen: 8 },
+        { owner_id: 1, owner_gen: 0 },
+        { owner_id: -1, owner_gen: 8 },
         { fenced_epoch: 99 }
       ]) {
         statusByNode.set(1, {

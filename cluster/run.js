@@ -35,6 +35,9 @@ export const resolveDefaultCompactBin = (existsFn = existsSync) =>
 export const resolveDefaultCliBin = (existsFn = existsSync) => resolveDefaultBin('anydb', existsFn)
 
 const parsePositiveInt = (name, raw) => {
+  if (typeof raw !== 'string' || raw.trim() === '') {
+    throw new Error(`--${name} must be a positive integer, got ${JSON.stringify(raw)}`)
+  }
   const num = Number(raw)
   if (!Number.isInteger(num) || num < 1) {
     throw new Error(`--${name} must be a positive integer, got ${raw}`)
@@ -43,6 +46,9 @@ const parsePositiveInt = (name, raw) => {
 }
 
 const parseNonNegativeInt = (name, raw) => {
+  if (typeof raw !== 'string' || raw.trim() === '') {
+    throw new Error(`--${name} must be a non-negative integer, got ${JSON.stringify(raw)}`)
+  }
   const num = Number(raw)
   if (!Number.isInteger(num) || num < 0) {
     throw new Error(`--${name} must be a non-negative integer, got ${raw}`)
@@ -183,6 +189,7 @@ export const parseCliArgs = (
   const nodes = parsePositiveInt('nodes', values.nodes),
     compactors = parseNonNegativeInt('compactors', values.compactors),
     rounds = parsePositiveInt('rounds', values.rounds),
+    seed = parseNonNegativeInt('seed', values.seed) >>> 0,
     hosts = parseHostsArg(values.hosts ?? env.ANYDB_CLUSTER_HOSTS, nodes),
     sshTargets = parseSshTargetsArg(values['ssh-targets'] ?? env.ANYDB_SSH_TARGETS, hosts, nodes),
     compactorHosts = parseHostsArg(
@@ -206,7 +213,7 @@ export const parseCliArgs = (
     nodes,
     compactors,
     rounds,
-    seed: Number(values.seed) >>> 0,
+    seed,
     bin: values.bin,
     compactBin: values['compact-bin'],
     cliBin: values['cli-bin'],
@@ -225,10 +232,13 @@ export const parseCliArgs = (
 const formatHost = (host) => (host.includes(':') && !host.startsWith('[') ? `[${host}]` : host)
 
 const parseFiniteFenceNum = (raw) => {
-  if (raw === undefined || raw === null) return NaN
-  if (typeof raw === 'string' && raw.trim() === '') return NaN
-  const num = Number(raw)
-  return Number.isFinite(num) ? num : NaN
+  if (typeof raw === 'number') return Number.isFinite(raw) ? raw : NaN
+  if (typeof raw === 'string') {
+    if (raw.trim() === '') return NaN
+    const num = Number(raw)
+    return Number.isFinite(num) ? num : NaN
+  }
+  return NaN
 }
 
 const parseS3Target = (raw, { defaultAccessKey, defaultSecretKey, defaultRegion }) => {
@@ -737,10 +747,10 @@ export const createPgCliDataPlane = (driver, options = {}) => {
         ? await driver.adminUdsWitnessStatus(targetId)
         : await driver.witnessStatus(targetId)
       if (
-        st &&
-        typeof st === 'object' &&
         Number.isInteger(st.owner_id) &&
-        Number.isInteger(st.owner_gen)
+        st.owner_id >= 1 &&
+        Number.isInteger(st.owner_gen) &&
+        st.owner_gen >= 1
       ) {
         return { ownerId: st.owner_id, ownerGen: st.owner_gen }
       }

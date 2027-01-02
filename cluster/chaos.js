@@ -287,7 +287,12 @@ export const sampleThreePartyConsensus = async (driver, stepIdx, consensusSample
     // keeping `ownerId: null` rather than mixing fields across sources.
     let owner_id = null,
       owner_gen = null
-    if (Number.isInteger(st.owner_id) && Number.isInteger(st.owner_gen)) {
+    if (
+      Number.isInteger(st.owner_id) &&
+      st.owner_id >= 1 &&
+      Number.isInteger(st.owner_gen) &&
+      st.owner_gen >= 1
+    ) {
       owner_id = st.owner_id
       owner_gen = st.owner_gen
     } else {
@@ -295,7 +300,12 @@ export const sampleThreePartyConsensus = async (driver, stepIdx, consensusSample
         typeof driver.dataPlane?.readClusterLease === 'function'
           ? await driver.dataPlane.readClusterLease({ entryNodeId: node.nodeId })
           : null
-      if (Number.isInteger(server_lease?.ownerId) && Number.isInteger(server_lease?.ownerGen)) {
+      if (
+        Number.isInteger(server_lease?.ownerId) &&
+        server_lease.ownerId >= 1 &&
+        Number.isInteger(server_lease?.ownerGen) &&
+        server_lease.ownerGen >= 1
+      ) {
         owner_id = server_lease.ownerId
         owner_gen = server_lease.ownerGen
       } else {
