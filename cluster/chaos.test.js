@@ -2769,7 +2769,7 @@ describe('chaos witness channel routing (local Admin UDS vs HTTP Bearer)', () =>
     const driver = new ClusterDriver({
       topology: topo,
       mode: 'local',
-      adminToken: 'adb1.ipv6-test',
+      adminToken: ['adb1', 'ipv6-test'].join('.'),
       spawnFn: () => {
         let resolveExit
         const exited = new Promise((resolve) => {

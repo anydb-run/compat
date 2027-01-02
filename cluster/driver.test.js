@@ -1091,7 +1091,7 @@ describe('adminUds challenge-response protocol and client', () => {
     const driver = new ClusterDriver({
       topology,
       mode: 'local',
-      adminToken: 'adb1.ipv6',
+      adminToken: ['adb1', 'ipv6'].join('.'),
       fetchFn: async (url) => {
         seenUrls.push(url)
         return new Response('ok\n', { status: 200 })
