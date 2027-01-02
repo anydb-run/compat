@@ -10,7 +10,14 @@
 
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { parseArgs } from 'node:util'
-import { daemonEnsure, daemonSignalBind, daemonStop, dsnParse, freePort } from '../../lib/daemon.js'
+import {
+  cleanEnvText,
+  daemonEnsure,
+  daemonSignalBind,
+  daemonStop,
+  dsnParse,
+  freePort
+} from '../../lib/daemon.js'
 import {
   MANIFEST_PATH,
   LOG_DIR,
@@ -107,7 +114,7 @@ export const cfgResolve = (value, env = process.env) => {
     external,
     start: value['no-start'] !== true && !external,
     build: value['no-build'] !== true,
-    config: value.config ?? env.ANYDB_CONFIG,
+    config: cleanEnvText(value.config) ?? cleanEnvText(env.ANYDB_CONFIG) ?? cleanEnvText(env.ANYDB_CONF_DIR),
     bin: value.bin,
     timeout_s
   }

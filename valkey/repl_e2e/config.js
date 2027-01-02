@@ -81,7 +81,7 @@ export const cfgResolve = (value = {}, env = {}, free_port) => {
       ) ?? DEFAULT_PASSWORD,
     parsed = external ? dsnParse(dsn, { password: fallback_password }, 'valkey') : null,
     password = textPick(value.password) ?? parsed?.password ?? fallback_password,
-    config = textPick(value.config, env.ANYDB_CONFIG),
+    config = textPick(value.config, env.ANYDB_CONFIG, env.ANYDB_CONF_DIR),
     announce_host = textPick(value['announce-host'], env.ANYDB_REPL_ANNOUNCE_HOST) ?? host,
     replica_peer_host = textPick(value['replica-peer-host'], env.ANYDB_REPLICA_PEER_HOST) ?? host,
     anydb_port =

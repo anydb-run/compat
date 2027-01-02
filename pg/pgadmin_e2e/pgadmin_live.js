@@ -13,9 +13,11 @@ import {
   DEFAULT_HOST,
   DEFAULT_PASSWORD,
   DEFAULT_USER,
+  cleanEnvText,
   daemonEnsure,
   daemonStop,
-  freePort
+  freePort,
+  resolveDefaultBin
 } from '../../lib/daemon.js'
 import { cfgBuild } from './db.js'
 import { pgadminRun } from './pgadmin_spec.js'
@@ -31,13 +33,16 @@ export const liveRun = async ({
     process.env.ANYDB_PASSWORD ??
     DEFAULT_PASSWORD,
   database = process.env.ANYDBD_DB ?? DEFAULT_DB,
-  build = !existsSync(DEFAULT_BIN)
+  bin = cleanEnvText(process.env.ANYDBD_BIN) ??
+    resolveDefaultBin('anydbd', existsSync, process.env, undefined, { fallback: DEFAULT_BIN }),
+  build = !existsSync(bin)
 } = {}) => {
   const log_path = join(tmpdir(), `anydb-pgadmin-live-${process.pid}-${port}.log`),
     ensured = await daemonEnsure({
-      config: process.env.ANYDB_CONFIG,
+      config: cleanEnvText(process.env.ANYDB_CONFIG) ?? cleanEnvText(process.env.ANYDB_CONF_DIR),
       host,
       port,
+      bin,
       build,
       start: true,
       user,

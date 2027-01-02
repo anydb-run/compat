@@ -1,5 +1,6 @@
 // Configuration and dual-listener daemon wiring for the Valkey auth/token_revoke E2E suite.
 
+import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import {
@@ -11,7 +12,8 @@ import {
   adminPort,
   dsnParse,
   engineMeta,
-  freePort
+  freePort,
+  resolveDefaultBin
 } from '../../lib/daemon.js'
 
 export const DEFAULT_VALKEY_PORT = engineMeta('valkey').port,
@@ -83,7 +85,13 @@ export const configResolve = (opt = {}, env = process.env, freePortFn = freePort
     start = !no_start && !external,
     build = start && opt['no-build'] !== true,
     config = cleanText(opt.config) ?? cleanText(env.ANYDB_CONFIG) ?? cleanText(env.ANYDB_CONF_DIR),
-    bin = cleanText(opt.bin) ?? cleanText(env.ANYDBD_BIN) ?? DEFAULT_BIN
+    explicit_bin_dir = cleanText(env.ANYDB_BIN_DIR),
+    bin =
+      cleanText(opt.bin) ??
+      cleanText(env.ANYDBD_BIN) ??
+      (explicit_bin_dir !== undefined || !build
+        ? resolveDefaultBin('anydbd', existsSync, env, undefined, { fallback: DEFAULT_BIN })
+        : DEFAULT_BIN)
 
   const valkey_default_pw =
       opt.password ??

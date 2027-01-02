@@ -81,6 +81,8 @@ describe('cfgResolve', () => {
   test('accepts an optional configuration directory', () => {
     const cfg = cfgResolve({ config: './test-conf' }, {}, freeSeq([7001, 7002]))
     expect(cfg[CFG_CONFIG]).toBe('./test-conf')
+    const from_conf_dir = cfgResolve({}, { ANYDB_CONF_DIR: './env-conf-dir' }, freeSeq([7001, 7002]))
+    expect(from_conf_dir[CFG_CONFIG]).toBe('./env-conf-dir')
   })
 
   test('an external DSN skips building a local daemon and preserves password and peer hosts', () => {
