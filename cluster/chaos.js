@@ -77,6 +77,24 @@ const buildChaosKeyLi = (namespace) => [
   scopedKey(namespace, 'cas-counter')
 ]
 
+// Validates server-returned commitWatermark and ackPosition on successful writes.
+const resolveServerWriteAck = (ack, defaultGeneration) => {
+  if (typeof ack?.commitWatermark !== 'number' || !Number.isFinite(ack.commitWatermark)) {
+    throw new Error('dataPlane.write ack missing finite commitWatermark')
+  }
+  if (typeof ack?.ackPosition !== 'number' || !Number.isFinite(ack.ackPosition)) {
+    throw new Error('dataPlane.write ack missing finite ackPosition')
+  }
+  return {
+    generation:
+      typeof ack.generation === 'number' && Number.isFinite(ack.generation)
+        ? ack.generation
+        : defaultGeneration,
+    commitWatermark: ack.commitWatermark,
+    ackPosition: ack.ackPosition
+  }
+}
+
 // Executes one write + verification read/prefix-scan step through random entry nodes.
 const runWorkloadStep = async ({
   driver,
@@ -115,8 +133,10 @@ const runWorkloadStep = async ({
     startedAtNs: started
   })
 
+  let ack = null,
+    transportErr = null
   try {
-    const ack = await dp.write({
+    ack = await dp.write({
       entryNodeId: entry.nodeId,
       op,
       key,
@@ -127,23 +147,25 @@ const runWorkloadStep = async ({
       generation: ownerState.generation,
       seq
     })
-    if (ack.ok) {
-      ledger.commitAck(seq, {
-        generation: ack.generation ?? ownerState.generation,
-        commitWatermark: ack.commitWatermark ?? seq,
-        ackPosition: ack.ackPosition ?? seq,
-        finishedAtNs: clock()
-      })
-    } else {
-      ledger.recordAbort(seq, {
-        reason: ack.reason ?? 'rejected',
-        fencedRejected: Boolean(ack.fenced),
-        finishedAtNs: clock()
-      })
-    }
   } catch (err) {
+    transportErr = err
+  }
+
+  if (transportErr) {
     ledger.recordAmbiguous(seq, {
-      reason: err?.message ?? 'transport_error',
+      reason: transportErr?.message ?? 'transport_error',
+      finishedAtNs: clock()
+    })
+  } else if (ack?.ok) {
+    const resolvedAck = resolveServerWriteAck(ack, ownerState.generation)
+    ledger.commitAck(seq, {
+      ...resolvedAck,
+      finishedAtNs: clock()
+    })
+  } else {
+    ledger.recordAbort(seq, {
+      reason: ack?.reason ?? 'rejected',
+      fencedRejected: Boolean(ack?.fenced),
       finishedAtNs: clock()
     })
   }
@@ -388,10 +410,9 @@ const injectOwnerExit = async ({
     if (write_outcome.status === 'fulfilled') {
       const ack = write_outcome.value
       if (ack?.ok) {
+        const resolvedAck = resolveServerWriteAck(ack, ownerState.generation)
         ledger.commitAck(seq, {
-          generation: ack.generation ?? ownerState.generation,
-          commitWatermark: ack.commitWatermark ?? seq,
-          ackPosition: ack.ackPosition ?? seq,
+          ...resolvedAck,
           finishedAtNs: clock()
         })
       } else if (ack?.ambiguous) {
@@ -444,10 +465,9 @@ const injectOwnerExit = async ({
     if (!ack.ok) {
       throw new Error(`post-ack drill write unexpectedly failed: ${ack.reason}`)
     }
+    const resolvedAck = resolveServerWriteAck(ack, ownerState.generation)
     ledger.commitAck(seq, {
-      generation: ack.generation ?? ownerState.generation,
-      commitWatermark: ack.commitWatermark ?? seq,
-      ackPosition: ack.ackPosition ?? seq,
+      ...resolvedAck,
       finishedAtNs: clock()
     })
     await driver.stopNode(ownerNodeId, { kind: 'kill' })

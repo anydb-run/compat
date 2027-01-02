@@ -161,6 +161,14 @@ const startMockPgWireServer = async ({ expectedPassword }) => {
         kv.set(k, { v, gen: g })
         return { cols: ['k'], rows: [[k]], tag: 'INSERT 0 1' }
       }
+      if (trimmed.includes('DO UPDATE') && trimmed.includes('.gen <= EXCLUDED.gen')) {
+        const cur = kv.get(k)
+        if (cur && cur.gen > g) {
+          return { cols: ['k'], rows: [], tag: 'INSERT 0 0' }
+        }
+        kv.set(k, { v, gen: g })
+        return { cols: ['k'], rows: [[k]], tag: 'INSERT 0 1' }
+      }
       kv.set(k, { v, gen: g })
       return { cols: [], rows: [], tag: 'INSERT 0 1' }
     }
@@ -180,7 +188,11 @@ const startMockPgWireServer = async ({ expectedPassword }) => {
       return { cols: ['k'], rows: [[k]], tag: 'UPDATE 1' }
     }
     if (trimmed.includes('chaos_ledger_') && trimmed.startsWith('DELETE FROM')) {
-      const m = /WHERE k = '([^']*)'/.exec(trimmed)
+      const m = /WHERE k = '([^']*)'(?:\s+AND gen <= (\d+))?/.exec(trimmed)
+      const cur = kv.get(m[1])
+      if (cur && m[2] !== undefined && cur.gen > Number(m[2])) {
+        return { cols: [], rows: [], tag: 'DELETE 0' }
+      }
       const existed = kv.delete(m[1])
       return { cols: [], rows: [], tag: existed ? 'DELETE 1' : 'DELETE 0' }
     }
@@ -860,6 +872,32 @@ describe('ClusterDriver and chaos 100-round state machine', () => {
         value: null
       })
 
+      // When server watermark is already ahead of client seq, both commitWatermark and ackPosition
+      // reflect the server RETURNING watermark rather than echoing client seq.
+      const advSeqRes = await dp.write({
+        entryNodeId: 1,
+        op: 'put',
+        key: 'k-wm-ahead',
+        value: 'v-ahead',
+        generation: 2,
+        seq: 1
+      })
+      expect(advSeqRes).toEqual({ ok: true, generation: 2, commitWatermark: 15, ackPosition: 15 })
+      expect(pgServer.fence.watermark).toBe(15)
+
+      // Defense-in-depth: conditional ON CONFLICT DO UPDATE refuses overwriting a higher-gen row.
+      pgServer.kv.set(keyToHex('k-row-guard'), { v: keyToHex('newer-val'), gen: 5 })
+      const guardedPut = await dp.write({
+        entryNodeId: 1,
+        op: 'put',
+        key: 'k-row-guard',
+        value: 'stale-row-val',
+        generation: 2,
+        seq: 16
+      })
+      expect(guardedPut).toEqual({ ok: false, fenced: true, reason: 'fenced_stale_generation' })
+      expect(pgServer.kv.get(keyToHex('k-row-guard')).v).toBe(keyToHex('newer-val'))
+
       // Still only 1 persistent PG connection opened on node 1 across all queries!
       expect(pgServer.getConnectionCount()).toBe(1)
       // Cross-node read reuses a second persistent connection on node 2.
@@ -877,13 +915,21 @@ describe('ClusterDriver and chaos 100-round state machine', () => {
       expect(s3Buckets.size).toBe(1)
       expect(s3Reqs.length).toBeGreaterThanOrEqual(4)
 
-      // Fail closed when S3 endpoint is missing/disabled (never falls back to PG table).
+      // Fail closed when S3 endpoint is disabled or missing s3Port (never falls back to PG table).
       topology.nodes[2].s3Enabled = false
       await expect(dp.putObject({ entryNodeId: 3, id: 'obj-2', payload })).rejects.toThrow(
         'refusing PG table fallback'
       )
       await expect(dp.readObjectDigest({ entryNodeId: 3, id: 'obj-1' })).rejects.toThrow(
         'refusing PG table fallback'
+      )
+      topology.nodes[2].s3Enabled = true
+      topology.nodes[2].s3Port = null
+      await expect(dp.putObject({ entryNodeId: 3, id: 'obj-2', payload })).rejects.toThrow(
+        'missing S3 endpoint for node 3; refusing PG table fallback'
+      )
+      await expect(dp.readObjectDigest({ entryNodeId: 3, id: 'obj-1' })).rejects.toThrow(
+        'missing S3 endpoint for node 3; refusing PG table fallback'
       )
 
       // Fail closed when S3 returns 404 NoSuchBucket or PG returns blank/non-numeric/non-primitive fence row.
@@ -900,6 +946,9 @@ describe('ClusterDriver and chaos 100-round state machine', () => {
             }
             if (sql.includes('RETURNING watermark')) {
               return { column_li: ['watermark'], row_li: mockReturningRow, tag: 'UPDATE 1' }
+            }
+            if (sql.includes('RETURNING k')) {
+              return { column_li: ['k'], row_li: [['k']], tag: 'INSERT 0 1' }
             }
             return { column_li: [], row_li: [], tag: 'OK' }
           },
@@ -2214,6 +2263,9 @@ describe('chaos witness channel routing (local Admin UDS vs HTTP Bearer)', () =>
             if (trimmed.includes('RETURNING watermark')) {
               return { column_li: ['watermark'], row_li: [['10']], tag: 'UPDATE 1' }
             }
+            if (trimmed.includes('RETURNING k')) {
+              return { column_li: ['k'], row_li: [['k']], tag: 'INSERT 0 1' }
+            }
             return { column_li: [], row_li: [], tag: 'OK' }
           },
           close() {}
@@ -2484,5 +2536,36 @@ describe('chaos witness channel routing (local Admin UDS vs HTTP Bearer)', () =>
       await driver.cleanup()
     }
     expect(existsSync(topology.rootDir)).toBe(false)
+  })
+
+  test('runChaosDrill fails closed when dataPlane.write omits server commitWatermark or ackPosition', async () => {
+    for (const missingField of ['commitWatermark', 'ackPosition']) {
+      const { topology, driver } = createMockHarness({ nodeCount: 3, compactorCount: 0 })
+      const origWrite = driver.dataPlane.write.bind(driver.dataPlane)
+      driver.dataPlane.write = async (args) => {
+        const res = await origWrite(args)
+        if (res.ok) {
+          const copy = { ...res }
+          delete copy[missingField]
+          return copy
+        }
+        return res
+      }
+      try {
+        await driver.startAll({ waitReady: true })
+        await expect(
+          runChaosDrill({
+            driver,
+            roundsPerFault: 1,
+            scenarios: ['compact_restart'],
+            seed: 41,
+            gracefulShutdownAtEnd: false
+          })
+        ).rejects.toThrow(`dataPlane.write ack missing finite ${missingField}`)
+      } finally {
+        await driver.cleanup()
+      }
+      expect(existsSync(topology.rootDir)).toBe(false)
+    }
   })
 })

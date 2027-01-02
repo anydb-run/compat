@@ -649,7 +649,7 @@ export const createPgCliDataPlane = (driver, options = {}) => {
           }
 
           if (op === 'delete') {
-            await runSql(`DELETE FROM ${kvTable} WHERE k = '${kHex}'`)
+            await runSql(`DELETE FROM ${kvTable} WHERE k = '${kHex}' AND gen <= ${generation}`)
           } else if (op === 'cas') {
             if (!hasExpected || expected === null || expected === undefined) {
               const res = await runSql(
@@ -674,10 +674,16 @@ export const createPgCliDataPlane = (driver, options = {}) => {
               }
             }
           } else {
-            await runSql(
+            const putRes = await runSql(
               `INSERT INTO ${kvTable} (k, v, gen) VALUES ('${kHex}', '${vHex}', ${generation}) ` +
-                `ON CONFLICT (k) DO UPDATE SET v = EXCLUDED.v, gen = EXCLUDED.gen`
+                `ON CONFLICT (k) DO UPDATE SET v = EXCLUDED.v, gen = EXCLUDED.gen ` +
+                `WHERE ${kvTable}.gen <= EXCLUDED.gen RETURNING k`
             )
+            if (putRes.rows.length === 0) {
+              await runSql('ROLLBACK')
+              inTxn = false
+              return { ok: false, fenced: true, reason: 'fenced_stale_generation' }
+            }
           }
 
           const nextWatermark = Math.max(serverWatermark + 1, seq),
@@ -690,7 +696,12 @@ export const createPgCliDataPlane = (driver, options = {}) => {
           }
           await runSql('COMMIT')
           inTxn = false
-          return { ok: true, generation, commitWatermark: committedWatermark, ackPosition: seq }
+          return {
+            ok: true,
+            generation,
+            commitWatermark: committedWatermark,
+            ackPosition: committedWatermark
+          }
         } catch (err) {
           if (inTxn && !err?.isTransportError) {
             try {
