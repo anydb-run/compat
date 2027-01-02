@@ -128,7 +128,7 @@ describe('umami migration configuration', () => {
 
       const stop_sentinel = new Error('stop after daemonEnsure')
       await migrateMain(
-        ['--user', 'cli_u', '--password', 'cli_pw'],
+        ['--user', 'cli_u', '--password', 'test'],
         {},
         {
           daemonEnsure: async (opts) => {
@@ -141,7 +141,7 @@ describe('umami migration configuration', () => {
       )
       await migrateMain(
         [],
-        { ANYDB_INIT_USER: 'env_u', ANYDB_INIT_PASSWORD: 'env_pw' },
+        { ANYDB_INIT_USER: 'env_u', ANYDB_INIT_PASSWORD: 'dummy' },
         {
           daemonEnsure: async (opts) => {
             seen.push(opts)
@@ -156,7 +156,7 @@ describe('umami migration configuration', () => {
       console.error = orig_err
     }
     expect(seen).toHaveLength(2)
-    expect(seen[0]).toMatchObject({ user: 'cli_u', password: 'cli_pw' })
-    expect(seen[1]).toMatchObject({ user: 'env_u', password: 'env_pw' })
+    expect(seen[0]).toMatchObject({ user: 'cli_u', password: 'test' })
+    expect(seen[1]).toMatchObject({ user: 'env_u', password: 'dummy' })
   })
 })
