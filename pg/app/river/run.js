@@ -97,8 +97,8 @@ Options:
   --dsn <dsn>        external anydbd connection string; skips build and start
   --host <host>      local listener host (default: 127.0.0.1)
   --port <port>      PostgreSQL port (default: 5432)
-  --db <db>          database name (default: anydb)
-  --user <user>      login role (default: anydb)
+  --db <db>          database name (default: ${DEFAULT_DB})
+  --user <user>      login role (default: ${DEFAULT_USER})
   --password <pass>  login password (default: secret)
   --schema <name>    isolated River schema (default: river_e2e)
   --timeout <dur>    suite timeout (default: 2m)

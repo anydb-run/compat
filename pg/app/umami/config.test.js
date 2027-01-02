@@ -12,6 +12,7 @@ import {
   postgresUrl,
   targetUrl
 } from './config.js'
+import { help as migrateHelp, main as migrateMain } from './migrate.js'
 
 const SCHEMA = `generator client {
   provider = "prisma-client"
@@ -104,5 +105,58 @@ describe('umami migration configuration', () => {
     )
     expect(cli_override.password).toBe('cli-pw')
     expect(cli_override.target_dsn).toBe('postgres://anydb:cli-pw@db:5432/umami')
+  })
+
+  test('resolves --user > ANYDB_INIT_USER > default root and forwards user to migrate daemonEnsure', async () => {
+    expect(configResolve(parse([]), { ANYDB_INIT_USER: 'init_admin' }).user).toBe('init_admin')
+    expect(
+      configResolve(parse(['--user', 'cli_admin']), { ANYDB_INIT_USER: 'init_admin' }).user
+    ).toBe('cli_admin')
+
+    const seen = [],
+      orig_log = console.log,
+      orig_err = console.error,
+      lines = []
+    console.log = (...args) => lines.push(args.join(' '))
+    console.error = () => {}
+    try {
+      migrateHelp()
+      expect(await migrateMain(['--help'], {})).toBe(0)
+      const help_text = lines.join('\n')
+      expect(help_text).toContain('--db <db>          admin database (default: postgres)')
+      expect(help_text).toContain('--user <user>      login role (default: root)')
+
+      const stop_sentinel = new Error('stop after daemonEnsure')
+      await migrateMain(
+        ['--user', 'cli_u', '--password', 'cli_pw'],
+        {},
+        {
+          daemonEnsure: async (opts) => {
+            seen.push(opts)
+            throw stop_sentinel
+          },
+          daemonStop: async () => {},
+          daemonSignalBind: () => () => {}
+        }
+      )
+      await migrateMain(
+        [],
+        { ANYDB_INIT_USER: 'env_u', ANYDB_INIT_PASSWORD: 'env_pw' },
+        {
+          daemonEnsure: async (opts) => {
+            seen.push(opts)
+            throw stop_sentinel
+          },
+          daemonStop: async () => {},
+          daemonSignalBind: () => () => {}
+        }
+      )
+    } finally {
+      console.log = orig_log
+      console.error = orig_err
+    }
+    expect(seen).toHaveLength(2)
+    expect(seen[0]).toMatchObject({ user: 'cli_u', password: 'cli_pw' })
+    expect(seen[1]).toMatchObject({ user: 'env_u', password: 'env_pw' })
   })
 })

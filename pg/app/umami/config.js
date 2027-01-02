@@ -138,6 +138,7 @@ export const configResolve = (opt, env = process.env) => {
   const cfg = daemonConfigResolve(opt, env),
     dbname = dbNameCheck(opt.dbname ?? DEFAULT_DB_NAME),
     admin_db = opt.db ?? DEFAULT_DB,
+    default_user = opt.user ?? (env.ANYDB_INIT_USER?.trim() || undefined) ?? DEFAULT_USER,
     fallback_password =
       opt.password ??
       env.ANYDB_PG_PASSWORD ??
@@ -149,11 +150,11 @@ export const configResolve = (opt, env = process.env) => {
       ? dsnParse(cfg.dsn, {
           host: cfg.host,
           port: cfg.port,
-          user: opt.user ?? DEFAULT_USER,
+          user: default_user,
           password: fallback_password
         })
       : null,
-    user = parsed?.user ?? opt.user ?? DEFAULT_USER,
+    user = parsed?.user ?? default_user,
     password = opt.password ?? parsed?.password ?? fallback_password,
     fallback = {
       host: cfg.host,
@@ -182,7 +183,7 @@ export const parse = (arg_li = Bun.argv.slice(2)) =>
     {
       db: { type: 'string' },
       dbname: { type: 'string', default: DEFAULT_DB_NAME },
-      user: { type: 'string', default: DEFAULT_USER },
+      user: { type: 'string' },
       'prisma-cli': { type: 'string' },
       'no-prepare': { type: 'boolean', default: false }
     },

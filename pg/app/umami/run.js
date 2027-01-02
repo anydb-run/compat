@@ -9,6 +9,8 @@
 
 import { join } from 'node:path'
 import {
+  DEFAULT_DB,
+  DEFAULT_USER,
   daemonCrashIn,
   daemonEnsure,
   daemonLogOffset,
@@ -60,9 +62,9 @@ Options:
   --dsn <dsn>        admin connection string; skips build and start
   --host <host>      listener host (default: 127.0.0.1)
   --port <port>      PostgreSQL port (default: 5432)
-  --db <db>          admin database (default: anydb, or postgres with --dsn)
+  --db <db>          admin database (default: ${DEFAULT_DB})
   --dbname <name>    migrated database (default: umami)
-  --user <user>      login role (default: anydb)
+  --user <user>      login role (default: ${DEFAULT_USER})
   --password <pass>  login password (default: secret)
   --bin <path>       anydbd binary (default: anydb/target/debug/anydbd)
   --prisma-cli <p>   existing Prisma CLI entry point

@@ -97,9 +97,9 @@ Options:
   --dsn <dsn>        admin connection string; skips build and start
   --host <host>      local listener host (default: 127.0.0.1)
   --port <port>      PostgreSQL port (default: 5432)
-  --db <db>          admin database name (default: anydb)
+  --db <db>          admin database name (default: ${DEFAULT_DB})
   --dbname <name>    test database name (default: miniflux_e2e)
-  --user <user>      login role (default: anydb)
+  --user <user>      login role (default: ${DEFAULT_USER})
   --password <pass>  login password (default: secret)
   --bin <path>       anydbd binary (default: anydb/target/debug/anydbd)
   --go <path>        Go launcher (default: go)

@@ -12,6 +12,8 @@ import { existsSync, mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync }
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import {
+  DEFAULT_DB,
+  DEFAULT_USER,
   configResolve as daemonConfigResolve,
   daemonCrashIn,
   daemonEnsure,
@@ -112,8 +114,8 @@ Options:
   --dsn <dsn>             external anydbd connection string; skips build and start
   --host <host>           listener host (default: 127.0.0.1)
   --port <port>           PostgreSQL port (default: 5432)
-  --db <db>               database name (default: anydb)
-  --user <user>           login role (default: anydb)
+  --db <db>               database name (default: ${DEFAULT_DB})
+  --user <user>           login role (default: ${DEFAULT_USER})
   --password <pass>       login password (default: secret)
   --bin <path>            anydbd binary (default: anydb/target/debug/anydbd)
   --postgrest-bin <path>  explicit PostgREST binary; never falls back

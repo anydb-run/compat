@@ -12,6 +12,8 @@ import { SQL } from 'bun'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import {
+  DEFAULT_DB,
+  DEFAULT_USER,
   daemonCrashIn,
   daemonEnsure,
   daemonLogOffset,
@@ -149,16 +151,16 @@ const failureReport = async (log_path, log_offset) => {
   if (crash) console.error(`anydbd crash signature: ${crash}`)
 }
 
-const help = () => {
+export const help = () => {
   console.log(`Umami Prisma migration and introspection runner
 
 Options:
   --dsn <dsn>        admin connection string; skips build and start
   --host <host>      listener host (default: 127.0.0.1)
   --port <port>      PostgreSQL port (default: 5432)
-  --db <db>          admin database (default: anydb, or postgres with --dsn)
+  --db <db>          admin database (default: ${DEFAULT_DB})
   --dbname <name>    migrated database (default: umami)
-  --user <user>      login role (default: anydb)
+  --user <user>      login role (default: ${DEFAULT_USER})
   --password <pass>  login password (default: secret)
   --bin <path>       anydbd binary (default: anydb/target/debug/anydbd)
   --prisma-cli <p>   existing Prisma CLI entry point
@@ -170,23 +172,27 @@ Options:
 `)
 }
 
-const main = async () => {
-  const opt = parse()
+export const main = async (arg_li = Bun.argv.slice(2), env = process.env, deps = {}) => {
+  const opt = parse(arg_li)
   if (opt.help) {
     help()
     return 0
   }
-  const cfg = configResolve(opt)
+  const cfg = configResolve(opt, env),
+    ensureFn = deps.daemonEnsure ?? daemonEnsure,
+    stopFn = deps.daemonStop ?? daemonStop,
+    bindFn = deps.daemonSignalBind ?? daemonSignalBind
   let daemon = null
-  const unbind = daemonSignalBind(() => daemon)
+  const unbind = bindFn(() => daemon)
   try {
-    const started = await daemonEnsure({
+    const started = await ensureFn({
       config: cfg.config,
       host: cfg.host,
       port: cfg.port,
       bin: cfg.bin,
       build: cfg.build,
       start: cfg.start,
+      user: cfg.user,
       password: cfg.password
     })
     daemon = started.daemon
@@ -236,7 +242,7 @@ const main = async () => {
     return 1
   } finally {
     unbind()
-    await daemonStop(daemon)
+    await stopFn(daemon)
   }
 }
 
