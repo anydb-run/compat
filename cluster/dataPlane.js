@@ -2,15 +2,29 @@
 
 import { lstatSync } from 'node:fs'
 import { pgConnect } from '../pg/sqllogictest/wire.js'
-import {
-  encodeRootS3AccessKey,
-  isAnyDbRequestId,
-  signSigV4Headers,
-  verifyS3Endpoint
-} from '../s3/config.js'
+import { isAnyDbRequestId, signSigV4Headers, verifyS3Endpoint } from '../s3/config.js'
 import { hexToBytes, keyToHex, sha256Hex } from './ledger.js'
 
 const formatHost = (host) => (host.includes(':') && !host.startsWith('[') ? `[${host}]` : host)
+const AK1_ACCESS_KEY_RE = /^AK[0-9A-Fa-f]{32}$/i
+const AK2_ACCESS_KEY_RE = /^AK2[0-9A-Fa-f]{48}$/
+
+const assertValidS3AccessKey = (accessKey, { requireAk2 = true } = {}) => {
+  if (typeof accessKey !== 'string' || !accessKey) {
+    throw new Error('S3 target requires a non-empty accessKey')
+  }
+  if (AK1_ACCESS_KEY_RE.test(accessKey)) {
+    throw new Error(
+      `legacy AK1 S3 access key is unsupported; expected AK2<48hex> (got ${JSON.stringify(accessKey)})`
+    )
+  }
+  if (requireAk2 && !AK2_ACCESS_KEY_RE.test(accessKey)) {
+    throw new Error(
+      `invalid S3 access key format; expected AK2<48hex> (got ${JSON.stringify(accessKey)})`
+    )
+  }
+  return accessKey
+}
 
 const parseFiniteFenceNum = (raw) => {
   if (typeof raw === 'number') return Number.isFinite(raw) ? raw : NaN
@@ -22,7 +36,7 @@ const parseFiniteFenceNum = (raw) => {
   return NaN
 }
 
-const parseS3Target = (raw, { defaultAccessKey, defaultSecretKey, defaultRegion }) => {
+const parseS3Endpoint = (raw, defaultRegion) => {
   const parsed = new URL(String(raw))
   let endpoint = ''
   if (parsed.protocol === 's3:') {
@@ -35,15 +49,12 @@ const parseS3Target = (raw, { defaultAccessKey, defaultSecretKey, defaultRegion 
   } else {
     throw new Error(`unsupported S3 URI scheme ${JSON.stringify(parsed.protocol)}`)
   }
-  const accessKey = parsed.username ? decodeURIComponent(parsed.username) : defaultAccessKey
-  const secretKey = parsed.password ? decodeURIComponent(parsed.password) : defaultSecretKey
-  if (!accessKey || secretKey === undefined || secretKey === null || secretKey === '') {
-    throw new Error('S3 target requires valid accessKey and secretKey')
-  }
+  const urlAccessKey = parsed.username ? decodeURIComponent(parsed.username) : null
+  const urlSecretKey = parsed.password ? decodeURIComponent(parsed.password) : null
   return {
     endpoint: endpoint.replace(/\/+$/, ''),
-    accessKey,
-    secretKey,
+    urlAccessKey,
+    urlSecretKey,
     region: defaultRegion
   }
 }
@@ -92,6 +103,8 @@ export const createPgCliDataPlane = (driver, options = {}) => {
     verifyS3Opt = options.verifyS3Endpoint ?? driver.verifyS3Endpoint ?? true
 
   let schemaReady = false
+  let cachedS3Cred = null
+  let mintS3CredPromise = null
 
   const getNodePool = (nodeId) => {
     let entry = sessionsByNode.get(nodeId)
@@ -249,24 +262,53 @@ export const createPgCliDataPlane = (driver, options = {}) => {
     schemaReady = true
   }
 
-  const resolveS3Target = (nodeId) => {
+  const mintS3Credential = async (nodeId, secretKey) => {
+    if (cachedS3Cred && cachedS3Cred.secretKey === secretKey) return cachedS3Cred
+    if (mintS3CredPromise) return mintS3CredPromise
+    mintS3CredPromise = (async () => {
+      if (typeof secretKey !== 'string' || !secretKey || secretKey.includes('\0')) {
+        throw new Error('S3 AK2 credential provisioning requires a valid non-empty secret key')
+      }
+      const escapedSecret = secretKey.replaceAll("'", "''")
+      const res = await withPgSession(nodeId, (runSql) =>
+        runSql(`SELECT anydb.s3_key_new(1::bigint, '${escapedSecret}')::text`)
+      )
+      const raw = res.rows?.[0]?.[0]?.trim()
+      if (!raw) {
+        throw new Error(
+          `failed to provision S3 AK2 credential on node ${nodeId}: empty s3_key_new response`
+        )
+      }
+      let parsed
+      try {
+        parsed = JSON.parse(raw)
+      } catch (err) {
+        throw new Error(
+          `failed to provision S3 AK2 credential on node ${nodeId}: invalid JSON (${err?.message || err})`
+        )
+      }
+      if (parsed?.ok !== true) {
+        throw new Error(
+          `failed to provision S3 AK2 credential on node ${nodeId}: unexpected s3_key_new response ${raw}`
+        )
+      }
+      const accessKey = assertValidS3AccessKey(parsed.access_key, { requireAk2: true })
+      cachedS3Cred = { accessKey, secretKey }
+      return cachedS3Cred
+    })()
+    try {
+      return await mintS3CredPromise
+    } finally {
+      mintS3CredPromise = null
+    }
+  }
+
+  const resolveS3Endpoint = (nodeId) => {
     const spec = driver.getSpec(nodeId)
     if (spec.s3Enabled === false) {
       throw new Error(`S3 gateway disabled on node ${nodeId}; refusing PG table fallback`)
     }
-    const defaultAccessKey =
-        options.s3AccessKey ??
-        driver.s3AccessKey ??
-        process.env.AWS_ACCESS_KEY_ID ??
-        process.env.ANYDB_S3_ACCESS_KEY ??
-        encodeRootS3AccessKey(1n, 5),
-      defaultSecretKey =
-        options.s3SecretKey ??
-        driver.s3SecretKey ??
-        process.env.AWS_SECRET_ACCESS_KEY ??
-        process.env.ANYDB_S3_SECRET_KEY ??
-        pgPassword,
-      defaultRegion =
+    const defaultRegion =
         options.s3Region ?? driver.s3Region ?? process.env.AWS_DEFAULT_REGION ?? 'us-east-1',
       perNodeExplicit =
         typeof options.s3Endpoints === 'function'
@@ -295,11 +337,46 @@ export const createPgCliDataPlane = (driver, options = {}) => {
     if (!nodeEndpoint) {
       throw new Error(`missing S3 endpoint for node ${nodeId}; refusing PG table fallback`)
     }
-    return parseS3Target(nodeEndpoint, {
-      defaultAccessKey,
-      defaultSecretKey,
-      defaultRegion
-    })
+    return parseS3Endpoint(nodeEndpoint, defaultRegion)
+  }
+
+  const resolveS3Target = async (nodeId) => {
+    const resolved = resolveS3Endpoint(nodeId)
+    await ensureS3Verified(nodeId, resolved)
+    const explicitAccessKey =
+        resolved.urlAccessKey ??
+        options.s3AccessKey ??
+        driver.s3AccessKey ??
+        process.env.AWS_ACCESS_KEY_ID ??
+        process.env.ANYDB_S3_ACCESS_KEY,
+      explicitSecretKey =
+        resolved.urlSecretKey ??
+        options.s3SecretKey ??
+        driver.s3SecretKey ??
+        process.env.AWS_SECRET_ACCESS_KEY ??
+        process.env.ANYDB_S3_SECRET_KEY ??
+        pgPassword
+    if (explicitSecretKey === undefined || explicitSecretKey === null || explicitSecretKey === '') {
+      throw new Error('S3 target requires valid accessKey and secretKey')
+    }
+    if (explicitAccessKey !== null && explicitAccessKey !== undefined) {
+      const accessKey = assertValidS3AccessKey(explicitAccessKey, {
+        requireAk2: verifyS3Opt !== false
+      })
+      return {
+        endpoint: resolved.endpoint,
+        accessKey,
+        secretKey: explicitSecretKey,
+        region: resolved.region
+      }
+    }
+    const provisioned = await mintS3Credential(nodeId, explicitSecretKey)
+    return {
+      endpoint: resolved.endpoint,
+      accessKey: provisioned.accessKey,
+      secretKey: provisioned.secretKey,
+      region: resolved.region
+    }
   }
 
   const ensureS3Verified = async (nodeId, target) => {
@@ -589,8 +666,7 @@ export const createPgCliDataPlane = (driver, options = {}) => {
       return null
     },
     async putObject({ entryNodeId, id, payload }) {
-      const target = resolveS3Target(entryNodeId)
-      await ensureS3Verified(entryNodeId, target)
+      const target = await resolveS3Target(entryNodeId)
       await ensureS3Bucket(target)
       const body = payload instanceof Uint8Array ? payload : Buffer.from(payload),
         url = `${target.endpoint}/${encodeURIComponent(resolvedBucket)}/${encodeURIComponent(id)}`,
@@ -613,8 +689,7 @@ export const createPgCliDataPlane = (driver, options = {}) => {
       return { id, nodeId: entryNodeId, sha256: sha256Hex(body), size: body.length }
     },
     async readObjectDigest({ entryNodeId, id }) {
-      const target = resolveS3Target(entryNodeId)
-      await ensureS3Verified(entryNodeId, target)
+      const target = await resolveS3Target(entryNodeId)
       const url = `${target.endpoint}/${encodeURIComponent(resolvedBucket)}/${encodeURIComponent(id)}`,
         headers = signSigV4Headers({
           method: 'GET',

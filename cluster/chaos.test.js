@@ -227,6 +227,23 @@ const startMockPgWireServer = async ({ expectedPassword }) => {
         tag: cur ? 'SELECT 1' : 'SELECT 0'
       }
     }
+    if (trimmed.startsWith('SELECT anydb.s3_key_new(')) {
+      return {
+        cols: ['s3_key_new'],
+        rows: [
+          [
+            JSON.stringify({
+              ok: true,
+              access_key: EXPECTED_AK2_CRED,
+              credential_id: 5,
+              tenant_id: 1,
+              principal_id: 1
+            })
+          ]
+        ],
+        tag: 'SELECT 1'
+      }
+    }
     if (trimmed.includes('chaos_ledger_') && trimmed.startsWith('SELECT k, v FROM')) {
       const m = /WHERE k LIKE '([^']*)%'/.exec(trimmed),
         p = m[1],
@@ -1011,6 +1028,9 @@ describe('ClusterDriver and chaos 100-round state machine', () => {
       expect(s3Reqs.length).toBeGreaterThanOrEqual(4)
       expect(EXPECTED_AK2_CRED).toMatch(/^AK2[0-9A-F]{48}$/)
       expect(
+        pgServer.seenSql.filter((s) => s.startsWith('SELECT anydb.s3_key_new('))
+      ).toHaveLength(1)
+      expect(
         s3Reqs
           .filter((r) => r.method !== 'HEAD')
           .every((r) => r.auth.startsWith(`AWS4-HMAC-SHA256 Credential=${EXPECTED_AK2_CRED}/`))
@@ -1067,6 +1087,7 @@ describe('ClusterDriver and chaos 100-round state machine', () => {
       let mockReturningRow = [['1']]
       const strictDp = createPgCliDataPlane(driver, {
         verifyS3Endpoint: false,
+        s3AccessKey: EXPECTED_AK2_CRED,
         fetchImpl: async () =>
           new Response('<Error><Code>NoSuchBucket</Code></Error>', { status: 404 }),
         pgConnectImpl: async () => ({
@@ -2341,7 +2362,11 @@ describe('chaos witness channel routing (local Admin UDS vs HTTP Bearer)', () =>
       // Explicit verifyS3Endpoint: false skips the HEAD probe when opted out.
       strayReqs.length = 0
       mode = 'stray'
-      const dpOptOut = createPgCliDataPlane(driver, { verifyS3Endpoint: false })
+      const dpOptOut = createPgCliDataPlane(driver, {
+        verifyS3Endpoint: false,
+        s3AccessKey: EXPECTED_AK2_CRED,
+        s3SecretKey: 'optout-secret'
+      })
       await dpOptOut.putObject({
         entryNodeId: 1,
         id: 'obj-optout',
@@ -2351,6 +2376,112 @@ describe('chaos witness channel routing (local Admin UDS vs HTTP Bearer)', () =>
       expect(strayReqs.some((r) => r.method === 'PUT')).toBe(true)
     } finally {
       mockS3.stop(true)
+      await driver.cleanup()
+    }
+    expect(existsSync(topology.rootDir)).toBe(false)
+  })
+
+  test('rejects legacy AK1 keys and fails closed on invalid s3_key_new SQL provisioning responses', async () => {
+    const topology = createClusterTopology({
+      nodeCount: 1,
+      compactorCount: 0,
+      writeFiles: true
+    })
+    topology.nodes[0].s3Port = 39015
+    const anydbHeaders = { 'x-amz-request-id': 'req-0001-0000000000000001' }
+    const s3Fetch = async () => new Response('', { status: 200, headers: anydbHeaders })
+    const ak1Key = ['AK', '0000000000000001', '00000005AABBCCDD'].join('')
+    const driver = new ClusterDriver({
+      topology,
+      mode: 'local',
+      adminToken: ['adb1', 'ak2-test'].join('.'),
+      fetchFn: s3Fetch,
+      sleepFn: async () => {}
+    })
+
+    try {
+      const ak1ExplicitDp = createPgCliDataPlane(driver, {
+        s3AccessKey: ak1Key,
+        s3SecretKey: 'secret'
+      })
+      await expect(
+        ak1ExplicitDp.putObject({ entryNodeId: 1, id: 'obj-ak1', payload: new Uint8Array([1]) })
+      ).rejects.toThrow(/legacy AK1 S3 access key is unsupported/)
+      await ak1ExplicitDp.close()
+
+      const ak1DsnDp = createPgCliDataPlane(driver, {
+        s3Endpoints: { 1: `s3://${ak1Key}:secret@127.0.0.1:39015` }
+      })
+      await expect(ak1DsnDp.readObjectDigest({ entryNodeId: 1, id: 'obj-ak1' })).rejects.toThrow(
+        /legacy AK1 S3 access key is unsupported/
+      )
+      await ak1DsnDp.close()
+
+      const malformedExplicitDp = createPgCliDataPlane(driver, {
+        s3AccessKey: ['AK2', 'SHORT'].join(''),
+        s3SecretKey: 'secret'
+      })
+      await expect(
+        malformedExplicitDp.putObject({
+          entryNodeId: 1,
+          id: 'obj-bad-ak2',
+          payload: new Uint8Array([1])
+        })
+      ).rejects.toThrow(/invalid S3 access key format/)
+      await malformedExplicitDp.close()
+
+      for (const rows of [
+        [],
+        [['not-json']],
+        [[JSON.stringify({ ok: false, access_key: EXPECTED_AK2_CRED })]],
+        [[JSON.stringify({ ok: true, access_key: ak1Key })]],
+        [[JSON.stringify({ ok: true, access_key: ['AK2', 'SHORT'].join('') })]]
+      ]) {
+        const badSqlDp = createPgCliDataPlane(driver, {
+          pgConnectImpl: async () => ({
+            async query() {
+              return { column_li: ['s3_key_new'], row_li: rows, tag: 'SELECT 1' }
+            },
+            close() {}
+          })
+        })
+        await expect(
+          badSqlDp.putObject({ entryNodeId: 1, id: 'obj-bad-sql', payload: new Uint8Array([1]) })
+        ).rejects.toThrow()
+        await badSqlDp.close()
+      }
+
+      const nulSecretDp = createPgCliDataPlane(driver, {
+        s3SecretKey: 'bad\0secret'
+      })
+      await expect(
+        nulSecretDp.putObject({ entryNodeId: 1, id: 'obj-nul', payload: new Uint8Array([1]) })
+      ).rejects.toThrow(/valid non-empty secret key/)
+      await nulSecretDp.close()
+
+      let capturedSql = ''
+      const quoteSecretDp = createPgCliDataPlane(driver, {
+        s3SecretKey: "s3'secret",
+        pgConnectImpl: async () => ({
+          async query(sql) {
+            capturedSql = sql
+            return {
+              column_li: ['s3_key_new'],
+              row_li: [[JSON.stringify({ ok: true, access_key: EXPECTED_AK2_CRED })]],
+              tag: 'SELECT 1'
+            }
+          },
+          close() {}
+        })
+      })
+      await quoteSecretDp.putObject({
+        entryNodeId: 1,
+        id: 'obj-quote',
+        payload: new Uint8Array([1, 2])
+      })
+      expect(capturedSql).toBe("SELECT anydb.s3_key_new(1::bigint, 's3''secret')::text")
+      await quoteSecretDp.close()
+    } finally {
       await driver.cleanup()
     }
     expect(existsSync(topology.rootDir)).toBe(false)
